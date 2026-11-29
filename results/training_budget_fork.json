@@ -1,0 +1,98 @@
+[
+  {
+    "training_steps": 4,
+    "eval_steps": 0,
+    "nash_loss": 161.86306027311647,
+    "ivey": 753.7430203487158,
+    "worst_archived_ivey_loss": 0,
+    "worst_archived_league_loss": 74.58005137879731,
+    "hands": 100000,
+    "training_loss": 0.11348392876485984,
+    "train_seconds": 0.9105869800000619,
+    "cached_sampling_wall_s": 0.018517500000000003
+  },
+  {
+    "training_steps": 4,
+    "eval_steps": 4,
+    "nash_loss": 124.85191385654932,
+    "ivey": 1037.4482559817834,
+    "worst_archived_ivey_loss": 0,
+    "worst_archived_league_loss": 108.96416847849702,
+    "hands": 100000,
+    "training_loss": 0.11348392876485984,
+    "train_seconds": 0.9105869800000619,
+    "cached_sampling_wall_s": 0.018517500000000003
+  },
+  {
+    "training_steps": 4,
+    "eval_steps": 40,
+    "nash_loss": 49.341918018638374,
+    "ivey": 934.5751062748623,
+    "worst_archived_ivey_loss": 12.092729497960653,
+    "worst_archived_league_loss": 12.092729497960653,
+    "hands": 100000,
+    "training_loss": 0.11348392876485984,
+    "train_seconds": 0.9105869800000619,
+    "cached_sampling_wall_s": 0.018517500000000003
+  },
+  {
+    "training_steps": 4,
+    "eval_steps": 400,
+    "nash_loss": 125.39533090973055,
+    "ivey": 1405.3222640900892,
+    "worst_archived_ivey_loss": 285.0784723979205,
+    "worst_archived_league_loss": 285.0784723979205,
+    "hands": 100000,
+    "training_loss": 0.11348392876485984,
+    "train_seconds": 0.9105869800000619,
+    "cached_sampling_wall_s": 0.018517500000000003
+  },
+  {
+    "training_steps": 40,
+    "eval_steps": 0,
+    "nash_loss": 144.73662023289486,
+    "ivey": 725.2064832322575,
+    "worst_archived_ivey_loss": 0,
+    "worst_archived_league_loss": 57.60996541421245,
+    "hands": 100000,
+    "training_loss": 0.1101745042949915,
+    "train_seconds": 0.863098952999735,
+    "cached_sampling_wall_s": 0.021027362
+  },
+  {
+    "training_steps": 40,
+    "eval_steps": 4,
+    "nash_loss": 242.22578042672873,
+    "ivey": 1594.0682143577294,
+    "worst_archived_ivey_loss": 189.341394618964,
+    "worst_archived_league_loss": 189.341394618964,
+    "hands": 100000,
+    "training_loss": 0.1101745042949915,
+    "train_seconds": 0.863098952999735,
+    "cached_sampling_wall_s": 0.021027362
+  },
+  {
+    "training_steps": 40,
+    "eval_steps": 40,
+    "nash_loss": 36.11457701331827,
+    "ivey": 770.8031848554652,
+    "worst_archived_ivey_loss": 0,
+    "worst_archived_league_loss": 0,
+    "hands": 100000,
+    "training_loss": 0.1101745042949915,
+    "train_seconds": 0.863098952999735,
+    "cached_sampling_wall_s": 0.021027362
+  },
+  {
+    "training_steps": 40,
+    "eval_steps": 400,
+    "nash_loss": 161.61286555393295,
+    "ivey": 1193.734346019073,
+    "worst_archived_ivey_loss": 274.73332883301754,
+    "worst_archived_league_loss": 274.73332883301754,
+    "hands": 100000,
+    "training_loss": 0.1101745042949915,
+    "train_seconds": 0.863098952999735,
+    "cached_sampling_wall_s": 0.021027362
+  }
+]
