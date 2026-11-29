@@ -1,0 +1,74 @@
+[
+  {
+    "mode": 19,
+    "iterations": 5,
+    "search_block_ms": 2.1720720005760086,
+    "full_policy_regret_mbb": 1066.0655212756774,
+    "first_policy_regret_mbb": 374.00798489530496,
+    "continuation_regret_mbb": 692.0575363803725,
+    "nashconv_mbb": 1038.3359626018694
+  },
+  {
+    "mode": 19,
+    "iterations": 20,
+    "search_block_ms": 5.388151999795809,
+    "full_policy_regret_mbb": 131.79677532856917,
+    "first_policy_regret_mbb": 32.945577973958585,
+    "continuation_regret_mbb": 98.85119735461059,
+    "nashconv_mbb": 167.5785841877065
+  },
+  {
+    "mode": 19,
+    "iterations": 80,
+    "search_block_ms": 13.990579999699548,
+    "full_policy_regret_mbb": 14.516361631050703,
+    "first_policy_regret_mbb": 2.625362826577979,
+    "continuation_regret_mbb": 11.890998804472725,
+    "nashconv_mbb": 24.0970739224901
+  },
+  {
+    "mode": 19,
+    "iterations": 320,
+    "search_block_ms": 53.90733500007627,
+    "full_policy_regret_mbb": 1.298282402760309,
+    "first_policy_regret_mbb": 0.10019072112123217,
+    "continuation_regret_mbb": 1.198091681639077,
+    "nashconv_mbb": 2.6282807587388324
+  },
+  {
+    "mode": 13,
+    "iterations": 5,
+    "search_block_ms": 1.5034859998195316,
+    "full_policy_regret_mbb": 1891.6090499504437,
+    "first_policy_regret_mbb": 109.6244650468261,
+    "continuation_regret_mbb": 1781.9845849036176,
+    "nashconv_mbb": 1794.9870187568174
+  },
+  {
+    "mode": 13,
+    "iterations": 20,
+    "search_block_ms": 5.224190000262752,
+    "full_policy_regret_mbb": 663.7055871990126,
+    "first_policy_regret_mbb": 47.297637662234465,
+    "continuation_regret_mbb": 616.4079495367782,
+    "nashconv_mbb": 597.738291602631
+  },
+  {
+    "mode": 13,
+    "iterations": 80,
+    "search_block_ms": 12.874326000201108,
+    "full_policy_regret_mbb": 84.03549273604749,
+    "first_policy_regret_mbb": 3.8093916214687744,
+    "continuation_regret_mbb": 80.22610111457871,
+    "nashconv_mbb": 88.9268988854909
+  },
+  {
+    "mode": 13,
+    "iterations": 320,
+    "search_block_ms": 44.878337000227475,
+    "full_policy_regret_mbb": 3.853260891176949,
+    "first_policy_regret_mbb": 0.08616315952043874,
+    "continuation_regret_mbb": 3.76709773165651,
+    "nashconv_mbb": 4.45866224006592
+  }
+]
