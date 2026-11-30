@@ -190,6 +190,33 @@ def plots(rows,folder,suite):
     plt.close(fig)
 
 
+def anytime_plot(rows, folder):
+    import matplotlib.pyplot as plt
+
+    fig,axes=plt.subplots(1,2,figsize=(10,4.4),layout='constrained')
+    styles={'persistent':('#176b64','o'),'persistent-reset':('#8b4857','s'),
+            'independent-restart':('#313c70','x'),'deepening':('#926103','^')}
+    for graph,game in zip(axes,('kuhn','leduc')):
+        group=[r for r in rows if r['game']==game and r['stage']=='frozen-final'
+               and r['kind']=='average']
+        for name,(color,marker) in styles.items():
+            selected=named(group,name)
+            stage='budget' if name=='independent-restart' else 'phase'
+            stages=sorted({r[stage] for r in selected})
+            segments=[[r for r in selected if r[stage]==n] for n in stages]
+            graph.plot([med(1000*r['complete_seconds'] for r in x) for x in segments],
+                       [max(1e-9,med(outcome(r) for r in x)) for x in segments],
+                       color=color,marker=marker,label=name.replace('-',' '))
+        graph.axhline(med(r['baseline_micro'] for r in group),ls=':',color='#777',
+                      label='Zero lookahead')
+        graph.set(xscale='log',yscale='log',title=game.title(),
+                  xlabel='Cumulative complete policy time (ms)',ylabel='Median exploitability (µBB/hand)')
+        graph.grid(alpha=.22)
+    fig.legend(*axes[0].get_legend_handles_labels(),loc='outside lower center',ncols=3,frameon=False)
+    fig.savefig(folder/'refinement-anytime.png',dpi=151)
+    plt.close(fig)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs',type=Path,required=True)
@@ -205,6 +232,8 @@ def main():
          refinements(rows,lines(a.scouts),lines(a.trajectory)))
     (a.output/f'{a.suite}-report.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
     plots(rows,a.output,a.suite)
+    if a.suite=='refinement':
+        anytime_plot(rows,a.output)
 
 
 if __name__=='__main__':
