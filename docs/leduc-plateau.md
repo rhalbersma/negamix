@@ -27,6 +27,7 @@ range assignments.
 The independently implemented conditional critic and local MMD update match
 the baseline target to 3.34e-16. Conditional action values divide out compatible
 opponent and chance reach, convert half-BB to BB and flip signs by seat.
+Direct single-history policy interventions agreed with the counterfactual reach and payoff derivative to 2.78e-16 half-big-blinds.
 The baseline refreshes the magnet before updates 0, 5, 10, and so on.
 The tabular baseline starts from uniform legal actions. It omits the neural
 player's explicit exploratory mixture and replay fitting.
@@ -96,3 +97,94 @@ python training/history_policy_leduc.py --nash "$RUN/nash_16.npz" --output "$OUT
 For the MMD controls, add one of `--refresh 0`, `--anneal 100`,
 `--alternating`, `--lag 4`, or combine fixed and annealed. The predictor
 uses `--predictor --anneal 100 --iterations 8000 --report 200`.
+
+## CFR+ self-play distilled into a neural policy
+
+Distilling the CFR+ realization average into the same one-hot history
+architecture reached **0.871 mbb/hand** at step 1,000. The training labels were
+generated entirely by CFR+ self-play. The LP plan was used only to report
+Nash-reference loss. The exported logits are indexed by the public decision
+history order `Game(16).ids`. Given that public history and legal action
+mask, the model uses one embedding lookup and softmax. The player selects the
+row for its actual rank. Exported weights were loaded and independently
+re-evaluated at 0.87088 mbb/hand exact Ivey.
+
+```sh
+python training/history_policy_leduc.py --nash "$RUN/nash_16.npz" --cfr-average "$OUT/cfr.npz" --output "$OUT/cfr_history" --iterations 6000
+python training/history_policy_leduc.py --nash "$RUN/nash_16.npz" --verify-weights results/leduc-plateau/cfr_history_weights.npz
+```
+
+This satisfies the numerical target for the history-indexed diagnostic agent.
+It does not establish a sub-1 result for the shared-feature architecture
+or the epoch-220 MMD self-play baseline. Training a CFR+ tabular teacher is
+specific to this small benchmark.
+
+## Structured features and auxiliary objectives
+
+The sparse arms use learned embedding tables keyed by discrete public
+combinations of street, board, actor, pot, remaining stack, and betting
+state. The richer variant adds ordered betting suffixes and separate
+street sequences. These inputs change with public actions. Continuously
+changing belief inputs remain in the original dense transformer. The
+experiment does not claim incremental inference speedups from these tables.
+
+The original structured arm (706,639 parameters) reached 42.83 mbb/hand at
+epoch 70 and regressed to 97.03 at epoch 80. The 1,048,399-parameter richer
+arm reached 58.50 by epoch 50. A 304,719-parameter deep dense model reached
+52.36 at epoch 60. The 247,695-parameter history-embedding model reached
+61.08 at epoch 80. Adding shared layers on top of history embeddings
+therefore did not recover the accuracy of direct history logits under
+this optimizer and budget.
+
+| Width-64 control | Exact Ivey at epoch 30 |
+| --- | ---: |
+| Policy only, reach floor 0.05 and policy coefficient 0.12 | 180.73 |
+| Add shared value | 242.14 |
+| Add shared value and CFV | 265.41 |
+| Add shared value, CFV and belief | 258.19 |
+| All objectives with independent auxiliary backbone | 141.49 |
+| Policy only, uniform positive LP own-reach rows | 290.38 |
+| Policy only, conditional action-value spread weighting | 389.56 |
+
+The multi-task and separate-backbone configurations share the policy
+coefficient and optimizer settings. The independent auxiliary backbone
+adds parameters but removes auxiliary gradients from the policy path.
+The two policy weighting experiments were compared with the corresponding
+policy-only reach-floor arm. Strategic weights multiply reach-based weights
+by the exact current critic's legal action-value spread plus 0.1. The
+short runs support keeping policy-only training as a control. They do not
+isolate long-run multi-task effects.
+
+A separate exact tabular predictor run with zero regularization and a
+delayed realization average reached 7.70 mbb/hand at update 12,000.
+Its last iterate measured 32.67. The validation used
+`--predictor --tau 0 --average-start 2000 --iterations 12000 --report 250`.
+
+The two-CPU budget went to the diagnostic controls. The saved baseline
+was neither extended nor overwritten.
+
+Tabular five-generation replay uses the exact minimizer of the
+per-history policy cross-entropy of the cached targets. The fixed weights
+mix half expected public visits and half uniform generation/history coverage.
+At update 4,000 this control measured 568.82 for the current iterate
+and 96.96 for the realization-plan average. It improved on the no-replay
+control at that endpoint without demonstrating convergence. This differs
+from the stale-critic-only proxy, which worsened the average to 243.57.
+Reproduce the five-generation control with `--replay 5`.
+
+For the capacity sweep, append the indicated flags to the supervised
+command above. Auxiliary and weighting comparisons use 30 epochs.
+
+| Arm | Flags |
+| --- | --- |
+| Dense 32 | `--width 32` |
+| Deep dense | `--width 256 --depth 3` |
+| History embedding | `--encoding history --embedding-width 64` |
+| Structured 0.71M | `--encoding structured --width 256 --embedding-width 768` |
+| Structured 1.05M | `--encoding structured-rich --width 256 --embedding-width 512 --epochs 50` |
+| Structured 9.95M | `--encoding structured-rich --width 256 --embedding-width 6144 --epochs 20` |
+| Matched policy only | `--policy-weight .12` |
+| Progressive shared auxiliary losses | `--aux 1`, `--aux 2`, `--aux 3` |
+| Separate auxiliary backbone | `--aux 3 --separate-auxiliary` |
+| Uniform policy labels | `--reach-floor 1` |
+| Strategic policy weights | `--policy-weight .12 --strategic` |

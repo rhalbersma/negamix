@@ -95,6 +95,23 @@ def audit(game, model, nash):
     q = critic(p, children, counts, owner, game.term, np.array([chance(b) for b in game.pub]))
     target = mmd_step(p, q, p, counts, owner, .25, .1, -1)
     values, reference = game.targets(p, ranges, mass, mask, .25, .1, p)
+    derivative_error = 0.0
+    for seat in (0, 1):
+        candidates = [h for h in game.ids if owner[h] == seat and counts[h] > 1]
+        for h in candidates[::max(1, len(candidates) // 8)]:
+            reach = physical[game.pub[h] + 1] * np.outer(*independent[h])
+            rank = int(np.argmax(reach.sum(axis=1 - seat)))
+            weight = reach.sum(axis=1 - seat)[rank]
+            payoff = []
+            for action in (0, 1):
+                intervention = p.copy()
+                intervention[h, rank] = 0
+                intervention[h, rank, action] = 1
+                x, y = game.realization(intervention)
+                payoff.append(x @ (game.matrix @ y))
+            expected = (q[h, rank, 0] - q[h, rank, 1]) * (1 - 2 * seat) * 2 * weight
+            derivative_error = max(derivative_error, abs(payoff[0] - payoff[1] - expected))
+    assert derivative_error < 1e-10
     mmd_error = float(np.max(abs(target - reference)))
     assert mmd_error < 1e-10
     assert np.max(abs((values * mass).sum(axis=(1, 2)))) < 1e-8
@@ -119,6 +136,7 @@ def audit(game, model, nash):
     return dict(br_lp_max_error_half_bb=float(error),
                 internal_policy_max_error=float(max_policy_error),
                 bayes_joint_max_error=float(max_belief_error), mmd_max_error=mmd_error,
+                counterfactual_intervention_error_half_bb=float(derivative_error),
                 histories=len(game.ids), distinct_inputs=len(collisions),
                 exact_collision_groups=len(repeats), conflicting_lp_group_rank_pairs=incompatible,
                 root_nash_value_bb=float(nash[0] @ (game.matrix @ nash[1]) / 2))

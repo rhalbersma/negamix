@@ -172,6 +172,7 @@ def run(args):
         behavior[h, :, :counts[h]] = 1 / counts[h]
     magnet = behavior.copy()
     history = [behavior]
+    replay = []
     total = [np.zeros(n) for n in sizes]
     mass = 0
     a = game.matrix
@@ -212,7 +213,17 @@ def run(args):
                 if args.predictor:
                     prediction = mmd_step(behavior, q, magnet, counts, owner, args.eta, tau, seat)
                     q = critic(prediction, children, counts, owner, game.term, decks)
-                behavior = mmd_step(behavior, q, magnet, counts, owner, args.eta, tau, seat)
+                target = mmd_step(behavior, q, magnet, counts, owner, args.eta, tau, seat)
+                if args.replay > 1:
+                    ranges = ranges_for(behavior, children, counts, owner)[game.ids]
+                    visit = np.einsum('hi,hij,hj->h', ranges[:, 0], decks[game.ids], ranges[:, 1])
+                    replay = (replay + [(target[game.ids], visit)])[-args.replay:]
+                    visits = sum(weights.sum() for _, weights in replay)
+                    coverage = .5 / (len(replay) * len(game.ids))
+                    weights = [.5 * visit / visits + coverage for _, visit in replay]
+                    target[game.ids] = (sum(p * w[:, None, None] for (p, _), w in zip(replay, weights))
+                                        / sum(weights)[:, None, None])
+                behavior = target
                 history = (history + [behavior])[-(args.lag + 1):]
         np.savez_compressed(args.output.with_suffix('.npz'), x=x, y=y,
                             average_x=total[0] / mass, average_y=total[1] / mass)
@@ -232,10 +243,13 @@ def main():
     parser.add_argument('--alternating', action='store_true')
     parser.add_argument('--lag', type=int, default=0)
     parser.add_argument('--predictor', action='store_true')
+    parser.add_argument('--replay', type=int, default=1)
     parser.add_argument('--average-start', type=int, default=0)
     args = parser.parse_args()
     if not 0 <= args.average_start <= args.iterations or args.report <= 0 or args.lag < 0:
         parser.error('invalid averaging interval, reporting interval or lag')
+    if args.replay < 1 or (args.replay > 1 and (args.alternating or args.lag)):
+        parser.error('target replay requires simultaneous, current-policy target updates')
     run(args)
 
 
