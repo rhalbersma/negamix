@@ -33,3 +33,9 @@ Exact Ivey reached 651.41 mbb/hand at epoch 39, then rose to 710.91 at epoch 60 
 The fork copies the epoch-62 resume state and historical files. It changes only the MMD step size from 0.25 to 0.125 in the copied state's `config['eta']` and supplies `--eta .125 --epochs 82 --resume`. The copy retains the initial model, magnet, replay, and RNG. The 20-epoch comparison holds the hand and update budgets fixed. Matched initial randomness does not imply identical visitation or replay samples after the policies diverge.
 
 A continuation test from epoch 26 reproduced the uninterrupted epoch-27 model tensors and exact Ivey realization arrays bit for bit on this CPU environment.
+
+Both arms began at 757.47 mbb/hand. At epoch 82 the smaller step measured 833.53, versus 848.75 for the baseline. It reduced the regression in this window, but both arms ended above the common starting value. The original baseline continued. [Matched per-epoch measurements](../results/w64-eta125.csv)
+
+As a separate offline diagnostic, uniform sequence-form averaging across epochs 31–70 measured 596.30 mbb/hand. Directly averaging the weights of those same checkpoints and evaluating one width-64 network measured 641.64. These are retrospective diagnostics from one seed. Neither was used to generate baseline self-play or replace the baseline checkpoint.
+
+The draft PR publishes a milestone table every ten epochs, with all intermediate 100,000-hand evaluations and the corresponding logarithmic SVG. The local run directory contains the complete model and Ivey league archives.
