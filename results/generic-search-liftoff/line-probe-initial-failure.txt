@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/dev/shm/neg-lift.RI1WLg/negamix_line_probe.py", line 63, in <module>
+    probe(args.inputs,args.output)
+  File "/dev/shm/neg-lift.RI1WLg/negamix_line_probe.py", line 52, in probe
+    assert values[1]['after']<=values[0]['after']+1e-10,(name,tag,kind,depth,hero,k,values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('rps', 'rps-cfr+-neural-s0', 'current', 1, 0, 64, [{'intersect': False, 'fraction': 0.014274358749389648, 'support_calls': 27, 'before': 0.020059427070857838, 'after': 0.019991949707114876, 'seconds': 6.0600999859161675e-05}, {'intersect': True, 'fraction': 0.0, 'support_calls': 27, 'before': 0.020059427070857838, 'after': 0.020059427070857838, 'seconds': 5.389099533203989e-05}])
