@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description="Plot exact Ivey exploitability")
     parser.add_argument("results", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--nash-milestones", action="store_true")
     args = parser.parse_args()
 
     rows = json.loads(args.results.read_text())
@@ -30,13 +31,19 @@ def main():
         if omitted:
             label += f" ({omitted} nonpositive values omitted)"
         ax.plot(epochs, losses, marker=".", markersize=3, label=label)
-    ax.axhline(1, linestyle="--", color="0.4", label="1 mbb/hand Ivey target")
+    if args.nash_milestones:
+        ax.axhline(1, linestyle="--", color="0.4", label="1 mbb/hand Nash milestone")
+        ax.axhline(.1, linestyle=":", color="0.4", label="0.1 mbb/hand Nash target")
+    else:
+        ax.axhline(1, linestyle="--", color="0.4", label="1 mbb/hand Ivey target")
     ax.set(xlabel="Training epoch (100,000 hands per epoch)",
            ylabel="mbb/hand", yscale="log")
     ax.ticklabel_format(axis="x", style="plain", useOffset=False)
     ax.grid(axis="y", which="both", alpha=0.25)
     ax.legend()
     fig.savefig(args.output, metadata={"Date": None})
+    if args.output.suffix.lower() == ".svg":
+        args.output.write_text("\n".join(line.rstrip() for line in args.output.read_text().splitlines()) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 """BSL-1.0. Neural-only width ablation, exact offline critic, no league training."""
 import argparse,json,time
+from itertools import count
+from math import isfinite
 from pathlib import Path
 import numpy as np
 import torch
@@ -32,7 +34,11 @@ def save_results(path, records):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--width',type=int,default=64);ap.add_argument('--weight',type=float,default=.1);ap.add_argument('--epochs',type=int,default=20);ap.add_argument('--seed',type=int,default=42);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--resume',action='store_true');ap.add_argument('--nash',type=Path);ap.add_argument('--ivey-target',type=float);ap.add_argument('--eta',type=float,default=.25);ap.add_argument('--tau-half-life',type=float);ap.add_argument('--tau-anneal-start',type=int,default=0);a=ap.parse_args();a.output.mkdir(parents=True,exist_ok=True);torch.set_num_threads(2);torch.manual_seed(a.seed);rng=np.random.default_rng(a.seed)
+    ap=argparse.ArgumentParser();ap.add_argument('--width',type=int,default=64);ap.add_argument('--weight',type=float,default=.1);ap.add_argument('--epochs',type=int);ap.add_argument('--seed',type=int,default=42);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--resume',action='store_true');ap.add_argument('--nash',type=Path);ap.add_argument('--ivey-target',type=float);ap.add_argument('--eta',type=float,default=.25);ap.add_argument('--tau-half-life',type=float);ap.add_argument('--tau-anneal-start',type=int,default=0);ap.add_argument('--nash-target',type=float);a=ap.parse_args();a.output.mkdir(parents=True,exist_ok=True);torch.set_num_threads(2);torch.manual_seed(a.seed);rng=np.random.default_rng(a.seed)
+    if a.nash_target is not None and (not isfinite(a.nash_target) or a.nash_target < 0):
+        ap.error('Nash target must be finite and nonnegative')
+    if a.epochs is None and a.nash_target is None:
+        a.epochs = 20
     game=Game(16);ix=game.ids;model=Net(a.width);magnet_model=Net(a.width);magnet_model.load_state_dict(model.state_dict());buffer=[];league=[];records=[];start=0;config=dict(width=a.width,weight=a.weight,hands=100000,seed=a.seed,updates=120,coverage=.5,eta=a.eta,tau=.1,lr=.0005,parameters=sum(p.numel() for p in model.parameters()));print(config,flush=True)
     if a.tau_half_life is not None:
         if a.tau_half_life <= 0 or a.tau_anneal_start < 0:
@@ -66,7 +72,8 @@ def main():
 
     if not a.resume:
         checkpoint(0)
-    for e in range(start,a.epochs+1):
+    epochs = count(start) if a.epochs is None else range(start, a.epochs + 1)
+    for e in epochs:
         now=time.perf_counter();p,r,f,m,mask,j=game.policy(model);metrics,xy,iv=game.metrics(p,nash,league);ff=torch.from_numpy(f[ix]);tgt=torch.from_numpy(labels(j[ix],p[ix]));reach=np.zeros(game.N);reach[0]=1
         for h in range(game.N):
             if not game.ch[h]:continue
@@ -87,7 +94,9 @@ def main():
         save_results(a.output / 'results.json', records)
         print(e, round(row['ivey'], 3), round(row['nash_loss'], 3),
               round(row['belief_kl'], 5), round(row['eval_seconds'], 3), flush=True)
-        if e == a.epochs or (a.ivey_target is not None and row['ivey'] < a.ivey_target):
+        if (e == a.epochs
+                or (a.ivey_target is not None and row['ivey'] < a.ivey_target)
+                or (a.nash_target is not None and row['nash_loss'] <= a.nash_target)):
             break
         if e%5==0:magnet_model.load_state_dict(model.state_dict())
         with torch.no_grad():_,_,lg=magnet_model(ff,torch.from_numpy(m[ix].astype('f')),torch.from_numpy(mask[ix]));magnet=p.copy();magnet[ix]=lg.softmax(-1).numpy()
