@@ -2,8 +2,8 @@
 
 | Arm | Step or data pass | Optimizer updates | Nash-reference loss | Exact Ivey |
 | --- | ---: | ---: | ---: | ---: |
-| deepnash | 6,400 | 6,400 | 210.072 | 718.004 |
-| ataraxos | 1,000 | 22,000 | 145.646 | 728.095 |
+| deepnash | 7,000 | 7,000 | 215.675 | 801.026 |
+| ataraxos | 1,120 | 24,640 | 158.541 | 753.497 |
 
 Both losses are reported in mbb/hand. The current-policy Nash-reference target is 1.
 
