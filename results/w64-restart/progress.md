@@ -1,0 +1,10 @@
+# Width-64 training progress
+
+| Epoch | Self-play hands | Exact Ivey (mbb/hand) |
+| ---: | ---: | ---: |
+| 0 | 0 | 1911.740 |
+| 10 | 1,000,000 | 1132.469 |
+| 20 | 2,000,000 | 917.544 |
+| 30 | 3,000,000 | 730.989 |
+
+[All evaluations](evaluations.csv) · [Log-scale plot](ivey.svg)
