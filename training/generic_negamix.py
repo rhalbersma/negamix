@@ -12,14 +12,19 @@ from generic_neural_tree import policy, strategic_step
 
 
 @njit
-def recurse(tree, nodes, kinds, p, fixed, seat, maximizing, direction):
+def recurse(tree, nodes, kinds, p, fixed, seat, maximizing, direction,
+            roots=None, opponent_reach=None):
     """The same reverse depth-first backup for profile CFVs and negamax."""
     children, actors, info, chance, payoff, _, _, _, counts, _, width = tree
     values = np.empty(len(actors))
     reach = np.empty(len(actors))
     q = np.zeros((len(counts), width))
     # Used only for counterfactual values. Chance is absolute in the tree.
-    reach[0] = 1.
+    if roots is None:
+        reach[0] = 1.
+    else:
+        for i in range(len(roots)):
+            reach[roots[i]] = opponent_reach[i]
     perspective = np.zeros(len(actors), dtype=np.int64)
     for j in range(len(nodes)):
         h, actor = nodes[j], kinds[j]
