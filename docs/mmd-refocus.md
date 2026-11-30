@@ -110,6 +110,38 @@ while its optimizer follows raw advantages with no policy-probability
 factor. Its cap is a fixed budget because its loss does not fit that
 target. None of these runs adds decision-time search.
 
+### Measured full-tree pilots
+
+From scratch, the eight replay-free, policy-only steps went from
+1873.12 to 639.27 exact Ivey. All hit the
+160-update inner cap before the requested KL tolerance. Their mean
+projection penalty was 12.85 mbb/hand.
+The archived sampled-pipeline run used a different loss mix, replay,
+and optimizer budget, so this comparison does not isolate replay alone.
+
+The common warm start scored 1106.26, and the exact direct
+target scored 1038.55 mbb/hand.
+
+| Warm-start control | After projection or logit update | Projection delta | Uniform KL to MMD target |
+| --- | ---: | ---: | ---: |
+| control | 1042.89 | +4.34 | 0.000222 |
+| reach | 1043.24 | +4.69 | 0.000526 |
+| spread | 1041.58 | +3.03 | 0.000333 |
+| residual | 1038.57 | +0.02 | 3.15e-05 |
+| direct | 1614.36 | +575.81 | 0.422 |
+| joint | 1053.15 | +14.60 | 0.000708 |
+
+After four outer updates the ordinary fit reached 780.22
+and the residual fit reached 754.54. The mean projection
+delta was +4.45 for the
+ordinary fit and -0.12
+for the residual. This tests early projection fidelity, not equilibrium
+convergence. The direct arm overstepped badly under this 160-update
+frozen-advantage budget. The weighted KL is with respect to the MMD
+label and is descriptive only for that direct arm.
+
+[All full-tree update decompositions](../results/mmd-refocus/exact-projection.csv)
+
 ## Reproduce
 
 Set `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`, `NASH` to the trusted
@@ -141,3 +173,5 @@ resume configuration, and pass the matching flag on `--resume
 [Log-scale plots](../results/mmd-refocus/diagnostics.svg) ·
 [Complete sampled curves](../results/mmd-refocus/selfplay.csv) ·
 [Before/target/projected values](../results/mmd-refocus/diagnostic-scan.csv)
+
+Resume the matched `exact-control` and `--residual` runs with `--iterations 4` and the original flags to reproduce their longer trajectories. The legacy belief KL is action-conditional, while the new nine-output belief KL is public-state joint.
