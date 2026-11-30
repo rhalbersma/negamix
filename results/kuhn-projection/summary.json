@@ -1,0 +1,940 @@
+{
+  "anneal": {
+    "config": {
+      "solver": "adam",
+      "steps": 1600,
+      "inner": 16,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": true,
+      "tighten": false,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 25600,
+    "best": 0.0377058521164679,
+    "final": 0.11992166164468933,
+    "trailing_max": 0.2637531709741205,
+    "first": null,
+    "sustained": null,
+    "rate": null,
+    "seconds": 16.540044683002634,
+    "traversals": 3200
+  },
+  "double": {
+    "config": {
+      "solver": "adam",
+      "steps": 1600,
+      "inner": 16,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 25600,
+    "best": 0.0377058521164679,
+    "final": 0.27242731061140435,
+    "trailing_max": 0.27242731061140435,
+    "first": null,
+    "sustained": null,
+    "rate": null,
+    "seconds": 16.487365810000483,
+    "traversals": 3200
+  },
+  "exact123": {
+    "config": {
+      "solver": "exact-residual",
+      "steps": 400,
+      "inner": 16,
+      "seed": 123,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 0,
+    "best": 0.0,
+    "final": 5.551115123125783e-17,
+    "trailing_max": 5.551115123125783e-17,
+    "first": 84,
+    "sustained": 84,
+    "rate": 0.8460654372001387,
+    "seconds": 1.3017466929995862,
+    "traversals": 800
+  },
+  "exact42": {
+    "config": {
+      "solver": "exact-residual",
+      "steps": 400,
+      "inner": 16,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 0,
+    "best": 0.0,
+    "final": 5.551115123125783e-17,
+    "trailing_max": 5.551115123125783e-17,
+    "first": 84,
+    "sustained": 84,
+    "rate": 0.8460654372001387,
+    "seconds": 1.152628565003397,
+    "traversals": 800
+  },
+  "exact7": {
+    "config": {
+      "solver": "exact-residual",
+      "steps": 400,
+      "inner": 16,
+      "seed": 7,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 0,
+    "best": 0.0,
+    "final": 5.551115123125783e-17,
+    "trailing_max": 5.551115123125783e-17,
+    "first": 84,
+    "sustained": 84,
+    "rate": 0.8460654372001387,
+    "seconds": 1.1810531509981956,
+    "traversals": 800
+  },
+  "joint": {
+    "config": {
+      "solver": "adam",
+      "steps": 1200,
+      "inner": 8,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": true,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 9600,
+    "best": 0.06718727018619876,
+    "final": 0.21265150446069392,
+    "trailing_max": 0.31631352388260964,
+    "first": null,
+    "sustained": null,
+    "rate": null,
+    "seconds": 15.714191619001213,
+    "traversals": 2400
+  },
+  "joint-correct-123": {
+    "config": {
+      "solver": "adam",
+      "steps": 400,
+      "inner": 8,
+      "seed": 123,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": true,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": false,
+      "correct": true
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 3200,
+    "best": 4.163336342344337e-17,
+    "final": 1.1102230246251565e-16,
+    "trailing_max": 2.0816681711721685e-16,
+    "first": 84,
+    "sustained": 84,
+    "rate": 0.8460654364878515,
+    "seconds": 3.997037539997109,
+    "traversals": 800
+  },
+  "joint-correct-42": {
+    "config": {
+      "solver": "adam",
+      "steps": 400,
+      "inner": 8,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": true,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": false,
+      "correct": true
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 3200,
+    "best": 5.551115123125783e-17,
+    "final": 5.551115123125783e-17,
+    "trailing_max": 1.1102230246251565e-16,
+    "first": 84,
+    "sustained": 84,
+    "rate": 0.846065438783849,
+    "seconds": 9.90266627699748,
+    "traversals": 800
+  },
+  "joint-correct-7": {
+    "config": {
+      "solver": "adam",
+      "steps": 400,
+      "inner": 8,
+      "seed": 7,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": false,
+      "joint": true,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": false,
+      "correct": true
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 3200,
+    "best": 5.551115123125783e-17,
+    "final": 5.551115123125783e-17,
+    "trailing_max": 1.1102230246251565e-16,
+    "first": 84,
+    "sustained": 84,
+    "rate": 0.846065440395787,
+    "seconds": 6.811890242999652,
+    "traversals": 800
+  },
+  "lbfgs": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 500,
+      "inner": 15,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 8622,
+    "best": 5.287291237748848e-07,
+    "final": 6.015061999320448e-07,
+    "trailing_max": 2.686017513311989e-06,
+    "first": 107,
+    "sustained": null,
+    "rate": 0.998069106510715,
+    "seconds": 5.104140077997727,
+    "traversals": 1000
+  },
+  "lbfgs-logit-123": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 400,
+      "inner": 40,
+      "seed": 123,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": true
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 16975,
+    "best": 1.528374066195326e-09,
+    "final": 1.2119035620872243e-07,
+    "trailing_max": 2.359302279597575e-06,
+    "first": 84,
+    "sustained": null,
+    "rate": 0.9976419387466572,
+    "seconds": 20.28486260000136,
+    "traversals": 800
+  },
+  "lbfgs-logit-42": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 400,
+      "inner": 40,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": true
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 16530,
+    "best": 2.0633762753963225e-10,
+    "final": 1.34997831524597e-07,
+    "trailing_max": 3.70843466863946e-06,
+    "first": 84,
+    "sustained": null,
+    "rate": 1.0038778946661178,
+    "seconds": 17.064648685001885,
+    "traversals": 800
+  },
+  "lbfgs-logit-7": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 400,
+      "inner": 40,
+      "seed": 7,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": true
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 16872,
+    "best": 4.4401736454258156e-10,
+    "final": 2.4293866986158097e-07,
+    "trailing_max": 1.348597727643397e-06,
+    "first": 84,
+    "sustained": null,
+    "rate": 1.0003933883731124,
+    "seconds": 19.372268903000077,
+    "traversals": 800
+  },
+  "modal-forward": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 500,
+      "inner": 15,
+      "seed": 42,
+      "bluff": 0.18472,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": false,
+      "correct": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 8622,
+    "mode_geometry": {
+      "slow_dimension": 2,
+      "transverse_dimension": 9,
+      "isotropic_policy_impulse_fraction_squared": 0.10011069445361559
+    },
+    "best": 5.287291237748848e-07,
+    "final": 6.015061999320448e-07,
+    "trailing_max": 2.686017513311989e-06,
+    "first": 107,
+    "sustained": null,
+    "rate": 0.998069106510715,
+    "seconds": 4.984956998003327,
+    "traversals": 1000
+  },
+  "modal-logit": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 400,
+      "inner": 40,
+      "seed": 42,
+      "bluff": 0.18269,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false,
+      "logit_fit": true,
+      "correct": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 16530,
+    "mode_geometry": {
+      "slow_dimension": 2,
+      "transverse_dimension": 9,
+      "isotropic_policy_impulse_fraction_squared": 0.10020468693676358
+    },
+    "best": 2.0633762753963225e-10,
+    "final": 1.34997831524597e-07,
+    "trailing_max": 3.70843466863946e-06,
+    "first": 84,
+    "sustained": null,
+    "rate": 1.0038778946661178,
+    "seconds": 10.733651916998497,
+    "traversals": 800
+  },
+  "published": {
+    "config": {
+      "solver": "adam",
+      "steps": 1600,
+      "inner": 16,
+      "seed": 42,
+      "tuned": false,
+      "double": false,
+      "anneal": false,
+      "tighten": false,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      0.1,
+      1.0,
+      0.05
+    ],
+    "linear": {
+      "radius": 0.9969993429923494,
+      "peak_power": 1.3213421848039246,
+      "sum_power": 80.43069442826943,
+      "forced_remainder": [
+        [
+          1e-05,
+          3.430357685490997e-10
+        ],
+        [
+          1e-06,
+          3.4349485437466588e-12
+        ],
+        [
+          1e-07,
+          3.9933433747184734e-14
+        ]
+      ]
+    },
+    "evaluations": 25600,
+    "best": 0.0015591806299802558,
+    "final": 0.002902723644926705,
+    "trailing_max": 0.004144228756276305,
+    "first": null,
+    "sustained": null,
+    "rate": null,
+    "seconds": 13.39458175099935,
+    "traversals": 3200
+  },
+  "residual": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 500,
+      "inner": 15,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": true,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 9258,
+    "best": 2.930634443593094e-07,
+    "final": 2.4859893072853856e-06,
+    "trailing_max": 5.452645357538477e-05,
+    "first": 118,
+    "sustained": null,
+    "rate": 0.9978016881618754,
+    "seconds": 4.506684145999316,
+    "traversals": 1000
+  },
+  "reverse": {
+    "config": {
+      "solver": "lbfgs",
+      "steps": 500,
+      "inner": 15,
+      "seed": 42,
+      "tuned": true,
+      "double": true,
+      "anneal": false,
+      "tighten": true,
+      "joint": false,
+      "residual_only": false,
+      "reverse": true
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 8641,
+    "best": 1.9360042995131277e-07,
+    "final": 4.4257593237451154e-07,
+    "trailing_max": 1.95316884170349e-06,
+    "first": 114,
+    "sustained": null,
+    "rate": 0.9934511783575384,
+    "seconds": 8.79073459600113,
+    "traversals": 1000
+  },
+  "tuned": {
+    "config": {
+      "solver": "adam",
+      "steps": 1600,
+      "inner": 16,
+      "seed": 42,
+      "tuned": true,
+      "double": false,
+      "anneal": false,
+      "tighten": false,
+      "joint": false,
+      "residual_only": false,
+      "reverse": false
+    },
+    "parameters": [
+      148.4125557941952,
+      0.5257872498450953,
+      0.49420627881086054
+    ],
+    "linear": {
+      "radius": 0.8548966426210536,
+      "peak_power": 3.316422528357079,
+      "sum_power": 29.031369954947817,
+      "forced_remainder": [
+        [
+          1e-05,
+          1.4080391865942058e-09
+        ],
+        [
+          1e-06,
+          1.408480566595308e-11
+        ],
+        [
+          1e-07,
+          1.4228917311024818e-13
+        ]
+      ]
+    },
+    "evaluations": 25600,
+    "best": 0.0429047892587545,
+    "final": 0.07251449640927712,
+    "trailing_max": 0.3895339227072486,
+    "first": null,
+    "sustained": null,
+    "rate": null,
+    "seconds": 13.259209457999532,
+    "traversals": 3200
+  }
+}
