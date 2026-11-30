@@ -44,7 +44,7 @@ def probabilities(z, rows, actions, references, legal):
 
 
 class GameChart:
-    def __init__(self, name):
+    def __init__(self, name, include_face=True):
         self.name = name
         self.face = None
         if name in ('rps', 'perturbed'):
@@ -81,8 +81,11 @@ class GameChart:
                 (game.N, 3, self.tree[0].shape[1])
             ).copy()
             self.neutral = self.neutral_tree[game.ids].reshape(-1, self.tree[0].shape[1])
-            self.face = behavior(game, solve(game, 1e-4), self.neutral_tree)[game.ids]
-            self.face = self.face.reshape(self.neutral.shape)
+            if include_face:
+                self.face = behavior(game, solve(game,1e-4), self.neutral_tree)[game.ids]
+                self.face = self.face.reshape(self.neutral.shape)
+            else:
+                self.face = self.neutral
             self.face_seconds = perf_counter() - clock
             self.gather = []
             node_rows = {node: row for row, node in enumerate(game.ids)}
@@ -96,7 +99,8 @@ class GameChart:
                             sequences.append(start+rank)
                 self.gather.append(tuple(np.array(v) for v in (group_rows, actions, sequences)))
             prior = Path(__file__).resolve().parents[1] / 'results/standard-leduc-spectral/summary.json'
-            self.params = tuple(json.loads(prior.read_text())['trials']['face-minimax']['parameters'])
+            if include_face:
+                self.params = tuple(json.loads(prior.read_text())['trials']['face-minimax']['parameters'])
             self.score_calls = 2
             self.metric_kind = 'sequence-form seat best responses'
         self.threshold = 2e-4 if name == 'leduc' else 1e-12
