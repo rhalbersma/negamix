@@ -74,14 +74,19 @@ class Game:
         walk((0,0,1,1,2,0,0,-1),[0,0],0);self.N=len(self.s);self.term=np.array(self.term);self.ids=np.flatnonzero(np.array(self.owner)>=0);self.layers=[np.flatnonzero(np.array(self.depth)==d) for d in range(max(self.depth)+1)]
         self.matrix,self.E,self.b,g=build(stack);assert tuple(self.seq)==self.matrix.shape;assert all([(p,ks) for p,ks,j in self.groups[i]]==g[i] for i in range(2))
     @torch.no_grad()
-    def policy(self,model):
+    def policy(self, model, forward_histories=None):
         r=np.zeros((self.N,2,R));r[0]=1/R;p=np.zeros((self.N,R,A));feat=np.zeros((self.N,2,D),np.float32);mass=np.zeros((self.N,2,R));mask=np.zeros((self.N,A),bool);joint=np.zeros((self.N,R,R));
         for layer in self.layers:
             ids=[j for j in layer if self.owner[j]>=0]
             for j in ids:
                 i=self.owner[j];rr=r[j];J=chance(self.pub[j])*np.outer(*rr);J/=J.sum();m=np.stack([J.sum(1),J.sum(0)]);mass[j]=m[[i,1-i]];joint[j]=J if i==0 else J.T;feat[j]=encode(self.s[j],rr[[i,1-i]],mass[j]);mask[j,:len(self.ch[j])]=True
             if ids:
-                _,_,l=model(torch.from_numpy(feat[ids]),torch.from_numpy(mass[ids].astype('f')),torch.from_numpy(mask[ids]));p[ids]=l.softmax(-1).numpy();p[ids]=(1-1e-5)*p[ids]+1e-5*mask[ids,None,:]/mask[ids].sum(1)[:,None,None]
+                inputs = (torch.from_numpy(feat[ids]), torch.from_numpy(mass[ids].astype('f')),
+                          torch.from_numpy(mask[ids]))
+                outputs = model(*inputs) if forward_histories is None else forward_histories(ids, *inputs)
+                _, _, logits = outputs
+                p[ids] = logits.softmax(-1).numpy()
+                p[ids] = (1-1e-5)*p[ids]+1e-5*mask[ids,None,:]/mask[ids].sum(1)[:,None,None]
                 p[ids]/=p[ids].sum(2,keepdims=True)
             for j in layer:
                 i=self.owner[j]
