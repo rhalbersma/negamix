@@ -84,3 +84,64 @@ python training/audit_mmd_target.py "$RUN" --output "$OUT/mmd-target-fits.csv"
 Use the trusted baseline archive with the epoch models, resume state and
 Nash reference. [Target scan](../results/leduc-plateau/mmd-target-scan.csv)
 · [Matched fits](../results/leduc-plateau/mmd-target-fits.csv)
+
+## Magnet ablation
+
+Across 14 selected checkpoints, replacing the scheduled magnet with the
+current network, shrinking its coefficient from 0.1 to 0.025, and setting
+it to zero each preserved the direction of the exact Ivey change. At
+epoch 220 the starting policy scored 429.88, the usual target 435.46,
+and the target without regularization 435.59. This leaves the local
+unregularized improvement direction as a contributor to the observed
+regressions. [Magnet scan](../results/leduc-plateau/mmd-magnet-scan.csv)
+
+Two separate forks of the saved epoch-220 state ran through epoch 228.
+One used constant tau 0.1. The other used
+`0.1 * 2 ** (-(epoch - 220) / 3)` during those updates. The first update
+produced identical scores in both arms. The constant and annealed arms
+ended at 418.15 and 418.06 mbb/hand respectively. Their best sampled
+scores were 418.15 and 416.89. This one-seed, eight-update test isolates
+regularization strength under the baseline recipe.
+[Matched continuation](../results/leduc-plateau/mmd-magnet-fork.csv)
+
+Reproduce the scan with `--magnet-scan --epochs 39 40 41 44 45 49 60 90
+129 179 214 218 219 220`. For the annealed fork, copy the run archive,
+add `tau_half_life=3.0` and `tau_anneal_start=220` to the copied trusted
+resume state's configuration and run `training/neural_wide.py --resume
+--epochs 228 --tau-half-life 3 --tau-anneal-start 220 --output <fork>`.
+The constant arm needs only the original resume configuration and its
+own run directory.
+
+## Reference training protocols
+
+The first stage of Negamix is a Leduc adaptation of DeepNash's learned
+policy with no decision-time lookahead. The later stage adds Ataraxos-style
+decision-time refinement and keeps the baseline available for comparison.
+
+- **DeepNash.** R-NaD adds a policy-dependent, zero-sum log-ratio term to
+  the trajectory rewards. A fixed coefficient (0.2 in the published
+  configuration) acts against a reference refreshed from the slow target
+  network at outer iteration boundaries. The reward transform blends
+  between consecutive references during the first half of the new
+  interval. Full-trajectory V-trace estimates feed a scalar critic
+  regression loss and a NeuRD advantage-weighted logit update. The shared
+  residual U-Net has one scalar value head and three policy heads for
+  deployment, piece selection, and piece displacement. The published
+  competition agent also includes a separate two-step tactical value
+  filter. Negamix's first-stage no-lookahead objective uses the learned
+  policy as the reference design.
+  [DeepNash paper and supplement](https://arxiv.org/pdf/2206.15378)
+
+- **Ataraxos.** Each move network predicts a policy and a categorical
+  win/loss/draw value. Training uses a clipped importance-ratio objective
+  with two reverse KL terms, one to the collection policy and one to a
+  fixed rule-based policy that picks a movable piece uniformly and then
+  a legal move for it uniformly. The authors' preprint lists a move magnet
+  coefficient of `0.05 / t**0.3`, collection-policy KL coefficient
+  0.1, and move Adam learning rate `clip(0.5 / t**1.1, 5e-6, 1e-4)`
+  for training iteration `t`. Set-up training uses conditional entropy
+  regularization with temperature `0.1 / t**0.3`. A separately trained
+  belief model samples hidden states at inference, where rollouts supply
+  values for a local tabular MMD update.
+  [Ataraxos Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13626944/#Sec9)
+  · [Ataraxos preprint, appendix D](https://arxiv.org/html/2511.07312v1#A4)

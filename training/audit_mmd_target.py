@@ -55,7 +55,9 @@ def run(args):
             ('fresh_head', False, False)]
     with args.output.open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
-        if args.target_scan:
+        if args.magnet_scan:
+            writer.writerow(['epoch', 'magnet', 'tau', 'starting_ivey', 'target_ivey', 'target_nash_loss'])
+        elif args.target_scan:
             writer.writerow(['epoch', 'starting_ivey', 'target_ivey', 'target_vs_starting_ivey',
                              'starting_nash_loss', 'target_nash_loss'])
         else:
@@ -75,6 +77,19 @@ def run(args):
                 _, _, logits = magnet_model(f, m, legal_tensor)
             magnet = policy.copy()
             magnet[ids] = logits.softmax(-1).numpy()
+            if args.magnet_scan:
+                baseline, _, _ = game.metrics(policy, nash, [])
+                with torch.no_grad():
+                    _, _, logits = model(f, m, legal_tensor)
+                refreshed = magnet.copy()
+                refreshed[ids] = logits.softmax(-1).numpy()
+                for name, anchor, tau in [('scheduled', magnet, .1), ('fresh', refreshed, .1),
+                                          ('scheduled', magnet, .025), ('disabled', magnet, 0)]:
+                    _, target = game.targets(policy, ranges, mass, legal, config['eta'], tau, anchor)
+                    scores, _, _ = game.metrics(target, nash, [])
+                    writer.writerow([epoch, name, tau, baseline['ivey'], scores['ivey'], scores['nash_loss']])
+                stream.flush()
+                continue
             values, target = game.targets(policy, ranges, mass, legal, config['eta'],
                                           config['tau'], magnet)
             if args.target_scan:
@@ -139,7 +154,9 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--epochs', nargs='+', type=int, default=[30, 40, 45, 220])
     parser.add_argument('--steps', nargs='+', type=int, default=[120, 480])
-    parser.add_argument('--target-scan', action='store_true',
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--magnet-scan', action='store_true')
+    modes.add_argument('--target-scan', action='store_true',
                         help='Evaluate direct targets against fresh and starting best responses')
     args = parser.parse_args()
     if min(args.steps) < 1 or min(args.epochs) < 0:
