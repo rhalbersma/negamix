@@ -92,3 +92,33 @@ NeuRD seed use `--seed 7 --steps 800`. For the tabular bound control use
 `--bound 8`; to extend its archive use `--resume --steps 15000 --report 750`.
 Exact runs use no sampled hands. Recorded optimizer updates, elapsed
 wall time, memory and league results refer to the host and run shown.
+
+## Completed information-state controls
+
+The published ±2 tabular control ended at 117.59 mbb/hand exact Ivey
+(152.08 averaged). The ±8 diagnostic crossed 10 at step 18,000 and
+ended at 3.16 at step 22,500 (13.12 averaged). This larger bound is a
+departure from the published configuration. The two small neural
+controls ended at 1,023.42 (2,400 updates, seed 42) and 1,422.28
+(800 updates, seed 7). These pilots do not demonstrate neural convergence.
+
+At 3,000 tabular updates, dynamic damping produced 50.82 averaged exact
+Ivey versus 98.08 holding both coefficients fixed, 84.82 holding only
+the step size fixed, and 75.17 holding only the magnet weight fixed.
+The damped neural PPO run ended at 1,316.83 for its current policy and
+1,873.54 for its EMA after 200 data passes. Constant LR ended at 735.74
+for the current policy while its EMA differed little from the damped
+control. Constant magnet weight ended at 1,398.62. These are short
+single-seed controls with a Leduc-specific clock.
+
+A split-and-resumed neural run reproduced the uninterrupted actor,
+target model and exact realization plans bit-for-bit. Independent
+unit checks cover zero-temperature action values, transformed
+trajectory payoffs, NeuRD direction and categorical-value expectations.
+The exact tabular MMD controls preserve evaluated policies and Ivey
+opponents. Their runner does not serialize in-progress optimizer state.
+The information-state controls and legacy MMD learner are now archival.
+The integrated restart is documented in [Negamix B](negamix-b-design.md).
+
+[Complete learning curves](../results/rnad-exact/curves.svg)
+· [Probability projection and CPU forward latency probes](../results/rnad-exact/policy-probes.json)

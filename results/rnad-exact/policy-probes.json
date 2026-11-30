@@ -1,0 +1,53 @@
+[
+  {
+    "run": "tabular",
+    "checkpoint": 4500,
+    "forward_microseconds": null,
+    "unprojected": {
+      "ivey": 117.59265977617106,
+      "nash_loss": 68.353115365113
+    },
+    "threshold_3pct": {
+      "ivey": 107.81153080173452,
+      "nash_loss": 4.812532750385309
+    },
+    "threshold_3pct_quantum32": {
+      "ivey": 115.95873832702638,
+      "nash_loss": 4.251319904432448
+    }
+  },
+  {
+    "run": "neural",
+    "checkpoint": 2400,
+    "forward_microseconds": 50.97268274994349,
+    "unprojected": {
+      "ivey": 1023.4163301717516,
+      "nash_loss": 589.6465926722539
+    },
+    "threshold_3pct": {
+      "ivey": 1021.120855777486,
+      "nash_loss": 576.4613933179165
+    },
+    "threshold_3pct_quantum32": {
+      "ivey": 1074.4955619176228,
+      "nash_loss": 579.7200836101875
+    }
+  },
+  {
+    "run": "ataraxos",
+    "checkpoint": 200,
+    "forward_microseconds": 105.52867074989081,
+    "unprojected": {
+      "ivey": 1316.8299386730037,
+      "nash_loss": 664.9939973134922
+    },
+    "threshold_3pct": {
+      "ivey": 1316.417856071774,
+      "nash_loss": 660.189940729755
+    },
+    "threshold_3pct_quantum32": {
+      "ivey": 1342.9663976033526,
+      "nash_loss": 665.4707680096976
+    }
+  }
+]
