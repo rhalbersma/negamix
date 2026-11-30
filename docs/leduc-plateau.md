@@ -51,9 +51,11 @@ Each CFR+ iteration updates both. The four-step stale critic is a controlled
 lag proxy for replay. Actual neural replay also mixes five feature/target
 generations and does not implement one stale critic.
 
-CFR+ establishes independent convergence below 1. Baseline MMD regresses
-without approximation, so widening alone cannot resolve the learning-rule
-failure observed in this control. The predictor evaluates a provisional
+CFR+ establishes independent convergence below 1. MMD supplies labels for the policy head in the neural learner. The tabular
+control applies those labels directly as the next policy. Its regression
+shows that exact adoption under this schedule can fail. The fitted network
+may take a different update because of shared weights, feature changes and
+replay. The [matched MMD target audit](mmd-target-audit.md) tests these effects on saved checkpoints. The predictor evaluates a provisional
 policy only during offline training.
 
 ## LP capacity and gradients
