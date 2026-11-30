@@ -130,3 +130,7 @@ Before qualifying new Negamix search work, run the generic explicit-history ladd
 ## Generic balanced root search
 
 The generic search milestone passed direct frozen deployment, negamax, full-depth reference consistency, and root-level equilibrium preservation. Refined two-ply Kuhn repeated a one-shot advantage on converged DCFR across all three seeds. Standard Leduc showed repeatable gains on earlier current policies and seed-dependent shallow wins on converged averages. Local nested safety with changing ancestor reach remains the next architectural gate. Keep the 60-run neural regression before qualifying further search changes. [Results and search contract](generic-search-liftoff.md)
+
+## Counterfactual commitments for nested search
+
+The generic nested composition gate passed across the PR #29 ladder. Descendant certificates are keyed by absolute hero reach and opponent entry-sequence caps. Keep exact-Nash, changed-reach and conflicting-entry checks in the regression suite. Reach-only cache reuse matched independent rebuilds. Complete policy construction is still substantially slower than the PR #30 root path. [Contract, proof and measured results](generic-nested-composition.md)

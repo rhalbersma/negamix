@@ -1,0 +1,114 @@
+{
+  "results": [
+    {
+      "game": "pennies",
+      "cases": 48,
+      "improved": 29,
+      "extra_vs_own_root": 0,
+      "better_than_pr30": 29,
+      "matched_pr30": 48,
+      "pr30_dominance": 0,
+      "training_wins": 8,
+      "final_training_wins": 0,
+      "final_improved": 6,
+      "final_baseline_median": 0.8447836425118371,
+      "final_value_median": 5.551115123125783e-11,
+      "final_ms": 2.5739537995832507,
+      "final_pr30_ms": 0.5677212073351257,
+      "final_bytes": 1228.0
+    },
+    {
+      "game": "rps",
+      "cases": 48,
+      "improved": 36,
+      "extra_vs_own_root": 0,
+      "better_than_pr30": 1,
+      "matched_pr30": 48,
+      "pr30_dominance": 0,
+      "training_wins": 10,
+      "final_training_wins": 0,
+      "final_improved": 6,
+      "final_baseline_median": 0.6910556345357532,
+      "final_value_median": 0.5496904517537926,
+      "final_ms": 2.227111698448425,
+      "final_pr30_ms": 0.5883988022105768,
+      "final_bytes": 1716.0
+    },
+    {
+      "game": "perturbed",
+      "cases": 48,
+      "improved": 34,
+      "extra_vs_own_root": 0,
+      "better_than_pr30": 1,
+      "matched_pr30": 48,
+      "pr30_dominance": 0,
+      "training_wins": 8,
+      "final_training_wins": 0,
+      "final_improved": 6,
+      "final_baseline_median": 0.7472128275565204,
+      "final_value_median": 0.41561996134975576,
+      "final_ms": 2.0400816028995905,
+      "final_pr30_ms": 0.5840211000759155,
+      "final_bytes": 1764.0
+    },
+    {
+      "game": "kuhn",
+      "cases": 48,
+      "improved": 45,
+      "extra_vs_own_root": 42,
+      "better_than_pr30": 36,
+      "matched_pr30": 48,
+      "pr30_dominance": 0,
+      "training_wins": 8,
+      "final_training_wins": 0,
+      "final_improved": 6,
+      "final_baseline_median": 0.550898188417942,
+      "final_value_median": 0.35322279353169894,
+      "final_ms": 5.715295201662229,
+      "final_pr30_ms": 0.40197120761149563,
+      "final_bytes": 12992.0
+    },
+    {
+      "game": "leduc",
+      "cases": 48,
+      "improved": 48,
+      "extra_vs_own_root": 48,
+      "better_than_pr30": 48,
+      "matched_pr30": 48,
+      "pr30_dominance": 0,
+      "training_wins": 1,
+      "final_training_wins": 0,
+      "final_improved": 6,
+      "final_baseline_median": 0.8357998281145751,
+      "final_value_median": 0.8008287424223631,
+      "final_ms": 199.8021607992996,
+      "final_pr30_ms": 0.6771874024707358,
+      "final_bytes": 1884808.0
+    }
+  ],
+  "nash_cases": 28,
+  "nash_worst": 3.469446951953614e-10,
+  "assessed_configurations": 524,
+  "overall_rows": 764,
+  "worst_seat_raise": [
+    0.0,
+    0.0
+  ],
+  "largest_ledger": 1.3704315460216776e-16,
+  "cache": [
+    {
+      "game": "kuhn",
+      "probes": 3,
+      "reuse_us": 42.95400140108541,
+      "rebuild_us": 249.58600261015818,
+      "coefficient_median": 12
+    },
+    {
+      "game": "leduc",
+      "probes": 250,
+      "reuse_us": 50.27050065109506,
+      "rebuild_us": 296.8974986288231,
+      "coefficient_median": 28.0
+    }
+  ]
+}
