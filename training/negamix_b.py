@@ -29,7 +29,7 @@ class PublicFeatures:
                               self.legal[histories], self.vocabulary)
 
 
-def encode_public(game, budget=4096):
+def encode_public(game, budget=4096, enriched=False):
     paths = [()] * game.N
     for h, children in enumerate(game.ch):
         for action, child in enumerate(children):
@@ -55,6 +55,14 @@ def encode_public(game, budget=4096):
                        ('preflop', tuple(t for t in path if t[0] == 0), seat == actor),
                        ('postflop', tuple(t for t in path if t[0] == 1), board, seat == actor),
                        ('size-history', own, opp, path[-2:], seat == actor)]
+            if enriched:
+                crosses.extend([
+                    ('board-position-action', board, i, action_street, action)
+                    for i, (action_street, action) in enumerate(path)
+                ])
+                crosses.extend([('stack-suffix', street, board, 16 - own, path[-3:]),
+                                ('board-preflop', board, seat == actor, tuple(t for t in path if t[0] == 0)),
+                                ('board-pot-last-raise', board, a+b, raise_size, checks)])
             required.update(basics)
             optional.update(crosses)
             bags.append((basics, crosses))
@@ -74,7 +82,7 @@ def encode_public(game, budget=4096):
 
 
 class NegamixB(nn.Module):
-    def __init__(self, budget=4096):
+    def __init__(self, budget=4096, policy_residual=False):
         super().__init__()
         self.transform = nn.EmbeddingBag(budget, 256, mode='sum', include_last_offset=True)
         nn.init.normal_(self.transform.weight, std=.025)
@@ -85,11 +93,28 @@ class NegamixB(nn.Module):
         self.value = nn.Linear(64, 1)
         self.cfv = nn.Linear(64, 6)
         self.policy = nn.Linear(64, 3 * A)
+        self.policy_residual = None
+        if policy_residual:
+            self.policy_residual = nn.EmbeddingBag(budget, 3 * A, mode='sum', include_last_offset=True)
+            nn.init.zeros_(self.policy_residual.weight)
 
-    def forward(self, public):
+    def forward(self, public, conditioning="joint", oracle=None):
         accumulators = (self.transform(public.indices, public.offsets) + self.transform_bias).clamp(0, 1)
         first = self.dense1(accumulators.reshape(-1, 512)).clamp(0, 1)
         log_belief = self.belief(first).masked_fill(~public.valid_deals, -1e9).log_softmax(-1)
-        hidden = self.dense2(torch.cat((first, log_belief.exp()), dim=-1)).clamp(0, 1)
-        logits = self.policy(hidden).reshape(-1, 3, A).masked_fill(~public.legal[:, None, :], -1e9)
+        belief = log_belief.exp()
+        if conditioning == "detached":
+            belief = belief.detach()
+        elif conditioning == "sparse":
+            belief = torch.zeros_like(belief)
+        elif conditioning == "oracle":
+            if oracle is None:
+                raise ValueError("oracle conditioning requires a public joint posterior")
+            belief = oracle
+        hidden = self.dense2(torch.cat((first, belief), dim=-1)).clamp(0, 1)
+        logits = self.policy(hidden)
+        if self.policy_residual is not None:
+            residual = self.policy_residual(public.indices, public.offsets)
+            logits = logits + residual.reshape(-1, 2, 3 * A).sum(1)
+        logits = logits.reshape(-1, 3, A).masked_fill(~public.legal[:, None, :], -1e9)
         return logits, self.value(hidden).squeeze(-1), self.cfv(hidden).reshape(-1, 2, 3), log_belief
