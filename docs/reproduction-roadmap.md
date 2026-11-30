@@ -134,3 +134,5 @@ The generic search milestone passed direct frozen deployment, negamax, full-dept
 ## Counterfactual commitments for nested search
 
 The generic nested composition gate passed across the PR #29 ladder. Descendant certificates are keyed by absolute hero reach and opponent entry-sequence caps. Keep exact-Nash, changed-reach and conflicting-entry checks in the regression suite. Reach-only cache reuse matched independent rebuilds. Complete policy construction is still substantially slower than the PR #30 root path. [Contract, proof and measured results](generic-nested-composition.md)
+
+Persistent incumbents, versioned optimizer resets, depth increases and a three-outcome scout have now been measured. Reuse helps conditional hand latency. The tested deepening schedule remains more expensive than direct full depth, and selective reductions produce seed-dependent quality. The next comparison targets feasible direction generation and incremental branch-map assembly. [Anytime and selective results](generic-nested-refinement.md)
