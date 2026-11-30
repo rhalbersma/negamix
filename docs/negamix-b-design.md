@@ -61,7 +61,7 @@ remains the earlier Ataraxos reproduction milestone.
 The joint head sits between the dense layers. Its nine probabilities
 remain in the computation graph. The NeuRD or PPO objective, scalar
 value MSE, CFV MSE and posterior cross-entropy jointly update the shared
-backbone and belief head. Both strategic heads and the belief loss use
+backbone and belief head. The strategic heads and the belief loss use
 the same optimizer step. CFV errors are weighted by private-rank marginals.
 The current loss adds scalar value MSE, twice the mean of the two
 rank-weighted CFV errors, and 0.1 times posterior cross-entropy. An
@@ -69,7 +69,7 @@ independent test verifies a nonzero gradient from each strategic head to
 the belief-head weights, masking, and minibatch/full-tree equivalence.
 
 The encoder enumerates mandatory state and ordered betting features,
-then fills the remaining vocabulary with deterministic frequency-ranked
+then adds deterministic, frequency-ranked
 public feature conjunctions. Physical deal compatibility is the
 only posterior mask. Training uses the exact expected cross-entropy
 over compatible self-play deals, weighted by public visitation. The
@@ -100,3 +100,20 @@ The first continuations use `--resume --steps 1000 --report 50` for
 NeuRD and `--resume --steps 400 --report 20` for PPO. Checkpoints and
 exact league plans are outside Git. The earlier legacy continuation
 was stopped, including its automatic restarts, and its files retained.
+
+## Pilot results
+
+| Arm | Budget | Best current Ivey | Final current Ivey | Final Nash loss | Final average or EMA Ivey |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R-NaD / NeuRD | 1000 optimizer updates | 1433.09 | 1505.62 | 763.18 | 1464.74 |
+| Regularized PPO | 8800 optimizer updates | 458.49 | 506.79 | 92.52 | 1744.52 |
+
+All performance numbers are in mbb/hand. Both arms are short, single-seed,
+exact-enumeration pilots. Their budgets and update dynamics differ. The
+encoder uses 2,347 distinct public features in the allocated
+4,096-row table, with up to 28 active in a perspective
+accumulator. The remaining sparse rows have no training signal in capped
+8 BB Leduc under this encoder.
+
+[Log-scale curves](../results/negamix-b/curves.svg) ·
+[Final posterior and latency probes](../results/negamix-b/final-probes.json)
