@@ -117,3 +117,21 @@ accumulator. The remaining sparse rows have no training signal in capped
 
 [Log-scale curves](../results/negamix-b/curves.svg) ·
 [Final posterior and latency probes](../results/negamix-b/final-probes.json)
+
+## Nash-reference continuation
+
+The continuation targets current-policy loss at or below 1 mbb/hand
+against the saved Nash reference. Nash and exact Ivey remain evaluation
+only. Exact Ivey measures a different quantity and is reported with the
+Nash score in every row.
+
+The original NeuRD extension keeps its 8,800-update budget. A queued
+continuation resumes that archive through update 14,000 and checks the
+Nash threshold every 200 updates. PPO resumes from pass 400 through
+pass 2,400 and checks the Nash threshold every 40 data passes. These
+limits are the current compute tranches, and do not constitute a
+convergence claim. Both trainers accept `--nash-target 1` on a resumed
+run with the existing training configuration. The threshold is checked
+after the evaluation, checkpoint and league archive are written.
+
+[Latest continuation results](../results/negamix-b/nash-progress.md)
