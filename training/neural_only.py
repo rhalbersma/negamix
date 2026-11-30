@@ -74,7 +74,7 @@ class Game:
         walk((0,0,1,1,2,0,0,-1),[0,0],0);self.N=len(self.s);self.term=np.array(self.term);self.ids=np.flatnonzero(np.array(self.owner)>=0);self.layers=[np.flatnonzero(np.array(self.depth)==d) for d in range(max(self.depth)+1)]
         self.matrix,self.E,self.b,g=build(stack);assert tuple(self.seq)==self.matrix.shape;assert all([(p,ks) for p,ks,j in self.groups[i]]==g[i] for i in range(2))
     @torch.no_grad()
-    def policy(self, model, forward_histories=None, condition_on_joint=False):
+    def policy(self, model, forward_histories=None, condition_on_joint=False, uniform_mix=1e-5):
         r=np.zeros((self.N,2,R));r[0]=1/R;p=np.zeros((self.N,R,A));feat=np.zeros((self.N,2,D),np.float32);mass=np.zeros((self.N,2,R));mask=np.zeros((self.N,A),bool);joint=np.zeros((self.N,R,R));
         for layer in self.layers:
             ids=[j for j in layer if self.owner[j]>=0]
@@ -89,7 +89,7 @@ class Game:
                     outputs = model(*inputs) if forward_histories is None else forward_histories(ids, *inputs)
                 _, _, logits = outputs
                 p[ids] = logits.softmax(-1).numpy()
-                p[ids] = (1-1e-5)*p[ids]+1e-5*mask[ids,None,:]/mask[ids].sum(1)[:,None,None]
+                p[ids] = (1-uniform_mix)*p[ids]+uniform_mix*mask[ids,None,:]/mask[ids].sum(1)[:,None,None]
                 p[ids]/=p[ids].sum(2,keepdims=True)
             for j in layer:
                 i=self.owner[j]
