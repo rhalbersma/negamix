@@ -3,6 +3,7 @@ import argparse
 import copy
 import csv
 import json
+from math import isfinite
 from pathlib import Path
 import resource
 import time
@@ -101,7 +102,7 @@ def run(args):
     params = sum(p.numel() for p in model.parameters())
     start, updates, elapsed = 0, 0, 0.
     league, reports = [], []
-    cfg = {k: v for k, v in vars(args).items() if k not in ('output', 'resume', 'steps', 'report', 'nash')}
+    cfg = {k: v for k, v in vars(args).items() if k not in ('output', 'resume', 'steps', 'report', 'nash', 'nash_target')}
     if args.resume:
         saved = torch.load(args.output / 'resume.pt', weights_only=False)
         saved['config'].setdefault('architecture', 'information')
@@ -155,6 +156,8 @@ def run(args):
                         f, x=plans[0], y=plans[1], ivey0=ivey[0], ivey1=ivey[1]))
                 reports.append(step)
                 league.extend([plans, ivey])
+                if args.nash_target is not None and current['nash_loss'] <= args.nash_target:
+                    break
             if step == args.steps:
                 break
             q, reach, continuation, ranges = regularized_tree(p, p, log_policy(p), *tree, game.term, decks, 0.)
@@ -233,7 +236,10 @@ def main():
     parser.add_argument('--constant-alpha', action='store_true')
     parser.add_argument('--architecture', choices=['information', 'negamix-b'], default='information')
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--nash-target', type=float)
     args = parser.parse_args()
+    if args.nash_target is not None and (not isfinite(args.nash_target) or args.nash_target < 0):
+        parser.error('Nash target must be finite and nonnegative')
     if min(args.steps, args.report, args.lr, args.window) <= 0 or args.alpha < 0:
         parser.error('positive budget, report interval, learning rate and time scale are required')
     run(args)

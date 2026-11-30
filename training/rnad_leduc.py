@@ -3,6 +3,7 @@ import argparse
 import copy
 import csv
 import json
+from math import isfinite
 from pathlib import Path
 import resource
 import time
@@ -175,7 +176,7 @@ def run(args):
     league = []
     start = 0
     elapsed = 0.
-    cfg = {k: v for k, v in vars(args).items() if k not in ('output', 'resume', 'steps', 'report', 'nash')}
+    cfg = {k: v for k, v in vars(args).items() if k not in ('output', 'resume', 'steps', 'report', 'nash', 'nash_target')}
     if args.resume:
         state = torch.load(args.output / 'resume.pt', weights_only=False)
         state['config'].setdefault('bound', 2.)
@@ -247,6 +248,8 @@ def run(args):
                         stream, x=plans[0], y=plans[1], ivey0=ivey[0], ivey1=ivey[1]))
                 reports.append(step)
                 league.extend([plans, ivey])
+                if args.nash_target is not None and scores['nash_loss'] <= args.nash_target:
+                    break
             if step == args.steps:
                 break
             for running, plan in zip(total, plans):
@@ -301,7 +304,10 @@ def main():
     parser.add_argument('--architecture', choices=['information', 'negamix-b'], default='information')
     parser.add_argument('--lr', type=float)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--nash-target', type=float)
     args = parser.parse_args()
+    if args.nash_target is not None and (not isfinite(args.nash_target) or args.nash_target < 0):
+        parser.error('Nash target must be finite and nonnegative')
     if args.lr is None:
         args.lr = .02 if args.mode == 'tabular' else 5e-5
     if min(args.steps, args.interval, args.report, args.lr, args.bound) <= 0 or args.alpha < 0:
