@@ -105,10 +105,12 @@ def check_policy_floor(game, rows, plans):
     return scores
 
 
-def cfr_reference(game, rows, iterations, report_every, output):
+def cfr_reference(game, rows, iterations, report_every, output, initial_regret_bb=0.):
     size = game.seq
     policies = [uniform(r, n) for r,n in zip(rows,size)]
     regrets = [np.zeros(n) for n in size]
+    for regret in regrets:
+        regret[3:] = 2*initial_regret_bb  # cfr_step consumes native chip units.
     totals = [np.zeros(n) for n in size]
     a = game.matrix
     at = a.T.tocsr()
@@ -155,6 +157,7 @@ def cfr_reference(game, rows, iterations, report_every, output):
                 current_confirmed_at=current_gate,average_confirmed_at=average_gate,
                 final_current_streak=current_streak,final_average_streak=average_streak,
                 steps=step,max_steps=iterations,report_every=report_every,checkpoints=checkpoint_count,
+                initial_regret_bb=initial_regret_bb,
                 training_seconds=training,evaluation_seconds=evaluation,
                 evaluation_br_seat_passes=4*checkpoint_count,
                 persistent_strategy_bytes=sum(x.nbytes for x in (*policies,*regrets,*totals)))
@@ -162,21 +165,32 @@ def cfr_reference(game, rows, iterations, report_every, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--archive',required=True,type=Path)
+    parser.add_argument('--archive',type=Path)
+    parser.add_argument('--baseline-only',action='store_true')
     parser.add_argument('--iterations',type=int,default=200000,
                         help='maximum updates, stopping at the confirmed average gate')
     parser.add_argument('--report-every',type=int,default=100)
     parser.add_argument('--curves',required=True,type=Path)
     parser.add_argument('--threads',type=int,default=2)
+    parser.add_argument('--initial-regret-bb',type=float,default=0.)
     args = parser.parse_args()
     if args.iterations<0 or args.report_every<=0 or args.threads<=0:
         parser.error('invalid iteration, cadence or thread count')
+    if not args.baseline_only and args.archive is None:
+        parser.error('--archive is required for the checkpoint audit')
+    clock = perf_counter()
     torch.set_num_threads(args.threads)
     game = Game(16)
     np.testing.assert_allclose(chance(-1).sum(),1.,atol=1e-15)
     np.testing.assert_allclose(sum(chance(rank) for rank in range(3)),
                                chance(-1),atol=1e-15)
     rows = [sequence_arrays(group) for group in game.groups]
+    if args.baseline_only:
+        with args.curves.open('x',newline='') as f:
+            baseline = cfr_reference(game,rows,args.iterations,args.report_every,f,args.initial_regret_bb)
+        baseline['whole_seconds'] = perf_counter()-clock
+        print(json.dumps(baseline,separators=(',',':')))
+        return
     model = restore_checkpoint(game,rows,args.archive)
     with np.load(args.archive/'nash_16.npz') as saved:
         nash = saved['x'],saved['y']
@@ -185,7 +199,7 @@ def main():
         raise ValueError('external reference fails exact BR validation')
     floor = check_policy_floor(game,rows,nash)
     with args.curves.open('x',newline='') as f:
-        baseline = cfr_reference(game,rows,args.iterations,args.report_every,f)
+        baseline = cfr_reference(game,rows,args.iterations,args.report_every,f,args.initial_regret_bb)
     print(json.dumps(dict(
         software=dict(python=platform.python_version(),numpy=np.__version__,
                       torch=torch.__version__,scipy=scipy.__version__,numba=numba.__version__,
