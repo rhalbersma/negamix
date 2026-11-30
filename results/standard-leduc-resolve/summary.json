@@ -1,0 +1,1579 @@
+{
+  "individual_replacements": 570,
+  "individual_accepted": 461,
+  "recursive_configurations": 867,
+  "nash_worst_micro_bb": 6.761258219967203e-08,
+  "max_global_br_rise_chips": 7.682743330406083e-13,
+  "results": [
+    {
+      "checkpoint": "nash",
+      "readout": "exact",
+      "blueprint_seconds": 0.0,
+      "oracle_bootstrap_seconds": 7.31999971321784e-05,
+      "exploit_micro_bb": 3.469446951953614e-10,
+      "seat_improvement_micro_bb": [
+        5.759281940243e-10,
+        1.1796119636642288e-10
+      ],
+      "best_finite": {
+        "depth": null,
+        "budget": 4,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08560642407800062,
+          -0.08560642407799923
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08560642407800062,
+            -0.08560642407799923
+          ],
+          [
+            0.08560642407800062,
+            -0.08560642407799929
+          ]
+        ],
+        "local_seconds": 0.004821562004508451,
+        "node_visits": 52444,
+        "accepted": 22,
+        "rejected": 132,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 135,
+        "deployed_changes": 3,
+        "largest_candidate_excess_chips": 0.17087200357089133,
+        "exploit_micro_bb": 3.3306690738754696e-10,
+        "seat_improvement_micro_bb": [
+          5.48172618408671e-10,
+          1.1796119636642288e-10
+        ],
+        "checkpoint": "nash",
+        "readout": "exact",
+        "complete_seconds": 0.004894762001640629,
+        "delta_micro_bb": -1.3877787807814457e-11
+      },
+      "best_lp": {
+        "depth": 1,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08560642407800062,
+          -0.08560642407799923
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08560642407800229,
+            -0.08560642407799923
+          ],
+          [
+            0.08560642407800229,
+            -0.08560642407799618
+          ]
+        ],
+        "local_seconds": 0.3603561380004976,
+        "node_visits": 9328,
+        "accepted": 151,
+        "rejected": 0,
+        "skipped": 39,
+        "solver_failures": 0,
+        "changed_before_check": 108,
+        "deployed_changes": 108,
+        "largest_candidate_excess_chips": 3.885780586188048e-15,
+        "exploit_micro_bb": 1.5265566588595902e-09,
+        "seat_improvement_micro_bb": [
+          2.1371793224034263e-09,
+          9.159339953157541e-10
+        ],
+        "checkpoint": "nash",
+        "readout": "exact",
+        "complete_seconds": 0.3604293379976298,
+        "delta_micro_bb": 1.1796119636642288e-09
+      },
+      "finite_accepted": 1109,
+      "finite_rejected": 6315,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "seed-0",
+      "readout": "current",
+      "blueprint_seconds": 0.00011281999468337744,
+      "oracle_bootstrap_seconds": 4.406600055517629e-05,
+      "exploit_micro_bb": 473.81901329840434,
+      "seat_improvement_micro_bb": [
+        524.1871393267053,
+        423.45088727010346
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 128,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08645324411686112,
+          -0.0845579680636675
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08642076483940192,
+            -0.0845579680636675
+          ],
+          [
+            0.08642076483940192,
+            -0.08492881251612572
+          ]
+        ],
+        "local_seconds": 0.022260199999436736,
+        "node_visits": 1253794,
+        "accepted": 39,
+        "rejected": 118,
+        "skipped": 33,
+        "solver_failures": 0,
+        "changed_before_check": 151,
+        "deployed_changes": 33,
+        "largest_candidate_excess_chips": 0.0015659406096951711,
+        "exploit_micro_bb": 372.98808081905054,
+        "seat_improvement_micro_bb": [
+          343.5090299526503,
+          402.46713168545085
+        ],
+        "checkpoint": "seed-0",
+        "readout": "current",
+        "complete_seconds": 0.02241708599467529,
+        "delta_micro_bb": -100.8309324793538
+      },
+      "best_lp": {
+        "depth": 2,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08645324411686112,
+          -0.0845579680636675
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08573178912347784,
+            -0.0845579680636675
+          ],
+          [
+            0.08573178912347784,
+            -0.08507422408810156
+          ]
+        ],
+        "local_seconds": 0.3821040780021576,
+        "node_visits": 9614,
+        "accepted": 155,
+        "rejected": 1,
+        "skipped": 34,
+        "solver_failures": 0,
+        "changed_before_check": 124,
+        "deployed_changes": 123,
+        "largest_candidate_excess_chips": 3.593014774594394e-12,
+        "exploit_micro_bb": 164.39125884407102,
+        "seat_improvement_micro_bb": [
+          234.78480579092187,
+          93.99771189722017
+        ],
+        "checkpoint": "seed-0",
+        "readout": "current",
+        "complete_seconds": 0.3822609639973962,
+        "delta_micro_bb": -309.42775445433335
+      },
+      "finite_accepted": 1420,
+      "finite_rejected": 6212,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "seed-0",
+      "readout": "average",
+      "blueprint_seconds": 0.00015800799883436412,
+      "oracle_bootstrap_seconds": 4.584900307236239e-05,
+      "exploit_micro_bb": 0.5955671207036328,
+      "seat_improvement_micro_bb": [
+        0.6760213624723566,
+        0.5151128789349091
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 32,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08560739193714634,
+          -0.08560500966866352
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08560737812544261,
+            -0.08560500966866352
+          ],
+          [
+            0.08560737812544261,
+            -0.0856050133693455
+          ]
+        ],
+        "local_seconds": 0.010595780993753579,
+        "node_visits": 325254,
+        "accepted": 23,
+        "rejected": 136,
+        "skipped": 31,
+        "solver_failures": 0,
+        "changed_before_check": 158,
+        "deployed_changes": 22,
+        "largest_candidate_excess_chips": 0.017455418959337915,
+        "exploit_micro_bb": 0.5911890242765727,
+        "seat_improvement_micro_bb": [
+          0.6714948188046854,
+          0.51088322974846
+        ],
+        "checkpoint": "seed-0",
+        "readout": "average",
+        "complete_seconds": 0.010799637995660305,
+        "delta_micro_bb": -0.0043780964270601075
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08560739193714634,
+          -0.08560500966866352
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.0856064526668866,
+            -0.08560500966866352
+          ],
+          [
+            0.0856064526668866,
+            -0.08560532520348807
+          ]
+        ],
+        "local_seconds": 0.38748301900341175,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 123,
+        "deployed_changes": 123,
+        "largest_candidate_excess_chips": 1.2212453270876722e-15,
+        "exploit_micro_bb": 0.2818658496328563,
+        "seat_improvement_micro_bb": [
+          0.5563493479035508,
+          0.00738235136216181
+        ],
+        "checkpoint": "seed-0",
+        "readout": "average",
+        "complete_seconds": 0.3876868760053185,
+        "delta_micro_bb": -0.3137012710707765
+      },
+      "finite_accepted": 890,
+      "finite_rejected": 6774,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "seed-42",
+      "readout": "current",
+      "blueprint_seconds": 0.0001505760010331869,
+      "oracle_bootstrap_seconds": 3.830800415016711e-05,
+      "exploit_micro_bb": 823.0163865109025,
+      "seat_improvement_micro_bb": [
+        1040.1431662474674,
+        605.8896067743375
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 32,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08681796800102781,
+          -0.0835259024549842
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08655133399528325,
+            -0.0835259024549842
+          ],
+          [
+            0.08655133399528325,
+            -0.0835259024549474
+          ]
+        ],
+        "local_seconds": 0.009292296999774408,
+        "node_visits": 324892,
+        "accepted": 37,
+        "rejected": 122,
+        "skipped": 31,
+        "solver_failures": 0,
+        "changed_before_check": 155,
+        "deployed_changes": 33,
+        "largest_candidate_excess_chips": 0.016478675351055128,
+        "exploit_micro_bb": 756.3578850839637,
+        "seat_improvement_micro_bb": [
+          1040.4316165235489,
+          472.28415364437836
+        ],
+        "checkpoint": "seed-42",
+        "readout": "current",
+        "complete_seconds": 0.009481181004957762,
+        "delta_micro_bb": -66.65850142693887
+      },
+      "best_lp": {
+        "depth": 1,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08681796800102781,
+          -0.0835259024549842
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08586322427278892,
+            -0.0835259024549842
+          ],
+          [
+            0.08586322427278892,
+            -0.08420799620589059
+          ]
+        ],
+        "local_seconds": 0.41611390100297285,
+        "node_visits": 9328,
+        "accepted": 153,
+        "rejected": 0,
+        "skipped": 37,
+        "solver_failures": 0,
+        "changed_before_check": 131,
+        "deployed_changes": 131,
+        "largest_candidate_excess_chips": 7.713274463583275e-13,
+        "exploit_micro_bb": 413.8070167245822,
+        "seat_improvement_micro_bb": [
+          533.4498739739471,
+          294.1641594752173
+        ],
+        "checkpoint": "seed-42",
+        "readout": "current",
+        "complete_seconds": 0.4163027850081562,
+        "delta_micro_bb": -409.20936978632034
+      },
+      "finite_accepted": 1390,
+      "finite_rejected": 6194,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "seed-42",
+      "readout": "average",
+      "blueprint_seconds": 0.00012145300570409745,
+      "oracle_bootstrap_seconds": 3.9989994547795504e-05,
+      "exploit_micro_bb": 0.830178701477502,
+      "seat_improvement_micro_bb": [
+        1.2110038997842354,
+        0.4493535031707685
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 128,
+        "initialization": "cold",
+        "opponent_br_before_chips": [
+          0.08560732848626729,
+          -0.08560400777146138
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08560732675091304,
+            -0.08560400777146138
+          ],
+          [
+            0.08560732675091304,
+            -0.08560400948694386
+          ]
+        ],
+        "local_seconds": 0.028289040994422976,
+        "node_visits": 1263266,
+        "accepted": 24,
+        "rejected": 135,
+        "skipped": 31,
+        "solver_failures": 0,
+        "changed_before_check": 155,
+        "deployed_changes": 20,
+        "largest_candidate_excess_chips": 0.0016704858947332868,
+        "exploit_micro_bb": 0.8293159922956317,
+        "seat_improvement_micro_bb": [
+          1.2105482418700575,
+          0.4480837427212059
+        ],
+        "checkpoint": "seed-42",
+        "readout": "average",
+        "complete_seconds": 0.02845048399467487,
+        "delta_micro_bb": -0.0008627091818702581
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08560732848626729,
+          -0.08560400777146138
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08560664579164423,
+            -0.08560400777146138
+          ],
+          [
+            0.08560664579164423,
+            -0.08560433513852211
+          ]
+        ],
+        "local_seconds": 0.453778273993521,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 118,
+        "deployed_changes": 118,
+        "largest_candidate_excess_chips": 5.639932965095795e-14,
+        "exploit_micro_bb": 0.577663280529328,
+        "seat_improvement_micro_bb": [
+          1.0589292527146688,
+          0.0963973083439873
+        ],
+        "checkpoint": "seed-42",
+        "readout": "average",
+        "complete_seconds": 0.4539397169937729,
+        "delta_micro_bb": -0.2525154209481739
+      },
+      "finite_accepted": 776,
+      "finite_rejected": 6888,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "seed-43",
+      "readout": "current",
+      "blueprint_seconds": 0.00010634099453454837,
+      "oracle_bootstrap_seconds": 4.115200135856867e-05,
+      "exploit_micro_bb": 1127.2835391591407,
+      "seat_improvement_micro_bb": [
+        847.6596824017607,
+        1406.9073959165207
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 64,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08842113141544145,
+          -0.08391199725880488
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.0880754346173015,
+            -0.08391199725880488
+          ],
+          [
+            0.0880754346173015,
+            -0.08391199725880477
+          ]
+        ],
+        "local_seconds": 0.013863871994544752,
+        "node_visits": 633008,
+        "accepted": 38,
+        "rejected": 119,
+        "skipped": 33,
+        "solver_failures": 0,
+        "changed_before_check": 140,
+        "deployed_changes": 21,
+        "largest_candidate_excess_chips": 0.006471882445053534,
+        "exploit_micro_bb": 1040.859339624181,
+        "seat_improvement_micro_bb": [
+          858.0492111354351,
+          1223.669468112927
+        ],
+        "checkpoint": "seed-43",
+        "readout": "current",
+        "complete_seconds": 0.014011364990437869,
+        "delta_micro_bb": -86.4241995349596
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08842113141544145,
+          -0.08391199725880488
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.0856857689114815,
+            -0.08391199725880488
+          ],
+          [
+            0.0856857689114815,
+            -0.08403776398170537
+          ]
+        ],
+        "local_seconds": 0.40493596300075296,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 120,
+        "deployed_changes": 120,
+        "largest_candidate_excess_chips": 1.730837695390619e-13,
+        "exploit_micro_bb": 412.0012324440314,
+        "seat_improvement_micro_bb": [
+          785.381499731605,
+          38.620965156457856
+        ],
+        "checkpoint": "seed-43",
+        "readout": "current",
+        "complete_seconds": 0.4050834559966461,
+        "delta_micro_bb": -715.2823067151093
+      },
+      "finite_accepted": 1444,
+      "finite_rejected": 6124,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "seed-43",
+      "readout": "average",
+      "blueprint_seconds": 0.000106229999801144,
+      "oracle_bootstrap_seconds": 3.9979997382033616e-05,
+      "exploit_micro_bb": 0.5956329539730243,
+      "seat_improvement_micro_bb": [
+        0.8327962433690717,
+        0.35846966457697693
+      ],
+      "best_finite": {
+        "depth": null,
+        "budget": 8,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08560714737284392,
+          -0.08560476484102802
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.0856071438697743,
+            -0.08560476484102802
+          ],
+          [
+            0.0856071438697743,
+            -0.08560476983566062
+          ]
+        ],
+        "local_seconds": 0.005456639002659358,
+        "node_visits": 93196,
+        "accepted": 17,
+        "rejected": 143,
+        "skipped": 30,
+        "solver_failures": 0,
+        "changed_before_check": 159,
+        "deployed_changes": 16,
+        "largest_candidate_excess_chips": 0.07974441296229734,
+        "exploit_micro_bb": 0.593508528420883,
+        "seat_improvement_micro_bb": [
+          0.8299998565941547,
+          0.3570172002476113
+        ],
+        "checkpoint": "seed-43",
+        "readout": "average",
+        "complete_seconds": 0.005602848999842536,
+        "delta_micro_bb": -0.002124425552141318
+      },
+      "best_lp": {
+        "depth": 1,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08560714737284392,
+          -0.08560476484102802
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08560698453563326,
+            -0.08560476484102802
+          ],
+          [
+            0.08560698453563326,
+            -0.08560549539546164
+          ]
+        ],
+        "local_seconds": 0.4245533439971041,
+        "node_visits": 9830,
+        "accepted": 153,
+        "rejected": 6,
+        "skipped": 31,
+        "solver_failures": 0,
+        "changed_before_check": 139,
+        "deployed_changes": 133,
+        "largest_candidate_excess_chips": 1.3228476647419996e-10,
+        "exploit_micro_bb": 0.37228504290443,
+        "seat_improvement_micro_bb": [
+          0.3548765029059986,
+          0.3896935829028614
+        ],
+        "checkpoint": "seed-43",
+        "readout": "average",
+        "complete_seconds": 0.42469955399428727,
+        "delta_micro_bb": -0.2233479110685943
+      },
+      "finite_accepted": 794,
+      "finite_rejected": 6870,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-1",
+      "readout": "current",
+      "blueprint_seconds": 0.00014038199878996238,
+      "oracle_bootstrap_seconds": 3.603399818530306e-05,
+      "exploit_micro_bb": 1352112.077864164,
+      "seat_improvement_micro_bb": [
+        1435634.6361087582,
+        1268589.5196195696
+      ],
+      "best_finite": {
+        "depth": 2,
+        "budget": 128,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          2.302222222222223,
+          3.1062260892344327
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            1.4240452232931158,
+            3.1062260892344327
+          ],
+          [
+            1.4240452232931158,
+            0.6894666065201207
+          ]
+        ],
+        "local_seconds": 0.025570264995621983,
+        "node_visits": 1178290,
+        "accepted": 113,
+        "rejected": 29,
+        "skipped": 48,
+        "solver_failures": 0,
+        "changed_before_check": 123,
+        "deployed_changes": 94,
+        "largest_candidate_excess_chips": 0.0007301852536348286,
+        "exploit_micro_bb": 528377.9574533091,
+        "seat_improvement_micro_bb": [
+          670730.4367442937,
+          386025.4781623246
+        ],
+        "checkpoint": "step-1",
+        "readout": "current",
+        "complete_seconds": 0.02574668099259725,
+        "delta_micro_bb": -823734.1204108549
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          2.302222222222223,
+          3.1062260892344327
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.12346759971653526,
+            3.1062260892344327
+          ],
+          [
+            0.12346759971653526,
+            0.14004112527464957
+          ]
+        ],
+        "local_seconds": 0.3317767240005196,
+        "node_visits": 9328,
+        "accepted": 127,
+        "rejected": 0,
+        "skipped": 63,
+        "solver_failures": 0,
+        "changed_before_check": 102,
+        "deployed_changes": 102,
+        "largest_candidate_excess_chips": 4.85722573273506e-15,
+        "exploit_micro_bb": 65877.18124779621,
+        "seat_improvement_micro_bb": [
+          131754.36249559198,
+          4.3021142204224816e-10
+        ],
+        "checkpoint": "step-1",
+        "readout": "current",
+        "complete_seconds": 0.3319531399974949,
+        "delta_micro_bb": -1286234.8966163679
+      },
+      "finite_accepted": 4912,
+      "finite_rejected": 1365,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-1",
+      "readout": "average",
+      "blueprint_seconds": 0.00015937999705784023,
+      "oracle_bootstrap_seconds": 7.619499956490472e-05,
+      "exploit_micro_bb": 1186805.5555555555,
+      "seat_improvement_micro_bb": [
+        1082812.5000000007,
+        1290798.6111111103
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 16,
+        "initialization": "cold",
+        "opponent_br_before_chips": [
+          2.659722222222222,
+          2.0875
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.85488696112867,
+            2.0875
+          ],
+          [
+            0.85488696112867,
+            0.35357662995774763
+          ]
+        ],
+        "local_seconds": 0.007141076996049378,
+        "node_visits": 136352,
+        "accepted": 109,
+        "rejected": 18,
+        "skipped": 63,
+        "solver_failures": 0,
+        "changed_before_check": 112,
+        "deployed_changes": 94,
+        "largest_candidate_excess_chips": 0.003072215744083062,
+        "exploit_micro_bb": 302115.8977716044,
+        "seat_improvement_micro_bb": [
+          208597.86006267153,
+          395633.9354805373
+        ],
+        "checkpoint": "step-1",
+        "readout": "average",
+        "complete_seconds": 0.007376651992672123,
+        "delta_micro_bb": -884689.6577839511
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          2.659722222222222,
+          2.0875
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.19589459998637232,
+            2.0875
+          ],
+          [
+            0.19589459998637232,
+            0.14004112527464957
+          ]
+        ],
+        "local_seconds": 0.3771850729972357,
+        "node_visits": 9328,
+        "accepted": 133,
+        "rejected": 0,
+        "skipped": 57,
+        "solver_failures": 0,
+        "changed_before_check": 110,
+        "deployed_changes": 110,
+        "largest_candidate_excess_chips": 4.85722573273506e-15,
+        "exploit_micro_bb": 83983.93131525547,
+        "seat_improvement_micro_bb": [
+          167967.86263050968,
+          1.2490009027033011e-09
+        ],
+        "checkpoint": "step-1",
+        "readout": "average",
+        "complete_seconds": 0.37742064799385844,
+        "delta_micro_bb": -1102821.6242403002
+      },
+      "finite_accepted": 4303,
+      "finite_rejected": 2483,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-10",
+      "readout": "current",
+      "blueprint_seconds": 0.00017772700084606186,
+      "oracle_bootstrap_seconds": 7.280900172190741e-05,
+      "exploit_micro_bb": 228686.42359311634,
+      "seat_improvement_micro_bb": [
+        276695.71930637496,
+        180677.12787985773
+      ],
+      "best_finite": {
+        "depth": 2,
+        "budget": 128,
+        "initialization": "cold",
+        "opponent_br_before_chips": [
+          0.466716050778794,
+          0.44802964359367126
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.26239428229029216,
+            0.44802964359367126
+          ],
+          [
+            0.26239428229029216,
+            0.17723080272631925
+          ]
+        ],
+        "local_seconds": 0.028968845996132586,
+        "node_visits": 1292414,
+        "accepted": 84,
+        "rejected": 76,
+        "skipped": 30,
+        "solver_failures": 0,
+        "changed_before_check": 155,
+        "deployed_changes": 79,
+        "largest_candidate_excess_chips": 0.0035423778466229378,
+        "exploit_micro_bb": 109906.27125415285,
+        "seat_improvement_micro_bb": [
+          125458.10579368466,
+          94354.43671462104
+        ],
+        "checkpoint": "step-10",
+        "readout": "current",
+        "complete_seconds": 0.029219381998700555,
+        "delta_micro_bb": -118780.1523389635
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.466716050778794,
+          0.44802964359367126
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.15645176145926887,
+            0.44802964359367126
+          ],
+          [
+            0.15645176145926887,
+            0.046722484161912214
+          ]
+        ],
+        "local_seconds": 0.40706714399857447,
+        "node_visits": 9328,
+        "accepted": 150,
+        "rejected": 0,
+        "skipped": 40,
+        "solver_failures": 0,
+        "changed_before_check": 116,
+        "deployed_changes": 116,
+        "largest_candidate_excess_chips": 1.1530360000122641e-13,
+        "exploit_micro_bb": 50793.56140529527,
+        "seat_improvement_micro_bb": [
+          54309.19360399829,
+          47277.92920659226
+        ],
+        "checkpoint": "step-10",
+        "readout": "current",
+        "complete_seconds": 0.40731768000114243,
+        "delta_micro_bb": -177892.86218782107
+      },
+      "finite_accepted": 3103,
+      "finite_rejected": 4521,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-10",
+      "readout": "average",
+      "blueprint_seconds": 0.00015310099843190983,
+      "oracle_bootstrap_seconds": 5.496299854712561e-05,
+      "exploit_micro_bb": 262644.42432761245,
+      "seat_improvement_micro_bb": [
+        294747.6455866791,
+        230541.20306854576
+      ],
+      "best_finite": {
+        "depth": null,
+        "budget": 128,
+        "initialization": "cold",
+        "opponent_br_before_chips": [
+          0.6471679475043097,
+          0.4034097498061399
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.4269036913027987,
+            0.4034097498061399
+          ],
+          [
+            0.4269036913027987,
+            0.2018491173313018
+          ]
+        ],
+        "local_seconds": 0.02841865700611379,
+        "node_visits": 1292310,
+        "accepted": 99,
+        "rejected": 61,
+        "skipped": 30,
+        "solver_failures": 0,
+        "changed_before_check": 151,
+        "deployed_changes": 90,
+        "largest_candidate_excess_chips": 0.0030372236970951094,
+        "exploit_micro_bb": 157188.20215852512,
+        "seat_improvement_micro_bb": [
+          171134.31800235977,
+          143242.08631469047
+        ],
+        "checkpoint": "step-10",
+        "readout": "average",
+        "complete_seconds": 0.028626721003092825,
+        "delta_micro_bb": -105456.22216908733
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.6471679475043097,
+          0.4034097498061399
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.13115587206662221,
+            0.4034097498061399
+          ],
+          [
+            0.13115587206662221,
+            0.11193079534026118
+          ]
+        ],
+        "local_seconds": 0.3694306730030803,
+        "node_visits": 9328,
+        "accepted": 140,
+        "rejected": 0,
+        "skipped": 50,
+        "solver_failures": 0,
+        "changed_before_check": 123,
+        "deployed_changes": 123,
+        "largest_candidate_excess_chips": 4.85722573273506e-15,
+        "exploit_micro_bb": 60771.666851720845,
+        "seat_improvement_micro_bb": [
+          88848.2164387894,
+          32695.11726465229
+        ],
+        "checkpoint": "step-10",
+        "readout": "average",
+        "complete_seconds": 0.36963873700005934,
+        "delta_micro_bb": -201872.75747589162
+      },
+      "finite_accepted": 3204,
+      "finite_rejected": 4460,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-100",
+      "readout": "current",
+      "blueprint_seconds": 0.00015914999676169828,
+      "oracle_bootstrap_seconds": 5.6865996157284826e-05,
+      "exploit_micro_bb": 37878.82347085641,
+      "seat_improvement_micro_bb": [
+        40981.98146257132,
+        34775.66547914151
+      ],
+      "best_finite": {
+        "depth": 2,
+        "budget": 128,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.15557719500075828,
+          -0.0040619011173326225
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.12291893937253445,
+            -0.0040619011173326225
+          ],
+          [
+            0.12291893937253445,
+            -0.034252114667924605
+          ]
+        ],
+        "local_seconds": 0.028054107999196276,
+        "node_visits": 1292900,
+        "accepted": 67,
+        "rejected": 93,
+        "skipped": 30,
+        "solver_failures": 0,
+        "changed_before_check": 154,
+        "deployed_changes": 61,
+        "largest_candidate_excess_chips": 0.0027900014004114404,
+        "exploit_micro_bb": 22166.70617615246,
+        "seat_improvement_micro_bb": [
+          24576.709387144005,
+          19756.70296516092
+        ],
+        "checkpoint": "step-100",
+        "readout": "current",
+        "complete_seconds": 0.02827012399211526,
+        "delta_micro_bb": -15712.117294703952
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.15557719500075828,
+          -0.0040619011173326225
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08656338460153179,
+            -0.0040619011173326225
+          ],
+          [
+            0.08656338460153179,
+            -0.03420720993182613
+          ]
+        ],
+        "local_seconds": 0.3934167109982809,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 119,
+        "deployed_changes": 119,
+        "largest_candidate_excess_chips": 5.062616992290714e-14,
+        "exploit_micro_bb": 13089.043667426413,
+        "seat_improvement_micro_bb": [
+          16686.85347013292,
+          9491.233864719909
+        ],
+        "checkpoint": "step-100",
+        "readout": "current",
+        "complete_seconds": 0.3936327269911999,
+        "delta_micro_bb": -24789.77980343
+      },
+      "finite_accepted": 2047,
+      "finite_rejected": 5559,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-100",
+      "readout": "average",
+      "blueprint_seconds": 0.00011125700257252902,
+      "oracle_bootstrap_seconds": 3.679600195027888e-05,
+      "exploit_micro_bb": 7878.879550110158,
+      "seat_improvement_micro_bb": [
+        5950.7962757054875,
+        9806.962824514827
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 128,
+        "initialization": "cold",
+        "opponent_br_before_chips": [
+          0.10451993996409131,
+          -0.07300442176365068
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.10003354209326698,
+            -0.07300442176365068
+          ],
+          [
+            0.10003354209326698,
+            -0.07378780879217822
+          ]
+        ],
+        "local_seconds": 0.022777899001084734,
+        "node_visits": 1262448,
+        "accepted": 66,
+        "rejected": 93,
+        "skipped": 31,
+        "solver_failures": 0,
+        "changed_before_check": 153,
+        "deployed_changes": 60,
+        "largest_candidate_excess_chips": 0.003128232885271448,
+        "exploit_micro_bb": 6561.43332527219,
+        "seat_improvement_micro_bb": [
+          5884.083787856015,
+          7238.782862688365
+        ],
+        "checkpoint": "step-100",
+        "readout": "average",
+        "complete_seconds": 0.02292595200560754,
+        "delta_micro_bb": -1317.4462248379677
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.10451993996409131,
+          -0.07300442176365068
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08771113258253732,
+            -0.07300442176365068
+          ],
+          [
+            0.08771113258253732,
+            -0.07300442176364963
+          ]
+        ],
+        "local_seconds": 0.40795637300470844,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 120,
+        "deployed_changes": 120,
+        "largest_candidate_excess_chips": 1.8024470804789416e-13,
+        "exploit_micro_bb": 3676.677704721923,
+        "seat_improvement_micro_bb": [
+          6507.598712631478,
+          845.7566968123679
+        ],
+        "checkpoint": "step-100",
+        "readout": "average",
+        "complete_seconds": 0.40810442600923125,
+        "delta_micro_bb": -4202.201845388235
+      },
+      "finite_accepted": 1584,
+      "finite_rejected": 6080,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-2000",
+      "readout": "current",
+      "blueprint_seconds": 0.00010635000217007473,
+      "oracle_bootstrap_seconds": 3.4731994674075395e-05,
+      "exploit_micro_bb": 1926.7780103526534,
+      "seat_improvement_micro_bb": [
+        1200.5678202611712,
+        2652.9882004441356
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 128,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.0909133283270609,
+          -0.08320621628565028
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.0900293482209692,
+            -0.08320621628565028
+          ],
+          [
+            0.0900293482209692,
+            -0.0833537140785649
+          ]
+        ],
+        "local_seconds": 0.024734270002227277,
+        "node_visits": 1262686,
+        "accepted": 44,
+        "rejected": 115,
+        "skipped": 31,
+        "solver_failures": 0,
+        "changed_before_check": 153,
+        "deployed_changes": 38,
+        "largest_candidate_excess_chips": 0.0036707892075443227,
+        "exploit_micro_bb": 1668.9085356010742,
+        "seat_improvement_micro_bb": [
+          1175.416881650168,
+          2162.40018955198
+        ],
+        "checkpoint": "step-2000",
+        "readout": "current",
+        "complete_seconds": 0.024875351999071427,
+        "delta_micro_bb": -257.8694747515792
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.0909133283270609,
+          -0.08320621628565028
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08561809438927037,
+            -0.08320621628565028
+          ],
+          [
+            0.08561809438927037,
+            -0.08342515003218748
+          ]
+        ],
+        "local_seconds": 0.39840693199948873,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 122,
+        "deployed_changes": 122,
+        "largest_candidate_excess_chips": 1.921796055626146e-13,
+        "exploit_micro_bb": 548.2360892707234,
+        "seat_improvement_micro_bb": [
+          1011.6430766605872,
+          84.82910188085945
+        ],
+        "checkpoint": "step-2000",
+        "readout": "current",
+        "complete_seconds": 0.3985480139963329,
+        "delta_micro_bb": -1378.54192108193
+      },
+      "finite_accepted": 1504,
+      "finite_rejected": 6078,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-2000",
+      "readout": "average",
+      "blueprint_seconds": 0.00012112299737054855,
+      "oracle_bootstrap_seconds": 3.934900450985879e-05,
+      "exploit_micro_bb": 43.43281057087034,
+      "seat_improvement_micro_bb": [
+        40.49026737715927,
+        46.375353764581405
+      ],
+      "best_finite": {
+        "depth": null,
+        "budget": 128,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08570193840518198,
+          -0.0855282071628985
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08570100130520236,
+            -0.0855282071628985
+          ],
+          [
+            0.08570100130520236,
+            -0.0855286830495322
+          ]
+        ],
+        "local_seconds": 0.031655235994549,
+        "node_visits": 1294286,
+        "accepted": 27,
+        "rejected": 133,
+        "skipped": 30,
+        "solver_failures": 0,
+        "changed_before_check": 160,
+        "deployed_changes": 27,
+        "largest_candidate_excess_chips": 0.004049440574886973,
+        "exploit_micro_bb": 43.07956391753909,
+        "seat_improvement_micro_bb": [
+          40.2476000079463,
+          45.91152782713187
+        ],
+        "checkpoint": "step-2000",
+        "readout": "average",
+        "complete_seconds": 0.03181570799642941,
+        "delta_micro_bb": -0.3532466533312473
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08570193840518198,
+          -0.0855282071628985
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08563322823330288,
+            -0.0855282071628985
+          ],
+          [
+            0.08563322823330288,
+            -0.08552820716289655
+          ]
+        ],
+        "local_seconds": 0.5548310769954696,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 120,
+        "deployed_changes": 120,
+        "largest_candidate_excess_chips": 2.826072709183336e-13,
+        "exploit_micro_bb": 26.255267601582588,
+        "seat_improvement_micro_bb": [
+          40.342254031107416,
+          12.16828117205776
+        ],
+        "checkpoint": "step-2000",
+        "readout": "average",
+        "complete_seconds": 0.55499154899735,
+        "delta_micro_bb": -17.17754296928775
+      },
+      "finite_accepted": 789,
+      "finite_rejected": 6875,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-10000",
+      "readout": "current",
+      "blueprint_seconds": 0.00011118700058432296,
+      "oracle_bootstrap_seconds": 3.7165998946875334e-05,
+      "exploit_micro_bb": 1475.9303626115384,
+      "seat_improvement_micro_bb": [
+        1971.7149991984386,
+        980.145726024638
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 128,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08756812267767033,
+          -0.08166440122722418
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08719175114313638,
+            -0.08166440122722418
+          ],
+          [
+            0.08719175114313638,
+            -0.0821461786145316
+          ]
+        ],
+        "local_seconds": 0.024272631999338046,
+        "node_visits": 1253990,
+        "accepted": 38,
+        "rejected": 119,
+        "skipped": 33,
+        "solver_failures": 0,
+        "changed_before_check": 156,
+        "deployed_changes": 37,
+        "largest_candidate_excess_chips": 0.004183902116317251,
+        "exploit_micro_bb": 1261.3931321511923,
+        "seat_improvement_micro_bb": [
+          1754.7921620848367,
+          767.994102217548
+        ],
+        "checkpoint": "step-10000",
+        "readout": "current",
+        "complete_seconds": 0.024420984998869244,
+        "delta_micro_bb": -214.5372304603461
+      },
+      "best_lp": {
+        "depth": 2,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08756812267767033,
+          -0.08166440122722418
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08565298415849693,
+            -0.08166440122722418
+          ],
+          [
+            0.08565298415849693,
+            -0.08330602515611235
+          ]
+        ],
+        "local_seconds": 0.41450366500066593,
+        "node_visits": 9520,
+        "accepted": 155,
+        "rejected": 1,
+        "skipped": 34,
+        "solver_failures": 0,
+        "changed_before_check": 125,
+        "deployed_changes": 124,
+        "largest_candidate_excess_chips": 7.662093182148055e-12,
+        "exploit_micro_bb": 586.7397505961436,
+        "seat_improvement_micro_bb": [
+          862.414846879711,
+          311.0646543125761
+        ],
+        "checkpoint": "step-10000",
+        "readout": "current",
+        "complete_seconds": 0.41465201800019713,
+        "delta_micro_bb": -889.1906120153948
+      },
+      "finite_accepted": 1320,
+      "finite_rejected": 6250,
+      "solver_failures": 0
+    },
+    {
+      "checkpoint": "step-10000",
+      "readout": "average",
+      "blueprint_seconds": 0.00011353100126143545,
+      "oracle_bootstrap_seconds": 4.015000013168901e-05,
+      "exploit_micro_bb": 3.5641672598285545,
+      "seat_improvement_micro_bb": [
+        4.550327875822713,
+        2.5780066438343963
+      ],
+      "best_finite": {
+        "depth": 1,
+        "budget": 128,
+        "initialization": "warm",
+        "opponent_br_before_chips": [
+          0.08561170322093392,
+          -0.08559744655189461
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.08561161030303543,
+            -0.08559744655189461
+          ],
+          [
+            0.08561161030303543,
+            -0.08559746070321167
+          ]
+        ],
+        "local_seconds": 0.022768576003727503,
+        "node_visits": 1263126,
+        "accepted": 27,
+        "rejected": 132,
+        "skipped": 31,
+        "solver_failures": 0,
+        "changed_before_check": 158,
+        "deployed_changes": 26,
+        "largest_candidate_excess_chips": 0.002210950277144852,
+        "exploit_micro_bb": 3.537399955941267,
+        "seat_improvement_micro_bb": [
+          4.531466017407282,
+          2.5433338944752526
+        ],
+        "checkpoint": "step-10000",
+        "readout": "average",
+        "complete_seconds": 0.022922257005120628,
+        "delta_micro_bb": -0.02676730388728732
+      },
+      "best_lp": {
+        "depth": null,
+        "budget": null,
+        "initialization": "lp",
+        "opponent_br_before_chips": [
+          0.08561170322093392,
+          -0.08559744655189461
+        ],
+        "opponent_br_after_each_seat_chips": [
+          [
+            0.0856075867870918,
+            -0.08559744655189461
+          ],
+          [
+            0.0856075867870918,
+            -0.08559744655189372
+          ]
+        ],
+        "local_seconds": 0.4097522900046897,
+        "node_visits": 9328,
+        "accepted": 154,
+        "rejected": 0,
+        "skipped": 36,
+        "solver_failures": 0,
+        "changed_before_check": 120,
+        "deployed_changes": 120,
+        "largest_candidate_excess_chips": 2.1593837828959295e-14,
+        "exploit_micro_bb": 2.5350587995187635,
+        "seat_improvement_micro_bb": [
+          4.5838837133896355,
+          0.48623388564789094
+        ],
+        "checkpoint": "step-10000",
+        "readout": "average",
+        "complete_seconds": 0.40990597100608284,
+        "delta_micro_bb": -1.029108460309791
+      },
+      "finite_accepted": 803,
+      "finite_rejected": 6861,
+      "solver_failures": 1
+    }
+  ],
+  "bounds": [
+    {
+      "checkpoint": "nash",
+      "candidate": "blueprint",
+      "cases": 307,
+      "exact_accepted": 307,
+      "suffix_free_accepted": 267,
+      "conservatively_rejected": 40,
+      "largest_slack_chips": 0.5003764032041828
+    },
+    {
+      "checkpoint": "nash",
+      "candidate": "cfr+128",
+      "cases": 307,
+      "exact_accepted": 56,
+      "suffix_free_accepted": 53,
+      "conservatively_rejected": 3,
+      "largest_slack_chips": 0.4997360248519823
+    },
+    {
+      "checkpoint": "nash",
+      "candidate": "cfr+8",
+      "cases": 307,
+      "exact_accepted": 52,
+      "suffix_free_accepted": 49,
+      "conservatively_rejected": 3,
+      "largest_slack_chips": 0.49563165204826387
+    },
+    {
+      "checkpoint": "nash",
+      "candidate": "lp",
+      "cases": 307,
+      "exact_accepted": 307,
+      "suffix_free_accepted": 267,
+      "conservatively_rejected": 40,
+      "largest_slack_chips": 0.5003764032041828
+    },
+    {
+      "checkpoint": "seed-42-average",
+      "candidate": "blueprint",
+      "cases": 319,
+      "exact_accepted": 319,
+      "suffix_free_accepted": 262,
+      "conservatively_rejected": 57,
+      "largest_slack_chips": 0.5003734754623451
+    },
+    {
+      "checkpoint": "seed-42-average",
+      "candidate": "cfr+128",
+      "cases": 319,
+      "exact_accepted": 52,
+      "suffix_free_accepted": 50,
+      "conservatively_rejected": 2,
+      "largest_slack_chips": 0.49998444908029016
+    },
+    {
+      "checkpoint": "seed-42-average",
+      "candidate": "cfr+8",
+      "cases": 319,
+      "exact_accepted": 36,
+      "suffix_free_accepted": 34,
+      "conservatively_rejected": 2,
+      "largest_slack_chips": 0.4958909681928324
+    },
+    {
+      "checkpoint": "seed-42-average",
+      "candidate": "lp",
+      "cases": 319,
+      "exact_accepted": 307,
+      "suffix_free_accepted": 260,
+      "conservatively_rejected": 47,
+      "largest_slack_chips": 0.5003731541177303
+    }
+  ]
+}
