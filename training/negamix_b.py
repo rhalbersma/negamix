@@ -82,7 +82,7 @@ def encode_public(game, budget=4096, enriched=False):
 
 
 class NegamixB(nn.Module):
-    def __init__(self, budget=4096):
+    def __init__(self, budget=4096, policy_residual=False):
         super().__init__()
         self.transform = nn.EmbeddingBag(budget, 256, mode='sum', include_last_offset=True)
         nn.init.normal_(self.transform.weight, std=.025)
@@ -93,6 +93,10 @@ class NegamixB(nn.Module):
         self.value = nn.Linear(64, 1)
         self.cfv = nn.Linear(64, 6)
         self.policy = nn.Linear(64, 3 * A)
+        self.policy_residual = None
+        if policy_residual:
+            self.policy_residual = nn.EmbeddingBag(budget, 3 * A, mode='sum', include_last_offset=True)
+            nn.init.zeros_(self.policy_residual.weight)
 
     def forward(self, public, conditioning="joint", oracle=None):
         accumulators = (self.transform(public.indices, public.offsets) + self.transform_bias).clamp(0, 1)
@@ -108,5 +112,9 @@ class NegamixB(nn.Module):
                 raise ValueError("oracle conditioning requires a public joint posterior")
             belief = oracle
         hidden = self.dense2(torch.cat((first, belief), dim=-1)).clamp(0, 1)
-        logits = self.policy(hidden).reshape(-1, 3, A).masked_fill(~public.legal[:, None, :], -1e9)
+        logits = self.policy(hidden)
+        if self.policy_residual is not None:
+            residual = self.policy_residual(public.indices, public.offsets)
+            logits = logits + residual.reshape(-1, 2, 3 * A).sum(1)
+        logits = logits.reshape(-1, 3, A).masked_fill(~public.legal[:, None, :], -1e9)
         return logits, self.value(hidden).squeeze(-1), self.cfv(hidden).reshape(-1, 2, 3), log_belief

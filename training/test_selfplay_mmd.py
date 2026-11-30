@@ -43,6 +43,22 @@ class SelfPlayChecks(unittest.TestCase):
                                             allow_unused=True)
             self.assertEqual(gradient is not None, expected)
 
+    def test_residual_is_additive_and_starts_at_zero(self):
+        torch.set_num_threads(1)
+        public = encode_public(Game(16), enriched=True).subset([0, 20, 120])
+        base = NegamixB(len(public.vocabulary))
+        residual = NegamixB(len(public.vocabulary), policy_residual=True)
+        extras = residual.load_state_dict(base.state_dict(), strict=False)
+        self.assertEqual(extras.missing_keys, ['policy_residual.weight'])
+        self.assertFalse(extras.unexpected_keys)
+        self.assertEqual(residual.policy_residual.weight.numel(), 4096 * 18)
+        torch.testing.assert_close(base(public)[0], residual(public)[0])
+        with torch.no_grad():
+            residual.policy_residual.weight[:, 0].fill_(.01)
+        active = public.offsets[2::2] - public.offsets[:-2:2]
+        torch.testing.assert_close(residual(public)[0][:, 0, 0] - base(public)[0][:, 0, 0],
+                                   active.to(torch.float32) * .01)
+
 
 if __name__ == '__main__':
     unittest.main()
