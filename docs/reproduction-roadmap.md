@@ -122,3 +122,7 @@ The integrated restart is documented in [Negamix B](negamix-b-design.md).
 
 [Complete learning curves](../results/rnad-exact/curves.svg)
 · [Probability projection and CPU forward latency probes](../results/rnad-exact/policy-probes.json)
+
+## Permanent neural self-play regression gate
+
+Before qualifying new Negamix search work, run the generic explicit-history ladder through Matching Pennies, RPS, perturbed RPS, Kuhn and standard fixed-limit Leduc. The gate checks 100 consecutive scheduled realization-average measurements below one micro-unit for both alternating CFR+ and signed DCFR, with paired tabular and network-encoded strategic memory at seeds 0, 42 and 43. All 60 primary runs passed. Keep the current-policy readout as a separate diagnostic and retain PR #24's frozen Leduc controls. The next search milestone is generic one-ply integration without changing zero-depth deployment. [Protocol and results](generic-neural-ladder.md)
