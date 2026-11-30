@@ -1,0 +1,20 @@
+[
+  {
+    "arm": "deepnash",
+    "step": 1000,
+    "vocabulary": 2347,
+    "fp32_forward_microseconds": 65.56353324981501,
+    "peak_active_features": 28,
+    "visit_weighted_belief_kl_nats": 0.174867182970047,
+    "uniform_history_kl_nats": 0.7612251043319702
+  },
+  {
+    "arm": "ataraxos",
+    "step": 400,
+    "vocabulary": 2347,
+    "fp32_forward_microseconds": 63.791210500085064,
+    "peak_active_features": 28,
+    "visit_weighted_belief_kl_nats": 0.41550153493881226,
+    "uniform_history_kl_nats": 1.1120715141296387
+  }
+]

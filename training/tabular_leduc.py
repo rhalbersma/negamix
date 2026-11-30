@@ -1,6 +1,9 @@
 """Offline CFR+ and exact tabular MMD diagnostics. SPDX-License-Identifier: BSL-1.0."""
 import argparse
 import csv
+import json
+import resource
+import time
 from pathlib import Path
 
 import numpy as np
@@ -177,9 +180,14 @@ def run(args):
     mass = 0
     a = game.matrix
     transpose = a.T.tocsr()
+    clock = time.perf_counter()
+    league = []
+    if args.archive:
+        args.archive.mkdir(parents=True, exist_ok=False)
     with args.output.open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
-        writer.writerow(['iteration', 'ivey', 'average_ivey', 'nash_loss', 'average_nash_loss'])
+        writer.writerow(['iteration', 'ivey', 'average_ivey', 'nash_loss', 'average_nash_loss',
+                         'seconds', 'hands', 'gradient_updates', 'parameters', 'peak_rss_kib', 'league'])
         for t in range(args.iterations + 1):
             if args.algorithm == 'mmd':
                 for sequence, entries in zip(sequences, mapping):
@@ -194,7 +202,15 @@ def run(args):
             if t % args.report == 0 or t == args.iterations:
                 current, nash_loss = measure(game, seq, (x, y), nash)
                 average, average_nash = measure(game, seq, tuple(z / mass for z in total), nash) if mass else (np.nan, np.nan)
-                writer.writerow([t, current, average, nash_loss, average_nash])
+                historical = [(x @ (a @ away) - home @ (a @ y)) * 250 for home, away in league]
+                writer.writerow([t, current, average, nash_loss, average_nash, time.perf_counter() - clock,
+                                 0, 0, int(sum(n - 3 for n in sizes)),
+                                 resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, json.dumps(historical)])
+                if args.archive:
+                    _, r0 = game.br(a @ y, 0)
+                    _, r1 = game.br(-(transpose @ x), 1)
+                    np.savez_compressed(args.archive / f'league_{t}.npz', x=x, y=y, ivey0=r0, ivey1=r1)
+                    league.extend([(x, y), (r0, r1)])
                 stream.flush()
                 print(args.output.name, t, round(current, 4), round(average, 4), flush=True)
             if t == args.iterations:
@@ -208,12 +224,19 @@ def run(args):
                 if args.refresh and t % args.refresh == 0:
                     magnet = behavior
                 tau = args.tau / np.sqrt(1 + t / args.anneal) if args.anneal else args.tau
+                eta = args.eta
+                if args.damping_window:
+                    clock = 1 + t / args.damping_window
+                    if not args.constant_magnet_weight:
+                        tau = args.tau / clock ** .3
+                    if not args.constant_step:
+                        eta = max(.05 * args.eta, args.eta / clock ** 1.1)
                 q = critic(history[0], children, counts, owner, game.term, decks)
                 seat = t % 2 if args.alternating else -1
                 if args.predictor:
-                    prediction = mmd_step(behavior, q, magnet, counts, owner, args.eta, tau, seat)
+                    prediction = mmd_step(behavior, q, magnet, counts, owner, eta, tau, seat)
                     q = critic(prediction, children, counts, owner, game.term, decks)
-                target = mmd_step(behavior, q, magnet, counts, owner, args.eta, tau, seat)
+                target = mmd_step(behavior, q, magnet, counts, owner, eta, tau, seat)
                 if args.replay > 1:
                     ranges = ranges_for(behavior, children, counts, owner)[game.ids]
                     visit = np.einsum('hi,hij,hj->h', ranges[:, 0], decks[game.ids], ranges[:, 1])
@@ -234,6 +257,7 @@ def main():
     parser.add_argument('algorithm', choices=['cfr+', 'mmd'])
     parser.add_argument('--nash', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--archive', type=Path, help='Archive evaluated plans and exact best responses')
     parser.add_argument('--iterations', type=int, default=2000)
     parser.add_argument('--report', type=int, default=100)
     parser.add_argument('--eta', type=float, default=.25)
@@ -243,6 +267,9 @@ def main():
     parser.add_argument('--alternating', action='store_true')
     parser.add_argument('--lag', type=int, default=0)
     parser.add_argument('--predictor', action='store_true')
+    parser.add_argument('--damping-window', type=float, default=0)
+    parser.add_argument('--constant-step', action='store_true')
+    parser.add_argument('--constant-magnet-weight', action='store_true')
     parser.add_argument('--replay', type=int, default=1)
     parser.add_argument('--average-start', type=int, default=0)
     args = parser.parse_args()
@@ -250,6 +277,9 @@ def main():
         parser.error('invalid averaging interval, reporting interval or lag')
     if args.replay < 1 or (args.replay > 1 and (args.alternating or args.lag)):
         parser.error('target replay requires simultaneous, current-policy target updates')
+    if args.damping_window and (args.damping_window < 0 or args.refresh or args.anneal
+                                or args.algorithm != 'mmd'):
+        parser.error('dynamic damping requires MMD with a fixed magnet and no other schedule')
     run(args)
 
 
