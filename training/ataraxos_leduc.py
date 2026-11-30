@@ -15,7 +15,9 @@ from torch.nn import functional as F
 
 from neural_only import A, Game, chance
 from neural_wide import save_atomic
-from rnad_leduc import full_behavior, infosets, log_policy, policy_for, regularized_values
+from negamix_b import NegamixB, encode_public
+from rnad_leduc import (full_behavior, infosets, log_policy, policy_for,
+                        public_targets, regularized_tree)
 from tabular_leduc import ranges_for, tree_arrays
 
 
@@ -88,7 +90,10 @@ def run(args):
     rho = torch.from_numpy((law / law.sum(-1, keepdims=True)).astype('f'))
     tree = tree_arrays(game)
     decks = np.array([chance(board) for board in game.pub])
-    model = MoveNet(features.shape[-1])
+    integrated = args.architecture == 'negamix-b'
+    public = encode_public(game) if integrated else None
+    observation = public if integrated else features
+    model = NegamixB() if integrated else MoveNet(features.shape[-1])
     ema = copy.deepcopy(model)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     with np.load(args.nash) as ref:
@@ -99,6 +104,7 @@ def run(args):
     cfg = {k: v for k, v in vars(args).items() if k not in ('output', 'resume', 'steps', 'report', 'nash')}
     if args.resume:
         saved = torch.load(args.output / 'resume.pt', weights_only=False)
+        saved['config'].setdefault('architecture', 'information')
         assert saved['config'] == cfg
         start, updates, elapsed = (saved[k] for k in ('step', 'updates', 'elapsed'))
         model.load_state_dict(saved['model'])
@@ -123,13 +129,13 @@ def run(args):
                              'hands', 'gradient_updates', 'seconds', 'parameters', 'peak_rss_kib', 'league'])
         for step in range(start, args.steps + 1):
             with torch.no_grad():
-                raw = model(features)[0].numpy().astype(np.float64)
+                raw = model(observation)[0].reshape(-1, A).numpy().astype(np.float64)
                 behavior = policy_for(raw, law)
             p = full_behavior(game, behavior.reshape(-1, 3, A))
             if step % args.report == 0 or step in (start, args.steps):
                 current, _, _ = game.metrics(p, nash, [])
                 with torch.no_grad():
-                    evaluation = policy_for(ema(features)[0].numpy().astype(np.float64), law)
+                    evaluation = policy_for(ema(observation)[0].reshape(-1, A).numpy().astype(np.float64), law)
                 scores, plans, ivey = game.metrics(full_behavior(game, evaluation.reshape(-1, 3, A)),
                                                    nash, league)
                 wall = elapsed + time.perf_counter() - clock
@@ -151,22 +157,37 @@ def run(args):
                 league.extend([plans, ivey])
             if step == args.steps:
                 break
-            q, reach, _ = regularized_values(p, p, log_policy(p), *tree, game.term, decks, 0.)
+            q, reach, continuation, ranges = regularized_tree(p, p, log_policy(p), *tree, game.term, decks, 0.)
             q = q[game.ids].reshape(-1, A)
             advantage = q - (q * behavior).sum(-1, keepdims=True)
             mass = filtered_mass(advantage, reach[game.ids].ravel(), behavior)
-            target = payoff_distributions(p, *tree, game.term, decks)[game.ids].reshape(-1, 33)
-            selected = np.flatnonzero(mass.sum(-1) > 0)
+            if integrated:
+                public_value, cfv, posterior, _ = public_targets(game, decks, continuation, ranges)
+                joint = posterior.reshape(-1, 3, 3)
+                rank_mass = torch.stack((joint.sum(-1), joint.sum(-2)), dim=1)
+                selected = np.flatnonzero(mass.reshape(-1, 3, A).sum((1, 2)) > 0)
+                batch_size = 128
+            else:
+                target = payoff_distributions(p, *tree, game.term, decks)[game.ids].reshape(-1, 33)
+                target = torch.from_numpy(target.astype('f'))
+                selected = np.flatnonzero(mass.sum(-1) > 0)
+                batch_size = 384
             schedule = 1 + step / args.window
             alpha = args.alpha if args.constant_alpha else args.alpha / schedule ** .3
             optimizer.param_groups[0]['lr'] = (args.lr if args.constant_lr
                                                 else max(.05 * args.lr, args.lr / schedule ** 1.1))
-            old, advantage, mass, target = (torch.from_numpy(x.astype('f'))
-                                            for x in (behavior, advantage, mass, target))
-            for batch in np.array_split(rng.permutation(selected), max(1, int(np.ceil(len(selected) / 384)))):
-                if not len(batch):
+            old, advantage, mass = (torch.from_numpy(x.astype('f'))
+                                    for x in (behavior, advantage, mass))
+            for group in np.array_split(rng.permutation(selected), max(1, int(np.ceil(len(selected) / batch_size)))):
+                if not len(group):
                     continue
-                policy, values = model(features[batch])
+                if integrated:
+                    policy, values, cfv_pred, log_belief = model(public.subset(group))
+                    batch = (3 * group[:, None] + np.arange(3)).ravel()
+                    policy = policy.reshape(-1, A)
+                else:
+                    batch = group
+                    policy, values = model(features[batch])
                 log_p = policy.masked_fill(~mask[batch], -1e9).log_softmax(-1)
                 probabilities = log_p.exp()
                 old_p = old[batch]
@@ -177,9 +198,17 @@ def run(args):
                 visits = weights.sum(-1)
                 behavior_kl = (probabilities * (log_p - old_p.clamp_min(1e-30).log())).sum(-1)
                 magnet_kl = (probabilities * (log_p - rho[batch].clamp_min(1e-30).log())).sum(-1)
-                value_loss = -(target[batch] * F.log_softmax(values, dim=-1)).sum(-1)
-                loss = ((visits * (.1 * behavior_kl + alpha * magnet_kl + value_loss)).sum()
-                        - (weights * surrogate).sum()) / visits.sum()
+                policy_loss = (visits * (.1 * behavior_kl + alpha * magnet_kl)).sum()
+                policy_loss -= (weights * surrogate).sum()
+                if integrated:
+                    cfv_error = (.5 * rank_mass[group] * (cfv_pred - cfv[group]).square()).sum((1, 2))
+                    belief_loss = -(posterior[group] * log_belief).sum(-1)
+                    state_loss = (values - public_value[group]).square() + 2 * cfv_error + .1 * belief_loss
+                    value_term = (visits.reshape(-1, 3).sum(-1) * state_loss).sum()
+                else:
+                    value_loss = -(target[batch] * F.log_softmax(values, dim=-1)).sum(-1)
+                    value_term = (visits * value_loss).sum()
+                loss = (policy_loss + value_term) / visits.sum()
                 optimizer.zero_grad()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), .267)
@@ -202,6 +231,7 @@ def main():
     parser.add_argument('--window', type=float, default=100.)
     parser.add_argument('--constant-lr', action='store_true')
     parser.add_argument('--constant-alpha', action='store_true')
+    parser.add_argument('--architecture', choices=['information', 'negamix-b'], default='information')
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
     if min(args.steps, args.report, args.lr, args.window) <= 0 or args.alpha < 0:

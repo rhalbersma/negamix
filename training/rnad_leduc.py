@@ -14,11 +14,12 @@ from torch import nn
 
 from neural_only import A, Game, chance
 from neural_wide import save_atomic
+from negamix_b import NegamixB, encode_public
 from tabular_leduc import ranges_for, sequence_arrays, realization, tree_arrays
 
 
 @njit
-def regularized_values(policy, behavior, anchor_log, children, counts, owner, terminal, deck, alpha):
+def regularized_tree(policy, behavior, anchor_log, children, counts, owner, terminal, deck, alpha):
     """Return BB action values conditional on acting rank, with full shaped continuation."""
     ranges = ranges_for(behavior, children, counts, owner)
     continuation = terminal / 2
@@ -45,7 +46,32 @@ def regularized_values(policy, behavior, anchor_log, children, counts, owner, te
                     q[h, rank, a] /= reach[h, rank]
         if seat >= 0:
             reach[h] *= ranges[h, seat]
+    return q, reach, continuation, ranges
+
+
+@njit
+def regularized_values(policy, behavior, anchor_log, children, counts, owner, terminal, deck, alpha):
+    q, reach, continuation, _ = regularized_tree(
+        policy, behavior, anchor_log, children, counts, owner, terminal, deck, alpha)
     return q, reach, continuation[0].sum()
+
+
+def public_targets(game, decks, continuation, ranges):
+    ids = game.ids
+    products = ranges[ids, 0, :, None] * ranges[ids, 1, None, :]
+    weights = decks[ids] * products
+    visits = weights.sum(axis=(1, 2))
+    joint = weights / visits[:, None, None]
+    weighted_value = continuation[ids] * products
+    value = weighted_value.sum(axis=(1, 2)) / visits
+    mass0, mass1 = weights.sum(axis=2), weights.sum(axis=1)
+    cfv0 = np.divide(weighted_value.sum(axis=2), mass0, out=np.zeros_like(mass0), where=mass0 > 0)
+    cfv1 = np.divide(-weighted_value.sum(axis=1), mass1, out=np.zeros_like(mass1), where=mass1 > 0)
+    seat0 = (np.array(game.owner)[ids] == 0)
+    cfv = np.where(seat0[:, None, None], np.stack((cfv0, cfv1), axis=1), np.stack((cfv1, cfv0), axis=1))
+    posterior = np.where(seat0[:, None, None], joint, joint.transpose(0, 2, 1))
+    return tuple(torch.from_numpy(a.astype(np.float32)) for a in
+                 (value * np.where(seat0, 1, -1), cfv, posterior.reshape(-1, 9), visits / visits.sum()))
 
 
 def log_policy(probabilities):
@@ -116,7 +142,10 @@ def run(args):
     features, legal = infosets(game)
     tree = tree_arrays(game)
     decks = np.array([chance(board) for board in game.pub])
-    model = InformationNet(features.shape[-1])
+    integrated = args.architecture == 'negamix-b'
+    public = encode_public(game) if integrated else None
+    model = NegamixB() if integrated else InformationNet(features.shape[-1])
+    observation = public if integrated else features
     target_model = copy.deepcopy(model)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, betas=(0., .999), eps=1e-8)
     tabular = args.mode == 'tabular'
@@ -129,7 +158,7 @@ def run(args):
         current = policy_for(logits, legal)
     else:
         with torch.no_grad():
-            current = policy_for(model(features)[0].numpy(), legal)
+            current = policy_for(model(observation)[0].numpy(), legal)
     previous = reference = log_policy(full_behavior(game, current))
     seq = [sequence_arrays(seat) for seat in game.groups]
     mappings = []
@@ -150,6 +179,7 @@ def run(args):
     if args.resume:
         state = torch.load(args.output / 'resume.pt', weights_only=False)
         state['config'].setdefault('bound', 2.)
+        state['config'].setdefault('architecture', 'information')
         assert state['config'] == cfg
         start = state['step']
         logits, previous, reference, total, elapsed = (state[k] for k in (
@@ -180,10 +210,11 @@ def run(args):
             if tabular:
                 current = behavior = policy_for(logits, legal)
             else:
-                raw, value = model(features)
+                prediction = model(observation)
+                raw, value = prediction[:2]
                 current = policy_for(raw.detach().numpy().astype(np.float64), legal)
                 with torch.no_grad():
-                    behavior = policy_for(target_model(features)[0].numpy().astype(np.float64), legal)
+                    behavior = policy_for(target_model(observation)[0].numpy().astype(np.float64), legal)
             full = full_behavior(game, current)
             if step % args.interval == 0 and step > 0 and step != start:
                 previous, reference = reference, log_policy(full_behavior(game, behavior))
@@ -222,8 +253,8 @@ def run(args):
                 running += plan
             fraction = min(1., 2 * (step % args.interval) / args.interval)
             anchor = fraction * reference + (1 - fraction) * previous
-            q, reach, _ = regularized_values(full, full_behavior(game, behavior), anchor,
-                                             *tree, game.term, decks, args.alpha)
+            q, reach, continuation, ranges = regularized_tree(
+                full, full_behavior(game, behavior), anchor, *tree, game.term, decks, args.alpha)
             q = q[game.ids]
             chosen_value = (current * q).sum(axis=-1)
             advantage = q - chosen_value[..., None]
@@ -234,8 +265,19 @@ def run(args):
                 weight = reach[game.ids] / reach.sum()
                 weight = torch.from_numpy(weight.astype(np.float32))
                 direction = torch.from_numpy(direction.astype(np.float32))
-                fitted = torch.from_numpy((behavior * q).sum(-1).astype(np.float32))
-                loss = (weight * ((value - fitted).square() - (direction * raw).sum(-1))).sum()
+                policy_loss = -(weight * (direction * raw).sum(-1)).sum()
+                if integrated:
+                    public_value, cfvs, posterior, visits = public_targets(game, decks, continuation, ranges)
+                    cfv_pred, log_belief = prediction[2:]
+                    rank_mass = posterior.reshape(-1, 3, 3)
+                    rank_mass = torch.stack((rank_mass.sum(-1), rank_mass.sum(-2)), dim=1)
+                    cfv_loss = (.5 * rank_mass * (cfv_pred - cfvs).square()).sum((1, 2))
+                    belief_loss = -(posterior * log_belief).sum(-1)
+                    loss = policy_loss + (visits * ((value - public_value).square()
+                                                    + 2 * cfv_loss + .1 * belief_loss)).sum()
+                else:
+                    fitted = torch.from_numpy((behavior * q).sum(-1).astype(np.float32))
+                    loss = policy_loss + (weight * (value - fitted).square()).sum()
                 optimizer.zero_grad()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1e4)
@@ -256,6 +298,7 @@ def main():
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--alpha', type=float, default=.2)
     parser.add_argument('--bound', type=float, default=2.)
+    parser.add_argument('--architecture', choices=['information', 'negamix-b'], default='information')
     parser.add_argument('--lr', type=float)
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()
@@ -263,6 +306,8 @@ def main():
         args.lr = .02 if args.mode == 'tabular' else 5e-5
     if min(args.steps, args.interval, args.report, args.lr, args.bound) <= 0 or args.alpha < 0:
         parser.error('positive budget, interval and learning rate are required')
+    if args.mode == 'tabular' and args.architecture != 'information':
+        parser.error('the integrated architecture requires neural mode')
     run(args)
 
 
