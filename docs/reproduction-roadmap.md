@@ -1,0 +1,94 @@
+# Search-free learning reproduction in capped Leduc
+
+The order is DeepNash R-NaD and NeuRD, Ataraxos policy-value learning,
+separate beliefs, single-step search, and then recursive Negamix search.
+The first target is exact Ivey below 10 mbb/hand with a one-forward-pass
+agent, with 1 mbb/hand as the stretch target. The hybrid MMD-target
+archive was retained and its continuation was paused to free CPU.
+
+## DeepNash source audit and Leduc control
+
+Perolat et al., supplementary R-NaD, pp. 27–32 and Table 2, use
+zero-sum transformed rewards, a V-trace estimator, NeuRD directly on
+logits, a scalar critic, persistent Adam (betas 0 and .999, epsilon
+1e-8, learning rate 5e-5), logit threshold 2, and target EMA .001.
+At each outer boundary the previous target policy replaces the
+reference. The first half of the next interval interpolates the previous
+and new reward transformations. The original actor-critic uses three
+action heads because Stratego has multiple action phases. Leduc uses
+one masked head and one scalar value head. We keep the learned policy
+search-free. The original competition postprocessing includes a tactical
+lookahead filter, and the original late-training projection thresholds
+and discretizes action probabilities.
+[DeepNash paper and supplement](https://arxiv.org/pdf/2206.15378)
+
+The exact critic adds `-0.2 log(pi(a|I)/ref(a|I))` to the acting
+player and the opposite to the opponent at every action. The recursion
+includes future transformed rewards and exact compatible-card chance
+weights. Interpolating the **rewards** gives a linear blend of reference
+log-probabilities in this exact recursion. The neural control evaluates
+the target network's continuation and reach and uses the current policy's
+log ratio for shaping. It uses exact conditional values in place of
+trajectory V-trace and a full reach-weighted batch per update. The
+500-step reference interval is a Leduc pilot choice. Original Stratego
+training used 10k, 100k and 35k learner-step phases. These runs omit
+late-training probability projection. The bound-8 arm explicitly
+changes the published logit threshold as a diagnostic. Its tabular
+update uses a 0.02 logit step and no shared neural optimizer.
+
+Inputs encode own rank, public rank, the entire ordered public betting
+sequence, seat, contributions, and public betting state. They contain
+no range features. Evaluate the current policy and its running
+realization-plan average against the existing LP and exact best response.
+Archive the evaluated current plan and both exact Ivey plans. Neither
+LP values nor league opponents enter training.
+
+## Ataraxos source audit and Leduc controls
+
+Sokota et al. use a clipped PPO surrogate with behavior-policy reverse
+KL .1 and a separate reverse KL to a fixed rule-based exploratory policy.
+The move paper's preprint uses magnet coefficient `0.05/t**0.3` and a
+clipped inverse-power move learning rate with exponent 1.1. It trains
+categorical values on distributional lambda returns. The move training
+pass uses advantage filtering (top quartile and magnitude at least .01),
+gradient clipping .267, and an EMA with new-weight fraction .001 per
+data collection iteration. The separate belief model and rollouts are
+later research milestones.
+[Ataraxos Nature Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13626944/)
+· [Ataraxos preprint, Appendix D](https://arxiv.org/html/2511.07312v1#A4)
+
+The Leduc control uses uniform-legal magnet, exact BB advantages and
+categorical terminal half-BB payoffs, with the same policy/value loss
+weighting. It replaces sampled move data with its exact expected
+visitation mass and makes one pass through the retained information
+states. The behavior policy is frozen for that pass. The Leduc schedule
+uses clock `1 + step/100` with initial Adam rate 1e-4, floor 5e-6,
+and initial magnet coefficient .05. Both constant-rate and
+constant-regularization controls are run independently. The categorical
+value head has 33 bins for payoffs −16 through 16 half-BB.
+The tabular MMD schedule is a separate controlled diagnostic. Its
+clock is `1 + step/500`, initial step .25 and temperature .1, with
+fixed uniform magnet. Tabular MMD and finite neural PPO optimization
+take different updates.
+
+## Reproduce
+
+Use the pinned CPU dependencies from the prior experiments and set
+`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`. Set `NASH` to the existing
+`nash_16.npz` and `OUT` to a fresh workspace directory.
+
+```sh
+python -m unittest discover -s training -p test_rnad_leduc.py
+python training/rnad_leduc.py tabular --nash "$NASH" --output "$OUT/tabular" --steps 4500 --report 150
+python training/rnad_leduc.py neural --nash "$NASH" --output "$OUT/neural" --steps 2400 --report 100
+python training/ataraxos_leduc.py --nash "$NASH" --output "$OUT/ataraxos" --steps 200 --report 20
+python training/tabular_leduc.py mmd --nash "$NASH" --output "$OUT/damped.csv" --archive "$OUT/damped-league" --iterations 3000 --report 150 --refresh 0 --damping-window 500
+```
+
+For neural PPO controls append `--constant-lr` or `--constant-alpha`.
+For tabular controls omit `--damping-window` to hold both quantities fixed,
+or append `--constant-step` or `--constant-magnet-weight`. For the second
+NeuRD seed use `--seed 7 --steps 800`. For the tabular bound control use
+`--bound 8`; to extend its archive use `--resume --steps 15000 --report 750`.
+Exact runs use no sampled hands. Recorded optimizer updates, elapsed
+wall time, memory and league results refer to the host and run shown.
