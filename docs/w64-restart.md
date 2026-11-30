@@ -17,3 +17,19 @@ python training/plot_neural_wide.py runs/w64-restart/results.json results/w64-re
 After an interruption, give the first command the same output directory and add `--resume`. Put the run directory on persistent storage and use a single writer. The resume state stores the current model, magnet, replay and NumPy RNG. The initial state and every completed training epoch update the resume file atomically. Every evaluated model and its corresponding policy and exact Ivey opponents are archived by epoch. Keep the whole directory, including the Nash reference.
 
 Assess plateaus using matched training windows and checkpoint forks. Keep the baseline running and hold the game, width, optimizer settings, seed, and hand budget fixed when evaluating any one-factor ablation.
+
+## First plateau and step-size ablation
+
+Exact Ivey reached 651.41 mbb/hand at epoch 39, then rose to 710.91 at epoch 60 while head-to-head loss against the Nash reference continued to fall. The offline mirror-descent target itself regressed on exact Ivey in this interval. The following diagnostic treats its per-history action probabilities as a fixed tabular strategy for exact evaluation.
+
+| Epoch | Neural policy | One exact MMD target |
+| ---: | ---: | ---: |
+| 20 | 917.54 | 866.89 |
+| 30 | 730.99 | 695.24 |
+| 35 | 677.47 | 653.65 |
+| 40 | 653.31 | 672.39 |
+| 45 | 661.01 | 694.27 |
+
+The fork copies the epoch-62 resume state and historical files. It changes only the MMD step size from 0.25 to 0.125 in the copied state's `config['eta']` and supplies `--eta .125 --epochs 82 --resume`. The copy retains the initial model, magnet, replay, and RNG. The 20-epoch comparison holds the hand and update budgets fixed. Matched initial randomness does not imply identical visitation or replay samples after the policies diverge.
+
+A continuation test from epoch 26 reproduced the uninterrupted epoch-27 model tensors and exact Ivey realization arrays bit for bit on this CPU environment.
