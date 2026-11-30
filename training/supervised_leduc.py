@@ -118,7 +118,7 @@ def train(args):
     parameters = sum(p.numel() for p in all_parameters)
     args.output.mkdir(parents=True, exist_ok=False)
     with (args.output / 'progress.csv').open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['epoch', 'ivey', 'nash_loss', 'parameters'])
         for epoch in range(args.epochs + 1):
             policy, ranges, features, mass, mask, joint = game.policy(model, predict)

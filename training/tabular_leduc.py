@@ -178,7 +178,7 @@ def run(args):
     a = game.matrix
     transpose = a.T.tocsr()
     with args.output.open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['iteration', 'ivey', 'average_ivey', 'nash_loss', 'average_nash_loss'])
         for t in range(args.iterations + 1):
             if args.algorithm == 'mmd':

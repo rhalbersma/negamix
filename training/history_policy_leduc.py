@@ -59,7 +59,7 @@ def main():
     weights = (reach > 1e-8).float()
     args.output.mkdir(parents=True, exist_ok=False)
     with (args.output / 'progress.csv').open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['step', 'ivey', 'nash_loss', 'parameters'])
         for step in range(args.iterations + 1):
             logits = model.logits(idx, legal)

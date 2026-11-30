@@ -47,6 +47,9 @@ def main():
         ax.legend(fontsize=8)
         ax.grid(axis='y', which='major', alpha=.25)
     fig.savefig(args.output, metadata={'Date': None})
+    if args.output.suffix.lower() == '.svg':
+        svg = args.output.read_text()
+        args.output.write_text('\n'.join(line.rstrip() for line in svg.splitlines()) + '\n')
 
 
 if __name__ == '__main__':
