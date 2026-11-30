@@ -1,0 +1,1738 @@
+{
+  "policies": [
+    {
+      "checkpoint": "seed-0",
+      "readout": "current",
+      "step": 40600,
+      "policy_seconds": 0.00017722700431477278,
+      "exploit_micro_bb": 473.81901329840434,
+      "seat_improvement_micro_bb": [
+        524.1871393267053,
+        423.45088727010346
+      ],
+      "training_decoder_micro_bb": 473.8190127630132,
+      "best_by_depth": [
+        {
+          "checkpoint": "seed-0",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 16,
+          "exploit_micro_bb": 22588.815160723516,
+          "inference_seconds": 0.000879454004461877,
+          "local_node_visits": 32768
+        },
+        {
+          "checkpoint": "seed-0",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 64,
+          "exploit_micro_bb": 16868.64863359,
+          "inference_seconds": 0.003376407010364346,
+          "local_node_visits": 233984
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "seed-0",
+      "readout": "average",
+      "step": 40600,
+      "policy_seconds": 0.00016709199553588405,
+      "exploit_micro_bb": 0.5955671207036328,
+      "seat_improvement_micro_bb": [
+        0.6760213624723566,
+        0.5151128789349091
+      ],
+      "training_decoder_micro_bb": 0.5955671202040325,
+      "best_by_depth": [
+        {
+          "checkpoint": "seed-0",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 128,
+          "exploit_micro_bb": 9681.82649449123,
+          "inference_seconds": 0.004106495995074511,
+          "local_node_visits": 262144
+        },
+        {
+          "checkpoint": "seed-0",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 32,
+          "exploit_micro_bb": 10557.821155935912,
+          "inference_seconds": 0.0019327919944771565,
+          "local_node_visits": 116992
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "seed-42",
+      "readout": "current",
+      "step": 47600,
+      "policy_seconds": 0.00017028699949150905,
+      "exploit_micro_bb": 823.0163865109025,
+      "seat_improvement_micro_bb": [
+        1040.1431662474674,
+        605.8896067743375
+      ],
+      "training_decoder_micro_bb": 823.0163865120543,
+      "best_by_depth": [
+        {
+          "checkpoint": "seed-42",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 56861.50716579127,
+          "inference_seconds": 0.0004074950047652237,
+          "local_node_visits": 2048
+        },
+        {
+          "checkpoint": "seed-42",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 16,
+          "exploit_micro_bb": 19941.011428367114,
+          "inference_seconds": 0.0011453260012785904,
+          "local_node_visits": 58496
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "seed-42",
+      "readout": "average",
+      "step": 47600,
+      "policy_seconds": 0.0001229350018547848,
+      "exploit_micro_bb": 0.830178701477502,
+      "seat_improvement_micro_bb": [
+        1.2110038997842354,
+        0.4493535031707685
+      ],
+      "training_decoder_micro_bb": 0.8301787006725903,
+      "best_by_depth": [
+        {
+          "checkpoint": "seed-42",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 64,
+          "exploit_micro_bb": 13833.7946270536,
+          "inference_seconds": 0.002276880004501436,
+          "local_node_visits": 131072
+        },
+        {
+          "checkpoint": "seed-42",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 128,
+          "exploit_micro_bb": 14718.42127229385,
+          "inference_seconds": 0.007197913000709377,
+          "local_node_visits": 467968
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "seed-43",
+      "readout": "current",
+      "step": 27400,
+      "policy_seconds": 0.00015888000052655116,
+      "exploit_micro_bb": 1127.2835391591407,
+      "seat_improvement_micro_bb": [
+        847.6596824017607,
+        1406.9073959165207
+      ],
+      "training_decoder_micro_bb": 1127.2835391590713,
+      "best_by_depth": [
+        {
+          "checkpoint": "seed-43",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 16,
+          "exploit_micro_bb": 36650.874333442385,
+          "inference_seconds": 0.0008529349943273701,
+          "local_node_visits": 32768
+        },
+        {
+          "checkpoint": "seed-43",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 16,
+          "exploit_micro_bb": 22591.580372951114,
+          "inference_seconds": 0.0011648560030153021,
+          "local_node_visits": 58496
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "seed-43",
+      "readout": "average",
+      "step": 27400,
+      "policy_seconds": 0.00010924500384135172,
+      "exploit_micro_bb": 0.5956329539730243,
+      "seat_improvement_micro_bb": [
+        0.8327962433690717,
+        0.35846966457697693
+      ],
+      "training_decoder_micro_bb": 0.595632953598324,
+      "best_by_depth": [
+        {
+          "checkpoint": "seed-43",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 64,
+          "exploit_micro_bb": 15146.93339958441,
+          "inference_seconds": 0.002348329006053973,
+          "local_node_visits": 131072
+        },
+        {
+          "checkpoint": "seed-43",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 32,
+          "exploit_micro_bb": 13255.624737161075,
+          "inference_seconds": 0.0018239979981444776,
+          "local_node_visits": 116992
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "step-1",
+      "readout": "current",
+      "step": 1,
+      "policy_seconds": 0.00012447799963410944,
+      "exploit_micro_bb": 1352112.077864164,
+      "seat_improvement_micro_bb": [
+        1435634.6361087582,
+        1268589.5196195696
+      ],
+      "training_decoder_micro_bb": 1372576.8872354599,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-1",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 64,
+          "exploit_micro_bb": 629061.6875675851,
+          "inference_seconds": 0.0022964590025367215,
+          "local_node_visits": 131072
+        },
+        {
+          "checkpoint": "step-1",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "cold",
+          "iterations": 16,
+          "exploit_micro_bb": 283913.7728685144,
+          "inference_seconds": 0.0011343799997121096,
+          "local_node_visits": 58496
+        }
+      ],
+      "improved": 80,
+      "worsened": 16,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "step-1",
+      "readout": "average",
+      "step": 1,
+      "policy_seconds": 0.00016270500054815784,
+      "exploit_micro_bb": 1186805.5555555555,
+      "seat_improvement_micro_bb": [
+        1082812.5000000007,
+        1290798.6111111103
+      ],
+      "training_decoder_micro_bb": 1186805.5555555555,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-1",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 8,
+          "exploit_micro_bb": 307559.9683505179,
+          "inference_seconds": 0.0006494579938589595,
+          "local_node_visits": 16384
+        },
+        {
+          "checkpoint": "step-1",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 8,
+          "exploit_micro_bb": 263745.5721131362,
+          "inference_seconds": 0.0007624290010426193,
+          "local_node_visits": 29248
+        }
+      ],
+      "improved": 91,
+      "worsened": 5,
+      "below_one": 0,
+      "training_equivalence": {
+        "target_micro_bb": 263745.5721131362,
+        "additional_updates": 9,
+        "additional_training_seconds": 0.001192904994240962,
+        "search_inference_seconds": 0.0007624290010426193
+      }
+    },
+    {
+      "checkpoint": "step-10",
+      "readout": "current",
+      "step": 10,
+      "policy_seconds": 0.0002258199965581298,
+      "exploit_micro_bb": 228686.42359311634,
+      "seat_improvement_micro_bb": [
+        276695.71930637496,
+        180677.12787985773
+      ],
+      "training_decoder_micro_bb": 228686.42359306317,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-10",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 233006.4677498229,
+          "inference_seconds": 0.0004777189969900064,
+          "local_node_visits": 2048
+        },
+        {
+          "checkpoint": "step-10",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 4,
+          "exploit_micro_bb": 221797.14705138438,
+          "inference_seconds": 0.0006632089935010299,
+          "local_node_visits": 14624
+        }
+      ],
+      "improved": 2,
+      "worsened": 94,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "step-10",
+      "readout": "average",
+      "step": 10,
+      "policy_seconds": 0.00012295500346226618,
+      "exploit_micro_bb": 262644.42432761245,
+      "seat_improvement_micro_bb": [
+        294747.6455866791,
+        230541.20306854576
+      ],
+      "training_decoder_micro_bb": 262644.42432761204,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-10",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 128,
+          "exploit_micro_bb": 264792.6299873388,
+          "inference_seconds": 0.004065083005116321,
+          "local_node_visits": 262144
+        },
+        {
+          "checkpoint": "step-10",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "neural-16",
+          "initialization": "warm",
+          "iterations": 16,
+          "exploit_micro_bb": 228272.65570700105,
+          "inference_seconds": 0.001180849998490885,
+          "local_node_visits": 58496
+        }
+      ],
+      "improved": 2,
+      "worsened": 94,
+      "below_one": 0,
+      "training_equivalence": {
+        "target_micro_bb": 228272.65570700105,
+        "additional_updates": 2,
+        "additional_training_seconds": 0.00023993099603103474,
+        "search_inference_seconds": 0.001180849998490885
+      }
+    },
+    {
+      "checkpoint": "step-100",
+      "readout": "current",
+      "step": 100,
+      "policy_seconds": 0.00015462299779755995,
+      "exploit_micro_bb": 37878.82347085641,
+      "seat_improvement_micro_bb": [
+        40981.98146257132,
+        34775.66547914151
+      ],
+      "training_decoder_micro_bb": 37878.823470855124,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-100",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 84067.47732460593,
+          "inference_seconds": 0.00048795599286677316,
+          "local_node_visits": 2048
+        },
+        {
+          "checkpoint": "step-100",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 84067.47732461875,
+          "inference_seconds": 0.00043223099055467173,
+          "local_node_visits": 3656
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "step-100",
+      "readout": "average",
+      "step": 100,
+      "policy_seconds": 0.0001564960039104335,
+      "exploit_micro_bb": 7878.879550110158,
+      "seat_improvement_micro_bb": [
+        5950.7962757054875,
+        9806.962824514827
+      ],
+      "training_decoder_micro_bb": 7878.879550109699,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-100",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 176719.09212391215,
+          "inference_seconds": 0.0004050110073876567,
+          "local_node_visits": 2048
+        },
+        {
+          "checkpoint": "step-100",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 176719.09212391215,
+          "inference_seconds": 0.0004290270007913932,
+          "local_node_visits": 3656
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0,
+      "training_equivalence": {
+        "target_micro_bb": 176719.09212391215,
+        "additional_updates": 0,
+        "additional_training_seconds": 0.0,
+        "search_inference_seconds": 0.0004050110073876567
+      }
+    },
+    {
+      "checkpoint": "step-2000",
+      "readout": "current",
+      "step": 2000,
+      "policy_seconds": 0.00017326099623460323,
+      "exploit_micro_bb": 1926.7780103526534,
+      "seat_improvement_micro_bb": [
+        1200.5678202611712,
+        2652.9882004441356
+      ],
+      "training_decoder_micro_bb": 1926.7780103494893,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-2000",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 8,
+          "exploit_micro_bb": 58464.06767145896,
+          "inference_seconds": 0.0006178410039865412,
+          "local_node_visits": 16384
+        },
+        {
+          "checkpoint": "step-2000",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 16,
+          "exploit_micro_bb": 29078.410640316244,
+          "inference_seconds": 0.001162350999948103,
+          "local_node_visits": 58496
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "step-2000",
+      "readout": "average",
+      "step": 2000,
+      "policy_seconds": 0.00016864400095073506,
+      "exploit_micro_bb": 43.43281057087034,
+      "seat_improvement_micro_bb": [
+        40.49026737715927,
+        46.375353764581405
+      ],
+      "training_decoder_micro_bb": 43.43281057106463,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-2000",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 8,
+          "exploit_micro_bb": 25529.58800265913,
+          "inference_seconds": 0.0006218470007297583,
+          "local_node_visits": 16384
+        },
+        {
+          "checkpoint": "step-2000",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 64,
+          "exploit_micro_bb": 18584.60993622721,
+          "inference_seconds": 0.003445661008299794,
+          "local_node_visits": 233984
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0,
+      "training_equivalence": {
+        "target_micro_bb": 18584.60993622721,
+        "additional_updates": 0,
+        "additional_training_seconds": 0.0,
+        "search_inference_seconds": 0.003445661008299794
+      }
+    },
+    {
+      "checkpoint": "step-10000",
+      "readout": "current",
+      "step": 10000,
+      "policy_seconds": 0.0001652589999139309,
+      "exploit_micro_bb": 1475.9303626115384,
+      "seat_improvement_micro_bb": [
+        1971.7149991984386,
+        980.145726024638
+      ],
+      "training_decoder_micro_bb": 1475.9303625949544,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-10000",
+          "readout": "current",
+          "depth": 1,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 50000.16228443038,
+          "inference_seconds": 0.00042554200626909733,
+          "local_node_visits": 2048
+        },
+        {
+          "checkpoint": "step-10000",
+          "readout": "current",
+          "depth": 2,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 1,
+          "exploit_micro_bb": 50000.16228443057,
+          "inference_seconds": 0.0004389220048324205,
+          "local_node_visits": 3656
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    },
+    {
+      "checkpoint": "step-10000",
+      "readout": "average",
+      "step": 10000,
+      "policy_seconds": 0.00017943100101547316,
+      "exploit_micro_bb": 3.5641672598285545,
+      "seat_improvement_micro_bb": [
+        4.550327875822713,
+        2.5780066438343963
+      ],
+      "training_decoder_micro_bb": 3.56416725948161,
+      "best_by_depth": [
+        {
+          "checkpoint": "step-10000",
+          "readout": "average",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 16,
+          "exploit_micro_bb": 16333.095251920906,
+          "inference_seconds": 0.0008657449943711981,
+          "local_node_visits": 32768
+        },
+        {
+          "checkpoint": "step-10000",
+          "readout": "average",
+          "depth": 2,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 128,
+          "exploit_micro_bb": 13760.357430700851,
+          "inference_seconds": 0.006662649990175851,
+          "local_node_visits": 467968
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0,
+      "training_equivalence": {
+        "target_micro_bb": 13760.357430700851,
+        "additional_updates": 0,
+        "additional_training_seconds": 0.0,
+        "search_inference_seconds": 0.006662649990175851
+      }
+    },
+    {
+      "checkpoint": "nash",
+      "readout": "exact",
+      "step": 0,
+      "policy_seconds": 0.0,
+      "exploit_micro_bb": 3.469446951953614e-10,
+      "seat_improvement_micro_bb": [
+        5.759281940243e-10,
+        1.1796119636642288e-10
+      ],
+      "best_by_depth": [
+        {
+          "checkpoint": "nash",
+          "readout": "exact",
+          "depth": 1,
+          "leaves": "exact",
+          "initialization": "warm",
+          "iterations": 128,
+          "exploit_micro_bb": 17123.90810234017,
+          "inference_seconds": 0.0040944489956018515,
+          "local_node_visits": 262144
+        },
+        {
+          "checkpoint": "nash",
+          "readout": "exact",
+          "depth": 2,
+          "leaves": "neural-128",
+          "initialization": "warm",
+          "iterations": 4,
+          "exploit_micro_bb": 46938.75344169271,
+          "inference_seconds": 0.0006305589995463379,
+          "local_node_visits": 14624
+        }
+      ],
+      "improved": 0,
+      "worsened": 96,
+      "below_one": 0
+    }
+  ],
+  "successful_average_aggregate": [
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 1,
+      "median_inference_seconds": 0.00037962200440233573,
+      "median_exploit_micro_bb": 1592799.0198312108,
+      "node_visits": 2048,
+      "cfv_dots": 1857
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 2,
+      "median_inference_seconds": 0.0003985799994552508,
+      "median_exploit_micro_bb": 925964.5212755057,
+      "node_visits": 4096,
+      "cfv_dots": 3714
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 4,
+      "median_inference_seconds": 0.0004465630045160651,
+      "median_exploit_micro_bb": 611260.5113831188,
+      "node_visits": 8192,
+      "cfv_dots": 7428
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 8,
+      "median_inference_seconds": 0.0006067539943614975,
+      "median_exploit_micro_bb": 419435.6768824218,
+      "node_visits": 16384,
+      "cfv_dots": 14856
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 16,
+      "median_inference_seconds": 0.0008149779969244264,
+      "median_exploit_micro_bb": 412297.73737280845,
+      "node_visits": 32768,
+      "cfv_dots": 29712
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 32,
+      "median_inference_seconds": 0.0012867580007878132,
+      "median_exploit_micro_bb": 410100.98497976724,
+      "node_visits": 65536,
+      "cfv_dots": 59424
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 64,
+      "median_inference_seconds": 0.0022536159958690405,
+      "median_exploit_micro_bb": 436004.7140559369,
+      "node_visits": 131072,
+      "cfv_dots": 118848
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 128,
+      "median_inference_seconds": 0.0041853049988276325,
+      "median_exploit_micro_bb": 338172.3010623973,
+      "node_visits": 262144,
+      "cfv_dots": 237696
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 1,
+      "median_inference_seconds": 0.00036732399894390255,
+      "median_exploit_micro_bb": 31208.45566790517,
+      "node_visits": 2048,
+      "cfv_dots": 1857
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 2,
+      "median_inference_seconds": 0.0004170179963693954,
+      "median_exploit_micro_bb": 34066.54583996531,
+      "node_visits": 4096,
+      "cfv_dots": 3714
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005012359979446046,
+      "median_exploit_micro_bb": 32203.841670417238,
+      "node_visits": 8192,
+      "cfv_dots": 7428
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 8,
+      "median_inference_seconds": 0.0005986309988657013,
+      "median_exploit_micro_bb": 19671.327036069844,
+      "node_visits": 16384,
+      "cfv_dots": 14856
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 16,
+      "median_inference_seconds": 0.000838393003505189,
+      "median_exploit_micro_bb": 15551.063939324054,
+      "node_visits": 32768,
+      "cfv_dots": 29712
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 32,
+      "median_inference_seconds": 0.0013206499934312887,
+      "median_exploit_micro_bb": 15342.76793375204,
+      "node_visits": 65536,
+      "cfv_dots": 59424
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 64,
+      "median_inference_seconds": 0.0023068149967002682,
+      "median_exploit_micro_bb": 13833.79462779391,
+      "node_visits": 131072,
+      "cfv_dots": 118848
+    },
+    {
+      "depth": 1,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 128,
+      "median_inference_seconds": 0.004106495995074511,
+      "median_exploit_micro_bb": 14342.686255365388,
+      "node_visits": 262144,
+      "cfv_dots": 237696
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 1,
+      "median_inference_seconds": 0.0003777490055654198,
+      "median_exploit_micro_bb": 1922470.0058954917,
+      "node_visits": 2048,
+      "cfv_dots": 1857
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 2,
+      "median_inference_seconds": 0.00044421900383895263,
+      "median_exploit_micro_bb": 1212567.059358381,
+      "node_visits": 4096,
+      "cfv_dots": 3714
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 4,
+      "median_inference_seconds": 0.0004932840020046569,
+      "median_exploit_micro_bb": 1116741.0621831012,
+      "node_visits": 8192,
+      "cfv_dots": 7428
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 8,
+      "median_inference_seconds": 0.0005681460024788976,
+      "median_exploit_micro_bb": 1205270.942766708,
+      "node_visits": 16384,
+      "cfv_dots": 14856
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 16,
+      "median_inference_seconds": 0.0008417080025537871,
+      "median_exploit_micro_bb": 1284607.523988226,
+      "node_visits": 32768,
+      "cfv_dots": 29712
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 32,
+      "median_inference_seconds": 0.0013495729945134372,
+      "median_exploit_micro_bb": 1210249.7228070463,
+      "node_visits": 65536,
+      "cfv_dots": 59424
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 64,
+      "median_inference_seconds": 0.002269368000270333,
+      "median_exploit_micro_bb": 1184779.8935167333,
+      "node_visits": 131072,
+      "cfv_dots": 118848
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 128,
+      "median_inference_seconds": 0.004178445000434294,
+      "median_exploit_micro_bb": 1185497.997752302,
+      "node_visits": 262144,
+      "cfv_dots": 237696
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 1,
+      "median_inference_seconds": 0.0003660020011011511,
+      "median_exploit_micro_bb": 570662.2332962464,
+      "node_visits": 2048,
+      "cfv_dots": 1857
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 2,
+      "median_inference_seconds": 0.00038556099752895534,
+      "median_exploit_micro_bb": 750668.7824202743,
+      "node_visits": 4096,
+      "cfv_dots": 3714
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 4,
+      "median_inference_seconds": 0.00048375900223618373,
+      "median_exploit_micro_bb": 979906.3471301446,
+      "node_visits": 8192,
+      "cfv_dots": 7428
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 8,
+      "median_inference_seconds": 0.0005623870019917376,
+      "median_exploit_micro_bb": 1364049.8182833926,
+      "node_visits": 16384,
+      "cfv_dots": 14856
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 16,
+      "median_inference_seconds": 0.0008496599984937347,
+      "median_exploit_micro_bb": 1337796.1238827964,
+      "node_visits": 32768,
+      "cfv_dots": 29712
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 32,
+      "median_inference_seconds": 0.0013197389998822473,
+      "median_exploit_micro_bb": 1383828.8382693082,
+      "node_visits": 65536,
+      "cfv_dots": 59424
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 64,
+      "median_inference_seconds": 0.002248867996968329,
+      "median_exploit_micro_bb": 1402299.7063626272,
+      "node_visits": 131072,
+      "cfv_dots": 118848
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 128,
+      "median_inference_seconds": 0.004242880997480825,
+      "median_exploit_micro_bb": 1394048.2356722075,
+      "node_visits": 262144,
+      "cfv_dots": 237696
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 1,
+      "median_inference_seconds": 0.00036249600088922307,
+      "median_exploit_micro_bb": 1592799.0198312104,
+      "node_visits": 2048,
+      "cfv_dots": 1857
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 2,
+      "median_inference_seconds": 0.0004048810078529641,
+      "median_exploit_micro_bb": 925964.5212755098,
+      "node_visits": 4096,
+      "cfv_dots": 3714
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005345960089471191,
+      "median_exploit_micro_bb": 611260.5113436887,
+      "node_visits": 8192,
+      "cfv_dots": 7428
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 8,
+      "median_inference_seconds": 0.0006194340021465905,
+      "median_exploit_micro_bb": 419435.6767023796,
+      "node_visits": 16384,
+      "cfv_dots": 14856
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 16,
+      "median_inference_seconds": 0.0008793350061750971,
+      "median_exploit_micro_bb": 412297.737297182,
+      "node_visits": 32768,
+      "cfv_dots": 29712
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 32,
+      "median_inference_seconds": 0.0013251579948700964,
+      "median_exploit_micro_bb": 410100.9854840478,
+      "node_visits": 65536,
+      "cfv_dots": 59424
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 64,
+      "median_inference_seconds": 0.0023245129923452623,
+      "median_exploit_micro_bb": 436004.24587823974,
+      "node_visits": 131072,
+      "cfv_dots": 118848
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 128,
+      "median_inference_seconds": 0.0042605280032148585,
+      "median_exploit_micro_bb": 338172.27000977076,
+      "node_visits": 262144,
+      "cfv_dots": 237696
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 1,
+      "median_inference_seconds": 0.0003719200030900538,
+      "median_exploit_micro_bb": 31208.455668024548,
+      "node_visits": 2048,
+      "cfv_dots": 1857
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 2,
+      "median_inference_seconds": 0.0003966779986512847,
+      "median_exploit_micro_bb": 34066.54584073845,
+      "node_visits": 4096,
+      "cfv_dots": 3714
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 4,
+      "median_inference_seconds": 0.00046401000872720033,
+      "median_exploit_micro_bb": 32203.841670402773,
+      "node_visits": 8192,
+      "cfv_dots": 7428
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 8,
+      "median_inference_seconds": 0.0006000339999445714,
+      "median_exploit_micro_bb": 19671.327035678365,
+      "node_visits": 16384,
+      "cfv_dots": 14856
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 16,
+      "median_inference_seconds": 0.0008520639967173338,
+      "median_exploit_micro_bb": 15551.06393884767,
+      "node_visits": 32768,
+      "cfv_dots": 29712
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 32,
+      "median_inference_seconds": 0.001309662991843652,
+      "median_exploit_micro_bb": 15342.767845623426,
+      "node_visits": 65536,
+      "cfv_dots": 59424
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 64,
+      "median_inference_seconds": 0.002276880004501436,
+      "median_exploit_micro_bb": 13833.7946270536,
+      "node_visits": 131072,
+      "cfv_dots": 118848
+    },
+    {
+      "depth": 1,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 128,
+      "median_inference_seconds": 0.00420615600887686,
+      "median_exploit_micro_bb": 14342.686195011167,
+      "node_visits": 262144,
+      "cfv_dots": 237696
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 1,
+      "median_inference_seconds": 0.0004107490021851845,
+      "median_exploit_micro_bb": 2044229.0952453841,
+      "node_visits": 3656,
+      "cfv_dots": 3516
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 2,
+      "median_inference_seconds": 0.0004331230011302978,
+      "median_exploit_micro_bb": 772508.2297416766,
+      "node_visits": 7312,
+      "cfv_dots": 7032
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005729729964514263,
+      "median_exploit_micro_bb": 606419.0902466648,
+      "node_visits": 14624,
+      "cfv_dots": 14064
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 8,
+      "median_inference_seconds": 0.0007361079988186248,
+      "median_exploit_micro_bb": 217283.23702117227,
+      "node_visits": 29248,
+      "cfv_dots": 28128
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 16,
+      "median_inference_seconds": 0.0011063259953516535,
+      "median_exploit_micro_bb": 249101.44298219244,
+      "node_visits": 58496,
+      "cfv_dots": 56256
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 32,
+      "median_inference_seconds": 0.0019094470044365153,
+      "median_exploit_micro_bb": 242679.4581935985,
+      "node_visits": 116992,
+      "cfv_dots": 112512
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 64,
+      "median_inference_seconds": 0.0033679539992590435,
+      "median_exploit_micro_bb": 286536.12305792473,
+      "node_visits": 233984,
+      "cfv_dots": 225024
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "cold",
+      "iterations": 128,
+      "median_inference_seconds": 0.006520091999846045,
+      "median_exploit_micro_bb": 242442.61632043056,
+      "node_visits": 467968,
+      "cfv_dots": 450048
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 1,
+      "median_inference_seconds": 0.0003851400033454411,
+      "median_exploit_micro_bb": 31208.45566790517,
+      "node_visits": 3656,
+      "cfv_dots": 3516
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 2,
+      "median_inference_seconds": 0.0004821859984076582,
+      "median_exploit_micro_bb": 33981.65317602769,
+      "node_visits": 7312,
+      "cfv_dots": 7032
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005304389997036196,
+      "median_exploit_micro_bb": 31022.316436622925,
+      "node_visits": 14624,
+      "cfv_dots": 14064
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 8,
+      "median_inference_seconds": 0.0007670559934922494,
+      "median_exploit_micro_bb": 19720.392861894656,
+      "node_visits": 29248,
+      "cfv_dots": 28128
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 16,
+      "median_inference_seconds": 0.0011300729966023937,
+      "median_exploit_micro_bb": 15632.510109855253,
+      "node_visits": 58496,
+      "cfv_dots": 56256
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 32,
+      "median_inference_seconds": 0.001830317996791564,
+      "median_exploit_micro_bb": 13255.624737161075,
+      "node_visits": 116992,
+      "cfv_dots": 112512
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 64,
+      "median_inference_seconds": 0.0034211639940622263,
+      "median_exploit_micro_bb": 15062.275433801537,
+      "node_visits": 233984,
+      "cfv_dots": 225024
+    },
+    {
+      "depth": 2,
+      "leaves": "exact",
+      "initialization": "warm",
+      "iterations": 128,
+      "median_inference_seconds": 0.00662207599816611,
+      "median_exploit_micro_bb": 14689.648910795813,
+      "node_visits": 467968,
+      "cfv_dots": 450048
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 1,
+      "median_inference_seconds": 0.0004134230039198883,
+      "median_exploit_micro_bb": 2053514.3122431836,
+      "node_visits": 3656,
+      "cfv_dots": 3516
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 2,
+      "median_inference_seconds": 0.00046611200377810746,
+      "median_exploit_micro_bb": 872797.038785228,
+      "node_visits": 7312,
+      "cfv_dots": 7032
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005336340036592446,
+      "median_exploit_micro_bb": 571478.5599402639,
+      "node_visits": 14624,
+      "cfv_dots": 14064
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 8,
+      "median_inference_seconds": 0.0007100700095179491,
+      "median_exploit_micro_bb": 580045.1342519154,
+      "node_visits": 29248,
+      "cfv_dots": 28128
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 16,
+      "median_inference_seconds": 0.0011444139963714406,
+      "median_exploit_micro_bb": 467476.89031315944,
+      "node_visits": 58496,
+      "cfv_dots": 56256
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 32,
+      "median_inference_seconds": 0.0019275150043540634,
+      "median_exploit_micro_bb": 465071.10062554013,
+      "node_visits": 116992,
+      "cfv_dots": 112512
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 64,
+      "median_inference_seconds": 0.003485201006697025,
+      "median_exploit_micro_bb": 535424.6601172243,
+      "node_visits": 233984,
+      "cfv_dots": 225024
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "cold",
+      "iterations": 128,
+      "median_inference_seconds": 0.006309144002443645,
+      "median_exploit_micro_bb": 483772.64593469794,
+      "node_visits": 467968,
+      "cfv_dots": 450048
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 1,
+      "median_inference_seconds": 0.00039322200609603897,
+      "median_exploit_micro_bb": 517572.09226670186,
+      "node_visits": 3656,
+      "cfv_dots": 3516
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 2,
+      "median_inference_seconds": 0.00042587100324453786,
+      "median_exploit_micro_bb": 423554.14261152694,
+      "node_visits": 7312,
+      "cfv_dots": 7032
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005551870053750463,
+      "median_exploit_micro_bb": 350618.5746002309,
+      "node_visits": 14624,
+      "cfv_dots": 14064
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 8,
+      "median_inference_seconds": 0.0007571310052298941,
+      "median_exploit_micro_bb": 437394.0212840552,
+      "node_visits": 29248,
+      "cfv_dots": 28128
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 16,
+      "median_inference_seconds": 0.0011079590040026233,
+      "median_exploit_micro_bb": 343236.31793407194,
+      "node_visits": 58496,
+      "cfv_dots": 56256
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 32,
+      "median_inference_seconds": 0.0019291460048407316,
+      "median_exploit_micro_bb": 482861.98474883777,
+      "node_visits": 116992,
+      "cfv_dots": 112512
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 64,
+      "median_inference_seconds": 0.003423548005230259,
+      "median_exploit_micro_bb": 578184.287366791,
+      "node_visits": 233984,
+      "cfv_dots": 225024
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-16",
+      "initialization": "warm",
+      "iterations": 128,
+      "median_inference_seconds": 0.0065270030027022585,
+      "median_exploit_micro_bb": 535872.8615942724,
+      "node_visits": 467968,
+      "cfv_dots": 450048
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 1,
+      "median_inference_seconds": 0.0003849500062642619,
+      "median_exploit_micro_bb": 2044229.095245385,
+      "node_visits": 3656,
+      "cfv_dots": 3516
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 2,
+      "median_inference_seconds": 0.0004298980056773871,
+      "median_exploit_micro_bb": 772508.2297416768,
+      "node_visits": 7312,
+      "cfv_dots": 7032
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005736949897254817,
+      "median_exploit_micro_bb": 606419.090258063,
+      "node_visits": 14624,
+      "cfv_dots": 14064
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 8,
+      "median_inference_seconds": 0.0007153780024964362,
+      "median_exploit_micro_bb": 217283.23702114733,
+      "node_visits": 29248,
+      "cfv_dots": 28128
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 16,
+      "median_inference_seconds": 0.0010970220027957112,
+      "median_exploit_micro_bb": 249101.44260038732,
+      "node_visits": 58496,
+      "cfv_dots": 56256
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 32,
+      "median_inference_seconds": 0.0020107399905100465,
+      "median_exploit_micro_bb": 242679.4583260389,
+      "node_visits": 116992,
+      "cfv_dots": 112512
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 64,
+      "median_inference_seconds": 0.0034423059987602755,
+      "median_exploit_micro_bb": 286536.09027981176,
+      "node_visits": 233984,
+      "cfv_dots": 225024
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "cold",
+      "iterations": 128,
+      "median_inference_seconds": 0.006494494002254214,
+      "median_exploit_micro_bb": 236211.19568542513,
+      "node_visits": 467968,
+      "cfv_dots": 450048
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 1,
+      "median_inference_seconds": 0.0004304490066715516,
+      "median_exploit_micro_bb": 31208.45566793998,
+      "node_visits": 3656,
+      "cfv_dots": 3516
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 2,
+      "median_inference_seconds": 0.0004751450032927096,
+      "median_exploit_micro_bb": 33981.653176037005,
+      "node_visits": 7312,
+      "cfv_dots": 7032
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 4,
+      "median_inference_seconds": 0.0005369190039345995,
+      "median_exploit_micro_bb": 31022.31643660544,
+      "node_visits": 14624,
+      "cfv_dots": 14064
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 8,
+      "median_inference_seconds": 0.0007346359998336993,
+      "median_exploit_micro_bb": 19720.392861888162,
+      "node_visits": 29248,
+      "cfv_dots": 28128
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 16,
+      "median_inference_seconds": 0.0011494119971757755,
+      "median_exploit_micro_bb": 15632.510109853089,
+      "node_visits": 58496,
+      "cfv_dots": 56256
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 32,
+      "median_inference_seconds": 0.0019267430034233257,
+      "median_exploit_micro_bb": 13255.624737194341,
+      "node_visits": 116992,
+      "cfv_dots": 112512
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 64,
+      "median_inference_seconds": 0.003428776006330736,
+      "median_exploit_micro_bb": 15062.275432868864,
+      "node_visits": 233984,
+      "cfv_dots": 225024
+    },
+    {
+      "depth": 2,
+      "leaves": "neural-128",
+      "initialization": "warm",
+      "iterations": 128,
+      "median_inference_seconds": 0.0063682240070193075,
+      "median_exploit_micro_bb": 14689.648910154327,
+      "node_visits": 467968,
+      "cfv_dots": 450048
+    }
+  ],
+  "nash_grafts": [
+    {
+      "depth": 1,
+      "root_only": {
+        "rows": 3,
+        "max_tv": 8.049116928532385e-16,
+        "exploit_micro_bb": 6.106226635438361e-10,
+        "seat_improvement_micro_bb": [
+          5.759281940243e-10,
+          6.453171330633722e-10
+        ]
+      },
+      "on_path_only": {
+        "rows": 215,
+        "max_tv": 5.415112802609201e-14,
+        "exploit_micro_bb": 4.773959005888173e-09,
+        "seat_improvement_micro_bb": [
+          8.51402282009417e-09,
+          1.033895191682177e-09
+        ]
+      },
+      "off_path_only": {
+        "rows": 73,
+        "max_tv": 0.6853146853146853,
+        "exploit_micro_bb": 49375.32748197648,
+        "seat_improvement_micro_bb": [
+          82786.11739867437,
+          15964.537565278582
+        ]
+      },
+      "reached_public_histories": {
+        "rows": 237,
+        "max_tv": 0.5,
+        "exploit_micro_bb": 4.773959005888173e-09,
+        "seat_improvement_micro_bb": [
+          8.51402282009417e-09,
+          1.033895191682177e-09
+        ]
+      }
+    },
+    {
+      "depth": 2,
+      "root_only": {
+        "rows": 3,
+        "max_tv": 8.049116928532385e-16,
+        "exploit_micro_bb": 6.106226635438361e-10,
+        "seat_improvement_micro_bb": [
+          5.759281940243e-10,
+          6.453171330633722e-10
+        ]
+      },
+      "on_path_only": {
+        "rows": 215,
+        "max_tv": 5.415112802609201e-14,
+        "exploit_micro_bb": 4.773959005888173e-09,
+        "seat_improvement_micro_bb": [
+          8.51402282009417e-09,
+          1.033895191682177e-09
+        ]
+      },
+      "off_path_only": {
+        "rows": 73,
+        "max_tv": 0.6853146853146853,
+        "exploit_micro_bb": 49375.32748197648,
+        "seat_improvement_micro_bb": [
+          82786.11739867437,
+          15964.537565278582
+        ]
+      },
+      "reached_public_histories": {
+        "rows": 237,
+        "max_tv": 0.5,
+        "exploit_micro_bb": 4.773959005888173e-09,
+        "seat_improvement_micro_bb": [
+          8.51402282009417e-09,
+          1.033895191682177e-09
+        ]
+      }
+    }
+  ]
+}
