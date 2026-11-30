@@ -81,3 +81,9 @@ At these amplitudes, DCFR was less sensitive to absolute noise and zero-action b
 Reproduce with `python training/generic_ladder_robustness.py --output ladder-robustness`. Two independent seed-0 neural Leduc reruns reproduced final weights and confirmation updates bitwise for both optimizers. The disk-resume test also reproduced the heads bitwise after an off-cadence interruption.
 
 All 30 final neural checkpoints were also evaluated through the single-observation deployment function for both heads. The largest difference from the batch metric was 3.86 × 10⁻⁸ micro-units.
+
+## Relationship to the handoff and parallel pilot
+
+This experimental PR is stacked on the written handoff in PR #27. PR #28 contains a parallel implementation and pilot protocol. It discounts the old signed regret before adding the current regret, while this implementation discounts the post-add accumulator for the current index. The primary confirmation steps here are tied to the latter convention and to the documented initial masses and cadences. They should be kept with those choices when selecting the canonical gate.
+
+ReBeL also uses separate sign discounts on the post-add accumulator. Its positive smoothing, explicit initial uniform strategy and strategy-buffer indexing differ from this regression. [Pinned ReBeL reference implementation](https://github.com/facebookresearch/rebel/blob/7960a42750f3407ea9eb2c3333d4c2a7961f6df4/csrc/liars_dice/subgame_solving.cc#L564-L665)
