@@ -1,0 +1,30 @@
+{
+  "seconds": 1.3728701259969966,
+  "critic_calls": 1068,
+  "variants": {
+    "dense": {
+      "full_one_step_radius": 1.8173006663797362,
+      "full_one_step_norm": 39.56077082386609,
+      "forcing_before": 3.2141042061050995,
+      "forcing_after": 1.9773254701127265
+    },
+    "block": {
+      "full_one_step_radius": 1.00055884627634,
+      "full_one_step_norm": 26.068976175506265,
+      "forcing_before": 3.214104206105104,
+      "forcing_after": 0.4200497381870092
+    },
+    "infoset": {
+      "full_one_step_radius": 1.0005551099304024,
+      "full_one_step_norm": 23.818236277313176,
+      "forcing_before": 3.2141042061051017,
+      "forcing_after": 0.398949066796313
+    },
+    "diagonal": {
+      "full_one_step_radius": 1.6633271082296082,
+      "full_one_step_norm": 14.047978699289793,
+      "forcing_before": 3.214104206105101,
+      "forcing_after": 0.1878766022890103
+    }
+  }
+}
