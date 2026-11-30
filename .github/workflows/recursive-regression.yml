@@ -1,0 +1,33 @@
+name: Recursive self-play regression
+on:
+  pull_request:
+    paths:
+      - 'training/**'
+      - '.github/workflows/recursive-regression.yml'
+  workflow_dispatch:
+
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [pennies, rps, perturbed, kuhn, leduc]
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy numba
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - if: matrix.game == 'pennies'
+        run: python training/test_recursive_cfr.py
+      - run: python training/run_recursive_regression.py runs --games ${{ matrix.game }} --require-gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recursive-regression-${{ matrix.game }}
+          path: runs/
