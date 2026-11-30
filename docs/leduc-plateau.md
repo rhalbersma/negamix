@@ -149,8 +149,7 @@ this optimizer and budget.
 The multi-task and separate-backbone configurations share the policy
 coefficient and optimizer settings. The independent auxiliary backbone
 adds parameters but removes auxiliary gradients from the policy path.
-The two policy weighting experiments were compared with the corresponding
-policy-only reach-floor arm. Strategic weights multiply reach-based weights
+Uniform weights use the default policy coefficient of 1.0, matching the original 64-wide capacity arm. The strategic weighting arm matches the 0.12 policy-only control. Strategic weights multiply reach-based weights
 by the exact current critic's legal action-value spread plus 0.1. The
 short runs support keeping policy-only training as a control. They do not
 isolate long-run multi-task effects.
@@ -188,3 +187,22 @@ command above. Auxiliary and weighting comparisons use 30 epochs.
 | Separate auxiliary backbone | `--aux 3 --separate-auxiliary` |
 | Uniform policy labels | `--reach-floor 1` |
 | Strategic policy weights | `--policy-weight .12 --strategic` |
+
+
+The 9,952,591-parameter rich sparse arm reached 89.11 mbb/hand
+at epoch 20. This short run matches the smaller rich encoder's first 20 epochs.
+The tested smaller sparse models provided no evidence that scaling toward
+90M parameters would fix the remaining gap, so the conditional 90M arm was
+skipped.
+
+The longer predictor trial (`--predictor --eta .15 --tau 0 --average-start
+10000 --iterations 40000 --report 1000`) ended at 21.82 mbb/hand on its
+average. The step-size and averaging window differ from the faster
+predictor run. The best sampled average across the tested MMD variants
+was 7.37 mbb/hand at update 10,000 of the zero-regularization predictor
+with step size 0.25. None of the sampled MMD variants reached 1.
+
+All 221 epoch-indexed baseline policy and Ivey archive pairs were verified
+present. Re-evaluating epoch 220 reproduced its exact Ivey score and all
+four saved realization arrays exactly. A second independent CFR+ history
+distillation reproduced the 0.87088 mbb/hand export at step 1,000.
