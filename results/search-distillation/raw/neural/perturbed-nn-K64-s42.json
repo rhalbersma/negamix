@@ -1,0 +1,45 @@
+{
+ "rounds": 512,
+ "exploit": 1.1879088895438983e-05,
+ "best": 4.178111608010848e-05,
+ "crossed": {
+  "0.1": {
+   "round": 1,
+   "updates": 64,
+   "traversals": 260,
+   "adam": 64,
+   "teacher_seconds": 0.0005025339996791445,
+   "fit_seconds": 0.09212169000056747
+  },
+  "0.01": {
+   "round": 1,
+   "updates": 64,
+   "traversals": 260,
+   "adam": 64,
+   "teacher_seconds": 0.0005025339996791445,
+   "fit_seconds": 0.09212169000056747
+  },
+  "0.001": {
+   "round": 2,
+   "updates": 128,
+   "traversals": 520,
+   "adam": 128,
+   "teacher_seconds": 0.0010105439996550558,
+   "fit_seconds": 0.1843180529995152
+  },
+  "0.0001": {
+   "round": 60,
+   "updates": 3840,
+   "traversals": 15600,
+   "adam": 3840,
+   "teacher_seconds": 0.04047131600600551,
+   "fit_seconds": 6.362878174995785
+  }
+ },
+ "peak_rss_mb": 445.65234375,
+ "updates": 32768,
+ "traversals": 133120,
+ "adam": 32768,
+ "teacher_seconds": 0.3336947150037304,
+ "fit_seconds": 61.967167857994355
+}
