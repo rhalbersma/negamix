@@ -1,0 +1,135 @@
+[
+ {
+  "run": "leduc-avg-d1-T64-s0",
+  "episodes": 2048,
+  "blueprint": 0.42989583785773067,
+  "searched": 0.6215805049524632,
+  "best_searched": 0.29234661563063036,
+  "best_blueprint": 0.40063684465968413,
+  "value_pbs_mae": 0.07462475261836053,
+  "searches": 8013,
+  "work": 75625984,
+  "adam": 32768,
+  "seconds": 982.4504911729997,
+  "config": {
+   "depth": 1,
+   "iterations": 64,
+   "leaf": "average",
+   "seed": 0
+  }
+ },
+ {
+  "run": "leduc-avg-d2-T64-s0",
+  "episodes": 2048,
+  "blueprint": 0.16690345115322547,
+  "searched": 0.5846507138734273,
+  "best_searched": 0.3684650428609382,
+  "best_blueprint": 0.16690345115322547,
+  "value_pbs_mae": 0.06982467216643581,
+  "searches": 4773,
+  "work": 124573696,
+  "adam": 32768,
+  "seconds": 748.3190862210045,
+  "config": {
+   "depth": 2,
+   "iterations": 64,
+   "leaf": "average",
+   "seed": 0
+  }
+ },
+ {
+  "run": "leduc-avg-round-T64-s0",
+  "episodes": 2048,
+  "blueprint": 0.04883837927959877,
+  "searched": 0.03799835882436363,
+  "best_searched": 0.03799835882436363,
+  "best_blueprint": 0.04883837927959877,
+  "value_pbs_mae": 0.05828088246174774,
+  "searches": 3439,
+  "work": 176424960,
+  "adam": 32768,
+  "seconds": 570.9227774179992,
+  "config": {
+   "depth": "round",
+   "iterations": 64,
+   "leaf": "average",
+   "seed": 0
+  }
+ },
+ {
+  "run": "leduc-cfrd-round-T256-s0",
+  "episodes": 1878,
+  "blueprint": 0.05156450416274382,
+  "searched": 0.019394862110409018,
+  "best_searched": 0.018254396080490846,
+  "best_blueprint": 0.03529660060349663,
+  "value_pbs_mae": 0.0550831189936383,
+  "searches": 3118,
+  "work": 642754560,
+  "adam": 30048,
+  "seconds": 1367.9137448979936,
+  "config": {
+   "depth": "round",
+   "iterations": 256,
+   "leaf": "current",
+   "seed": 0
+  }
+ },
+ {
+  "run": "leduc-cfrd-round-T64-s42",
+  "episodes": 4096,
+  "blueprint": 0.04790732023745489,
+  "searched": 0.032017976109076265,
+  "best_searched": 0.02897004367741135,
+  "best_blueprint": 0.04547154186995856,
+  "value_pbs_mae": 0.0484976041038027,
+  "searches": 7024,
+  "work": 357335040,
+  "adam": 65536,
+  "seconds": 1147.6982031049959,
+  "config": {
+   "depth": "round",
+   "iterations": 64,
+   "leaf": "current",
+   "seed": 42
+  }
+ },
+ {
+  "run": "leduc-round-T16-s0",
+  "episodes": 4096,
+  "blueprint": 0.06986153644331486,
+  "searched": 0.06928186955788186,
+  "best_searched": 0.06928186955788186,
+  "best_blueprint": 0.06986153644331486,
+  "value_pbs_mae": 0.056527416975492184,
+  "searches": 7444,
+  "work": 92559360,
+  "adam": 65536,
+  "seconds": 756.4182465660003,
+  "config": {
+   "depth": "round",
+   "iterations": 16,
+   "leaf": null,
+   "seed": 0
+  }
+ },
+ {
+  "run": "leduc-round-T64-s0",
+  "episodes": 4096,
+  "blueprint": 0.03800156567981197,
+  "searched": 0.027809754208952334,
+  "best_searched": 0.027809754208952334,
+  "best_blueprint": 0.03800156567981197,
+  "value_pbs_mae": 0.055842165989982415,
+  "searches": 6897,
+  "work": 353433600,
+  "adam": 65536,
+  "seconds": 1238.3237567790036,
+  "config": {
+   "depth": "round",
+   "iterations": 64,
+   "leaf": null,
+   "seed": 0
+  }
+ }
+]
