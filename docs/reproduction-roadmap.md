@@ -138,3 +138,13 @@ Certified replacement now works at any information-set-closed descendant region.
 ## Pinned root-policy security
 
 The decision objective is the root policy's security loss Δ(p) = v* − v(p). Pinning p converts the root rows to chance, so v(p) is the value of an ordinary game, checked by an independent LP oracle. Four witnesses bound Δ(p) from both sides. A relative replacement test (replace p by p′ only if u_{p′} < ℓ_p) keeps the deployed policy's *actual* loss monotone, and full-depth CFR streams carry convergence. Over 240 frozen blueprints, uniform test-time CFR made the deployed root policy worse at moderate budgets on every Leduc blueprint, while certified controllers never did. Certification lags genuine improvements in Leduc because the root decision touches about 80% of the tree. [Guarantees, fixtures and scaling results](pinned-root.md)
+
+## Safe residual refinement
+
+Following the decision-first roadmap (PR #45), the deployed root policy is refined around a frozen blueprint under tolerance-based certification:
+
+* *Safety.* Complete-strategy security and pinned-root security conflict. The frozen-continuation root re-solve worsens Leduc pinned loss in 31 of 63 blueprints. Finite CFR iterates of safe-resolving gadgets violate their constraints in most subgames. Anchored, absolute and union tolerance rules bound deterioration by ε without accumulation. The union rule converges with a constant ε.
+* *Repairs.* A trust-region cutting-plane search over the root rows, against the frozen continuation, removes Leduc and rare-type blunders with certificates at about 5–8e4 work. Every uncertified refinement method (CFR+, DCFR, statistics-preserving CFR, MMD) degrades strong blueprints.
+* *Further results.* Tolerance slack composes as a recursive continuation allowance (no violation in 4,224 saturated samples), and per-type certification is implemented. Certification responds to ε as a threshold. Control- and risk-head traces are archived.
+
+[Derivations, guarantees, negative results and data](residual-refinement.md)

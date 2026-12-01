@@ -17,7 +17,63 @@ Code: `training/residual.py` (generators, gadgets, deployment rules),
 `training/run_residual_safety.py`, `training/report_residual.py`, tests in
 `training/test_residual.py`. Results: `results/residual-refinement/`.
 
-RESULTS_SUMMARY
+## Summary
+
+**Guarantees.**
+
+* *Complete-strategy security and pinned-root security conflict.* In Leduc,
+  re-solving the root against the frozen blueprint continuation never raises
+  exploitability, but worsens the deployed root's loss in 31 of 63
+  blueprints, by up to 168×. The pinned-optimal root with the blueprint
+  continuation is more exploitable in 33 of 63.
+* *Safe-resolving gadgets are safe only when solved exactly.* The exact LP
+  margins are ≥ −2e-15. Finite CFR+ averages violate Resolve in 79–98% and
+  Maxmargin in 43–100% of subgames, even after 1,024 iterations.
+* *Tolerance rules do not accumulate.* The anchored, absolute and union
+  rules give φ(deployed) ≤ φ(blueprint) + ε however often they accept. A
+  slack ledger telescopes, and is never more permissive than an anchor with
+  a retained bound. The union rule converges with a *constant* ε when a
+  full-depth CFR stream keeps a positive share.
+* *Tolerance slack composes as a recursive continuation allowance.* Split
+  or targeted allocations were never violated in 4,224 saturated samples
+  and use up to 96% of the slack. Unsplit allocation violates the bound by
+  up to 147×.
+* *Per-type marginal-loss bounds and a per-type guard are implemented.*
+
+**Measured results.**
+
+* *Every uncertified refinement method degrades strong blueprints at
+  moderate budgets.* This covers warm CFR+/DCFR, statistics-preserving
+  CFR, and MMD with a blueprint or moving magnet. Leduc: 96–100% of
+  blueprints are worse at 1e5 work, and so is the Nash control.
+* *The certified controllers never exceeded the tolerance anywhere.* The
+  worst actual deterioration was 1.3e-7 (Kuhn) and 1.4e-9 (Leduc) at
+  ε = 1e-5.
+* *Useful early corrections.* Kuhn's strong blueprints reach the exact root
+  by 1e4–1e6 work, against uncertified CFR+ degrading all of them at 1e3.
+* *Blunders are removed with certificates.* A trust-region cutting-plane
+  search over the root rows, against the frozen continuation, removes a
+  Leduc pure blunder (Δ 0.12 → 1.7e-8) at 8e4 work. It removes a rare-type
+  blunder in 13-card Kuhn (prior 0.002, conditional loss 0.75 → 1e-13) at
+  4–8e4. In both cases it certifies through the absolute tolerance test,
+  using the blueprint's own near-equilibrium opponent.
+* *ε acts as a threshold set by witness precision.* The permitted risk is
+  almost never used: realised deterioration is at most 0.1·ε.
+* *Certification cost is essentially the anchor's pinned stream* (42–46%
+  of the work). The cutting-plane search certifies its own points.
+
+**Negative results.**
+
+* Weak Leduc blueprints, whose error lies in the continuation (E ≫ Δ),
+  cannot be certifiably improved before about 1e7 work.
+* The cheap path needs a near-equilibrium opponent half in the blueprint.
+* Per-type certification costs 18–78% of the work and only certifies where
+  the blueprint's per-type bound is tight.
+
+**Traces.** 70 trajectories, about 2,200 decisions and 2,100 forked
+operation slates are archived for future control and risk heads, with online
+features separated from oracle labels.
+
 
 ## 1. Setting and notation
 
@@ -506,6 +562,9 @@ group is in `tables.md`.
 | bundle/absolute@1e-05 | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 1.3e-04 (0.00) | 1.3e-04 (0.00) | 1.3e-04 (0.00) | 0.0e+00 | 1/4 at 4e+04 | 0.19 |
 | full/union@1e-05 | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 3.2e-04 (0.00) | 9.7e-17 (0.00) | 9.7e-17 (0.00) | 0.0e+00 | 4/4 at 2e+05 | 0.54 |
 
+Figures: `results/residual-refinement/{kuhn,leduc,kuhn13}-residual.png`
+(median actual Δ and fraction worse than the blueprint against charged work).
+
 Findings:
 
 1. **Uncertified refinement is destructive at moderate budgets for every
@@ -612,7 +671,57 @@ is rare. The hero holds it with probability 0.0020 (`RARE` in
   mass in the deployed root. "Collateral" is the largest L1 change of any
   *other* type's root row.
 
-TYPES_TABLE
+| fixture | method | blueprint Δ (conditional) | M_rare ≤ M₀/10 at | blunder mass ≤ 1e-6 at | rare type certified ≤ 1e-6 at | final Δ | final conditional M_rare | final blunder | collateral | types share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| kuhn13 nash/flip | cfr+/raw | 7.1e-02 (0.92) | 4.5e+04 | — | — | 1.5e-05 | 1.9e-04 | 0.55 | 0.66 | 0.00 |
+| kuhn13 nash/flip | dcfr/raw | 7.1e-02 (0.92) | 2.6e+04 | — | — | 2.4e-05 | 3.2e-04 | 0.59 | 0.88 | 0.00 |
+| kuhn13 nash/flip | cfr+/strict | 7.1e-02 (0.92) | 1.5e+05 | — | — | 3.3e-04 | 3.8e-03 | 0.55 | 0.64 | 0.00 |
+| kuhn13 nash/flip | bundle/absolute@1e-05 | 7.1e-02 (0.92) | 3.1e+04 | 3.1e+04 | — | 6.7e-16 | 8.7e-15 | 0.00 | 0.00 | 0.00 |
+| kuhn13 nash/flip | bundle/absolute@1e-05+types@1e-06 | 7.1e-02 (0.92) | 1.1e+05 | 1.1e+05 | 1.1e+05 | 6.7e-16 | 8.7e-15 | 0.00 | 0.00 | 0.72 |
+| kuhn13 nash/flip | full/union@1e-05 | 7.1e-02 (0.92) | 2.1e+05 | 4.5e+05 | — | 2.5e-16 | 5.4e-15 | 0.00 | 2.00 | 0.00 |
+| kuhn13 nash/flip | full/union@1e-05+types@1e-06 | 7.1e-02 (0.92) | 7.1e+05 | 1.2e+06 | 1.2e+06 | 2.5e-16 | 5.4e-15 | 0.00 | 2.00 | 0.28 |
+| kuhn13rare cfr+1024/flip | cfr+/raw | 1.5e-03 (0.75) | 9.1e+04 | — | — | 4.3e-05 | 8.3e-04 | 0.12 | 0.03 | 0.00 |
+| kuhn13rare cfr+1024/flip | dcfr/raw | 1.5e-03 (0.75) | 3.4e+05 | — | — | 1.6e-05 | 3.5e-03 | 0.00 | 0.22 | 0.00 |
+| kuhn13rare cfr+1024/flip | cfr+/strict | 1.5e-03 (0.75) | 3.2e+05 | — | — | 1.8e-04 | 7.2e-03 | 0.50 | 0.02 | 0.00 |
+| kuhn13rare cfr+1024/flip | bundle/absolute@1e-05 | 1.5e-03 (0.75) | 6.0e+04 | 1.0e+05 | — | 2.7e-06 | 1.1e-13 | 0.00 | 0.99 | 0.00 |
+| kuhn13rare cfr+1024/flip | bundle/absolute@1e-05+types@1e-06 | 1.5e-03 (0.75) | 1.6e+05 | 2.5e+05 | — | 2.7e-06 | 1.1e-13 | 0.00 | 0.99 | 0.52 |
+| kuhn13rare cfr+1024/flip | full/union@1e-05 | 1.5e-03 (0.75) | 2.8e+05 | 6.6e+05 | — | 1.8e-08 | 6.3e-14 | 0.00 | 0.99 | 0.00 |
+| kuhn13rare cfr+1024/flip | full/union@1e-05+types@1e-06 | 1.5e-03 (0.75) | 7.7e+05 | 3.4e+06 | — | 1.1e-06 | 1.6e-13 | 0.00 | 1.06 | 0.33 |
+| kuhn13rare cfr+1024/leak | cfr+/raw | 3.9e-04 (0.19) | 9.1e+04 | — | — | 1.5e-06 | 3.8e-04 | 0.00 | 0.01 | 0.00 |
+| kuhn13rare cfr+1024/leak | dcfr/raw | 3.9e-04 (0.19) | 1.2e+06 | 3.0e+06 | — | 2.2e-05 | 4.4e-03 | 0.00 | 0.29 | 0.00 |
+| kuhn13rare cfr+1024/leak | cfr+/strict | 3.9e-04 (0.19) | 5.3e+05 | — | — | 3.9e-06 | 1.1e-04 | 0.01 | 0.00 | 0.00 |
+| kuhn13rare cfr+1024/leak | bundle/absolute@1e-05 | 3.9e-04 (0.19) | 6.0e+04 | 6.0e+04 | — | 2.7e-06 | 0.0e+00 | 0.00 | 0.97 | 0.00 |
+| kuhn13rare cfr+1024/leak | bundle/absolute@1e-05+types@1e-06 | 3.9e-04 (0.19) | 1.6e+05 | 1.6e+05 | — | 2.7e-06 | 0.0e+00 | 0.00 | 0.97 | 0.47 |
+| kuhn13rare cfr+1024/leak | full/union@1e-05 | 3.9e-04 (0.19) | 2.1e+05 | 4.4e+05 | — | 1.7e-06 | 0.0e+00 | 0.00 | 0.99 | 0.00 |
+| kuhn13rare cfr+1024/leak | full/union@1e-05+types@1e-06 | 3.9e-04 (0.19) | 6.9e+05 | 2.3e+06 | 2.7e+06 | 1.4e-06 | 1.4e-13 | 0.00 | 0.99 | 0.39 |
+| kuhn13rare cfr+128/flip | cfr+/raw | 1.2e-03 (0.46) | 9.1e+04 | — | — | 4.5e-05 | 2.2e-04 | 0.12 | 0.04 | 0.00 |
+| kuhn13rare cfr+128/flip | dcfr/raw | 1.2e-03 (0.46) | 4.2e+05 | — | — | 2.3e-05 | 1.9e-04 | 0.00 | 0.22 | 0.00 |
+| kuhn13rare cfr+128/flip | cfr+/strict | 1.2e-03 (0.46) | 4.7e+05 | — | — | 1.8e-04 | 9.7e-03 | 0.50 | 0.03 | 0.00 |
+| kuhn13rare cfr+128/flip | bundle/absolute@1e-05 | 1.2e-03 (0.46) | — | — | — | 1.2e-03 | 4.6e-01 | 1.00 | 0.00 | 0.00 |
+| kuhn13rare cfr+128/flip | bundle/absolute@1e-05+types@1e-06 | 1.2e-03 (0.46) | — | — | — | 1.2e-03 | 4.6e-01 | 1.00 | 0.00 | 0.48 |
+| kuhn13rare cfr+128/flip | full/union@1e-05 | 1.2e-03 (0.46) | 3.9e+05 | 3.9e+05 | — | 5.4e-05 | 1.3e-13 | 0.00 | 0.98 | 0.00 |
+| kuhn13rare cfr+128/flip | full/union@1e-05+types@1e-06 | 1.2e-03 (0.46) | 9.1e+05 | 9.1e+05 | — | 5.4e-05 | 1.3e-13 | 0.00 | 0.98 | 0.21 |
+| kuhn13rare cfr+128/leak | cfr+/raw | 4.6e-04 (0.08) | 1.0e+06 | — | — | 5.7e-06 | 3.0e-04 | 0.00 | 0.03 | 0.00 |
+| kuhn13rare cfr+128/leak | dcfr/raw | 4.6e-04 (0.08) | 3.4e+05 | — | — | 2.7e-05 | 4.9e-07 | 0.00 | 0.23 | 0.00 |
+| kuhn13rare cfr+128/leak | cfr+/strict | 4.6e-04 (0.08) | 3.2e+06 | — | — | 1.8e-05 | 4.9e-03 | 0.02 | 0.03 | 0.00 |
+| kuhn13rare cfr+128/leak | bundle/absolute@1e-05 | 4.6e-04 (0.08) | — | — | — | 4.6e-04 | 7.6e-02 | 0.42 | 0.00 | 0.00 |
+| kuhn13rare cfr+128/leak | bundle/absolute@1e-05+types@1e-06 | 4.6e-04 (0.08) | — | — | — | 4.6e-04 | 7.6e-02 | 0.42 | 0.00 | 0.50 |
+| kuhn13rare cfr+128/leak | full/union@1e-05 | 4.6e-04 (0.08) | 3.6e+05 | — | — | 7.7e-06 | 2.6e-05 | 0.01 | 0.98 | 0.00 |
+| kuhn13rare cfr+128/leak | full/union@1e-05+types@1e-06 | 4.6e-04 (0.08) | 9.0e+05 | 9.0e+05 | — | 5.4e-05 | 7.0e-15 | 0.00 | 0.98 | 0.22 |
+| kuhn13rare nash/flip | cfr+/raw | 1.5e-03 (0.75) | 3.4e+04 | — | — | 3.0e-05 | 2.6e-05 | 0.09 | 0.05 | 0.00 |
+| kuhn13rare nash/flip | dcfr/raw | 1.5e-03 (0.75) | 3.3e+05 | — | — | 2.4e-05 | 4.3e-03 | 0.00 | 1.02 | 0.00 |
+| kuhn13rare nash/flip | cfr+/strict | 1.5e-03 (0.75) | 5.3e+05 | — | — | 1.4e-04 | 0.0e+00 | 0.43 | 0.04 | 0.00 |
+| kuhn13rare nash/flip | bundle/absolute@1e-05 | 1.5e-03 (0.75) | 4.6e+04 | 7.7e+04 | — | 0.0e+00 | 0.0e+00 | 0.00 | 0.50 | 0.00 |
+| kuhn13rare nash/flip | bundle/absolute@1e-05+types@1e-06 | 1.5e-03 (0.75) | 1.3e+05 | 2.1e+05 | 2.1e+05 | 0.0e+00 | 0.0e+00 | 0.00 | 0.50 | 0.59 |
+| kuhn13rare nash/flip | full/union@1e-05 | 1.5e-03 (0.75) | 2.2e+05 | 2.2e+05 | — | 0.0e+00 | 2.0e-13 | 0.00 | 0.50 | 0.00 |
+| kuhn13rare nash/flip | full/union@1e-05+types@1e-06 | 1.5e-03 (0.75) | 5.3e+05 | 5.3e+05 | 5.3e+05 | 0.0e+00 | 2.0e-13 | 0.00 | 0.50 | 0.18 |
+| kuhn13rare nash/leak | cfr+/raw | 3.7e-04 (0.19) | 3.4e+04 | — | — | 2.4e-07 | 6.5e-05 | 0.00 | 0.01 | 0.00 |
+| kuhn13rare nash/leak | dcfr/raw | 3.7e-04 (0.19) | 8.0e+05 | 1.5e+06 | — | 3.1e-05 | 1.1e-08 | 0.00 | 0.99 | 0.00 |
+| kuhn13rare nash/leak | cfr+/strict | 3.7e-04 (0.19) | 5.2e+05 | — | — | 8.9e-07 | 4.9e-05 | 0.00 | 0.01 | 0.00 |
+| kuhn13rare nash/leak | bundle/absolute@1e-05 | 3.7e-04 (0.19) | 3.8e+04 | 6.9e+04 | — | 0.0e+00 | 0.0e+00 | 0.00 | 0.50 | 0.00 |
+| kuhn13rare nash/leak | bundle/absolute@1e-05+types@1e-06 | 3.7e-04 (0.19) | 1.3e+05 | 2.0e+05 | 2.0e+05 | 0.0e+00 | 0.0e+00 | 0.00 | 0.50 | 0.61 |
+| kuhn13rare nash/leak | full/union@1e-05 | 3.7e-04 (0.19) | 2.1e+05 | 2.1e+05 | — | 1.4e-17 | 0.0e+00 | 0.00 | 0.50 | 0.00 |
+| kuhn13rare nash/leak | full/union@1e-05+types@1e-06 | 3.7e-04 (0.19) | 5.3e+05 | 5.3e+05 | 5.3e+05 | 1.4e-17 | 0.0e+00 | 0.00 | 0.50 | 0.28 |
 
 Findings:
 
@@ -657,7 +766,92 @@ Findings:
 
 ### 6.5 Recursive continuation allowance (item 2)
 
-ALLOWANCE_SECTION
+`residual_allowance.py` with `run_residual_followup.py allowance`.
+
+* **Fixtures.** 20 Kuhn, 20 Leduc and 4 Kuhn-13 fixtures (every second of
+  the non-frozen fixtures and the frozen averages). For each, the root
+  window of the pinned game G_d is inflated by s and allocated down the
+  region tree, one or two levels.
+* **Saturation.** Each leaf region is pushed by bisection toward a random
+  target, as far as its own window permits. All leaves are perturbed at once
+  and F is checked by an *independent* full best response, in 8 samples per
+  configuration.
+* **Allocations.** "Targeted" gives the whole allowance to the region with
+  the largest opponent-path weight; "unsplit" gives every sharer the whole
+  slack.
+
+| game | allocation | levels | slack s | samples | violations | max excess | max excess / s |
+|---|---|---|---|---|---|---|---|
+| kuhn | gap | 1 | 0 | 160 | 0 | 0.0e+00 | — |
+| kuhn | gap | 1 | 1e-05 | 160 | 0 | 4.2e-06 | 0.42 |
+| kuhn | gap | 1 | 0.0001 | 160 | 0 | 4.4e-05 | 0.44 |
+| kuhn | gap | 1 | 0.001 | 160 | 0 | 4.4e-04 | 0.44 |
+| kuhn | gap | 2 | 0 | 160 | 0 | 0.0e+00 | — |
+| kuhn | gap | 2 | 1e-05 | 160 | 0 | 4.2e-06 | 0.42 |
+| kuhn | gap | 2 | 0.0001 | 160 | 0 | 4.4e-05 | 0.44 |
+| kuhn | gap | 2 | 0.001 | 160 | 0 | 4.4e-04 | 0.44 |
+| kuhn | targeted | 1 | 0 | 160 | 0 | 0.0e+00 | — |
+| kuhn | targeted | 1 | 1e-05 | 160 | 0 | 5.0e-06 | 0.50 |
+| kuhn | targeted | 1 | 0.0001 | 160 | 0 | 5.0e-05 | 0.50 |
+| kuhn | targeted | 1 | 0.001 | 160 | 0 | 5.0e-04 | 0.50 |
+| kuhn | unsplit | 1 | 0 | 160 | 68 | 2.4e-05 | — |
+| kuhn | unsplit | 1 | 1e-05 | 160 | 25 | 2.9e-05 | 2.86 |
+| kuhn | unsplit | 1 | 0.0001 | 160 | 0 | 8.8e-05 | 0.88 |
+| kuhn | unsplit | 1 | 0.001 | 160 | 0 | 8.9e-04 | 0.89 |
+| kuhn13 | gap | 1 | 0 | 32 | 0 | 0.0e+00 | — |
+| kuhn13 | gap | 1 | 1e-05 | 32 | 0 | 1.1e-06 | 0.11 |
+| kuhn13 | gap | 1 | 0.0001 | 32 | 0 | 1.1e-05 | 0.11 |
+| kuhn13 | gap | 1 | 0.001 | 32 | 0 | 1.2e-04 | 0.12 |
+| kuhn13 | gap | 2 | 0 | 32 | 0 | 0.0e+00 | — |
+| kuhn13 | gap | 2 | 1e-05 | 32 | 0 | 1.1e-06 | 0.11 |
+| kuhn13 | gap | 2 | 0.0001 | 32 | 0 | 1.1e-05 | 0.11 |
+| kuhn13 | gap | 2 | 0.001 | 32 | 0 | 1.2e-04 | 0.12 |
+| kuhn13 | targeted | 1 | 0 | 32 | 0 | 0.0e+00 | — |
+| kuhn13 | targeted | 1 | 1e-05 | 32 | 0 | 5.8e-06 | 0.58 |
+| kuhn13 | targeted | 1 | 0.0001 | 32 | 0 | 5.8e-05 | 0.58 |
+| kuhn13 | targeted | 1 | 0.001 | 32 | 0 | 5.8e-04 | 0.58 |
+| kuhn13 | unsplit | 1 | 0 | 32 | 0 | 0.0e+00 | — |
+| kuhn13 | unsplit | 1 | 1e-05 | 32 | 7 | 1.3e-05 | 1.27 |
+| kuhn13 | unsplit | 1 | 0.0001 | 32 | 7 | 1.3e-04 | 1.27 |
+| kuhn13 | unsplit | 1 | 0.001 | 32 | 7 | 1.3e-03 | 1.27 |
+| leduc | gap | 1 | 0 | 160 | 0 | 0.0e+00 | — |
+| leduc | gap | 1 | 1e-05 | 160 | 0 | 8.1e-06 | 0.81 |
+| leduc | gap | 1 | 0.0001 | 160 | 0 | 9.2e-05 | 0.92 |
+| leduc | gap | 1 | 0.001 | 160 | 0 | 9.4e-04 | 0.94 |
+| leduc | gap | 2 | 0 | 160 | 0 | 0.0e+00 | — |
+| leduc | gap | 2 | 1e-05 | 160 | 0 | 6.0e-06 | 0.60 |
+| leduc | gap | 2 | 0.0001 | 160 | 0 | 6.7e-05 | 0.67 |
+| leduc | gap | 2 | 0.001 | 160 | 0 | 6.8e-04 | 0.68 |
+| leduc | targeted | 1 | 0 | 160 | 0 | 0.0e+00 | — |
+| leduc | targeted | 1 | 1e-05 | 160 | 0 | 9.1e-06 | 0.91 |
+| leduc | targeted | 1 | 0.0001 | 160 | 0 | 9.6e-05 | 0.96 |
+| leduc | targeted | 1 | 0.001 | 160 | 0 | 9.6e-04 | 0.96 |
+| leduc | unsplit | 1 | 0 | 160 | 55 | 1.5e-03 | — |
+| leduc | unsplit | 1 | 1e-05 | 160 | 102 | 1.5e-03 | 147.28 |
+| leduc | unsplit | 1 | 0.0001 | 160 | 106 | 1.5e-03 | 15.23 |
+| leduc | unsplit | 1 | 0.001 | 160 | 120 | 2.7e-03 | 2.72 |
+
+Findings:
+
+* **Proposition D1 holds.** Split (gap) and targeted allocations never
+  exceeded s in 4,224 jointly saturated samples, at one or two recursion
+  levels, including s = 0 (milestone 1's own windows).
+* **The bound is nearly tight.** Saturated perturbations use up to 94% of
+  the allowance in Leduc (96% targeted), 44–50% in Kuhn and 11–58% in
+  Kuhn-13. The slack is a real, spendable resource, not a vacuous bound.
+* **Two-level recursion keeps soundness at slightly lower utilisation.**
+  Leduc uses 68% at two levels against 94% at one, because the split
+  passes slack to more holders.
+* **Giving every sharer the whole slack is unsound.** In Leduc it violated
+  the bound in 55–120 of 160 samples, by up to 147× the allowance (1.5e-3
+  excess at s = 1e-5). Even with s = 0 the excess was 1.5e-3, the
+  unsplit gap-mode slack itself. Kuhn and Kuhn-13 also violate.
+* **Allowances can be steered economically.** Concentrating the whole
+  allowance on one region is as safe as the equal split and uses more of it.
+  Any allocation with total ≤ s is admissible, so a sensitivity or control
+  model may choose where to spend the error budget without touching the
+  guarantee.
+
 
 ### 6.6 Certification requirements versus permitted risk (item 4)
 
@@ -784,6 +978,10 @@ whole run.
 | full/union | 0.001 | 25/27 | 3.0e+05 | 14/26 at 3.0e+05 | 1.4e-09 | 1.4e-06 | 0.44 | 1.9e-08 |
 | full/union | 0.01 | 25/27 | 2.9e+05 | 14/26 at 2.9e+05 | 1.4e-09 | 1.4e-07 | 0.44 | 1.9e-08 |
 
+Figure: `results/residual-refinement/tolerance.png`. The top row shows the
+median work to settle, over the fixtures that settled; the counts are in the
+table.
+
 Findings:
 
 1. **Certification responds to ε as a threshold, not a smooth trade-off.**
@@ -857,7 +1055,11 @@ Uses:
 
 Oracle values must never enter the online feature set.
 
-TRACE_TABLE
+| game | trajectories | decisions | forked operations | decisions worse than blueprint | P(gain > 0): G / P / B |
+|---|---|---|---|---|---|
+| kuhn | 28 | 986 | 900 | 112 | 0.07 / 0.01 / 0.29 |
+| kuhn13 | 14 | 378 | 412 | 40 | 0.41 / 0.11 / 0.33 |
+| leduc | 28 | 830 | 808 | 169 | 0.03 / 0.00 / 0.10 |
 
 Gains are sparse. Most forked operations leave the deployed root's actual Δ
 unchanged; the table shows the fraction with positive gain. The bundle is
@@ -945,3 +1147,60 @@ Python/numba.
 * Larger games: the Python/numba prototype is not optimised. As PR #45
   directs, nothing has been ported to C++ yet.
 
+
+## 8. Reproduction
+
+From `training/`, with `PYTHONPATH=.`:
+
+* `INPUTS` is the frozen PR #29 checkpoint directory: the `*-raw.json.gz`
+  and `*.npz` files used by PRs #30 and #37.
+* `R` is an output directory.
+* Every run is deterministic.
+
+1. Build the fixtures for all games and Kuhn-13:
+
+   ~~~sh
+   python residual_inputs.py --inputs $INPUTS --output $R/inputs
+   ~~~
+
+2. Run the main grid, one command per game; Leduc and Kuhn-13 accept
+   `--shard k/n`:
+
+   ~~~sh
+   for g in pennies rps perturbed kuhn leduc kuhn13; do
+     python run_residual.py --inputs $R/inputs --output $R/runs/$g-s0.jsonl.gz --game $g
+   done
+   ~~~
+
+3. Run the safe-resolving study:
+
+   ~~~sh
+   python run_residual_safety.py --inputs $R/inputs --output $R/runs/safety.json
+   ~~~
+
+4. Run the follow-up studies:
+
+   ~~~sh
+   python run_residual_followup.py types --output $R/followup/types.jsonl.gz
+   python run_residual_followup.py allowance --inputs $R/inputs --output $R/followup/allowance.json
+   for g in kuhn leduc kuhn13; do
+     python run_residual_followup.py tolerance --game $g --inputs $R/inputs --output $R/followup/tolerance-$g.jsonl.gz
+     python run_residual_followup.py traces --game $g --inputs $R/inputs --output $R/followup/traces-$g.jsonl.gz
+   done
+   ~~~
+
+5. Build the summaries, tables and figures:
+
+   ~~~sh
+   python report_residual.py --runs $R/runs --output $R/report
+   python report_residual_followup.py --runs $R/followup --output $R/report
+   ~~~
+
+6. Run the tests:
+
+   ~~~sh
+   python -m pytest test_residual.py
+   ~~~
+
+Compute: the main grid took about 2.5 h on 4 cores (Leduc dominates), and
+the follow-ups about 1 h.

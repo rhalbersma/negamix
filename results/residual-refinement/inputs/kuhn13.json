@@ -1,0 +1,120 @@
+[
+ {
+  "source": "frozen",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "early",
+  "kind": "current",
+  "game": "kuhn13",
+  "delta": 0.02771365153655933,
+  "F": 0.028211575656122354
+ },
+ {
+  "source": "frozen",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "early",
+  "kind": "average",
+  "game": "kuhn13",
+  "delta": 0.009492549282500234,
+  "F": 0.010550529731699801
+ },
+ {
+  "source": "frozen",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "late",
+  "kind": "current",
+  "game": "kuhn13",
+  "delta": 0.0035824857410602373,
+  "F": 0.003582485741060265
+ },
+ {
+  "source": "frozen",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "late",
+  "kind": "average",
+  "game": "kuhn13",
+  "delta": 0.00023673834266102478,
+  "F": 0.0002541663151768847
+ },
+ {
+  "source": "frozen",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "frozen-final",
+  "kind": "current",
+  "game": "kuhn13",
+  "delta": 0.0041451172007207215,
+  "F": 0.004145117200720652
+ },
+ {
+  "source": "frozen",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "frozen-final",
+  "kind": "average",
+  "game": "kuhn13",
+  "delta": 1.7277643274138388e-05,
+  "F": 1.755181503682035e-05
+ },
+ {
+  "source": "nash",
+  "optimizer": "-",
+  "seed": -1,
+  "stage": "exact",
+  "kind": "nash",
+  "game": "kuhn13",
+  "delta": 0.0,
+  "F": 0.0
+ },
+ {
+  "source": "frozen+flip",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "frozen-final",
+  "kind": "average",
+  "row": 4,
+  "action": 1,
+  "game": "kuhn13",
+  "delta": 0.02565077328583268,
+  "F": 0.026453083607125977
+ },
+ {
+  "source": "frozen+leak",
+  "optimizer": "cfr+",
+  "seed": 0,
+  "stage": "frozen-final",
+  "kind": "average",
+  "row": 4,
+  "action": 1,
+  "game": "kuhn13",
+  "delta": 0.0012924167157951638,
+  "F": 0.0012926908875578041
+ },
+ {
+  "source": "nash+flip",
+  "optimizer": "-",
+  "seed": -1,
+  "stage": "exact",
+  "kind": "nash",
+  "row": 4,
+  "action": 1,
+  "game": "kuhn13",
+  "delta": 0.027777777777777735,
+  "F": 0.03205128205128198
+ },
+ {
+  "source": "nash+leak",
+  "optimizer": "-",
+  "seed": -1,
+  "stage": "exact",
+  "kind": "nash",
+  "row": 4,
+  "action": 1,
+  "game": "kuhn13",
+  "delta": 0.0012820512820512775,
+  "F": 0.0012820512820512775
+ }
+]
