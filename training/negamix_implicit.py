@@ -168,7 +168,8 @@ class ImplicitGame:
                   if self.paths[obs][:len(target)] == target]
         return Forest(observation, tuple(roots), np.asarray(inside, dtype=np.int64))
 
-    def successors(self, forest):
+    def successors(self, forest, lookup=None):
+        lookup = self.forest if lookup is None else lookup
         observations = set()
 
         def feed(ctx):
@@ -187,7 +188,7 @@ class ImplicitGame:
                 for child in self.children(root):
                     feed(child)
         for observation in sorted(observations - {forest.observation}):
-            yield self.forest(observation)
+            yield lookup(observation)
 
     def entry_sequences(self, forest):
         return np.asarray([root.sequence for root in forest.roots]).transpose(1, 0, 2)
