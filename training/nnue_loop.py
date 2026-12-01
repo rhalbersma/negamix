@@ -23,11 +23,18 @@ sigma-bar). Belief target = exact Bayesian posterior and range factors induced b
 conditional continuation values of each player's types when both follow sigma-bar; policy target =
 sigma-bar's rows. Targets and belief contexts are frozen during each fit.
 
-Canonical belief context for global play: in phases A-C the exact Bayesian ranges of the strategic snapshot
-(available from the exact scaffolding, and identical to the training contexts); in phase D the learned ranges.
-The exact ranges propagated from the network's own policy are a self-consistency diagnostic: they are
-discontinuous where the snapshot has exactly zero reach and the softmax policy tiny positive reach. All three
-deployments are always reported.
+Belief contexts for global play of the single policy head, all three always reported:
+  teacher-conditioned (`teacher_conditioned`, = `deployed_snapshot`): the exact Bayesian ranges of the strategic
+      snapshot, supplied by the exact scaffolding and identical to the training contexts. This measures
+      representational quality given the teacher's beliefs, NOT autonomous deployment;
+  autonomous, own-strategy (`autonomous_own`): exact ranges propagated level by level from the network's own
+      policy. Discontinuous where the snapshot has exactly zero reach and the softmax policy tiny positive reach;
+  autonomous, learned (`autonomous_learned`): the belief head's ranges.
+`deployed` is the context the phase optimizes (teacher-conditioned in A-C, learned in D). Autonomous Bayesian
+equilibrium learning is established only when both autonomous contexts reach acceptable exploitability.
+`belief_*_own` compares the learned belief with the posterior of the `deployed` policy (in A-C thus the
+teacher-conditioned one); `belief_*_selfinduced_{own,learned}` compares it with the posterior induced by each
+autonomous policy.
 """
 
 from argparse import ArgumentParser
@@ -196,12 +203,11 @@ class PlayingFitter:
 @torch.no_grad()
 def deployed_policy(game, net, mode, snapshot_ranges=None):
     """Global play of the single policy head under a belief context:
-    'snapshot' - exact Bayesian ranges of the strategic snapshot (canonical in phases A-C; identical to the
-                 training contexts);
-    'own'      - exact ranges propagated from the network's own policy, level by level (self-consistency
-                 diagnostic; discontinuous where the snapshot has exactly zero reach but the softmax policy has
+    'snapshot' - teacher-conditioned: exact Bayesian ranges of the strategic snapshot (trained context of
+                 phases A-C; requires the exact scaffolding, so not autonomous deployment);
+    'own'      - autonomous: exact ranges propagated from the network's own policy, level by level ( discontinuous where the snapshot has exactly zero reach but the softmax policy has
                  tiny positive reach, since normalizing tiny reach yields contexts never seen in training);
-    'learned'  - the belief head's ranges (canonical in phase D)."""
+    'learned'  - autonomous: the belief head's ranges (trained context of phase D)."""
     C, A = game.channels, game.width
     compat = torch.from_numpy(game.chance)
     type_mask = torch.from_numpy(np.stack((game.chance.sum(2) > 0, game.chance.sum(1) > 0), axis=1))
@@ -312,6 +318,7 @@ def measure(run, interference=False):
     row = dict(rounds=run.rounds, adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
                fit_seconds=run.fitter.seconds, update_norm=run.last_update)
     deploy_mode = 'learned' if run.setup.phase == 'D' else 'snapshot'
+    policies = {}
     for mode in ('snapshot', 'own', 'learned'):
         p, out = deployed_policy(game, net, mode, tens['ranges'])
         row[f'deployed_{mode}'] = run.backend.exploit(p)
@@ -321,9 +328,12 @@ def measure(run, interference=False):
         row[f'policy_kl_max_{mode}'] = float(kl.max())
         if mode == deploy_mode:
             deployed = p
-        if mode == 'own':
-            own_policy = p
+        policies[mode] = p
     row['deployed'] = row[f'deployed_{deploy_mode}']
+    # explicit labels: only the two autonomous contexts measure deployment without the exact scaffolding
+    row['teacher_conditioned'] = row['deployed_snapshot']
+    row['autonomous_own'] = row['deployed_own']
+    row['autonomous_learned'] = row['deployed_learned']
     row['teacher_average'] = run.backend.exploit(snapshot.sigma)
     # belief and value accuracy: the learned belief head and the value head at the teacher's exact context
     learned = net(game.features, tens['compatibility'], tens['type_mask'], tens['legal'])
@@ -350,6 +360,16 @@ def measure(run, interference=False):
     w_own = w_own/max(w_own.sum(), 1e-300)
     row['belief_tv_max_own'] = float(tv_own[own.possible].max())
     row['belief_tv_weighted_own'] = float((w_own*tv_own).sum())
+    # Bayesian self-consistency of the learned belief head against the exact posterior induced by each
+    # autonomous deployment ('own' is a fixed point by construction for its own ranges, not for the head)
+    for mode in ('own', 'learned'):
+        induced = Targets(game, policies[mode])
+        ji = induced.joint.reshape(len(possible), -1)
+        tv_i = .5*np.abs(jl - ji).sum(1)
+        w_i = game.posterior(game.inputs(policies[mode]))[1]*induced.possible
+        w_i = w_i/max(w_i.sum(), 1e-300)
+        row[f'belief_tv_max_selfinduced_{mode}'] = float(tv_i[induced.possible].max())
+        row[f'belief_tv_weighted_selfinduced_{mode}'] = float((w_i*tv_i).sum())
     for label, ref, ctx in (('teacher', snapshot, teacher_ctx),
                             ('own', own, net(game.features, tens['compatibility'], tens['type_mask'],
                                              tens['legal'], torch.from_numpy(own.ranges)))):
