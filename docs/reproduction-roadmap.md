@@ -130,3 +130,33 @@ Before qualifying new Negamix search work, run the generic explicit-history ladd
 ## Generic balanced root search
 
 The generic search milestone passed direct frozen deployment, negamax, full-depth reference consistency, and root-level equilibrium preservation. Refined two-ply Kuhn repeated a one-shot advantage on converged DCFR across all three seeds. Standard Leduc showed repeatable gains on earlier current policies and seed-dependent shallow wins on converged averages. Local nested safety with changing ancestor reach remains the next architectural gate. Keep the 60-run neural regression before qualifying further search changes. [Results and search contract](generic-search-liftoff.md)
+
+## Compositional nested search
+
+Certified replacement now works at any information-set-closed descendant region. Children receive their entry reach and windows on their opponent entry sequences. They return collapsed sparse response maps, which compose exactly into their parents, and every cached message is versioned. All 12,152 certified configurations and 728 Nash controls kept their window invariant under independent exact evaluation. Persistent search-local regrets avoid the stall of restarted budgets. Compute amplification over continued training is shown in work units on earlier Leduc stages and converged Kuhn, but not on converged Leduc and not in wall time. [Contract, proofs, counterexamples and results](nested-composition.md)
+
+## Pinned root-policy security
+
+The decision objective is the root policy's security loss Δ(p) = v* − v(p). Pinning p converts the root rows to chance, so v(p) is the value of an ordinary game, checked by an independent LP oracle. Four witnesses bound Δ(p) from both sides. A relative replacement test (replace p by p′ only if u_{p′} < ℓ_p) keeps the deployed policy's *actual* loss monotone, and full-depth CFR streams carry convergence. Over 240 frozen blueprints, uniform test-time CFR made the deployed root policy worse at moderate budgets on every Leduc blueprint, while certified controllers never did. Certification lags genuine improvements in Leduc because the root decision touches about 80% of the tree. [Guarantees, fixtures and scaling results](pinned-root.md)
+
+## Safe residual refinement
+
+Following the decision-first roadmap (PR #45), the deployed root policy is refined around a frozen blueprint under tolerance-based certification:
+
+* *Safety.* Complete-strategy security and pinned-root security conflict. The frozen-continuation root re-solve worsens Leduc pinned loss in 31 of 63 blueprints. Finite CFR iterates of safe-resolving gadgets violate their constraints in most subgames. Anchored, absolute and union tolerance rules bound deterioration by ε without accumulation. The union rule converges with a constant ε.
+* *Repairs.* A trust-region cutting-plane search over the root rows, against the frozen continuation, removes Leduc and rare-type blunders with certificates at about 5–8e4 work. Every uncertified refinement method (CFR+, DCFR, statistics-preserving CFR, MMD) degrades strong blueprints.
+* *Further results.* Tolerance slack composes as a recursive continuation allowance (no violation in 4,224 saturated samples), and per-type certification is implemented. Certification responds to ε as a threshold. Control- and risk-head traces are archived.
+
+[Derivations, guarantees, negative results and data](residual-refinement.md)
+
+## Learning × search scaling
+
+Frozen NNUE checkpoints after 0–1,024 training iterations were crossed with 0–1,024 decision-time search iterations on MP, RPS, RPS*, KP-3, KP-13 and LP. Every cell holds the exact exploitability of the deployed strategy.
+
+* *Substitution.* Search that resumes the network's own stored optimizer state substitutes for training almost iteration for iteration. Fresh full-width search ignores the network's knowledge and destroys strong blueprints unless certified. Exact per-seat certification removes every destructive transient for one best response per checkpoint.
+* *Diminishing returns.* Halving a checkpoint's exploitability costs search proportional to its training.
+* *Tolerance.* Practical tolerances improve 18 of 20 naturally occurring Leduc residuals, and stopping certification at the tolerance saves 85–94% of its work.
+* *Allocation.* Recursive allocation loses to uniform refinement at matched work.
+* *Ivey.* Fixed-target Iveys overstate defensive amplification.
+
+[Matrices, frontiers and negative results](learning-search-matrix.md)
