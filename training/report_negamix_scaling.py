@@ -57,6 +57,40 @@ def throughput(rows, path):
     return dict(records=len(rows), paired_cases=len(checked), leduc=results, profile=profiles)
 
 
+def quality(rows, path):
+    figure, axes = plt.subplots(3, 3, figsize=(14, 10))
+    for (time_ax, work_ax, hand_ax), name in zip(axes, (
+            'leduc-r5-cap2', 'dice-f4-b8', 'board-s5-d4-h3')):
+        chosen = [r for r in rows if r['game'] == name]
+        for mode in ('explicit', 'implicit'):
+            sequence = sorted((r for r in chosen if r['section'] == 'search' and
+                               r['mode'] == mode and r['workload'] == 'complete-two'),
+                              key=lambda r: r['phase'])
+            initial = sequence[0]
+            time = (initial['adapter_seconds'] + initial['session_seconds']) * 1000
+            seconds = time + np.r_[0., np.cumsum([1000*r['seconds'] for r in sequence])]
+            work = np.r_[0, np.cumsum([r['nodes'] for r in sequence])]
+            value = [initial['baseline_micro'], *[r['exploit_micro'] for r in sequence]]
+            time_ax.plot(seconds, value, 'o-', label=mode)
+            work_ax.plot(work, value, 'o-', label=mode, alpha=.7)
+        hand = sorted((r for r in chosen if r['section'] == 'hand' and
+                       r['mode'] == 'implicit'), key=lambda r: r['trial'])
+        budget = [1e3*r['budget_seconds'] for r in hand]
+        hand_ax.plot(budget, [r['exploit_micro'] for r in hand], 'o-', label='implicit search')
+        hand_ax.plot(budget, [r['train_micro'] for r in hand], 's-', label='further CFR+')
+        for ax, label in ((time_ax, 'Complete-policy wall time (ms)'),
+                          (work_ax, 'Cumulative optimizer prefix visits'),
+                          (hand_ax, 'Online time budget (ms)')):
+            ax.set_xlabel(label)
+            ax.set_ylabel('Exploitability (micro-units)')
+            ax.grid(alpha=.22)
+        time_ax.set_title(name)
+    for ax in axes[0]:
+        ax.legend()
+    figure.tight_layout()
+    figure.savefig(path / 'quality.png', dpi=160)
+
+
 def scaling(rows, path):
     results = {}
     for game in sorted({r['game'] for r in rows}):
@@ -72,7 +106,7 @@ def scaling(rows, path):
                 if r['generation_seconds'] else 0.,
                 generated_edges_per_second=r['edges']/r['seconds'],
                 adapter_milliseconds=r['adapter_seconds']*1000,
-                peak_static_and_retained=r['working_bytes'],
+                retained_session_bytes=r['working_bytes'],
                 physical_hits=r['physical_hits'], physical_misses=r['physical_misses'])
         results[game] = dict(histories=backup['histories'],
                              implicit_backup_ms=backup['implicit_seconds']*1000,
@@ -107,6 +141,7 @@ def scaling(rows, path):
     axes[0].legend()
     fig.tight_layout()
     fig.savefig(path / 'scaling.png', dpi=160)
+    quality(rows, path)
     hands = [r for r in rows if r['section']=='hand' and r['mode'] in ('explicit', 'implicit')]
     return dict(records=len(rows), games=results, paired_hands=len(hands),
                 search_better_than_training=sum(r['exploit_micro']<r['train_micro']
