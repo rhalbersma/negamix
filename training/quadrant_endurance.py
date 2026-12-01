@@ -70,6 +70,8 @@ def endurance(root, section, name, output, cap):
     cfg = Experiment(game, seed, mode, steps, topology=topology)
     run = ClosedLoop(cfg, root / 'charts' / f'{game}.npz')
     run.restore(root / section / name / 'checkpoint.pt.gz')
+    if run.rounds != gate['last']['rounds']:
+        raise ValueError(f'checkpoint and gate trace disagree for {section}/{name}')
     milestones = iter(t for t in MILESTONES if run.rounds < t <= cap)
     target = next(milestones, None)
     if target is None:

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from four_quadrant_cfr import GAMES
+from quadrant_endurance import assert_matrix_passes
 from quadrant_matrix import read_trace, summarize
 
 
@@ -27,7 +28,8 @@ def neural_cell(matrix, section, game):
             continue
         scale = 1e3 if game == 'leduc' else 1e6
         score = entry['worst_last_window'] * scale
-        values.append(f"{score:.3g} {'✓' if entry['latest_pass'] else 'open'}")
+        state = '✓' if entry['latest_pass'] else 'lost' if entry['first_gate'] else 'open'
+        values.append(f'{score:.3g} {state}')
     return ' / '.join(values)
 
 
@@ -60,7 +62,7 @@ def make_report(root):
                   for section in ('q3', 'q4', 'q3-joint', 'q4-joint', 'q3-512', 'q4-512')]
         if game == 'leduc':
             neural[-2:] = ['—', '—']
-        lines.append(' | '.join(['', GAME_LABEL[game], *exact, *neural, '']))
+        lines.append('| ' + ' | '.join([GAME_LABEL[game], *exact, *neural]) + ' |')
     lines += ['', '## Stability', '']
     endurance = sorted(root.glob('endurance/*/*/trace.jsonl*'))
     if endurance:
@@ -70,8 +72,12 @@ def make_report(root):
             lines.append(f"- {path.parent.relative_to(root)} reached {rows[-1]['rounds']:,} rounds "
                          f"with {losses} evaluations above or at its accuracy gate.")
     else:
-        lines.append('Endurance has no observations. The checkpoint horizon from a convergence-budget '
-                     'experiment is distinct from uninterrupted endurance.')
+        try:
+            assert_matrix_passes(matrix)
+        except ValueError as exc:
+            lines.append(f'Endurance is gated. The first outstanding criterion is `{exc}`.')
+        else:
+            lines.append('The accuracy matrix passes. Endurance has no archived observations.')
     lines += ['', '[Rounds plot](convergence-rounds.png) · [Wall-clock plot](convergence-seconds.png) · '
               '[Matched-budget observations](matched-budgets.json) · [Trace summaries](summary.json) · '
               '[Topology comparison](trajectory-parity.json) · [Method](../../docs/four-quadrant-convergence.md)', '']

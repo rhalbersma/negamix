@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 import shutil
 
-import numpy as np
 import torch
 
 from quadrant_matrix import read_trace, summarize
@@ -75,7 +74,8 @@ def compare(root):
             identical = max(r1) == max(r2)
             if identical:
                 for x, y in zip(left['state'], right['state'], strict=True):
-                    np.testing.assert_array_equal(x, y)
+                    if digest(x) != digest(y):
+                        raise AssertionError((first, name, 'strategic state'))
                 for head in ('current', 'deployed'):
                     if left[head] is not None:
                         for key, x in left[head].items():

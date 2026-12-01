@@ -42,10 +42,13 @@ bash training/run_quadrant_matrix.sh "$out" materialized 128
 bash training/run_quadrant_matrix.sh "$out" procedural 128
 bash training/run_quadrant_controls.sh "$out" materialized
 bash training/run_quadrant_controls.sh "$out" procedural
-bash training/run_quadrant_fit_budget.sh "$out" materialized pennies
-bash training/run_quadrant_fit_budget.sh "$out" procedural pennies
+bash training/run_quadrant_fit_budget.sh "$out" materialized
+bash training/run_quadrant_fit_budget.sh "$out" procedural
 python training/quadrant_matrix.py summary "$out"
-python -m unittest -q test_quadrant_matrix test_closed_loop_cfr test_four_quadrant test_cfr_optimizer test_gradient_selfplay
+python -m unittest -q test_quadrant_matrix test_closed_loop_cfr test_four_quadrant test_cfr_optimizer test_gradient_selfplay >"$out/tests.log" 2>&1
+python training/archive_four_quadrants.py "$out" "$out/archive"
+python training/quadrant_report.py "$out/archive"
+python training/quadrant_plot.py "$out/archive"
 ```
 
 The measured endpoints, gate outcomes, raw trajectories, checkpoint states, work and memory counters, and the plots are in [the results directory](../results/four-quadrant-convergence/).
