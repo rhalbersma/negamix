@@ -320,6 +320,33 @@ All cells fork from the converged D1 checkpoints at fit 512 (8,704 rounds). Trem
 - deployed-policy drift and tracking error;
 - all three belief contexts with their worst over the last 32 fits.
 
+### Factorial results (`phaseE-factorial.json`, `phaseE-factorial-transient.json`, `q3/F-*`)
+
+Every cell forks from the converged D1 checkpoint at fit 512 (8,704 rounds) and runs 256 further fits with identical tremble, learning-rate schedule and budget. Values are mBB/hand; "worst32" is the worst over the last 32 fits.
+
+| Cell | Seed | Own, final (worst32) | Learned, final (worst32) | Exact current, max32 | Exact average, max32 | Tracking TV, max | Target drift, max | Proposal error, max TV | First fit after switch: learned / own | Peak after fork: learned / own | Under 1 mBB from fit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| X-average | 0 | 0.30 (0.30) | 0.30 (0.30) | 0.004 | 0.003 | 1.8e-4 | 2.7e-5 | 0 | 0.39 / 0.38 | 0.39 / 0.39 | 513 |
+| X-current | 0 | 0.37 (0.39) | 0.35 (0.38) | 0.004 | 0.003 | 3.6e-4 | 4.8e-5 | 0 | 9.0 / 11.7 | 9.0 / 11.7 | 600 |
+| D-average | 0 | 0.29 (0.30) | 0.29 (0.30) | 0.004 | 0.003 | 1.8e-4 | 2.7e-5 | 3.0e-6 | 0.39 / 0.38 | 0.39 / 0.39 | 513 |
+| D-current | 0 | 0.37 (0.40) | 0.35 (0.38) | 0.004 | 0.003 | 3.6e-4 | 4.8e-5 | 3.0e-6 | 9.0 / 11.7 | 9.0 / 11.7 | 600 |
+| E-current | 0 | 0.49 (0.58) | 0.46 (0.52) | 0.018 | 0.018 | 8.8e-4 | 1.1e-4 | 8.9e-4 | 10.6 / 11.5 | **17.4 / 21.0 (fit 545)** | 702 |
+| X-average | 42 | 0.27 (0.28) | 0.27 (0.28) | 0.002 | 0.001 | 1.9e-4 | 7.9e-7 | 0 | 0.35 / 0.34 | 0.35 / 0.34 | 513 |
+| X-current | 42 | 0.30 (0.31) | 0.30 (0.31) | 0.002 (2.3 transient) | 0.001 | 3.2e-4 | 2.5e-5 | 0 | 3.1 / 4.0 | 3.1 / 4.0 | 657 |
+| D-average | 42 | 0.27 (0.28) | 0.27 (0.28) | 0.002 | 0.001 | 1.9e-4 | 3.3e-7 | 8.4e-7 | 0.35 / 0.34 | 0.35 / 0.35 | 513 |
+| D-current | 42 | 0.29 (0.30) | 0.29 (0.31) | 0.002 | 0.001 | 2.8e-4 | 1.1e-5 | 8.4e-7 | 3.1 / 4.0 | 3.1 / 4.0 | 579 |
+| E-current | 42 | 0.30 (0.32) | 0.30 (0.31) | 0.046 | 0.006 | 3.2e-4 | 2.4e-4 | 3.3e-4 | 3.2 / 4.2 | 3.2 / 4.2 | 553 |
+
+**Where Leduc's oscillations come from.**
+
+1. **Last-iterate supervision is the primary source.** Switching the target from σ̄ to the current iterate p is a jump of up to 0.5–0.7 TV at off-path rows. It produces an immediate transient of 3–12 mBB in X-current, with exact proposals and no neural feedback at all, and identically in D-current. Recovery takes 70–145 fits. In steady state, current-iterate targets carry about 2× the tracking error and target drift of average targets, and cost about 0.02–0.08 mBB. The exact optimizer's own current iterate also has an excursion (X-current seed 42: 2.3 mBB) without any network involved.
+2. **Neural feedback through the separate proposal network is negligible.** It stays within 1e-6 to 3e-6 TV of the optimizer's own iterate, and D equals X to the printed digits.
+3. **Feedback through the playing network (E) is an amplifying interaction.** Its proposals are off by 3–9e-4 TV. That raises the exact current iterate's exploitability 4–40× and the target drift 2–20×. On seed 0 the switch transient **grows** after the switch: learned 10.6 → 17.4 mBB at fit 545, while the optimizer's current iterate rises to 4.8 mBB. The network's off-target proposals perturb p, and p is its own target. Recovery takes 190 fits. Seed 42 shows no amplification.
+4. **At a converged steady state all five cells hold the 1 mBB Leduc gate in all three contexts on both seeds.** E-current is worst, at 0.58 / 0.32 mBB worst32.
+5. **The earlier phase E continuation from fit 256** was the same transient started from a much worse current iterate (6.7 mBB under the D proposal dynamics at fit 256). It had not recovered within 256 fits.
+
+**Implication.** The steady state is stable. The risk lies in non-stationary phases: a target switch, an unconverged current iterate, and a playing network that is temporarily off target while it also proposes. This is what the deployment/proposal distinction below refers to. No optimizer change was made.
+
 ## Phase E random start: the Leduc seed-0 own-strategy failure
 
 **Results** (`q3/E-t1e-4`, `q3/E`; 512 fits from random initialization; worst of the last 32 fits in brackets):
