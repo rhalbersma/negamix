@@ -23,8 +23,11 @@ sigma-bar). Belief target = exact Bayesian posterior and range factors induced b
 conditional continuation values of each player's types when both follow sigma-bar; policy target =
 sigma-bar's rows. Targets and belief contexts are frozen during each fit.
 
-Canonical belief context for global play: the exact range factors propagated from the deployed policy
-itself, public level by public level (A-C), or the learned ranges (D). Both deployments are always reported.
+Canonical belief context for global play: in phases A-C the exact Bayesian ranges of the strategic snapshot
+(available from the exact scaffolding, and identical to the training contexts); in phase D the learned ranges.
+The exact ranges propagated from the network's own policy are a self-consistency diagnostic: they are
+discontinuous where the snapshot has exactly zero reach and the softmax policy tiny positive reach. All three
+deployments are always reported.
 """
 
 from argparse import ArgumentParser
@@ -191,9 +194,14 @@ class PlayingFitter:
 
 
 @torch.no_grad()
-def deployed_policy(game, net, mode):
-    """Global play at the canonical belief context: exact ranges propagated from the network's own policy
-    (level by level down the public tree) or the learned ranges."""
+def deployed_policy(game, net, mode, snapshot_ranges=None):
+    """Global play of the single policy head under a belief context:
+    'snapshot' - exact Bayesian ranges of the strategic snapshot (canonical in phases A-C; identical to the
+                 training contexts);
+    'own'      - exact ranges propagated from the network's own policy, level by level (self-consistency
+                 diagnostic; discontinuous where the snapshot has exactly zero reach but the softmax policy has
+                 tiny positive reach, since normalizing tiny reach yields contexts never seen in training);
+    'learned'  - the belief head's ranges (canonical in phase D)."""
     C, A = game.channels, game.width
     compat = torch.from_numpy(game.chance)
     type_mask = torch.from_numpy(np.stack((game.chance.sum(2) > 0, game.chance.sum(1) > 0), axis=1))
@@ -201,6 +209,9 @@ def deployed_policy(game, net, mode):
     rows = (game.row_obs, game.seat[game.row_obs], game.row_rank)
     if mode == 'learned':
         out = net(game.features, compat, type_mask, legal)
+        return out['policy'].numpy()[rows], out
+    if mode == 'snapshot':
+        out = net(game.features, compat, type_mask, legal, snapshot_ranges)
         return out['policy'].numpy()[rows], out
     counts = game.game.counts
     p = np.zeros((len(counts), A))
@@ -300,9 +311,9 @@ def measure(run, interference=False):
     tens = snapshot.tensors(game)
     row = dict(rounds=run.rounds, adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
                fit_seconds=run.fitter.seconds, update_norm=run.last_update)
-    deploy_mode = 'learned' if run.setup.phase == 'D' else 'exact'
-    for mode in ('exact', 'learned'):
-        p, out = deployed_policy(game, net, mode)
+    deploy_mode = 'learned' if run.setup.phase == 'D' else 'snapshot'
+    for mode in ('snapshot', 'own', 'learned'):
+        p, out = deployed_policy(game, net, mode, tens['ranges'])
         row[f'deployed_{mode}'] = run.backend.exploit(p)
         row[f'policy_tv_max_{mode}'] = distance(p, snapshot.sigma)[1]
         kl = distribution_kl(torch.from_numpy(snapshot.sigma), torch.from_numpy(p)).numpy()
@@ -310,6 +321,8 @@ def measure(run, interference=False):
         row[f'policy_kl_max_{mode}'] = float(kl.max())
         if mode == deploy_mode:
             deployed = p
+        if mode == 'own':
+            own_policy = p
     row['deployed'] = row[f'deployed_{deploy_mode}']
     row['teacher_average'] = run.backend.exploit(snapshot.sigma)
     # belief and value accuracy: the learned belief head and the value head at the teacher's exact context
@@ -330,9 +343,10 @@ def measure(run, interference=False):
     row['range_tv_max_teacher'] = float(rtv[rd].max())
     # consistency with the network's own deployed strategy (exact posterior and continuation values)
     own = Targets(game, deployed)
+    deployed_for_weights = deployed
     jo = own.joint.reshape(len(possible), -1)
     tv_own = .5*np.abs(jl - jo).sum(1)
-    w_own = game.posterior(game.inputs(deployed))[1]*own.possible
+    w_own = game.posterior(game.inputs(deployed_for_weights))[1]*own.possible
     w_own = w_own/max(w_own.sum(), 1e-300)
     row['belief_tv_max_own'] = float(tv_own[own.possible].max())
     row['belief_tv_weighted_own'] = float((w_own*tv_own).sum())
