@@ -109,5 +109,55 @@ class TrembleContracts(unittest.TestCase):
             np.testing.assert_allclose(p.sum(1), 1.)
 
 
+class RelativeLogitAndPerturbation(unittest.TestCase):
+    def test_relative_logit_loss_shift_invariance_and_masking(self):
+        from negamix_nnue import relative_logit_loss
+        torch.manual_seed(0)
+        logits = torch.randn(4, 2, 3, 3, dtype=torch.float64)
+        target = torch.log_softmax(torch.randn(4, 2, 3, 3, dtype=torch.float64), -1)
+        target[0, 0, 0, 2] = -torch.inf                       # exact zero: masked, no finite target invented
+        weight = torch.ones(4, 2, 3, dtype=torch.float64)
+        base = relative_logit_loss(logits, target, weight)
+        shifted = relative_logit_loss(logits + torch.randn(4, 2, 3, 1, dtype=torch.float64)*7, target, weight)
+        self.assertAlmostEqual(float(base), float(shifted), places=12)
+        changed = logits.clone(); changed[0, 0, 0, 2] += 100.  # the masked action's logit does not matter
+        self.assertAlmostEqual(float(relative_logit_loss(changed, target, weight)), float(base), places=12)
+        perfect = relative_logit_loss(target.masked_fill(~torch.isfinite(target), 0.) + 3., target, weight)
+        self.assertLess(float(perfect), 1e-24)
+
+    def test_rare_probability_is_penalized_relatively(self):
+        from negamix_nnue import relative_logit_loss, distribution_kl
+        t = torch.tensor([[[[1 - 1e-19, 1e-19]]]], dtype=torch.float64)
+        p = torch.tensor([[[[1 - 1e-6, 1e-6]]]], dtype=torch.float64)
+        w = torch.ones(1, 1, 1, dtype=torch.float64)
+        self.assertLess(float(distribution_kl(t, p).sum()), 2e-6)               # KL barely notices
+        self.assertGreater(float(relative_logit_loss(p.log(), t.log(), w)), 10.)  # ~30 nats of log-ratio error
+
+    def test_quantal_mixture_matches_probability_space(self):
+        from perturbation import Perturbation, action_values
+        g = Benchmark('leduc')
+        sigma = random_policy(g, 5)
+        values = action_values(g, sigma)
+        for pert in (Perturbation('uniform', 1e-3), Perturbation('quantal', 2e-4, .1)):
+            mixed = pert.apply(g, sigma, values)
+            q = np.exp(pert.log_component(g, sigma.shape[1], values))
+            np.testing.assert_allclose(mixed, (1 - pert.eps)*sigma + pert.eps*q, rtol=1e-12, atol=1e-300)
+            np.testing.assert_allclose(mixed.sum(1), 1., rtol=1e-12)
+        legal = g.legal[g.row_obs][:, :sigma.shape[1]]
+        q = np.exp(Perturbation('quantal', 1e-3, .1).log_component(g, sigma.shape[1], values))
+        best = np.where(legal, values[0], -np.inf).argmax(1)
+        self.assertTrue((q[np.arange(len(q)), best] >= q.max(1) - 1e-15).all())   # best action gets most mass
+
+    def test_action_values_are_consistent_with_state_values(self):
+        from perturbation import action_values
+        g = Benchmark('leduc')
+        sigma = random_policy(g, 9)
+        q, defined = action_values(g, sigma)
+        t = g.targets(sigma)
+        rows = (g.row_obs, g.seat[g.row_obs], g.row_rank)
+        state = t.conditional[rows][:, 0]
+        np.testing.assert_allclose((sigma*q).sum(1)[defined], state[defined], rtol=1e-10, atol=1e-12)
+
+
 if __name__ == '__main__':
     unittest.main()
