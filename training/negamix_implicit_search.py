@@ -138,9 +138,12 @@ class ImplicitSearch(DirectionSearch):
         try:
             return super().run(*args, **kwargs)
         finally:
-            self._layout_key = self._layout = None
-            self.leaves.clear()
-            self.approx.clear()
+            self.clear_transient()
+
+    def clear_transient(self):
+        self._layout_key = self._layout = None
+        self.leaves.clear()
+        self.approx.clear()
 
     @property
     def working_bytes(self):

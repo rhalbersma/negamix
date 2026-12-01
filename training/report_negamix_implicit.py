@@ -79,6 +79,17 @@ def reduce(raw, spectrum):
         result['independent_differential'] = dict(
             records=len(checks), certificates=sum(r.get('certificates', 0) for r in checks),
             **{field: max(r.get(field, 0.) for r in checks) for field in errors})
+    if spectrum=='cache':
+        controls = defaultdict(list)
+        for r in lines(raw / 'locality.jsonl.gz'):
+            if r['trial'] > 0:
+                controls[(r['workload'], r['capacity'])].append(r)
+        result['locality'] = [
+            dict(workload=workload, capacity=capacity, n=len(rows),
+                 median_ms=med(rows, 'seconds', 1e3), median_edges=med(rows, 'edges'),
+                 hits=sum(r['hits'] for r in rows), misses=sum(r['misses'] for r in rows),
+                 high_water=max(r['high_water'] for r in rows))
+            for (workload, capacity), rows in sorted(controls.items())]
     return result
 
 
@@ -111,6 +122,21 @@ def plot(result, spectrum, file):
     figure.savefig(file, dpi=170)
 
 
+def plot_locality(result, file):
+    figure, axes = plt.subplots(1, 3, figsize=(12, 4))
+    workloads = [('complete-pass', 'Complete policy'),
+                 ('hands', 'Sampled hand'), ('repeat-boundary', 'Repeated local boundary')]
+    for ax, (name, title) in zip(axes, workloads):
+        rows = [r for r in result['locality'] if r['workload'] == name]
+        ax.plot([r['capacity']/1024 for r in rows], [r['median_ms'] for r in rows], 'o-')
+        ax.set_title(title)
+        ax.set_xlabel('Capacity (KiB)')
+        ax.set_ylabel('Median warm time (ms)')
+        ax.grid(alpha=.25)
+    figure.tight_layout()
+    figure.savefig(file, dpi=170)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--raw', type=Path, required=True)
@@ -121,6 +147,8 @@ def main():
     result = reduce(args.raw, args.experiment)
     (args.output / 'summary.json').write_text(json.dumps(result, indent=2) + '\n')
     plot(result, args.experiment, args.output / 'cost.png')
+    if args.experiment=='cache':
+        plot_locality(result, args.output / 'locality.png')
 
 
 if __name__ == '__main__':

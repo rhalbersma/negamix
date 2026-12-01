@@ -142,6 +142,9 @@ class NestedSearch:
         values=response(self.public,model,realization(self.public,model,self.incumbent,reach))[0]
         return message(model,reach,values),model,hit,invalid,seconds
 
+    def child_forests(self, forest):
+        return self.public.successors(forest)
+
     def generator_input(self, forest, depth):
         _,nodes,kinds,live=self.layout(forest,depth)
         return self.game.data,nodes,kinds,live,forest.roots
@@ -261,9 +264,10 @@ class NestedSearch:
         approximation=None
         if self.scouting and response_map.hero_infos.size:
             key=(forest.observation,depth,hero)
-            if key not in self.approx:
-                self.approx[key]=pruned_bound(response_map,1e-4)
-            approximation=self.approx[key]
+            approximation=self.approx.get(key)
+            if approximation is None:
+                approximation=pruned_bound(response_map,1e-4)
+                self.approx[key]=approximation
         filtered,proposal_stats=self.refine_candidate(response_map,boundary,filtered)
         selected,values,stats=ray(self.public,response_map,self.incumbent,filtered,
                                   boundary,baseline,self.scouting,approximation)
@@ -317,7 +321,7 @@ class NestedSearch:
                 for hero in (0,1):
                     self.replace(forest,larger,hero,candidate)
             if nested:
-                children=self.public.successors(forest)
+                children=self.child_forests(forest)
                 if reverse:
                     children=reversed(tuple(children))
                 for child in children:
@@ -329,6 +333,13 @@ class NestedSearch:
         visit(starting,depth,budget,transfer(starting,depth))
         return self.incumbent.copy()
 
+    def approximation_array_bytes(self):
+        return sum(sum(x.nbytes for x in (a.data,a.indices,a.indptr))
+                   for pair in self.approx.values() for a in pair)
+
+    def leaf_array_bytes(self):
+        return sum(s.value.nbytes for s in self.leaves.values())
+
     @property
     def working_bytes(self):
         sparse=sum(sum(x.nbytes for x in (m.payoff.data,m.payoff.indices,m.payoff.indptr))
@@ -337,8 +348,7 @@ class NestedSearch:
                  for m in self.maps.values())
         layouts=sum(sum(v.nbytes for v in x if isinstance(v,np.ndarray))
                     for x in self.layouts.values())
-        approximations=sum(sum(x.nbytes for x in (a.data,a.indices,a.indptr))
-                           for pair in self.approx.values() for a in pair)
+        approximations=self.approximation_array_bytes()
         return int(self.incumbent.nbytes+sparse+maps+layouts+approximations+
                    sum(s.bytes for s in self.raw.values())+
-                   sum(s.value.nbytes for s in self.leaves.values()))
+                   self.leaf_array_bytes())
