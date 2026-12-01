@@ -163,6 +163,7 @@ class Config:
     halve_every: int = 0             # rounds between learning-rate halvings (ReBeL schedule; 0 = constant)
     value_weight: float = .25        # value head (on-policy public-state value at the zero context)
     floor: float = 1e-3              # minimum row weight relative to the largest (keeps rare rows learnable)
+    weighting: str = 'mass'          # loss weight per row: 'mass' (realisation mass), 'sqrt' (its square root), 'uniform'
     time_limit: float = 1800.
 
 
@@ -218,6 +219,7 @@ class Student:
         # The squared loss over the window equals (sum of weights) x squared error to the weighted mean
         # plus a constant, so one pass per step suffices (identical gradients).
         total = np.maximum(total, cfg.floor*total.max())
+        total = dict(mass=total, sqrt=np.sqrt(total), uniform=np.ones_like(total))[cfg.weighting]
         weight = torch.as_tensor(c.dense(np.repeat(total[:, None], c.width, 1)))
         weight = weight/weight[self.mask].mean()
         y = torch.as_tensor(policy_scores(c, target))

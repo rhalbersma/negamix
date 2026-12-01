@@ -59,6 +59,12 @@ def stage(name):
                                  dict(game='leduc', growth='cumulative', average='buffer', window=100000, round_weight=0.,
                                       iterations=k, rounds=rounds, steps=256, lr=1e-3, halve_every=halve, seed=s,
                                       time_limit=5400)))
+    elif name == 'weighting':
+        for w in ('sqrt', 'uniform'):
+            runs.append((f'leduc-nn-buf-K64-R512-{w}-s0',
+                         dict(game='leduc', growth='cumulative', average='buffer', window=100000, round_weight=0.,
+                              iterations=64, rounds=512, steps=256, lr=1e-3, halve_every=64, weighting=w,
+                              time_limit=5400)))
     else:
         raise ValueError(name)
     return runs
