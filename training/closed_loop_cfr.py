@@ -37,9 +37,10 @@ def distance(first, second):
 
 
 class ClosedLoop:
-    def __init__(self, cfg, chart=None):
+    def __init__(self, cfg, chart=None, *, observe=None):
         self.started = perf_counter()
         self.cfg = cfg
+        self.observe = observe
         self.backend = (MaterializedBackend(cfg.game) if cfg.topology == 'materialized'
                         else ProceduralBackend(cfg.game, chart))
         self.game = game = self.backend.game
@@ -67,9 +68,11 @@ class ClosedLoop:
     def read(self, net):
         return public_policy(self.game, net(self.game.features))
 
-    def fit(self, net, target):
+    def fit(self, net, target, label):
         start = perf_counter()
         scores = torch.from_numpy(policy_targets(self.game, target)[self.rows])
+        if self.observe is not None:
+            self.observe(f'{label}.target', target, scores)
         steps = self.cfg.steps
         joint = steps if self.cfg.mode == 'joint' else steps // 2
         lr = 1e-3 * (1. + self.rounds / 16.) ** -.5
@@ -88,9 +91,15 @@ class ClosedLoop:
             out = net(self.game.features)
             error = (out.policy[self.rows] - scores)[self.legal]
             error.square().mean().backward()
+            if self.observe is not None:
+                gradients = tuple(p.grad for p in net.parameters() if p.requires_grad)
+                self.observe(f'{label}.gradient', error, *gradients)
             if k >= joint:
                 net.transform.weight.grad.mul_(self.token_mask)
             adam.step()
+            if self.observe is not None:
+                moments = tuple(value for state in adam.state.values() for value in state.values())
+                self.observe(f'{label}.adam', *moments, *net.parameters())
         net.requires_grad_(True)
         self.fit_seconds += perf_counter() - start
         self.adam_steps += steps
@@ -103,13 +112,16 @@ class ClosedLoop:
             self.neural_batches += 1
         end = self.rounds + self.cfg.batch
         start = perf_counter()
-        self.backend.advance(self.state, self.rounds, end)
+        observe = self.observe
+        def strategy(round_, seat, root, q, weighted, state):
+            observe(f'{round_}/{seat}.strategy', root, q, weighted, *state)
+        self.backend.advance(self.state, self.rounds, end, None if observe is None else strategy)
         self.training_seconds += perf_counter() - start
         self.training_passes += self.backend.passes_per_round*self.cfg.batch
         self.rounds = end
         if self.average_net is not None:
-            self.fit(self.current_net, self.state[0])
-            self.fit(self.average_net, policy(self.state[2], self.game.game.counts))
+            self.fit(self.current_net, self.state[0], 'current')
+            self.fit(self.average_net, policy(self.state[2], self.game.game.counts), 'deployed')
 
     def metrics(self):
         start = perf_counter()
@@ -170,7 +182,7 @@ class ClosedLoop:
             self.average_net.load_state_dict(data['deployed'])
         progress = data['progress']
         for field in ('rounds', 'adam_steps', 'neural_batches', 'evaluation_passes', 'fit_seconds'):
-            setattr(self, field, progress['evaluation_history_passes' if field == 'evaluation_passes' else field])
+            setattr(self, field, progress.get('evaluation_history_passes' if field == 'evaluation_passes' else field, 0))
         self.elapsed = progress['seconds']
         self.training_passes = progress['training_history_passes']
         self.training_seconds = progress.get('training_seconds', 0.)

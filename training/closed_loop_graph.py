@@ -6,8 +6,9 @@ import numpy as np
 import torch
 
 from belief_bootstrap_game import Benchmark
-from cfr_optimizer import SCHEDULES, advance
+from cfr_optimizer import SCHEDULES, advance, apply_seat
 from four_quadrant_cfr import Kuhn13Procedural, exploit, procedural_round
+from generic_neural_tree import evaluate, forward, realization
 from negamix_b import PublicFeatures
 from negamix_implicit import ImplicitGame
 
@@ -47,9 +48,23 @@ class MaterializedBackend:
         self.game = Benchmark(name)
         self.topology_array_bytes = sum(x.nbytes for x in self.game.tree if isinstance(x, np.ndarray))
         self.discovery_edges = 0
+        self.counts = self.game.game.counts
 
-    def advance(self, state, start, end):
-        advance(state, self.game.tree, SCHEDULES['pdcfr+'], start, end)
+    def advance(self, state, start, end, observe=None):
+        strategic = SCHEDULES['pdcfr+']
+        tree = self.game.tree
+        if observe is None:
+            advance(state, tree, strategic, start, end)
+            return
+        for t in range(start + 1, end + 1):
+            for seat in (0, 1):
+                reach = forward(state[0], tree)
+                q, root_value = evaluate(state[0], reach, tree, seat)
+                weighted = realization(state[0], reach, tree)
+                apply_seat(*state, q, weighted, tree[-3], tree[-2], seat,
+                           strategic.kind, strategic.alpha, strategic.beta, strategic.gamma,
+                           strategic.damping, t, t)
+                observe(t, seat, root_value, q, weighted, state)
 
     def exploit(self, p):
         return exploit(p, self.game.tree)
@@ -72,23 +87,72 @@ class ProceduralBackend:
         np.testing.assert_array_equal(np.sort(mapping), np.arange(len(self.graph.counts)))
         np.testing.assert_array_equal(self.graph.counts[mapping], self.game.game.counts)
         np.testing.assert_array_equal(self.graph.seats[mapping], self.game.game.seats)
+        self.counts = self.game.game.counts
         self.permutation = None if np.array_equal(mapping, np.arange(len(mapping))) else mapping
         self.inverse = None if self.permutation is None else np.argsort(mapping)
 
-    def advance(self, state, start, end):
+    def advance(self, state, start, end, observe=None):
+        def in_public_order(t, seat, root, q, weighted, arrays):
+            m = self.permutation
+            observe(t, seat, root, q[m], weighted[m], tuple(x[m] for x in arrays))
+
+        callback = in_public_order if observe is not None and self.permutation is not None else observe
         if self.permutation is None:
             native = state
         else:
             native = tuple(x[self.inverse] for x in state)
         for t in range(start + 1, end + 1):
-            procedural_round(self.graph, native, SCHEDULES['pdcfr+'], t)
+            procedural_round(self.graph, native, SCHEDULES['pdcfr+'], t, callback)
         if self.permutation is not None:
             for dst, src in zip(state, native):
                 dst[:] = src[self.permutation]
 
     def exploit(self, p):
-        native = p if self.permutation is None else p[self.inverse]
-        return max(0., float(self.graph.best_responses(native).sum()) / 2.)
+        return max(0., float(self.best_responses(p).sum()) / 2.)
+
+    def best_responses(self, p):
+        # Match the array oracle's terminal traversal, product parenthesization
+        # and reverse information-set reduction, without storing histories.
+        graph = self.graph
+        native_to_public = self.inverse
+        values = np.zeros(2)
+        rewards = np.zeros_like(p)
+
+        def visit(ctx, reach):
+            actor = ctx.state.actor
+            if actor == -1:
+                payoff = ctx.state.payoff / graph.rules.units
+                for seat, (info, action) in enumerate(ctx.sequence):
+                    contribution = (1 - 2*seat) * ctx.chance * reach[1-seat] * payoff
+                    if info < 0:
+                        values[seat] += contribution
+                    else:
+                        row = info if native_to_public is None else native_to_public[info]
+                        rewards[row, action] += contribution
+                return
+            row = graph.info(ctx) if actor >= 0 else -1
+            if actor >= 0 and native_to_public is not None:
+                row = native_to_public[row]
+            for action, child in enumerate(graph.children(ctx)):
+                if actor >= 0:
+                    mass = reach[actor] * p[row, action]
+                    child_reach = (mass, reach[1]) if actor == 0 else (reach[0], mass)
+                else:
+                    child_reach = reach
+                visit(child, child_reach)
+
+        visit(graph.root, (1., 1.))
+        for row in range(len(self.counts) - 1, -1, -1):
+            seat = self.game.game.seats[row]
+            value = max(rewards[row, :self.counts[row]])
+            index = row if self.permutation is None else self.permutation[row]
+            parent, action = graph.parent_seq[index]
+            if parent < 0:
+                values[seat] += value
+            else:
+                mapped = parent if native_to_public is None else native_to_public[parent]
+                rewards[mapped, action] += value
+        return values
 
     @property
     def generated_edges(self):
