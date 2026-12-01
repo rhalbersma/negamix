@@ -1,0 +1,77 @@
+"""NegamixNNUE contracts. BSL-1.0."""
+
+import unittest
+
+import numpy as np
+import torch
+
+from belief_bootstrap_game import Benchmark
+from negamix_nnue import NegamixNNUE, derived_values
+from nnue_loop import Targets
+
+
+def random_policy(game, seed=0):
+    rng = np.random.default_rng(seed)
+    counts = game.game.counts
+    p = rng.random((len(counts), game.width))*(np.arange(game.width)[None] < counts[:, None])
+    return p/p.sum(1, keepdims=True)
+
+
+class NegamixContracts(unittest.TestCase):
+    def setUp(self):
+        torch.set_num_threads(1)
+        self.game = Benchmark('leduc')
+        g = self.game
+        self.net = NegamixNNUE(len(g.features.vocabulary), g.channels, g.width).double().initialize(0)
+        self.t = Targets(g, random_policy(g))
+        self.tens = self.t.tensors(g)
+
+    def run_net(self, ranges=None):
+        x = self.tens
+        return self.net(self.game.features, x['compatibility'], x['type_mask'], x['legal'], ranges)
+
+    def test_dense_weight_count(self):
+        dense = sum(m.weight.numel() for m in (self.net.shared, self.net.belief, self.net.strategic,
+                                                self.net.value, self.net.policy))
+        self.assertEqual(dense, 39744)
+
+    def test_factorized_joint_is_the_exact_posterior(self):
+        out = self.run_net(self.tens['ranges'])
+        ok = self.t.possible
+        np.testing.assert_allclose(out['joint'].detach().numpy()[ok], self.t.joint[ok], atol=1e-14)
+
+    def test_impossible_belief_states_are_flagged_not_renormalized(self):
+        ranges = self.tens['ranges'].clone()
+        ranges[0, 1] = 0.
+        out = self.run_net(ranges)
+        self.assertTrue(bool(out['impossible'][0]))
+        self.assertEqual(float(out['joint'][0].abs().sum()), 0.)
+
+    def test_derived_values_match_exact_counterfactual_values(self):
+        values = torch.from_numpy(self.t.values)
+        scalar, cfv = derived_values(values, torch.from_numpy(self.t.joint), torch.from_numpy(self.t.cf_mass))
+        m = self.t.value_mask
+        np.testing.assert_allclose(cfv.numpy()[m], self.t.cfv[m], atol=1e-14)
+        seat = self.game.seat
+        s = np.where(seat == 0, scalar.numpy()[:, 0], -scalar.numpy()[:, 1])
+        np.testing.assert_allclose(s[self.t.possible], self.t.scalar[self.t.possible], atol=1e-14)
+
+    def test_policy_masks_illegal_actions(self):
+        out = self.run_net(self.tens['ranges'])
+        p = out['policy'].detach().numpy()
+        legal = self.game.legal
+        self.assertEqual(float(np.abs(p*(~legal[:, None, None, :])).max()), 0.)
+        np.testing.assert_allclose(p.sum(-1)[legal.any(1)], 1., atol=1e-14)
+
+    def test_zero_own_reach_types_keep_value_supervision(self):
+        g = self.game
+        p = random_policy(g, 1)
+        p[:, 0] = 0.                                   # never take action 0: creates zero-own-reach types
+        p /= p.sum(1, keepdims=True)
+        t = Targets(g, p)
+        own_zero = (g.inputs(p)*t.type_mask == 0) & t.type_mask
+        self.assertTrue((own_zero & t.value_mask).any())
+
+
+if __name__ == '__main__':
+    unittest.main()
