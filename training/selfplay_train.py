@@ -79,6 +79,8 @@ class Config:
     init_bias: float = .08
     init: str = 'codex'              # accumulator initialisation: 'codex' N(0, .025^2) or 'uniform' U(0, .71)
     leak: float = 0.                 # backward-only slope of clipped units outside [0, 1] (forward stays exact)
+    bayes: bool = False              # structured Bayes prior in the belief logits (public quantities only)
+    augment: int = 0                 # extra random-range belief contexts per observation and fit (exact Bayes targets)
     codec: str = 'global'            # memory coordinates: 'global' (R/s, B/M) or 'root' (sqrt(R/s), sqrt(B/M), Codex PR #55)
 
 
@@ -93,7 +95,7 @@ class Learner:
         np.random.seed(cfg.seed)
         self.chart = chart = Chart(cfg.game)
         self.schedule = SCHEDULES[cfg.method]
-        self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, init_bias=cfg.init_bias, init=cfg.init, leak=cfg.leak)
+        self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, bayes=cfg.bayes, init_bias=cfg.init_bias, init=cfg.init, leak=cfg.leak)
         self.net.codec = cfg.codec
         self.T, self.A = chart.types, chart.width
         nobs = len(chart.seat)
@@ -110,6 +112,7 @@ class Learner:
         self.stats = dict(steps=0, fits=0, traversals=0, train_seconds=0., evaluations=[], crossed={}, sustained={},
                           best=np.inf, sustained_best=np.inf, lr=cfg.lr, anchor=cfg.anchor)
         self.last = None
+        self.augment_rng = np.random.default_rng(10_000 + cfg.seed)
         self.residual = float('nan')
 
     def _optimizer(self):
@@ -157,7 +160,23 @@ class Learner:
         return dict(ranges=tensor(ranges), joint=tensor(targets.joint), policy=tensor(policy_scores(c, p)),
                     regret=tensor(c.dense(rn)), average=tensor(c.dense(xn)),
                     value=tensor(targets.value), cfv=tensor(targets.cfv), cfv_mask=tensor(c.cfv_mask),
-                    valid=tensor(c.valid))
+                    valid=tensor(c.valid), **self.augmentation(ranges))
+
+    def augmentation(self, ranges):
+        """Random range contexts around the trajectory's ranges, with exact Bayes posteriors."""
+        if not self.cfg.augment:
+            return {}
+        c, T = self.chart, self.chart.types
+        rng = self.augment_rng
+        out_r, out_j = [], []
+        base = ranges.reshape(-1, 2, T)
+        for _ in range(self.cfg.augment):
+            lam = rng.random((len(base), 2, 1))
+            r = (1 - lam)*base + lam*rng.dirichlet(np.ones(T), size=(len(base), 2))
+            joint, _ = c.posterior(r)
+            out_r.append(r.reshape(len(base), 2*T))
+            out_j.append(joint)
+        return dict(augment_ranges=tensor(np.concatenate(out_r)), augment_joint=tensor(np.concatenate(out_j)))
 
     def losses(self, d):
         net, w, mask = self.net, self.cfg.weights, self.mask
@@ -177,6 +196,14 @@ class Learner:
         if play.log_belief is not None:
             log_b = play.log_belief.masked_fill(~d['valid'], 0.)
             terms['belief'] = -(d['joint']*log_b).sum((1, 2)).mean()
+            if 'augment_ranges' in d:
+                # Belief augmentation: the exact posterior is a public function of the two ranges, so
+                # random range contexts get exact Bayes targets without any game traversal.
+                n = len(d['valid'])
+                obs = torch.arange(n).repeat(len(d['augment_ranges'])//n)
+                aug = net(d['augment_ranges'], observations=obs, bags=bags)
+                log_a = aug.log_belief.masked_fill(~d['valid'][obs], 0.)
+                terms['belief'] = terms['belief'] - (d['augment_joint']*log_a).sum((1, 2)).mean()
         return terms
 
     def objective(self, d):
@@ -442,7 +469,8 @@ class Learner:
                             regret_scale=self.regret_scale, average_mass=self.average_mass, t=self.t,
                             tabular=(self.p, self.r, self.x) if self.cfg.mode == 'tabular' else None,
                             observer=self.observer, stats=self.stats, torch_rng=torch.get_rng_state(),
-                            numpy_rng=np.random.get_state(), extra=extra), s)
+                            numpy_rng=np.random.get_state(), augment_rng=self.augment_rng.bit_generator.state,
+                            extra=extra), s)
         tmp.replace(path)
 
 

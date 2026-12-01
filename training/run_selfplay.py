@@ -90,6 +90,14 @@ def stage(name):
                 for s in SEEDS:
                     runs.append((f'{g}-W{width}-s{s}', dict(game=g, codec='root', batch=17, steps=64, lr=1e-3, width=width,
                                                              seed=s, horizon=8192, time_limit=900)))
+    elif name == 'belief':
+        # Belief generalisation: variants and structure, W64, root codec, K=17, G=64.
+        arms = dict(D={}, Dbayes=dict(bayes=True), Daug=dict(augment=2), Dbayesaug=dict(bayes=True, augment=2),
+                    Caug=dict(variant='C', augment=2))
+        for g in ('kuhn', 'kuhn13', 'leduc'):
+            for arm, extra in arms.items():
+                runs.append((f'{g}-{arm}-s0', dict(dict(game=g, codec='root', batch=17, steps=64, lr=1e-3, seed=0,
+                                                        horizon=2048, time_limit=900), **extra)))
     elif name == 'tabular':
         for g in GAMES:
             for s in SEEDS:
