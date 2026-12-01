@@ -15,7 +15,8 @@ Exact PDCFR+ remains the external strategic optimizer, and it supplies every tar
 **Autonomous Bayesian equilibrium learning is not established.** Of the two autonomous belief contexts:
 
 - The **learned-belief** context reaches 0.77 / 1.00 mBB (seeds 0 / 42) after 256 closed-loop fits in phase D. The exact teacher it tracks is at 0.06 mBB at the same round.
-- The **own-strategy** context fails in Leduc at 2.9 / 21 mBB. The failure is concentrated in one or two off-path public states. Their cause is identified below, and a controlled trembling-hand remedy is under test.
+- The **own-strategy** context fails in Leduc at 2.9 / 21 mBB. The failure is concentrated in one or two off-path public states, where the teacher's reach vanishes (1e-11 to 1e-21) while the network's softmax leaks about 1e-5.
+- **A controlled trembling hand removes the failure.** With ε = 1e-4 shared by the targets and deployment, phase D reaches 1.05 / 1.14 mBB own-strategy and 1.03 / 0.87 mBB learned. Both autonomous contexts now sit at the level of the teacher-conditioned one, about 1 mBB, still limited by fitting lag behind the moving teacher. Neither context yet holds the sustained 1 mBB gate.
 
 On KP13 all three contexts coincide in every phase.
 
@@ -169,7 +170,7 @@ The learned-belief context does not suffer from this, because the belief head ou
 
 This is a conditioning defect of the inference–strategy loop, not a representational one. Teacher-conditioned play at the same states matches the teacher to 1e-3 TV.
 
-## Controlled trembling hand (in progress)
+## Controlled trembling hand
 
 The remedy under test (`--tremble ε`) makes off-path reach explicit and identical in training and deployment, instead of leaving it to vanishing realization weights on one side and softmax leakage on the other:
 
@@ -179,7 +180,24 @@ The remedy under test (`--tremble ε`) makes off-path reach explicit and identic
 
 On the frozen Leduc teacher, a uniform tremble costs about 1.6·ε BB/hand: 0.16 mBB at ε = 1e-4. ε = 1e-4 is the smallest tremble that dominates the observed leakage.
 
-One small run set, deliberately not a sweep: ε = 1e-4, Leduc seeds 0 and 42, phase A (512 fits) and phase D (256 fits). Results will be added here.
+One small run set, deliberately not a sweep: ε = 1e-4, Leduc seeds 0 and 42, phase A (512 fits) and phase D (256 fits).
+
+**Phase D, ε = 1e-4** (`results/negamix-nnue/q3/D-equal-t1e-4`; mBB/hand, final, worst of the last 32 fits in brackets):
+
+| Seed | Run | Exact teacher | Teacher-conditioned | Autonomous own | Autonomous learned | Max belief TV vs own posterior (weighted) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | D, no tremble | 0.065 | 0.78 (1.21) | 2.89 (3.65) | 0.77 (1.21) | 0.96 (2.0e-4) |
+| 0 | D, ε = 1e-4 | 0.166 trembled | 1.03 (1.47) | **1.05 (1.49)** | 1.03 (1.47) | 0.29 (1.5e-4) |
+| 42 | D, no tremble | 0.057 | 1.02 (1.41) | 21.4 (21.4) | 1.00 (1.36) | 0.98 (2.2e-4) |
+| 42 | D, ε = 1e-4 | 0.164 trembled | 0.88 (1.20) | **1.14 (1.41)** | 0.87 (1.20) | 0.38 (1.2e-4) |
+
+- **The vanishing-reach failure disappears.** Under the tremble, the own-strategy context lies within 0.02 / 0.27 mBB of the other two. Without it the gap was 2.1 / 20.4 mBB. Max policy-row TV of the own-context policy against the teacher falls from 0.16 / 0.25 to 0.095 / 0.048.
+- **What remains of the own-context gap is one state.** In seed 42 it is obs 87, worth 0.27 mBB. There the teacher's trembled reach (2e-6 to 4e-5, a two-level tremble) is still of the same order as the network's leakage (about 1e-5). In seed 0 no state contributes more than 0.03 mBB.
+- **The learned context is unchanged:** 1.03 / 0.87 mBB versus 0.77 / 1.00 untrembled. Its largest single-state contribution stays at 3e-6 BB.
+- **Removing the tremble from the played actions** (contexts unchanged) gives 0.91 / 0.75 mBB teacher-conditioned, 0.93 / 1.03 own and 0.91 / 0.75 learned. This is not an untrembled autonomous deployment, because the own-context ranges are still propagated with the tremble.
+- **Both autonomous contexts are now about 1 mBB,** with the worst of the last 32 fits at 1.2–1.5 mBB. The networks still lag a teacher at 0.06 mBB (untrembled), so the 1 mBB sustained gate is not yet met. The remaining gap is the fitting lag already seen in phases B–D.
+
+Phase A with ε = 1e-4 (frozen teacher) is still running.
 
 ## Not yet done
 
