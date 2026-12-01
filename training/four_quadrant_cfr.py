@@ -21,6 +21,11 @@ THRESHOLDS = (('100-mbb', 1e-1), ('10-mbb', 1e-2), ('1-mbb', 1e-3),
               ('100-ubb', 1e-4), ('10-ubb', 1e-5), ('1-ubb', 1e-6))
 
 
+class Kuhn13Procedural(ImplicitGame):
+    """Use wider history IDs for the 156-outcome private deal."""
+    path_radix = 256
+
+
 def materialized(name):
     return kuhn13() if name == 'kuhn13' else load_game(name)
 
@@ -137,7 +142,7 @@ def procedural_round(game, state, schedule, iteration):
 
 def parity(name, method, max_iterations):
     explicit = materialized(name)
-    implicit = ImplicitGame(name)
+    implicit = Kuhn13Procedural(name) if name == 'kuhn13' else ImplicitGame(name)
     mapping = np.array([implicit.indices[tuple(row)] for row in explicit.groups])
     np.testing.assert_array_equal(explicit.counts, implicit.counts[mapping])
     np.testing.assert_array_equal(explicit.seats, implicit.seats[mapping])
