@@ -48,9 +48,31 @@ class Output:
     hidden: torch.Tensor = None
 
 
+class _LeakyClip(torch.autograd.Function):
+    """Forward: exactly clamp(x, 0, 1). Backward: slope 1 inside, `leak` outside (training-only surrogate)."""
+
+    @staticmethod
+    def forward(ctx, x, leak):
+        ctx.save_for_backward(x)
+        ctx.leak = leak
+        return x.clamp(0., 1.)
+
+    @staticmethod
+    def backward(ctx, g):
+        x, = ctx.saved_tensors
+        inside = (x > 0.) & (x < 1.)
+        return g*torch.where(inside, torch.ones_like(x), torch.full_like(x, ctx.leak)), None
+
+
+def clip(x, leak=0.):
+    """The NNUE clipped unit; a positive `leak` only changes the gradient, never the forward value."""
+    return _LeakyClip.apply(x, leak) if leak > 0. else x.clamp(0., 1.)
+
+
 class SelfplayNNUE(nn.Module):
-    def __init__(self, chart, width=64, variant='D', memory=True, bayes=False, init_bias=.08, init='codex'):
+    def __init__(self, chart, width=64, variant='D', memory=True, bayes=False, init_bias=.08, init='codex', leak=0.):
         super().__init__()
+        self.leak = leak
         if variant not in 'ABCD':
             raise ValueError(variant)
         T, A = chart.types, chart.width
@@ -93,7 +115,7 @@ class SelfplayNNUE(nn.Module):
     def accumulators(self):
         """Per-observation [acc0, acc1] (N, 512)."""
         acc = self.transform(self.ids, self.offsets) + self.transform_bias
-        return acc.clamp(0., 1.).reshape(-1, 2*ACCUMULATOR)
+        return clip(acc, self.leak).reshape(-1, 2*ACCUMULATOR)
 
     def forward(self, ranges, observations=None, exact=None, bags=None):
         bags = self.accumulators() if bags is None else bags
@@ -101,7 +123,7 @@ class SelfplayNNUE(nn.Module):
             bags = bags[observations]
         valid = self.valid if observations is None else self.valid[observations]
         n = len(bags)
-        first = self.dense1(torch.cat((bags, ranges), dim=1)).clamp(0., 1.)
+        first = clip(self.dense1(torch.cat((bags, ranges), dim=1)), self.leak)
         log_b = None
         if self.belief is not None:
             logits = self.belief(first)
@@ -119,7 +141,7 @@ class SelfplayNNUE(nn.Module):
             connected = exact.reshape(n, -1)
         else:
             connected = first.new_zeros((n, self.T*self.T))
-        x = self.dense2(torch.cat((first, connected), dim=1)).clamp(0., 1.)
+        x = clip(self.dense2(torch.cat((first, connected), dim=1)), self.leak)
 
         def per_type(head):
             return None if head is None else head(x).reshape(n, self.T, self.A)

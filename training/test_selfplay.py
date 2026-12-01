@@ -113,3 +113,13 @@ def test_annealing_is_monotone_and_staircased():
     assert learner.stats['lr'] == pytest.approx(1e-4)
     learner.update_lr(.9)                    # never increases above eta0
     assert learner.stats['lr'] == pytest.approx(1e-3)
+
+
+def test_leaky_clip_changes_only_the_gradient():
+    import torch
+    from selfplay_net import clip
+    x = torch.tensor([-1., .5, 2.], dtype=torch.float64, requires_grad=True)
+    y = clip(x, .01)
+    assert torch.equal(y.detach(), x.detach().clamp(0., 1.))
+    y.sum().backward()
+    assert torch.allclose(x.grad, torch.tensor([.01, 1., .01], dtype=torch.float64))

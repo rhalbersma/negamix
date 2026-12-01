@@ -43,6 +43,13 @@ def stage(name):
                             runs.append((f'{g}-{init}-k{k}-lr{lr:g}-s{s}',
                                          dict(game=g, init=init, steps=k, lr=lr, seed=s, horizon=1024,
                                               time_limit=1500)))
+    elif name == 'leak':
+        # Saturation collapse (accumulator clip0 0.32 -> 0.99 in Leduc): backward-only leaky clip.
+        for g in ('kuhn', 'leduc'):
+            for leak in (.01, .1):
+                for s in SEEDS:
+                    runs.append((f'{g}-leak{leak:g}-k64-lr0.001-s{s}',
+                                 dict(game=g, leak=leak, steps=64, lr=1e-3, seed=s, horizon=1024, time_limit=1500)))
     elif name == 'tabular':
         for g in GAMES:
             for s in SEEDS:

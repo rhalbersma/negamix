@@ -75,6 +75,7 @@ class Config:
     time_limit: float = 1800.
     init_bias: float = .08
     init: str = 'codex'              # accumulator initialisation: 'codex' N(0, .025^2) or 'uniform' U(0, .71)
+    leak: float = 0.                 # backward-only slope of clipped units outside [0, 1] (forward stays exact)
 
 
 def tensor(x):
@@ -88,7 +89,7 @@ class Learner:
         np.random.seed(cfg.seed)
         self.chart = chart = Chart(cfg.game)
         self.schedule = SCHEDULES[cfg.method]
-        self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, init_bias=cfg.init_bias, init=cfg.init)
+        self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, init_bias=cfg.init_bias, init=cfg.init, leak=cfg.leak)
         self.T, self.A = chart.types, chart.width
         nobs = len(chart.seat)
         self.rowmask = np.zeros((nobs, self.T), dtype=bool)

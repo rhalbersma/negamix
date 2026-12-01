@@ -51,8 +51,8 @@ def targets(game, seed, horizon=65536):
     return out
 
 
-def fit(game, seed, width, lr, target, steps):
-    learner = Learner(Config(game=game, mode='gradient', width=width, lr=lr, seed=seed))
+def fit(game, seed, width, lr, target, steps, leak=0.):
+    learner = Learner(Config(game=game, mode='gradient', width=width, lr=lr, seed=seed, leak=leak))
     c = learner.chart
     p, r, x = target['state']
     t = target['t']
@@ -91,6 +91,8 @@ def fit(game, seed, width, lr, target, steps):
                    value_rel=norm(out.value.numpy() - tg.value)/max(norm(tg.value), 1e-300),
                    cfv_rel=norm((out.cfv.numpy() - tg.cfv)[c.cfv_mask])/max(norm(tg.cfv[c.cfv_mask]), 1e-300),
                    exported_current=c.exploit(cur), exported_average=c.exploit(avg))
+        learner.last = (d,)
+        row.update({k: v for k, v in learner.activations().items()})
         if out.log_belief is not None:
             b = out.log_belief.exp().numpy()
             row['belief_tv'] = float(.5*np.abs(b - tg.joint)[tg.reachable].sum((1, 2)).mean())
@@ -105,22 +107,29 @@ def main():
     parser.add_argument('--widths', type=int, nargs='+', default=[64, 128, 256])
     parser.add_argument('--lrs', type=float, nargs='+', default=[1e-3, 1e-4])
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--leaks', type=float, nargs='+', default=[0.])
+    parser.add_argument('--decades', type=float, nargs='*')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     for game in args.games:
         tg = targets(game, args.seed)
-        with gzip.open(args.output/f'stationary-{game}-s{args.seed}.jsonl.gz', 'wt') as s:
+        name = '-'.join([f'stationary-{game}-s{args.seed}'] + [f'w{w}' for w in args.widths]
+                        + [f'leak{l:g}' for l in args.leaks if l > 0.])
+        with gzip.open(args.output/f'{name}.jsonl.gz', 'wt') as s:
             for decade, target in sorted(tg.items(), reverse=True):
+                if args.decades and not any(abs(decade/d - 1) < 1e-9 for d in args.decades):
+                    continue
                 for width in args.widths:
                     for lr in args.lrs:
-                        rows = fit(game, args.seed, width, lr, target, MARKS[-1])
-                        s.write(json.dumps(dict(game=game, seed=args.seed, decade=decade, target_t=target['t'],
-                                                target_average=target['exploit'], target_current=target['current'],
-                                                width=width, lr=lr, rows=rows)) + '\n')
-                        s.flush()
-                        print(game, decade, width, lr, 'exported avg %.2e (target %.2e)' % (rows[-1]['exported_average'],
-                              target['exploit']), flush=True)
+                        for leak in args.leaks:
+                            rows = fit(game, args.seed, width, lr, target, MARKS[-1], leak)
+                            s.write(json.dumps(dict(game=game, seed=args.seed, decade=decade, target_t=target['t'],
+                                                    target_average=target['exploit'], target_current=target['current'],
+                                                    width=width, lr=lr, leak=leak, rows=rows)) + '\n')
+                            s.flush()
+                            print(game, decade, width, lr, leak, 'exported avg %.2e (target %.2e)' % (rows[-1]['exported_average'],
+                                  target['exploit']), flush=True)
 
 
 if __name__ == '__main__':
