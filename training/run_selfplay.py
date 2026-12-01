@@ -60,6 +60,21 @@ def stage(name):
                         runs.append((f'{g}-{codec}-K{k}-G64-lr0.001-s{s}',
                                      dict(game=g, codec=codec, batch=k, steps=64, lr=1e-3, seed=s, horizon=4096,
                                           time_limit=900)))
+    elif name == 'effort':
+        # At K=17 (the working batching): Adam steps per fit G, then annealing alpha, then width.
+        for g in ('leduc',):
+            for codec in ('global', 'root'):
+                for steps in (16, 256):
+                    runs.append((f'{g}-{codec}-K17-G{steps}-lr0.001-s0',
+                                 dict(game=g, codec=codec, batch=17, steps=steps, lr=1e-3, horizon=8192, time_limit=1200)))
+                for alpha in (.5, 1.):
+                    runs.append((f'{g}-{codec}-K17-G64-lr0.001-a{alpha:g}-s0',
+                                 dict(game=g, codec=codec, batch=17, steps=64, lr=1e-3, alpha=alpha, horizon=8192,
+                                      time_limit=1200)))
+                for width in (128, 256):
+                    runs.append((f'{g}-{codec}-K17-G64-lr0.001-W{width}-s0',
+                                 dict(game=g, codec=codec, batch=17, steps=64, lr=1e-3, width=width, horizon=8192,
+                                      time_limit=1200)))
     elif name == 'tabular':
         for g in GAMES:
             for s in SEEDS:
