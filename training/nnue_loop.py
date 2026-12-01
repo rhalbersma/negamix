@@ -15,7 +15,18 @@ Phases (`--phase`):
      realization-average snapshot and is deployed. The proposal network has its own parameters, so measured
      interference is among the playing heads only;
   D  as C, but the strategic layer reads the learned ranges instead of the exact override, in training and
-     deployment.
+     deployment;
+  E  as D, but without the separate proposal network: the behaviour that PDCFR+ receives at each batch boundary
+     is the playing network's own policy head under its learned beliefs (untrembled, as the proposal network's
+     was). The snapshot behind every phase-E target is therefore the post-batch PDCFR+ current iterate
+     (state[0], the proposal the separate network used to fit), not the realization average; the deployed policy
+     is the policy head itself (last iterate). The exact realization average and current iterate stay in the
+     external memory and are evaluated as references (`exact_average`, `exact_current`).
+
+Forks (`--fork CHECKPOINT`, D1-D3 of the fitting-lag isolation): continue a checkpoint bitwise (strategic arrays,
+both networks, all Adam moments) under a changed Setup: more fits (D1), `--freeze-teacher` (D2) or
+`--playing-steps 256` (D3). `fit` counts fits, `rounds` strategic rounds, `schedule_rounds` the round count that
+drives the learning-rate schedule, `adam_steps` the playing network's cumulative Adam steps (fitting work).
 
 Strategy snapshot behind every target: in all phases the belief, value and policy targets come from one
 snapshot, the exact realization-average policy sigma-bar after the batch (A: the frozen teacher's
@@ -65,6 +76,9 @@ class Setup:
     tremble: float = 0.         # controlled trembling hand: uniform tremble eps over legal actions, shared by the
                                 # belief/value targets and contexts (posterior of the trembled snapshot) and by
                                 # every deployment; policy targets stay the untrembled snapshot rows
+    playing_steps: int = 128    # Adam steps per fit of the playing network (D3 fork: 256)
+    freeze_teacher: bool = False   # D2 fork: the strategic state stops; the playing network keeps fitting the frozen
+                                   # snapshot with the continuing learning-rate schedule
 
 
 def tremble(game, sigma, eps):
@@ -137,7 +151,7 @@ class PlayingFitter:
         self.seconds = 0.
 
     def forward(self, tensors):
-        ranges = None if self.setup.phase == 'D' else tensors['ranges']
+        ranges = None if self.setup.phase in ('D', 'E') else tensors['ranges']
         out = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'], ranges)
         if self.setup.stop_belief_gradient and ranges is None:
             out = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'],
@@ -148,7 +162,7 @@ class PlayingFitter:
 
     def losses(self, tensors):
         out = self.forward(tensors)
-        if self.setup.phase != 'D':
+        if self.setup.phase not in ('D', 'E'):
             # belief head supervised through its own (learned) joint even when the exact override is consumed
             learned = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'])
             out = dict(out, joint=learned['joint'], learned_ranges=learned['learned_ranges'])
@@ -267,12 +281,33 @@ class NNUELoop(ClosedLoop):
         self.playing.initialize(30_000 + cfg.seed)
         self.fitter = PlayingFitter(game, self.playing, setup)
         self.last_update = {}
-        if setup.phase == 'B':
-            self.current_net = None                # the exact teacher is independent of every network
+        if setup.phase in ('B', 'E'):
+            self.current_net = None                # B: the teacher is independent of every network;
+                                                   # E: the playing network's policy head is the proposal
+        self.fits_done = 0
+        self.schedule_rounds = 0
+
+    def snapshot_policy(self):
+        """Strategy snapshot behind every target: the realization average (A-D) or the post-batch current
+        iterate (E)."""
+        if self.setup.phase == 'E':
+            return self.state[0].copy()
+        return policy(self.state[2], self.game.game.counts)
 
     def update(self):
+        self.fits_done += 1
+        self.schedule_rounds += self.cfg.batch
+        if self.setup.freeze_teacher:
+            if getattr(self, 'snapshot', None) is None:
+                self.snapshot = snapshot_targets(self.game, self.snapshot_policy(), self.setup.tremble)
+            self.last_update = self.fitter.fit(self.snapshot.tensors(self.game), self.schedule_rounds,
+                                               self.setup.playing_steps)
+            return
         if self.setup.phase in ('C', 'D'):
             self.state[0][:] = self.read(self.current_net)
+            self.neural_batches += 1
+        if self.setup.phase == 'E':
+            self.state[0][:] = deployed_policy(self.game, self.playing, 'learned')[0]
             self.neural_batches += 1
         end = self.rounds + self.cfg.batch
         start = perf_counter()
@@ -282,8 +317,9 @@ class NNUELoop(ClosedLoop):
         self.rounds = end
         if self.setup.phase in ('C', 'D'):
             ClosedLoop.fit(self, self.current_net, self.state[0], 'current')
-        snapshot = snapshot_targets(self.game, policy(self.state[2], self.game.game.counts), self.setup.tremble)
-        self.last_update = self.fitter.fit(snapshot.tensors(self.game), self.rounds)
+        snapshot = snapshot_targets(self.game, self.snapshot_policy(), self.setup.tremble)
+        self.last_update = self.fitter.fit(snapshot.tensors(self.game), self.schedule_rounds,
+                                           self.setup.playing_steps)
         self.snapshot = snapshot
 
     def metrics(self, interference=False):
@@ -299,16 +335,19 @@ class NNUELoop(ClosedLoop):
                                         for label, pair in self.optimizers.items()},
                             playing_optimizers=None if self.fitter.full is None else
                             dict(full=self.fitter.full.state_dict(), sparse=self.fitter.sparse.state_dict()),
-                            progress=row, adam_playing=self.fitter.adam_steps), s)
+                            progress=row, adam_playing=self.fitter.adam_steps, fits_done=self.fits_done,
+                            schedule_rounds=self.schedule_rounds), s)
         temp.replace(path)
 
-    def restore(self, path):
+    def restore(self, path, fork=False):
+        """Resume (identical configuration) or fork (same Experiment, changed Setup; the fork keeps everything
+        the checkpoint holds that the new Setup uses)."""
         with gzip.open(path, 'rb') as s:
             data = torch.load(s, weights_only=False)
-        if Setup(**data['setup']) != self.setup or Experiment(**data['cfg']) != self.cfg:
+        if Experiment(**data['cfg']) != self.cfg or (not fork and Setup(**data['setup']) != self.setup):
             raise ValueError('resume configuration differs')
         self.state = data['state']
-        if self.current_net is not None:
+        if self.current_net is not None and data['current'] is not None:
             self.current_net.load_state_dict(data['current'])
             for label, pair in data['optimizers'].items():
                 self.optimizers[label] = dict(full=torch.optim.Adam(self.current_net.parameters()),
@@ -325,7 +364,10 @@ class NNUELoop(ClosedLoop):
         progress = data['progress']
         self.rounds = progress['rounds']
         self.elapsed = progress['seconds']
-        self.adam_steps = progress['adam_steps']
+        self.adam_steps = progress.get('proposal_adam_steps', progress['adam_steps'])
+        self.fits_done = data.get('fits_done', self.rounds//self.cfg.batch)
+        self.schedule_rounds = data.get('schedule_rounds', self.rounds)
+        return data
 
 
 @torch.no_grad()
@@ -334,11 +376,14 @@ def measure(run, interference=False):
     game, net = run.game, run.playing
     start = perf_counter()
     eps = run.setup.tremble
-    snapshot = getattr(run, 'snapshot', None) or snapshot_targets(game, policy(run.state[2], game.game.counts), eps)
+    snapshot = getattr(run, 'snapshot', None) or snapshot_targets(game, run.snapshot_policy(), eps)
     tens = snapshot.tensors(game)
-    row = dict(rounds=run.rounds, adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
+    row = dict(rounds=run.rounds, fit=run.fits_done, schedule_rounds=run.schedule_rounds,
+               adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
                fit_seconds=run.fitter.seconds, update_norm=run.last_update)
-    deploy_mode = 'learned' if run.setup.phase == 'D' else 'snapshot'
+    deploy_mode = 'learned' if run.setup.phase in ('D', 'E') else 'snapshot'
+    row['exact_average'] = run.backend.exploit(policy(run.state[2], game.game.counts))
+    row['exact_current'] = run.backend.exploit(run.state[0])
     policies = {}
     for mode in ('snapshot', 'own', 'learned'):
         p, out = deployed_policy(game, net, mode, tens['ranges'], eps)
@@ -447,10 +492,13 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--game', required=True)
     parser.add_argument('--seed', type=int, choices=(0, 42), required=True)
-    parser.add_argument('--phase', choices=('A', 'B', 'C', 'D'), required=True)
+    parser.add_argument('--phase', choices=('A', 'B', 'C', 'D', 'E'), required=True)
     parser.add_argument('--recipe', choices=tuple(RECIPES), default='equal')
     parser.add_argument('--stop-belief-gradient', action='store_true')
     parser.add_argument('--tremble', type=float, default=0.)
+    parser.add_argument('--playing-steps', type=int, default=128)
+    parser.add_argument('--freeze-teacher', action='store_true')
+    parser.add_argument('--fork', type=Path, help='checkpoint to fork (bitwise state, changed Setup)')
     parser.add_argument('--fits', type=int, default=128)
     parser.add_argument('--teacher', type=Path, help='phase A: exact checkpoint whose realization average is frozen')
     parser.add_argument('--interference-every', type=int, default=4)
@@ -459,7 +507,8 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    setup = Setup(args.phase, args.recipe, args.stop_belief_gradient, args.tremble)
+    setup = Setup(args.phase, args.recipe, args.stop_belief_gradient, args.tremble, args.playing_steps,
+                  args.freeze_teacher)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.phase == 'A':
         return phase_a(args.game, args.seed, setup, args.teacher, args.fits, args.output)
@@ -468,12 +517,18 @@ def main():
     checkpoint, log = args.output/'checkpoint.pt.gz', args.output/'trace.jsonl'
     if checkpoint.exists():
         run.restore(checkpoint)
-        rows = [l for l in log.read_text().splitlines() if l.strip() and json.loads(l)['rounds'] <= run.rounds]
+        rows = [l for l in log.read_text().splitlines()
+                if l.strip() and json.loads(l).get('fit', json.loads(l)['rounds']//cfg.batch) <= run.fits_done]
         log.write_text(''.join(r + '\n' for r in rows))
+    elif args.fork is not None:
+        data = run.restore(args.fork, fork=True)
+        row = dict(run.metrics(True), fork_of=str(args.fork), fork_setup=data['setup'])
+        log.write_text(json.dumps(row) + '\n')
+        run.save(checkpoint, row)
     with log.open('a', buffering=1) as stream:
-        if run.rounds == 0:
+        if run.fits_done == 0:
             print(json.dumps(run.metrics(True)), file=stream)
-        for fit in range(run.rounds//cfg.batch + 1, args.fits + 1):
+        for fit in range(run.fits_done + 1, args.fits + 1):
             run.update()
             row = run.metrics(fit % args.interference_every == 0 or fit == args.fits)
             print(json.dumps(row), file=stream)
