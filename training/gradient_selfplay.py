@@ -13,7 +13,7 @@ import torch
 from torch import nn
 
 from belief_bootstrap_game import Benchmark, GAMES_ORDER
-from belief_bootstrap_net import BootstrapNNUE, policy_targets, rollout
+from belief_bootstrap_net import BootstrapNNUE, policy_targets, public_policy, rollout
 from cfr_optimizer import step
 from generic_neural_tree import forward, policy, realization
 from strategic_memory import Codec, Encoding, RULE, State, decode, encode, initialize_chart
@@ -45,7 +45,7 @@ class Config:
 
 
 def make_net(game, cfg):
-    variant = 'E' if cfg.variant == 'independent' else 'D'
+    variant = {'independent': 'E', 'coupled': 'D', 'public': 'P'}[cfg.variant]
     if cfg.fixed_strategy_ranges and variant != 'E':
         raise ValueError('fixed strategic ranges require the parallel-head trunk')
     torch.manual_seed(cfg.seed)
@@ -86,12 +86,12 @@ def advance(game, state, rounds, observer):
 
 
 class Target:
-    def __init__(self, game, state, memory, auxiliary, average_both_contexts):
+    def __init__(self, game, state, memory, auxiliary, average_both_contexts, public_only=False):
         self.game = game
         self.rows = game.row_obs, game.row_rank
         self.legal = game.legal[game.row_obs]
         self.mask = torch.from_numpy(self.legal)
-        self.ranges = torch.from_numpy(game.feature_ranges(game.inputs(state.p)))
+        self.ranges = None if public_only else torch.from_numpy(game.feature_ranges(game.inputs(state.p)))
         self.targets = {
             'policy': torch.from_numpy(policy_targets(game, state.p)[self.rows]),
             'regret': torch.from_numpy(memory.regret),
@@ -158,7 +158,7 @@ class Run:
         self.clock = self.mass = self.fit_seconds = 0
         self.fit_steps = 0
         self.regret_scale = .1
-        self.observer = np.zeros_like(rollout(game, self.net)[0]) if cfg.observer else None
+        self.observer = np.zeros((len(game.row_obs), game.width)) if cfg.observer else None
         self.control = None
         self.oracle_memory = {}
         self.seconds = 0.
@@ -170,8 +170,12 @@ class Run:
     def read(self):
         if self.cfg.mode == 'tabular' and self.control is not None:
             return self.control
-        p, _, inputs, _ = rollout(self.game, self.net)
-        out = self.net(self.game.features, torch.from_numpy(inputs))
+        if self.net.variant == 'P':
+            out = self.net(self.game.features)
+            p = public_policy(self.game, out)
+        else:
+            p, _, inputs, _ = rollout(self.game, self.net)
+            out = self.net(self.game.features, torch.from_numpy(inputs))
         rows = self.game.row_obs, self.game.row_rank
         memory = Encoding(out.regret.numpy()[rows], out.average.numpy()[rows], None,
                           self.regret_scale, self.mass)
@@ -203,11 +207,17 @@ class Run:
         self.regret_scale = memory.global_regret
         started = perf_counter()
         if cfg.mode == 'analytic':
-            initialize_chart(game, self.net, state, CODEC)
+            if self.net.variant == 'P':
+                if not self.net.factor_supervised(game, state.p, None,
+                                                  (memory.regret, memory.average, memory.scale)):
+                    raise ValueError('strategic targets exceed analytic W64 capacity')
+            else:
+                initialize_chart(game, self.net, state, CODEC)
             self.error = {}
         else:
-            target = Target(game, state, memory, cfg.ablation != 'no-auxiliary',
-                            cfg.average_both_contexts and fit_average)
+            public_only = self.net.variant == 'P'
+            target = Target(game, state, memory, not public_only and cfg.ablation != 'no-auxiliary',
+                            cfg.average_both_contexts and fit_average, public_only)
             if cfg.residual_relative:
                 target.weight_memory_residuals(before, memory)
             lr = cfg.lr * (1. + before.clock / 16.) ** -cfg.anneal
@@ -271,7 +281,10 @@ class Run:
         fitted_avg = policy(readout.average, game.game.counts)
         avg = fitted_avg
         if self.cfg.mode != 'tabular' and self.clock > 0:
-            avg = rollout(game, self.net, average=True, root_average=True)[0]
+            if self.net.variant == 'P':
+                avg = public_policy(game, self.net(game.features), average=True, root_average=True)
+            else:
+                avg = rollout(game, self.net, average=True, root_average=True)[0]
         avg_diagnostics = {}
         if 'average' not in self.oracle_memory:
             avg_diagnostics['average_at_current_ranges'] = game.exploit(fitted_avg)
@@ -337,7 +350,7 @@ def main():
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--batch', type=int, choices=(1, 17), default=1)
     parser.add_argument('--mode', choices=('adam', 'analytic', 'tabular'), default='adam')
-    parser.add_argument('--variant', choices=('independent', 'coupled'), default='independent')
+    parser.add_argument('--variant', choices=('independent', 'coupled', 'public'), default='independent')
     parser.add_argument('--fixed-strategy-ranges', action='store_true')
     parser.add_argument('--ablation', choices=('none', 'exact-regret', 'exact-average', 'exact-both', 'no-auxiliary'), default='none')
     parser.add_argument('--steps', type=int, default=16)
@@ -367,6 +380,8 @@ def main():
         parser.error('average period must be positive')
     if cfg.average_period > 1 and (not cfg.independent_average or cfg.ablation != 'none'):
         parser.error('a longer average period needs independent average fitting without oracles')
+    if cfg.variant == 'public' and cfg.average_both_contexts:
+        parser.error('public strategy uses one context per information set')
     run = Run(cfg)
     checkpoint = args.output / 'checkpoint.pt.gz'
     log = args.output / 'trace.jsonl'

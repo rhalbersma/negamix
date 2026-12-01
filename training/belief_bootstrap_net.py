@@ -15,8 +15,8 @@ CUT = 1e-10
 @dataclass
 class Output:
     policy: torch.Tensor
-    value: torch.Tensor
-    cfv: torch.Tensor
+    value: torch.Tensor | None
+    cfv: torch.Tensor | None
     log_belief: torch.Tensor | None
     regret: torch.Tensor | None = None
     average: torch.Tensor | None = None
@@ -28,7 +28,7 @@ class BootstrapNNUE(NegamixB):
     """Reuse the two perspective accumulators and clipped dense trunk."""
 
     def __init__(self, budget, actions, variant='D', width=64, memory=False, channels=3):
-        if variant not in ('A','B','C','D','E'):
+        if variant not in ('A','B','C','D','E','P'):
             raise ValueError('unknown belief ablation')
         super().__init__(budget)
         self.variant,self.actions=variant,actions
@@ -37,34 +37,39 @@ class BootstrapNNUE(NegamixB):
         self.static_context=False
         self.fixed_strategy_ranges=False
         self.tied_regret=False
-        self.dense1=nn.Linear(512+2*channels,width)
+        self.dense1=nn.Linear(512 if variant=='P' else 512+2*channels,width)
         self.belief=nn.Linear(width,self.deals) if variant in ('C','D','E') else None
-        self.dense2=nn.Linear(width if variant=='E' else width+self.deals,width)
+        self.dense2=nn.Linear(width if variant in ('E','P') else width+self.deals,width)
         self.policy=nn.Linear(width,channels*actions)
-        self.value=nn.Linear(width,1)
-        self.cfv=nn.Linear(width,2*channels*(actions+1))
+        self.value=nn.Linear(width,1) if variant!='P' else None
+        self.cfv=nn.Linear(width,2*channels*(actions+1)) if variant!='P' else None
         self.regret=nn.Linear(width,channels*actions) if memory else None
         self.average=nn.Linear(width,channels*actions) if memory else None
-        self.magnet=nn.Linear(width,channels*actions) if memory else None
+        self.magnet=nn.Linear(width,channels*actions) if memory and variant!='P' else None
         with torch.no_grad():
             self.policy.bias.fill_(.25)
             if memory:
                 for head in (self.regret,self.average,self.magnet):
-                    head.weight.zero_()
-                    head.bias.zero_()
+                    if head is not None:
+                        head.weight.zero_()
+                        head.bias.zero_()
 
     def accumulators(self, public):
         return (self.transform(public.indices,public.offsets)+self.transform_bias).clamp(0,1)
 
-    def forward(self, public, ranges, exact=None, bags=None):
+    def forward(self, public, ranges=None, exact=None, bags=None):
         bags=self.accumulators(public) if bags is None else bags
-        if self.static_context:
-            ranges=torch.full_like(ranges,1/self.channels)
         public_features=bags.reshape(-1,512)
-        first=self.dense1(torch.cat((public_features,ranges),dim=1)).clamp(0,1)
-        if self.variant=='E':
+        if self.variant=='P':
+            first=self.dense1(public_features).clamp(0,1)
+        else:
+            if self.static_context:
+                ranges=torch.full_like(ranges,1/self.channels)
+            first=self.dense1(torch.cat((public_features,ranges),dim=1)).clamp(0,1)
+        if self.variant in ('E','P'):
             x=self.dense2(first).clamp(0,1)
-            log_b=self.belief(x).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
+            log_b=(self.belief(x).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
+                   if self.belief is not None else None)
         else:
             log_b=(self.belief(first).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
                    if self.belief is not None else None)
@@ -90,8 +95,8 @@ class BootstrapNNUE(NegamixB):
             return None if head is None else head(strategy).reshape(-1,self.channels,self.actions)
 
         raw=ranks(self.policy)
-        return Output(raw,self.value(x).ravel(),
-                      self.cfv(x).reshape(-1,2,self.channels,self.actions+1),log_b,
+        return Output(raw,self.value(x).ravel() if self.value is not None else None,
+                      self.cfv(x).reshape(-1,2,self.channels,self.actions+1) if self.cfv is not None else None,log_b,
                       raw if self.tied_regret else ranks(self.regret),ranks(self.average),ranks(self.magnet),strategy)
 
     @staticmethod
@@ -132,11 +137,13 @@ class BootstrapNNUE(NegamixB):
         """Feasible width certificate using public NNUE tokens and both layers."""
         # Assign policy scores directly, which gives exact structural zeros.
         scores=policy_targets(game,p)
-        heads=[(self.policy,scores),(self.value,targets.value),(self.cfv,targets.cfv)]
+        heads=[(self.policy,scores)]
+        if self.value is not None:
+            heads.extend(((self.value,targets.value),(self.cfv,targets.cfv)))
         if memory is not None:
             regret,average=memory[:2]
             heads.extend(((self.regret,game.dense(regret)),(self.average,game.dense(average))))
-            if len(memory)==3:
+            if len(memory)==3 and self.magnet is not None:
                 heads.append((self.magnet,game.dense(memory[2])))
         output=np.column_stack([target.reshape(len(scores),-1) for _,target in heads])
         # Mixed strategic coordinates can span many orders of magnitude.
@@ -157,10 +164,10 @@ class BootstrapNNUE(NegamixB):
         coordinates=u[:,:rank]*s[:rank]
         scale=np.maximum(np.max(np.abs(coordinates),axis=0),1e-15)/.23
         h=coordinates/scale+.5
-        b=np.log(np.maximum(targets.joint,1e-30))
-        bscale=np.full(9,160.)
         code=np.zeros((len(h),width))
         if lead:
+            b=np.log(np.maximum(targets.joint,1e-30))
+            bscale=np.full(9,160.)
             code[:,:lead]=.65+b/bscale if self.channels==3 else np.eye(lead)
         code[:,lead:lead+rank]=h
         for param in self.parameters():
@@ -200,6 +207,10 @@ def policy_targets(game,p):
 
 @torch.no_grad()
 def rollout(game,net,average=False,root_average=False):
+    if net.variant=='P':
+        p=public_policy(game,net(game.features),average,root_average)
+        reach=game.inputs(p)
+        return p,reach,game.feature_ranges(reach),game.posterior(reach)[0]
     reach=np.ones((len(game.seat),2,game.channels))
     dense=np.zeros((len(game.seat),game.channels,game.width))
     inputs=np.zeros((len(game.seat),2*game.channels))
@@ -225,3 +236,11 @@ def rollout(game,net,average=False,root_average=False):
         if output.log_belief is not None:
             predicted[group]=output.log_belief.exp().numpy()
     return game.rows(dense),reach,inputs,predicted
+
+
+def public_policy(game,out,average=False,root_average=False):
+    scores=out.average if average else out.policy
+    if average and root_average:
+        scores=scores.clamp_min(0.).square()
+        return game.rows(BootstrapNNUE.probabilities(scores,game.features.legal,cutoff=0.).numpy())
+    return game.rows(BootstrapNNUE.probabilities(scores,game.features.legal).numpy())

@@ -93,6 +93,27 @@ class GradientTests(unittest.TestCase):
         np.testing.assert_allclose(run.read().average, run.observer, atol=1e-14)
         assert abs(run.metrics()['stored_average'] - run.metrics()['detached']) < 1e-14
 
+    def test_public_model_ignores_ranges_and_propagates_exact_belief(self):
+        run = Run(Config(game='leduc', variant='public', batch=17, steps=1))
+        game, net = run.game, run.net
+        with torch.no_grad():
+            reference = net(game.features)
+            for ranges in (torch.randn(len(game.seat), 2 * game.channels, dtype=torch.float64),
+                           torch.full((len(game.seat), 2 * game.channels), float('nan'))):
+                result = net(game.features, ranges)
+                for head in ('policy', 'regret', 'average'):
+                    assert torch.equal(getattr(result, head), getattr(reference, head))
+            assert net.dense1.in_features == 512
+            assert reference.log_belief is None and reference.value is None and reference.cfv is None
+            p, reach, inputs, belief = rollout(game, net)
+        np.testing.assert_array_equal(reach, game.inputs(p))
+        np.testing.assert_array_equal(inputs, game.feature_ranges(reach))
+        np.testing.assert_array_equal(belief, game.posterior(reach)[0])
+        with patch.object(game, 'targets', side_effect=AssertionError):
+            run.update()
+        assert run.clock == 17 and run.control is None and not run.oracle_memory
+        assert 'belief_loss' not in run.error
+
     def test_decoded_strategy_is_invariant_to_both_ranges_in_leduc(self):
         for seed in (0, 42):
             run = Run(Config(game='leduc', seed=seed, fixed_strategy_ranges=True))
