@@ -1,0 +1,140 @@
+{
+  "records": 729,
+  "paired_cases": 68,
+  "leduc": {
+    "explicit": {
+      "milliseconds": 104.49296449951362,
+      "edges": 0.0,
+      "micro": 1.688122255729535,
+      "hand_milliseconds": 7.081229996401817,
+      "calls": 0,
+      "projected": 0
+    },
+    "local-blocks": {
+      "milliseconds": 295.8763774950057,
+      "edges": 28497.0,
+      "micro": 1.688122255729535,
+      "hand_milliseconds": 42.00795650103828,
+      "calls": 0,
+      "projected": 0
+    },
+    "local-stream": {
+      "milliseconds": 242.54088700399734,
+      "edges": 36405.0,
+      "micro": 1.688122255729535,
+      "hand_milliseconds": 35.59730749839218,
+      "calls": 0,
+      "projected": 0
+    },
+    "pr36-blocks": {
+      "milliseconds": 427.893366504577,
+      "edges": 106797.0,
+      "micro": 1.688122255729535,
+      "hand_milliseconds": 57.09586549346568,
+      "calls": 0,
+      "projected": 0
+    },
+    "pr36-stream": {
+      "milliseconds": 270.7715075011947,
+      "edges": 47193.0,
+      "micro": 1.688122255729535,
+      "hand_milliseconds": 34.670619999815244,
+      "calls": 0,
+      "projected": 0
+    },
+    "projected-first": {
+      "milliseconds": 483.6917064967565,
+      "edges": 36405.0,
+      "micro": 1.1484599342255486,
+      "hand_milliseconds": 47.47625500021968,
+      "calls": 722,
+      "projected": 494
+    },
+    "projected-material": {
+      "milliseconds": 616.7545134958345,
+      "edges": 36405.0,
+      "micro": 1.0698872068386212,
+      "hand_milliseconds": 60.58224799198797,
+      "calls": 1459,
+      "projected": 117
+    },
+    "restricted": {
+      "milliseconds": 656.6143790041679,
+      "edges": 36405.0,
+      "micro": 1.063572834806431,
+      "hand_milliseconds": 64.15340999956243,
+      "calls": 1802,
+      "projected": 0
+    }
+  },
+  "profile": {
+    "explicit": {
+      "other": 0.128360106,
+      "response_map": 0.010611393,
+      "compatible_contexts": 0.005256736000000001,
+      "certificate_wrapper": 0.015232956,
+      "continuation_backup": 0.001239941,
+      "hashing": 0.0071717610000000005,
+      "prefix_reconstruction": 0.015397417000000002,
+      "optimizer_wrapper": 0.012358357,
+      "strategic_indexing": 0.009979572,
+      "allocation_and_accounting": 0.000568661
+    },
+    "pr36-stream": {
+      "other": 0.17986748899999988,
+      "response_map": 0.046069884,
+      "certificate_wrapper": 0.015988474000000003,
+      "rules_successors": 0.060322811000000004,
+      "compatible_contexts": 0.032947197000000004,
+      "hashing": 0.007442057,
+      "prefix_reconstruction": 0.014371723,
+      "transition_and_identifiers": 0.054662948,
+      "continuation_backup": 0.009850464000000001,
+      "optimizer_wrapper": 0.009664657,
+      "allocation_and_accounting": 0.000978226,
+      "strategic_indexing": 0.034459478
+    },
+    "local-stream": {
+      "other": 0.166689353,
+      "response_map": 0.044476973,
+      "certificate_wrapper": 0.015160648,
+      "rules_successors": 0.043965291000000004,
+      "hashing": 0.007325347,
+      "compatible_contexts": 0.004187645,
+      "prefix_reconstruction": 0.013456346,
+      "transition_and_identifiers": 0.039214254000000004,
+      "continuation_backup": 0.009072143000000001,
+      "optimizer_wrapper": 0.009145929,
+      "allocation_and_accounting": 0.0008551100000000001,
+      "strategic_indexing": 0.031317799
+    },
+    "pr36-blocks": {
+      "other": 0.3524955559999999,
+      "response_map": 0.055194687000000006,
+      "certificate_wrapper": 0.016841639000000002,
+      "rules_successors": 0.10458874800000001,
+      "compatible_contexts": 0.033204131,
+      "hashing": 0.008723248000000001,
+      "prefix_reconstruction": 0.014251036,
+      "transition_and_identifiers": 0.07983567600000001,
+      "allocation_and_accounting": 0.07911623100000001,
+      "continuation_backup": 0.009602233000000002,
+      "optimizer_wrapper": 0.009976485,
+      "strategic_indexing": 0.037026824
+    },
+    "local-blocks": {
+      "other": 0.2963160850000002,
+      "response_map": 0.055998244,
+      "certificate_wrapper": 0.016715308,
+      "rules_successors": 0.038393973000000005,
+      "hashing": 0.008593454,
+      "compatible_contexts": 0.0038640629999999996,
+      "prefix_reconstruction": 0.012923464,
+      "transition_and_identifiers": 0.030602336,
+      "allocation_and_accounting": 0.077030918,
+      "continuation_backup": 0.009083783,
+      "optimizer_wrapper": 0.009898241,
+      "strategic_indexing": 0.028490316
+    }
+  }
+}

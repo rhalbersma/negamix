@@ -48,14 +48,20 @@ class BlockAdapter:
         return frontier, tr, tc, td
 
     def public_key(self, path):
-        return self.game.info_key(self.game.decode(path).state)[0]
+        return self.game.info_key(self.context(path).state)[0]
+
+    def context(self, path):
+        return self.game.decode(path)
+
+    def finish(self):
+        self.layout = self.forest = None
 
     def terminals(self, roots, policy, rival, hero):
         rows, cols, coeff = [], [], []
         depends = set()
         visited = self.game.generated_edges
         for path, x, y in roots:
-            self.game.contribution(self.game.decode(path), policy, hero, None, rival, x, y,
+            self.game.contribution(self.context(path), policy, hero, None, rival, x, y,
                                    1., rows, cols, coeff, depends)
         return rows, cols, coeff, list(depends), self.game.generated_edges - visited
 
@@ -98,6 +104,9 @@ class ImplicitSearch(DirectionSearch):
     def entry_sequences(self, forest):
         return self.public.entry_sequences(forest)
 
+    def block_adapter(self, forest, layout):
+        return BlockAdapter(self.public, forest, layout)
+
     def build_model(self, forest, layout, hero):
         if not self.incremental:
             return self.public.model(forest, layout.live, self.incumbent, hero), None
@@ -109,10 +118,10 @@ class ImplicitSearch(DirectionSearch):
             return book.payoff
 
         book = None
-        adapter = BlockAdapter(self.public, forest, layout)
+        adapter = self.block_adapter(forest, layout)
         model = self.public.model(forest, layout.live, self.incumbent, hero, assemble)
         # Recompute from encoded frontier paths on update or eviction.
-        adapter.layout = adapter.forest = None
+        adapter.finish()
         return model, book
 
     def model(self, forest, depth, hero):
