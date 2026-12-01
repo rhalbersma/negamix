@@ -22,6 +22,22 @@ Exact PDCFR+ remains the external strategic optimizer, and it supplies every tar
 
 On KP13 all three contexts coincide in every phase.
 
+## Milestone: phase A passed (representational accuracy and autonomous inference)
+
+Phase A is archived as passed in `results/negamix-nnue/q3/A-equal` and `A-equal-t1e-4`. The milestone covers a **stationary** teacher only, and three claims are kept separate:
+
+| Claim | Status | Evidence (Leduc mBB/hand; KP13 native units) |
+| --- | --- | --- |
+| **Representational accuracy** | **passed** | Given the teacher's exact beliefs, one three-headed network represents belief, value and policy. The policy reaches 0.19 / 0.19 mBB in Leduc and 9.4e-7 in KP13, against a policy-only control at 0.12 / 0.11 mBB and 9.5e-7 / 1.0e-6. Max belief TV is below 5e-4 (Leduc) and below 7e-7 (KP13); value MAE ≤ 1.5e-4; CFV MAE ≤ 6e-6. |
+| **Autonomous deployment and inference** | **passed, in the ε-trembled Leduc game** | With ε = 1e-4, a frozen teacher and 512 fits, both autonomous contexts hold the 1 mBB gate over the last 32 fits: own 0.49 (0.59) / 0.32 (0.34) and learned 0.31 (0.33) / 0.32 (0.34). KP13 needs no tremble; all three contexts coincide at 9.4e-7. |
+| **Autonomous learning** | **not established** | Phases D and E below. |
+
+What phase A does **not** establish:
+
+- Convergence of the unrestricted, untrembled Leduc game. The deployed policy carries the explicit tremble, which costs about 0.16 mBB.
+- Autonomous play under the untrembled own-strategy posterior. That context fails in phase A at 14.8 / 20.2 mBB, and the result is preserved as a negative control.
+- Anything about a moving teacher or the network's own learning dynamics.
+
 ## Architecture and conventions (`training/negamix_nnue.py`)
 
 ```
