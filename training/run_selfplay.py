@@ -75,6 +75,13 @@ def stage(name):
                     runs.append((f'{g}-{codec}-K17-G64-lr0.001-W{width}-s0',
                                  dict(game=g, codec=codec, batch=17, steps=64, lr=1e-3, width=width, horizon=8192,
                                       time_limit=1200)))
+    elif name == 'anchored':
+        # Annealing only below E0 = 10 mBB (the brief's calibrated eta0), root codec, K=17.
+        for steps in (64, 256):
+            for alpha in (.5, 1.):
+                runs.append((f'leduc-root-K17-G{steps}-lr0.001-a{alpha:g}-E0.01-s0',
+                             dict(game='leduc', codec='root', batch=17, steps=steps, lr=1e-3, alpha=alpha, anchor=1e-2,
+                                  horizon=8192, time_limit=1200)))
     elif name == 'tabular':
         for g in GAMES:
             for s in SEEDS:
