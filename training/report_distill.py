@@ -133,7 +133,7 @@ def main():
                 row[f'updates_{d_}'] = x['updates'] if x else ''
                 row[f'adam_{d_}'] = x['adam'] if x else ''
             rows.append(row)
-    (args.output/'summary.json').write_text(json.dumps(report, indent=1))
+    (args.output/"summary.json").write_text(json.dumps(report, indent=1, default=float))
     if rows:
         keys = list(dict.fromkeys(k for r in rows for k in r))
         with open(args.output/'crossings.csv', 'w', newline='') as s:

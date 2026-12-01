@@ -146,7 +146,8 @@ class Config:
     method: str = 'pdcfr+'
     warm: str = 'rebel'              # 'rebel' (App. J warm start) or 'none' (teacher from uniform: control)
     warm_weight: float = 15.         # W pseudo-iterations (ReBeL: 15)
-    growth: str = 'fixed'            # 'fixed' W, or 'cumulative': W = warm_weight + strategic updates so far
+    growth: str = 'fixed'            # 'fixed' W, or 'cumulative': W = warm_weight + fraction x strategic updates so far
+    fraction: float = 1.             # share of the elapsed strategic updates the warm start represents
     iterations: int = 16             # K exact strategic updates per teacher call (search effort)
     rounds: int = 512
     window: int = 1                  # sliding window of rounds kept in the buffer
@@ -275,7 +276,7 @@ def run(cfg, output, tag):
             student.set_lr(n)
             sigma = student.policy()
             tick = perf_counter()
-            weight = cfg.warm_weight + (stats['updates'] if cfg.growth == 'cumulative' else 0)
+            weight = cfg.warm_weight + (cfg.fraction*stats['updates'] if cfg.growth == 'cumulative' else 0)
             avg, targets, trav = teacher.run(sigma, cfg.iterations, weight)
             stats['teacher_seconds'] += perf_counter() - tick
             stats['updates'] += cfg.iterations
