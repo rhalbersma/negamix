@@ -70,6 +70,14 @@ def stage(name):
                              dict(game='leduc', growth='cumulative', average='buffer', window=100000, round_weight=0.,
                                   iterations=k, rounds=512, steps=256, lr=1e-3, halve_every=64, seed=s,
                                   time_limit=5400)))
+    elif name == 'width':
+        # Track 1 of the local-search milestone: one matched W128 run of the strongest W64 configuration
+        # (buffer averaging, K=64, 512 rounds, 256 Adam steps, lr 1e-3 halved every 64 rounds).
+        for s in SEEDS:
+            runs.append((f'leduc-nn-buf-K64-R512-W128-s{s}',
+                         dict(game='leduc', width=128, growth='cumulative', average='buffer', window=100000,
+                              round_weight=0., iterations=64, rounds=512, steps=256, lr=1e-3, halve_every=64, seed=s,
+                              time_limit=7200)))
     elif name == 'weighting':
         for w in ('sqrt', 'uniform'):
             runs.append((f'leduc-nn-buf-K64-R512-{w}-s0',
