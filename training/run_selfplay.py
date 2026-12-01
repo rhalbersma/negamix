@@ -33,6 +33,16 @@ def stage(name):
         for g in ('kuhn', 'leduc'):
             runs.append((f'{g}-lbfgs16', dict(game=g, optimizer='lbfgs', steps=16, horizon=512, time_limit=900)))
             runs.append((f'{g}-adamw-k64', dict(game=g, optimizer='adamw', steps=64, lr=1e-3, horizon=512, time_limit=600)))
+    elif name == 'init':
+        # Matched initialisation experiment: only the accumulator initialisation differs.
+        for g in ('kuhn', 'leduc'):
+            for init in ('uniform', 'codex'):
+                for k in (16, 64):
+                    for lr in (3e-4, 1e-3, 3e-3):
+                        for s in SEEDS:
+                            runs.append((f'{g}-{init}-k{k}-lr{lr:g}-s{s}',
+                                         dict(game=g, init=init, steps=k, lr=lr, seed=s, horizon=1024,
+                                              time_limit=1500)))
     elif name == 'tabular':
         for g in GAMES:
             for s in SEEDS:

@@ -445,6 +445,8 @@ def train(cfg, output, tag, every=None, checkpoints=True):
             if not check:
                 continue
             row = learner.evaluate(diagnostics=t in log and cfg.mode == 'gradient')
+            if t in log and cfg.mode == 'gradient' and (t & (t - 1)) == 0:
+                row.update(learner.activations())
             signal = learner.stats['sustained_best'] if cfg.signal == 'exploit' else learner.residual/t
             learner.update_lr(signal)
             if t in log:
