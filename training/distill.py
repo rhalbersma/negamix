@@ -163,6 +163,8 @@ class Config:
     halve_every: int = 0             # rounds between learning-rate halvings (ReBeL schedule; 0 = constant)
     value_weight: float = .25        # value head (on-policy public-state value at the zero context)
     floor: float = 1e-3              # minimum row weight relative to the largest (keeps rare rows learnable)
+    polish: int = 0                  # extra Adam steps on the final buffer target (lr cosine-decayed from polish_lr)
+    polish_lr: float = 1e-4
     weighting: str = 'mass'          # loss weight per row: 'mass' (realisation mass), 'sqrt' (its square root), 'uniform'
     time_limit: float = 1800.
 
@@ -306,7 +308,23 @@ def run(cfg, output, tag):
             if perf_counter() - clock > cfg.time_limit:
                 emit(n)
                 break
-    final = dict(rounds=n, exploit=history[-1], best=best, crossed=crossed, peak_rss_mb=resource.getrusage(
+    polished = None
+    if cfg.polish and cfg.mode == 'neural':
+        # Diagnostic: is the remaining gap fit precision? Same buffer target, many more Adam steps.
+        tick = perf_counter()
+        saved = cfg.steps
+        for g in student.optimizer.param_groups:
+            g['lr'] = cfg.polish_lr
+        chunks = 50
+        for j in range(chunks):
+            for g in student.optimizer.param_groups:
+                g['lr'] = cfg.polish_lr*.5*(1 + np.cos(np.pi*j/chunks))
+            student.cfg.steps = cfg.polish//chunks
+            student.fit()
+        student.cfg.steps = saved
+        stats['adam'] += cfg.polish
+        polished = dict(exploit=c.exploit(student.policy()), seconds=perf_counter() - tick, steps=cfg.polish)
+    final = dict(rounds=n, exploit=history[-1], best=best, crossed=crossed, polished=polished, peak_rss_mb=resource.getrusage(
         resource.RUSAGE_SELF).ru_maxrss/1024., **stats)
     if cfg.mode == 'neural':
         torch.save(dict(cfg=asdict(cfg), net=student.net.state_dict(), optimizer=student.optimizer.state_dict(),
