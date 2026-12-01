@@ -466,6 +466,7 @@ class Message:
     window: np.ndarray        # permitted local response per opponent entry
     weight: np.ndarray        # objective weight (opponent best-response path)
     version: str = ''
+    request: np.ndarray = None  # optional target per opponent entry (search priority, not safety)
 
     def seal(self):
         self.version = digest(self.entries, self.reach, self.opponents, self.window, self.weight)
@@ -529,6 +530,11 @@ def child_messages(game, layout, msg, p, prefix_terms, kid_maps, mode='gap'):
             kids_at.setdefault(int(s), []).append(k)
     kid_window = [dict() for _ in kid_values]
     kid_weight = [dict() for _ in kid_values]
+    target = np.full(len(total), np.inf)
+    kid_target = [dict() for _ in kid_values]
+    requested = msg.request is not None
+    if requested:
+        target[msg.opponents] = msg.request
     order = list(msg.opponents) + [1+i*width+a for i in np.sort(pre_opp) for a in range(counts[i])]
     for s in order:
         s = int(s)
@@ -538,6 +544,10 @@ def child_messages(game, layout, msg, p, prefix_terms, kid_maps, mode='gap'):
         n = len(holders[0]) + len(holders[1])
         slack = max(0., window[s] - agg[s]) if mode == 'gap' else 0.
         share = slack/n if n else 0.
+        # Requests: a max node passes its target to every action; a summed
+        # sequence splits its deficit equally among the holders that can move.
+        deficit = max(0., agg[s] - target[s]) if requested else 0.
+        cut = deficit/n if n else 0.
         for i in holders[0]:
             base = 1+i*width
             best = base + int(np.argmax(agg[base:base+counts[i]]))
@@ -546,16 +556,22 @@ def child_messages(game, layout, msg, p, prefix_terms, kid_maps, mode='gap'):
                 c = base+a
                 window[c] = value + share if mode == 'gap' else agg[c]
                 weight[c] = weight[s] if c == best else 0.
+                target[c] = value - cut
         for k in holders[1]:
             kid_window[k][s] = kid_values[k][1][s] + share
             kid_weight[k][s] = weight[s]
+            kid_target[k][s] = kid_values[k][1][s] - cut
     messages = []
     for k, region in enumerate(layout.children):
         opp = kid_values[k][0]
         entries = entry_sequences(game, region, hero)
-        messages.append(Message(region.key, hero, entries, x[entries], opp,
-                                np.array([kid_window[k][int(s)] for s in opp]),
-                                np.array([kid_weight[k][int(s)] for s in opp])).seal())
+        m = Message(region.key, hero, entries, x[entries], opp,
+                    np.array([kid_window[k][int(s)] for s in opp]),
+                    np.array([kid_weight[k][int(s)] for s in opp])).seal()
+        if requested:
+            m.request = np.array([kid_target[k][int(s)] for s in opp])
+            m.current = np.array([kid_values[k][1][int(s)] for s in opp])
+        messages.append(m)
     return messages
 
 
@@ -1028,6 +1044,8 @@ class Stats:
     collapsed: int = 0
     collapsed_cache_hits: int = 0
     reductions: int = 0
+    cutoffs: int = 0
+    cutoff_histories: int = 0
     ledger: float = 0.
     visits_setup: int = 0
     visits_optimize: int = 0
@@ -1201,6 +1219,14 @@ def nested(session, region, messages, p, fixed, budget, optimizer='cfr+', warm=T
                 continue
             before = p
             msgs = [kid_msgs[0][k], kid_msgs[1][k]]
+            if any(m.request is not None for m in msgs) and all(
+                    m.request is None or np.all(m.current <= m.request + 1e-15*max(1., np.abs(m.request).max(initial=0.)))
+                    for m in msgs):
+                # Threshold cutoff: no requested seat needs this child to change.
+                stats.cutoffs += 1
+                stats.cutoff_histories += int(kid.mask.sum())
+                returns.append(Returned([kid_maps[0][k], kid_maps[1][k]], None))
+                continue
             principal = any(m.weight.max(initial=0.) > 0. for m in msgs)
             if session.reduced is not None and not principal:
                 # Reduced search off the opponent's best-response path; the
@@ -1282,9 +1308,13 @@ def full_values(game, p):
 def run_nested(game, blueprint, depth, budget, optimizer='cfr+', warm=True, mode='gap',
                order='bottom-up', sweeps=1, audit=None, certify=True, session=None,
                transfer='restart', gamma=.5, scout=False, focus=None, schedule=None,
-               trace=None, reduced=None, approximate=None, ceiling=False):
+               trace=None, reduced=None, approximate=None, ceiling=False, requests=None):
     """Nested search from the global root; each sweep is one depth-first pass.
 
+    `requests[h]`, if given, is a target for seat h's opponent best response.
+    It propagates as threshold requests (max passes the target, sums split the
+    deficit), and children whose current values already meet their request
+    are not searched. Requests steer effort only; windows keep safety.
     `reduced` gives children off the opponent's best-response path a smaller
     iteration budget first and re-searches them at full budget if anything
     in their subtree was accepted (reduction and certified re-search).
@@ -1313,6 +1343,11 @@ def run_nested(game, blueprint, depth, budget, optimizer='cfr+', warm=True, mode
             else:
                 session.state.transfer(np.arange(len(game.counts)), session.transfer, session.gamma)
         messages = [root_message(game, topo, root, p, h) for h in (0, 1)]
+        if requests is not None:
+            for h in (0, 1):
+                if requests[h] is not None:
+                    messages[h].request = np.array([requests[h]])
+                    messages[h].current = messages[h].window.copy()
         p, _ = nested(session, root, messages, p, fixed, budget, optimizer, warm, mode, order,
                       audit, certify, focus)
         if trace is not None:
