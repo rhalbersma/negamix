@@ -9,6 +9,7 @@ Stages
   neural    W64 NNUE student, cumulative ReBeL warm start, teacher effort K (ladder x K x 2 seeds)
   schedule  Leduc learning-rate schedule and Adam steps per round at the working K
   window    Leduc replay window (rounds kept) at the working K
+  liftoff   Leduc buffer averaging with the best Adam schedule, K 16/64, 512/1024 rounds, two seeds
 """
 
 import argparse
@@ -48,6 +49,16 @@ def stage(name):
             runs.append((f'leduc-nn-K64-win{window}', dict(game='leduc', growth='cumulative', iterations=64, rounds=512,
                                                             window=window, steps=64, lr=3e-4, halve_every=128,
                                                             time_limit=2400)))
+    elif name == 'liftoff':
+        # Buffer averaging (teacher averages its new iterates; replay buffer combines rounds by realisation
+        # mass, uniform round weights) with the best Adam schedule found in the 'schedule' stage.
+        for k in (16, 64):
+            for rounds, halve in ((512, 64), (1024, 128)):
+                for s in SEEDS:
+                    runs.append((f'leduc-nn-buf-K{k}-R{rounds}-s{s}',
+                                 dict(game='leduc', growth='cumulative', average='buffer', window=100000, round_weight=0.,
+                                      iterations=k, rounds=rounds, steps=256, lr=1e-3, halve_every=halve, seed=s,
+                                      time_limit=5400)))
     else:
         raise ValueError(name)
     return runs
