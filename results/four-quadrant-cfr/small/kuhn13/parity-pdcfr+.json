@@ -1,0 +1,99 @@
+{
+  "game": "kuhn13",
+  "optimizer": "pdcfr+",
+  "max_iterations": 64,
+  "checks": [
+    {
+      "iteration": 1,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.5000000000000001,
+        0.3269230769230771
+      ],
+      "seat_values_q2": [
+        0.5000000000000001,
+        0.3269230769230771
+      ],
+      "q1_seconds": 5.2297982620075345e-05,
+      "q2_seconds": 0.00823780699283816,
+      "q2_training_edges": 2808,
+      "q2_evaluation_edges": 1404,
+      "q1_training_passes": 4,
+      "q2_training_passes": 2
+    },
+    {
+      "iteration": 2,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.11538461538461522,
+        0.15909090909090895
+      ],
+      "seat_values_q2": [
+        0.11538461538461522,
+        0.15909090909090895
+      ],
+      "q1_seconds": 9.12959803827107e-05,
+      "q2_seconds": 0.016566841979511082,
+      "q2_training_edges": 5616,
+      "q2_evaluation_edges": 2808,
+      "q1_training_passes": 8,
+      "q2_training_passes": 4
+    },
+    {
+      "iteration": 17,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        -0.0601484878705998,
+        0.06512241207961564
+      ],
+      "seat_values_q2": [
+        -0.0601484878705998,
+        0.06512241207961564
+      ],
+      "q1_seconds": 0.0006538729357998818,
+      "q2_seconds": 0.14159297698643059,
+      "q2_training_edges": 47736,
+      "q2_evaluation_edges": 4212,
+      "q1_training_passes": 68,
+      "q2_training_passes": 34
+    },
+    {
+      "iteration": 64,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        -0.06410113245941475,
+        0.06410299169533032
+      ],
+      "seat_values_q2": [
+        -0.06410113245941475,
+        0.06410299169533032
+      ],
+      "q1_seconds": 0.00259300071047619,
+      "q2_seconds": 0.5311634798417799,
+      "q2_training_edges": 179712,
+      "q2_evaluation_edges": 5616,
+      "q1_training_passes": 256,
+      "q2_training_passes": 128
+    }
+  ]
+}

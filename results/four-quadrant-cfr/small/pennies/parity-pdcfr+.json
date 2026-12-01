@@ -1,0 +1,99 @@
+{
+  "game": "pennies",
+  "optimizer": "pdcfr+",
+  "max_iterations": 64,
+  "checks": [
+    {
+      "iteration": 1,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.0,
+        0.0
+      ],
+      "seat_values_q2": [
+        0.0,
+        0.0
+      ],
+      "q1_seconds": 3.735598875209689e-05,
+      "q2_seconds": 7.934999302960932e-05,
+      "q2_training_edges": 12,
+      "q2_evaluation_edges": 6,
+      "q1_training_passes": 4,
+      "q2_training_passes": 2
+    },
+    {
+      "iteration": 2,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.0,
+        0.0
+      ],
+      "seat_values_q2": [
+        0.0,
+        0.0
+      ],
+      "q1_seconds": 4.152298788540065e-05,
+      "q2_seconds": 0.00013321099686436355,
+      "q2_training_edges": 24,
+      "q2_evaluation_edges": 12,
+      "q1_training_passes": 8,
+      "q2_training_passes": 4
+    },
+    {
+      "iteration": 17,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.0,
+        0.0
+      ],
+      "seat_values_q2": [
+        0.0,
+        0.0
+      ],
+      "q1_seconds": 8.71119846124202e-05,
+      "q2_seconds": 0.0008810079889371991,
+      "q2_training_edges": 204,
+      "q2_evaluation_edges": 18,
+      "q1_training_passes": 68,
+      "q2_training_passes": 34
+    },
+    {
+      "iteration": 64,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.0,
+        0.0
+      ],
+      "seat_values_q2": [
+        0.0,
+        0.0
+      ],
+      "q1_seconds": 0.00021878117695450783,
+      "q2_seconds": 0.0031542639480903745,
+      "q2_training_edges": 768,
+      "q2_evaluation_edges": 24,
+      "q1_training_passes": 256,
+      "q2_training_passes": 128
+    }
+  ]
+}
