@@ -239,7 +239,7 @@ The tremble trades the vanishing-reach ill-conditioning for a fixed exploitabili
 - check whether the residual leakage effect at ε = 1e-4 calls for a slightly larger ε or a leakage-aware tremble;
 - run the closed loop for longer to see the lag shrink.
 
-## Fitting-lag isolation (D1–D3, ε = 1e-4, Leduc)
+## Fitting-lag isolation (D1–D3, ε = 1e-4, Leduc): **milestone passed**
 
 The forks start from the trembled phase D checkpoints at fit 256. They carry over the strategic arrays, both networks and all persistent Adam moments (`--fork`; bitwise-tested). The three variants:
 
@@ -319,6 +319,65 @@ All cells fork from the converged D1 checkpoints at fit 512 (8,704 rounds). Trem
 - inter-fit target drift;
 - deployed-policy drift and tracking error;
 - all three belief contexts with their worst over the last 32 fits.
+
+## Phase E random start: the Leduc seed-0 own-strategy failure
+
+**Results** (`q3/E-t1e-4`, `q3/E`; 512 fits from random initialization; worst of the last 32 fits in brackets):
+
+| Run | Teacher-conditioned | Autonomous own-strategy | Autonomous learned | Exact current iterate | Exact average |
+| --- | --- | --- | --- | --- | --- |
+| Leduc 0 (mBB) | 0.57 (0.74) | **11.1 (13.9)** | 0.49 (0.63) | 0.048 | 0.018 |
+| Leduc 42 (mBB) | 0.49 (0.58) | 0.53 (0.62) | 0.47 (0.56) | 0.024 | 0.018 |
+| KP13 0 / 42 (µ) | 0.03 / 0.08 | same | same, worst 0.27 / 0.29 | ≈ 0 | 0.012 / 0.016 |
+
+- **Learned-belief deployment passes the sustained gates on both Leduc seeds and both KP13 seeds**, from random initialization. The network's own policy head supplies PDCFR+'s proposals throughout.
+- **This is not a general failure of autonomous learning.** Only the own-strategy posterior context fails, and only on Leduc seed 0. Phase E is not yet passed, because the acceptance rule requires both autonomous contexts.
+
+**Convention checks** (`training/nnue_e_diagnose.py`, `phaseE-diagnose.json`, both seeds, all true):
+
+- The behaviour PDCFR+ consumes at the batch boundary is exactly the untrembled learned-belief policy head. Its smallest action probability is 1.6e-10, below the tremble floor of 3.3e-5, so it is untrembled.
+- Every deployment is exactly (1 − ε)·head + ε·uniform.
+- Policy supervision uses the untrembled post-batch current iterate.
+- Belief and value supervision use exactly the posterior and values of the trembled current iterate.
+
+**Where the failure is** (`offpath/phaseE-random-leduc-t1e-4.json`). It is concentrated in the same rare public histories as the phase A/D failures:
+
+| State | Seed 0 contribution |
+| --- | --- |
+| obs 50 | 9.5 mBB |
+| obs 87 | 0.8 mBB |
+| obs 19 | 0.1 mBB |
+| everything else | < 0.02 mBB |
+| **total own-strategy** | **11.1 mBB** |
+
+In seed 42 no state contributes more than 0.015 mBB.
+
+**Mechanisms.**
+
+| Mechanism | Evidence | Verdict |
+| --- | --- | --- |
+| Strategic optimizer instability | The own-context failure persists from fit 256 to 512 (23 → 11 mBB) while the exact current iterate goes from 4.2 to 0.05 mBB. At the end the target is 0.05 mBB (0.18 trembled). | not the cause at the endpoint; the current iterate oscillates earlier but does not track the failure |
+| Neural current-iterate tracking error, on-path | Teacher-conditioned 0.57 mBB; the rows at obs 50 match the target to 1e-3. | small |
+| Tail tracking error (probability leakage) | Along the path into obs 50/53, the target action has probability exactly 0 (RM+ current iterate). The head leaks 2e-5 to 1.7e-4 onto it, comparable to the tremble's ε/3 = 3.3e-5. The deployed own reach is then 1–4× the target's, a 0.4–1.5 nat log-reach error per type. | present, but **equally present where play passes**: E seed 42 has 1.1–1.5 nats, D1 seed 0 has 0.8–1.0 nats on targets of 1e-14 to 1e-10 |
+| Off-path Bayesian amplification | The log-reach errors become a posterior shift at obs 50 (seat 0's Q range 0.18 → 0.26). It moves seat 1's K-type response by 0.05 TV. | the transmission channel |
+| Interaction with strategic sensitivity | Seat 0's deterrence margin against deviating into obs 50 (obs 46, action 1) under the trembled target is J −0.0125, Q −0.0254, K −0.0046 (pot units). Under the own deployed policy it becomes **0.0 / −0.039 / 0.0**: deviation is a best response for J and K. In E seed 42 and in D1 the margins stay negative under the same order of reach error (`phaseE-deterrence-slack.json`). | **the decisive factor** |
+
+**Conclusion.** The seed-0 failure is an interaction, not one mechanism:
+
+1. Neural probability leakage in the tail, of order 1e-4, which policy KL barely penalizes, gives about 1-nat log-reach errors at doubly-rare histories.
+2. Bayesian conditioning turns those into an off-path posterior shift.
+3. Through seat 1's response, the shift removes a thin deterrence margin of about 0.005 pot units.
+
+Current-iterate targets with exact zeros make the leakage about 1.5–2× larger than in D, but the same mechanism exists in passing runs. Whether a given seed fails depends on the direction of the response shift against that equilibrium's margins.
+
+The learned-belief context avoids it because the belief head predicts the trembled target's posterior directly, instead of re-deriving it from the leaked reach. The remedy candidates under test in rhalbersma/negamix#66 attack the first link: relative-logit supervision of rare actions, and quantal perturbation in log space. A configuration that fixes phase A at matched cost will be tested on this seed.
+
+**Recorded architectural distinction (no change made).** With one policy head, the same output serves two purposes:
+
+- **A proposal for continuing optimization.** It must approximate the optimizer's current iterate p, so that the PDCFR+ regret accounting stays valid.
+- **An equilibrium deployment policy.** Ideally this is the realization average, or a policy whose off-path behaviour is robust under its own posterior.
+
+The current iterate is a legitimate last-iterate deployment: both seeds end at 0.02–0.05 mBB exact. But it changes faster, and it puts exact zeros where the average has vanishing mass. A second policy output (proposal versus deployment) would separate the two roles. It is not introduced: the one-head architecture is kept until a demonstrated need.
 
 ## Not yet done
 

@@ -35,7 +35,7 @@ def analyse(path, top=12):
     run.state = data['state']
     game, net = run.game, run.playing
     eps = run.setup.tremble
-    teacher = snapshot_targets(game, policy(run.state[2], game.game.counts), eps)
+    teacher = snapshot_targets(game, run.snapshot_policy(), eps)          # phase E: the current iterate
     tens = teacher.tensors(game)
     contexts = {}
     for mode in ('snapshot', 'own', 'learned'):
