@@ -201,3 +201,14 @@ def test_mmd_moves_toward_equilibrium(kuhn):
     before = R.opponent_value(g, gen.witness)
     gen.run(300)
     assert R.opponent_value(g, gen.witness) < before - .1
+
+
+@pytest.mark.parametrize('kind', ['flip', 'leak'])
+def test_absolute_rule_keeps_tolerated_deployments(kuhn, kind):
+    """The limit l* + eps never shrinks, so with the deployed witness retained the certified
+    upper bound of the deployed policy never increases across re-anchorings and rebases."""
+    g, star, nash, rows, table = kuhn
+    bad, _, _ = R.corrupt(nash, rows, table, kind)
+    res = R.run(g, bad, 'cfr+', 'absolute', 1e5, eps=1e-5, weights={'G': .4, 'P': .3, 'B': .3})
+    u = [p.u_deployed for p in res.points]
+    assert all(b <= a + 1e-15 for a, b in zip(u, u[1:]))

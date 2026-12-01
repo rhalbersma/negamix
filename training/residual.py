@@ -652,6 +652,15 @@ class Residual:
                 out.append((self._br_full(w), w, 'rowwise'))
         return out
 
+    def _retained(self):
+        """The currently deployed witness stays a candidate, so a re-anchoring or a bundle rebase
+        cannot drop a tolerated deployment that is still admissible (u_deployed is then nonincreasing
+        whenever the limit does not shrink)."""
+        w = getattr(self, 'deployed_witness', None)
+        if w is None or self.rule in ('raw', 'strict', 'ledger'):
+            return []
+        return [(self.u_deployed, w, self.kind)]
+
     def _limit(self):
         """Largest certified F a tolerated deployment may have under the rule."""
         lim = -np.inf
@@ -698,14 +707,14 @@ class Residual:
         if self.rule == 'raw':
             self.deployed, self.u_deployed, self.kind = self.candidate, self.u_candidate, 'raw'
             return
-        cands = self._candidates()
+        cands = self._candidates() + self._retained()
         # Q2: certified strict improvement replaces the anchor.
         u, w, kind = min(cands, key=lambda c: c[0])
         if u < self.l_anchor - self.tol*max(1., abs(self.l_anchor)):
             if self.rule == 'ledger':
                 self.ledger += u - self.l_anchor
             self._replace(u, w)
-            cands = self._candidates()
+            cands = self._candidates() + self._retained()
         if self.rule == 'ledger':
             if cands:
                 u, w, kind = min(cands, key=lambda c: c[0])
@@ -726,6 +735,7 @@ class Residual:
                 admissible.append(t)
         u, w, kind = min(admissible + [(self.u_anchor, self.anchor_witness, 'anchor')], key=lambda c: c[0])
         self.deployed, self.u_deployed, self.kind = w[self.rows].copy(), u, kind
+        self.deployed_witness = w
 
     def point(self):
         p = Point(self.total(), perf_counter()-self.started, self.deployed.copy(), self.candidate.copy(),
