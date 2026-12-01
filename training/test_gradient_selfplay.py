@@ -93,6 +93,24 @@ class GradientTests(unittest.TestCase):
         np.testing.assert_allclose(run.read().average, run.observer, atol=1e-14)
         assert abs(run.metrics()['stored_average'] - run.metrics()['detached']) < 1e-14
 
+    def test_continuation_can_raise_only_adam_fit_budget(self):
+        cfg = Config(variant='public', batch=17, steps=1)
+        original = Run(cfg)
+        original.update()
+        with TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / 'checkpoint.pt.gz'
+            original.save(checkpoint, original.metrics())
+            resumed = Run(replace(cfg, steps=2))
+            with self.assertRaises(ValueError):
+                resumed.restore(checkpoint)
+            resumed.restore(checkpoint, more_fit_steps=True)
+            assert all(torch.equal(a, b) for a, b in zip(original.net.parameters(), resumed.net.parameters()))
+            resumed.update()
+            assert resumed.clock == 34 and resumed.fit_steps == 3
+            changed_seed = Run(replace(cfg, steps=2, seed=42))
+            with self.assertRaises(ValueError):
+                changed_seed.restore(checkpoint, more_fit_steps=True)
+
     def test_public_model_ignores_ranges_and_propagates_exact_belief(self):
         run = Run(Config(game='leduc', variant='public', batch=17, steps=1))
         game, net = run.game, run.net

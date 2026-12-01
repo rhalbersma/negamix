@@ -1,7 +1,7 @@
 """Random-start predictive DCFR+ with recurrent neural memory. BSL-1.0."""
 
 from argparse import ArgumentParser
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import gzip
 import json
 from math import cos, pi
@@ -324,11 +324,15 @@ class Run:
             if old != path.with_suffix(f'.{self.clock}.observer.npy'):
                 old.unlink()
 
-    def restore(self, path):
+    def restore(self, path, *, more_fit_steps=False):
         with gzip.open(path, 'rb') as pipe:
             saved = torch.load(pipe, weights_only=False)
-        if Config(**saved['config']) != self.cfg:
-            raise ValueError('resume configuration differs')
+        saved_cfg = Config(**saved['config'])
+        if saved_cfg != self.cfg:
+            allowed = (more_fit_steps and self.cfg.mode == 'adam' and self.cfg.steps > saved_cfg.steps
+                       and replace(saved_cfg, steps=self.cfg.steps) == self.cfg)
+            if not allowed:
+                raise ValueError('resume configuration differs')
         self.net.load_state_dict(saved['weights'])
         self.adam.load_state_dict(saved['adam'])
         if self.average_adam is not None:
@@ -366,8 +370,12 @@ def main():
     parser.add_argument('--checkpoint-every', type=int, default=32)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--more-fit-steps', action='store_true',
+                        help='allow increasing only the Adam steps per fit when resuming')
     parser.add_argument('--no-observer', dest='observer', action='store_false')
     args = parser.parse_args()
+    if args.more_fit_steps and not args.resume:
+        parser.error('more fit steps requires a checkpoint resume')
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
@@ -386,7 +394,7 @@ def main():
     checkpoint = args.output / 'checkpoint.pt.gz'
     log = args.output / 'trace.jsonl'
     if args.resume:
-        run.restore(checkpoint)
+        run.restore(checkpoint, more_fit_steps=args.more_fit_steps)
         # Discard log entries after the last committed checkpoint.
         if log.exists():
             previous = log.read_text()
