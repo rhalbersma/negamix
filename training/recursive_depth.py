@@ -9,7 +9,7 @@ from cfr_optimizer import SCHEDULES, apply_seat, state_from
 from four_quadrant_cfr import Kuhn13Procedural
 from generic_neural_tree import policy
 from negamix_implicit import ImplicitGame
-from recursive_leaf_oracle import ContinuationLP
+from recursive_leaf_oracle import ContinuationLP, PublicEntries
 
 
 class PokerAdapter:
@@ -55,6 +55,7 @@ class PokerAdapter:
 @dataclass
 class Work:
     prefix: int = 0
+    continuation: int = 0
     neural_unsupported: int = 0
     solves: int = 0
     cache_hits: int = 0
@@ -119,6 +120,7 @@ class Boundary:
         self.cache, self.profile = {}, {}
         self.setup_visits = 0
         self.models = {}
+        self.fallback = {}
         if mode not in ('profile', 'equilibrium', 'neural'):
             raise ValueError('invalid boundary semantics')
         if mode == 'neural' and neural is None:
@@ -126,6 +128,9 @@ class Boundary:
         if mode == 'profile':
             for key, roots in problem.roots.items():
                 self.profile[key] = np.asarray([self.profile_value(ctx) for ctx in roots])
+        elif mode == 'neural':
+            self.models = {key: PublicEntries(problem.adapter, roots)
+                           for key, roots in problem.roots.items()}
         else:
             self.models = {key: ContinuationLP(problem.adapter, roots)
                            for key, roots in problem.roots.items()}
@@ -163,8 +168,13 @@ class Boundary:
         if data is not None and np.array_equal(data[0], reach):
             work.cache_hits += 1
             return data[1]
-        answer = self.models[key].solve(reach, self.selector,
-                                        self.blueprint if self.entry_caps else None)
+        model = self.models[key]
+        if self.mode == 'neural':
+            if key not in self.fallback:
+                self.fallback[key] = ContinuationLP(model.adapter, model.roots)
+                work.continuation += self.fallback[key].visits
+            model = self.fallback[key]
+        answer = model.solve(reach, self.selector, self.blueprint if self.entry_caps else None)
         work.solves += answer.lp_calls
         work.cap_slack = max(work.cap_slack, answer.cap_slack)
         self.cache[key] = reach, answer
@@ -200,7 +210,7 @@ class Boundary:
     @property
     def array_bytes(self):
         return (sum(x.nbytes for x in self.profile.values())
-                + sum(model.array_bytes for model in self.models.values()))
+                + sum(model.array_bytes for model in (*self.models.values(), *self.fallback.values())))
 
 
 def own_reach(g, p):

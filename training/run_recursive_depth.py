@@ -66,13 +66,6 @@ def run(args):
     oracle = PinnedOracle(tree)
     initial_cert = oracle.solve(blueprint[mapping], verify=True)
     cert_seconds = perf_counter() - cert_start
-    if args.warmup:
-        # Force strategic and exact diagnostic JIT initialization without
-        # mutating the measured strategy.
-        probe = problem(adapter, 'full')
-        RecursiveCFR(probe, Boundary(probe, 'profile', blueprint), blueprint).step()
-        best_responses(blueprint[mapping], tree.data)
-        started = perf_counter() - cert_seconds
     incumbent = initial_cert
     incumbent_policy = blueprint.copy()
     work_total = Work()
@@ -141,7 +134,8 @@ def run(args):
                                prefix_seconds=prefix_seconds, suffix_stitch_seconds=stitch_seconds,
                                certification_seconds=cert_seconds, offline_evaluation_seconds=reference_seconds,
                                setup_seconds=setup_seconds, setup_visits=setup_visits,
-                               search_visits=work['prefix'], boundary_lp_calls=work['solves'],
+                               search_visits=work['prefix']+work['continuation'],
+                               prefix_visits=work['prefix'], fallback_visits=work['continuation'], boundary_lp_calls=work['solves'],
                                boundary_calls=work['messages'], boundary_cache_hits=work['cache_hits'], neural_unsupported=work['neural_unsupported'],
                                strategic_bytes=sum(x.nbytes for x in search.state)+search.clock.nbytes,
                                boundary_array_bytes=boundary.array_bytes,
@@ -170,7 +164,6 @@ def main():
     parser.add_argument('--rounds', type=int, default=128)
     parser.add_argument('--sample-every', type=int, default=16)
     parser.add_argument('--margin', type=float, default=2e-9)
-    parser.add_argument('--warmup', action='store_true')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.rounds < 1 or args.sample_every < 1 or args.margin < 0:

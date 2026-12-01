@@ -29,6 +29,17 @@ def read_case(path):
     return rows
 
 
+def sampled(rows, coordinate, budget):
+    latest = next((r for r in reversed(rows) if coordinate(r) <= budget), None)
+    if latest is None:
+        status = 'before_first_sample'
+    elif coordinate(rows[-1]) < budget:
+        status = 'right_censored'
+    else:
+        status = 'observed'
+    return dict(status=status, last_observed=latest)
+
+
 def summary(data):
     cases = {}
     for case, rows in data.items():
@@ -37,9 +48,9 @@ def summary(data):
             raise ValueError(f'nonmonotone certified root for {case}')
         cases[case] = dict(start=first, last=rows[-1],
                            accepted=sum(r['accepted'] for r in rows),
-                           samples_by_visits={b: next((r for r in reversed(rows) if effort(r) <= b), None)
+                           samples_by_visits={b: sampled(rows, effort, b)
                                               for b in (1000, 10000, 50000, 100000, 250000)},
-                           samples_by_seconds={b: next((r for r in reversed(rows) if r['elapsed_seconds'] <= b), None)
+                           samples_by_seconds={b: sampled(rows, lambda r:r['elapsed_seconds'], b)
                                                for b in (1, 3, 5, 10, 30)})
     return cases
 
@@ -68,9 +79,8 @@ def figures(data, mechanism, destination):
     for ax, stage in zip(grid[1], ('older','later'), strict=True):
         cases = tuple(f'leduc-{stage}-{s}' for s in ('profile-full', 'equilibrium-round', 'profile-round'))
         labels = ('Full depth', 'Equilibrium LP', 'Fixed profile')
-        if stage == 'older':
-            cases += ('leduc-neural-older',)
-            labels += ('Frozen NNUE value',)
+        cases += (f'leduc-neural-{stage}',)
+        labels += ('Frozen NNUE value',)
         panel(ax, data, cases, labels, lambda r:r['elapsed_seconds'], 'incumbent_loss',
               'Accepted root loss (mBB/hand)', 'Charged seconds')
         ax.set_title(f'{stage.capitalize()} frozen policy')
@@ -104,6 +114,14 @@ def main():
         data[path.stem] = rows
         encoded = ''.join(json.dumps(row)+'\n' for row in rows).encode()
         (raw / (path.name+'.gz')).write_bytes(gzip.compress(encoded, mtime=0))
+    eager = args.source / 'eager-neural'
+    if eager.is_dir():
+        destination = args.destination / 'eager-neural'
+        destination.mkdir(exist_ok=True)
+        for path in sorted(eager.glob('*.jsonl')):
+            rows = read_case(path)
+            encoded = ''.join(json.dumps(row)+'\n' for row in rows).encode()
+            (destination / (path.name+'.gz')).write_bytes(gzip.compress(encoded, mtime=0))
     shutil.copyfile(args.source / 'mechanism.json', args.destination / 'mechanism.json')
     mechanism = json.loads((args.source / 'mechanism.json').read_text())
     (args.destination / 'summary.json').write_text(json.dumps(summary(data), indent=2)+'\n')

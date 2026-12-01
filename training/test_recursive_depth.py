@@ -9,7 +9,7 @@ from four_quadrant_cfr import initial, materialized
 from pinned_root_oracle import PinnedOracle
 from probe_recursive_leaf import small_game
 from recursive_leaf_oracle import ContinuationLP
-from recursive_depth import Boundary, DepthProblem, PokerAdapter, RecursiveCFR
+from recursive_depth import Boundary, DepthProblem, PokerAdapter, RecursiveCFR, Work
 from run_recursive_depth import problem
 
 
@@ -76,6 +76,25 @@ class RecursiveDepthTests(unittest.TestCase):
             self.assertEqual(empty.value, 0.)
             np.testing.assert_array_equal(empty.mass[0], 0.)
             self.assertGreater(empty.mass[1].sum(), 0.)
+
+    def test_neural_fallback_is_lazy_and_charged_at_exact_entry(self):
+        game = PokerAdapter('kuhn')
+        depth = problem(game, '1')
+        p = initial(game.counts, game.width)[0]
+        used = Work()
+        boundary = Boundary(depth, 'neural', p, neural=lambda model, reach, seat: None)
+        self.assertEqual(boundary.setup_visits, 0)
+        self.assertEqual(len(boundary.fallback), 0)
+        got = boundary.messages(p, 0, used)
+        expect = Boundary(depth, 'equilibrium', p).messages(p, 0, Work())
+        for key in got:
+            np.testing.assert_array_equal(got[key], expect[key])
+        self.assertEqual(used.neural_unsupported, len(depth.roots))
+        self.assertGreater(used.continuation, 0)
+        counted = used.continuation
+        boundary.messages(p, 1, used)
+        self.assertEqual(used.continuation, counted)
+        self.assertEqual(used.cache_hits, len(depth.roots))
 
     def test_exact_off_support_caps_are_not_unique_limits(self):
         result = small_game()

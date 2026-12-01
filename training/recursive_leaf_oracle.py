@@ -22,14 +22,31 @@ class LeafSolution:
     cap_slack: float
 
 
-class ContinuationLP:
-    """One closed public forest, with chance and entry reaches kept separate."""
+class PublicEntries:
+    """Boundary roots and their counterfactual entry coordinates."""
 
     def __init__(self, adapter, roots):
         self.adapter = adapter
         self.roots = tuple(roots)
         self.types = [dict(), dict()]
-        types, roots_chance = [], []
+        types = []
+        for ctx in self.roots:
+            keys = [adapter.entry_type(ctx, seat) for seat in (0, 1)]
+            types.append(tuple(index.setdefault(key, len(index)) for index, key in zip(self.types, keys)))
+        self.entry = np.asarray(types, dtype=np.int64)
+        self.chance = np.asarray([adapter.chance(ctx) for ctx in self.roots])
+        self.type_sizes = tuple(map(len, self.types))
+
+    @property
+    def array_bytes(self):
+        return self.entry.nbytes+self.chance.nbytes
+
+
+class ContinuationLP(PublicEntries):
+    """One closed public forest, with chance and entry reaches kept separate."""
+
+    def __init__(self, adapter, roots):
+        super().__init__(adapter, roots)
         infos, terms = {}, []
         self.visits = 0
 
@@ -49,15 +66,8 @@ class ContinuationLP:
                 visit(adapter.child(ctx, action, edge), root, entry)
 
         for root, ctx in enumerate(self.roots):
-            keys = [adapter.entry_type(ctx, seat) for seat in (0, 1)]
-            entry = tuple(index.setdefault(key, len(index)) for index, key in zip(self.types, keys))
-            types.append(entry)
-            roots_chance.append(adapter.chance(ctx))
-            visit(ctx, root, entry)
-        self.entry = np.asarray(types, dtype=np.int64)
-        self.chance = np.asarray(roots_chance)
+            visit(ctx, root, self.entry[root])
         self.rows, self.sequence, self.flow, self.rhs, self.parents = [], [], [], [], []
-        self.type_sizes = tuple(map(len, self.types))
         for seat in (0, 1):
             rows = {i: (parent, count, kind) for i, (actor, parent, count, kind) in infos.items()
                     if actor == seat}
@@ -85,10 +95,10 @@ class ContinuationLP:
 
     @property
     def array_bytes(self):
-        dense = (self.entry, self.chance, self.term_roots, *self.term_seq,
+        dense = (self.term_roots, *self.term_seq,
                  self.base_payoff, *self.term_type, *self.rhs)
         sparse = (buffer for matrix in self.flow for buffer in (matrix.data, matrix.indices, matrix.indptr))
-        return sum(a.nbytes for a in (*dense, *sparse))
+        return super().array_bytes+sum(a.nbytes for a in (*dense, *sparse))
 
     def matrix(self, reach):
         weights = self.base_payoff * np.prod(reach[self.term_roots], axis=1)

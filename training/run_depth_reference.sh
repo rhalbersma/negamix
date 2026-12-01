@@ -54,6 +54,8 @@ frozen)
     export PYTHONPATH="training:$archive/training"
     run leduc-neural-older --game leduc --mode neural --horizon round --blueprint "$archive/older.pt.gz" \
         --neural "$archive/older.pt.gz" --rounds 32 --sample-every 8
+    run leduc-neural-later --game leduc --mode neural --horizon round --blueprint "$archive/later.pt.gz" \
+        --neural "$archive/older.pt.gz" --rounds 32 --sample-every 8
     for stage in older later; do
         for mode in profile equilibrium; do
             run "leduc-$stage-$mode-round" --game leduc --mode "$mode" --horizon round \
