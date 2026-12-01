@@ -661,7 +661,161 @@ ALLOWANCE_SECTION
 
 ### 6.6 Certification requirements versus permitted risk (item 4)
 
-TOL_SECTION
+`run_residual_followup.py tolerance` sweeps the permitted risk
+ε ∈ {0, 1e-8, …, 1e-2} for four rules:
+
+* fixtures: the non-frozen fixtures and the late and final frozen averages
+  (27 per game for Kuhn and Leduc, 7 for Kuhn-13);
+* budgets: 1e6 for Kuhn, 1e7 for Leduc, 3e6 for Kuhn-13.
+
+"Changed" counts fixtures whose deployed root ever moved. "Realised
+deterioration" is the largest actual Δ(deployed) − Δ(blueprint) over the
+whole run.
+
+
+**kuhn**
+
+| method | ε | changed (of n) | median first change | settle ≤ Δ_bp/10 | max realised deterioration | realised/ε | certification share | final median Δ |
+|---|---|---|---|---|---|---|---|---|
+| bundle/absolute | 0 | 6/27 | 1.7e+03 | 6/26 at 1.7e+03 | 0.0e+00 | — | 0.25 | 4.3e-07 |
+| bundle/absolute | 1e-08 | 8/27 | 1.7e+03 | 8/26 at 1.7e+03 | 0.0e+00 | 0 | 0.25 | 1.9e-07 |
+| bundle/absolute | 1e-07 | 8/27 | 1.7e+03 | 8/26 at 1.7e+03 | 0.0e+00 | 0 | 0.25 | 1.9e-07 |
+| bundle/absolute | 1e-06 | 26/27 | 1.1e+03 | 26/26 at 1.1e+03 | 0.0e+00 | 0 | 0.25 | 2.8e-17 |
+| bundle/absolute | 1e-05 | 26/27 | 1.1e+03 | 26/26 at 1.1e+03 | 0.0e+00 | 0 | 0.25 | 2.8e-17 |
+| bundle/absolute | 0.0001 | 26/27 | 1.1e+03 | 26/26 at 1.1e+03 | 0.0e+00 | 0 | 0.25 | 2.8e-17 |
+| bundle/absolute | 0.001 | 26/27 | 1.1e+03 | 26/26 at 1.1e+03 | 0.0e+00 | 0 | 0.25 | 2.8e-17 |
+| bundle/absolute | 0.01 | 26/27 | 9.4e+02 | 26/26 at 1.1e+03 | 0.0e+00 | 0 | 0.25 | 2.8e-17 |
+| cfr+/union | 0 | 14/27 | 2.8e+03 | 14/26 at 4.6e+03 | 0.0e+00 | — | 0.45 | 5.7e-06 |
+| cfr+/union | 1e-08 | 14/27 | 2.8e+03 | 14/26 at 4.6e+03 | 0.0e+00 | 0 | 0.45 | 5.7e-06 |
+| cfr+/union | 1e-07 | 14/27 | 2.8e+03 | 14/26 at 4.6e+03 | 0.0e+00 | 0 | 0.45 | 5.7e-06 |
+| cfr+/union | 1e-06 | 18/27 | 2.8e+03 | 14/26 at 4.6e+03 | 1.0e-07 | 0.1 | 0.45 | 5.7e-06 |
+| cfr+/union | 1e-05 | 20/27 | 2.8e+03 | 14/26 at 4.6e+03 | 1.3e-07 | 0.013 | 0.45 | 5.7e-06 |
+| cfr+/union | 0.0001 | 20/27 | 2.8e+03 | 14/26 at 4.6e+03 | 1.3e-07 | 0.0013 | 0.45 | 5.0e-06 |
+| cfr+/union | 0.001 | 20/27 | 2.8e+03 | 14/26 at 4.1e+03 | 1.3e-07 | 0.00013 | 0.45 | 5.0e-06 |
+| cfr+/union | 0.01 | 20/27 | 2.7e+03 | 14/26 at 4.2e+03 | 1.3e-07 | 1.3e-05 | 0.45 | 5.0e-06 |
+| full/anchored | 0 | 14/27 | 3.6e+03 | 14/26 at 3.6e+03 | 0.0e+00 | — | 0.47 | 6.9e-17 |
+| full/anchored | 1e-08 | 14/27 | 3.6e+03 | 14/26 at 3.6e+03 | 0.0e+00 | 0 | 0.47 | 6.9e-17 |
+| full/anchored | 1e-07 | 17/27 | 4.2e+03 | 17/26 at 4.2e+03 | 0.0e+00 | 0 | 0.47 | 5.6e-17 |
+| full/anchored | 1e-06 | 26/27 | 4.1e+03 | 26/26 at 4.2e+03 | 1.0e-07 | 0.1 | 0.47 | 2.8e-17 |
+| full/anchored | 1e-05 | 26/27 | 3.6e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 0.013 | 0.47 | 4.2e-17 |
+| full/anchored | 0.0001 | 26/27 | 3.6e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 0.0013 | 0.47 | 4.2e-17 |
+| full/anchored | 0.001 | 26/27 | 3.6e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 0.00013 | 0.47 | 4.2e-17 |
+| full/anchored | 0.01 | 26/27 | 2.8e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 1.3e-05 | 0.47 | 4.2e-17 |
+| full/union | 0 | 14/27 | 3.6e+03 | 14/26 at 3.6e+03 | 0.0e+00 | — | 0.47 | 6.9e-17 |
+| full/union | 1e-08 | 14/27 | 3.6e+03 | 14/26 at 3.6e+03 | 0.0e+00 | 0 | 0.47 | 6.9e-17 |
+| full/union | 1e-07 | 17/27 | 4.2e+03 | 17/26 at 4.2e+03 | 0.0e+00 | 0 | 0.47 | 5.6e-17 |
+| full/union | 1e-06 | 26/27 | 4.1e+03 | 26/26 at 4.2e+03 | 1.0e-07 | 0.1 | 0.47 | 4.2e-17 |
+| full/union | 1e-05 | 26/27 | 3.6e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 0.013 | 0.47 | 4.2e-17 |
+| full/union | 0.0001 | 26/27 | 3.6e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 0.0013 | 0.47 | 4.2e-17 |
+| full/union | 0.001 | 26/27 | 3.6e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 0.00013 | 0.47 | 4.2e-17 |
+| full/union | 0.01 | 26/27 | 2.8e+03 | 26/26 at 4.2e+03 | 1.3e-07 | 1.3e-05 | 0.47 | 4.2e-17 |
+
+**kuhn13**
+
+| method | ε | changed (of n) | median first change | settle ≤ Δ_bp/10 | max realised deterioration | realised/ε | certification share | final median Δ |
+|---|---|---|---|---|---|---|---|---|
+| bundle/absolute | 0 | 4/7 | 4.2e+04 | 3/6 at 4.6e+04 | 0.0e+00 | — | 0.19 | 6.7e-16 |
+| bundle/absolute | 1e-08 | 4/7 | 4.2e+04 | 3/6 at 4.6e+04 | 0.0e+00 | 0 | 0.19 | 6.7e-16 |
+| bundle/absolute | 1e-07 | 4/7 | 4.2e+04 | 3/6 at 4.6e+04 | 0.0e+00 | 0 | 0.19 | 6.7e-16 |
+| bundle/absolute | 1e-06 | 4/7 | 4.2e+04 | 3/6 at 4.6e+04 | 0.0e+00 | 0 | 0.19 | 6.7e-16 |
+| bundle/absolute | 1e-05 | 4/7 | 4.2e+04 | 3/6 at 4.6e+04 | 0.0e+00 | 0 | 0.19 | 6.7e-16 |
+| bundle/absolute | 0.0001 | 5/7 | 3.9e+04 | 5/6 at 4.6e+04 | 0.0e+00 | 0 | 0.19 | 6.7e-16 |
+| bundle/absolute | 0.001 | 6/7 | 3.4e+04 | 6/6 at 3.7e+04 | 0.0e+00 | 0 | 0.19 | 1.5e-16 |
+| bundle/absolute | 0.01 | 6/7 | 3.0e+04 | 6/6 at 3.7e+04 | 0.0e+00 | 0 | 0.19 | 1.5e-16 |
+| cfr+/union | 0 | 6/7 | 1.2e+05 | 6/6 at 2.9e+05 | 0.0e+00 | — | 0.51 | 1.0e-06 |
+| cfr+/union | 1e-08 | 6/7 | 1.2e+05 | 6/6 at 2.9e+05 | 0.0e+00 | 0 | 0.51 | 1.0e-06 |
+| cfr+/union | 1e-07 | 6/7 | 1.2e+05 | 6/6 at 2.9e+05 | 0.0e+00 | 0 | 0.51 | 4.7e-08 |
+| cfr+/union | 1e-06 | 6/7 | 1.2e+05 | 6/6 at 2.9e+05 | 0.0e+00 | 0 | 0.51 | 4.7e-08 |
+| cfr+/union | 1e-05 | 6/7 | 1.2e+05 | 6/6 at 2.9e+05 | 0.0e+00 | 0 | 0.51 | 4.7e-08 |
+| cfr+/union | 0.0001 | 6/7 | 8.7e+04 | 6/6 at 2.9e+05 | 0.0e+00 | 0 | 0.51 | 4.7e-08 |
+| cfr+/union | 0.001 | 6/7 | 7.1e+04 | 6/6 at 2.9e+05 | 0.0e+00 | 0 | 0.51 | 4.7e-08 |
+| cfr+/union | 0.01 | 6/7 | 5.5e+04 | 6/6 at 2.9e+05 | 0.0e+00 | 0 | 0.51 | 4.7e-08 |
+| full/anchored | 0 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | — | 0.40 | 2.8e-17 |
+| full/anchored | 1e-08 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/anchored | 1e-07 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/anchored | 1e-06 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/anchored | 1e-05 | 6/7 | 1.3e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/anchored | 0.0001 | 6/7 | 1.0e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/anchored | 0.001 | 6/7 | 8.9e+04 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/anchored | 0.01 | 6/7 | 6.8e+04 | 6/6 at 2.7e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/union | 0 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | — | 0.40 | 2.8e-17 |
+| full/union | 1e-08 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/union | 1e-07 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/union | 1e-06 | 6/7 | 1.5e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/union | 1e-05 | 6/7 | 1.3e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/union | 0.0001 | 6/7 | 1.0e+05 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/union | 0.001 | 6/7 | 8.9e+04 | 6/6 at 2.4e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+| full/union | 0.01 | 6/7 | 6.8e+04 | 6/6 at 2.7e+05 | 0.0e+00 | 0 | 0.40 | 2.8e-17 |
+
+**leduc**
+
+| method | ε | changed (of n) | median first change | settle ≤ Δ_bp/10 | max realised deterioration | realised/ε | certification share | final median Δ |
+|---|---|---|---|---|---|---|---|---|
+| bundle/absolute | 0 | 0/27 | — | 0/26 at — | 0.0e+00 | — | 0.05 | 2.5e-03 |
+| bundle/absolute | 1e-08 | 2/27 | 6.4e+04 | 2/26 at 6.4e+04 | 0.0e+00 | 0 | 0.05 | 4.9e-08 |
+| bundle/absolute | 1e-07 | 2/27 | 6.4e+04 | 2/26 at 6.4e+04 | 0.0e+00 | 0 | 0.05 | 4.9e-08 |
+| bundle/absolute | 1e-06 | 2/27 | 6.4e+04 | 2/26 at 6.4e+04 | 0.0e+00 | 0 | 0.05 | 4.9e-08 |
+| bundle/absolute | 1e-05 | 25/27 | 6.8e+04 | 14/26 at 6.7e+04 | 4.9e-09 | 0.00049 | 0.05 | 1.8e-08 |
+| bundle/absolute | 0.0001 | 25/27 | 6.8e+04 | 14/26 at 6.7e+04 | 4.9e-09 | 4.9e-05 | 0.05 | 1.8e-08 |
+| bundle/absolute | 0.001 | 25/27 | 6.8e+04 | 14/26 at 6.7e+04 | 4.9e-09 | 4.9e-06 | 0.05 | 1.8e-08 |
+| bundle/absolute | 0.01 | 25/27 | 6.7e+04 | 14/26 at 5.9e+04 | 4.9e-09 | 4.9e-07 | 0.05 | 1.8e-08 |
+| cfr+/union | 0 | 14/27 | 9.7e+05 | 14/26 at 9.7e+05 | 0.0e+00 | — | 0.47 | 8.8e-06 |
+| cfr+/union | 1e-08 | 14/27 | 9.7e+05 | 14/26 at 9.7e+05 | 0.0e+00 | 0 | 0.47 | 8.8e-06 |
+| cfr+/union | 1e-07 | 14/27 | 9.7e+05 | 14/26 at 9.7e+05 | 0.0e+00 | 0 | 0.47 | 8.8e-06 |
+| cfr+/union | 1e-06 | 14/27 | 9.7e+05 | 14/26 at 9.7e+05 | 0.0e+00 | 0 | 0.47 | 8.8e-06 |
+| cfr+/union | 1e-05 | 16/27 | 3.2e+05 | 14/26 at 9.7e+05 | 0.0e+00 | 0 | 0.47 | 8.8e-06 |
+| cfr+/union | 0.0001 | 16/27 | 3.2e+05 | 14/26 at 9.7e+05 | 0.0e+00 | 0 | 0.47 | 2.2e-07 |
+| cfr+/union | 0.001 | 16/27 | 3.2e+05 | 14/26 at 8.2e+05 | 0.0e+00 | 0 | 0.47 | 2.2e-07 |
+| cfr+/union | 0.01 | 16/27 | 3.0e+05 | 14/26 at 4.6e+05 | 0.0e+00 | 0 | 0.47 | 2.2e-07 |
+| full/anchored | 0 | 14/27 | 9.0e+05 | 14/26 at 9.0e+05 | 0.0e+00 | — | 0.44 | 2.5e-08 |
+| full/anchored | 1e-08 | 14/27 | 3.3e+05 | 14/26 at 3.3e+05 | 0.0e+00 | 0 | 0.44 | 2.4e-08 |
+| full/anchored | 1e-07 | 14/27 | 3.3e+05 | 14/26 at 3.3e+05 | 0.0e+00 | 0 | 0.44 | 2.4e-08 |
+| full/anchored | 1e-06 | 16/27 | 3.3e+05 | 14/26 at 3.3e+05 | 1.0e-09 | 0.001 | 0.44 | 1.9e-08 |
+| full/anchored | 1e-05 | 25/27 | 3.1e+05 | 14/26 at 3.0e+05 | 1.4e-09 | 0.00014 | 0.44 | 1.9e-08 |
+| full/anchored | 0.0001 | 25/27 | 3.1e+05 | 14/26 at 3.0e+05 | 1.4e-09 | 1.4e-05 | 0.44 | 1.9e-08 |
+| full/anchored | 0.001 | 25/27 | 3.0e+05 | 14/26 at 3.0e+05 | 1.4e-09 | 1.4e-06 | 0.44 | 1.9e-08 |
+| full/anchored | 0.01 | 25/27 | 2.9e+05 | 14/26 at 2.9e+05 | 1.4e-09 | 1.4e-07 | 0.44 | 1.9e-08 |
+| full/union | 0 | 14/27 | 9.0e+05 | 14/26 at 9.0e+05 | 0.0e+00 | — | 0.44 | 2.5e-08 |
+| full/union | 1e-08 | 14/27 | 3.3e+05 | 14/26 at 3.3e+05 | 0.0e+00 | 0 | 0.44 | 2.4e-08 |
+| full/union | 1e-07 | 14/27 | 3.3e+05 | 14/26 at 3.3e+05 | 0.0e+00 | 0 | 0.44 | 2.4e-08 |
+| full/union | 1e-06 | 16/27 | 3.3e+05 | 14/26 at 3.3e+05 | 1.0e-09 | 0.001 | 0.44 | 1.9e-08 |
+| full/union | 1e-05 | 25/27 | 3.1e+05 | 14/26 at 3.0e+05 | 1.4e-09 | 0.00014 | 0.44 | 1.9e-08 |
+| full/union | 0.0001 | 25/27 | 3.1e+05 | 14/26 at 3.0e+05 | 1.4e-09 | 1.4e-05 | 0.44 | 1.9e-08 |
+| full/union | 0.001 | 25/27 | 3.0e+05 | 14/26 at 3.0e+05 | 1.4e-09 | 1.4e-06 | 0.44 | 1.9e-08 |
+| full/union | 0.01 | 25/27 | 2.9e+05 | 14/26 at 2.9e+05 | 1.4e-09 | 1.4e-07 | 0.44 | 1.9e-08 |
+
+Findings:
+
+1. **Certification responds to ε as a threshold, not a smooth trade-off.**
+   Each controller has a witness-precision floor, roughly
+   u(best candidate) − (l_a or l*). Below it almost nothing is accepted;
+   above it almost everything is.
+   * Leduc: the bundle accepts on 2 of 27 fixtures for ε ≤ 1e-6 and on 25
+     of 27 for ε ≥ 1e-5.
+   * Kuhn: the switch lies between 1e-7 and 1e-6.
+   * Kuhn-13: the bundle's floor is between 1e-5 and 1e-3, set by the
+     CFR-trained blueprints' l*.
+   * Raising ε further buys almost no speed. The median first change in
+     Leduc goes from 3.3e5 to 2.9e5 between 1e-6 and 1e-2.
+2. **The permitted risk is almost never consumed.** The worst realised
+   deterioration over all ε is 1.4e-9 in Leduc, 1.3e-7 in Kuhn and 0 in
+   Kuhn-13. That is at most 0.1·ε at the smallest ε where any occurs, and
+   under 1e-4·ε at ε ≥ 1e-4. Tolerance pays for *witness imprecision*, not
+   for actual loss: the accepted candidates are genuinely better or equal.
+3. **ε = 0 is strict replacement plus exact-optimality acceptance.** It still
+   repairs the corrupted fixtures, where the gaps are large (14 of 27 in
+   Kuhn and Leduc), but it never certifies the small improvements available
+   on strong blueprints.
+4. **The certification share does not depend on ε.** It is about 0.44–0.47
+   with an anchor stream and 0.05–0.25 for the bundle. Stream weights are
+   fixed, so ε changes *when* a certificate closes, not what it costs.
+   An adaptive controller could stop the P stream once the limit is met.
+   That is a natural target for the control head (Section 6.7).
+5. **Practical rule.** Set ε just above the blueprint's own witness floor,
+   u_bp − l*_bp, measurable online from one best-response pass on the blueprint. A larger ε is
+   wasted. A smaller one turns a residual controller back into strict
+   replacement.
+
 
 ### 6.7 Traces for future control and risk heads (item 5)
 
