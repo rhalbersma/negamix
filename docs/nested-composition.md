@@ -41,12 +41,12 @@ If every child's local responses stay within its windows, the parent's local res
 
 Two window modes are implemented, and they give two different invariants:
 
-| Mode | Window | Invariant |
-| --- | --- | --- |
-| tight | each holder keeps its current value | every accepted replacement leaves both seats' `BR` unchanged or lower |
-| gap | non-best opponent actions may rise to the information-set maximum; summed slack is split equally | `BR` stays at or below its value when the windows were issued; refreshed every sweep |
+| Mode | Window issued to children | Window used to certify a region's own prefix | Invariant |
+| --- | --- | --- | --- |
+| tight | each holder's current value | `min(inherited window, current local response)` | every accepted replacement leaves both seats' `BR` unchanged or lower |
+| gap | non-best opponent actions may rise to the information-set maximum; summed slack is split equally | inherited window | `BR` stays at or below its value when the windows were issued; re-anchored every sweep |
 
-The gap invariant is weaker than per-step monotonicity. A first property test found exactly this: in top-down order the root's own improvement was redistributed as child slack. No window was violated, but `BR` rose above the previous step while staying below the sweep anchor. The tests assert the invariant that each mode claims.
+The gap invariant is weaker than per-step monotonicity. A first property test found exactly this: in top-down order the root's own improvement was redistributed as child slack. No window was violated, but `BR` rose above the previous step while staying below the sweep anchor. A second review found the same weakness in an early tight variant, which certified the prefix against the window issued *before* its children improved. Certifying against `min(inherited, current)` restores per-step monotonicity. A stress test audited 40,439 acceptances on 60 random games under every variant (both orders, scout, persistence, deepening, reductions, LP) and found no per-step increase. The tests assert the invariant that each mode claims.
 
 **P4 (reach dependence, case B).** For fixed hero play β inside *R*, each local response component `e^R_σ(r, β)` is convex and positively homogeneous of degree one in the entry reach *r*. The region's collapsed map (section 3) is linear in *r*. Consequently:
 
