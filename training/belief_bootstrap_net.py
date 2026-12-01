@@ -120,9 +120,17 @@ class BootstrapNNUE(NegamixB):
         scores=policy_targets(game,p)
         heads=[(self.policy,scores),(self.value,targets.value),(self.cfv,targets.cfv)]
         if memory is not None:
-            regret,average=memory
+            regret,average=memory[:2]
             heads.extend(((self.regret,game.dense(regret)),(self.average,game.dense(average))))
+            if len(memory)==3:
+                heads.append((self.magnet,game.dense(memory[2])))
         output=np.column_stack([target.reshape(len(scores),-1) for _,target in heads])
+        # Mixed strategic coordinates can span many orders of magnitude.
+        # Equilibrate output columns before the rank test, then undo the
+        # unit conversion in the output weights. Keep legacy fits unchanged.
+        units=(np.maximum(np.max(np.abs(output),axis=0),1e-12)
+               if memory is not None and len(memory)==3 else np.ones(output.shape[1]))
+        output=output/units
         width=self.dense1.out_features
         # A rank-revealing chart can reduce the width needed by the concatenated
         # targets. Learn each head's linear map in that shared chart.
@@ -161,7 +169,8 @@ class BootstrapNNUE(NegamixB):
             self.dense2.weight[lead:lead+rank,width:]=torch.as_tensor(coupling)
             self.transform.weight[path,lead:lead+rank]=torch.as_tensor(h-targets.joint@coupling.T)
         factors=(v[:rank]*scale[:,None]).T
-        biases=mean-.5*factors.sum(1)
+        biases=(mean-.5*factors.sum(1))*units
+        factors=factors*units[:,None]
         k=0
         for head,_ in heads:
             count=head.out_features
