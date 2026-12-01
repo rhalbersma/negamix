@@ -215,8 +215,9 @@ class Student:
         total = W.sum(0)
         current = self.policy()
         target = np.where(total[:, None] > 0., (W[:, :, None]*Y).sum(0)/np.maximum(total, 1e-300)[:, None], current)
+        self.target = normalize(c, target)          # the buffer's realisation-weighted average (diagnostic)
         if cfg.mode == 'tabular':
-            self.table = normalize(c, target)
+            self.table = self.target.copy()
             return 0, 0.
         # The squared loss over the window equals (sum of weights) x squared error to the weighted mean
         # plus a constant, so one pass per step suffices (identical gradients).
@@ -280,6 +281,11 @@ def run(cfg, output, tag):
                 if e <= m and f'{m:g}' not in crossed:
                     crossed[f'{m:g}'] = dict(round=n, **stats)
             row = dict(round=n, exploit=e, teacher=teacher_exploit, fit_tv=fit_tv, sustained_best=best, **stats)
+            target = getattr(student, 'target', None)
+            if target is not None and n > 0:
+                row['buffer_target'] = c.exploit(target)
+                row['target_tv'] = float(.5*np.abs(sigma - target).sum(1).mean())
+                row['target_tv_max'] = float(.5*np.abs(sigma - target).sum(1).max())
             if n == 0:
                 row.update(config=asdict(cfg), parameters=parameter_count(student.net) if cfg.mode == 'neural' else 0)
             stream.write(json.dumps(row) + '\n')
