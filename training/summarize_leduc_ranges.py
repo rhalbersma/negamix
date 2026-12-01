@@ -30,10 +30,19 @@ def summarize(rows):
     return result
 
 
+def paired_traces(study, seed):
+    live = study / f'leduc-live-{seed}'
+    timing_repeat = study / f'leduc-live-{seed}-clean'
+    return {
+        'live': load_trace(timing_repeat if timing_repeat.exists() else live),
+        'fixed': load_trace(study / f'leduc-fixed-{seed}'),
+    }
+
+
 def compare(study):
     result = {}
     for seed in (0, 42):
-        pair = {tag: load_trace(study / f'leduc-{tag}-{seed}') for tag in ('live', 'fixed')}
+        pair = paired_traces(study, seed)
         horizon = min(rows[-1]['iteration'] for rows in pair.values())
         budget = min(rows[-1]['seconds'] for rows in pair.values())
         result[str(seed)] = {
@@ -51,12 +60,38 @@ def compare(study):
     return result
 
 
+def plot(study, output):
+    import matplotlib.pyplot as plt
+
+    fig, grid = plt.subplots(2, 2, sharey=True, figsize=(10, 6), layout='constrained')
+    styles = {'current': '--', 'average': '-', 'detached': ':'}
+    for seed, row in zip((0, 42), grid):
+        pair = paired_traces(study, seed)
+        for key, axis in zip(('iteration', 'seconds'), row):
+            for context, traces in pair.items():
+                color = 'tab:blue' if context == 'live' else 'tab:orange'
+                for metric, style in styles.items():
+                    axis.semilogy([entry[key] for entry in traces],
+                                  [max(1e-5, 1000 * entry[metric]) for entry in traces],
+                                  style, color=color, label=f'{context} {metric}', linewidth=1.1)
+            axis.axhline(1., color='.5', lw=.8)
+            axis.set_xlabel('Exact strategic iterations' if key == 'iteration' else 'Elapsed seconds')
+            axis.set_title(f'Seed {seed}')
+            axis.grid(axis='y', alpha=.2)
+        row[0].set_ylabel('Exploitability (mBB/hand)')
+    grid[0, 0].legend(fontsize=8, ncol=2)
+    fig.savefig(output, dpi=150)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('study', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--plot', type=Path)
     args = parser.parse_args()
     args.output.write_text(json.dumps(compare(args.study), indent=2) + '\n')
+    if args.plot is not None:
+        plot(args.study, args.plot)
 
 
 if __name__ == '__main__':
