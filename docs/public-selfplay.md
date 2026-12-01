@@ -41,8 +41,30 @@ Leduc measurements are in mBB/hand. The neural runs used 16,384 Adam steps per s
 
 The simpler model reduced the deployed error at this horizon from 53.17 and 65.84 mBB in the earlier two-pass fixed-range run. The two-pass run used a different parameterization, retained auxiliary supervision and induced a different Gaussian starting policy. This is a comparison of complete baselines.
 
-The [logarithmic convergence plot](../results/public-selfplay/ladder.png) uses full neural trajectories and the seed-0 exact controls.
+The [logarithmic convergence plot](../results/public-selfplay/ladder.png) uses full neural trajectories and the seed-0 exact controls. The Leduc panel includes the resumed runs and the higher-budget average trajectory.
 
 ```bash
 python training/plot_public_ladder.py results/public-selfplay /tmp/negamix-public-ladder.png
+```
+
+## Saved-state continuation
+
+The post-reset replay starts from the two 2,176-round checkpoints committed to PR #56. It restores the weights, global memory normalizations, strategic clock, Adam moments and detached observer. The replay increases the Adam budget to 256 steps per projection and keeps K=17 and the same learning-rate schedule. The later transient-session checkpoints had been lost in the reset. The replay reproduced both previously observed 4,352-round deployed and detached exploitabilities exactly.
+
+| Exact rounds | Seed | Current (mBB) | Deployed (mBB) | Detached (mBB) | Worst deployed in final 32 fits (mBB) | Adam steps | Seconds |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4,352 | 0 | 7.328 | 2.243 | 0.108 | 2.897 | 49,152 | 160.6 |
+| 4,352 | 42 | 5.486 | 2.045 | 0.143 | 2.564 | 49,152 | 161.0 |
+| 6,528 | 0 | 2.389 | 3.203 | 0.066 | 3.203 | 81,920 | 262.1 |
+| 6,528 | 42 | 1.111 | 1.516 | 0.047 | 1.690 | 81,920 | 264.7 |
+| 8,704 | 0 | 0.493 | 1.843 | 0.042 | 1.948 | 114,688 | 361.9 |
+| 8,704 | 42 | 0.996 | 0.954 | 0.018 | 1.397 | 114,688 | 359.6 |
+
+
+Seed 42's 8,704-round checkpoint was below 1 mBB in deployment. Its final window still included fits above 1 mBB. Seed 0 finished at 1.84 mBB. The replay driver doubles the late fit budget to 512 Adam steps only when both endpoint deployed averages are below 2.5 mBB and the sustained gate remains open. This increases projection effort while keeping K=17, the model and the Adam schedule unchanged.
+
+The replay writes durable snapshots every 16 fits. No tabular strategy arrays enter the primary checkpoints. The separate observer sidecar remains diagnostic.
+
+```bash
+PYTHON=python bash training/replay_public_late.sh /tmp/negamix-public-continuation
 ```
