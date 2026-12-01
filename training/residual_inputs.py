@@ -29,8 +29,13 @@ GAMES = ('pennies', 'rps', 'perturbed', 'kuhn', 'leduc')
 PARAMETERIZED = ('kuhn13',)
 
 
-def kuhn_n(n):
-    """Kuhn poker with n ranked cards (n = 3 is standard Kuhn): n private types per seat."""
+def kuhn_n(n, weights=None):
+    """Kuhn poker with n ranked cards (n = 3 is standard Kuhn): n private types per seat.
+
+    weights: optional card weights; a deal (c0, c1) has probability proportional to
+    w[c0] w[c1], which makes some private types rare.
+    """
+    w = np.ones(n) if weights is None else np.asarray(weights, dtype=float)
     def descend(h, cards):
         show = 1. if cards[0] > cards[1] else -1.
         if h >= 4:
@@ -41,13 +46,23 @@ def kuhn_n(n):
         return Node(seat, options, info=(h, rank), observation=h, channel=rank)
 
     deals = list(itertools.permutations(range(n), 2))
-    root = Node(-2, tuple((1./len(deals), descend(0, cards)) for cards in deals))
+    mass = np.array([w[a]*w[b] for a, b in deals])
+    mass /= mass.sum()
+    mass[int(np.argmax(mass))] += 1. - mass.sum()
+    root = Node(-2, tuple((float(m), descend(0, cards)) for m, cards in zip(mass, deals)))
     return compile_tree(root, np.eye(4), 1.)
+
+
+RARE = dict(n=13, rank=0, weight=.022)      # hero holds the lowest card with probability ~0.002
 
 
 def load_game(name):
     if name.startswith('kuhn') and name[4:].isdigit():
         return kuhn_n(int(name[4:]))
+    if name == 'kuhn13rare':
+        w = np.ones(RARE['n'])
+        w[RARE['rank']] = RARE['weight']
+        return kuhn_n(RARE['n'], w)
     return _load_game(name)
 
 

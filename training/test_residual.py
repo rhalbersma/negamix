@@ -212,3 +212,54 @@ def test_absolute_rule_keeps_tolerated_deployments(kuhn, kind):
     res = R.run(g, bad, 'cfr+', 'absolute', 1e5, eps=1e-5, weights={'G': .4, 'P': .3, 'B': .3})
     u = [p.u_deployed for p in res.points]
     assert all(b <= a + 1e-15 for a, b in zip(u, u[1:]))
+
+
+def test_tolerance_slack_composes_as_continuation_allowance(kuhn):
+    """Proposition D1: leaves saturated within split windows inflated by s keep F <= u + s;
+    the unsplit allocation (each sharer gets the whole slack) violates it."""
+    import residual_allowance as A
+    g, star, nash, rows, table = kuhn
+    bad, _, _ = R.corrupt(nash, rows, table, 'leak')
+    for s in (0., 1e-3):
+        for mode, levels in (('gap', 1), ('gap', 2), ('targeted', 1)):
+            r = A.probe(g, bad, s, levels, samples=4, mode=mode)
+            assert max(x['excess'] for x in r['samples']) <= s + 1e-10
+    # An early CFR+ current iterate has slack at non-best opponent actions shared by regions.
+    from root_decision import Stream
+    start = np.where(nash >= 0., 0., 0.)
+    for i, c in enumerate(g.counts):
+        start[i, :c] = 1./c
+    early = Stream(g, start, 'cfr+')
+    early.run(16)
+    for mode, levels in (('gap', 1), ('targeted', 1)):
+        r = A.probe(g, early.current, 0., levels, samples=6, mode=mode)
+        assert max(x['excess'] for x in r['samples']) <= 1e-10
+    r = A.probe(g, early.current, 0., 1, samples=6, mode='unsplit')
+    assert max(x['excess'] for x in r['samples']) > 1e-3
+
+
+def test_per_type_bounds_are_valid_and_repair_rare_error():
+    """U_i >= exact marginal loss M_i for every type; the bundle repairs a rare-type blunder."""
+    from residual_inputs import RARE
+    g = load_game_any('kuhn13rare')
+    star = security_lp(g, 0).value
+    rows = root_rows(g, 0)
+    nash = R.nash_profile(g)
+    k = RARE['rank']
+    bad = nash.copy()
+    bad[rows[k]] = 0.
+    bad[rows[k], 0] = 1.
+    assert R.phi(g, rows, bad) - star > 1e-3
+    res = R.run(g, bad, 'none', 'absolute', 2e5, eps=1e-5, weights={'B': 1.}, type_tol=1e-6)
+    last = res.points[-1]
+    q = bad.copy()
+    q[rows] = last.deployed
+    exact = R.type_losses(g, q, star)
+    assert np.all(np.array(last.type_upper) >= exact - 1e-9)
+    assert last.deployed[k, 0] < 1e-6 and R.phi(g, rows, q) - star < 1e-9
+    assert last.type_upper[k] < 1e-6
+
+
+def load_game_any(name):
+    from residual_inputs import load_game as lg
+    return lg(name)

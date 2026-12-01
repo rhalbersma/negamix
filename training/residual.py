@@ -495,6 +495,7 @@ class Point:
     ledger: float
     anchors: int
     work_split: dict = field(default_factory=dict)
+    type_upper: list = None
 
 
 class Residual:
@@ -524,8 +525,11 @@ class Residual:
 
     RULES = ('raw', 'strict', 'anchored', 'absolute', 'union', 'ledger')
 
+    BUCKETS = ('G', 'B', 'P', 'pin', 'cert_candidate', 'cert_lower', 'derived', 'types', 'eval')
+    GENERATION = ('G', 'B')
+
     def __init__(self, game, blueprint, gen, rule='union', eps=1e-3, weights=None, seat=0, rowwise=True,
-                 trust=True, optimizer='cfr+', tol=1e-12):
+                 trust=True, optimizer='cfr+', tol=1e-12, type_tol=None, trace=False, rowwise_cap=3):
         if rule not in self.RULES:
             raise ValueError(rule)
         self.game, self.seat, self.rule, self.eps = game, seat, rule, eps
@@ -534,21 +538,34 @@ class Residual:
         if gen is None:
             self.weights.pop('G', None)
         self.rowwise = rowwise and rule != 'raw' and gen is not None
+        self.rowwise_cap = rowwise_cap
         self.trust = trust and rule in ('anchored', 'absolute', 'union')
         self.optimizer, self.tol = optimizer, tol
         self.n = len(game.data[1])
         self.rows = root_rows(game, seat)
         self.top = root_ancestor(game, seat, self.rows)
         self.blueprint = blueprint.copy()
-        self.work = {'G': 0, 'P': 0, 'B': 0, 'bounds': 0, 'pin': 0}
+        # Work buckets. Generation: G (full-game generator), B (root bundle; its best responses
+        # generate cuts and certify points at once). Certification: P (anchor pinned stream),
+        # pin (pinned-game construction), cert_candidate (F of proposed witnesses), cert_lower
+        # (opponent witnesses for l* and l_a), derived (rowwise and chord candidates), types
+        # (per-type bounds). eval: the raw baseline's own readout.
+        self.work = {b: 0 for b in self.BUCKETS}
         self.cache = {}
+        self.type_tol = type_tol if rule not in ('raw',) else None
+        self.type_games, self.type_lower = {}, {}
+        chance, owners, info = game.data[3], game.data[1], game.data[2]
+        self.prior = np.array([chance[(owners == seat) & (info == r)].sum() for r in self.rows])
+        self.types_deployed = None
+        self.trace = [] if trace else None
+        self.admitted = 0
         self.started = perf_counter()
         self.l_star, self.u_star = -np.inf, np.inf
         self.ledger = 0.
         self.anchors = 0
         self.u_candidate = np.inf
         self.bundle = None
-        self._br_full(blueprint)
+        self._br_full(blueprint, 'cert_lower')
         self._anchor(blueprint, None)
         self.deployed, self.u_deployed, self.kind = self.anchor.copy(), self.u_anchor, 'anchor'
         self.candidate = (gen.witness if gen is not None else blueprint)[self.rows].copy()
@@ -558,16 +575,16 @@ class Residual:
     def total(self):
         return sum(self.work.values())
 
-    def _br(self, game, profile, tag):
+    def _br(self, game, profile, tag, bucket):
         key = (tag, nn.digest(profile))
         if key not in self.cache:
             self.cache[key] = best_responses(profile, game.data)
-            self.work['bounds'] += 2*len(game.data[1])
+            self.work[bucket] += 2*len(game.data[1])
         return self.cache[key]
 
-    def _br_full(self, profile):
+    def _br_full(self, profile, bucket='cert_candidate'):
         """F(profile), plus the opponent part of profile as a witness for l*."""
-        r = self._br(self.game, profile, 'G')
+        r = self._br(self.game, profile, 'G', bucket)
         self.l_star = max(self.l_star, -float(r[self.seat]))
         self.u_star = min(self.u_star, float(r[1-self.seat]))
         return float(r[1-self.seat])
@@ -608,21 +625,21 @@ class Residual:
         """Tighten l_a from opponent witnesses lowered into the anchor's pinned game."""
         tag = ('P', self.anchor.tobytes())
         for prof in profiles:
-            r = self._br(self.pinned.game, self.pinned.lower(prof), tag)
+            r = self._br(self.pinned.game, self.pinned.lower(prof), tag, 'cert_lower')
             self.l_anchor = max(self.l_anchor, -float(r[self.seat]))
 
     def _observe(self):
         if self.gen is not None:
             gw = self.gen.witness
-            self.u_candidate = self._br_full(gw)
+            self.u_candidate = self._br_full(gw, 'eval' if self.rule == 'raw' else 'cert_candidate')
             if self.rule not in ('raw',):
                 self._lower_anchor(gw)
         if self.rule == 'raw':
             return
         if self.P.state is not None:
-            r = self._br(self.pinned.game, self.P.average, ('P', self.anchor.tobytes()))
+            r = self._br(self.pinned.game, self.P.average, ('P', self.anchor.tobytes()), 'cert_lower')
             self.l_anchor = max(self.l_anchor, -float(r[self.seat]))
-            self._br_full(self.pinned.lift(self.P.average, self.anchor_witness))   # opponent witness for l*
+            self._br_full(self.pinned.lift(self.P.average, self.anchor_witness), 'cert_lower')   # witness for l*
             if float(r[1-self.seat]) < self.u_anchor:
                 self.u_anchor = float(r[1-self.seat])
                 self.anchor_witness = self.pinned.lift(self.P.average, self.anchor_witness)
@@ -638,18 +655,21 @@ class Residual:
         gw = self.gen.witness
         out.append((self.u_candidate, gw, 'candidate'))
         if self.rowwise and len(self.rows) > 1:
-            diff = [k for k, r in enumerate(self.rows) if np.abs(gw[r] - self.anchor_witness[r]).sum() > 1e-9]
+            shift = [(np.abs(gw[r] - self.anchor_witness[r]).sum(), k) for k, r in enumerate(self.rows)]
+            # At most `rowwise_cap` single-type assemblies per decision (largest root shifts first):
+            # each costs a best response, which dominates the work with many private types.
+            diff = [k for d, k in sorted(shift, reverse=True)[:self.rowwise_cap] if d > 1e-9]
             solo = []
             for k in diff:
                 w = assemble(self.top, self.anchor_witness, gw, [k])
-                u = self._br_full(w)
+                u = self._br_full(w, 'derived')
                 solo.append((u, k))
                 out.append((u, w, 'rowwise'))
             solo.sort()
             good = [k for u, k in solo if u < self.u_anchor]
             for m in range(2, len(good)+1):
                 w = assemble(self.top, self.anchor_witness, gw, good[:m])
-                out.append((self._br_full(w), w, 'rowwise'))
+                out.append((self._br_full(w, 'derived'), w, 'rowwise'))
         return out
 
     def _retained(self):
@@ -685,7 +705,7 @@ class Residual:
         found = None
         for _ in range(3):
             w = mix(self.game, self.seat, self.anchor_witness, w1, min(1., t))
-            u = self._br_full(w)
+            u = self._br_full(w, 'derived')
             if u > lim:
                 break
             found = (u, w, 'trust')
@@ -693,6 +713,51 @@ class Residual:
                 break
             t = min(1., 2*t)
         return found
+
+    # ------------------------------------------------------ per-type bounds
+    def _opponents(self):
+        out = [self.blueprint]
+        if self.gen is not None:
+            out.append(self.gen.witness)
+        if self.P.state is not None:
+            out.append(self.pinned.lift(self.P.average, self.anchor_witness))
+        return out
+
+    def type_uppers(self, root, u):
+        """Certified upper bounds on the marginal per-type losses of a root policy.
+
+        M_i(p) = phi(p) - phi(p with row i freed) <= u - l_{-i}, where u >= phi(p) is
+        the candidate's witness value and l_{-i} <= phi(p with row i freed) comes from
+        opponent witnesses lowered into the game with every other root row pinned.
+        """
+        if len(self.rows) == 1:
+            return np.array([u - self.l_star])
+        out = []
+        key0 = root.tobytes()
+        for k, r in enumerate(self.rows):
+            key = (key0, k)
+            if key not in self.type_games:
+                if len(self.type_games) > 256:
+                    self.type_games.clear()
+                others = np.array([s for s in self.rows if s != r], dtype=np.int64)
+                self.type_games[key] = pin_game(self.game, self.seat, others, self._probs(root))
+                self.work['types'] += self.n
+            pg = self.type_games[key]
+            l = self.type_lower.get(key, -np.inf)
+            for prof in self._opponents():
+                rr = self._br(pg.game, pg.lower(prof), ('T', key), 'types')
+                l = max(l, -float(rr[self.seat]))
+            self.type_lower[key] = l
+            out.append(u - l)
+        return np.array(out)
+
+    def _type_ok(self, u, w):
+        """Per-type guard: every certified type bound stays below max(tau, the anchor's bound)."""
+        if self.type_tol is None:
+            return True
+        ref = self.type_uppers(self.anchor, self.u_anchor)
+        mine = self.type_uppers(w[self.rows], u)
+        return bool(np.all(mine <= np.maximum(self.type_tol, ref) + 1e-12))
 
     def _replace(self, u, w):
         old = self.pinned
@@ -708,9 +773,12 @@ class Residual:
             self.deployed, self.u_deployed, self.kind = self.candidate, self.u_candidate, 'raw'
             return
         cands = self._candidates() + self._retained()
-        # Q2: certified strict improvement replaces the anchor.
-        u, w, kind = min(cands, key=lambda c: c[0])
-        if u < self.l_anchor - self.tol*max(1., abs(self.l_anchor)):
+        # Q2: certified strict improvement replaces the anchor (per-type guarded if requested).
+        strict = sorted((c for c in cands if c[0] < self.l_anchor - self.tol*max(1., abs(self.l_anchor))),
+                        key=lambda c: c[0])
+        chosen = next((c for c in strict[:3] if self._type_ok(c[0], c[1])), None)
+        if chosen is not None:
+            u, w, kind = chosen
             if self.rule == 'ledger':
                 self.ledger += u - self.l_anchor
             self._replace(u, w)
@@ -733,40 +801,88 @@ class Residual:
             t = self._trust(min(cands, key=lambda c: c[0]))
             if t is not None:
                 admissible.append(t)
+        self.admitted = len(admissible)
+        if self.type_tol is not None:
+            admissible = [c for c in sorted(admissible, key=lambda c: c[0])[:3] if self._type_ok(c[0], c[1])]
         u, w, kind = min(admissible + [(self.u_anchor, self.anchor_witness, 'anchor')], key=lambda c: c[0])
         self.deployed, self.u_deployed, self.kind = w[self.rows].copy(), u, kind
         self.deployed_witness = w
+        if self.type_tol is not None:
+            self.types_deployed = self.type_uppers(self.deployed, self.u_deployed)
 
     def point(self):
         p = Point(self.total(), perf_counter()-self.started, self.deployed.copy(), self.candidate.copy(),
                   self.kind, self.u_deployed - self.l_star, self.u_deployed, self.l_anchor, self.l_star,
-                  self.ledger, self.anchors, dict(self.work))
+                  self.ledger, self.anchors, dict(self.work),
+                  None if self.types_deployed is None else self.types_deployed.tolist())
         self.points.append(p)
         return p
+
+    def available(self, which):
+        """Whether operation `which` can make progress now."""
+        if which not in self.weights:
+            return False
+        if which == 'B':
+            return not (self.bundle.radius <= 1e-6 and self.u_anchor >= self.bundle_base - 1e-15)
+        return True
+
+    def apply(self, which, chunk):
+        """Run one operation ('G', 'P' or 'B') for `chunk` iterations, then re-decide."""
+        before = dict(self.work)
+        if which == 'G':
+            self.work['G'] += self.gen.run(chunk)
+        elif which == 'P':
+            self.work['P'] += self.P.run(chunk)
+        else:
+            if self.bundle.radius <= 1e-6:
+                # Stalled on an outdated continuation: rebase on the improved anchor witness.
+                self.bundle.rebase(self.anchor_witness)
+                self.work['B'] += 3*self.n
+                self.bundle_base = self.u_anchor
+            used = self.bundle.run(max(1, chunk//2))
+            if used == 0:
+                self.bundle.radius = 0.
+                used = self.n                     # charge the master problem
+            self.work['B'] += used
+        self.decide()
+        if self.trace is not None:
+            cost = {b: self.work[b] - before[b] for b in self.work if self.work[b] != before[b]}
+            self.trace.append(dict(op=which, chunk=int(chunk), cost=cost, features=self.snapshot(),
+                                   roots=self.roots()))
 
     def step(self, chunk):
         """Advance the stream with the smallest work/weight; False if no stream can progress."""
         for which in sorted(self.weights, key=lambda s: self.work[s]/self.weights[s]):
-            if which == 'G':
-                self.work['G'] += self.gen.run(chunk)
-            elif which == 'P':
-                self.work['P'] += self.P.run(chunk)
-            else:
-                if self.bundle.radius <= 1e-6:
-                    if self.u_anchor >= self.bundle_base - 1e-15:
-                        continue                  # stalled and nothing new to rebase on
-                    # Stalled on an outdated continuation: rebase on the improved anchor witness.
-                    self.bundle.rebase(self.anchor_witness)
-                    self.work['B'] += 3*self.n
-                    self.bundle_base = self.u_anchor
-                used = self.bundle.run(max(1, chunk//2))
-                if used == 0:
-                    self.bundle.radius = 0.
-                    used = self.n                 # charge the master problem
-                self.work['B'] += used
-            self.decide()
-            return True
+            if self.available(which):
+                self.apply(which, chunk)
+                return True
         return False
+
+    def snapshot(self):
+        """Online features at the current decision (no oracle quantities)."""
+        f = dict(work=int(self.total()), work_split={b: int(v) for b, v in self.work.items() if v},
+                 eps=self.eps, rule=self.rule, kind=self.kind, anchors=self.anchors, ledger=self.ledger,
+                 admitted=self.admitted,
+                 cand_gap=self.u_candidate - self.l_star, anchor_gap=self.u_anchor - self.l_anchor,
+                 anchor_upper=self.u_anchor - self.l_star, anchor_lower=self.l_anchor - self.l_star,
+                 deployed_upper=self.u_deployed - self.l_star, limit_slack=self._limit() - self.u_deployed,
+                 cand_shift=[float(np.abs(self.candidate[k] - self.anchor[k]).sum()) for k in range(len(self.rows))],
+                 deployed_shift=[float(np.abs(self.deployed[k] - self.blueprint[r]).sum())
+                                 for k, r in enumerate(self.rows)],
+                 prior=self.prior.tolist())
+        if self.bundle is not None:
+            f.update(bundle_gap=self.bundle.best[0] - self.l_star, bundle_radius=self.bundle.radius,
+                     bundle_evaluations=self.bundle.evaluations, bundle_cuts=len(self.bundle.cuts))
+        if self.types_deployed is not None:
+            f['type_upper'] = self.types_deployed.tolist()
+        return {k: (float(v) if isinstance(v, (np.floating, float)) else v) for k, v in f.items()}
+
+    def roots(self):
+        """Root policies for offline (oracle) labelling of the current decision."""
+        out = dict(deployed=self.deployed.tolist(), candidate=self.candidate.tolist(), anchor=self.anchor.tolist())
+        if self.bundle is not None:
+            out['bundle'] = self.bundle.best[1].tolist()
+        return out
 
 
 CONFIGS = {
