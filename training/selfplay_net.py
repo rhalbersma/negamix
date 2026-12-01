@@ -103,6 +103,11 @@ class SelfplayNNUE(nn.Module):
                 if head is not None:
                     head.weight.zero_()
                     head.bias.zero_()
+            if bayes and self.belief is not None:
+                # Zero residual: the structured logits are then the exact Bayes posterior at every
+                # range pair, and the cross-entropy gradient vanishes there, so it stays exact.
+                self.belief.weight.zero_()
+                self.belief.bias.zero_()
         ids, offsets = chart.bag_tensors()
         self.register_buffer('ids', ids, persistent=False)
         self.register_buffer('offsets', offsets, persistent=False)

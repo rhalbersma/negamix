@@ -92,6 +92,8 @@ def stage(name):
                                                              seed=s, horizon=8192, time_limit=900)))
     elif name == 'belief':
         # Belief generalisation: variants and structure, W64, root codec, K=17, G=64.
+        # Dbayes/Dbayesaug: zero-initialised residual (exact Bayes from the start); the earlier
+        # random-residual runs are archived as Dbayes-random* for comparison.
         arms = dict(D={}, Dbayes=dict(bayes=True), Daug=dict(augment=2), Dbayesaug=dict(bayes=True, augment=2),
                     Caug=dict(variant='C', augment=2))
         for g in ('kuhn', 'kuhn13', 'leduc'):
