@@ -2,7 +2,9 @@
 
 SPDX-License-Identifier: BSL-1.0
 
-This milestone follows the decision-first roadmap (PR #45). The objective is
+This milestone follows the decision-first roadmap (PR #45). It is meant to be
+read alongside Codex's PRs #46 (cheap continuation operators), #47 (local
+residual dynamics) and #48 (recursive computation prices). The objective is
 *refinement, not relearning*: given a strong frozen blueprint, spend test-time
 compute to improve the deployed root decision, prevent blunders and certify
 that the deployed policy is not consequentially worse, while keeping an
@@ -297,11 +299,19 @@ supporting plane is a lower bound on φ (PR #42). A chord is an upper bound.
 Neither alone proves φ(p_t) < φ(a). Together they bracket φ on the segment,
 and the bracket width at t is the cost of certifying that step.
 
-**Cheap rejection (derivation; not implemented).** For an opponent witness y
-in G_a, the map p ↦ min over x ∈ X(p) of y'Ax is convex and lower-bounds φ.
-A subgradient g_y at a (the hero's best-continuation root action values
-against y, one best response) gives φ(c) ≥ l_a + g_y·(c − a). This can reject
-directions with g_y·(c − a) > u_a − l_a without evaluating c.
+**Cheap rejection.** For an opponent witness y, the map
+l_y(p) = min over x ∈ X(p) of y'Ax is a lower bound on φ. It is affine in p,
+because the hero's best completion against a fixed y backs up by sequence
+and stops at the pinned root actions. Codex derived and implemented this in
+PR #46 as the rival planes f_y = −l_y in the hero convention.
+
+A plane through (a, l_a) therefore rejects any candidate with
+l_y(c) > u_a without evaluating it. Our `BundleGen` is the primal
+counterpart. With the hero continuation fixed, F(p, continuation) is a convex
+upper envelope of affine cuts, and every evaluated point is a certified
+upper witness. A min over rival planes is an optimistic (outer) model of φ.
+A bundle over F is a pessimistic (inner) one. Proposals from the inner model
+are certified as soon as they are evaluated.
 
 ## 5. D — Recursive continuation safety
 
