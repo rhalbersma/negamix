@@ -1,0 +1,112 @@
+{
+  "records": 3802,
+  "scored": 1042,
+  "only_global_training": 2760,
+  "max_lp_residual": 1.1140488531680148e-10,
+  "nash_max": 1.5959455978986625e-10,
+  "changes": {
+    "search_records": 968,
+    "lower_global": 418,
+    "lower_root": 249,
+    "lower_global_higher_root": 23,
+    "higher_root": 23
+  },
+  "leduc": [
+    {
+      "kind": "average",
+      "method": "direct",
+      "n": 4,
+      "median_loss_micro": 0.04181400180269801,
+      "median_global_micro": 1.781068867010363,
+      "median_ms": 0.009100199895328844
+    },
+    {
+      "kind": "average",
+      "method": "pr30-root",
+      "n": 64,
+      "median_loss_micro": 0.04147827510625479,
+      "median_global_micro": 1.701410050644267,
+      "median_ms": 23.063205304788426
+    },
+    {
+      "kind": "average",
+      "method": "root-implicit",
+      "n": 4,
+      "median_loss_micro": 0.04181400180269801,
+      "median_global_micro": 1.7689205035597428,
+      "median_ms": 24.117569292138796
+    },
+    {
+      "kind": "average",
+      "method": "nested",
+      "n": 4,
+      "median_loss_micro": 0.04181400180269801,
+      "median_global_micro": 1.7228589380656467,
+      "median_ms": 273.8877896001213
+    },
+    {
+      "kind": "average",
+      "method": "persistent",
+      "n": 12,
+      "median_loss_micro": 0.04181267852787496,
+      "median_global_micro": 1.657752029315951,
+      "median_ms": 575.7390160972136
+    },
+    {
+      "kind": "average",
+      "method": "selective",
+      "n": 4,
+      "median_loss_micro": 0.04181400180269801,
+      "median_global_micro": 1.7461186631630154,
+      "median_ms": 307.2642065992113
+    },
+    {
+      "kind": "current",
+      "method": "direct",
+      "n": 2,
+      "median_loss_micro": 25.02085101883933,
+      "median_global_micro": 1073.0562889725638,
+      "median_ms": 0.008712374983588235
+    },
+    {
+      "kind": "current",
+      "method": "pr30-root",
+      "n": 32,
+      "median_loss_micro": 15.042762743132375,
+      "median_global_micro": 862.1915026408283,
+      "median_ms": 23.069724590459373
+    },
+    {
+      "kind": "current",
+      "method": "root-implicit",
+      "n": 2,
+      "median_loss_micro": 24.947661054354477,
+      "median_global_micro": 1067.769252885641,
+      "median_ms": 25.073484596214257
+    },
+    {
+      "kind": "current",
+      "method": "nested",
+      "n": 2,
+      "median_loss_micro": 24.948977630626093,
+      "median_global_micro": 946.6627224333762,
+      "median_ms": 277.6448360949871
+    },
+    {
+      "kind": "current",
+      "method": "persistent",
+      "n": 6,
+      "median_loss_micro": 12.250163108670774,
+      "median_global_micro": 791.8946804145108,
+      "median_ms": 584.3656471028225
+    },
+    {
+      "kind": "current",
+      "method": "selective",
+      "n": 2,
+      "median_loss_micro": 2.359463827039665,
+      "median_global_micro": 993.2413067477042,
+      "median_ms": 337.39604010625044
+    }
+  ]
+}
