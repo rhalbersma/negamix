@@ -1,0 +1,115 @@
+{
+  "cases": 161,
+  "opportunities": 158,
+  "baseline_accepted": 51,
+  "binding_misses": 107,
+  "ray_median_seconds": 0.000597815502260346,
+  "oracle_seconds": 0.0023678840007050894,
+  "variants": [
+    {
+      "method": "projected",
+      "width": 12,
+      "stabilized": false,
+      "captures": 137,
+      "median_fraction": 0.0023132679290820777,
+      "pooled_fraction": 0.08286948202096632,
+      "median_seconds": 0.0005317869981809054,
+      "median_responses": 2.0,
+      "median_lp_calls": 0.0,
+      "solver_statuses": {}
+    },
+    {
+      "method": "restricted",
+      "width": 4,
+      "stabilized": false,
+      "captures": 119,
+      "median_fraction": 0.9977589244989583,
+      "pooled_fraction": 0.6291583092115375,
+      "median_seconds": 0.0033090840006479993,
+      "median_responses": 9.0,
+      "median_lp_calls": 2.0,
+      "solver_statuses": {
+        "0": 307,
+        "4": 21,
+        "3": 5
+      }
+    },
+    {
+      "method": "restricted",
+      "width": 8,
+      "stabilized": false,
+      "captures": 89,
+      "median_fraction": 0.3403030606272724,
+      "pooled_fraction": 0.24534591943573153,
+      "median_seconds": 0.003259279499616241,
+      "median_responses": 4.0,
+      "median_lp_calls": 2.0,
+      "solver_statuses": {
+        "0": 278,
+        "4": 40,
+        "3": 12
+      }
+    },
+    {
+      "method": "restricted",
+      "width": 12,
+      "stabilized": false,
+      "captures": 78,
+      "median_fraction": 0.0,
+      "pooled_fraction": 0.2453569632019894,
+      "median_seconds": 0.0031203544967866037,
+      "median_responses": 3.0,
+      "median_lp_calls": 2.0,
+      "solver_statuses": {
+        "0": 267,
+        "4": 50,
+        "3": 14
+      }
+    },
+    {
+      "method": "restricted",
+      "width": 4,
+      "stabilized": true,
+      "captures": 128,
+      "median_fraction": 0.9986725021343241,
+      "pooled_fraction": 0.7040427915064461,
+      "median_seconds": 0.0033896655004355125,
+      "median_responses": 10.0,
+      "median_lp_calls": 2.0,
+      "solver_statuses": {
+        "0": 337,
+        "2": 6
+      }
+    },
+    {
+      "method": "restricted",
+      "width": 8,
+      "stabilized": true,
+      "captures": 108,
+      "median_fraction": 0.7499978314516431,
+      "pooled_fraction": 0.7038713194202666,
+      "median_seconds": 0.0035294369990879204,
+      "median_responses": 10.0,
+      "median_lp_calls": 2.0,
+      "solver_statuses": {
+        "0": 354,
+        "2": 2
+      }
+    },
+    {
+      "method": "restricted",
+      "width": 12,
+      "stabilized": true,
+      "captures": 102,
+      "median_fraction": 0.6913952997881907,
+      "pooled_fraction": 0.7038698520497537,
+      "median_seconds": 0.003655891996459104,
+      "median_responses": 10.0,
+      "median_lp_calls": 2.0,
+      "solver_statuses": {
+        "0": 392,
+        "2": 2
+      }
+    }
+  ]
+}

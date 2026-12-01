@@ -216,6 +216,10 @@ class NestedSearch:
                            local_setup_seconds=max(0.,perf_counter()-begin-generation),
                            chance_outcomes=int(count_chance))
 
+    def refine_candidate(self, model, boundary, candidate):
+        """Return a proposal to the unchanged deployment certificate."""
+        return candidate, {}
+
     def replace(self, forest,depth,hero,candidate,inherited=None,prepared=None):
         started=perf_counter()
         transferred=0.
@@ -245,6 +249,7 @@ class NestedSearch:
             if key not in self.approx:
                 self.approx[key]=pruned_bound(response_map,1e-4)
             approximation=self.approx[key]
+        filtered,proposal_stats=self.refine_candidate(response_map,boundary,filtered)
         selected,values,stats=ray(self.public,response_map,self.incumbent,filtered,
                                   boundary,baseline,self.scouting,approximation)
         excess=float(np.maximum(values-baseline,0.).sum())
@@ -259,6 +264,7 @@ class NestedSearch:
                      map_bytes=sum(x.nbytes for x in (response_map.payoff.data,
                                response_map.payoff.indices,response_map.payoff.indptr)),
                      seconds=perf_counter()-started+transferred)
+        stats.update(proposal_stats)
         self.log.append(stats)
         return witness(response_map,self.incumbent,boundary,values),stats
 
