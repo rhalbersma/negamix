@@ -1,0 +1,122 @@
+{
+  "0": {
+    "iteration_budget": 2176,
+    "wall_seconds_budget": 80.56258603800961,
+    "at_shared_iteration": {
+      "live": {
+        "iteration": 2176,
+        "fit_steps": 16384,
+        "seconds": 80.56258603800961,
+        "fit_seconds": 72.73992374200316,
+        "current": 0.029585425908215092,
+        "average": 0.07919665730545705,
+        "detached": 0.004026989586372966,
+        "tail_max_average": 0.0843765192488645,
+        "median_regret_vs_update": 1.9598199947380521,
+        "median_realization_average_vs_update": 1.919765140888667,
+        "median_average_context_tv": 0.017421474820638827
+      },
+      "fixed": {
+        "iteration": 2176,
+        "fit_steps": 16384,
+        "seconds": 84.39628585499304,
+        "fit_seconds": 76.86335266192327,
+        "current": 0.01633410000712792,
+        "average": 0.053171435944210754,
+        "detached": 0.0038209927860554313,
+        "tail_max_average": 0.06718644803235344,
+        "median_regret_vs_update": 1.5024030321191193,
+        "median_realization_average_vs_update": 1.084557565710018,
+        "median_average_context_tv": 4.3580691031807664e-17
+      }
+    },
+    "at_shared_wall_time": {
+      "live": {
+        "iteration": 2176,
+        "fit_steps": 16384,
+        "seconds": 80.56258603800961,
+        "fit_seconds": 72.73992374200316,
+        "current": 0.029585425908215092,
+        "average": 0.07919665730545705,
+        "detached": 0.004026989586372966,
+        "tail_max_average": 0.0843765192488645,
+        "median_regret_vs_update": 1.9598199947380521,
+        "median_realization_average_vs_update": 1.919765140888667,
+        "median_average_context_tv": 0.017421474820638827
+      },
+      "fixed": {
+        "iteration": 2074,
+        "fit_steps": 15616,
+        "seconds": 80.19551880100335,
+        "fit_seconds": 72.77446704190515,
+        "current": 0.01713267389190435,
+        "average": 0.0569142831879994,
+        "detached": 0.003986783361986691,
+        "tail_max_average": 0.06718644803235344,
+        "median_regret_vs_update": 1.5260035287101366,
+        "median_realization_average_vs_update": 0.9698026867256139,
+        "median_average_context_tv": 4.150204754764515e-17
+      }
+    }
+  },
+  "42": {
+    "iteration_budget": 2176,
+    "wall_seconds_budget": 66.34969932500098,
+    "at_shared_iteration": {
+      "live": {
+        "iteration": 2176,
+        "fit_steps": 16384,
+        "seconds": 66.34969932500098,
+        "fit_seconds": 59.3156030960381,
+        "current": 0.013972385683490872,
+        "average": 0.07903985234768131,
+        "detached": 0.006099878376615138,
+        "tail_max_average": 0.09352465931635934,
+        "median_regret_vs_update": 1.2925119620674095,
+        "median_realization_average_vs_update": 1.159824131701943,
+        "median_average_context_tv": 0.02085479099343442
+      },
+      "fixed": {
+        "iteration": 2176,
+        "fit_steps": 16384,
+        "seconds": 86.29512357499334,
+        "fit_seconds": 78.8353974440688,
+        "current": 0.014555846988679677,
+        "average": 0.06584285432580214,
+        "detached": 0.0036208036988746757,
+        "tail_max_average": 0.06786310721256375,
+        "median_regret_vs_update": 1.2866222111948997,
+        "median_realization_average_vs_update": 1.063498746290449,
+        "median_average_context_tv": 4.4603480408996463e-17
+      }
+    },
+    "at_shared_wall_time": {
+      "live": {
+        "iteration": 2176,
+        "fit_steps": 16384,
+        "seconds": 66.34969932500098,
+        "fit_seconds": 59.3156030960381,
+        "current": 0.013972385683490872,
+        "average": 0.07903985234768131,
+        "detached": 0.006099878376615138,
+        "tail_max_average": 0.09352465931635934,
+        "median_regret_vs_update": 1.2925119620674095,
+        "median_realization_average_vs_update": 1.159824131701943,
+        "median_average_context_tv": 0.02085479099343442
+      },
+      "fixed": {
+        "iteration": 1564,
+        "fit_steps": 11776,
+        "seconds": 65.79655484898831,
+        "fit_seconds": 58.90994122304255,
+        "current": 0.03672119577210699,
+        "average": 0.06129870025950183,
+        "detached": 0.004484281976930356,
+        "tail_max_average": 0.07865221401025158,
+        "median_regret_vs_update": 1.3929181952499314,
+        "median_realization_average_vs_update": 1.034563087551437,
+        "median_average_context_tv": 4.3916549742717274e-17
+      }
+    }
+  }
+}
