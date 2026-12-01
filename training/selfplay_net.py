@@ -104,10 +104,14 @@ class SelfplayNNUE(nn.Module):
                     head.weight.zero_()
                     head.bias.zero_()
             if bayes and self.belief is not None:
-                # Zero residual: the structured logits are then the exact Bayes posterior at every
-                # range pair, and the cross-entropy gradient vanishes there, so it stays exact.
+                # As in DeepStack, ReBeL and Student of Games the belief is not learned: with a zero,
+                # frozen residual the structured logits are the exact Bayes posterior of the chance
+                # prior and the two input ranges at every range pair. (A trainable residual drifts
+                # because variant D backpropagates the strategic losses into it.)
                 self.belief.weight.zero_()
                 self.belief.bias.zero_()
+                self.belief.weight.requires_grad_(False)
+                self.belief.bias.requires_grad_(False)
         ids, offsets = chart.bag_tensors()
         self.register_buffer('ids', ids, persistent=False)
         self.register_buffer('offsets', offsets, persistent=False)
