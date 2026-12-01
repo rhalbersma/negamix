@@ -358,6 +358,41 @@ def selective(runs):
     return out
 
 
+def ceiling(runs, rows):
+    """Exact per-region LP sweeps versus CFR nested sweeps on the same blueprints."""
+    out = {}
+    for path in sorted(Path(runs).glob('*-ceiling.jsonl.gz')):
+        with gzip.open(path, 'rt') as s:
+            lp = [json.loads(line) for line in s]
+        if not lp:
+            continue
+        g = lp[0]['game']
+        cfr = defaultdict(lambda: 1e99)
+        for r in rows:
+            if r['game'] == g and r['method'] == 'nested' and r['budget'] == 16:
+                key = (r['optimizer'], r['seed'], r['stage'], r['kind'], r['depth'], r['mode'])
+                cfr[key] = min(cfr[key], r['deployed_micro'])
+        res = {}
+        for stage in ('early', 'frozen-final'):
+            for depth in (1, 2):
+                for mode in ('tight', 'gap'):
+                    for sweeps in (1, 4):
+                        sel = [r for r in lp if r['stage'] == stage and r['depth'] == depth
+                               and r['mode'] == mode and r['sweeps'] == sweeps]
+                        if not sel:
+                            continue
+                        pairs = [(r, cfr.get((r['optimizer'], r['seed'], r['stage'], r['kind'], depth, mode)))
+                                 for r in sel]
+                        res[f'{stage}-d{depth}-{mode}-s{sweeps}'] = dict(
+                            n=len(sel),
+                            lp_ratio=float(np.median([r['deployed_micro']/r['baseline_micro'] for r in sel])),
+                            lp_vs_cfr16=float(np.median([(a['deployed_micro']+1e-9)/(b+1e-9)
+                                                         for a, b in pairs if b is not None and b < 1e98])),
+                            lp_seconds=float(np.median([r['lp_seconds'] for r in sel])))
+        out[g] = res
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=Path, required=True)
@@ -370,7 +405,8 @@ def main():
                    repeated_wins=repeated_wins(rows), work_wins=wins(rows, work_win),
                    repeated_work_wins=repeated_wins(rows, work_win), work_multipliers=multipliers(rows),
                    persistence=persist, scout=scout(rows),
-                   trajectory=trajectory(rows), selective=selective(args.runs))
+                   trajectory=trajectory(rows), selective=selective(args.runs),
+                   ceiling=ceiling(args.runs, rows))
     for name in ('reach-probe.json', 'approx-probe.json'):
         p = args.runs/name
         if p.exists():
