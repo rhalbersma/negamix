@@ -332,6 +332,8 @@ def selective(runs):
     for path in sorted(Path(runs).glob('*-selective.jsonl.gz')):
         with gzip.open(path, 'rt') as s:
             rows = [json.loads(line) for line in s]
+        if not rows:
+            continue
         g = rows[0]['game']
         res = {}
         for budget in (4, 16):

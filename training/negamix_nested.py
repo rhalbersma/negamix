@@ -389,6 +389,58 @@ def _aggregate(b, d, opp_infos, parents, counts, width):
     return v, g
 
 
+@njit
+def _aggregate_flat(v, g, starts, flat, dest):
+    """Same backup as _aggregate on a compressed local index space."""
+    v = v.copy()
+    g = g.copy()
+    for k in range(len(dest)):
+        best = flat[starts[k]]
+        for j in range(starts[k]+1, starts[k+1]):
+            c = flat[j]
+            if v[c] > v[best] or (v[c] == v[best] and g[c] > g[best]):
+                best = c
+        v[dest[k]] += v[best]
+        g[dest[k]] += g[best]
+    return v, g
+
+
+class LocalProblem:
+    """A region's certification problem restricted to its own rows and columns.
+
+    Maps keep global sequence labels for composition; evaluation runs on the
+    local support so its cost scales with the region, not the game.
+    """
+
+    def __init__(self, matrix, opp_infos, opponents, parents, counts, width):
+        m = matrix.tocsr()
+        need = set(np.flatnonzero(np.diff(m.indptr)).tolist()) | set(int(s) for s in opponents)
+        for i in opp_infos:
+            need.update(range(1+i*width, 1+i*width+counts[i]))
+            need.add(seq_index(parents[i], width))
+        self.rows = np.array(sorted(need), dtype=np.int64)
+        local = {r: k for k, r in enumerate(self.rows)}
+        self.cols = np.unique(m.indices)
+        self.matrix = m[self.rows][:, self.cols].tocsr()
+        starts, flat, dest = [0], [], []
+        for i in opp_infos:
+            flat += [local[1+i*width+a] for a in range(counts[i])]
+            starts.append(len(flat))
+            dest.append(local[seq_index(parents[i], width)])
+        self.starts = np.array(starts, dtype=np.int64)
+        self.flat = np.array(flat, dtype=np.int64)
+        self.dest = np.array(dest, dtype=np.int64)
+        self.opponents = np.array([local[int(s)] for s in opponents], dtype=np.int64)
+        self.size = self.matrix.nnz + len(self.rows)
+
+    def product(self, x):
+        return self.matrix @ x[self.cols]
+
+    def values(self, b, d=None):
+        v, g = _aggregate_flat(b, np.zeros_like(b) if d is None else d, self.starts, self.flat, self.dest)
+        return v[self.opponents], g[self.opponents]
+
+
 def opponent_infos(game, region, hero):
     infos = region.infos[game.seats[region.infos] != hero]
     return np.sort(infos)[::-1].copy()
@@ -529,10 +581,11 @@ class Certificate:
     window: np.ndarray
     evaluations: int
     scout: str = ''
+    size: int = 0
 
 
 def certify_region(game, region, model, msg, incumbent, candidate, rows, weight_floor=1e-2,
-                   steps=30, scout=False, monotone=False):
+                   steps=30, scout=False, monotone=False, window_steps=20):
     """Choose a realization segment point that keeps every local response in its window.
 
     Returns the accepted behavior (incumbent on rejection). The objective is the
@@ -553,22 +606,22 @@ def certify_region(game, region, model, msg, incumbent, candidate, rows, weight_
     z = np.where(cols, z, x0)
     opp_infos = opponent_infos(game, region, hero)
     w = msg.weight + weight_floor
-    b0 = model.matrix @ x0
-    delta = model.matrix @ (z - x0)
+    local = LocalProblem(model.matrix, opp_infos, msg.opponents, parents, counts, width)
+    b0 = local.product(x0)
+    delta = local.product(z - x0)
     calls = [0]
 
     def evaluate(t):
         calls[0] += 1
-        v, g = _aggregate(b0 + t*delta, delta, opp_infos, parents, counts, width)
-        return v[msg.opponents], g[msg.opponents]
+        return local.values(b0 + t*delta, delta)
 
     scale = TOLERANCE*max(1., float(np.abs(msg.window).max()) if len(msg.window) else 1.)
-    e0, _ = evaluate(0.)
+    e0, g0 = evaluate(0.)
     if np.any(e0 > msg.window + scale):
         raise AssertionError('incumbent violates the inherited window')
     window = np.minimum(msg.window, e0) if monotone else msg.window
     if not len(rows):
-        return incumbent, Certificate(False, 0., e0, e0, window, calls[0])
+        return incumbent, Certificate(False, 0., e0, e0, window, calls[0], '', local.size)
     e1, _ = evaluate(1.)
     if scout:
         # Convexity along the segment gives three outcomes without a line search.
@@ -577,19 +630,19 @@ def certify_region(game, region, model, msg, incumbent, candidate, rows, weight_
             xo = np.where(cols, xo, x0)
             out = _behavior(incumbent, xo, rows, parents, counts, width)
             xo = realization(out, seats, parents, counts, width, hero)
-            v, _ = _aggregate(model.matrix @ xo, np.zeros(len(xo)), opp_infos, parents, counts, width)
-            if np.all(v[msg.opponents] <= window + scale) and w @ v[msg.opponents] <= w @ e0:
-                return out, Certificate(True, 1., e0, v[msg.opponents], window, calls[0]+1, 'accept')
-        _, g0 = evaluate(0.)
+            v, _ = local.values(local.product(xo))
+            calls[0] += 1
+            if np.all(v <= window + scale) and w @ v <= w @ e0:
+                return out, Certificate(True, 1., e0, v, window, calls[0], 'accept', local.size)
         if w @ g0 >= 0.:
-            return incumbent, Certificate(False, 0., e0, e0, window, calls[0], 'reject')
+            return incumbent, Certificate(False, 0., e0, e0, window, calls[0], 'reject', local.size)
         tag = 'inconclusive'
     else:
         tag = ''
     tmax = 1.
     if np.any(e1 > window):
         lo, hi = 0., 1.
-        for _ in range(steps):
+        for _ in range(window_steps):
             mid = .5*(lo+hi)
             em, _ = evaluate(mid)
             if np.any(em > window):
@@ -598,33 +651,45 @@ def certify_region(game, region, model, msg, incumbent, candidate, rows, weight_
                 lo = mid
         tmax = lo
     best_t, best = 0., float(w @ e0)
-    lo, hi = 0., tmax
-    for t in (tmax,):
-        et, _ = evaluate(t)
-        if w @ et < best:
-            best_t, best = t, float(w @ et)
-    for _ in range(steps if tmax > 0. else 0):
-        mid = .5*(lo+hi)
-        em, gm = evaluate(mid)
-        if w @ em < best:
-            best_t, best = mid, float(w @ em)
-        slope = w @ gm
-        if slope < 0.:
-            lo = mid
-        elif slope > 0.:
-            hi = mid
-        else:
-            break
+    if tmax > 0.:
+        # Convex piecewise-linear objective: intersect supporting lines and stop
+        # once an evaluated point meets the tangent lower bound (cf. PR #30).
+        e_lo, g_lo = e0, g0
+        f_lo, s_lo, lo = float(w @ e_lo), float(w @ g_lo), 0.
+        e_hi, g_hi = evaluate(tmax)
+        f_hi, s_hi, hi = float(w @ e_hi), float(w @ g_hi), tmax
+        if f_hi < best:
+            best_t, best = tmax, f_hi
+        tol = 1e-15*max(1., abs(best))
+        if s_lo < 0. and s_hi > 0.:
+            for _ in range(steps):
+                if s_hi != s_lo:
+                    t = (f_hi - s_hi*hi - f_lo + s_lo*lo)/(s_lo - s_hi)
+                else:
+                    t = .5*(lo+hi)
+                if not lo < t < hi:
+                    t = .5*(lo+hi)
+                et, gt = evaluate(t)
+                f, slope = float(w @ et), float(w @ gt)
+                if f < best:
+                    best_t, best = t, f
+                if f <= max(f_lo + s_lo*(t-lo), f_hi + s_hi*(t-hi)) + tol:
+                    break
+                if slope < 0.:
+                    lo, f_lo, s_lo = t, f, slope
+                elif slope > 0.:
+                    hi, f_hi, s_hi = t, f, slope
+                else:
+                    break
     if best_t == 0.:
-        return incumbent, Certificate(False, 0., e0, e0, window, calls[0], tag)
+        return incumbent, Certificate(False, 0., e0, e0, window, calls[0], tag, local.size)
     xmix = (1.-best_t)*x0 + best_t*z
     out = _behavior(incumbent, xmix, rows, parents, counts, width)
     xo = realization(out, seats, parents, counts, width, hero)
-    v, _ = _aggregate(model.matrix @ xo, np.zeros(len(xo)), opp_infos, parents, counts, width)
-    after = v[msg.opponents]
+    after, _ = local.values(local.product(xo))
     if np.any(after > window + scale) or w @ after > w @ e0:
-        return incumbent, Certificate(False, 0., e0, e0, window, calls[0]+1, tag)
-    return out, Certificate(True, best_t, e0, after, window, calls[0]+1, tag)
+        return incumbent, Certificate(False, 0., e0, e0, window, calls[0]+1, tag, local.size)
+    return out, Certificate(True, best_t, e0, after, window, calls[0]+1, tag, local.size)
 
 
 def prune(model, floor):
@@ -1100,7 +1165,7 @@ def nested(session, region, messages, p, fixed, budget, optimizer='cfr+', warm=T
                 new, cert = certify_region(game, region, model, messages[hero], p, candidate, rows,
                                            scout=session.scout, monotone=mode == 'tight')
             stats.evaluations += cert.evaluations
-            stats.visits_certify += cert.evaluations*(model.matrix.nnz + len(model.matrix.indptr))
+            stats.visits_certify += cert.evaluations*cert.size
             stats.accepted += cert.accepted
             stats.rejected += not cert.accepted and len(rows) > 0
             if cert.scout == 'accept':
