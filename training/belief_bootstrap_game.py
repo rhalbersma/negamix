@@ -7,6 +7,7 @@ from numba import njit
 import torch
 
 from generic_leduc_games import load_game, GAMES_ORDER
+from kuhn13_uniform import kuhn13
 from generic_neural_tree import best_responses, forward
 from negamix_b import PublicFeatures
 
@@ -32,8 +33,9 @@ def values(p, tree):
 @njit
 def collect(histories, matrix, no, seats, width, tree, p_reach, v, joint):
     children, _, _, chance_mass = tree[:4]
-    cfv=np.zeros((no,2,3,width+1))
-    mass=np.zeros((no,2,3))
+    channels=int(np.sqrt(joint.shape[1]))
+    cfv=np.zeros((no,2,channels,width+1))
+    mass=np.zeros((no,2,channels))
     expected=np.zeros(no)
     for h,obs,a,b in histories:
         w=chance_mass[h]
@@ -41,7 +43,7 @@ def collect(histories, matrix, no, seats, width, tree, p_reach, v, joint):
             w=w*p_reach[h,0]*p_reach[h,1] if obs!=0 else 1.
             expected[obs]+=w*v[h]
         else:
-            expected[obs]+=joint[obs,3*a+b]*v[h]
+            expected[obs]+=joint[obs,channels*a+b]*v[h]
         for s in range(2):
             i=a if s==0 else b
             m=chance_mass[h]*p_reach[h,1-s]
@@ -70,21 +72,22 @@ class Targets:
 
 class Benchmark:
     def __init__(self, name):
-        if name not in GAMES_ORDER:
+        if name not in (*GAMES_ORDER,'kuhn13'):
             raise ValueError('unknown game')
         self.name = name
-        self.game = game = load_game(name)
+        self.game = game = kuhn13() if name=='kuhn13' else load_game(name)
+        self.channels=13 if name=='kuhn13' else 3
         self.tree = game.data
         self.width = game.data[-1]
         self.matrix = name in GAMES_ORDER[:3]
-        self.ntypes = 1 if self.matrix else 3
+        self.ntypes = 1 if self.matrix else self.channels
         self.seat = np.zeros(len(game.observations), dtype=int)
         self.legal = np.zeros((len(self.seat),self.width),dtype=bool)
         self.row_obs,self.row_rank = game.groups.T
         for i,(obs,_) in enumerate(game.groups):
             self.seat[obs] = game.seats[i]
             self.legal[obs,:game.counts[i]] = True
-        self.chance = np.zeros((len(self.seat),3,3))
+        self.chance = np.zeros((len(self.seat),self.channels,self.channels))
         self.parent = np.full((len(self.seat),2),-1)
         self.depth = np.zeros(len(self.seat),dtype=int)
         self.histories = []
@@ -115,8 +118,8 @@ class Benchmark:
         if self.matrix:
             walk(0,(0,0),(-1,-1),0)
         else:
-            deals = [(i,j) for i in range(3) for j in range(3)
-                     if name!='kuhn' or i!=j]
+            deals = [(i,j) for i in range(self.channels) for j in range(self.channels)
+                     if not name.startswith('kuhn') or i!=j]
             for h,cards in zip(children[0][children[0]>=0],deals,strict=True):
                 walk(h,cards,(-1,-1),0)
         self.histories = np.asarray(self.histories)
@@ -127,7 +130,7 @@ class Benchmark:
         self.features, self.tokens = self.encode()
         self.layer_features = [self.features.subset(group) for group in self.levels]
         self.layer_transitions = []
-        self.cfv_mask=np.zeros((len(self.seat),2,3,self.width+1),dtype=bool)
+        self.cfv_mask=np.zeros((len(self.seat),2,self.channels,self.width+1),dtype=bool)
         self.cfv_mask[:,:,:self.ntypes,0]=True
         for obs,s in enumerate(self.seat):
             self.cfv_mask[obs,s,:self.ntypes,1:]=self.legal[obs]
@@ -152,11 +155,11 @@ class Benchmark:
                 offsets.append(len(ids))
             paths.append(sides)
         return PublicFeatures(torch.tensor(ids),torch.tensor(offsets),
-                              torch.from_numpy(self.valid.reshape(-1,9)),
+                              torch.from_numpy(self.valid.reshape(-1,self.channels**2)),
                               torch.from_numpy(self.legal),tuple(lookup)), np.asarray(paths)
 
     def inputs(self, p):
-        reach=np.ones((len(self.seat),2,3))
+        reach=np.ones((len(self.seat),2,self.channels))
         dense=self.dense(p)
         for group in self.levels:
             for obs in group:
@@ -168,16 +171,16 @@ class Benchmark:
 
     def feature_ranges(self, reach):
         total=reach.sum(axis=-1,keepdims=True)
-        return np.divide(reach,total,out=np.full_like(reach,1/3),where=total>0.).reshape(-1,6)
+        return np.divide(reach,total,out=np.full_like(reach,1/self.channels),where=total>0.).reshape(-1,2*self.channels)
 
     def posterior(self, reach):
         mass=self.chance*reach[:,0,:,None]*reach[:,1,None,:]
         total=mass.sum(axis=(1,2))
         joint=np.divide(mass,total[:,None,None],out=self.prior.copy(),where=total[:,None,None]>0.)
-        return joint.reshape(-1,9),total
+        return joint.reshape(-1,self.channels**2),total
 
     def dense(self, p):
-        shape=(len(self.seat),3,p.shape[1])
+        shape=(len(self.seat),self.channels,p.shape[1])
         out=np.zeros(shape)
         out[self.row_obs,self.row_rank]=p
         return out
@@ -193,7 +196,7 @@ class Benchmark:
         cfv,mass,expected=collect(self.histories,self.matrix,len(self.seat),self.seat,
                                   self.width,self.tree,p_reach,v,joint)
         conditional=np.divide(cfv,mass[...,None],out=np.zeros_like(cfv),where=mass[...,None]>0.)
-        return Targets(joint,self.prior.reshape(-1,9),total>0.,total,
+        return Targets(joint,self.prior.reshape(-1,self.channels**2),total>0.,total,
                        expected/self.scale,cfv/self.scale,self.cfv_mask,conditional/self.scale,mass)
 
     def exact_policy(self):
