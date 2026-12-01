@@ -16,7 +16,9 @@ Exact PDCFR+ remains the external strategic optimizer, and it supplies every tar
 
 - The **learned-belief** context reaches 0.77 / 1.00 mBB (seeds 0 / 42) after 256 closed-loop fits in phase D. The exact teacher it tracks is at 0.06 mBB at the same round.
 - The **own-strategy** context fails in Leduc at 2.9 / 21 mBB. The failure is concentrated in one or two off-path public states, where the teacher's reach vanishes (1e-11 to 1e-21) while the network's softmax leaks about 1e-5.
-- **A controlled trembling hand removes the failure.** With ε = 1e-4 shared by the targets and deployment, phase D reaches 1.05 / 1.14 mBB own-strategy and 1.03 / 0.87 mBB learned. Both autonomous contexts now sit at the level of the teacher-conditioned one, about 1 mBB, still limited by fitting lag behind the moving teacher. Neither context yet holds the sustained 1 mBB gate.
+- **A controlled trembling hand removes the failure.** ε = 1e-4 is shared by the targets and deployment.
+  - On the frozen teacher (phase A), own-strategy is 0.49 / 0.32 mBB and learned 0.31 / 0.32 mBB, sustained over 32 fits. About 0.16 mBB of this is the tremble's own cost.
+  - In the closed loop (phase D), own-strategy is 1.05 / 1.14 mBB and learned 1.03 / 0.87 mBB, still limited by fitting lag behind the moving teacher. Neither autonomous context yet holds the sustained 1 mBB gate in the closed loop.
 
 On KP13 all three contexts coincide in every phase.
 
@@ -197,7 +199,29 @@ One small run set, deliberately not a sweep: ε = 1e-4, Leduc seeds 0 and 42, ph
 - **Removing the tremble from the played actions** (contexts unchanged) gives 0.91 / 0.75 mBB teacher-conditioned, 0.93 / 1.03 own and 0.91 / 0.75 learned. This is not an untrembled autonomous deployment, because the own-context ranges are still propagated with the tremble.
 - **Both autonomous contexts are now about 1 mBB,** with the worst of the last 32 fits at 1.2–1.5 mBB. The networks still lag a teacher at 0.06 mBB (untrembled), so the 1 mBB sustained gate is not yet met. The remaining gap is the fitting lag already seen in phases B–D.
 
-Phase A with ε = 1e-4 (frozen teacher) is still running.
+**Phase A, ε = 1e-4** (frozen teacher, 512 fits; `results/negamix-nnue/q3/A-equal-t1e-4`):
+
+| Seed | Run | Teacher | Teacher-conditioned | Autonomous own | Autonomous learned |
+| --- | --- | --- | --- | --- | --- |
+| 0 | A, no tremble | 0.001 | 0.19 | 14.8 | 0.19 |
+| 0 | A, ε = 1e-4 | 0.162 trembled | 0.31 (0.33) | **0.49 (0.59)** | 0.31 (0.33) |
+| 42 | A, no tremble | 0.001 | 0.19 | 20.2 | 0.20 |
+| 42 | A, ε = 1e-4 | 0.162 trembled | 0.32 (0.34) | **0.32 (0.34)** | 0.32 (0.34) |
+
+- **On a stationary teacher, both autonomous contexts hold the 1 mBB Leduc gate over the last 32 fits.**
+- About 0.16 mBB of each number is the cost of the tremble itself. With the tremble removed from the played actions (contexts unchanged), the results are 0.17 / 0.18 teacher-conditioned, 0.35 / 0.19 own and 0.17 / 0.18 learned.
+- The belief and value heads keep their accuracy: max belief TV vs teacher 5e-4 / 1.2e-3, value MAE 1.0e-4 / 1.4e-4, CFV MAE 3e-6 / 4e-6.
+- The residual own-context gap in seed 0 (0.18 mBB) is again obs 53, worth 0.16 mBB. There the teacher's trembled reach (1e-6 to 8e-6) and the network's leakage (3e-6 to 2e-5) are still of the same order.
+
+**Interpretation.** Making off-path reach explicit, and identical in targets and deployment, removes the inference–strategy discontinuity. With the tremble, all three contexts agree to within the remaining leakage effect.
+
+- **Stationary teacher (A):** both autonomous contexts pass.
+- **Closed loop (D):** both autonomous contexts reach about 1 mBB, and the limit there is fitting lag behind a moving teacher, not the feedback loop.
+
+The tremble trades the vanishing-reach ill-conditioning for a fixed exploitability cost of about 1.6·ε. Two further steps remain, both small and not yet run:
+
+- check whether the residual leakage effect at ε = 1e-4 calls for a slightly larger ε or a leakage-aware tremble;
+- run the closed loop for longer to see the lag shrink.
 
 ## Not yet done
 
