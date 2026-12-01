@@ -45,6 +45,8 @@ def audit(cfg, chart, fits=1, warm=None):
     left = ClosedLoop(cfg, observe=record)
     write_public_chart(left.game, chart)
     right = ClosedLoop(replace(cfg, topology='procedural'), chart, observe=compare)
+    for name in ('indices', 'offsets', 'legal', 'valid_deals'):
+        assert torch.equal(getattr(left.game.features, name), getattr(right.game.features, name)), name
     if warm:
         left.restore(warm)
         right.restore(warm, switch_topology=True)

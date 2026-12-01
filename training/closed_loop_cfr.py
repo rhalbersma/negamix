@@ -91,11 +91,11 @@ class ClosedLoop:
             out = net(self.game.features)
             error = (out.policy[self.rows] - scores)[self.legal]
             error.square().mean().backward()
-            if k >= joint:
-                net.transform.weight.grad.mul_(self.token_mask)
             if self.observe is not None:
                 gradients = tuple(p.grad for p in net.parameters() if p.requires_grad)
                 self.observe(f'{label}.gradient', error, *gradients)
+            if k >= joint:
+                net.transform.weight.grad.mul_(self.token_mask)
             adam.step()
             if self.observe is not None:
                 moments = tuple(value for state in adam.state.values() for value in state.values())
@@ -182,7 +182,7 @@ class ClosedLoop:
             self.average_net.load_state_dict(data['deployed'])
         progress = data['progress']
         for field in ('rounds', 'adam_steps', 'neural_batches', 'evaluation_passes', 'fit_seconds'):
-            setattr(self, field, progress['evaluation_history_passes' if field == 'evaluation_passes' else field])
+            setattr(self, field, progress.get('evaluation_history_passes' if field == 'evaluation_passes' else field, 0))
         self.elapsed = progress['seconds']
         self.training_passes = progress['training_history_passes']
         self.training_seconds = progress.get('training_seconds', 0.)

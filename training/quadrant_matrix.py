@@ -86,7 +86,7 @@ def summarize(root):
         rows = read_trace(path)
         exact = section in ('q1', 'q2')
         level = MILLI if game == 'leduc' and not exact else MICRO
-        first, worst = gate(rows[1:], level, 1 if exact else WINDOW)
+        first, worst = gate(rows if exact else rows[1:], level, 1 if exact else WINDOW)
         recent = rows[-WINDOW:]
         data[f'{section}/{name}'] = dict(
             threshold=level, first_gate=first, last=rows[-1], worst_last_window=worst,
