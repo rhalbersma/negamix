@@ -374,6 +374,16 @@ policies. Their errors are natural; nothing is injected.
 
 Findings:
 
+* **Reconciling 20/20 and 18/20.** All 20 of 20 Leduc blueprints received
+  at least one useful certified deployment, a root strictly better than the
+  blueprint (the "20/20" figure in an earlier status note). In 18 of 20 the
+  root deployed at the end of the budget is still better. In the other two,
+  near-converged checkpoints (Δ_bp = 5.2e-6 and 6.9e-6, with tolerated
+  improvements down to 4.8e-7 and 9.3e-7 along the way), the deployment
+  reverts to the blueprint root. It selects the admissible candidate with the
+  smallest *certified upper bound*, and the anchor's improving witness
+  eventually beat the tolerated candidates. That selection is a heuristic, not
+  a guarantee, so the reversion is a missed improvement, not a violation.
 * **Practical tolerances deploy useful improvements on all naturally
   occurring residuals that can be improved.**
   * They improved 18 of 20 Leduc blueprints. The remaining two were already
