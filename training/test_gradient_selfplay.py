@@ -111,6 +111,31 @@ class GradientTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 changed_seed.restore(checkpoint, more_fit_steps=True)
 
+    def test_public_supervision_preserves_strategy_and_adam_moments(self):
+        cfg = Config(game='leduc', variant='public', batch=17, steps=1)
+        original = Run(cfg)
+        original.update()
+        with TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / 'checkpoint.pt.gz'
+            original.save(checkpoint, original.metrics())
+            for stage in ('value', 'value-cfv', 'value-cfv-belief'):
+                with self.subTest(stage=stage):
+                    resumed = Run(replace(cfg, public_supervision=stage))
+                    resumed.restore(checkpoint, add_public_supervision=True)
+                    parameters = dict(resumed.net.named_parameters())
+                    for name, old in original.net.named_parameters():
+                        new = parameters[name]
+                        assert torch.equal(old, new)
+                        for key, moments in original.adam.state[old].items():
+                            assert torch.equal(moments, resumed.adam.state[new][key])
+                    for key in ('p', 'regret', 'average'):
+                        np.testing.assert_array_equal(getattr(original.read(), key), getattr(resumed.read(), key))
+                    resumed.update()
+                    for head in ('value', 'cfv', 'belief'):
+                        assert (head + '_loss' in resumed.error) == (head in stage.split('-'))
+                    p, reach, _, belief = rollout(resumed.game, resumed.net)
+                    np.testing.assert_array_equal(belief, resumed.game.posterior(reach)[0])
+
     def test_public_model_ignores_ranges_and_propagates_exact_belief(self):
         run = Run(Config(game='leduc', variant='public', batch=17, steps=1))
         game, net = run.game, run.net

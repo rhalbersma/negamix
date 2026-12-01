@@ -59,7 +59,10 @@ The post-reset replay starts from the two 2,176-round checkpoints committed to P
 | 6,528 | 42 | 1.111 | 1.516 | 0.047 | 1.690 | 81,920 | 264.7 |
 | 8,704 | 0 | 0.493 | 1.843 | 0.042 | 1.948 | 114,688 | 361.9 |
 | 8,704 | 42 | 0.996 | 0.954 | 0.018 | 1.397 | 114,688 | 359.6 |
-
+| 10,336 | 0 | 0.722 | 0.916 | 0.020 | 1.072 | 163,840 | 509.1 |
+| 10,336 | 42 | 0.623 | 0.605 | 0.010 | 0.818 | 163,840 | 506.3 |
+| 10,880 | 0 | 1.693 | 0.779 | 0.017 | 0.907 | 180,224 | 558.4 |
+| 10,880 | 42 | 1.066 | 0.490 | 0.009 | 0.639 | 180,224 | 557.3 |
 
 Seed 42's 8,704-round checkpoint was below 1 mBB in deployment. Its final window still included fits above 1 mBB. Seed 0 finished at 1.84 mBB. The replay driver doubles the late fit budget to 512 Adam steps only when both endpoint deployed averages are below 2.5 mBB and the sustained gate remains open. This increases projection effort while keeping K=17, the model and the Adam schedule unchanged.
 
@@ -68,3 +71,10 @@ The replay writes durable snapshots every 16 fits. No tabular strategy arrays en
 ```bash
 PYTHON=python bash training/replay_public_late.sh /tmp/negamix-public-continuation
 ```
+
+
+### Sustained Leduc gate
+
+Both seeds completed the same 10,880-round horizon with their deployed realization-average exploitability below 1 mBB/hand at all 32 final evaluations. The worst values were 0.907 and 0.639 mBB. The endpoint deployed values were 0.779 and 0.490 mBB. Each deployed strategy uses only the neural readout. The detached observer was excluded from training and remained an independent check.
+
+The shared snapshots are named `leduc-512-10880-adam-17-0` and `leduc-512-10880-adam-17-42`. Resume the 10,336-round 512-step checkpoints for the final 32-fit window with the same arguments and `--fits 640`. The two exact control seeds at 8,704 rounds share the corresponding public neural initialization and carry out the same strategic updates.

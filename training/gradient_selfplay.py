@@ -23,6 +23,7 @@ GAMES = (*GAMES_ORDER[:-1], 'kuhn13', GAMES_ORDER[-1])
 CODEC = Codec('root', 'root')
 WEIGHTS = dict(policy=1., regret=.25, average=.75, value=.5, cfv=1., belief=.05)
 
+PUBLIC_SUPERVISION = ('none', 'value', 'value-cfv', 'value-cfv-belief')
 
 @dataclass(frozen=True)
 class Config:
@@ -31,6 +32,7 @@ class Config:
     batch: int = 1
     mode: str = 'adam'
     variant: str = 'independent'
+    public_supervision: str = 'none'
     fixed_strategy_ranges: bool = False
     steps: int = 16
     lr: float = 1e-3
@@ -46,6 +48,8 @@ class Config:
 
 def make_net(game, cfg):
     variant = {'independent': 'E', 'coupled': 'D', 'public': 'P'}[cfg.variant]
+    if cfg.public_supervision != 'none' and (variant != 'P' or cfg.mode != 'adam'):
+        raise ValueError('public supervision requires the public Adam model')
     if cfg.fixed_strategy_ranges and variant != 'E':
         raise ValueError('fixed strategic ranges require the parallel-head trunk')
     torch.manual_seed(cfg.seed)
@@ -59,6 +63,13 @@ def make_net(game, cfg):
                      net.regret.bias, net.average.bias):
             bias.add_(.08)
         net.policy.bias.add_(.25)
+        if cfg.public_supervision != 'none':
+            sizes = dict(value=1, cfv=2 * game.channels * (game.width + 1), belief=game.channels**2)
+            for name in cfg.public_supervision.split('-'):
+                head = torch.nn.Linear(64, sizes[name], dtype=torch.float64)
+                for param in head.parameters():
+                    param.normal_(0., .025)
+                setattr(net, name, head)
     return net
 
 
@@ -102,7 +113,8 @@ class Target:
             avg = policy(state.average, game.game.counts)
             self.average_ranges = torch.from_numpy(game.feature_ranges(game.inputs(avg)))
         self.row_weights = {}
-        self.aux = game.targets(state.p) if auxiliary else None
+        self.auxiliary_heads = ('value', 'cfv', 'belief') if auxiliary is True else auxiliary or ()
+        self.aux = game.targets(state.p) if self.auxiliary_heads else None
         if self.aux is not None:
             self.value = torch.from_numpy(self.aux.value)
             self.cfv = torch.from_numpy(self.aux.cfv)
@@ -139,11 +151,16 @@ class Target:
             avg_output = net(self.game.features, self.average_ranges, bags=bags)
             avg_error = self.memory_error('average', avg_output.average)
             components['average'] = .5 * (components['average'] + avg_error)
-        if self.aux is not None and 'belief' in heads:
-            log_belief = output.log_belief.masked_fill(~self.game.features.valid_deals, 0.)
-            components.update(value=(output.value - self.value).square().mean(),
-                              cfv=(output.cfv - self.cfv)[self.cfv_mask].square().mean(),
-                              belief=(self.belief * (self.log_belief - log_belief)).sum(1).mean())
+        for head in self.auxiliary_heads:
+            if head not in heads:
+                continue
+            if head == 'value':
+                components[head] = (output.value - self.value).square().mean()
+            elif head == 'cfv':
+                components[head] = (output.cfv - self.cfv)[self.cfv_mask].square().mean()
+            elif head == 'belief':
+                log_belief = output.log_belief.masked_fill(~self.game.features.valid_deals, 0.)
+                components[head] = (self.belief * (self.log_belief - log_belief)).sum(1).mean()
         return components
 
 
@@ -216,8 +233,11 @@ class Run:
             self.error = {}
         else:
             public_only = self.net.variant == 'P'
-            target = Target(game, state, memory, not public_only and cfg.ablation != 'no-auxiliary',
-                            cfg.average_both_contexts and fit_average, public_only)
+            auxiliary = cfg.ablation != 'no-auxiliary'
+            if public_only:
+                auxiliary = () if cfg.public_supervision == 'none' else cfg.public_supervision.split('-')
+            target = Target(game, state, memory, auxiliary, cfg.average_both_contexts and fit_average,
+                            public_only)
             if cfg.residual_relative:
                 target.weight_memory_residuals(before, memory)
             lr = cfg.lr * (1. + before.clock / 16.) ** -cfg.anneal
@@ -324,17 +344,38 @@ class Run:
             if old != path.with_suffix(f'.{self.clock}.observer.npy'):
                 old.unlink()
 
-    def restore(self, path, *, more_fit_steps=False):
+    def restore(self, path, *, more_fit_steps=False, add_public_supervision=False):
         with gzip.open(path, 'rb') as pipe:
             saved = torch.load(pipe, weights_only=False)
         saved_cfg = Config(**saved['config'])
+        added_heads = (self.cfg.public_supervision != 'none' and saved_cfg.public_supervision == 'none'
+                       and add_public_supervision and self.cfg.variant == 'public'
+                       and not self.cfg.independent_average
+                       and replace(saved_cfg, public_supervision=self.cfg.public_supervision) == self.cfg)
         if saved_cfg != self.cfg:
             allowed = (more_fit_steps and self.cfg.mode == 'adam' and self.cfg.steps > saved_cfg.steps
                        and replace(saved_cfg, steps=self.cfg.steps) == self.cfg)
-            if not allowed:
+            if not (allowed or added_heads):
                 raise ValueError('resume configuration differs')
-        self.net.load_state_dict(saved['weights'])
-        self.adam.load_state_dict(saved['adam'])
+        if added_heads:
+            missing, unexpected = self.net.load_state_dict(saved['weights'], strict=False)
+            expected = {f'{head}.{field}' for head in self.cfg.public_supervision.split('-')
+                        for field in ('weight', 'bias')}
+            if set(missing) != expected or unexpected:
+                raise ValueError('unexpected parameter change in public supervision')
+            # Preserve the Adam moments by parameter name. New heads have no moments yet.
+            adam = saved['adam']
+            old_group, = adam['param_groups']
+            new_group, = self.adam.state_dict()['param_groups']
+            new_ids = dict(zip(dict(self.net.named_parameters()), new_group['params'], strict=True))
+            old_names = [name for name in saved['weights'] if name in new_ids]
+            old_ids = dict(zip(old_group['params'], old_names, strict=True))
+            adam['state'] = {new_ids[old_ids[i]]: moments for i, moments in adam['state'].items()}
+            old_group['params'] = new_group['params']
+            self.adam.load_state_dict(adam)
+        else:
+            self.net.load_state_dict(saved['weights'])
+            self.adam.load_state_dict(saved['adam'])
         if self.average_adam is not None:
             self.average_adam.load_state_dict(saved['average_adam'])
         for key in ('clock', 'mass', 'regret_scale', 'seconds', 'fit_steps', 'fit_seconds', 'control'):
@@ -356,6 +397,9 @@ def main():
     parser.add_argument('--mode', choices=('adam', 'analytic', 'tabular'), default='adam')
     parser.add_argument('--variant', choices=('independent', 'coupled', 'public'), default='independent')
     parser.add_argument('--fixed-strategy-ranges', action='store_true')
+    parser.add_argument('--public-supervision', choices=PUBLIC_SUPERVISION, default='none')
+    parser.add_argument('--add-public-supervision', action='store_true',
+                        help='resume a public strategy checkpoint with additional auxiliary heads')
     parser.add_argument('--ablation', choices=('none', 'exact-regret', 'exact-average', 'exact-both', 'no-auxiliary'), default='none')
     parser.add_argument('--steps', type=int, default=16)
     parser.add_argument('--lr', type=float, default=1e-3)
@@ -374,6 +418,8 @@ def main():
                         help='allow increasing only the Adam steps per fit when resuming')
     parser.add_argument('--no-observer', dest='observer', action='store_false')
     args = parser.parse_args()
+    if args.add_public_supervision and not args.resume:
+        parser.error('adding supervision requires a checkpoint resume')
     if args.more_fit_steps and not args.resume:
         parser.error('more fit steps requires a checkpoint resume')
     args.output.mkdir(parents=True, exist_ok=True)
@@ -394,7 +440,8 @@ def main():
     checkpoint = args.output / 'checkpoint.pt.gz'
     log = args.output / 'trace.jsonl'
     if args.resume:
-        run.restore(checkpoint, more_fit_steps=args.more_fit_steps)
+        run.restore(checkpoint, more_fit_steps=args.more_fit_steps,
+                    add_public_supervision=args.add_public_supervision)
         # Discard log entries after the last committed checkpoint.
         if log.exists():
             previous = log.read_text()
