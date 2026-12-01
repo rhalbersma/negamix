@@ -6,7 +6,7 @@ License: Boost Software License 1.0.
 
 This milestone extends PR #30's certified root replacement to replacements at arbitrary descendant boundaries of the search tree. It builds on the explicit-history kernel, frozen readouts and response maps from PRs #29–30. PR #26's nested resolving served as a correctness reference only. No strategic network weights changed. Game-specific logic stays in the existing adapters. Regions, messages, certificates, composition, the local optimizer and the budget controls are all generic.
 
-The implementation lives in `training/negamix_nested.py`. The synthetic fixtures are in `training/nested_fixtures.py`, the structural tests in `training/test_negamix_nested.py`, and the experiments in `training/run_nested_negamix.py`, `run_nested_selective.py`, `nested_reach_probe.py` and `nested_approx_probe.py`.
+The implementation lives in `training/negamix_nested.py`. The synthetic fixtures are in `training/nested_fixtures.py`, the structural tests in `training/test_negamix_nested.py`, the experiments in `training/run_nested_negamix.py`, `run_nested_selective.py`, `run_nested_ceiling.py`, `nested_reach_probe.py` and `nested_approx_probe.py`, and the summaries in `training/report_nested_negamix.py`. Raw results, `summary.json` and figures are in `results/nested-composition/`.
 
 ## Outcome
 
@@ -28,6 +28,7 @@ The implementation lives in `training/negamix_nested.py`. The synthetic fixtures
 | Iterative deepening | Implemented with per-row state transfer. Mixed: helps early blueprints, hurts some converged ones. Not established as beneficial |
 | Strategic scouts | Accept/reject/inconclusive by segment convexity. Settles 82% of Leduc certification decisions. 0.62× evaluations with identical deployed quality. No wall-clock gain at this implementation level |
 | Selective search | Partial. Unequal per-branch budgets, certified re-search from unchanged inherited messages, and safety all hold. Optimizer traversals fall to 0.62–0.85× with unchanged median quality. **Total work falls only to 0.95–1.04×** because certification dominates, so the work-reduction criterion is not met |
+| Exact local optimization (diagnostic) | A per-region LP under the same windows reaches 0.59–0.76× of what 16 CFR iterations reach per sweep on converged Leduc, and exact equilibrium on Kuhn at depth 2. The finite local optimizer, not the certificate, limits quality |
 | Compute amplification over further training | Not established on converged Leduc. Single nested sweeps beat both measured training arms in **work units** on 26–41 of 216 earlier-stage Leduc configurations per readout, and on all three seeds for several converged Kuhn DCFR configurations. No nested configuration beats training in **wall time**, because the prototype's Python orchestration dominates |
 
 ## 1. Setting
@@ -165,7 +166,7 @@ Median over runs of the best deployed exploitability, relative to the blueprint 
 
 | Blueprint | Root (PR #30) | Nested, one sweep (gap) | Persistent restart | Persistent keep | Persistent discount | Deepening (restart) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Kuhn early, current | **0.058** | 0.086 | 0.695 | 0.023 | 0.204 | 0.214 |
+| Kuhn early, current | 0.058 | 0.086 | 0.695 | **0.023** | 0.204 | 0.214 |
 | Kuhn early, average | 0.372 | 0.393 | 0.435 | **0.241** | 0.290 | 0.734 |
 | Kuhn converged, current | 0.394 | 0.690 | 0.960 | **0.151** | 0.567 | 0.914 |
 | Kuhn converged, average | 0.602 | 0.602 | 0.386 | **0.191** | 0.337 | 0.442 |
@@ -175,7 +176,7 @@ Median over runs of the best deployed exploitability, relative to the blueprint 
 | Leduc converged, current | 0.668 | 0.605 | 0.618 | **0.479** | 0.496 | 0.524 |
 | Leduc converged, average | 0.920 | 0.876 | 0.836 | 0.828 | **0.793** | 0.853 |
 
-PR #30's full-depth root optimization remains strongest on early current policies. On every later Leduc blueprint and on converged Kuhn, a single nested sweep matches or beats root search, and persistent sweeps improve further. On the matrix games, nesting adds little: root search reaches 0.20–0.43× and nested search 0.57–0.70× on converged blueprints. As the assignment anticipated, these games are better tests of optimization and persistence than of depth.
+Among single-shot mechanisms, PR #30's full-depth root optimization remains strongest on early Leduc current policies and on Kuhn current policies. On every later Leduc blueprint, and on the early Leduc average, a single nested sweep beats root search. On converged Kuhn averages the two tie. Persistent sweeps improve further on every Kuhn and Leduc row except early Leduc current policies. On the matrix games, nesting adds little: on converged blueprints root search reaches 0–0.43× and nested search 0.36–0.81×. As the assignment anticipated, these games are better tests of optimization and persistence than of depth.
 
 ### Persistence
 
@@ -195,7 +196,7 @@ At depth 1 on Leduc the three rules differ little. Every region prefix there is 
 
 ### Compute
 
-On the work measure, a nested sweep at depth 1 on Leduc costs about 1.3–1.8 × 10⁵ visits. That is 34–48 training updates, of which local optimization is 4 full-tree iteration equivalents and certification most of the rest. With the scout, certification uses 0.62× the evaluations.
+On the work measure, a nested sweep at depth 1 on Leduc with 4 local iterations costs about 1.3–1.8 × 10⁵ visits, equivalent to 34–48 training updates. Local optimization accounts for about 11,000 visits (roughly three training updates), map building for 51,000, and certification for most of the rest. With the scout, certification uses 0.62× the evaluations.
 
 | Readout group | Root wins (work) | Nested one-sweep wins (work, gap bottom-up) | Persistent keep wins (work) | Root wins (wall) | Nested wins (wall) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -210,7 +211,7 @@ Repeated across all three seeds at a fixed configuration, on the work measure:
 - Leduc CFR+ early current policies: nested gap at depth 1 with 16 iterations; gap at depth 2 with 4 and 16; tight at depth 2 with 16; scout at depths 1 and 2.
 - Kuhn DCFR converged averages: tight nested at depth 1 with 4, 16 and 64 iterations, and gap or tight at depth 2 with 16.
 
-Persistent sweeps reach qualities that training did not reach within its horizon (censored), but they spend more work. Their censored lower bounds are at most about 4.3× on Leduc and 5× on Kuhn. Their median observed work multiplier on converged Leduc is 0.04 (keep) and 0.17 (discount), so measured training is cheaper where it crosses at all.
+Persistent sweeps reach qualities that training did not reach within its horizon (censored), but they spend more work. Their censored lower bounds are at most about 4.5× on Leduc and 5× on Kuhn. Where training does cross, their median observed work multiplier on converged Leduc is 0.007–0.04 for keep and 0.005–0.17 for discount, so measured training is cheaper.
 
 ### Trajectory search
 
@@ -238,7 +239,18 @@ Pruning composed maps at thresholds 10⁻⁴, 10⁻³, 10⁻² and 10⁻¹ kept 
 
 Re-search fired on 3,661 of 9,317 reduced Leduc children at depth 1 and budget 4, and on fewer at larger budgets. Every reduced or re-searched result kept its window invariant. Kuhn showed the same pattern with smaller savings (traversals 0.88–1.0×, identical quality). The reduction touches only local optimization, which is a small share of a nested sweep's work at this scale. Reducing certification and message work is the prerequisite for selective depth to pay off.
 
-LP_DETAIL
+**Exact local optimization.** Here the local CFR candidate is replaced by an exact LP. It minimizes the same weighted local response subject to every inherited window. The LP solution then goes through the same certification. This LP is the exact optimum of each region's *local* objective, not of global exploitability, so finite CFR can occasionally beat it. In practice it shows how much quality the finite local optimizer leaves behind. Medians over the 12 readouts per stage (two optimizers, three seeds, two readouts):
+
+| Blueprint | Local depth | Windows | LP, 1 sweep | LP, 4 sweeps | LP / nested CFR (16 iterations) | LP seconds per sweep |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Leduc converged | 1 | tight | 0.740 | 0.647 | 0.76 | 0.67 |
+| Leduc converged | 2 | tight | 0.581 | 0.486 | 0.59 | 0.38 |
+| Leduc converged | 2 | gap | 0.685 | 0.442 | 0.92 | 0.38 |
+| Leduc early | 2 | gap | 0.663 | 0.433 | 0.97 | 0.39 |
+| Kuhn converged | 1 | gap | 0.257 | 0.032 | 0.32 | 0.03 |
+| Kuhn converged | 2 | tight or gap | ≈ 0 | ≈ 0 | ≈ 0 | 0.02 |
+
+The ratio column compares one LP sweep against the best single nested CFR sweep with 16 iterations at the same depth and window mode. On Kuhn at depth 2 the per-region LP sweep reaches equilibrium to numerical precision. On Leduc, four LP sweeps reach 0.43–0.65× of the blueprint (medians over both readouts). The compositional certificate is therefore not what limits quality. The finite local optimizer under a fixed iteration budget is. The LP uses dense opponent-value variables and HiGHS; it is a diagnostic, not a proposed production solver.
 
 ## Negative results and obstacles
 
@@ -251,10 +263,11 @@ LP_DETAIL
 
 ## Recommended next step
 
-Two things are worth doing next, roughly in this order:
+Three things are worth doing next, roughly in this order:
 
 1. Move the validated contract to the C++ track: region closure, entry-sequence maps with global labels and local evaluation, tight and gap windows, versioned messages, persistent per-row optimizer tables and the convexity scout. Then measure wall-clock lift-off on the parameterized larger Leduc games, where the eliminated suffixes are large enough for composition to matter.
 2. Study objective-aware regret transfer for persistent and deepened search. One option is to rescale stored regrets by the change in each row's counterfactual values instead of a global discount. This would make persistence reliable across depth changes.
+3. Strengthen the local optimizer. The LP diagnostic shows substantial headroom per region at fixed windows. Candidates are exact solves for small regions, persistent local iterations with objective-aware transfer, and the coordinated directions from PR #30 applied per region.
 
 Selective expansion beyond the minimal reduce-and-re-search rule should wait for those results.
 
@@ -275,6 +288,8 @@ python run_nested_selective.py --inputs ../inputs --game leduc --output ../neste
 python run_nested_selective.py --inputs ../inputs --game kuhn --output ../nested/kuhn-selective.jsonl.gz
 python nested_reach_probe.py --inputs ../inputs --output ../nested/reach-probe.json
 python nested_approx_probe.py --inputs ../inputs --output ../nested/approx-probe.json
+python run_nested_ceiling.py --inputs ../inputs --game leduc --output ../nested/leduc-ceiling.jsonl.gz
+python run_nested_ceiling.py --inputs ../inputs --game kuhn --output ../nested/kuhn-ceiling.jsonl.gz
 python report_nested_negamix.py --runs ../nested --output ../results/nested-composition
 ```
 
