@@ -44,7 +44,7 @@ def gradient_observer_is_detached_and_checkpoint_resumes(tmp_path):
             blind.update()
         for p, q in zip(observed.net.parameters(), blind.net.parameters()):
             assert torch.equal(p, q)
-        assert observed.control is None and observed.oracle_memory is None
+        assert observed.control is None and not observed.oracle_memory
         ckpt = tmp_path / 'checkpoint.pt.gz'
         observed.save(ckpt, observed.metrics())
         resumed = Run(cfg)
@@ -65,6 +65,32 @@ class GradientTests(unittest.TestCase):
     def test_gradient_observer_is_detached_and_checkpoint_resumes(self):
         with TemporaryDirectory() as directory:
             gradient_observer_is_detached_and_checkpoint_resumes(Path(directory))
+
+    def test_split_adam_with_periodic_average_is_resumable(self):
+        cfg = Config(game='kuhn', batch=17, steps=1, independent_average=True,
+                     average_period=2, residual_relative=True, average_both_contexts=True)
+        run = Run(cfg)
+        run.update()
+        assert run.clock == 34 and run.fit_steps == 3
+        assert run.control is None and not run.oracle_memory
+        with TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / 'checkpoint.pt.gz'
+            run.save(checkpoint, run.metrics())
+            resumed = Run(cfg)
+            resumed.restore(checkpoint)
+            run.update()
+            resumed.update()
+        assert run.clock == resumed.clock == 68
+        for p, q in zip(run.net.parameters(), resumed.net.parameters()):
+            assert torch.equal(p, q)
+
+    def test_exact_both_preserves_average_of_neural_trajectory(self):
+        run = Run(Config(game='kuhn', batch=17, steps=1, ablation='exact-both'))
+        run.update()
+        run.update()
+        assert set(run.oracle_memory) == {'average', 'regret'}
+        np.testing.assert_allclose(run.read().average, run.observer, atol=1e-14)
+        assert abs(run.metrics()['stored_average'] - run.metrics()['detached']) < 1e-14
 
     def test_independent_heads_and_range_inputs(self):
         run = Run(Config(game='kuhn'))

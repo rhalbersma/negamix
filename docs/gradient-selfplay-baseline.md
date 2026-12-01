@@ -12,7 +12,7 @@ The detached observer discounts and adds the actual realization contributions fr
 
 Claude's published implementation uses FP64, Adam at 0.001, 16 steps per fit, and policy/regret/average/value/CFV/belief loss weights of 1/0.25/0.75/0.5/1/0.05. We reused those settings with the #55 codec and Gaussian standard deviation 0.025. Clipped trunk and memory biases use a mean of 0.08 and the current-policy bias uses a mean of 0.25. Projection losses are masked MSE and belief KL, whose gradient is the masked cross-entropy gradient. The controlled higher-effort variant uses 128 steps, cosine decrease to 1% of the starting fit learning rate, and inter-fit decay ((1+t/16)^{-1/2}).
 
-Each baseline mode runs 256 fits per seed and K, with seeds 0 and 42. A batching configuration advances the ladder when both seeds sustain current and deployed-average exploitability at or below 0.001 game payoff units for the final 32 consecutive fits. Thresholds for Leduc are additionally reported in BB/hand when reached. An exact tabular control and an independent analytic projection control share the random starting policy and strategic iteration budget. The tabular and analytic paths may attain substantially lower errors than the practical ladder gate. Wall times are elapsed times to each log row on one available core, including contention from the other research jobs, and support only an approximate cost comparison.
+Each baseline mode runs 256 fits per seed and K, with seeds 0 and 42. A batching configuration advances the ladder when both seeds sustain current and deployed-average exploitability at or below 0.001 game payoff units for the final 32 consecutive fits. The two Kuhn games may advance using the annealed K=17 configuration under the same gate. Leduc uses BB/hand. The other games use native payoff units per hand. An exact tabular control and an independent analytic projection control share the random starting policy and strategic iteration budget. The tabular and analytic paths may attain substantially lower errors than the practical ladder gate. Wall times are elapsed times to each log row on one available core, including contention from the other research jobs, and support only an approximate cost comparison.
 
 Claude's branch snapshot and inherited codec are recorded for reproducibility. [Claude's implementation](https://github.com/rhalbersma/negamix/blob/2933d81cd87508d5f28246997fb3894101a03854/training/selfplay_train.py) · [PR #55](https://github.com/rhalbersma/negamix/pull/55)
 
@@ -27,7 +27,7 @@ bash training/run_gradient_ladder.sh /tmp/negamix-gradient
 python training/plot_gradient_selfplay.py /tmp/negamix-gradient pennies pennies.png
 ```
 
-A single run can be continued with the original options and a larger `--fits` value by adding `--resume`. Published checkpoints are trusted Torch artifacts. The payoff column is half the sum of the two exact best-response values. The recorded error-to-update ratios divide the projection's decoded (L_2) error by the exact target's change from the previous network state. The trace carries both this ratio and the error relative to the target norm. In a nearly stationary regime the update itself can be smaller than the projection error even when current exploitability is low.
+The archived traces are gzip-compressed, and each archived Adam run includes the final model, Adam state and detached-observer sidecar. A single run can be continued with the original options and a larger `--fits` value by adding `--resume`. Published checkpoints are trusted Torch artifacts. The payoff column is half the sum of the two exact best-response values. The recorded error-to-update ratios divide the projection's decoded (L_2) error by the exact target's change from the previous network state. The trace carries both this ratio and the error relative to the target norm. In a nearly stationary regime the update itself can be smaller than the projection error even when current exploitability is low.
 
 ## Results
 
@@ -74,3 +74,25 @@ python training/gradient_selfplay.py --game kuhn --seed 42 --batch 17 \
 ```
 
 The annealed fit passed Kuhn-3 at 2,176 exact rounds and 16,384 Adam steps. Both final current readouts were below 4e-7. Final deployed averages were 1.06e-5 and 1.35e-5, with a worst sustained value of 2.42e-5 across the two seeds. The detached averages were below 6e-8. Observed wall time was about 34 seconds per seed. With exact average storage, seed 42 ended at 3.76e-6 deployed average and 1.09e-5 current. Its tail contained excursions to 0.00195. This control supports average-storage error as a contributor. The current head and the shared fit still affect the trajectory when average storage is exact.
+
+### Kuhn-13
+
+Default K=17 passed both seeds. The final deployed averages were 9.97e-5 and 2.90e-5, with a worst sustained current or average of 1.19e-4. K=1 missed the gate. The annealed schedule transferred from Kuhn-3 and improved both seeds at 2,176 exact rounds. Its final current exploitabilities were 6.10e-8 and 1.46e-7, and its final deployed averages were 3.59e-6 and 4.82e-6. The sustained worst was 9.75e-6, with elapsed times of 36–47 seconds per seed. The exact detached averages were below 3e-8. Both K=17 configurations cleared the gate for Leduc.
+
+Reproduce the annealed Kuhn-13 case with the two Kuhn commands above that use 128 Adam steps, substituting `--game kuhn13` and a fresh output directory.
+
+### Standard Leduc
+
+The two baseline seeds missed the practical gate. Exploitability below is in mBB/hand at the final fit.
+
+| Mode | K | Strategic iterations | Current | Deployed average | Detached average | Seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Adam | 1 | 256 | 197–227 | 262–383 | 59.9–92.0 | 27–30 |
+| Adam | 17 | 4,352 | 47.7–54.8 | 145–180 | 6.18–6.26 | 27–48 |
+| Annealed Adam | 17 | 2,176 | 14.0–29.6 | 79.0–79.2 | 4.03–6.10 | 68–118 |
+| Analytic | 17 | 4,352 | 3.84–4.14 | 0.0154–0.0233 | 0.0154–0.0233 | 10–15 |
+| Tabular | 17 | 16,388 | 0.000383–0.000736 | 0.0000499–0.000110 | 0.0000499–0.000110 | 6.0–6.5 |
+
+The sustained tabular averages in the last 32 checkpoints were below **0.14 µBB/hand**. The tabular current policies retained different late transients. The maximum over that window was approximately 1.51 µBB for seed 0 and 0.727 µBB for seed 42. The Adam gaps remain large relative to the reference, particularly for deployed average behavior.
+
+The storage factorial, frozen-target audit and head-specific repair experiments are in [Leduc memory isolation and repair](leduc-memory-repair.md).

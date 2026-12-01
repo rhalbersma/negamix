@@ -36,6 +36,9 @@ class Config:
     anneal: float = 0.
     cosine_fit: bool = False
     average_both_contexts: bool = False
+    independent_average: bool = False
+    residual_relative: bool = False
+    average_period: int = 1
     ablation: str = 'none'
     observer: bool = True
 
@@ -94,6 +97,7 @@ class Target:
         if average_both_contexts:
             avg = policy(state.average, game.game.counts)
             self.average_ranges = torch.from_numpy(game.feature_ranges(game.inputs(avg)))
+        self.row_weights = {}
         self.aux = game.targets(state.p) if auxiliary else None
         if self.aux is not None:
             self.value = torch.from_numpy(self.aux.value)
@@ -102,18 +106,36 @@ class Target:
             self.belief = torch.from_numpy(self.aux.joint)
             self.log_belief = self.belief.clamp_min(1e-300).log()
 
-    def losses(self, net):
+    def weight_memory_residuals(self, before, memory):
+        for head, scale in (('regret', memory.global_regret), ('average', memory.average_mass)):
+            previous = np.sqrt(np.maximum(0., getattr(before, head)) / scale)
+            change = getattr(memory, head) - previous
+            magnitude = np.linalg.norm(change, axis=1)
+            positive = magnitude[magnitude > 1e-12]
+            if not len(positive):
+                continue
+            typical = max(1e-6, float(np.median(positive)))
+            weight = np.clip((typical / np.maximum(magnitude, .25 * typical))**2, .25, 16.)
+            self.row_weights[head] = torch.from_numpy(weight[:, None] / weight.mean())
+
+    def memory_error(self, head, scores):
+        error = (scores[self.rows] - self.targets[head]).square()
+        if head in self.row_weights:
+            error = error * self.row_weights[head]
+        return error[self.mask].mean()
+
+    def losses(self, net, heads=WEIGHTS):
         bags = net.accumulators(self.game.features)
         output = net(self.game.features, self.ranges, bags=bags)
         components = {
-            head: (getattr(output, head)[self.rows] - target)[self.mask].square().mean()
-            for head, target in self.targets.items()
+            head: self.memory_error(head, getattr(output, head))
+            for head in self.targets if head in heads
         }
-        if self.average_ranges is not None:
+        if self.average_ranges is not None and 'average' in heads:
             avg_output = net(self.game.features, self.average_ranges, bags=bags)
-            avg_error = (avg_output.average[self.rows] - self.targets['average'])[self.mask]
-            components['average'] = .5 * (components['average'] + avg_error.square().mean())
-        if self.aux is not None:
+            avg_error = self.memory_error('average', avg_output.average)
+            components['average'] = .5 * (components['average'] + avg_error)
+        if self.aux is not None and 'belief' in heads:
             log_belief = output.log_belief.masked_fill(~self.game.features.valid_deals, 0.)
             components.update(value=(output.value - self.value).square().mean(),
                               cfv=(output.cfv - self.cfv)[self.cfv_mask].square().mean(),
@@ -128,12 +150,13 @@ class Run:
         self.game = game = Benchmark(cfg.game)
         self.net = make_net(game, cfg)
         self.adam = torch.optim.Adam(self.net.parameters(), lr=cfg.lr)
+        self.average_adam = torch.optim.Adam(self.net.parameters(), lr=cfg.lr) if cfg.independent_average else None
         self.clock = self.mass = self.fit_seconds = 0
         self.fit_steps = 0
         self.regret_scale = .1
         self.observer = np.zeros_like(rollout(game, self.net)[0]) if cfg.observer else None
         self.control = None
-        self.oracle_memory = None
+        self.oracle_memory = {}
         self.seconds = 0.
         if cfg.mode == 'tabular':
             self.control = self.read()
@@ -149,14 +172,23 @@ class Run:
         memory = Encoding(out.regret.numpy()[rows], out.average.numpy()[rows], None,
                           self.regret_scale, self.mass)
         result = decode(self.game, p, memory, CODEC, self.clock)
-        if self.oracle_memory is not None:
-            key, value = self.oracle_memory
+        for key, value in self.oracle_memory.items():
             setattr(result, key, value)
         return result
 
     def update(self):
+        # A longer average period keeps its numerator only within this bounded
+        # exact batch. Checkpoints and the next update start from NNUE readouts.
+        average = None
+        for period in range(self.cfg.average_period):
+            fit_average = period == self.cfg.average_period - 1
+            average = self.project(average, fit_average)
+
+    def project(self, average, fit_average):
         cfg, game = self.cfg, self.game
         before = self.read()
+        if average is not None:
+            before.average = average
         state = advance(game, before, cfg.batch, self.observer)
         self.clock = state.clock
         self.mass = state.mass
@@ -171,24 +203,24 @@ class Run:
             self.error = {}
         else:
             target = Target(game, state, memory, cfg.ablation != 'no-auxiliary',
-                            cfg.average_both_contexts)
+                            cfg.average_both_contexts and fit_average)
+            if cfg.residual_relative:
+                target.weight_memory_residuals(before, memory)
             lr = cfg.lr * (1. + before.clock / 16.) ** -cfg.anneal
+            strategic_heads = WEIGHTS.keys() - {'average'} if self.average_adam is not None else WEIGHTS
             for inner in range(cfg.steps):
+                step_lr = lr
                 if cfg.cosine_fit:
                     fraction = inner / max(1, cfg.steps - 1)
-                    self.adam.param_groups[0]['lr'] = lr * (.01 + .495 * (1. + cos(pi * fraction)))
-                else:
-                    self.adam.param_groups[0]['lr'] = lr
-                self.adam.zero_grad(set_to_none=True)
-                losses = target.losses(self.net)
-                sum(WEIGHTS[key] * loss for key, loss in losses.items()).backward()
-                self.adam.step()
-            self.fit_steps += cfg.steps
+                    step_lr *= .01 + .495 * (1. + cos(pi * fraction))
+                self.fit_step(self.adam, target, strategic_heads, step_lr)
+                if self.average_adam is not None and fit_average:
+                    self.fit_step(self.average_adam, target, ('average',), step_lr)
             with torch.no_grad():
                 self.error = {key + '_loss': float(loss) for key, loss in target.losses(self.net).items()}
                 self.error.update(self.saturation(target.ranges))
         self.fit_seconds += perf_counter() - started
-        self.oracle_memory = None
+        self.oracle_memory = {}
         result = self.read()
         self.error.update(
             regret_relative=relative_error(result.regret, state.regret),
@@ -198,10 +230,20 @@ class Run:
             pre_projection_current=game.exploit(state.p),
             pre_projection_average=game.exploit(policy(state.average, game.game.counts)),
         )
-        if cfg.ablation in ('exact-regret', 'exact-average'):
-            # Diagnostic only. Raw errors above always describe the unmodified readout.
-            key = 'regret' if cfg.ablation == 'exact-regret' else 'average'
-            self.oracle_memory = key, getattr(state, key)
+        # Diagnostic only. Raw errors above always describe the unmodified readout.
+        if cfg.ablation in ('exact-regret', 'exact-both'):
+            self.oracle_memory['regret'] = state.regret
+        if cfg.ablation in ('exact-average', 'exact-both'):
+            self.oracle_memory['average'] = state.average
+        return None if fit_average else state.average
+
+    def fit_step(self, optimizer, target, heads, lr):
+        optimizer.param_groups[0]['lr'] = lr
+        optimizer.zero_grad(set_to_none=True)
+        losses = target.losses(self.net, heads)
+        sum(WEIGHTS[key] * loss for key, loss in losses.items()).backward()
+        optimizer.step()
+        self.fit_steps += 1
 
     def saturation(self, ranges):
         clipped = []
@@ -227,9 +269,11 @@ class Run:
         if self.cfg.mode != 'tabular' and self.clock > 0:
             avg = rollout(game, self.net, average=True, root_average=True)[0]
         avg_diagnostics = {}
-        if self.oracle_memory is None:
+        if 'average' not in self.oracle_memory:
             avg_diagnostics['average_at_current_ranges'] = game.exploit(fitted_avg)
             avg_diagnostics['average_context_tv'] = float(.5 * np.abs(fitted_avg - avg).sum(1).mean())
+        if 'average' in self.oracle_memory:
+            avg_diagnostics['stored_average'] = game.exploit(fitted_avg)
         return dict(iteration=self.clock, fit_steps=self.fit_steps,
                     strategic_traversals=4 * self.clock, observer_traversals=self.clock if self.observer is not None else 0,
                     seconds=self.seconds + perf_counter() - self.start, fit_seconds=self.fit_seconds,
@@ -244,7 +288,9 @@ class Run:
                        adam=self.adam.state_dict(), seconds=metrics['seconds'],
                        fit_steps=self.fit_steps, fit_seconds=self.fit_seconds,
                        errors=self.error, control=self.control)
-        if self.oracle_memory is not None:
+        if self.average_adam is not None:
+            payload['average_adam'] = self.average_adam.state_dict()
+        if self.oracle_memory:
             payload['oracle_memory'] = self.oracle_memory
         if self.observer is not None:
             # The observer state has a separate checkpoint and training never reads it.
@@ -268,10 +314,14 @@ class Run:
             raise ValueError('resume configuration differs')
         self.net.load_state_dict(saved['weights'])
         self.adam.load_state_dict(saved['adam'])
+        if self.average_adam is not None:
+            self.average_adam.load_state_dict(saved['average_adam'])
         for key in ('clock', 'mass', 'regret_scale', 'seconds', 'fit_steps', 'fit_seconds', 'control'):
             setattr(self, key, saved[key])
         self.error = saved['errors']
-        self.oracle_memory = saved.get('oracle_memory')
+        self.oracle_memory = saved.get('oracle_memory', {})
+        if isinstance(self.oracle_memory, tuple):
+            self.oracle_memory = dict((self.oracle_memory,))
         if self.observer is not None:
             sidecar = path.with_suffix(f'.{self.clock}.observer.npy')
             self.observer = np.load(sidecar)
@@ -284,12 +334,15 @@ def main():
     parser.add_argument('--batch', type=int, choices=(1, 17), default=1)
     parser.add_argument('--mode', choices=('adam', 'analytic', 'tabular'), default='adam')
     parser.add_argument('--variant', choices=('independent', 'coupled'), default='independent')
-    parser.add_argument('--ablation', choices=('none', 'exact-regret', 'exact-average', 'no-auxiliary'), default='none')
+    parser.add_argument('--ablation', choices=('none', 'exact-regret', 'exact-average', 'exact-both', 'no-auxiliary'), default='none')
     parser.add_argument('--steps', type=int, default=16)
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--anneal', type=float, default=0.)
     parser.add_argument('--cosine-fit', action='store_true')
     parser.add_argument('--average-both-contexts', action='store_true')
+    parser.add_argument('--independent-average', action='store_true')
+    parser.add_argument('--residual-relative', action='store_true')
+    parser.add_argument('--average-period', type=int, default=1)
     parser.add_argument('--fits', type=int, default=256)
     parser.add_argument('--report-every', type=int, default=1)
     parser.add_argument('--checkpoint-every', type=int, default=32)
@@ -303,8 +356,12 @@ def main():
     cfg = Config(**{key: getattr(args, key) for key in Config.__dataclass_fields__})
     if cfg.steps < 1 or args.fits < 1 or args.checkpoint_every < 1 or args.report_every < 1:
         parser.error('steps, fits and reporting/checkpoint intervals must be positive')
-    if cfg.mode != 'adam' and cfg.ablation != 'none':
+    if cfg.mode != 'adam' and (cfg.ablation != 'none' or cfg.independent_average or cfg.residual_relative):
         parser.error('memory ablations require Adam mode')
+    if cfg.average_period < 1:
+        parser.error('average period must be positive')
+    if cfg.average_period > 1 and (not cfg.independent_average or cfg.ablation != 'none'):
+        parser.error('a longer average period needs independent average fitting without oracles')
     run = Run(cfg)
     checkpoint = args.output / 'checkpoint.pt.gz'
     log = args.output / 'trace.jsonl'
@@ -332,7 +389,7 @@ def main():
     with log.open('a', buffering=1) as stream:
         if not args.resume:
             print(json.dumps(run.metrics()), file=stream)
-        for fit in range(run.clock // cfg.batch + 1, args.fits + 1):
+        for fit in range(run.clock // (cfg.batch * cfg.average_period) + 1, args.fits + 1):
             run.update()
             snapshot = fit % args.checkpoint_every == 0 or fit == args.fits
             if snapshot or fit % args.report_every == 0:

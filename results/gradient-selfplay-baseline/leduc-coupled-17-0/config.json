@@ -1,0 +1,14 @@
+{
+  "game": "leduc",
+  "seed": 0,
+  "batch": 17,
+  "mode": "adam",
+  "variant": "coupled",
+  "steps": 16,
+  "lr": 0.001,
+  "anneal": 0.0,
+  "cosine_fit": false,
+  "average_both_contexts": false,
+  "ablation": "none",
+  "observer": true
+}

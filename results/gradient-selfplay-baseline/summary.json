@@ -360,6 +360,26 @@
     }
   },
   {
+    "name": "kuhn13-adam-1-42",
+    "iteration": 256,
+    "tail_current": 0.00036306218842017957,
+    "tail_average": 0.0025606376516363882,
+    "current": 0.00025679601205879504,
+    "average": 0.0014291453848687477,
+    "detached": 3.74633859080431e-05,
+    "seconds": 15.051562776003266,
+    "fit_seconds": 8.439393732027384,
+    "fit_steps": 4096,
+    "rm_ratio": 4.4353508190927435,
+    "avg_ratio": 0.12931880731770057,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.00036306218842017957,
+      "average": 0.0015335272309404263,
+      "detached": 4.3472626598289876e-05
+    }
+  },
+  {
     "name": "kuhn13-adam-17-0",
     "iteration": 4352,
     "tail_current": 0.00010777849226112357,
@@ -377,6 +397,26 @@
       "current": 0.001891443602440472,
       "average": 0.009330290255078331,
       "detached": 0.0006819232151360627
+    }
+  },
+  {
+    "name": "kuhn13-adam-17-42",
+    "iteration": 4352,
+    "tail_current": 7.881189095478025e-05,
+    "tail_average": 0.00011912122434097616,
+    "current": 3.270732092239964e-05,
+    "average": 2.896148447839586e-05,
+    "detached": 1.1499523275976253e-07,
+    "seconds": 15.490081045005354,
+    "fit_seconds": 8.736805578984786,
+    "fit_steps": 4096,
+    "rm_ratio": 4.4175925156293285,
+    "avg_ratio": 0.054280040152112186,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.0011734822126466676,
+      "average": 0.006111518082172376,
+      "detached": 0.00033003797352616077
     }
   },
   {
@@ -400,6 +440,26 @@
     }
   },
   {
+    "name": "kuhn13-analytic-1-42",
+    "iteration": 256,
+    "tail_current": 2.983724378680108e-16,
+    "tail_average": 1.066736400601176e-09,
+    "current": 2.42861286636753e-16,
+    "average": 4.925039751024762e-10,
+    "detached": 4.925041485748238e-10,
+    "seconds": 6.809954779993859,
+    "fit_seconds": 0.7995042159891455,
+    "fit_steps": 0,
+    "rm_ratio": 4.99804736129481e-10,
+    "avg_ratio": 5.730597248152827e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.249000902703301e-16,
+      "average": 5.041834727492756e-10,
+      "detached": 5.041836045882597e-10
+    }
+  },
+  {
     "name": "kuhn13-analytic-17-0",
     "iteration": 4352,
     "tail_current": 2.983724378680108e-16,
@@ -417,6 +477,26 @@
       "current": 1.734723475976807e-16,
       "average": 2.370929286232837e-10,
       "detached": 2.370929286232837e-10
+    }
+  },
+  {
+    "name": "kuhn13-analytic-17-42",
+    "iteration": 4352,
+    "tail_current": 2.7755575615628914e-16,
+    "tail_average": 5.134781488891349e-16,
+    "current": 2.0122792321330962e-16,
+    "average": 5.134781488891349e-16,
+    "detached": 3.7470027081099033e-16,
+    "seconds": 7.183030033003888,
+    "fit_seconds": 0.821451502997661,
+    "fit_steps": 0,
+    "rm_ratio": 1.0338663053346278e-08,
+    "avg_ratio": 1.8561976324752327e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.1102230246251565e-16,
+      "average": 5.041836184660475e-10,
+      "detached": 5.041836184660475e-10
     }
   },
   {
@@ -480,6 +560,26 @@
     }
   },
   {
+    "name": "kuhn13-tabular-1-42",
+    "iteration": 256,
+    "tail_current": 2.706168622523819e-16,
+    "tail_average": 1.0667365601957357e-09,
+    "current": 1.5265566588595902e-16,
+    "average": 4.925042179637629e-10,
+    "detached": 4.925042179637629e-10,
+    "seconds": 5.083894611001597,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.1796119636642288e-16,
+      "average": 5.041835629548963e-10,
+      "detached": 5.041835629548963e-10
+    }
+  },
+  {
     "name": "kuhn13-tabular-17-0",
     "iteration": 4352,
     "tail_current": 2.706168622523819e-16,
@@ -497,6 +597,526 @@
       "current": 2.706168622523819e-16,
       "average": 2.37092977195541e-10,
       "detached": 2.3709301882890443e-10
+    }
+  },
+  {
+    "name": "kuhn13-tabular-17-42",
+    "iteration": 4352,
+    "tail_current": 2.636779683484747e-16,
+    "tail_average": 5.689893001203927e-16,
+    "current": 1.6653345369377348e-16,
+    "average": 4.510281037539698e-16,
+    "detached": 4.0245584642661925e-16,
+    "seconds": 5.4544108970003435,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.1796119636642288e-16,
+      "average": 5.041835629548963e-10,
+      "detached": 5.041835629548963e-10
+    }
+  },
+  {
+    "name": "leduc-adam-1-0",
+    "iteration": 256,
+    "tail_current": 0.23794355349801544,
+    "tail_average": 0.4206793276087505,
+    "current": 0.2269140439099859,
+    "average": 0.38290814052337885,
+    "detached": 0.0919872202632463,
+    "seconds": 27.035667406002176,
+    "fit_seconds": 17.138472082908265,
+    "fit_steps": 4096,
+    "rm_ratio": 2.107916658277171,
+    "avg_ratio": 5.233283473956471,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.1961391137019587,
+      "average": 0.37564984539343116,
+      "detached": 0.09255267248231104
+    }
+  },
+  {
+    "name": "leduc-adam-1-42",
+    "iteration": 256,
+    "tail_current": 0.26566134904963434,
+    "tail_average": 0.31687459122946726,
+    "current": 0.1970558434205848,
+    "average": 0.2622556895625787,
+    "detached": 0.05989483678659513,
+    "seconds": 30.41406145399378,
+    "fit_seconds": 20.262127016074373,
+    "fit_steps": 4096,
+    "rm_ratio": 1.7542295181183656,
+    "avg_ratio": 5.237093902666883,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.14121424877917568,
+      "average": 0.2436865900431591,
+      "detached": 0.060188690860286546
+    }
+  },
+  {
+    "name": "leduc-adam-17-0",
+    "iteration": 4352,
+    "tail_current": 0.07475756087567906,
+    "tail_average": 0.19429285491564274,
+    "current": 0.047744991141854265,
+    "average": 0.17999330663360957,
+    "detached": 0.006178518212243269,
+    "seconds": 47.928205666990834,
+    "fit_seconds": 31.26886399797513,
+    "fit_steps": 4096,
+    "rm_ratio": 2.015242817090299,
+    "avg_ratio": 5.130229821486926,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.138967400675483,
+      "average": 0.14575828709414432,
+      "detached": 0.022379958250723718
+    }
+  },
+  {
+    "name": "leduc-adam-17-42",
+    "iteration": 4352,
+    "tail_current": 0.05928963437282671,
+    "tail_average": 0.16990270038334407,
+    "current": 0.05482275773520262,
+    "average": 0.14549491597076286,
+    "detached": 0.006258456003425967,
+    "seconds": 27.18566408699553,
+    "fit_seconds": 17.246534942052676,
+    "fit_steps": 4096,
+    "rm_ratio": 1.5012806207913068,
+    "avg_ratio": 4.263497714288205,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.14834547622461688,
+      "average": 0.14748789868492368,
+      "detached": 0.025903225943365568
+    }
+  },
+  {
+    "name": "leduc-analytic-1-0",
+    "iteration": 256,
+    "tail_current": 0.04268336182196158,
+    "tail_average": 0.002793397038440157,
+    "current": 0.04265469143436334,
+    "average": 0.002141801086309486,
+    "detached": 0.002141801086310853,
+    "seconds": 17.368634105005185,
+    "fit_seconds": 2.1177562388184015,
+    "fit_steps": 0,
+    "rm_ratio": 2.550894188804337e-13,
+    "avg_ratio": 5.199367267769173e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.038186823989967006,
+      "average": 0.0024977810531710935,
+      "detached": 0.002497781053175302
+    }
+  },
+  {
+    "name": "leduc-analytic-1-42",
+    "iteration": 256,
+    "tail_current": 0.035243550068756506,
+    "tail_average": 0.0027307527829859707,
+    "current": 0.027362215759314162,
+    "average": 0.0022748142120835174,
+    "detached": 0.00227481421210279,
+    "seconds": 9.432619333005277,
+    "fit_seconds": 1.0569950678909663,
+    "fit_steps": 0,
+    "rm_ratio": 2.322508756798783e-13,
+    "avg_ratio": 6.443098266557189e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.034529985224306996,
+      "average": 0.00204925292689305,
+      "detached": 0.002049252926903465
+    }
+  },
+  {
+    "name": "leduc-analytic-17-0",
+    "iteration": 4352,
+    "tail_current": 0.0062066994864075214,
+    "tail_average": 2.5630518854961176e-05,
+    "current": 0.004141872416718213,
+    "average": 2.3276833015905413e-05,
+    "detached": 2.32768330189273e-05,
+    "seconds": 15.052211344998796,
+    "fit_seconds": 1.8811090579401935,
+    "fit_steps": 0,
+    "rm_ratio": 1.3788394587465701e-12,
+    "avg_ratio": 6.433535970906952e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.03697350003743635,
+      "average": 0.0021916122959939194,
+      "detached": 0.002191612295994856
+    }
+  },
+  {
+    "name": "leduc-analytic-17-42",
+    "iteration": 4352,
+    "tail_current": 0.005131983396867976,
+    "tail_average": 1.9440911189251564e-05,
+    "current": 0.0038404449462455387,
+    "average": 1.535443503238726e-05,
+    "detached": 1.5354435031991742e-05,
+    "seconds": 10.3418480620021,
+    "fit_seconds": 1.133765472084633,
+    "fit_steps": 0,
+    "rm_ratio": 2.0603534181768526e-12,
+    "avg_ratio": 7.962880708040262e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.04089228336912136,
+      "average": 0.0018952631322301586,
+      "detached": 0.001895263132230554
+    }
+  },
+  {
+    "name": "leduc-both-contexts-17-0",
+    "iteration": 2176,
+    "tail_current": 0.0862093729185747,
+    "tail_average": 0.36075144479254584,
+    "current": 0.036972719546223685,
+    "average": 0.2989617113825695,
+    "detached": 0.009702893232773152,
+    "seconds": 22.647176704005687,
+    "fit_seconds": 14.769456836060272,
+    "fit_steps": 2048,
+    "rm_ratio": 1.6227780895667614,
+    "avg_ratio": 2.4631542584425175,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.1346655460940152,
+      "average": 0.1655852750788922,
+      "detached": 0.022325833405858433
+    }
+  },
+  {
+    "name": "leduc-coupled-17-0",
+    "iteration": 2176,
+    "tail_current": 0.09992137572538115,
+    "tail_average": 0.15936453715911678,
+    "current": 0.05187908915455455,
+    "average": 0.12159819882609171,
+    "detached": 0.009637955074331968,
+    "seconds": 24.026486346992897,
+    "fit_seconds": 14.65958913891518,
+    "fit_steps": 2048,
+    "rm_ratio": 1.4487865894709842,
+    "avg_ratio": 2.53884409666111,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.18411531917124405,
+      "average": 0.14888399756217813,
+      "detached": 0.02562187523191224
+    }
+  },
+  {
+    "name": "leduc-exact-average-17-0",
+    "iteration": 2176,
+    "tail_current": 0.058257268618961966,
+    "tail_average": 0.07108496671105435,
+    "current": 0.04298100938095819,
+    "average": 0.027763698830529163,
+    "detached": 0.005703752439495582,
+    "seconds": 31.291158109001117,
+    "fit_seconds": 18.062178698965,
+    "fit_steps": 2048,
+    "rm_ratio": 2.120762228827629,
+    "avg_ratio": 6.851702636952544,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.11386335691387607,
+      "average": 0.13523213215743501,
+      "detached": 0.023686117704461135
+    }
+  },
+  {
+    "name": "leduc-exact-both-17-0",
+    "iteration": 2176,
+    "tail_current": 0.026064566531792698,
+    "tail_average": 0.0329232735944691,
+    "current": 0.009731274528500308,
+    "average": 0.018252499836029036,
+    "detached": 0.00015583989230370104,
+    "seconds": 17.032038844001363,
+    "fit_seconds": 9.747638180939248,
+    "fit_steps": 2048,
+    "rm_ratio": 15.240293023173052,
+    "avg_ratio": 3.1261348393008412,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.08029977549406037,
+      "average": 0.1085464835976806,
+      "detached": 0.005058364738165073
+    }
+  },
+  {
+    "name": "leduc-exact-regret-17-0",
+    "iteration": 2176,
+    "tail_current": 0.020793738492745517,
+    "tail_average": 0.13527014005894916,
+    "current": 0.0109969427069894,
+    "average": 0.11701337552312233,
+    "detached": 0.00011714563493057939,
+    "seconds": 27.01670834799006,
+    "fit_seconds": 15.57868110286654,
+    "fit_steps": 2048,
+    "rm_ratio": 22.231288647331088,
+    "avg_ratio": 1.2113356052899404,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.10443058183056195,
+      "average": 0.153161023918003,
+      "detached": 0.0055391067488428855
+    }
+  },
+  {
+    "name": "leduc-no-auxiliary-17-0",
+    "iteration": 2176,
+    "tail_current": 0.0445039889490062,
+    "tail_average": 0.08479670110114601,
+    "current": 0.020760211505833973,
+    "average": 0.0639721021892901,
+    "detached": 0.007385242046053342,
+    "seconds": 18.828977131997817,
+    "fit_seconds": 8.003582665973227,
+    "fit_steps": 2048,
+    "rm_ratio": 1.1015157129743853,
+    "avg_ratio": 1.4756749208597497,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.10866520785618411,
+      "average": 0.19854028628629422,
+      "detached": 0.019980901459493453
+    }
+  },
+  {
+    "name": "leduc-precision-17-0",
+    "iteration": 2176,
+    "tail_current": 0.051860965023377746,
+    "tail_average": 0.0843765192488645,
+    "current": 0.029585425908215092,
+    "average": 0.07919665730545705,
+    "detached": 0.004026989586372966,
+    "seconds": 67.9587164689874,
+    "fit_seconds": 61.05433055695903,
+    "fit_steps": 16384,
+    "rm_ratio": 1.9598199947380521,
+    "avg_ratio": 1.919765140888667,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.10604015814739198,
+      "average": 0.1032568239650995,
+      "detached": 0.01413924344476096
+    }
+  },
+  {
+    "name": "leduc-precision-17-42",
+    "iteration": 2176,
+    "tail_current": 0.05115805720748328,
+    "tail_average": 0.09352465931635934,
+    "current": 0.013972385683490872,
+    "average": 0.07903985234768131,
+    "detached": 0.006099878376615138,
+    "seconds": 118.35336536800605,
+    "fit_seconds": 109.87646378511272,
+    "fit_steps": 16384,
+    "rm_ratio": 1.2925119620674095,
+    "avg_ratio": 1.159824131701943,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.07377181692371808,
+      "average": 0.08820819991726873,
+      "detached": 0.012496650164340761
+    }
+  },
+  {
+    "name": "leduc-residual-17-0",
+    "iteration": 2176,
+    "tail_current": 0.1103191359992576,
+    "tail_average": 0.09348043159414923,
+    "current": 0.09096798586384502,
+    "average": 0.09348043159414923,
+    "detached": 0.01931005216082017,
+    "seconds": 183.23302457699901,
+    "fit_seconds": 174.71462311701907,
+    "fit_steps": 32768,
+    "rm_ratio": 1.0113006688487332,
+    "avg_ratio": 1.7354121013240134,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.16715562553346264,
+      "average": 0.11049568559849066,
+      "detached": 0.030018941618259187
+    }
+  },
+  {
+    "name": "leduc-separate-17-0",
+    "iteration": 2176,
+    "tail_current": 0.03480747411164584,
+    "tail_average": 0.03519395694507363,
+    "current": 0.027575715643810214,
+    "average": 0.022630536717694882,
+    "detached": 0.006851073506319395,
+    "seconds": 133.4354995009926,
+    "fit_seconds": 125.99835211705067,
+    "fit_steps": 32768,
+    "rm_ratio": 1.3060614228658751,
+    "avg_ratio": 0.8950512673195645,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.09520595734809234,
+      "average": 0.04257608968962846,
+      "detached": 0.015601156573711347
+    }
+  },
+  {
+    "name": "leduc-separate-17-42",
+    "iteration": 2176,
+    "tail_current": 0.03357881831920936,
+    "tail_average": 0.03901446459973465,
+    "current": 0.017733697039459137,
+    "average": 0.02199653321525657,
+    "detached": 0.004444158834387486,
+    "seconds": 182.9475977080001,
+    "fit_seconds": 175.14511636501993,
+    "fit_steps": 32768,
+    "rm_ratio": 1.3160146863154667,
+    "avg_ratio": 0.46962101110438503,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.09088742272990258,
+      "average": 0.029081125444506015,
+      "detached": 0.011926931132549785
+    }
+  },
+  {
+    "name": "leduc-tabular-1-0",
+    "iteration": 256,
+    "tail_current": 0.037536823066859536,
+    "tail_average": 0.002784353038996004,
+    "current": 0.02831235843208444,
+    "average": 0.0021570687792795903,
+    "detached": 0.0021570687792796216,
+    "seconds": 8.393081874004565,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.036973568997206954,
+      "average": 0.002191621394452059,
+      "detached": 0.002191621394452087
+    }
+  },
+  {
+    "name": "leduc-tabular-1-42",
+    "iteration": 256,
+    "tail_current": 0.07889252884692144,
+    "tail_average": 0.002702346336797015,
+    "current": 0.038527437755975835,
+    "average": 0.001839963912981711,
+    "detached": 0.001839963912981725,
+    "seconds": 5.259772360994248,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.04089228371811861,
+      "average": 0.0018952631443941922,
+      "detached": 0.0018952631443941784
+    }
+  },
+  {
+    "name": "leduc-tabular-17-0",
+    "iteration": 4352,
+    "tail_current": 0.006206633438825271,
+    "tail_average": 2.5631038361596803e-05,
+    "current": 0.004141802007081745,
+    "average": 2.327719925569044e-05,
+    "detached": 2.327719925561758e-05,
+    "seconds": 6.04209205499501,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.036973568997206954,
+      "average": 0.002191621394452059,
+      "detached": 0.002191621394452087
+    }
+  },
+  {
+    "name": "leduc-tabular-17-42",
+    "iteration": 4352,
+    "tail_current": 0.005132019293228405,
+    "tail_average": 1.9440908852440264e-05,
+    "current": 0.0038404536742009804,
+    "average": 1.535428961408833e-05,
+    "detached": 1.5354289614064043e-05,
+    "seconds": 5.8744933959969785,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.04089228371811861,
+      "average": 0.0018952631443941922,
+      "detached": 0.0018952631443941784
+    }
+  },
+  {
+    "name": "leduc-tabular-long-17-0",
+    "iteration": 16388,
+    "tail_current": 1.5075643661766058e-06,
+    "tail_average": 1.3879067385647037e-07,
+    "current": 7.35774892599711e-07,
+    "average": 1.1012396970017102e-07,
+    "detached": 1.1012396962384319e-07,
+    "seconds": 6.464558589999797,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.036973568997206954,
+      "average": 0.002191621394452059,
+      "detached": 0.002191621394452087
+    }
+  },
+  {
+    "name": "leduc-tabular-long-17-42",
+    "iteration": 16388,
+    "tail_current": 7.266059271031355e-07,
+    "tail_average": 6.526354155017566e-08,
+    "current": 3.825156614511993e-07,
+    "average": 4.9927066300692324e-08,
+    "detached": 4.9927066540084164e-08,
+    "seconds": 5.998688324994873,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.04089228371811861,
+      "average": 0.0018952631443941922,
+      "detached": 0.0018952631443941784
     }
   },
   {
