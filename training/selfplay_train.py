@@ -44,7 +44,7 @@ import torch
 from cfr_optimizer import SCHEDULES, step
 from generic_neural_tree import forward, policy as regret_matching, realization
 from selfplay_game import Chart
-from selfplay_net import SelfplayNNUE, inference_costs, parameter_count, policy_scores, rollout
+from selfplay_net import SelfplayNNUE, analytic_fit, inference_costs, parameter_count, policy_scores, rollout
 
 MILESTONES = (1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6)
 WEIGHTS = dict(policy=1., regret=.25, average=.75, value=.5, cfv=1., belief=.05)
@@ -53,7 +53,7 @@ WEIGHTS = dict(policy=1., regret=.25, average=.75, value=.5, cfv=1., belief=.05)
 @dataclass
 class Config:
     game: str
-    mode: str = 'gradient'           # 'gradient' or 'tabular'
+    mode: str = 'gradient'           # 'gradient', 'analytic' (exact finite chart) or 'tabular'
     width: int = 64
     variant: str = 'D'
     seed: int = 0
@@ -223,7 +223,7 @@ class Learner:
         self.t += 1
         t = self.t
         clock = perf_counter()
-        if cfg.mode == 'gradient' and t > 1:
+        if cfg.mode in ('gradient', 'analytic') and t > 1:
             p, r, x = self.decode()
         else:
             p, r, x = self.p, self.r, self.x
@@ -243,10 +243,17 @@ class Learner:
             self.average_mass = fade*self.average_mass + 1.
             reach = c.reach(p)
             targets = c.targets(p, reach)
-            d = self.data(p, r, x, targets, c.ranges(reach))
-            self.last = (d, before, (p, r, x), targets)
-            info['steps_used'] = self.fit(d, before, (p, r, x))
-            self.stats['steps'] += info['steps_used']
+            if cfg.mode == 'analytic':
+                rank = analytic_fit(self.net, c, p, r/self.regret_scale, x/self.average_mass, targets)
+                if rank is None:
+                    raise RuntimeError('analytic chart rank exceeds the network width')
+                info['rank'] = rank
+                self.stats['steps'] += 1
+            else:
+                d = self.data(p, r, x, targets, c.ranges(reach))
+                self.last = (d, before, (p, r, x), targets)
+                info['steps_used'] = self.fit(d, before, (p, r, x))
+                self.stats['steps'] += info['steps_used']
         self.stats['train_seconds'] += perf_counter() - clock
         return info
 

@@ -204,3 +204,67 @@ def inference_costs(chart, net, repeats=200):
     refresh = (perf_counter() - clock)/repeats
     return dict(single=single, batched=batched, batched_rows=len(chart.seat), incremental_update=incremental,
                 full_accumulator_refresh=refresh)
+
+
+@torch.no_grad()
+def analytic_fit(net, chart, p, regret, average, targets, coupling_seed=411):
+    """Exact finite-chart projection (generalises Codex's `factor_supervised`, PR #49, to T types).
+
+    Two sub-charts share the clipped trunk's linear region. The belief
+    sub-chart holds an SVD of the masked log-belief logits (rank <= number
+    of observations, so it fits 13-card Kuhn's 169 channels in at most 4
+    coordinates). The strategic sub-chart holds an SVD of the concatenated
+    policy scores, value, CFVs and regret/average memories. Every head is a
+    linear readout of its sub-chart. Beliefs feed layer 2 through a small
+    random coupling into the strategic coordinates, compensated in the chart
+    on the fitted distribution (Codex's construction). The fit ignores range
+    inputs, so it does not generalise across ranges at a fixed public
+    history. Returns the total chart rank, or None if it exceeds the width.
+    """
+    O, T, A = len(chart.seat), chart.types, chart.width
+    width = net.dense1.out_features
+
+    def chart_of(y):
+        mean = y.mean(0)
+        u, s, v = np.linalg.svd(y - mean, full_matrices=False)
+        rank = int(np.sum(s > 1e-13*max(1., s[0] if len(s) else 1.)))
+        coords = u[:, :rank]*s[:rank]
+        scale = np.maximum(np.abs(coords).max(0), 1e-15)/.23
+        h = coords/scale + .5
+        factors = (v[:rank]*scale[:, None]).T
+        return h, factors, mean - .5*factors.sum(1), rank
+
+    heads = [(net.policy, policy_scores(chart, p).reshape(O, -1)), (net.value, targets.value[:, None]),
+             (net.cfv, targets.cfv.reshape(O, -1)), (net.regret, chart.dense(regret).reshape(O, -1)),
+             (net.average, chart.dense(average).reshape(O, -1))]
+    hs, fs, bs, ds = chart_of(np.concatenate([t for _, t in heads], axis=1))
+    if net.belief is not None:
+        logb = np.where(chart.valid, np.log(np.maximum(targets.joint, 1e-30)), 0.).reshape(O, -1)
+        hb, fb, bb, db = chart_of(logb)
+    else:
+        hb, fb, bb, db = np.zeros((O, 0)), None, None, 0
+    if db + ds > width:
+        return None
+    for param in net.parameters():
+        param.zero_()
+    path = torch.as_tensor([chart.tokens[2*o][0] for o in range(O)])
+    code = np.zeros((O, ACCUMULATOR))
+    code[:, :db] = hb
+    code[:, db:db+ds] = hs
+    if net.variant in 'BD' and ds:
+        coupling = np.random.default_rng(coupling_seed).uniform(-.025, .025, (ds, T*T))
+        net.dense2.weight[db:db+ds, width:] = torch.as_tensor(coupling)
+        code[:, db:db+ds] = hs - targets.joint.reshape(O, -1) @ coupling.T
+    net.transform.weight[path] = torch.as_tensor(code)
+    net.dense1.weight[:, :width] = torch.eye(width, dtype=torch.float64)
+    net.dense2.weight[:, :width] = torch.eye(width, dtype=torch.float64)
+    k = 0
+    for head, target in heads:
+        n = head.out_features
+        head.weight[:, db:db+ds] = torch.as_tensor(fs[k:k+n])
+        head.bias.copy_(torch.as_tensor(bs[k:k+n]))
+        k += n
+    if db:
+        net.belief.weight[:, :db] = torch.as_tensor(fb)
+        net.belief.bias.copy_(torch.as_tensor(bb))
+    return db + ds

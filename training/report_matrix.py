@@ -12,21 +12,27 @@ from pathlib import Path
 import numpy as np
 
 BUDGETS = (0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024)
-FAMILIES = ('cfr+', 'cfr+-current', 'pdcfr+', 'certified', 'nested-d1', 'nested-d2')
-TARGETS = (1e-2, 3e-3, 1e-3)
-LABELS = dict(pennies='MP', rps='RPS', perturbed='RPS*', kuhn='KP', leduc='LP')
+FAMILIES = ('cfr+', 'cfr+-current', 'pdcfr+', 'certified', 'nested-d1', 'nested-d2', 'resume', 'resume-certified')
+TARGETS = (1e-2, 1e-3, 1e-4, 1e-5, 1e-6)
+LABELS = {'pennies': 'MP', 'rps': 'RPS', 'perturbed': 'RPS*', 'kuhn': 'KP-3', 'kuhn13': 'KP-13', 'leduc': 'LP',
+          'kuhn-generic': 'KP-3 (generic learner)', 'leduc-generic': 'LP (generic learner)'}
 UNITS = dict(leduc='BB/hand')
 TRAIN_PASSES = 7                        # tree passes per analytic training iteration (Codex's accounting)
 
 
 def load(runs):
     rows = []
-    for p in sorted(Path(runs).glob('matrix-*.jsonl.gz')):
-        try:
-            with gzip.open(p, 'rt') as s:
-                rows += [json.loads(l) for l in s if l.strip()]
-        except EOFError:
-            pass
+    for d in runs:
+        for p in sorted(Path(d).glob('matrix-*.jsonl.gz')):
+            try:
+                with gzip.open(p, 'rt') as s:
+                    rows += [json.loads(l) for l in s if l.strip()]
+            except EOFError:
+                pass
+    for r in rows:
+        # The generic learner's KP-3 / LP rows are a cross-check, kept apart from Codex's learner.
+        if r.get('learner') == 'generic-analytic' and r['game'] != 'kuhn13':
+            r['game'] = r['game'] + '-generic'
     return rows
 
 
@@ -142,9 +148,10 @@ def plot(summary, output):
                     im = ax.imshow(np.maximum(m, 1e-14), origin='lower', norm=LogNorm(1e-8, 1.), cmap='viridis',
                                    aspect='auto')
                     x = np.arange(len(BUDGETS))
-                    cs = ax.contour(x, x, np.log10(np.maximum(m, 1e-16)), levels=np.log10(sorted(TARGETS)),
-                                    colors=['w', 'orange', 'r'], linewidths=1.)
-                    ax.clabel(cs, fmt={np.log10(t): f'{t*1e3:g}m' for t in TARGETS}, fontsize=6)
+                    levels = np.log10(sorted(TARGETS))
+                    cs = ax.contour(x, x, np.log10(np.maximum(m, 1e-16)), levels=levels,
+                                    colors=['w', 'c', 'y', 'orange', 'r'], linewidths=.9)
+                    ax.clabel(cs, fmt={np.log10(t): f'{t:g}' for t in TARGETS}, fontsize=5)
                     ax.set_xticks(x[::2])
                     ax.set_xticklabels(BUDGETS[::2], fontsize=6)
                     ax.set_yticks(x[::2])
@@ -179,9 +186,100 @@ def markdown(summary):
     return '\n'.join(lines)
 
 
+CORE = ('cfr+', 'pdcfr+', 'certified', 'nested-d2', 'resume', 'resume-certified')
+
+
+def substitution(summary):
+    """Training/search substitution per game: frontiers, halving budgets, relative reductions."""
+    out = {}
+    for game, res in summary.items():
+        for key, e in res.items():
+            if not key.startswith('pdcfr+'):
+                continue
+            entry = {}
+            for fam in CORE:
+                if fam not in e['families']:
+                    continue
+                m = np.array(e['families'][fam]['matrix'])
+                frontier = {}
+                for tau in TARGETS:
+                    frontier[f'{tau:g}'] = [next((BUDGETS[k] for k in range(len(BUDGETS)) if m[j, k] <= tau), None)
+                                            for j in range(len(BUDGETS))]
+                halving = [next((BUDGETS[k] for k in range(1, len(BUDGETS)) if m[j, k] <= m[j, 0]/2), None)
+                           for j in range(len(BUDGETS))]
+                tenfold = [next((BUDGETS[k] for k in range(1, len(BUDGETS)) if m[j, k] <= m[j, 0]/10), None)
+                           for j in range(len(BUDGETS))]
+                ratio = (m/np.maximum(m[:, :1], 1e-16)).tolist()
+                # Economic cutoff: first budget after which one more doubling improves by under 10%.
+                cutoff = []
+                for j in range(len(BUDGETS)):
+                    c = None
+                    for k in range(1, len(BUDGETS) - 1):
+                        if all(m[j, kk+1] >= .9*m[j, kk] for kk in range(k, len(BUDGETS) - 1)):
+                            c = BUDGETS[k]
+                            break
+                    cutoff.append(c)
+                entry[fam] = dict(frontier=frontier, halving=halving, tenfold=tenfold, ratio=ratio, cutoff=cutoff)
+            out[f'{game}/{key}'] = entry
+    return out
+
+
+def write_csv(summary, output):
+    """Publish every numerical matrix as CSV (rows: training iterations, columns: search iterations)."""
+    d = output/'matrices'
+    d.mkdir(exist_ok=True)
+    for game, res in summary.items():
+        for key, e in res.items():
+            for fam, f in e['families'].items():
+                name = f'{game}-{key.replace("/", "-")}-{fam}.csv'
+                lines = ['train\\search,' + ','.join(str(b) for b in BUDGETS)]
+                lines += [f'{BUDGETS[j]},' + ','.join(f'{v:.6e}' for v in row) for j, row in enumerate(f['matrix'])]
+                (d/name).write_text('\n'.join(lines) + '\n')
+
+
+def plot_curves(summary, output):
+    """Exploitability against search work per checkpoint, and against training work per search budget."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    for game, res in summary.items():
+        key = 'pdcfr+/average'
+        if key not in res:
+            continue
+        fams = [f for f in ('cfr+', 'certified', 'resume', 'nested-d2') if f in res[key]['families']]
+        fig, axes = plt.subplots(2, len(fams), figsize=(3.6*len(fams), 6.4), squeeze=False)
+        cmap = plt.get_cmap('viridis')
+        for c, fam in enumerate(fams):
+            f = res[key]['families'][fam]
+            m = np.array(f['matrix'])
+            w = np.array(f['work'])
+            for j, t in enumerate(BUDGETS):
+                axes[0, c].plot(np.maximum(w[j, 1:], 1), np.maximum(m[j, 1:], 1e-16), color=cmap(j/11), lw=1,
+                                label=f'train {t}' if j % 3 == 0 else None)
+                axes[0, c].scatter([1], [max(m[j, 0], 1e-16)], color=cmap(j/11), s=6)
+            for k, b in enumerate(BUDGETS):
+                axes[1, c].plot(np.array(BUDGETS[1:]), np.maximum(m[1:, k], 1e-16), color=plt.get_cmap('plasma')(k/11),
+                                lw=1, label=f'search {b}' if k % 3 == 0 else None)
+            for ax in axes[:, c]:
+                ax.set_xscale('log'); ax.set_yscale('log'); ax.grid(alpha=.3, which='both')
+                for tau in TARGETS:
+                    ax.axhline(tau, color='k', lw=.4, ls=':')
+            axes[0, c].set_title(f'{fam}', fontsize=8)
+            axes[0, c].set_xlabel('search work (history visits)', fontsize=7)
+            axes[1, c].set_xlabel('training iterations', fontsize=7)
+        axes[0, 0].set_ylabel('exploitability (per checkpoint)', fontsize=7)
+        axes[1, 0].set_ylabel('exploitability (per search budget)', fontsize=7)
+        axes[0, 0].legend(fontsize=5)
+        axes[1, 0].legend(fontsize=5)
+        fig.suptitle(f'{LABELS.get(game, game)}: PDCFR+ NNUE average policy', fontsize=9)
+        fig.tight_layout()
+        fig.savefig(output/f'curves-{game}.png', dpi=130)
+        plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--runs', type=Path, required=True)
+    parser.add_argument('--runs', type=Path, nargs='+', required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -190,7 +288,10 @@ def main():
     (args.output/'matrix-summary.json').write_text(json.dumps(dict(summary=summary, questions=questions(summary)),
                                                               indent=1))
     (args.output/'matrix-tables.md').write_text(markdown(summary))
+    (args.output/'substitution.json').write_text(json.dumps(substitution(summary), indent=1))
+    write_csv(summary, args.output)
     plot(summary, args.output)
+    plot_curves(summary, args.output)
 
 
 if __name__ == '__main__':
