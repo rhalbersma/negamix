@@ -27,7 +27,7 @@ The implementation lives in `training/negamix_nested.py`. The synthetic fixtures
 | Persistent search | Nondegrading incumbent by construction and audit. Explicit transfer rules. Keeping or discounting search-local regrets beats independent restarts, which plateau. Shown on Kuhn and on Leduc at depth ≥ 2 |
 | Iterative deepening | Implemented with per-row state transfer. Mixed: helps early blueprints, hurts some converged ones. Not established as beneficial |
 | Strategic scouts | Accept/reject/inconclusive by segment convexity. Settles 82% of Leduc certification decisions. 0.62× evaluations with identical deployed quality. No wall-clock gain at this implementation level |
-| Selective search | SELECTIVE_OUTCOME |
+| Selective search | Partial. Unequal per-branch budgets, certified re-search from unchanged inherited messages, and safety all hold. Optimizer traversals fall to 0.62–0.85× with unchanged median quality. **Total work falls only to 0.95–1.04×** because certification dominates, so the work-reduction criterion is not met |
 | Compute amplification over further training | Not established on converged Leduc. Single nested sweeps beat both measured training arms in **work units** on 26–41 of 216 earlier-stage Leduc configurations per readout, and on all three seeds for several converged Kuhn DCFR configurations. No nested configuration beats training in **wall time**, because the prototype's Python orchestration dominates |
 
 ## 1. Setting
@@ -229,7 +229,16 @@ Pruning composed maps at thresholds 10⁻⁴, 10⁻³, 10⁻² and 10⁻¹ kept 
 
 ### Selective search and the LP diagnostic
 
-SELECTIVE_DETAIL
+**Reduction and re-search.** Children off the opponent's current best-response path were first searched with 1 iteration (or pruned, with 0). They were re-searched at the full budget when their reduced subtree produced a certified acceptance. The runs used 4 persistent sweeps at depths 1 and 2 with budgets 4 and 16, on intermediate and converged readouts of all 30 PR #29 runs. Results relative to uniform budgets on Leduc:
+
+| Rule | Optimizer traversals | Total work | Median quality ratio | Quality range | No worse |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| reduce to 1, re-search | 0.70–0.85× | 1.00–1.04× | 1.0000 | 0.92–1.07 | 67–79% |
+| prune (0), re-search | 0.62–0.70× | 0.95–0.99× | 1.0000 | 0.90–1.07 | 62–79% |
+
+Re-search fired on 3,661 of 9,317 reduced Leduc children at depth 1 and budget 4, and on fewer at larger budgets. Every reduced or re-searched result kept its window invariant. Kuhn showed the same pattern with smaller savings (traversals 0.88–1.0×, identical quality). The reduction touches only local optimization, which is a small share of a nested sweep's work at this scale. Reducing certification and message work is the prerequisite for selective depth to pay off.
+
+LP_DETAIL
 
 ## Negative results and obstacles
 
