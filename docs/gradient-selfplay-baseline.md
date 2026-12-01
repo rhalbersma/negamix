@@ -55,3 +55,22 @@ With 128 Adam steps per fit and the decayed schedule, K=17 finished after 2,176 
 Perturbed RPS is the first rung where the neural run closely follows tabular near the numerical floor. The deployed averages stayed below 4.22e-12 over the final 32 fits across both seeds. The corresponding tabular averages were in the low 1e-15 range. The deployment-vs-detached gap is much larger in symmetric RPS, despite the identical network family and optimizer schedule.
 
 Claude's later stationary and self-play investigation published a stronger Gaussian initialization setting for Kuhn, with 64 Adam steps at 0.0003. Its two K=1 deployed averages were 0.00131 and 0.00199 after 1,024 strategic rounds in his architecture. The follow-up here reuses that setting with K=17 and a W64 root/root independent-head trunk, without repeating his learning-rate or capacity sweep. [Claude's initialization results](https://github.com/rhalbersma/negamix/blob/19c2216a8cdf6ab623d674e92c7d05643764da8d/results/gradient-nnue/init/summary.txt)
+
+### Kuhn-3
+
+The default K=17 branch passed on seed 0. Seed 42 finished at 0.000967 current and 0.00142 deployed average. Its detached average ended at 7.25e-6 and its last-32-fit worst value was 0.00280. The mean action-distribution changes when deploying the average under its own ranges were below (10^{-6}) in these runs. This points to average-head fitting or recurrent memory storage, rather than a large change caused by the different deployment ranges.
+
+Claude's 64-step setting ended at deployed averages of 0.000934 and 0.000757. Both seeds missed the sustained gate, with last-32-fit maxima of 0.00225 and 0.00131. The fixed 64-step setting charged 16,384 Adam steps per seed at 4,352 strategic iterations and cost about 37 seconds on each seed.
+
+```sh
+for seed in 0 42; do
+  python training/gradient_selfplay.py --game kuhn --seed "$seed" --batch 17 \
+    --steps 64 --lr .0003 --fits 256 --output "/tmp/kuhn-claude-$seed"
+  python training/gradient_selfplay.py --game kuhn --seed "$seed" --batch 17 \
+    --steps 128 --anneal .5 --cosine-fit --fits 128 --output "/tmp/kuhn-precision-$seed"
+done
+python training/gradient_selfplay.py --game kuhn --seed 42 --batch 17 \
+  --ablation exact-average --fits 256 --output /tmp/kuhn-exact-average-42
+```
+
+The annealed fit passed Kuhn-3 at 2,176 exact rounds and 16,384 Adam steps. Both final current readouts were below 4e-7. Final deployed averages were 1.06e-5 and 1.35e-5, with a worst sustained value of 2.42e-5 across the two seeds. The detached averages were below 6e-8. Observed wall time was about 34 seconds per seed. With exact average storage, seed 42 ended at 3.76e-6 deployed average and 1.09e-5 current. Its tail contained excursions to 0.00195. This control supports average-storage error as a contributor. The current head and the shared fit still affect the trajectory when average storage is exact.

@@ -20,6 +20,246 @@
     }
   },
   {
+    "name": "kuhn-adam-1-42",
+    "iteration": 256,
+    "tail_current": 0.024607246679578892,
+    "tail_average": 0.035263838522085394,
+    "current": 0.008173707111480896,
+    "average": 0.0199115335001281,
+    "detached": 0.001008322286948006,
+    "seconds": 15.456961386997136,
+    "fit_seconds": 8.064535833269474,
+    "fit_steps": 4096,
+    "rm_ratio": 0.9068588388458784,
+    "avg_ratio": 4.006374836526851,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.013301250719709251,
+      "average": 0.033186021205605834,
+      "detached": 0.0012644066222095018
+    }
+  },
+  {
+    "name": "kuhn-adam-17-0",
+    "iteration": 4352,
+    "tail_current": 7.55123978512448e-05,
+    "tail_average": 0.000258000942774686,
+    "current": 3.0093051162909112e-05,
+    "average": 0.00023991660332347425,
+    "detached": 7.010997387785212e-07,
+    "seconds": 16.570191462000366,
+    "fit_seconds": 8.94330328408978,
+    "fit_steps": 4096,
+    "rm_ratio": 1.988282126844873,
+    "avg_ratio": 0.008676660052688577,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.005096720414257246,
+      "average": 0.0135182005445788,
+      "detached": 0.0008187675373138581
+    }
+  },
+  {
+    "name": "kuhn-adam-17-42",
+    "iteration": 4352,
+    "tail_current": 0.0015311465015393488,
+    "tail_average": 0.002798141959725234,
+    "current": 0.0009671368780295175,
+    "average": 0.0014186224940606201,
+    "detached": 7.250439145768672e-06,
+    "seconds": 14.133866864998708,
+    "fit_seconds": 7.89379385508073,
+    "fit_steps": 4096,
+    "rm_ratio": 1.3207060249193936,
+    "avg_ratio": 0.1178452950295263,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.0043113860326266795,
+      "average": 0.008405155837977067,
+      "detached": 0.00043251307807057326
+    }
+  },
+  {
+    "name": "kuhn-analytic-1-0",
+    "iteration": 256,
+    "tail_current": 1.5126788710517758e-15,
+    "tail_average": 1.8736374812755585e-09,
+    "current": 1.0894063429134349e-15,
+    "average": 8.65044473552512e-10,
+    "detached": 8.650444874302998e-10,
+    "seconds": 7.102898327997536,
+    "fit_seconds": 0.816345886036288,
+    "fit_steps": 0,
+    "rm_ratio": 3.579832450052731e-10,
+    "avg_ratio": 3.111255412398421e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 9.159339953157541e-16,
+      "average": 8.855585778566599e-10,
+      "detached": 8.85558570917766e-10
+    }
+  },
+  {
+    "name": "kuhn-analytic-1-42",
+    "iteration": 256,
+    "tail_current": 1.6514567491299204e-15,
+    "tail_average": 9.461965863599708e-10,
+    "current": 2.2898349882893854e-16,
+    "average": 4.3685173534147026e-10,
+    "detached": 4.368518116693032e-10,
+    "seconds": 7.18799912200484,
+    "fit_seconds": 0.9656734610180138,
+    "fit_steps": 0,
+    "rm_ratio": 3.532165703701431e-10,
+    "avg_ratio": 3.1134008192356777e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.8735013540549517e-16,
+      "average": 4.4721136516212567e-10,
+      "detached": 4.4721149006221594e-10
+    }
+  },
+  {
+    "name": "kuhn-analytic-17-0",
+    "iteration": 4352,
+    "tail_current": 5.620504062164855e-16,
+    "tail_average": 1.85268467234323e-15,
+    "current": 2.5673907444456745e-16,
+    "average": 9.08995101411847e-16,
+    "detached": 3.191891195797325e-16,
+    "seconds": 7.084942353001679,
+    "fit_seconds": 0.8577805369277485,
+    "fit_steps": 0,
+    "rm_ratio": 1.3324094107511016e-08,
+    "avg_ratio": 3.31714470854964e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 4.579669976578771e-16,
+      "average": 5.164032812476904e-10,
+      "detached": 5.164032049198575e-10
+    }
+  },
+  {
+    "name": "kuhn-analytic-17-42",
+    "iteration": 4352,
+    "tail_current": 8.049116928532385e-16,
+    "tail_average": 3.2127078775090467e-15,
+    "current": 2.2898349882893854e-16,
+    "average": 1.9290125052862095e-15,
+    "detached": 2.1510571102112408e-16,
+    "seconds": 6.649584965009126,
+    "fit_seconds": 0.8143659991037566,
+    "fit_steps": 0,
+    "rm_ratio": 1.5659400811203066e-08,
+    "avg_ratio": 3.26749892026659e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.1102230246251565e-16,
+      "average": 4.661751262791114e-10,
+      "detached": 4.661752026069443e-10
+    }
+  },
+  {
+    "name": "kuhn-claude-17-0",
+    "iteration": 4352,
+    "tail_current": 0.000963226239386307,
+    "tail_average": 0.002253789934976519,
+    "current": 0.00023368937281422614,
+    "average": 0.0009338377672268444,
+    "detached": 8.83811479154839e-07,
+    "seconds": 36.79827299200406,
+    "fit_seconds": 30.29837510395737,
+    "fit_steps": 16384,
+    "rm_ratio": 0.19638811384547042,
+    "avg_ratio": 0.03188487771188265,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.00029188832824858513,
+      "average": 0.001012746032357438,
+      "detached": 1.531705349423068e-05
+    }
+  },
+  {
+    "name": "kuhn-claude-17-42",
+    "iteration": 4352,
+    "tail_current": 0.0006794110688465999,
+    "tail_average": 0.001307740149760872,
+    "current": 4.497659437871504e-06,
+    "average": 0.0007571465339079042,
+    "detached": 2.6960986004298526e-06,
+    "seconds": 36.84439620199555,
+    "fit_seconds": 30.61505079078779,
+    "fit_steps": 16384,
+    "rm_ratio": 2.1353422346870348,
+    "avg_ratio": 0.050219476976229006,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.0013335568533981296,
+      "average": 0.001854514870507723,
+      "detached": 9.515182554628576e-05
+    }
+  },
+  {
+    "name": "kuhn-exact-average-17-42",
+    "iteration": 4352,
+    "tail_current": 0.0016695533023439735,
+    "tail_average": 0.0019526117253883327,
+    "current": 1.0915420337258286e-05,
+    "average": 3.7556201787497523e-06,
+    "detached": 2.4679818132478104e-06,
+    "seconds": 14.144082882005023,
+    "fit_seconds": 7.990796990066883,
+    "fit_steps": 4096,
+    "rm_ratio": 0.9076234011141093,
+    "avg_ratio": 0.0570719141686678,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.0048040197684099395,
+      "average": 0.0011799642843728503,
+      "detached": 0.00036433157623852463
+    }
+  },
+  {
+    "name": "kuhn-precision-17-0",
+    "iteration": 2176,
+    "tail_current": 1.1071499560616482e-06,
+    "tail_average": 2.0261624773046383e-05,
+    "current": 3.725226015924288e-07,
+    "average": 1.0647428529277081e-05,
+    "detached": 5.942192082830644e-08,
+    "seconds": 33.6484703419992,
+    "fit_seconds": 28.2143044500408,
+    "fit_steps": 16384,
+    "rm_ratio": 1.8470124197819322,
+    "avg_ratio": 0.0002886546945227248,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.00018545069167858613,
+      "average": 0.0001954072447612823,
+      "detached": 4.5938778573145767e-05
+    }
+  },
+  {
+    "name": "kuhn-precision-17-42",
+    "iteration": 2176,
+    "tail_current": 8.39660708969181e-07,
+    "tail_average": 2.4138585500307896e-05,
+    "current": 2.9294919288991306e-07,
+    "average": 1.35307526982556e-05,
+    "detached": 5.3535649496838644e-08,
+    "seconds": 34.39082801199402,
+    "fit_seconds": 28.81766887808044,
+    "fit_steps": 16384,
+    "rm_ratio": 2.387134854987832,
+    "avg_ratio": 0.00027868026766729307,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.00014332605691445843,
+      "average": 0.001612449129313645,
+      "detached": 3.892667126682847e-05
+    }
+  },
+  {
     "name": "kuhn-tabular-1-0",
     "iteration": 256,
     "tail_current": 2.636779683484747e-16,
@@ -37,6 +277,226 @@
       "current": 1.3877787807814457e-16,
       "average": 5.164032118587514e-10,
       "detached": 5.16403239614327e-10
+    }
+  },
+  {
+    "name": "kuhn-tabular-1-42",
+    "iteration": 256,
+    "tail_current": 2.0122792321330962e-16,
+    "tail_average": 9.863195191139873e-10,
+    "current": 8.326672684688674e-17,
+    "average": 4.5537607712420325e-10,
+    "detached": 4.553761534520362e-10,
+    "seconds": 4.986686347998329,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 6.938893903907228e-17,
+      "average": 4.661751470957931e-10,
+      "detached": 4.661751887291565e-10
+    }
+  },
+  {
+    "name": "kuhn-tabular-17-0",
+    "iteration": 4352,
+    "tail_current": 2.0816681711721685e-16,
+    "tail_average": 1.1934897514720433e-15,
+    "current": 6.245004513516506e-17,
+    "average": 3.3306690738754696e-16,
+    "detached": 3.191891195797325e-16,
+    "seconds": 5.380598142000963,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.3877787807814457e-16,
+      "average": 5.164032118587514e-10,
+      "detached": 5.16403239614327e-10
+    }
+  },
+  {
+    "name": "kuhn-tabular-17-42",
+    "iteration": 4352,
+    "tail_current": 2.0122792321330962e-16,
+    "tail_average": 1.0824674490095276e-15,
+    "current": 2.0122792321330962e-16,
+    "average": 3.0531133177191805e-16,
+    "detached": 2.1510571102112408e-16,
+    "seconds": 5.056639432004886,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 6.938893903907228e-17,
+      "average": 4.661751470957931e-10,
+      "detached": 4.661751887291565e-10
+    }
+  },
+  {
+    "name": "kuhn13-adam-1-0",
+    "iteration": 256,
+    "tail_current": 0.0030740974566104834,
+    "tail_average": 0.002020606459238364,
+    "current": 0.0005362499505838156,
+    "average": 0.001143657831875436,
+    "detached": 0.000319584232469812,
+    "seconds": 15.111860791002982,
+    "fit_seconds": 8.566401299860445,
+    "fit_steps": 4096,
+    "rm_ratio": 0.9582652920457441,
+    "avg_ratio": 0.6993299484665607,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.0006362215952724001,
+      "average": 0.0011348841101609108,
+      "detached": 0.000345865015164315
+    }
+  },
+  {
+    "name": "kuhn13-adam-17-0",
+    "iteration": 4352,
+    "tail_current": 0.00010777849226112357,
+    "tail_average": 0.00010782804374482452,
+    "current": 1.530142644916299e-05,
+    "average": 9.968015802568064e-05,
+    "detached": 2.3687787904791424e-07,
+    "seconds": 20.32714804499119,
+    "fit_seconds": 11.614736763149267,
+    "fit_steps": 4096,
+    "rm_ratio": 4.838401388198905,
+    "avg_ratio": 0.014556963824444569,
+    "at_255": {
+      "iteration": 255,
+      "current": 0.001891443602440472,
+      "average": 0.009330290255078331,
+      "detached": 0.0006819232151360627
+    }
+  },
+  {
+    "name": "kuhn13-analytic-1-0",
+    "iteration": 256,
+    "tail_current": 3.469446951953614e-16,
+    "tail_average": 5.016340398622532e-10,
+    "current": 2.5673907444456745e-16,
+    "average": 2.3160063450378132e-10,
+    "detached": 2.3160065532046303e-10,
+    "seconds": 8.518476005003322,
+    "fit_seconds": 1.1760676251287805,
+    "fit_steps": 0,
+    "rm_ratio": 6.91406932511658e-10,
+    "avg_ratio": 5.532592987248318e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.942890293094024e-16,
+      "average": 2.3709290780660197e-10,
+      "detached": 2.3709288005102636e-10
+    }
+  },
+  {
+    "name": "kuhn13-analytic-17-0",
+    "iteration": 4352,
+    "tail_current": 2.983724378680108e-16,
+    "tail_average": 4.0939474033052647e-16,
+    "current": 2.1510571102112408e-16,
+    "average": 2.8449465006019636e-16,
+    "detached": 2.2898349882893854e-16,
+    "seconds": 7.244412960993941,
+    "fit_seconds": 0.8761396450572647,
+    "fit_steps": 0,
+    "rm_ratio": 9.870312818672933e-09,
+    "avg_ratio": 1.6016252120882457e-13,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.734723475976807e-16,
+      "average": 2.370929286232837e-10,
+      "detached": 2.370929286232837e-10
+    }
+  },
+  {
+    "name": "kuhn13-precision-17-0",
+    "iteration": 2176,
+    "tail_current": 2.3030548674390916e-07,
+    "tail_average": 6.29150317953131e-06,
+    "current": 6.097774170321646e-08,
+    "average": 3.5924982151117058e-06,
+    "detached": 2.2585813698461354e-08,
+    "seconds": 46.90543156399508,
+    "fit_seconds": 40.404447557913954,
+    "fit_steps": 16384,
+    "rm_ratio": 1.7933114181736196,
+    "avg_ratio": 0.00032669119153505316,
+    "at_255": {
+      "iteration": 255,
+      "current": 1.7743130041346367e-05,
+      "average": 0.0002096894757596668,
+      "detached": 4.8611975448017986e-06
+    }
+  },
+  {
+    "name": "kuhn13-precision-17-42",
+    "iteration": 2176,
+    "tail_current": 2.8211578097236956e-07,
+    "tail_average": 9.751793218000515e-06,
+    "current": 1.457465559490112e-07,
+    "average": 4.818868095925188e-06,
+    "detached": 2.617844611918496e-08,
+    "seconds": 35.78507882599661,
+    "fit_seconds": 30.269474428874673,
+    "fit_steps": 16384,
+    "rm_ratio": 2.3329713700595582,
+    "avg_ratio": 0.00039490894054847333,
+    "at_255": {
+      "iteration": 255,
+      "current": 6.3425821562948514e-06,
+      "average": 0.00042148826730110944,
+      "detached": 4.68157369627048e-06
+    }
+  },
+  {
+    "name": "kuhn13-tabular-1-0",
+    "iteration": 256,
+    "tail_current": 2.983724378680108e-16,
+    "tail_average": 5.016340606789349e-10,
+    "current": 1.942890293094024e-16,
+    "average": 2.3160069695382646e-10,
+    "detached": 2.3160067613714475e-10,
+    "seconds": 5.289929124002811,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 2.706168622523819e-16,
+      "average": 2.37092977195541e-10,
+      "detached": 2.3709301882890443e-10
+    }
+  },
+  {
+    "name": "kuhn13-tabular-17-0",
+    "iteration": 4352,
+    "tail_current": 2.706168622523819e-16,
+    "tail_average": 4.0245584642661925e-16,
+    "current": 1.3877787807814457e-16,
+    "average": 2.42861286636753e-16,
+    "detached": 2.3592239273284576e-16,
+    "seconds": 5.003291164000984,
+    "fit_seconds": 0,
+    "fit_steps": 0,
+    "rm_ratio": null,
+    "avg_ratio": null,
+    "at_255": {
+      "iteration": 255,
+      "current": 2.706168622523819e-16,
+      "average": 2.37092977195541e-10,
+      "detached": 2.3709301882890443e-10
     }
   },
   {

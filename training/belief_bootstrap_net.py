@@ -60,19 +60,21 @@ class BootstrapNNUE(NegamixB):
         if self.static_context:
             ranges=torch.full_like(ranges,1/self.channels)
         first=self.dense1(torch.cat((bags.reshape(-1,512),ranges),dim=1)).clamp(0,1)
-        log_b=(self.belief(first).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
-               if self.belief is not None and self.variant!='E' else None)
-        if self.variant=='D':
-            connected=log_b.exp()
-        elif self.variant=='B':
-            if exact is None:
-                raise ValueError('oracle variant requires an exact public posterior')
-            connected=exact
-        else:
-            connected=first.new_zeros((len(first),self.deals))
-        x=self.dense2(first if self.variant=='E' else torch.cat((first,connected),dim=1)).clamp(0,1)
         if self.variant=='E':
+            x=self.dense2(first).clamp(0,1)
             log_b=self.belief(x).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
+        else:
+            log_b=(self.belief(first).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
+                   if self.belief is not None else None)
+            if self.variant=='D':
+                connected=log_b.exp()
+            elif self.variant=='B':
+                if exact is None:
+                    raise ValueError('oracle variant requires an exact public posterior')
+                connected=exact
+            else:
+                connected=first.new_zeros((len(first),self.deals))
+            x=self.dense2(torch.cat((first,connected),dim=1)).clamp(0,1)
 
         def ranks(head):
             return None if head is None else head(x).reshape(-1,self.channels,self.actions)
@@ -86,8 +88,8 @@ class BootstrapNNUE(NegamixB):
     def probabilities(scores, legal, cutoff=CUT):
         active=(scores-cutoff).clamp_min(0)*legal[:,None]
         mass=active.sum(-1,keepdim=True)
-        return torch.where(mass>0.,active/mass.clamp_min(1e-300),
-                           (legal/legal.sum(1,keepdim=True))[:,None])
+        uniform=legal.to(scores.dtype)/legal.sum(1,keepdim=True)
+        return torch.where(mass>0.,active/mass.clamp_min(1e-300),uniform[:,None])
 
     def infer(self, public, ranges, exact=None, average=False):
         output=self(public,ranges,exact)

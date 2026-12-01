@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from belief_bootstrap_game import Benchmark
-from belief_bootstrap_net import rollout
+from belief_bootstrap_net import BootstrapNNUE, rollout
 from generic_neural_tree import policy
 from gradient_selfplay import Config, Run, advance
 from strategic_memory import strategic
@@ -92,6 +92,12 @@ class GradientTests(unittest.TestCase):
         p = rollout(run.game, run.net, average=True, root_average=True)[0]
         np.testing.assert_allclose(p, np.tile([.2, .8], (len(p), 1)), atol=1e-15)
 
+
+    def test_zero_scores_use_fp64_uniform_fallback(self):
+        scores = torch.zeros((1, 1, 3), dtype=torch.float64)
+        legal = torch.ones((1, 3), dtype=torch.bool)
+        readout = BootstrapNNUE.probabilities(scores, legal)
+        assert torch.equal(readout, torch.full_like(scores, 1. / 3.))
 
     def test_analytic_chart_average(self):
         run = Run(Config(game='kuhn', mode='analytic', batch=17))
