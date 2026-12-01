@@ -342,14 +342,452 @@ Remarks:
   rows compensate. `test_type_losses_are_not_additive` exhibits a Kuhn leak
   with "alone" loss 0 and marginal loss 0.017. The experiments report the
   marginal per-type loss φ(p) − φ(p with row i freed).
-* **Per-type certification.** Rowwise assembly certifies that changing one
-  type does not hurt *on average*. Certifying a per-type tolerance would need
-  per-row pinned bounds, i.e. one pinned stream per row. It is not done here.
+* **Per-type certification** (`Residual(type_tol=τ)`) is described in
+  Proposition D2 below.
+
+**Proposition D2 (per-type certificates and guard).** For a root policy p
+with witness value u ≥ φ(p), and any opponent witness y lowered into the game
+G_{p,−i} (every root row except i pinned to p),
+
+    M_i(p) = φ(p) − φ(p with row i freed) ≤ U_i(p) := u − min over x ∈ X(p_{−i}) of y'Ax.
+
+Suppose a candidate c is admitted, for strict replacement or for tolerated
+deployment, only if U_i(c) ≤ max(τ, U_i(a)) for every type i, where U_i(a)
+is the anchor's current bound. Then every deployed policy satisfies
+
+    M_i(d_t) ≤ max(τ, U_i⁰)
+
+for each type i, where U_i⁰ is the blueprint's certified type bound when it
+was the reference. Rare types carry this guarantee on their own scale.
+
+*Proof.* Bounds are best-so-far, so U_i(a) only decreases while a is the
+anchor. Each acceptance compares against the current anchor's bound, so the
+chain telescopes as in Proposition T1. ∎
+
+The guarantee is on certified *bounds*. When the blueprint's own type bound
+is loose, it does not stop an actual per-type loss from rising up to that
+bound. With τ = 0, a type whose certified bound is already 0 can never get
+worse. Each check costs one pinned game and one best response per type and
+opponent witness, which is charged as `types` work. The conditional loss of
+a type is M_i/P(type i), with P(type i) the type's prior (`Residual.prior`).
 
 ## 6. E — Experiments
 
-RESULTS
+All results come from deterministic enumeration with frozen networks.
+
+* **Fixtures.** Every game has 63 fixtures (`residual_inputs.py`):
+  * the 48 frozen readouts of PR #29/#30 (CFR+ and DCFR runs, 3 seeds,
+    stages early, intermediate, late and final, current and average heads);
+  * the exact Nash control;
+  * a *flip* (the row's costliest pure root action) and a *leak* (5% of that
+    row moved to it) injected into the Nash control and into each of the six
+    frozen-final averages.
+* **Groups.** "weak" is early and intermediate, "strong" is late and final.
+* **Kuhn-13.** 13-card Kuhn, with 1,405 histories (Leduc has 1,936) and 13
+  private types. Its blueprints are CFR+ after 16, 128 and 1,024 iterations,
+  plus the same controls.
+* **Accounting.** Work is charged in history visits: a CFR iteration costs
+  2|H|, a best response 2|H|, a pinned-game construction |H| and a bundle
+  evaluation 3|H|. Actual Δ is always the exact LP value of the *deployed*
+  root and is never used online.
+* **Raw baselines.** These are also charged one best response per decision
+  for their own readout (`eval`, under 1% of their work).
+* **Methods.** `full` is the controller with G = CFR+, P and B at weights
+  0.4/0.3/0.3. A stalled bundle cedes its share to the other streams.
+  `bundle` runs B alone, with l* from the blueprint's own opponent.
+* **Raw data.** Full tables for every game, group and method are in
+  `results/residual-refinement/tables.md`. Raw traces are in
+  `results/residual-refinement/raw/`.
+
+### 6.1 Safe resolving versus pinned safety (A)
+
+`run_residual_safety.py` covers all 63 fixtures of Kuhn and Leduc.
+
+* **Complete-safe root re-solve (frozen continuation).** F never rose; that
+  is by construction.
+  * Kuhn: Δ improved in 62 of 63 fixtures and never worsened.
+  * Leduc: Δ worsened in 31 of 63 and improved in 31. It worsened in 17 of
+    24 weak and 14 of 24 strong frozen blueprints, in 5 cases by more than
+    10×, and at most by 168×. It improved on all 14 corrupted fixtures, whose
+    continuation is near-Nash.
+* **Pinned-optimal root with the blueprint continuation.** F was worse than
+  the blueprint's in 51 of 63 Kuhn and 33 of 63 Leduc fixtures.
+* **Gadgets.** The exact LP solutions of the Resolve and Maxmargin gadgets
+  have minimum margins ≥ −2.2e-15 on all 63 Kuhn and 126 Leduc subgames.
+  CFR+ averages, which start from the blueprint, violate them:
+
+| iterations | Resolve: violated (Kuhn / Leduc) | worst margin | Maxmargin: violated (Kuhn / Leduc) | worst margin |
+|---|---|---|---|---|
+| 8 | 0.97 / 0.98 | −0.29 | 1.00 / 0.94 | −0.30 |
+| 64 | 0.90 / 0.88 | −0.038 | 0.95 / 0.79 | −0.032 |
+| 256 | 0.90 / 0.83 | −0.0075 | 0.90 / 0.58 | −0.014 |
+| 1024 | 0.90 / 0.79 | −0.0030 | 0.86 / 0.43 | −0.0017 |
+
+Resolve's constraints are tight at the blueprint, because alt is the
+blueprint's own CBV. Any inexact solve therefore violates some constraint
+with high probability. Maxmargin creates positive margins when they exist,
+and in Leduc 57% of subgames are safe by 1024 iterations.
+
+### 6.2 Anytime deployed quality (B, C)
+
+Values below are median actual Δ(deployed), with the fraction of fixtures
+worse than their blueprint in parentheses. Selected groups follow; every
+group is in `tables.md`.
+
+**kuhn, strong** (n = 24, blueprint median Δ = 1.9e-04, p90 = 5.5e-03)
+
+| method | 1e+03 | 1e+04 | 1e+05 | 1e+06 | worst deterioration | settle ≤ Δ_bp/10 | certification share |
+|---|---|---|---|---|---|---|---|
+| cfr+/raw | 6.4e-03 (1.00) | 8.0e-04 (0.75) | 3.2e-05 (0.50) | 5.8e-06 (0.50) | 5.6e-02 | 12/24 at 9e+04 | 0.00 |
+| dcfr/raw | 1.5e-02 (1.00) | 5.0e-04 (0.75) | 2.0e-05 (0.50) | 4.2e-06 (0.50) | 1.1e-01 | 12/24 at 2e+05 | 0.00 |
+| cfr+-prior/raw | 1.9e-04 (0.75) | 1.8e-05 (0.00) | 1.0e-05 (0.00) | 1.1e-06 (0.00) | 3.4e-04 | 24/24 at 4e+04 | 0.00 |
+| mmd-moving/raw | 1.4e-04 (0.75) | 2.1e-04 (0.75) | 1.0e-04 (0.50) | 9.9e-05 (0.50) | 1.2e-03 | 6/24 at 3e+04 | 0.00 |
+| cfr+/strict | 1.9e-04 (0.00) | 9.9e-05 (0.00) | 7.8e-05 (0.00) | 2.2e-06 (0.00) | 0.0e+00 | 12/24 at 4e+05 | 0.53 |
+| bundle/absolute@1e-05 | 1.9e-04 (0.00) | 1.9e-04 (0.00) | 1.9e-04 (0.00) | 1.9e-04 (0.00) | 0.0e+00 | 12/24 at 1e+03 | 0.25 |
+| full/union@1e-05 | 1.9e-04 (0.00) | 5.6e-17 (0.00) | 4.9e-17 (0.00) | 4.2e-17 (0.00) | 1.3e-07 | 24/24 at 7e+03 | 0.48 |
+
+**leduc, weak** (n = 24, blueprint median Δ = 1.4e-05, p90 = 2.9e-04)
+
+| method | 1e+03 | 1e+04 | 1e+05 | 1e+06 | 1e+07 | worst deterioration | settle ≤ Δ_bp/10 | certification share |
+|---|---|---|---|---|---|---|---|---|
+| cfr+/raw | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.9e-03 (0.96) | 1.8e-05 (0.50) | 1.9e-07 (0.04) | 2.7e-02 | 18/24 at 2e+06 | 0.00 |
+| dcfr/raw | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 7.0e-03 (1.00) | 5.0e-05 (0.62) | 1.1e-06 (0.21) | 6.7e-02 | 16/24 at 2e+06 | 0.00 |
+| cfr+-prior/raw | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.5e-05 (0.42) | 1.1e-05 (0.50) | 1.8e-06 (0.00) | 1.0e-04 | 7/24 at 5e+06 | 0.00 |
+| mmd-moving/raw | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.7e-05 (0.58) | 7.5e-05 (0.83) | 2.0e-05 (0.71) | 2.0e-03 | 0/24 | 0.00 |
+| cfr+/strict | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 3.0e-06 (0.00) | 0.0e+00 | 8/24 at 6e+06 | 0.47 |
+| bundle/absolute@1e-05 | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 0.0e+00 | 0/24 | 0.09 |
+| full/union@1e-05 | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 1.4e-05 (0.00) | 2.4e-06 (0.00) | 0.0e+00 | 7/24 at 6e+06 | 0.44 |
+
+**leduc, strong** (n = 24, blueprint median Δ = 8.1e-08, p90 = 1.7e-05)
+
+| method | 1e+03 | 1e+04 | 1e+05 | 1e+06 | 1e+07 | worst deterioration | settle ≤ Δ_bp/10 | certification share |
+|---|---|---|---|---|---|---|---|---|
+| cfr+/raw | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 1.9e-03 (1.00) | 1.5e-05 (0.83) | 2.5e-07 (0.58) | 1.1e-02 | 8/24 at 3e+06 | 0.00 |
+| dcfr/raw | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 9.8e-03 (1.00) | 5.3e-05 (0.96) | 1.1e-06 (0.67) | 7.1e-02 | 5/24 at 6e+06 | 0.00 |
+| cfr+-prior/raw | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 2.1e-07 (0.29) | 1.2e-06 (0.58) | 2.1e-07 (0.58) | 2.6e-06 | 7/24 at 3e+06 | 0.00 |
+| mmd-moving/raw | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 7.0e-06 (0.88) | 6.7e-05 (1.00) | 2.0e-05 (0.92) | 1.2e-04 | 0/24 | 0.00 |
+| cfr+/strict | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 0.0e+00 | 0/24 | 0.47 |
+| bundle/absolute@1e-05 | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 8.2e-08 (0.29) | 8.1e-08 (0.29) | 8.1e-08 (0.29) | 4.9e-09 | 0/24 | 0.07 |
+| full/union@1e-05 | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 8.1e-08 (0.00) | 8.1e-08 (0.29) | 8.1e-08 (0.29) | 1.4e-09 | 0/24 | 0.44 |
+
+**leduc, flip** (n = 7, blueprint median Δ = 1.2e-01, p90 = 1.2e-01)
+
+| method | 1e+03 | 1e+04 | 1e+05 | 1e+06 | 1e+07 | worst deterioration | settle ≤ Δ_bp/10 | certification share |
+|---|---|---|---|---|---|---|---|---|
+| cfr+/raw | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 6.3e-03 (0.00) | 3.6e-05 (0.00) | 4.3e-07 (0.00) | 0.0e+00 | 7/7 at 5e+04 | 0.00 |
+| dcfr/raw | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 6.9e-03 (0.00) | 6.0e-05 (0.00) | 1.3e-06 (0.00) | 0.0e+00 | 7/7 at 5e+04 | 0.00 |
+| cfr+-prior/raw | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 1.1e-01 (0.00) | 3.9e-02 (0.00) | 3.1e-04 (0.00) | 5.6e-17 | 7/7 at 2e+06 | 0.00 |
+| mmd-moving/raw | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 1.1e-01 (0.00) | 8.0e-02 (0.00) | 2.6e-03 (0.00) | 2.0e-06 | 7/7 at 5e+06 | 0.00 |
+| cfr+/strict | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 2.8e-03 (0.00) | 1.8e-05 (0.00) | 0.0e+00 | 7/7 at 3e+05 | 0.58 |
+| bundle/absolute@1e-05 | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 1.7e-08 (0.00) | 1.7e-08 (0.00) | 1.7e-08 (0.00) | 0.0e+00 | 7/7 at 8e+04 | 0.04 |
+| full/union@1e-05 | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 1.2e-01 (0.00) | 2.5e-08 (0.00) | 2.5e-08 (0.00) | 0.0e+00 | 7/7 at 3e+05 | 0.49 |
+
+**leduc, leak** (n = 7, blueprint median Δ = 2.5e-03, p90 = 2.5e-03)
+
+| method | 1e+03 | 1e+04 | 1e+05 | 1e+06 | 1e+07 | worst deterioration | settle ≤ Δ_bp/10 | certification share |
+|---|---|---|---|---|---|---|---|---|
+| cfr+/raw | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 1.9e-03 (0.00) | 1.2e-05 (0.00) | 2.5e-07 (0.00) | 7.8e-03 | 7/7 at 2e+05 | 0.00 |
+| dcfr/raw | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 2.6e-02 (1.00) | 5.2e-05 (0.00) | 1.1e-06 (0.00) | 4.5e-02 | 7/7 at 5e+05 | 0.00 |
+| cfr+-prior/raw | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 2.4e-03 (0.00) | 4.1e-05 (0.00) | 8.8e-06 (0.00) | 3.2e-11 | 7/7 at 3e+05 | 0.00 |
+| mmd-moving/raw | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 1.9e-03 (0.00) | 1.3e-03 (0.00) | 9.1e-05 (0.00) | 2.5e-06 | 7/7 at 1e+06 | 0.00 |
+| cfr+/strict | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 1.1e-05 (0.00) | 0.0e+00 | 7/7 at 2e+06 | 0.47 |
+| bundle/absolute@1e-05 | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 1.7e-08 (0.00) | 1.7e-08 (0.00) | 1.7e-08 (0.00) | 0.0e+00 | 7/7 at 5e+04 | 0.05 |
+| full/union@1e-05 | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 2.5e-03 (0.00) | 1.7e-08 (0.00) | 1.7e-08 (0.00) | 0.0e+00 | 7/7 at 3e+05 | 0.54 |
+
+**kuhn13, strong** (n = 4, blueprint median Δ = 1.9e-03, p90 = 4.0e-03)
+
+| method | 1e+03 | 1e+04 | 1e+05 | 1e+06 | 1e+07 | worst deterioration | settle ≤ Δ_bp/10 | certification share |
+|---|---|---|---|---|---|---|---|---|
+| cfr+/raw | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 1.2e-04 (0.00) | 2.7e-05 (0.00) | 1.2e-06 (0.00) | 2.6e-03 | 4/4 at 2e+05 | 0.00 |
+| dcfr/raw | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 8.6e-04 (0.50) | 1.4e-05 (0.00) | 1.5e-05 (0.25) | 3.7e-03 | 3/4 at 2e+05 | 0.00 |
+| cfr+-prior/raw | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 1.7e-03 (0.50) | 1.2e-04 (0.00) | 1.4e-05 (0.00) | 4.0e-04 | 4/4 at 2e+06 | 0.00 |
+| mmd-moving/raw | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 1.1e-03 (0.25) | 1.9e-04 (0.25) | 1.2e-04 (0.25) | 1.2e-03 | 2/4 at 1e+06 | 0.00 |
+| cfr+/strict | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 1.3e-04 (0.00) | 1.4e-05 (0.00) | 4.1e-06 (0.00) | 0.0e+00 | 4/4 at 6e+05 | 0.51 |
+| bundle/absolute@1e-05 | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 1.3e-04 (0.00) | 1.3e-04 (0.00) | 1.3e-04 (0.00) | 0.0e+00 | 1/4 at 4e+04 | 0.19 |
+| full/union@1e-05 | 1.9e-03 (0.00) | 1.9e-03 (0.00) | 3.2e-04 (0.00) | 9.7e-17 (0.00) | 9.7e-17 (0.00) | 0.0e+00 | 4/4 at 2e+05 | 0.54 |
+
+Findings:
+
+1. **Uncertified refinement is destructive at moderate budgets for every
+   generator.**
+   * Warm CFR+ and DCFR make 96–100% of Leduc blueprints worse at 1e5 work.
+     Transients reach 1e-2 to 7e-2, 10⁵× the strong blueprints' loss. The
+     Nash control is degraded to 1e-5.
+   * The statistics-preserving prior damps the transient by 10²–10⁴ but does
+     not remove it: up to 58% of Leduc fixtures are still worse.
+   * MMD with a blueprint or moving magnet degrades 58–100% of Leduc
+     fixtures. Its regularised fixed point is not Nash, and its last iterate
+     stays 1e-5 to 1e-4 away.
+   * In the matrix games and Kuhn, MMD and the prior are the best raw
+     generators, but they still degrade many fixtures at small budgets.
+2. **The certified controllers never deteriorate beyond ε, and the measured
+   deterioration is far smaller.**
+   * The worst realised deterioration in the whole grid at ε = 1e-5 is
+     1.3e-7 (Kuhn strong) and 1.4e-9 (Leduc strong).
+   * Strict rules show none at all.
+   * Leduc strong reports 29% "worse" fixtures under the union and absolute
+     rules. These are tolerated changes of at most 1.4e-9 on blueprints at
+     8e-8; the guarantee allowed 1e-5.
+3. **Early useful corrections.** Kuhn strong: the union rule improves 62% of
+   fixtures by 1e4 work (median Δ 6e-17) and reaches the exact root on all of
+   them by 1e6.
+   It settles at Δ ≤ Δ_bp/10 on 24 of 24 fixtures at a median of 7e3 work.
+   Uncertified CFR+ does so on 12 of 24 at 9e4, after degrading all 24 at 1e3.
+4. **Blunders are prevented at about 1e5 work, and certified.**
+   * A Leduc pure blunder (Δ 0.12) is removed to 1.7e-8 by the bundle
+     with absolute tolerance at 8e4 work, and a 5% leak (Δ 2.5e-3) at 5e4.
+   * The `full` union rule achieves the same at 3e5. Strict replacement
+     needs 3e5 to reach 2.8e-3 and 1e7 to reach 1.8e-5.
+   * Uncertified CFR+ reaches 6e-3 at 1e5 for the flip, but transiently
+     raises the leak fixtures to 7.8e-3 (worse than the blueprint) on the
+     way.
+   * Codex reports in PR #46 that strict replacement blocked every Leduc
+     bundle offer. The difference is the tolerance: with a strong blueprint,
+     the blueprint's own opponent gives l* within about 1e-6 of φ*, so the
+     absolute test u_c − l* ≤ ε passes as soon as the bundle's point is
+     evaluated.
+5. **Kuhn-13.** The `full` union rule reaches the exact root by 1e6 on every
+   strong, flip and leak fixture. Raw CFR+ is still at 1.2e-6 (strong) and
+   6e-6 (flip) at 1e7.
+6. **Negative results.**
+   * *Weak Leduc blueprints* (median Δ 1.4e-5, complete loss E about 1e-2)
+     cannot be certifiably improved before about 1e7 work. Only 7 of 24
+     settle at Δ_bp/10. The witnesses' precision must reach the improvement
+     margin; E ≫ Δ means the blueprint's continuation, not its root, is the
+     error.
+   * *Strong Leduc blueprints* (Δ 8e-8) are left essentially unchanged.
+     That is correct, but it is not an improvement.
+   * *The bundle alone fails whenever l* is weak.* On Kuhn weak and strong
+     frozen blueprints, Kuhn-13 CFR-trained bases and weak Leduc, it
+     certifies nothing. It needs the blueprint's opponent half to be near
+     equilibrium.
+   * *Rowwise and chord candidates rarely matter.* `union-plain` (both off)
+     matches the union rule within the grid's resolution and is sometimes
+     earlier, because those candidates cost best responses.
+   * *The ledger performs like the anchored rule*, as Proposition T2
+     predicts.
+
+### 6.3 Cost of generation versus certification (item 3)
+
+Work buckets (`Residual.work`) are kept separately:
+
+* **Generation:** G and B.
+* **Certification:** P, pin, cert_candidate, cert_lower, derived and types.
+
+Mean shares on Kuhn-13, the run with full instrumentation:
+
+| method | G | B | P | pin | cert_candidate | cert_lower | derived | types |
+|---|---|---|---|---|---|---|---|---|
+| cfr+/strict | 0.505 | — | 0.462 | 0.001 | 0.004 | 0.012 | 0.017 | — |
+| full/union@1e-5 | 0.532 | 0.017 | 0.423 | 0.000 | 0.003 | 0.009 | 0.014 | — |
+| full/union-plain@1e-5 | 0.508 | 0.031 | 0.449 | 0.000 | 0.003 | 0.009 | 0.000 | — |
+| bundle/absolute@1e-5 | — | 0.791 | — | 0.045 | 0.026 | 0.137 | — | — |
+
+* **Certification is the anchor's pinned stream.** Best-response checks of
+  candidates and bounds cost 2–4%.
+* **The bundle certifies for free.** Each cut evaluation is itself an upper
+  witness. Its certification share (13–21%) is only the opponent-side
+  witnesses for l* and l_a.
+* **Rowwise candidates are expensive with many private types.** With 13 types
+  they took 49% of the work until capped at three rows per decision
+  (`rowwise_cap`), which is why that cap exists.
+* **Per-type certification** costs 18–78% of the work in the rare-error
+  study (Section 6.4), one pinned game per type and candidate. It is the
+  dominant cost whenever it is enabled.
+
+### 6.4 Rare-error repair and per-type certification (item 1)
+
+`run_residual_followup.py types` uses 13-card Kuhn in which the lowest card
+is rare. The hero holds it with probability 0.0020 (`RARE` in
+`residual_inputs.py`).
+
+* **Fixtures.** The type's costliest root action is injected into the Nash
+  control and into CFR+ blueprints after 128 and 1,024 iterations. A *flip*
+  has global Δ about 1.2–1.5e-3 and conditional loss 0.46–0.75. A 25%
+  *leak* has global Δ about 4e-4 and conditional loss 0.08–0.19.
+* **Control.** Uniform 13-card Kuhn with a common-type flip (Nash base,
+  conditional loss 0.92).
+* **Metrics.** M_rare is the rare row's exact marginal loss, and
+  "conditional" divides it by the prior. "Blunder" is the injected action's
+  mass in the deployed root. "Collateral" is the largest L1 change of any
+  *other* type's root row.
+
+TYPES_TABLE
+
+Findings:
+
+1. **Uncertified search starves the rare type.** Its counterfactual reach is
+   0.002, so regrets accumulate slowly.
+   * CFR+ halves M_rare quickly, but after 3e6 work the conditional loss is
+     still 3e-5 to 8e-4. The blunder mass stays at 0.09–0.12 on the flip
+     fixtures.
+   * Strict certified replacement inherits this and stops at 0.43–0.50
+     blunder mass.
+   * DCFR removes the blunder but moves unrelated types (collateral up to
+     1.0) and leaves conditional losses of 2e-4 to 4e-3.
+2. **The root bundle repairs the rare type outright.** Each cut is weighted
+   by the type's prior, but the trust-region LP moves the row as soon as its
+   coefficient favours the change, regardless of reach.
+   * On strong bases (Nash, CFR+1024) with absolute tolerance, the blunder
+     is gone and M_rare is about 1e-13 conditional by 4–8e4 work.
+   * On the weak base (CFR+128) the bundle's point cannot be certified:
+     l* from that blueprint's opponent is too weak. The `full` union rule
+     then repairs it by about 4e5.
+3. **Per-type certification works, but only where the reference is tight.**
+   * On Nash bases, the guard certifies U_rare ≤ 1e-6 at the moment of
+     repair: 1.1e5 to 2.1e5 work (bundle) and 5.3e5 (`full`).
+   * On CFR-trained bases the blueprint's own per-type bound U_i⁰ is loose.
+     The certificate is then reached once (CFR+1024 leak, at 2.7e6) or not
+     at all.
+   * It costs 18–72% of all work and delays repair by 2.5–4×. In one case
+     it ends at Δ 1.1e-6 instead of 1.8e-8.
+   * τ = 0 and τ = 1e-6 behave identically, because the binding term is
+     U_i(anchor).
+4. **Collateral.** The bundle leaves unrelated types untouched (0.00) when
+   the blueprint is Nash in a uniform game. On the rare-type game it moves
+   other rows by up to 1.0. Kuhn-13's equilibria form a continuum, so
+   repairing one type shifts the best response of others. The guard bounds
+   per-type *loss*, not movement.
+5. **Δ can reach 0 while a "blunder" survives.** In uniform Kuhn-13 CFR
+   bases, the `full` union rule reaches Δ ≈ 1e-16 with blunder mass 0.73.
+   The other types re-equilibrate around the flipped action. Rare-error
+   repair must therefore be measured by the type's marginal loss, not by
+   the injected action's mass.
+
+
+### 6.5 Recursive continuation allowance (item 2)
+
+ALLOWANCE_SECTION
+
+### 6.6 Certification requirements versus permitted risk (item 4)
+
+TOL_SECTION
+
+### 6.7 Traces for future control and risk heads (item 5)
+
+`run_residual_followup.py traces` writes one JSON line per trajectory to
+`results/residual-refinement/raw/traces-<game>.jsonl.gz`, schema
+`negamix-residual-trace/1`.
+
+* **Trajectories.** The `full` union controller (ε = 1e-6 and 1e-4) on Kuhn,
+  Kuhn-13 and Leduc fixtures: frozen averages of seed 0, the Nash
+  corruptions and the frozen corruptions. Every decision is one record.
+* **Forked slates.** At 8 log-spaced decisions, the controller is
+  deep-copied and *every* available operation (G, P, B) is applied with
+  chunk sizes ×1 and ×4. This gives counterfactual cost and gain targets
+  for the operations the controller did not choose, as PR #45 asks for to
+  avoid selection bias.
+
+Each record holds:
+
+| field | content | online? |
+|---|---|---|
+| `op`, `chunk`, `cost` | the operation taken, its iterations, work by bucket | yes |
+| `state.features` | online features *before* the operation | yes |
+| `features` | online features *after* it | yes |
+| `slate[]` | for each forked operation: `op`, `chunk`, `cost`, post-fork `features` | yes |
+| `oracle`, `state.oracle`, `slate[].oracle` | exact Δ of deployed, candidate, anchor (and bundle) roots | **no**: training labels only |
+
+Online features: work and its split, ε, rule, deployed kind, anchor count,
+ledger, number of admissible candidates, the certified gaps (u_c − l*,
+u_a − l_a, u_a − l*, l_a − l*, u_d − l*, lim − u_d), per-row shifts of the
+candidate and deployed roots, type priors, and bundle state (gap, radius,
+evaluations, cuts). Per-type upper bounds are included when enabled.
+
+Uses:
+
+* **Control head.** Predict the gain and cost of each slate operation, i.e.
+  the label difference divided by `cost`.
+* **Risk head.** Predict the actual deterioration Δ(deployed) − Δ(blueprint)
+  and its tail from the online gaps.
+
+Oracle values must never enter the online feature set.
+
+TRACE_TABLE
+
+Gains are sparse. Most forked operations leave the deployed root's actual Δ
+unchanged; the table shows the fraction with positive gain. The bundle is
+the operation most often useful in Kuhn and Leduc, and the generator in
+Kuhn-13. The anchor's pinned stream almost never changes the deployed root
+directly; its value is the certificate it enables later. A control head
+therefore needs multi-step credit assignment rather than one-step gains. The
+decisions worse than the blueprint are the tolerated (≤ ε) deployments, which
+are the positive examples for the risk head.
+
+
+### 6.8 Memory and latency
+
+The optimizer state per stream is four tables of the game's information-set
+shape (Leduc: 288 × 3 floats). `full` holds two streams (about 54 kB in
+Leduc) plus cuts of about 50 bytes each. The bundle's master problem is an LP
+with |R|·|A| + 1 variables; its wall time is included in the clocks but not
+in the work counts. Median wall time per Leduc run to 1e7 is 1–6 s in
+Python/numba.
 
 ## 7. Guarantees, heuristics, negative results and open questions
 
-GUARANTEES
+### Proven (with the regression test that exercises each)
+
+| statement | where |
+|---|---|
+| Resolve ⊆ tight entry caps ⊆ gap caps, all sound | Prop. A1 |
+| Safe resolving below the root leaves Δ unchanged and only lowers u | Prop. A2 |
+| Complete-strategy and pinned-root safety are not monotone in each other | Prop. A3; `test_complete_safe_root_resolve_can_worsen_pinned_loss`; §6.1 |
+| Exact gadget solutions satisfy every margin | `test_gadget_equilibrium_is_safe_but_finite_iterates_are_not` |
+| Anchored, absolute and union rules: φ(d_t) ≤ φ(σ) + ε for every t (no accumulation) | Prop. T1; `test_tolerance_rules_bound_deterioration` |
+| Strict rule: actual Δ nonincreasing | R2 (PR #37); same test |
+| Ledger telescopes and is dominated by an anchor with a retained bound | Prop. T2 |
+| Union rule converges for constant ε with a full-depth CFR stream | Prop. T3; `test_union_converges_with_constant_tolerance` |
+| Chords certify partial steps for free, never strict improvement past the endpoints | Prop. T4; `test_assembly_and_mixture_are_valid_witnesses` |
+| Rowwise assemblies are valid complete witnesses | §2.5; same test |
+| The bundle's points are exact upper witnesses; the bundle never exceeds F(blueprint) | `test_bundle_matches_frozen_lp_and_never_exceeds_blueprint` |
+| Tolerance slack composes as a split recursive continuation allowance | Prop. D1; `test_tolerance_slack_composes_as_continuation_allowance`; §6.5 |
+| Per-type bounds are valid; the guard bounds per-type loss by max(τ, U_i⁰) | Prop. D2; `test_per_type_bounds_are_valid_and_repair_rare_error` |
+| With the deployed witness retained, u_deployed is nonincreasing under the absolute limit | `test_absolute_rule_keeps_tolerated_deployments` |
+
+### Heuristic (no guarantee claimed)
+
+* Choosing, among admissible candidates, the one with the smallest certified
+  upper bound. It picks the best *witness*, not the best decision. That was
+  the cause of the regression fixed in this milestone.
+* The stream weights (0.4/0.3/0.3), chunk growth 1.25, the bundle's trust
+  region constants and its rebase rule, `rowwise_cap = 3`, and the MMD and
+  prior hyperparameters (η = 0.5, α = 0.1, period 16; T₀ = 64). None was
+  tuned on the test fixtures beyond the pilot runs reported here.
+* Proposition D1's economic allocation (which region receives allowance).
+  Only soundness of *any* allocation is proven.
+
+### Negative results
+
+* Every uncertified generator degrades strong blueprints at moderate
+  budgets: warm CFR+/DCFR, statistics-preserving CFR, and MMD with fixed or
+  moving magnets. It also degrades the exact Nash control.
+* Finite CFR iterates of Resolve and Maxmargin gadgets violate safety in
+  43–98% of subgames.
+* The complete-safe frozen-continuation root re-solve worsens Leduc pinned
+  loss as often as it improves it.
+* Weak Leduc blueprints cannot be certifiably improved before about 1e7
+  work. Their error is in the continuation (E ≫ Δ).
+* The cheap bundle-plus-absolute path needs a near-equilibrium opponent half
+  in the blueprint. Without it the path certifies nothing.
+* Opponent-side best-response line search (a Frank–Wolfe step on l) stalls
+  at the nonsmooth Nash point. It is not kept in the code.
+* Rowwise and chord candidates did not pay for their best responses in this
+  grid.
+* Per-type certification is expensive (18–78% of the work) and only bites
+  when the blueprint's per-type bound is tight.
+
+### Open questions
+
+* Cheap tightening of l_a for a moved anchor. Codex's rival planes (PR #46)
+  are the natural source.
+* An economical allocation of continuation allowances, combining D1 with
+  Codex's sensitivity estimates (PR #48).
+* Per-type bounds without one pinned game per type and candidate. Pinned
+  games could be shared across candidates that differ in one row.
+* Whether learned control and risk heads trained on the archived traces can
+  replace the fixed stream weights without losing T1 and T3. Their outputs
+  may only choose operations and never enter a certificate.
+* Larger games: the Python/numba prototype is not optimised. As PR #45
+  directs, nothing has been ported to C++ yet.
+

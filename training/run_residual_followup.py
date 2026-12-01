@@ -121,13 +121,14 @@ def study_types(output):
             print('types', name, meta, flush=True)
 
 
-def study_tolerance(game_name, inputs, output, select):
+def study_tolerance(game_name, inputs, output, select, shard='0/1', skip=0):
     game = load_game(game_name)
     star = security_lp(game, 0).value
     rows = root_rows(game, 0)
     profiles = np.load(inputs/f'{game_name}.npz')['profiles']
     meta = json.loads((inputs/f'{game_name}.json').read_text())
-    idx = [j for j, m in enumerate(meta) if select(m)]
+    k, n = map(int, shard.split('/'))
+    idx = [j for j, m in enumerate(meta) if select(m)][skip:][k::n]
     with gzip.open(output, 'wt') as stream:
         for j in idx:
             bp, m = profiles[j], meta[j]
@@ -255,6 +256,8 @@ def main():
     parser.add_argument('--inputs', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--game', default='kuhn')
+    parser.add_argument('--shard', default='0/1')
+    parser.add_argument('--skip', type=int, default=0)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     if args.study == 'allowance':
@@ -262,7 +265,7 @@ def main():
     elif args.study == 'types':
         study_types(args.output)
     elif args.study == 'tolerance':
-        study_tolerance(args.game, args.inputs, args.output, SELECT['tolerance'])
+        study_tolerance(args.game, args.inputs, args.output, SELECT['tolerance'], args.shard, args.skip)
     else:
         study_traces(args.game, args.inputs, args.output, SELECT['traces'])
 

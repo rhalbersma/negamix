@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-GAMES = ('pennies', 'rps', 'perturbed', 'kuhn', 'leduc')
+GAMES = ('pennies', 'rps', 'perturbed', 'kuhn', 'leduc', 'kuhn13')
 GROUPS = ('weak', 'strong', 'nash', 'flip', 'leak')
 KINDS = ('anchor', 'candidate', 'bundle', 'rowwise', 'trust', 'raw')
 PLOT = ('blueprint', 'cfr+/raw', 'dcfr/raw', 'mmd-moving/raw', 'cfr+-prior/raw', 'cfr+/strict',
@@ -114,8 +114,9 @@ def summarise(rows):
                     tt[name] = dict(reached=len(reached), of=len(ws),
                                     median_work=float(np.median(reached)) if reached else None)
                 total = [sum(r['work_split'].values()) for r in ms]
-                cert = [(r['work_split'].get('bounds', 0) + r['work_split'].get('pin', 0)
-                         + r['work_split'].get('P', 0))/max(1, sum(r['work_split'].values())) for r in ms]
+                # Everything except generation (G, B) and the raw baseline's readout is certification.
+                cert = [1. - sum(r['work_split'].get(b, 0) for b in ('G', 'B', 'eval'))
+                        / max(1, sum(r['work_split'].values())) if r['rule'] != 'raw' else 0. for r in ms]
                 kinds = defaultdict(int)
                 for r in ms:
                     kinds[KINDS[r['points'][-1][4]]] += 1
@@ -199,7 +200,7 @@ def plot(summary, output):
     colors = {'blueprint': ('k', '-'), 'cfr+/raw': ('C0', '-'), 'dcfr/raw': ('C9', '-'), 'mmd-moving/raw': ('C4', '-'),
               'cfr+-prior/raw': ('C8', '-'), 'cfr+/strict': ('C1', '--'), 'full/union@1e-05': ('C3', '-'),
               'bundle/absolute@1e-05': ('C2', ':')}
-    for game in ('kuhn', 'leduc'):
+    for game in ('kuhn', 'leduc', 'kuhn13'):
         if game not in summary:
             continue
         groups = [g for g in GROUPS if g in summary[game]]
@@ -239,7 +240,43 @@ def main():
     rows = load(args.runs)
     summary = dict(anytime=summarise(rows), safety=safety(args.runs/'safety.json'))
     (args.output/'summary.json').write_text(json.dumps(summary, indent=1))
+    (args.output/'tables.md').write_text(markdown(summary))
     plot(summary['anytime'], args.output)
+
+
+
+TABLE = ('cfr+/raw', 'dcfr/raw', 'cfr+-prior/raw', 'mmd-moving/raw', 'cfr+/strict', 'full/strict',
+         'bundle/absolute@1e-05', 'full/union@1e-05', 'full/ledger@1e-05', 'mmd-full/union@1e-05')
+
+
+def markdown(summary):
+    """Report tables: median actual Delta (fraction degraded) at decade budgets, worst deterioration."""
+    lines = []
+    for g in GAMES:
+        if g not in summary['anytime']:
+            continue
+        for grp, e in summary['anytime'][g].items():
+            if grp == 'nash' and g != 'leduc':
+                continue
+            ms = [m for m in TABLE if m in e['methods']]
+            budgets = [p['budget'] for p in e['methods'][ms[0]]['curve']
+                       if abs(np.log10(p['budget']) % 1) < 1e-9 and p['budget'] >= 1e3]
+            lines.append(f'\n**{g}, {grp}** (n = {e["n"]}, blueprint median Δ = {e["blueprint_median"]:.1e}, '
+                         f'p90 = {e["blueprint_p90"]:.1e})\n')
+            lines.append('| method | ' + ' | '.join(f'{b:.0e}' for b in budgets) +
+                         ' | worst deterioration | settle ≤ Δ_bp/10 | certification share |')
+            lines.append('|---|' + '---|'*(len(budgets)+3))
+            for m in ms:
+                v = e['methods'][m]
+                cells = []
+                for b in budgets:
+                    p = next(p for p in v['curve'] if p['budget'] == b)
+                    cells.append(f'{max(p["median"], 0.):.1e} ({p["degraded"]:.2f})')
+                t = v['settle']['tenth']
+                tt = f'{t["reached"]}/{t["of"]} at {t["median_work"]:.0e}' if t['median_work'] else f'{t["reached"]}/{t["of"]}'
+                lines.append(f'| {m} | ' + ' | '.join(cells) +
+                             f' | {v["max_deterioration"]:.1e} | {tt} | {v["certification_share"]:.2f} |')
+    return '\n'.join(lines)
 
 
 if __name__ == '__main__':
