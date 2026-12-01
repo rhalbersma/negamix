@@ -83,6 +83,28 @@ class Forks(unittest.TestCase):
         np.testing.assert_array_equal(calls[0], expected)
         np.testing.assert_array_equal(run.snapshot.policy_target, run.state[0])
 
+    def test_factorial_cells(self):
+        """D-current: proposal net, current-iterate targets; X-*: no proposal (optimizer keeps its own p)."""
+        d_cur = self.continued(Setup('D', target='current'))
+        self.assertIsNotNone(d_cur.current_net)
+        np.testing.assert_array_equal(d_cur.snapshot.policy_target, d_cur.state[0])
+        exact = NNUELoop(self.cfg, Setup('D', proposal='exact'))
+        exact.restore(self.dir/'base.pt.gz', fork=True)
+        self.assertIsNone(exact.current_net)
+        own = exact.state[0].copy()
+        calls = []
+        advance = exact.backend.advance
+        def spy(state, *args, **kw):
+            calls.append(state[0].copy())
+            return advance(state, *args, **kw)
+        exact.backend.advance = spy
+        exact.update()
+        np.testing.assert_array_equal(calls[0], own)
+        self.assertEqual(exact.proposal_error['proposal_tv_max'], 0.)
+        self.assertEqual(Setup('E').target_kind(), 'current')
+        self.assertEqual(Setup('D').target_kind(), 'average')
+        self.assertEqual(Setup('E').proposal_kind(), 'playing')
+
 
 if __name__ == '__main__':
     unittest.main()

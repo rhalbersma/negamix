@@ -79,6 +79,19 @@ class Setup:
     playing_steps: int = 128    # Adam steps per fit of the playing network (D3 fork: 256)
     freeze_teacher: bool = False   # D2 fork: the strategic state stops; the playing network keeps fitting the frozen
                                    # snapshot with the continuing learning-rate schedule
+    target: str = ''            # strategy snapshot behind every target: 'average' (realization average sigma-bar)
+                                # or 'current' (post-batch PDCFR+ iterate p); '' = phase default (E current, else
+                                # average)
+    proposal: str = ''          # behaviour p supplied to PDCFR+ at each batch boundary: 'exact' (none supplied: the
+                                # optimizer keeps its own p), 'net' (separate policy-only proposal network fitted to
+                                # p), 'playing' (the playing network's policy head, learned beliefs, untrembled);
+                                # '' = phase default (B exact, C/D net, E playing)
+
+    def target_kind(self):
+        return self.target or ('current' if self.phase == 'E' else 'average')
+
+    def proposal_kind(self):
+        return self.proposal or {'B': 'exact', 'C': 'net', 'D': 'net', 'E': 'playing'}.get(self.phase, 'exact')
 
 
 def tremble(game, sigma, eps):
@@ -281,16 +294,16 @@ class NNUELoop(ClosedLoop):
         self.playing.initialize(30_000 + cfg.seed)
         self.fitter = PlayingFitter(game, self.playing, setup)
         self.last_update = {}
-        if setup.phase in ('B', 'E'):
-            self.current_net = None                # B: the teacher is independent of every network;
-                                                   # E: the playing network's policy head is the proposal
+        if setup.proposal_kind() != 'net':
+            self.current_net = None                # exact: the teacher is independent of every network;
+                                                   # playing: the playing network's policy head is the proposal
         self.fits_done = 0
         self.schedule_rounds = 0
 
     def snapshot_policy(self):
         """Strategy snapshot behind every target: the realization average (A-D) or the post-batch current
         iterate (E)."""
-        if self.setup.phase == 'E':
+        if self.setup.target_kind() == 'current':
             return self.state[0].copy()
         return policy(self.state[2], self.game.game.counts)
 
@@ -303,21 +316,29 @@ class NNUELoop(ClosedLoop):
             self.last_update = self.fitter.fit(self.snapshot.tensors(self.game), self.schedule_rounds,
                                                self.setup.playing_steps)
             return
-        if self.setup.phase in ('C', 'D'):
+        kind = self.setup.proposal_kind()
+        own_iterate = self.state[0].copy()             # the optimizer's own p = f(regrets, innovation)
+        if kind == 'net':
             self.state[0][:] = self.read(self.current_net)
             self.neural_batches += 1
-        if self.setup.phase == 'E':
+        elif kind == 'playing':
             self.state[0][:] = deployed_policy(self.game, self.playing, 'learned')[0]
             self.neural_batches += 1
+        tv = .5*np.abs(self.state[0] - own_iterate).sum(1)
+        self.proposal_error = dict(proposal_tv_mean=float(tv.mean()), proposal_tv_max=float(tv.max()))
         end = self.rounds + self.cfg.batch
         start = perf_counter()
         self.backend.advance(self.state, self.rounds, end)
         self.training_seconds += perf_counter() - start
         self.training_passes += self.backend.passes_per_round*self.cfg.batch
         self.rounds = end
-        if self.setup.phase in ('C', 'D'):
+        if kind == 'net':
             ClosedLoop.fit(self, self.current_net, self.state[0], 'current')
+        previous = getattr(self, 'snapshot', None)
         snapshot = snapshot_targets(self.game, self.snapshot_policy(), self.setup.tremble)
+        if previous is not None:
+            drift = .5*np.abs(snapshot.policy_target - previous.policy_target).sum(1)
+            self.proposal_error.update(target_drift_tv_mean=float(drift.mean()), target_drift_tv_max=float(drift.max()))
         self.last_update = self.fitter.fit(snapshot.tensors(self.game), self.schedule_rounds,
                                            self.setup.playing_steps)
         self.snapshot = snapshot
@@ -391,7 +412,7 @@ def measure(run, interference=False):
         if eps:
             legal = game.legal[game.row_obs][:, :p.shape[1]]
             row[f'deployed_{mode}_untrembled'] = run.backend.exploit((p - eps*legal/legal.sum(1, keepdims=True))/(1 - eps))
-        row[f'policy_tv_max_{mode}'] = distance(p, snapshot.sigma)[1]
+        row[f'policy_tv_mean_{mode}'], row[f'policy_tv_max_{mode}'] = distance(p, snapshot.sigma)
         kl = distribution_kl(torch.from_numpy(snapshot.sigma), torch.from_numpy(p)).numpy()
         row[f'policy_kl_mean_{mode}'] = float(kl.mean())
         row[f'policy_kl_max_{mode}'] = float(kl.max())
@@ -399,6 +420,12 @@ def measure(run, interference=False):
             deployed = p
         policies[mode] = p
     row['deployed'] = row[f'deployed_{deploy_mode}']
+    row.update(getattr(run, 'proposal_error', {}))
+    last = getattr(run, 'last_deployed', None)
+    if last is not None:
+        drift = .5*np.abs(deployed - last).sum(1)
+        row['deployed_drift_tv_mean'], row['deployed_drift_tv_max'] = float(drift.mean()), float(drift.max())
+    run.last_deployed = deployed
     # explicit labels: only the two autonomous contexts measure deployment without the exact scaffolding
     row['teacher_conditioned'] = row['deployed_snapshot']
     row['autonomous_own'] = row['deployed_own']
@@ -499,6 +526,8 @@ def main():
     parser.add_argument('--playing-steps', type=int, default=128)
     parser.add_argument('--freeze-teacher', action='store_true')
     parser.add_argument('--fork', type=Path, help='checkpoint to fork (bitwise state, changed Setup)')
+    parser.add_argument('--target', choices=('', 'average', 'current'), default='')
+    parser.add_argument('--proposal', choices=('', 'exact', 'net', 'playing'), default='')
     parser.add_argument('--fits', type=int, default=128)
     parser.add_argument('--teacher', type=Path, help='phase A: exact checkpoint whose realization average is frozen')
     parser.add_argument('--interference-every', type=int, default=4)
@@ -508,7 +537,7 @@ def main():
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     setup = Setup(args.phase, args.recipe, args.stop_belief_gradient, args.tremble, args.playing_steps,
-                  args.freeze_teacher)
+                  args.freeze_teacher, args.target, args.proposal)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.phase == 'A':
         return phase_a(args.game, args.seed, setup, args.teacher, args.fits, args.output)
