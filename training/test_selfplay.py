@@ -123,3 +123,24 @@ def test_leaky_clip_changes_only_the_gradient():
     assert torch.equal(y.detach(), x.detach().clamp(0., 1.))
     y.sum().backward()
     assert torch.allclose(x.grad, torch.tensor([.01, 1., .01], dtype=torch.float64))
+
+
+@pytest.mark.parametrize('codec', ['global', 'root'])
+def test_memory_codecs_round_trip(codec):
+    learner = Learner(Config(game='kuhn', codec=codec))
+    rng = np.random.default_rng(3)
+    legal = learner.chart.legal[learner.chart.row_obs]
+    r, x = rng.random(legal.shape)*legal*7., rng.random(legal.shape)*legal*3.
+    learner.regret_scale, learner.average_mass = 7., 2.5
+    rr, xx = learner.unpack(*learner.pack(r, x))
+    np.testing.assert_allclose(rr, r, atol=1e-12)
+    np.testing.assert_allclose(xx, x, atol=1e-12)
+
+
+def test_analytic_root_codec_tracks_the_tabular_average():
+    tab = Learner(Config(game='kuhn', mode='tabular'))
+    ana = Learner(Config(game='kuhn', mode='analytic', codec='root'))
+    for _ in range(12):
+        tab.iterate()
+        ana.iterate()
+    assert abs(ana.evaluate()['average'] - tab.evaluate()['average']) < 1e-8

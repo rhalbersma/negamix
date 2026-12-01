@@ -179,6 +179,8 @@ def rollout(chart, net, average=False, exact_beliefs=False):
     if average:
         out = net(torch.zeros((nobs, 2*T), dtype=torch.float64), bags=bags)
         x = out.average.clamp_min(0.)*legal[:, None]
+        if getattr(net, 'codec', 'global') == 'root':
+            x = x*x              # square-root memory coordinates (Codex PR #55)
         mass = x.sum(-1, keepdim=True)
         uniform = (legal/legal.sum(1, keepdim=True))[:, None].expand_as(x)
         dense = torch.where(mass > 0., x/mass.clamp_min(1e-300), uniform).numpy()

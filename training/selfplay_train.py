@@ -50,6 +50,9 @@ MILESTONES = (1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6)
 WEIGHTS = dict(policy=1., regret=.25, average=.75, value=.5, cfv=1., belief=.05)
 
 
+ROOT_DEADBAND = 1e-7     # sqrt coordinates: readouts below this decode to an exact zero
+
+
 @dataclass
 class Config:
     game: str
@@ -76,6 +79,7 @@ class Config:
     init_bias: float = .08
     init: str = 'codex'              # accumulator initialisation: 'codex' N(0, .025^2) or 'uniform' U(0, .71)
     leak: float = 0.                 # backward-only slope of clipped units outside [0, 1] (forward stays exact)
+    codec: str = 'global'            # memory coordinates: 'global' (R/s, B/M) or 'root' (sqrt(R/s), sqrt(B/M), Codex PR #55)
 
 
 def tensor(x):
@@ -90,6 +94,7 @@ class Learner:
         self.chart = chart = Chart(cfg.game)
         self.schedule = SCHEDULES[cfg.method]
         self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, init_bias=cfg.init_bias, init=cfg.init, leak=cfg.leak)
+        self.net.codec = cfg.codec
         self.T, self.A = chart.types, chart.width
         nobs = len(chart.seat)
         self.rowmask = np.zeros((nobs, self.T), dtype=bool)
@@ -125,16 +130,32 @@ class Learner:
         p = rollout(self.chart, self.net)[0]
         out = self.net(self.zero)
         rows = self.chart.row_obs, self.chart.row_type
-        legal = self.chart.legal[self.chart.row_obs]
-        r = out.regret.numpy()[rows]*legal*self.regret_scale
-        x = np.maximum(out.average.numpy()[rows], 0.)*legal*self.average_mass
+        r, x = self.unpack(out.regret.numpy()[rows], out.average.numpy()[rows])
         return p, r, x
+
+    def pack(self, r, x):
+        """Memory targets in network coordinates."""
+        r, x = r/self.regret_scale, x/max(self.average_mass, 1e-300)
+        if self.cfg.codec == 'root':
+            r, x = np.sqrt(np.maximum(r, 0.)), np.sqrt(np.maximum(x, 0.))
+        return r, x
+
+    def unpack(self, r, x):
+        """Exact inverse of pack on the legal, nonnegative readout."""
+        legal = self.chart.legal[self.chart.row_obs]
+        if self.cfg.codec == 'root':
+            # Roundoff deadband: squaring maps a ~1e-16 readout of an exactly zero regret to a
+            # positive ~1e-32, which flips regret matching from uniform to a pure action.
+            r = np.where(r > ROOT_DEADBAND, r, 0.)**2
+            x = np.where(x > ROOT_DEADBAND, x, 0.)**2
+        return r*legal*self.regret_scale, np.maximum(x, 0.)*legal*self.average_mass
 
     # ---------------------------------------------------------------- loss
     def data(self, p, r, x, targets, ranges):
         c = self.chart
+        rn, xn = self.pack(r, x)
         return dict(ranges=tensor(ranges), joint=tensor(targets.joint), policy=tensor(policy_scores(c, p)),
-                    regret=tensor(c.dense(r/self.regret_scale)), average=tensor(c.dense(x/max(self.average_mass, 1e-300))),
+                    regret=tensor(c.dense(rn)), average=tensor(c.dense(xn)),
                     value=tensor(targets.value), cfv=tensor(targets.cfv), cfv_mask=tensor(c.cfv_mask),
                     valid=tensor(c.valid))
 
@@ -169,9 +190,7 @@ class Learner:
         mem = self.net(self.zero, exact=d['joint'] if self.net.variant == 'B' else None)
         c = self.chart
         rows = c.row_obs, c.row_type
-        legal = c.legal[c.row_obs]
-        r = mem.regret.numpy()[rows]*legal*self.regret_scale
-        x = np.maximum(mem.average.numpy()[rows], 0.)*legal*self.average_mass
+        r, x = self.unpack(mem.regret.numpy()[rows], mem.average.numpy()[rows])
         p = self.net.probabilities(out.policy, tensor(c.legal)).numpy()[rows]
         return p, r, x, out
 
@@ -258,7 +277,7 @@ class Learner:
             reach = c.reach(p)
             targets = c.targets(p, reach)
             if cfg.mode == 'analytic':
-                rank = analytic_fit(self.net, c, p, r/self.regret_scale, x/self.average_mass, targets)
+                rank = analytic_fit(self.net, c, p, *self.pack(r, x), targets)
                 if rank is None:
                     raise RuntimeError('analytic chart rank exceeds the network width')
                 info['rank'] = rank

@@ -51,12 +51,15 @@ def stage(name):
                     runs.append((f'{g}-leak{leak:g}-k64-lr0.001-s{s}',
                                  dict(game=g, leak=leak, steps=64, lr=1e-3, seed=s, horizon=1024, time_limit=1500)))
     elif name == 'batch':
-        # K strategic updates per neural fit at fixed neural settings (G=64 Adam steps, lr 1e-3, W64).
-        for g in ('kuhn', 'leduc'):
-            for k in (1, 4, 17, 64):
-                for s in SEEDS:
-                    runs.append((f'{g}-K{k}-G64-lr0.001-s{s}',
-                                 dict(game=g, batch=k, steps=64, lr=1e-3, seed=s, horizon=4096, time_limit=1500)))
+        # K strategic updates per neural fit at fixed neural settings (G=64 Adam steps, lr 1e-3, W64),
+        # with the global and square-root (Codex PR #55) memory coordinates.
+        for codec in ('global', 'root'):
+            for g in ('leduc', 'kuhn'):
+                for k in (1, 17, 4, 64):
+                    for s in SEEDS:
+                        runs.append((f'{g}-{codec}-K{k}-G64-lr0.001-s{s}',
+                                     dict(game=g, codec=codec, batch=k, steps=64, lr=1e-3, seed=s, horizon=4096,
+                                          time_limit=900)))
     elif name == 'tabular':
         for g in GAMES:
             for s in SEEDS:
