@@ -36,39 +36,44 @@ def discount(previous, exponent, damping):
 
 
 @njit
-def step(p, r, average, innovation, tree, kind, alpha, beta, gamma, damping, rt, at):
-    counts, seats, _ = tree[-3:]
+def apply_seat(p, r, average, innovation, q, weighted, counts, seats, seat,
+               kind, alpha, beta, gamma, damping, rt, at):
     fade = ((at - 1.) / at) ** gamma
     previous_positive = 1. if kind == 0 else discount(rt - 1, alpha, damping)
     previous_negative = discount(rt - 1, beta, 1.) if kind == 1 else previous_positive
     predicted_fade = discount(rt, alpha, damping) if kind == 3 else 1.
-    initial_reach = forward(p, tree)
+    for i in range(len(counts)):
+        if seats[i] != seat:
+            continue
+        n = counts[i]
+        baseline = 0.
+        for a in range(n):
+            baseline += p[i, a] * q[i, a]
+            average[i, a] = fade * average[i, a] + weighted[i, a]
+        mass = 0.
+        for a in range(n):
+            gain = q[i, a] - baseline
+            innovation[i, a] = gain
+            factor = previous_positive if r[i, a] >= 0. else previous_negative
+            running = factor * r[i, a] + gain
+            r[i, a] = running if kind == 1 else max(0., running)
+            if kind == 3:
+                running = predicted_fade * r[i, a] + gain
+            p[i, a] = max(0., running)
+            mass += p[i, a]
+        for a in range(n):
+            p[i, a] = p[i, a] / mass if mass > 0. else 1. / n
+
+
+@njit
+def step(p, r, average, innovation, tree, kind, alpha, beta, gamma, damping, rt, at):
+    counts, seats, _ = tree[-3:]
     for seat in (0, 1):
-        reach = initial_reach if seat == 0 else forward(p, tree)
+        reach = forward(p, tree)
         q, _ = evaluate(p, reach, tree, seat)
         weighted = realization(p, reach, tree)
-        for i in range(len(counts)):
-            if seats[i] != seat:
-                continue
-            n = counts[i]
-            baseline = 0.
-            for a in range(n):
-                baseline += p[i, a] * q[i, a]
-                average[i, a] = fade * average[i, a] + weighted[i, a]
-            mass = 0.
-            for a in range(n):
-                gain = q[i, a] - baseline
-                innovation[i, a] = gain
-                factor = previous_positive if r[i, a] >= 0. else previous_negative
-                running = factor * r[i, a] + gain
-                r[i, a] = running if kind == 1 else max(0., running)
-                if kind == 3:
-                    running = predicted_fade * r[i, a] + gain
-                p[i, a] = max(0., running)
-                mass += p[i, a]
-            for a in range(n):
-                p[i, a] = p[i, a] / mass if mass > 0. else 1. / n
-
+        apply_seat(p, r, average, innovation, q, weighted, counts, seats, seat,
+                   kind, alpha, beta, gamma, damping, rt, at)
 
 @njit
 def batch(p, r, average, innovation, tree, kind, alpha, beta, gamma, damping,
