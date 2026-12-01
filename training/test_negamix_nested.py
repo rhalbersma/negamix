@@ -336,7 +336,8 @@ class Search(unittest.TestCase):
             for mode in ('tight', 'gap'):
                 for kw in (dict(scout=True), dict(transfer='keep', sweeps=3),
                            dict(transfer='discount', sweeps=3), dict(schedule=[1, 2, None], transfer='keep'),
-                           dict(focus=len(game.data[1])-1, sweeps=2)):
+                           dict(focus=len(game.data[1])-1, sweeps=2), dict(reduced=1, sweeps=2),
+                           dict(ceiling=True, sweeps=2)):
                     anchors = []
 
                     def trace(sweep, p, session):
@@ -353,6 +354,18 @@ class Search(unittest.TestCase):
                         self.assertEqual(s.accepted + s.rejected,
                                          s.scout_accept + s.scout_reject + s.scout_inconclusive)
                     self.assertTrue(all(np.all(b <= a + TOL) for a, b in zip(anchors, anchors[1:])))
+
+    def test_approximate_messages_conservative_and_ledger(self):
+        for seed in range(8):
+            game = random_game(seed, hidden=.4, depth=4)
+            p = random_policy(game, seed)
+            base = best_responses(p, game.data)
+            for floor in (1e-3, 1e-2, 1e-1):
+                safe, _ = nn.run_nested(game, p, 1, 8, mode='tight', approximate=(floor, False))
+                self.assertTrue(np.all(best_responses(safe, game.data) <= base + TOL))
+                loose, session = nn.run_nested(game, p, 1, 8, mode='tight', approximate=(floor, True))
+                rise = best_responses(loose, game.data) - base
+                self.assertTrue(np.all(rise <= session.stats.ledger + TOL), (seed, floor, rise))
 
     def test_nash_preserved(self):
         from run_generic_negamix import assumptions

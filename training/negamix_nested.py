@@ -532,7 +532,7 @@ class Certificate:
 
 
 def certify_region(game, region, model, msg, incumbent, candidate, rows, weight_floor=1e-2,
-                   steps=30, scout=False):
+                   steps=30, scout=False, monotone=False):
     """Choose a realization segment point that keeps every local response in its window.
 
     Returns the accepted behavior (incumbent on rejection). The objective is the
@@ -566,32 +566,33 @@ def certify_region(game, region, model, msg, incumbent, candidate, rows, weight_
     e0, _ = evaluate(0.)
     if np.any(e0 > msg.window + scale):
         raise AssertionError('incumbent violates the inherited window')
+    window = np.minimum(msg.window, e0) if monotone else msg.window
     if not len(rows):
-        return incumbent, Certificate(False, 0., e0, e0, msg.window, calls[0])
+        return incumbent, Certificate(False, 0., e0, e0, window, calls[0])
     e1, _ = evaluate(1.)
     if scout:
         # Convexity along the segment gives three outcomes without a line search.
-        if np.all(e1 <= msg.window) and w @ e1 < w @ e0:
+        if np.all(e1 <= window) and w @ e1 < w @ e0:
             xo = realization(candidate, seats, parents, counts, width, hero)
             xo = np.where(cols, xo, x0)
             out = _behavior(incumbent, xo, rows, parents, counts, width)
             xo = realization(out, seats, parents, counts, width, hero)
             v, _ = _aggregate(model.matrix @ xo, np.zeros(len(xo)), opp_infos, parents, counts, width)
-            if np.all(v[msg.opponents] <= msg.window + scale) and w @ v[msg.opponents] <= w @ e0:
-                return out, Certificate(True, 1., e0, v[msg.opponents], msg.window, calls[0]+1, 'accept')
+            if np.all(v[msg.opponents] <= window + scale) and w @ v[msg.opponents] <= w @ e0:
+                return out, Certificate(True, 1., e0, v[msg.opponents], window, calls[0]+1, 'accept')
         _, g0 = evaluate(0.)
         if w @ g0 >= 0.:
-            return incumbent, Certificate(False, 0., e0, e0, msg.window, calls[0], 'reject')
+            return incumbent, Certificate(False, 0., e0, e0, window, calls[0], 'reject')
         tag = 'inconclusive'
     else:
         tag = ''
     tmax = 1.
-    if np.any(e1 > msg.window):
+    if np.any(e1 > window):
         lo, hi = 0., 1.
         for _ in range(steps):
             mid = .5*(lo+hi)
             em, _ = evaluate(mid)
-            if np.any(em > msg.window):
+            if np.any(em > window):
                 hi = mid
             else:
                 lo = mid
@@ -615,15 +616,126 @@ def certify_region(game, region, model, msg, incumbent, candidate, rows, weight_
         else:
             break
     if best_t == 0.:
-        return incumbent, Certificate(False, 0., e0, e0, msg.window, calls[0], tag)
+        return incumbent, Certificate(False, 0., e0, e0, window, calls[0], tag)
     xmix = (1.-best_t)*x0 + best_t*z
     out = _behavior(incumbent, xmix, rows, parents, counts, width)
     xo = realization(out, seats, parents, counts, width, hero)
     v, _ = _aggregate(model.matrix @ xo, np.zeros(len(xo)), opp_infos, parents, counts, width)
     after = v[msg.opponents]
-    if np.any(after > msg.window + scale) or w @ after > w @ e0:
-        return incumbent, Certificate(False, 0., e0, e0, msg.window, calls[0]+1, tag)
-    return out, Certificate(True, best_t, e0, after, msg.window, calls[0]+1, tag)
+    if np.any(after > window + scale) or w @ after > w @ e0:
+        return incumbent, Certificate(False, 0., e0, e0, window, calls[0]+1, tag)
+    return out, Certificate(True, best_t, e0, after, window, calls[0]+1, tag)
+
+
+def prune(model, floor):
+    """Drop coefficients below `floor`; return the approximate map and |A - A~|."""
+    kept = model.matrix.copy()
+    kept.data[np.abs(kept.data) < floor] = 0.
+    kept.eliminate_zeros()
+    error = abs(model.matrix - kept).tocsr()
+    return ResponseMap(model.hero, kept, model.covered, model.version, model.histories), error
+
+
+def certify_approximate(game, region, model, error, msg, incumbent, candidate, rows, ledger_mode):
+    """Accept the full candidate from an approximate map and an entrywise error envelope.
+
+    The recursion applied to error @ x bounds the componentwise error of every
+    local response. Conservative mode accepts only if the bound fits the window
+    (exactly safe). Ledger mode accepts on the approximate value and returns the
+    worst possible window excess, which bounds the global best-response increase.
+    """
+    model.check(incumbent)
+    msg.check(game, incumbent)
+    hero = model.hero
+    seats, parents, counts, width = game.seats, game.data[7], game.counts, game.data[-1]
+    infos = opponent_infos(game, region, hero)
+    x0 = realization(incumbent, seats, parents, counts, width, hero)
+    out = incumbent.copy()
+    out[rows] = candidate[rows]
+    z = realization(out, seats, parents, counts, width, hero)
+    zero = np.zeros(len(z))
+    approx = lambda x: _aggregate(model.matrix @ x, zero, infos, parents, counts, width)[0][msg.opponents]
+    bound = lambda x: _aggregate(error @ x, zero, infos, parents, counts, width)[0][msg.opponents]
+    e0, e1, eps1 = approx(x0), approx(z), bound(z)
+    w = msg.weight + 1e-2
+    if not len(rows) or w @ e1 >= w @ e0:
+        return incumbent, False, 0.
+    if ledger_mode:
+        if np.any(e1 > msg.window):
+            return incumbent, False, 0.
+        return out, True, float(np.sum(np.maximum(0., e1 + eps1 - msg.window)))
+    if np.any(e1 + eps1 > msg.window):
+        return incumbent, False, 0.
+    return out, True, 0.
+
+
+def region_lp(game, region, model, msg, incumbent, rows, weight_floor=1e-2):
+    """Diagnostic ceiling: exact window-constrained minimizer for one region's prefix rows.
+
+    Variables are the hero's realization of the editable prefix sequences and one
+    value per opponent information set in the region. Entry sequences are fixed
+    at the incumbent's reach. Returns the behavior (incumbent where the LP fails
+    or own reach is zero) and the LP status.
+    """
+    from scipy.optimize import linprog
+    from scipy.sparse import lil_matrix
+
+    hero = model.hero
+    seats, parents, counts, width = game.seats, game.data[7], game.counts, game.data[-1]
+    x0 = realization(incumbent, seats, parents, counts, width, hero)
+    cols = [1+i*width+a for i in rows for a in range(counts[i])]
+    var = {c: k for k, c in enumerate(cols)}
+    foe = np.sort(region.infos[seats[region.infos] != hero])
+    vj = {i: len(cols)+k for k, i in enumerate(foe)}
+    size = len(cols)+len(foe)
+    fixed = x0.copy()
+    fixed[cols] = 0.
+    base = model.matrix @ fixed          # constant part from entry sequences
+    sub = model.matrix[:, cols].tocsr()  # variable part
+    children = {}
+    for i in foe:
+        children.setdefault(seq_index(parents[i], width), []).append(i)
+
+    def row_expr(seq):
+        coef = np.zeros(size)
+        r = sub[seq]
+        coef[r.indices] = r.data
+        for j in children.get(seq, []):
+            coef[vj[j]] += 1.
+        return coef, base[seq]
+
+    eq = lil_matrix((len(rows), size))
+    beq = np.zeros(len(rows))
+    for k, i in enumerate(rows):
+        for a in range(counts[i]):
+            eq[k, var[1+i*width+a]] = 1.
+        src = seq_index(parents[i], width)
+        if src in var:
+            eq[k, var[src]] = -1.
+        else:
+            beq[k] = x0[src]
+    ub, bub = [], []
+    for i in foe:
+        for a in range(counts[i]):
+            coef, const = row_expr(1+i*width+a)
+            coef[vj[i]] -= 1.
+            ub.append(coef)
+            bub.append(-const)
+    objective = np.zeros(size)
+    for s, wt, cap in zip(msg.opponents, msg.weight + weight_floor, msg.window):
+        coef, const = row_expr(int(s))
+        objective += wt*coef
+        ub.append(coef)
+        bub.append(cap - const)
+    bounds = [(0., None)]*len(cols) + [(None, None)]*len(foe)
+    res = linprog(objective, A_ub=np.array(ub) if ub else None, b_ub=np.array(bub) if ub else None,
+                  A_eq=eq.tocsr() if len(rows) else None, b_eq=beq if len(rows) else None,
+                  bounds=bounds, method='highs')
+    if not res.success:
+        return incumbent, int(res.status)
+    xmix = x0.copy()
+    xmix[cols] = np.maximum(0., res.x[:len(cols)])
+    return _behavior(incumbent, xmix, rows, parents, counts, width), int(res.status)
 
 
 # ------------------------------------------------------ local optimizer
@@ -850,6 +962,16 @@ class Stats:
     scout_inconclusive: int = 0
     collapsed: int = 0
     collapsed_cache_hits: int = 0
+    reductions: int = 0
+    ledger: float = 0.
+    visits_setup: int = 0
+    visits_optimize: int = 0
+    visits_maps: int = 0
+    visits_certify: int = 0
+    visits_messages: int = 0
+    visits_values: int = 0
+    pruned_nonzeros: int = 0
+    researches: int = 0
     map_nonzeros: int = 0
     seconds: dict = field(default_factory=dict)
 
@@ -858,6 +980,12 @@ class Stats:
 
     def total(self):
         return sum(self.seconds.values())
+
+    def visits(self):
+        """History and sparse-coefficient visits by phase (implementation-independent work)."""
+        return dict(setup=self.visits_setup, optimize=self.visits_optimize, maps=self.visits_maps,
+                    certify=self.visits_certify, messages=self.visits_messages,
+                    values=self.visits_values)
 
 
 @dataclass
@@ -874,6 +1002,9 @@ class Session:
     transfer: str = 'restart'
     gamma: float = .5
     scout: bool = False
+    reduced: int = None
+    approximate: tuple = None
+    ceiling: bool = False
     layouts: dict = field(default_factory=dict)
     collapsed: dict = field(default_factory=dict)
     state: LocalState = None
@@ -914,15 +1045,20 @@ def nested(session, region, messages, p, fixed, budget, optimizer='cfr+', warm=T
         started = perf_counter()
         if layout_perfect(game, layout):
             stats.traversals += 1
+            stats.visits_optimize += len(layout.nodes)
             out = local_negamax(game, layout, p, fixed)
             stats.tick('optimize', started)
             return out
+        if session.ceiling:
+            stats.tick('optimize', started)
+            return None
         if session.state is None:
             session.state = LocalState.empty(p.shape)
         state = session.state
         done = state.traversals
         _, avg, state = local_optimize(game, layout, p, fixed, budget, discounted, warm, state)
         stats.traversals += state.traversals - done
+        stats.visits_optimize += (state.traversals - done)*len(layout.nodes)
         stats.tick('optimize', started)
         return avg
 
@@ -934,15 +1070,37 @@ def nested(session, region, messages, p, fixed, budget, optimizer='cfr+', warm=T
             model = prefix_map(game, topo, layout, p, hero, kids)
             stats.explicit_map_histories += model.histories
             stats.map_nonzeros += model.matrix.nnz
+            stats.visits_maps += model.histories + sum(k.matrix.nnz for k in kids)
             stats.tick('maps', started)
             rows = layout.live[game.seats[layout.live] == hero]
             if not certify:
                 out[rows] = candidate[rows]
                 continue
             started = perf_counter()
-            new, cert = certify_region(game, region, model, messages[hero], p, candidate, rows,
-                                       scout=session.scout)
+            if session.approximate is not None:
+                floor, ledger_mode = session.approximate
+                small, error = prune(model, floor)
+                new, ok, excess = certify_approximate(game, region, small, error, messages[hero], p,
+                                                      candidate, rows, ledger_mode)
+                stats.accepted += ok
+                stats.rejected += not ok and len(rows) > 0
+                stats.ledger += excess
+                stats.pruned_nonzeros += small.matrix.nnz
+                stats.visits_certify += 3*(small.matrix.nnz + error.nnz)
+                out[rows] = new[rows]
+                stats.tick('certify', started)
+                continue
+            if candidate is None:
+                started_lp = perf_counter()
+                proposal, _ = region_lp(game, region, model, messages[hero], p, rows)
+                stats.tick('lp', started_lp)
+                new, cert = certify_region(game, region, model, messages[hero], p, proposal, rows,
+                                           monotone=mode == 'tight')
+            else:
+                new, cert = certify_region(game, region, model, messages[hero], p, candidate, rows,
+                                           scout=session.scout, monotone=mode == 'tight')
             stats.evaluations += cert.evaluations
+            stats.visits_certify += cert.evaluations*(model.matrix.nnz + len(model.matrix.indptr))
             stats.accepted += cert.accepted
             stats.rejected += not cert.accepted and len(rows) > 0
             if cert.scout == 'accept':
@@ -968,6 +1126,8 @@ def nested(session, region, messages, p, fixed, budget, optimizer='cfr+', warm=T
         kid_maps = [[collapsed_of(session, k, p, h) for k in layout.children] for h in (0, 1)]
         kid_msgs = [child_messages(game, layout, messages[h], p, terms[h], kid_maps[h], mode)
                     for h in (0, 1)]
+        stats.visits_messages += sum(t.histories + t.matrix.nnz for t in terms) + sum(
+            m.matrix.nnz for ms in kid_maps for m in ms)
         stats.tick('messages', started)
         returns = []
         for k, kid in enumerate(layout.children):
@@ -975,8 +1135,23 @@ def nested(session, region, messages, p, fixed, budget, optimizer='cfr+', warm=T
                 returns.append(Returned([kid_maps[0][k], kid_maps[1][k]], None))
                 continue
             before = p
-            p, ret = nested(session, kid, [kid_msgs[0][k], kid_msgs[1][k]], p, fixed, budget,
-                            optimizer, warm, mode, order, audit, certify, focus)
+            msgs = [kid_msgs[0][k], kid_msgs[1][k]]
+            principal = any(m.weight.max(initial=0.) > 0. for m in msgs)
+            if session.reduced is not None and not principal:
+                # Reduced search off the opponent's best-response path; the
+                # inherited messages stay valid because entry reach is unchanged.
+                accepted = stats.accepted
+                p, ret = nested(session, kid, msgs, p, fixed, session.reduced, optimizer, warm,
+                                mode, order, audit, certify, focus)
+                if stats.accepted > accepted:
+                    stats.researches += 1
+                    p, ret = nested(session, kid, msgs, p, fixed, budget, optimizer, warm, mode,
+                                    order, audit, certify, focus)
+                else:
+                    stats.reductions += 1
+            else:
+                p, ret = nested(session, kid, msgs, p, fixed, budget, optimizer, warm, mode, order,
+                                audit, certify, focus)
             if audit is not None:
                 audit(before, p, ('child', kid.key))
             returns.append(ret)
@@ -1000,10 +1175,11 @@ def nested(session, region, messages, p, fixed, budget, optimizer='cfr+', warm=T
         raise ValueError('order must be bottom-up or top-down')
     started = perf_counter()
     values = region_values(game, layout, p, fixed)
+    stats.visits_values += len(layout.nodes)
     fixed[region.roots] = values[region.roots]
-    maps = [collapse(game, topo, region,
-                     prefix_map(game, topo, layout, p, h, [r.maps[h] for r in kid_returns]), p)
-            for h in (0, 1)]
+    composed = [prefix_map(game, topo, layout, p, h, [r.maps[h] for r in kid_returns]) for h in (0, 1)]
+    stats.visits_maps += sum(m.histories + 2*m.matrix.nnz for m in composed)
+    maps = [collapse(game, topo, region, composed[h], p) for h in (0, 1)]
     for h in (0, 1):
         session.collapsed[(region.key, session.depth, h)] = {maps[h].version: maps[h]}
     stats.collapsed += 2
@@ -1023,6 +1199,7 @@ def collapsed_of(session, region, p, hero):
     kids = [collapsed_of(session, k, p, hero) for k in layout.children]
     model = prefix_map(session.game, session.topo, layout, p, hero, kids)
     session.stats.explicit_map_histories += model.histories
+    session.stats.visits_maps += model.histories + 2*model.matrix.nnz
     out = collapse(session.game, session.topo, region, model, p)
     cache.clear()
     cache[v] = out
@@ -1040,19 +1217,28 @@ def full_values(game, p):
 def run_nested(game, blueprint, depth, budget, optimizer='cfr+', warm=True, mode='gap',
                order='bottom-up', sweeps=1, audit=None, certify=True, session=None,
                transfer='restart', gamma=.5, scout=False, focus=None, schedule=None,
-               trace=None):
+               trace=None, reduced=None, approximate=None, ceiling=False):
     """Nested search from the global root; each sweep is one depth-first pass.
 
+    `reduced` gives children off the opponent's best-response path a smaller
+    iteration budget first and re-searches them at full budget if anything
+    in their subtree was accepted (reduction and certified re-search).
     `schedule` optionally lists one depth per sweep (iterative deepening); the
     shared per-row optimizer table is carried across depths unless the
     transfer rule is restart. `trace(sweep, p, session)` observes each sweep.
     """
     if session is None:
         session = Session(game, Topology.of(game), depth, transfer, gamma, scout)
+    if reduced is not None:
+        session.reduced = reduced
+    if approximate is not None:
+        session.approximate = approximate
+    session.ceiling = ceiling
     topo = session.topo
     root = close_region(game, topo, [0])
     p = blueprint.copy()
     fixed = full_values(game, p)
+    session.stats.visits_setup += len(game.data[1])
     depths = schedule if schedule is not None else [depth]*sweeps
     for sweep, d in enumerate(depths):
         session.depth = d

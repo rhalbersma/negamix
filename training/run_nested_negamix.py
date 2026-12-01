@@ -30,7 +30,7 @@ def score(p, game):
     return max(0., float(best_responses(p, game.data).sum())*.5e6)
 
 
-def stage_states(game, name, run, path, stages):
+def stage_states(game, name, run, path, stages, followups=True):
     """Frozen readouts at the PR #30 stages plus same-host training continuations."""
     algo, seed = run['optimizer'], run['seed']
     discounted = algo == 'dcfr'
@@ -59,7 +59,7 @@ def stage_states(game, name, run, path, stages):
                           1.5, .5, 2 if discounted else 1, seed, 0, 0., GUARD)[:2]
         start = t
         follow = None
-        if stages:
+        if stages and followups:
             follow = dict(neural=continuation(game, state, f, inverse, seed, algo, t, True, GUARD),
                           tabular=continuation(game, tab, f, inverse, seed, algo, t, False, GUARD))
         for index, kind in enumerate(('current', 'average')):
@@ -105,7 +105,10 @@ def root_search(game, p, depth, budget, algo):
         deployed[models[h].rows] = sel[models[h].rows]
         calls += c
     t3 = perf_counter()
-    return deployed, dict(setup_seconds=setup, optimize_seconds=t2-t1, certify_seconds=t3-t2,
+    n = len(game.data[1])
+    nnz = sum(m.payoff.nnz + len(m.payoff.indptr) for m in models)
+    visits = dict(setup=3*n, optimize=int(traversals)*len(layout.nodes), certify=calls*nnz//2)
+    return deployed, dict(visits=visits, setup_seconds=setup, optimize_seconds=t2-t1, certify_seconds=t3-t2,
                           online_seconds=t3-t1, total_seconds=t3-t0, traversals=int(traversals),
                           support_passes=calls, layout_depth=int(layout.depth),
                           map_nonzeros=[int(m.payoff.nnz) for m in models])
@@ -125,6 +128,7 @@ def nested_run(game, p, **kw):
         t = perf_counter()
         br = best_responses(q, game.data)
         trace_rows.append(dict(sweep=sweep, micro=max(0., float(br.sum()))*.5e6,
+                               visits=sum(s.stats.visits().values()),
                                cumulative_seconds=elapsed-sum(r['eval_seconds'] for r in trace_rows),
                                eval_seconds=perf_counter()-t))
     out, session = nn.run_nested(game, p, session=session, trace=trace, **kw)
@@ -136,7 +140,8 @@ def nested_run(game, p, **kw):
                      traversals=s.traversals, evaluations=s.evaluations, accepted=s.accepted,
                      rejected=s.rejected, scout=[s.scout_accept, s.scout_reject, s.scout_inconclusive],
                      collapsed=s.collapsed, collapsed_cache_hits=s.collapsed_cache_hits,
-                     map_nonzeros=s.map_nonzeros, sweeps=trace_rows,
+                     map_nonzeros=s.map_nonzeros, sweeps=trace_rows, visits=s.visits(),
+                     ledger=s.ledger, reductions=s.reductions, researches=s.researches,
                      br_increase=float(np.max(after-base)))
 
 
