@@ -77,4 +77,31 @@ PYTHON=python bash training/replay_public_late.sh /tmp/negamix-public-continuati
 
 Both seeds completed the same 10,880-round horizon with their deployed realization-average exploitability below 1 mBB/hand at all 32 final evaluations. The worst values were 0.907 and 0.639 mBB. The endpoint deployed values were 0.779 and 0.490 mBB. Each deployed strategy uses only the neural readout. The detached observer was excluded from training and remained an independent check.
 
-The shared snapshots are named `leduc-512-10880-adam-17-0` and `leduc-512-10880-adam-17-42`. Resume the 10,336-round 512-step checkpoints for the final 32-fit window with the same arguments and `--fits 640`. The two exact control seeds at 8,704 rounds share the corresponding public neural initialization and carry out the same strategic updates.
+The shared snapshots are named `leduc-512-10880-adam-17-0` and `leduc-512-10880-adam-17-42`. Resume the 10,336-round 512-step checkpoints for the final 32-fit window with the same arguments and `--fits 640`. At 10,880 rounds from the same starting policies, the tabular controls finished at 0.001090 and 0.000952 mBB and the analytic projection controls finished at 0.001086 and 0.000953 mBB for seeds 0 and 42.
+
+## Progressive auxiliary supervision
+
+The four warm arms start from the same two sustained 10,880-round checkpoints and run a matched 32-fit continuation. They keep K=17, 512 Adam steps per fit, the same learning-rate schedule and all pre-existing optimizer moments. Each added head starts with small Gaussian weights and fresh Adam moments. Cumulative arms enable value, value plus CFV, and value plus CFV plus belief, using loss coefficients of 0.5, 1 and 0.05. Earlier added heads have identical initial parameters in every arm that includes them.
+
+Targets come from the exact game adapter on each arm's own trajectory. Only the enabled losses backpropagate. They share the public trunk, while the deployed policy and stored strategy still have no range inputs. Rollout belief and reach are computed externally by exact propagation even in the belief-supervised arm.
+
+```bash
+PYTHON=python bash training/run_public_supervision.sh /tmp/negamix-public-supervision
+```
+
+Pass a second argument with the replay directory to run the same comparison from local raw checkpoints. The runner checks the sustained gate before creating any auxiliary arms.
+
+All measurements are in mBB/hand at 11,424 exact rounds. Each continuation used 16,384 additional Adam steps.
+
+| Additional supervision | Seed | Current | Deployed | Detached | Worst deployed during continuation |
+|---|---:|---:|---:|---:|---:|
+| None | 0 | 0.844 | 0.687 | 0.013 | 0.787 |
+| None | 42 | 1.144 | 0.482 | 0.007 | 0.577 |
+| Value | 0 | 16.949 | 46.650 | 0.839 | 71.501 |
+| Value | 42 | 29.042 | 83.636 | 1.057 | 85.244 |
+| Value + CFV | 0 | 13.906 | 52.917 | 1.131 | 55.119 |
+| Value + CFV | 42 | 31.279 | 60.130 | 1.255 | 76.037 |
+| Value + CFV + belief | 0 | 37.856 | 235.485 | 2.112 | 237.080 |
+| Value + CFV + belief | 42 | 40.584 | 189.133 | 1.949 | 200.632 |
+
+At the inherited weights, value alone degraded deployment on both seeds. Adding CFV on top of value had mixed effects on deployed exploitability, and adding belief on top of both worsened it on both seeds. All three auxiliary configurations lost the gate. The matching public-only controls sustained it for 32 more fits. These measurements cover the short, matched warm continuation and its particular loss weights. The default public model remains auxiliary-free.

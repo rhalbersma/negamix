@@ -38,7 +38,8 @@ def plot(root, output):
         for mode, line in [('tabular', '--'), ('analytic', ':')]:
             series = []
             if game == 'leduc':
-                series = rows(root, f'leduc-final-{mode}-17-0')
+                series = rows(root, f'leduc-control-10880-{mode}-17-0')
+                series = series or rows(root, f'leduc-final-{mode}-17-0')
             series = series or rows(root, f'{game}-{mode}-17-0')
             axis.semilogy([row['iteration'] for row in series],
                           [max(1e-15, row['average']) for row in series],

@@ -14,9 +14,13 @@ import json
 from pathlib import Path
 import sys
 for seed in (0, 42):
-    path = Path(sys.argv[1]) / f'leduc-512-10880-adam-17-{seed}' / 'trace.jsonl.gz'
-    with gzip.open(path, 'rt') as stream:
-        tail = [json.loads(line) for line in stream][-32:]
+    path = Path(sys.argv[1]) / f'leduc-512-10880-adam-17-{seed}' / 'trace.jsonl'
+    if path.exists():
+        trace = path.read_text()
+    else:
+        with gzip.open(path.with_suffix('.jsonl.gz'), 'rt') as stream:
+            trace = stream.read()
+    tail = [json.loads(line) for line in trace.splitlines()][-32:]
     if len(tail) != 32 or tail[-1]['iteration'] != 10880 or max(row['average'] for row in tail) >= .001:
         raise SystemExit(f'Seed {seed} has no sustained 10,880-round checkpoint')
 PY
@@ -29,7 +33,11 @@ for stage in none value value-cfv value-cfv-belief; do
         if [[ ! -f "$dest/checkpoint.pt.gz" ]]; then
             mkdir -p "$dest"
             cp "$source"/{checkpoint.pt.gz,checkpoint.pt.10880.observer.npy} "$dest/"
-            gzip -cd "$source/trace.jsonl.gz" | tail -1 > "$dest/trace.jsonl"
+            if [[ -f "$source/trace.jsonl" ]]; then
+                tail -1 "$source/trace.jsonl" > "$dest/trace.jsonl"
+            else
+                gzip -cd "$source/trace.jsonl.gz" | tail -1 > "$dest/trace.jsonl"
+            fi
         fi
         args=(--variant public --game leduc --batch 17 --anneal .5 --cosine-fit
               --checkpoint-every 16 --fits 672 --steps 512 --resume --seed "$seed"

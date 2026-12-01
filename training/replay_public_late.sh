@@ -50,5 +50,19 @@ then
         fi
         "$python" training/gradient_selfplay.py "${common[@]}" --seed "$seed" --fits 608 --steps 512 \
             --resume --more-fit-steps --output "$path"
+        gate="$root/leduc-512-10880-adam-17-$seed"
+        if [[ ! -f "$gate/checkpoint.pt.gz" ]]; then
+            cp -r "$path" "$gate"
+        fi
+        "$python" training/gradient_selfplay.py "${common[@]}" --seed "$seed" --fits 640 --steps 512 \
+            --resume --output "$gate"
+        for mode in tabular analytic; do
+            control="$root/leduc-control-10880-$mode-17-$seed"
+            if [[ ! -f "$control/checkpoint.pt.gz" ]]; then
+                cp -r "$root/leduc-final-$mode-17-$seed" "$control"
+            fi
+            "$python" training/gradient_selfplay.py "${common[@]}" --seed "$seed" --fits 640 --steps 128 \
+                --mode "$mode" --resume --output "$control"
+        done
     done
 fi
