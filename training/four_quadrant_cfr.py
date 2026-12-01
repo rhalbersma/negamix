@@ -12,6 +12,7 @@ from cfr_optimizer import SCHEDULES, advance, apply_seat, state_from
 from generic_leduc_games import load_game
 from generic_neural_tree import best_responses, policy
 from kuhn13_uniform import kuhn13
+from ld6 import LD6Procedural, ld6
 from negamix_implicit import ImplicitGame
 
 
@@ -19,6 +20,10 @@ GAMES = ('pennies', 'rps', 'perturbed', 'kuhn', 'kuhn13', 'leduc')
 ALGORITHMS = ('cfr+', 'pdcfr+')
 THRESHOLDS = (('100-mbb', 1e-1), ('10-mbb', 1e-2), ('1-mbb', 1e-3),
               ('100-ubb', 1e-4), ('10-ubb', 1e-5), ('1-ubb', 1e-6))
+# LD6 is outside GAMES, whose six entries the neural harnesses label one by one.
+EXACT_GAMES = GAMES + ('ld6',)
+NATIVE_THRESHOLDS = (('1e-2', 1e-2), ('1e-3', 1e-3), ('1e-4', 1e-4),
+                     ('1e-5', 1e-5), ('1e-6', 1e-6))
 
 
 class Kuhn13Procedural(ImplicitGame):
@@ -27,7 +32,19 @@ class Kuhn13Procedural(ImplicitGame):
 
 
 def materialized(name):
+    if name == 'ld6':
+        return ld6()
     return kuhn13() if name == 'kuhn13' else load_game(name)
+
+
+def procedural(name):
+    if name == 'ld6':
+        return LD6Procedural()
+    return Kuhn13Procedural(name) if name == 'kuhn13' else ImplicitGame(name)
+
+
+def thresholds(name):
+    return NATIVE_THRESHOLDS if name == 'ld6' else THRESHOLDS
 
 
 def initial(counts, width):
@@ -46,7 +63,7 @@ def save(path, game, state, rounds, method):
                         groups=game.groups, counts=game.counts, seats=game.seats)
 
 
-def tabular_run(name, method, max_iterations, output):
+def tabular_run(name, method, max_iterations, output, max_seconds=None):
     started = perf_counter()
     game = materialized(name)
     tree = game.data
@@ -66,11 +83,16 @@ def tabular_run(name, method, max_iterations, output):
     # The initial evaluation is a complete reach pass and two terminal scans.
     begun = perf_counter()
     milestones = []
-    remaining = list(THRESHOLDS)
+    remaining = list(thresholds(name))
     trace = [dict(iteration=0, average=initial_exploit)]
+    training_seconds = evaluation_seconds = 0.
     for iteration in range(1, max_iterations + 1):
+        clock = perf_counter()
         advance(state, tree, schedule, iteration - 1, iteration)
+        training_seconds += perf_counter() - clock
+        clock = perf_counter()
         score = exploit(policy(state[2], game.counts), tree)
+        evaluation_seconds += perf_counter() - clock
         if (iteration & (iteration - 1)) == 0:
             trace.append(dict(iteration=iteration, average=score))
         while remaining and score < remaining[0][1]:
@@ -79,10 +101,15 @@ def tabular_run(name, method, max_iterations, output):
                           seconds=perf_counter() - started, seconds_after_warmup=perf_counter() - begun,
                           training_history_passes=4 * iteration,
                           evaluation_history_passes=3 * (iteration + 1),
+                          training_seconds=training_seconds, evaluation_seconds=evaluation_seconds,
+                          training_history_visits=4 * iteration * len(tree[1]),
+                          evaluation_history_visits=3 * (iteration + 1) * len(tree[1]),
                           peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024)
             save(output / (label + '.npz'), game, state, iteration, method)
             milestones.append(sample)
         if not remaining:
+            break
+        if max_seconds is not None and perf_counter() - begun > max_seconds:
             break
     if trace[-1]['iteration'] != iteration:
         trace.append(dict(iteration=iteration, average=score))
@@ -92,7 +119,11 @@ def tabular_run(name, method, max_iterations, output):
                   infosets=len(game.counts), topology_bytes=topology_bytes-game.observations.nbytes,
                   feature_bytes=game.observations.nbytes,
                   strategic_bytes=strategic_bytes, setup_seconds=setup, warmup_seconds=warmup,
-                  milestones=milestones, unreached=[label for label, _ in remaining], trace=trace)
+                  milestones=milestones, unreached=[label for label, _ in remaining],
+                  final_iteration=iteration, final_average=score, max_seconds=max_seconds,
+                  training_seconds=training_seconds, evaluation_seconds=evaluation_seconds,
+                  peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
+                  trace=trace)
     (output / 'run.json').write_text(json.dumps(result, indent=2) + '\n')
     print(f'{name} {method}: {iteration} rounds, final {score:.8g}', flush=True)
 
@@ -144,7 +175,7 @@ def procedural_round(game, state, schedule, iteration, observe=None):
 
 def parity(name, method, max_iterations):
     explicit = materialized(name)
-    implicit = Kuhn13Procedural(name) if name == 'kuhn13' else ImplicitGame(name)
+    implicit = procedural(name)
     mapping = np.array([implicit.indices[tuple(row)] for row in explicit.groups])
     np.testing.assert_array_equal(explicit.counts, implicit.counts[mapping])
     np.testing.assert_array_equal(explicit.seats, implicit.seats[mapping])
@@ -172,8 +203,12 @@ def parity(name, method, max_iterations):
             before = implicit.generated_edges
             br_b = implicit.best_responses(average_b)
             evaluation_edges += implicit.generated_edges - before
+            bitwise = [bool(np.array_equal(x.view(np.uint64), y[mapping].view(np.uint64)))
+                       for x, y in zip(a, b)]
             result.append(dict(iteration=t, max_errors=dict(zip(
                 ('current', 'regret', 'average', 'innovation'), errors)),
+                bitwise=dict(zip(('current', 'regret', 'average', 'innovation'), bitwise)),
+                seat_values_bitwise=bool(np.array_equal(br_a.view(np.uint64), br_b.view(np.uint64))),
                 seat_values_q1=br_a.tolist(), seat_values_q2=br_b.tolist(),
                 q1_seconds=time_q1, q2_seconds=time_q2,
                 q2_training_edges=training_edges, q2_evaluation_edges=evaluation_edges,
@@ -184,16 +219,17 @@ def parity(name, method, max_iterations):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('task', choices=('tabular', 'parity'))
-    parser.add_argument('--game', choices=GAMES, default='leduc')
+    parser.add_argument('--game', choices=EXACT_GAMES, default='leduc')
     parser.add_argument('--method', choices=ALGORITHMS, required=True)
     parser.add_argument('--iterations', type=int, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--max-seconds', type=float, help='tabular wall-clock cap after warmup')
     args = parser.parse_args()
     if args.iterations < 1:
         parser.error('iterations must be positive')
     args.output.mkdir(parents=True, exist_ok=True)
     if args.task == 'tabular':
-        tabular_run(args.game, args.method, args.iterations, args.output)
+        tabular_run(args.game, args.method, args.iterations, args.output, args.max_seconds)
     else:
         results = parity(args.game, args.method, args.iterations)
         (args.output / 'parity.json').write_text(json.dumps(results, indent=2) + '\n')
