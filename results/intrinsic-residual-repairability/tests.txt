@@ -1,0 +1,11 @@
+test_affine_includes_equilibrium_endpoint (test_repair_frontier.FrontierTests.test_affine_includes_equilibrium_endpoint) ... ok
+test_conflicts_disjoint_and_valid (test_repair_frontier.FrontierTests.test_conflicts_disjoint_and_valid) ... ok
+test_integer_budget_agrees_with_exhaustive_kuhn (test_repair_frontier.FrontierTests.test_integer_budget_agrees_with_exhaustive_kuhn) ... /dev/shm/negamix-frontier.fxlCrc/repo/training/repair_frontier.py:116: RuntimeWarning: Unrecognized options detected: {'mip_feasibility_tolerance'}. These will be passed to HiGHS verbatim.
+  result=milp(cost,integrality=flags,bounds=bounds,
+ok
+test_mip_minimum_count (test_repair_frontier.FrontierTests.test_mip_minimum_count) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 15.008s
+
+OK
