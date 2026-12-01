@@ -32,7 +32,7 @@ def test_warm_regrets_vanish_at_an_equilibrium(leduc):
     """At a (near-)Nash profile the BR instantaneous regrets are (near) zero: the warm start keeps it."""
     tab = Student(Config(game='leduc', mode='tabular'))
     teacher = Teacher(leduc, warm='none')
-    avg, _, _ = teacher.run(tab.policy(), 4096)
+    avg, _, _, _ = teacher.run(tab.policy(), 4096)
     assert leduc.exploit(avg) < 1e-4
     # Off-path rows (own reach 0) may keep positive counterfactual regrets: Nash does not constrain them.
     own = own_reach(leduc, avg)
@@ -43,7 +43,7 @@ def test_cold_teacher_is_plain_pdcfr_from_uniform(leduc):
     counts = leduc.tree[-3]
     legal = np.arange(leduc.width)[None] < counts[:, None]
     uniform = legal/legal.sum(1, keepdims=True)
-    avg, _, _ = Teacher(leduc, warm='none').run(uniform, 32)
+    avg, _, _, _ = Teacher(leduc, warm='none').run(uniform, 32)
     state = (uniform.copy(), np.zeros_like(uniform), np.zeros_like(uniform), np.zeros_like(uniform))
     advance(state, leduc.tree, SCHEDULES['pdcfr+'], 0, 32)
     np.testing.assert_allclose(avg, normalize(leduc, state[2]), atol=1e-13)
@@ -55,7 +55,7 @@ def test_teacher_memory_is_temporary(leduc):
     before = set(vars(teacher))
     sigma = Student(Config(game='leduc', mode='tabular')).policy()
     out = teacher.run(sigma, 4)
-    assert set(vars(teacher)) == before and len(out) == 3
+    assert set(vars(teacher)) == before and len(out) == 4
 
 
 def test_neural_student_bootstraps_from_random_initialisation(tmp_path):

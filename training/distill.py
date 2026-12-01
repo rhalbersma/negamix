@@ -99,14 +99,14 @@ class Teacher:
     def __init__(self, chart, method='pdcfr+', warm='rebel', weight=15.):
         self.chart, self.schedule, self.warm, self.weight = chart, SCHEDULES[method], warm, float(weight)
 
-    def run(self, sigma, iterations, weight=None):
+    def run(self, sigma, iterations, weight=None, seed_average=True):
         c, sch, tree = self.chart, self.schedule, self.chart.tree
         counts = tree[-3]
         legal = np.arange(sigma.shape[1])[None, :] < counts[:, None]
         if self.warm == 'rebel':
             W = self.weight if weight is None else float(weight)
             r = W*warm_regrets(c, sigma)
-            x = W*realisation(c, sigma)
+            x = W*realisation(c, sigma) if seed_average else np.zeros_like(sigma)
             mass = r.sum(1, keepdims=True)
             p = np.where(mass > 0., r/np.maximum(mass, 1e-300), sigma)
             start = int(round(W))
@@ -121,7 +121,10 @@ class Teacher:
             traversals += 4
         avg = normalize(c, x)
         targets = c.targets(avg)
-        return avg, targets, traversals           # r, x, p, innovation go out of scope here
+        # Realisation mass of each row on the global PDCFR+ averaging scale (iterate t weighs t^gamma):
+        # the faded in-solver accumulator times the final clock^gamma. Used to combine rounds in a buffer.
+        mass = x.sum(1)*float(t)**sch.gamma
+        return avg, targets, traversals, mass     # r, x, p, innovation go out of scope here
 
 
 def realisation(chart, p):
@@ -150,7 +153,10 @@ class Config:
     fraction: float = 1.             # share of the elapsed strategic updates the warm start represents
     iterations: int = 16             # K exact strategic updates per teacher call (search effort)
     rounds: int = 512
-    window: int = 1                  # sliding window of rounds kept in the buffer
+    average: str = 'solver'          # 'solver': the teacher's average is seeded with W copies of the student;
+                                     # 'buffer': the teacher averages only its new iterates and the replay
+                                     # buffer combines rounds by their realisation masses (Deep CFR / ReBeL)
+    window: int = 1                  # sliding window of rounds kept in the buffer (buffer mode: use a large window)
     round_weight: float = 1.         # buffer weight of round n is n**round_weight (linear, as Deep CFR)
     steps: int = 64                  # Adam steps per round
     lr: float = 3e-4                 # ReBeL (Liar's Dice / HUNL): 3e-4
@@ -188,25 +194,31 @@ class Student:
             dense = self.net.probabilities(out.policy, torch.as_tensor(c.legal)).numpy()
         return c.rows(dense)
 
-    def add(self, n, avg, targets):
+    def add(self, n, avg, targets, mass=None):
         c, cfg = self.chart, self.cfg
-        w = own_reach(c, avg)
-        w = np.maximum(w, cfg.floor*w.max())
+        if mass is None:
+            w = own_reach(c, avg)
+            w = np.maximum(w, cfg.floor*w.max())*n**cfg.round_weight
+        else:
+            w = mass/max(mass.max(), 1e-300)*n**cfg.round_weight     # within-round realisation masses, round weight n^p
         self.buffer.append(dict(round=n, policy=avg, weight=w, value=targets.value, reach=targets.reachable))
         self.buffer = self.buffer[-cfg.window:]
 
     def fit(self):
         c, cfg = self.chart, self.cfg
-        rw = np.array([b['round']**cfg.round_weight for b in self.buffer])
-        W = np.array([b['weight'] for b in self.buffer])*rw[:, None]                 # (n, rows)
+        W = np.array([b['weight'] for b in self.buffer])                              # (n, rows)
+        W = W/W.max()
         Y = np.array([b['policy'] for b in self.buffer])                              # (n, rows, A)
-        target = (W[:, :, None]*Y).sum(0)/W.sum(0)[:, None]                           # weighted buffer mean
+        total = W.sum(0)
+        current = self.policy()
+        target = np.where(total[:, None] > 0., (W[:, :, None]*Y).sum(0)/np.maximum(total, 1e-300)[:, None], current)
         if cfg.mode == 'tabular':
             self.table = normalize(c, target)
             return 0, 0.
         # The squared loss over the window equals (sum of weights) x squared error to the weighted mean
         # plus a constant, so one pass per step suffices (identical gradients).
-        weight = torch.as_tensor(c.dense(np.repeat(W.sum(0)[:, None], c.width, 1)))
+        total = np.maximum(total, cfg.floor*total.max())
+        weight = torch.as_tensor(c.dense(np.repeat(total[:, None], c.width, 1)))
         weight = weight/weight[self.mask].mean()
         y = torch.as_tensor(policy_scores(c, target))
         vw = np.array([b['round']**cfg.round_weight for b in self.buffer])
@@ -277,11 +289,12 @@ def run(cfg, output, tag):
             sigma = student.policy()
             tick = perf_counter()
             weight = cfg.warm_weight + (cfg.fraction*stats['updates'] if cfg.growth == 'cumulative' else 0)
-            avg, targets, trav = teacher.run(sigma, cfg.iterations, weight)
+            fresh = cfg.average == 'buffer'
+            avg, targets, trav, mass = teacher.run(sigma, cfg.iterations, weight, seed_average=not fresh)
             stats['teacher_seconds'] += perf_counter() - tick
             stats['updates'] += cfg.iterations
             stats['traversals'] += trav
-            student.add(n, avg, targets)
+            student.add(n, avg, targets, mass if fresh else None)
             steps, seconds = student.fit()
             stats['adam'] += steps
             stats['fit_seconds'] += seconds
