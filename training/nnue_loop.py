@@ -62,6 +62,25 @@ class Setup:
     phase: str                  # 'A', 'B', 'C', 'D'
     recipe: str = 'equal'       # loss weights (belief, value, policy)
     stop_belief_gradient: bool = False   # diagnostic only: detach learned ranges before the strategic layer
+    tremble: float = 0.         # controlled trembling hand: uniform tremble eps over legal actions, shared by the
+                                # belief/value targets and contexts (posterior of the trembled snapshot) and by
+                                # every deployment; policy targets stay the untrembled snapshot rows
+
+
+def tremble(game, sigma, eps):
+    """(1 - eps) sigma + eps uniform(legal). eps = 0 returns sigma itself (bitwise unchanged)."""
+    if eps == 0:
+        return sigma
+    legal = game.legal[game.row_obs][:, :sigma.shape[1]].astype(sigma.dtype)
+    return (1. - eps)*sigma + eps*legal/legal.sum(1, keepdims=True)
+
+
+def snapshot_targets(game, sigma, eps=0.):
+    """Targets of the strategy snapshot sigma-bar: beliefs, contexts and values of the trembled snapshot,
+    policy targets the untrembled rows (the deployed policy is trembled explicitly)."""
+    targets = Targets(game, tremble(game, sigma, eps))
+    targets.policy_target = sigma
+    return targets
 
 
 class Targets:
@@ -88,13 +107,14 @@ class Targets:
                 self.value_mask[game.seat != s, s] = False
         self.scalar = t.value
         self.sigma = sigma
+        self.policy_target = sigma
 
     def tensors(self, game):
         C, A = game.channels, game.width
         N = len(game.seat)
         policy_target = np.zeros((N, 2, C, A))
         policy_weight = np.zeros((N, 2, C))
-        policy_target[game.row_obs, game.seat[game.row_obs], game.row_rank] = self.sigma
+        policy_target[game.row_obs, game.seat[game.row_obs], game.row_rank] = self.policy_target
         policy_weight[game.row_obs, game.seat[game.row_obs], game.row_rank] = 1.      # every row, even zero reach
         return dict(compatibility=torch.from_numpy(game.chance), type_mask=torch.from_numpy(self.type_mask),
                     legal=torch.from_numpy(game.legal), ranges=torch.from_numpy(self.ranges),
@@ -201,7 +221,7 @@ class PlayingFitter:
 
 
 @torch.no_grad()
-def deployed_policy(game, net, mode, snapshot_ranges=None):
+def deployed_policy(game, net, mode, snapshot_ranges=None, eps=0.):
     """Global play of the single policy head under a belief context:
     'snapshot' - teacher-conditioned: exact Bayesian ranges of the strategic snapshot (trained context of
                  phases A-C; requires the exact scaffolding, so not autonomous deployment);
@@ -215,10 +235,10 @@ def deployed_policy(game, net, mode, snapshot_ranges=None):
     rows = (game.row_obs, game.seat[game.row_obs], game.row_rank)
     if mode == 'learned':
         out = net(game.features, compat, type_mask, legal)
-        return out['policy'].numpy()[rows], out
+        return tremble(game, out['policy'].numpy()[rows], eps), out
     if mode == 'snapshot':
         out = net(game.features, compat, type_mask, legal, snapshot_ranges)
-        return out['policy'].numpy()[rows], out
+        return tremble(game, out['policy'].numpy()[rows], eps), out
     counts = game.game.counts
     p = np.zeros((len(counts), A))
     for i, n in enumerate(counts):
@@ -229,7 +249,7 @@ def deployed_policy(game, net, mode, snapshot_ranges=None):
         tot = reach.sum(-1, keepdims=True)
         ranges = torch.from_numpy(np.divide(reach, tot, out=np.zeros_like(reach), where=tot > 0))
         out = net(game.features, compat, type_mask, legal, ranges)
-        dense = out['policy'].numpy()[rows]
+        dense = tremble(game, out['policy'].numpy()[rows], eps)
         sel = np.isin(game.row_obs, group)
         p[sel] = dense[sel]
     return p, out
@@ -262,7 +282,7 @@ class NNUELoop(ClosedLoop):
         self.rounds = end
         if self.setup.phase in ('C', 'D'):
             ClosedLoop.fit(self, self.current_net, self.state[0], 'current')
-        snapshot = Targets(self.game, policy(self.state[2], self.game.game.counts))
+        snapshot = snapshot_targets(self.game, policy(self.state[2], self.game.game.counts), self.setup.tremble)
         self.last_update = self.fitter.fit(snapshot.tensors(self.game), self.rounds)
         self.snapshot = snapshot
 
@@ -313,15 +333,19 @@ def measure(run, interference=False):
     """Exact diagnostics of the playing network (never used for training)."""
     game, net = run.game, run.playing
     start = perf_counter()
-    snapshot = getattr(run, 'snapshot', None) or Targets(game, policy(run.state[2], game.game.counts))
+    eps = run.setup.tremble
+    snapshot = getattr(run, 'snapshot', None) or snapshot_targets(game, policy(run.state[2], game.game.counts), eps)
     tens = snapshot.tensors(game)
     row = dict(rounds=run.rounds, adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
                fit_seconds=run.fitter.seconds, update_norm=run.last_update)
     deploy_mode = 'learned' if run.setup.phase == 'D' else 'snapshot'
     policies = {}
     for mode in ('snapshot', 'own', 'learned'):
-        p, out = deployed_policy(game, net, mode, tens['ranges'])
+        p, out = deployed_policy(game, net, mode, tens['ranges'], eps)
         row[f'deployed_{mode}'] = run.backend.exploit(p)
+        if eps:
+            legal = game.legal[game.row_obs][:, :p.shape[1]]
+            row[f'deployed_{mode}_untrembled'] = run.backend.exploit((p - eps*legal/legal.sum(1, keepdims=True))/(1 - eps))
         row[f'policy_tv_max_{mode}'] = distance(p, snapshot.sigma)[1]
         kl = distribution_kl(torch.from_numpy(snapshot.sigma), torch.from_numpy(p)).numpy()
         row[f'policy_kl_mean_{mode}'] = float(kl.mean())
@@ -334,7 +358,9 @@ def measure(run, interference=False):
     row['teacher_conditioned'] = row['deployed_snapshot']
     row['autonomous_own'] = row['deployed_own']
     row['autonomous_learned'] = row['deployed_learned']
-    row['teacher_average'] = run.backend.exploit(snapshot.sigma)
+    row['teacher_average'] = run.backend.exploit(snapshot.sigma)       # the trembled snapshot when eps > 0
+    if eps:
+        row['teacher_untrembled'] = run.backend.exploit(snapshot.policy_target)
     # belief and value accuracy: the learned belief head and the value head at the teacher's exact context
     learned = net(game.features, tens['compatibility'], tens['type_mask'], tens['legal'])
     teacher_ctx = net(game.features, tens['compatibility'], tens['type_mask'], tens['legal'], tens['ranges'])
@@ -402,7 +428,7 @@ def phase_a(game_name, seed, setup, teacher, fits, output):
     with gzip.open(teacher, 'rb') as s:
         data = torch.load(s, weights_only=False)
     run.state = data['state']
-    run.snapshot = Targets(run.game, policy(run.state[2], run.game.game.counts))
+    run.snapshot = snapshot_targets(run.game, policy(run.state[2], run.game.game.counts), setup.tremble)
     tensors = run.snapshot.tensors(run.game)
     log = output/'trace.jsonl'
     with log.open('w', buffering=1) as stream:
@@ -424,6 +450,7 @@ def main():
     parser.add_argument('--phase', choices=('A', 'B', 'C', 'D'), required=True)
     parser.add_argument('--recipe', choices=tuple(RECIPES), default='equal')
     parser.add_argument('--stop-belief-gradient', action='store_true')
+    parser.add_argument('--tremble', type=float, default=0.)
     parser.add_argument('--fits', type=int, default=128)
     parser.add_argument('--teacher', type=Path, help='phase A: exact checkpoint whose realization average is frozen')
     parser.add_argument('--interference-every', type=int, default=4)
@@ -432,7 +459,7 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    setup = Setup(args.phase, args.recipe, args.stop_belief_gradient)
+    setup = Setup(args.phase, args.recipe, args.stop_belief_gradient, args.tremble)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.phase == 'A':
         return phase_a(args.game, args.seed, setup, args.teacher, args.fits, args.output)

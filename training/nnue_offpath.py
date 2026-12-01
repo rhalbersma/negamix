@@ -24,7 +24,7 @@ import torch
 
 from closed_loop_cfr import Experiment
 from generic_neural_tree import policy
-from nnue_loop import NNUELoop, Setup, Targets, deployed_policy
+from nnue_loop import NNUELoop, Setup, Targets, deployed_policy, snapshot_targets
 
 
 def analyse(path, top=12):
@@ -34,11 +34,12 @@ def analyse(path, top=12):
     run.playing.load_state_dict(data['playing'])
     run.state = data['state']
     game, net = run.game, run.playing
-    teacher = Targets(game, policy(run.state[2], game.game.counts))
+    eps = run.setup.tremble
+    teacher = snapshot_targets(game, policy(run.state[2], game.game.counts), eps)
     tens = teacher.tensors(game)
     contexts = {}
     for mode in ('snapshot', 'own', 'learned'):
-        p, out = deployed_policy(game, net, mode, tens['ranges'])
+        p, out = deployed_policy(game, net, mode, tens['ranges'], eps)
         contexts[mode] = dict(policy=p, out=out, exploit=run.backend.exploit(p))
     own_targets = Targets(game, contexts['own']['policy'])
     reach_teacher = game.inputs(teacher.sigma)*teacher.type_mask

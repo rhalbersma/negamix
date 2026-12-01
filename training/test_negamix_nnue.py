@@ -7,7 +7,7 @@ import torch
 
 from belief_bootstrap_game import Benchmark
 from negamix_nnue import NegamixNNUE, derived_values
-from nnue_loop import Targets
+from nnue_loop import Targets, deployed_policy, snapshot_targets, tremble
 
 
 def random_policy(game, seed=0):
@@ -71,6 +71,42 @@ class NegamixContracts(unittest.TestCase):
         t = Targets(g, p)
         own_zero = (g.inputs(p)*t.type_mask == 0) & t.type_mask
         self.assertTrue((own_zero & t.value_mask).any())
+
+
+class TrembleContracts(unittest.TestCase):
+    def setUp(self):
+        torch.set_num_threads(1)
+        self.game = Benchmark('leduc')
+        self.sigma = random_policy(self.game, 3)
+        self.sigma[:, 0] += 1e3*(self.game.game.counts > 1)          # near-pure snapshot, vanishing off-path reach
+        self.sigma *= (np.arange(self.game.width)[None] < self.game.game.counts[:, None])
+        self.sigma /= self.sigma.sum(1, keepdims=True)
+
+    def test_zero_tremble_is_bitwise_identity(self):
+        self.assertIs(tremble(self.game, self.sigma, 0.), self.sigma)
+        a, b = snapshot_targets(self.game, self.sigma), Targets(self.game, self.sigma)
+        for k in ('ranges', 'joint', 'values', 'policy'):
+            self.assertTrue(torch.equal(a.tensors(self.game)[k], b.tensors(self.game)[k]))
+
+    def test_trembled_contexts_with_untrembled_policy_targets(self):
+        g, eps = self.game, 1e-3
+        t = snapshot_targets(g, self.sigma, eps)
+        rows = t.tensors(g)['policy'][g.row_obs, g.seat[g.row_obs], g.row_rank].numpy()
+        np.testing.assert_array_equal(rows, self.sigma)
+        np.testing.assert_allclose(t.sigma.sum(1), 1.)
+        self.assertGreaterEqual((t.sigma*g.legal[g.row_obs][:, :g.width]).min(where=g.legal[g.row_obs][:, :g.width] > 0,
+                                                                              initial=1.), eps/g.width)
+        self.assertTrue(t.range_defined[g.row_obs, g.seat[g.row_obs]].all())
+
+    def test_deployment_is_trembled(self):
+        g, eps = self.game, 1e-3
+        net = NegamixNNUE(len(g.features.vocabulary), g.channels, g.width).double().initialize(1)
+        t = snapshot_targets(g, self.sigma, eps)
+        for mode in ('snapshot', 'own', 'learned'):
+            p, _ = deployed_policy(g, net, mode, t.tensors(g)['ranges'], eps)
+            legal = g.legal[g.row_obs][:, :g.width]
+            self.assertGreaterEqual(p[legal].min(), eps/g.width*(1 - 1e-12))
+            np.testing.assert_allclose(p.sum(1), 1.)
 
 
 if __name__ == '__main__':
