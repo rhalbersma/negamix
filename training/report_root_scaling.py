@@ -120,6 +120,28 @@ def nested(rows):
     return out
 
 
+def decisions(runs):
+    out = {}
+    for path in sorted(Path(runs).glob('*-decide.jsonl.gz')):
+        with gzip.open(path, 'rt') as s:
+            rows = [json.loads(l) for l in s.read().split('\n') if l]
+        g = rows[0]['game']
+        res = {}
+        for eps in sorted({r['epsilon'] for r in rows}, reverse=True):
+            for m in ('zero', 'uniform', 'pinned', 'directed'):
+                sel = [r for r in rows if r['epsilon'] == eps and r['method'] == m]
+                dec = [r for r in sel if r['verdict'] != 'unresolved']
+                res[f'{eps:g}/{m}'] = dict(n=len(sel), decided=len(dec),
+                                           accept=sum(r['verdict'] == 'accept' for r in sel),
+                                           reject=sum(r['verdict'] == 'reject' for r in sel),
+                                           median_work_decided=float(np.median([r['work'] for r in dec])) if dec else None,
+                                           wrong=sum(r['verdict'] != 'unresolved' and
+                                                     (r['verdict'] == 'accept') != (r['delta'] <= r['epsilon'])
+                                                     for r in sel))
+        out[g] = res
+    return out
+
+
 def plot(summary, output):
     import matplotlib
     matplotlib.use('Agg')
@@ -169,7 +191,7 @@ def plot(summary, output):
         axes[0, col].set_xlabel('work (1 to 1024 iterations)')
         axes[0, col].set_ylabel('median actual Δ(root)')
         axes[0, col].grid(alpha=.3, which='both')
-    axes[0, 0].legend(fontsize=7)
+    axes[0, -1].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(output/'oneshot-grid.png', dpi=150)
     plt.close(fig)
@@ -182,7 +204,8 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rows = load(args.runs)
-    summary = dict(anytime=anytime(rows), matched=matched(rows), oneshot=oneshot(rows), nested=nested(rows))
+    summary = dict(anytime=anytime(rows), matched=matched(rows), oneshot=oneshot(rows), nested=nested(rows),
+                   decisions=decisions(args.runs))
     rel = args.runs/'relevance.json'
     if rel.exists():
         summary['relevance'] = json.loads(rel.read_text())

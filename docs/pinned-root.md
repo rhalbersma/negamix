@@ -12,9 +12,18 @@ The finite-budget objective is the security loss of the deployed root policy,
 
 where v(p) optimizes all later decisions subject only to the pinned root policy p. The asymptotic objective is equilibrium: as the budget grows, Δ of the deployed root policy should go to zero, with full expansion and sufficient strategic learning as a sound fallback.
 
-Code: `training/pinned_root.py` (pinned games, LP oracle, bounds, decomposition), `training/root_decision.py` (certified anytime decisions and streams), `training/root_search.py` (restricted best responses, and certified nested search with threshold requests), and `negamix_nested.py` (request propagation and cutoffs). Experiments are in `run_root_scaling.py` and `root_relevance_probe.py`, with reports from `report_root_scaling.py`. Tests are in `test_pinned_root.py`.
+Code: `training/pinned_root.py` (pinned games, LP oracle, bounds, decomposition), `training/root_decision.py` (certified anytime decisions and streams), `training/root_search.py` (restricted best responses, and certified nested search with threshold requests), and `negamix_nested.py` (request propagation and cutoffs). Experiments are in `run_root_scaling.py`, `run_root_decide.py` and `root_relevance_probe.py`, with reports from `report_root_scaling.py`. Raw results, `summary.json` and figures are in `results/pinned-root/`. Tests are in `test_pinned_root.py`.
 
-RESULTS_SUMMARY
+## Outcome
+
+| Question | Result |
+| --- | --- |
+| Root-policy certification | Four witness bounds give accept / reject / unresolved verdicts (R2). The acceptance gap splits exactly into intrinsic loss, strategic error, spatial truncation error and opponent-witness error (R3). A poor descendant never lowers the bound on a root policy. No wrong verdict occurred in 220 test decisions or 1,536 benchmark decisions |
+| Recursive threshold tests | Targets propagate as requests (max nodes pass them, sums split deficits). Meeting every request certifies the threshold (R6), and satisfied regions are cut off. Sound and nearly free, but in Leduc the cutoffs saved about 0.5% of work: about 80% of histories lie on the opponent's best-response path, so they cannot be skipped |
+| Root relevance | Accumulated max margins with split slack are a sound allowance for unresolved descendant errors (0 of 144 violations). Independent per-region margins moved the root value in **144 of 144** cases. About 70% of Leduc regions (about 80% of histories) are root-relevant |
+| Spatial vs strategic effort | Exact E_s/E_c split and a balanced controller (heuristic). Permanent depth reduction creates error floors; deepening to full depth converges. Optimizer state transfers by information-set key across candidates and depths |
+| Test-time scaling | Uniform CFR refinement makes the deployed root policy **worse** at moderate budgets: 100% of Leduc blueprints at 10⁵ work, and 67% of converged ones still at 10⁷. Certified replacement never deploys a worse root policy (0% at every budget, game and stage). It is strictly better than uniform at matched work in 54–100% of matrix-game and 56–71% of Kuhn comparisons, but lags in certifying genuine improvements in Leduc |
+| Asymptotic soundness | Certified bounds are monotone by construction. Actual Δ is monotone under certified replacement (R4). Convergence holds when the full-depth CFR stream and the incumbent stream keep nonvanishing shares (R5). O(T) evictions and permanent reductions demonstrably break convergence |
 
 ## 1. Definitions
 
@@ -89,7 +98,91 @@ The design principle is to apply root-directed controls only to witness and cert
 - **Spatial versus strategic** (`balanced`, nested search): deepen when the exact E_s exceeds E_c at the current frontier, otherwise double local iterations. E_s and E_c are exact for the current profile, but their use as a predictor of future improvement is a heuristic.
 - **Request deficit split**: deficits are split equally among holders. Any split is sound for the decomposition in R6; the equal choice is arbitrary.
 
-RESULTS_DETAIL
+## 5. Results
+
+All experiments use PR #29's frozen readouts: 30 neural runs over five games, at the early, intermediate, late and final stages, both readouts. That is 48 blueprints per game. Actual Δ always comes from the exact LP oracle, which is not charged. Work counts history and coefficient visits: one CFR iteration costs two full-tree traversals, one best-response pass two, and one pinning one.
+
+### Validation fixtures (`test_pinned_root.py`)
+
+- **Root optimal despite exploitable descendants.** On Kuhn and Leduc, take the LP-optimal root rows with random continuation rows. The complete policy is highly exploitable (> 0.05 per hand) while Δ = 0 to 10⁻⁹. With the poor continuation as the only witness the verdict is unresolved. A better continuation witness for the *same* root accepts at ε = 10⁻⁶.
+- **Global exploitability improves without improving the root.** A pinned stream on Leduc lowers the complete policy's NashConv by more than 0.1 per hand while Δ is unchanged to 10⁻¹².
+- **Root security improves without complete-policy improvement.** Instances found on Kuhn and random games: switching a pure, unreached-branch root to the optimal root lowers Δ while the complete policy (with the continuation tuned for the old root) becomes more exploitable.
+- **Cheap threshold test.** A root choice between a safe terminal and a risky 400-history subtree (every outcome −6) is rejected from untrained witnesses at ε = 1, with no descendant work.
+
+### Deciding the blueprint's own root policy
+
+Work until a certified verdict, capped at 10⁷ (Leduc) and 3 × 10⁶ (Kuhn). Every verdict was correct.
+
+| ε | Kuhn: no search | Kuhn: uniform CFR | Kuhn: + pinned stream | Leduc: no search | Leduc: uniform CFR | Leduc: + pinned stream |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10⁻² | 36/48 | 48/48 | 48/48 | 38/48 | 48/48 | 48/48 |
+| 10⁻³ | 24/48 | 27/48 | **48/48** (18 rejections) | 18/48 | 38/48 | **47/48** |
+| 10⁻⁴ | 21/48 | 24/48 | **48/48** (24 rejections) | 18/48 | 21/48 | 23/48 (3 rejections) |
+| 10⁻⁵ | 12/48 | 18/48 | **42/48** (24 rejections) | 12/48 | 12/48 | 18/48 (6 rejections) |
+
+Rejection needs an opponent witness that punishes every completion of p. Uniform CFR's opponent average is not optimized against p and produced only 3 rejections in total; the pinned stream produced 66 across both games. Many coarse verdicts need no search at all, which is the cheap threshold test working. Kuhn's median work to a verdict with the pinned stream was 2.6 × 10³ to 1.9 × 10⁴.
+
+### Test-time scaling
+
+**One-shot search** (PR #30 style, frozen blueprint continuation values) across depth × iterations, Leduc, median Δ:
+
+| Blueprint group | Depth | 4 iterations | 64 | 1,024 | Worse than blueprint at 1,024 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| earlier (blueprint 1.1 × 10⁻⁵) | 1 | 1.1 × 10⁻⁴ | 8.1 × 10⁻³ | 4.4 × 10⁻² | 100% |
+| | 2 | 1.7 × 10⁻⁵ | 1.1 × 10⁻⁴ | 1.2 × 10⁻⁵ | 67% |
+| | 4 | 1.6 × 10⁻³ | 7.0 × 10⁻⁴ | 1.1 × 10⁻⁴ | 100% |
+| | full | 2.3 × 10⁻³ | 2.0 × 10⁻⁴ | 7.9 × 10⁻⁷ | 36% |
+| converged (blueprint 6.5 × 10⁻⁸) | 2 | 1.0 × 10⁻⁶ | 5.5 × 10⁻⁵ | 2.7 × 10⁻⁶ | 67% |
+| | full | 6.4 × 10⁻⁴ | 3.3 × 10⁻⁴ | 1.1 × 10⁻⁶ | 67% |
+
+Spatial truncation dominates at fixed depth. Depth 1 diverges (the root policy is optimized against a frozen continuation), and depths 2 and 4 plateau above the blueprint. Only full depth converges, and it first degrades the root policy for about 64 iterations ([plot](../results/pinned-root/oneshot-grid.png)).
+
+**Anytime methods**, Leduc, median actual Δ of the deployed root policy and the fraction of blueprints worse than their own blueprint:
+
+| Method | 10⁵ work | 10⁶ | 10⁷ |
+| --- | --- | --- | --- |
+| uniform follow (earlier) | 3.2 × 10⁻³, 100% worse | 2.7 × 10⁻⁵, 69% | **3.7 × 10⁻⁷**, 25% |
+| certified (earlier) | 1.1 × 10⁻⁵, 0% | 1.1 × 10⁻⁵, 0% | 2.0 × 10⁻⁶, 0% |
+| directed (earlier) | 1.1 × 10⁻⁵, 0% | 1.1 × 10⁻⁵, 0% | 1.7 × 10⁻⁶, 0% |
+| uniform follow (converged) | 3.0 × 10⁻³, 100% worse | 2.8 × 10⁻⁵, 92% | 3.3 × 10⁻⁷, 67% |
+| certified (converged) | 6.5 × 10⁻⁸, 0% | 6.5 × 10⁻⁸, 0% | 6.5 × 10⁻⁸, 0% |
+
+Paired against uniform follow at the same budget, the certified controllers were no worse in 100% of Leduc blueprints up to 10⁵ work, 75% at 10⁶ and 35% at 10⁷. They were strictly better in 54–100% of matrix-game blueprints at every budget, and in 56–71% of Kuhn blueprints at 10⁴–10⁶. Uniform follow ends at 2.2 × 10⁻⁴ on Matching Pennies at 10⁵ work, with half its deployed root policies still worse than the blueprint, while the certified controllers reach 1.3–5.7 × 10⁻⁶. [Anytime curves](../results/pinned-root/root-scaling.png).
+
+**Convergence compatibility** (uniform follow with stress variants, Leduc, earlier blueprints, median Δ at 10⁷ / fraction worse):
+
+| Stream variant | Result |
+| --- | --- |
+| persistent | 3.7 × 10⁻⁷, 25% |
+| eviction every chunk (O(T) resets) | 7.5 × 10⁻³, 100%: stalls above the blueprint |
+| eviction at doubling intervals (o(T) resets) | 2.4 × 10⁻⁵, 67%: converging, slower |
+| permanent depth 2 | 1.0 × 10⁻⁵, 61%: floor |
+| deepening to full depth | 1.1 × 10⁻⁶, 36%: converges, with a mid-budget dip |
+
+The same ordering holds on Kuhn and the matrix games. Eviction every chunk left 81–100% of blueprints worse at every budget.
+
+**Certification lag.** Certifying p′ ≻ p by a margin m needs pinned-game witnesses within m of optimal. In Leduc the root decision depends on about 80% of the tree, so certification costs roughly as much as solving to accuracy m. Uniform follow reached a 280× better root policy than the early blueprint by 3 × 10⁶ work, but the challenger stream certified only one such replacement within 10⁷. Choosing among candidates by the smallest *absolute* certified upper bound is not a substitute for R4: certified nested search that did so deployed a worse root policy on 10 of 48 Leduc blueprints.
+
+### Root relevance and threshold requests
+
+On the pinned games of all 48 Kuhn and Leduc blueprints (`root_relevance_probe.py`), 79% of Kuhn and 68–72% of Leduc child regions lie on the opponent's best-response path, covering 79–82% of histories. Split gap windows never moved u_p (0 of 144). Assigning each region its full individual margin always did (144 of 144). In certified nested search, threshold requests produced 405 (Kuhn) and 4,944 (Leduc) cutoffs. Bounds, deployed policies and wall time were identical to search without requests, and in a matched Leduc run the cutoffs saved 0.5% of work. At ε = 0, every on-path region has a deficit, and off-path regions are rarely improvable.
+
+## 6. Interpretation
+
+- **Monotone certified bounds** are guaranteed by construction, and so is monotone actual Δ under the relative replacement test R4. The experiments found no exception: 0% of blueprints ever got worse under any certified controller.
+- **Empirical improvement of actual root loss** is fastest with uncertified uniform refinement in Leduc at large budgets. At small and moderate budgets that same refinement routinely deploys a much worse root policy than the blueprint, by up to four orders of magnitude.
+- **Theoretical convergence** is carried by the full-depth stream (R5). Every root-directed mechanism here acts only on witness and certification streams, so none of them weakens it.
+
+The practical recommendation is to run a certified controller by default and accept the adoption lag. Uniform test-time search should be deployed only behind the replacement test.
+
+The results also locate where root-directed selectivity could pay off: in games where a large fraction of the tree is off the root's best-response path. Kuhn and Leduc are not such games. The parameterized larger games of the C++ and scaling track are the next test.
+
+## 7. Open problems
+
+- **Cheaper replacement certificates.** The relative test needs two pinned-game witnesses within the decision margin. Concavity of v(p) suggests certifying along segments using supergradients from pinned opponent witnesses, but this was not tried.
+- **Typewise and tail-risk certificates.** Δ is weighted over private types and can hide a large loss at a rare type, as the paper notes.
+- **Requests with ε_k → 0 schedules.** The tolerance schedule, and how deficits are split among holders, are untuned.
+- **Realized continuation quality.** Δ assumes optimal later play. A complete engine must pair the root certificate with PR #37's continuation contracts at every later move.
 
 ## Reproduce
 
@@ -104,6 +197,8 @@ for game in pennies rps perturbed kuhn leduc; do
   python run_root_scaling.py --inputs ../inputs --game "$game" --output ../root/$game
 done
 python root_relevance_probe.py --inputs ../inputs --output ../root/relevance.json
+python run_root_decide.py --inputs ../inputs --game kuhn --output ../root/kuhn-decide.jsonl.gz
+python run_root_decide.py --inputs ../inputs --game leduc --output ../root/leduc-decide.jsonl.gz
 python report_root_scaling.py --runs ../root --output ../results/pinned-root
 ```
 
