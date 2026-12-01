@@ -97,7 +97,7 @@ def tabular_run(name, method, max_iterations, output):
     print(f'{name} {method}: {iteration} rounds, final {score:.8g}', flush=True)
 
 
-def procedural_round(game, state, schedule, iteration):
+def procedural_round(game, state, schedule, iteration, observe=None):
     p = state[0]
     for seat in (0, 1):
         q = np.zeros_like(p)
@@ -129,7 +129,7 @@ def procedural_round(game, state, schedule, iteration):
                 total += contribution
             return total
 
-        visit(game.root, (1., 1.))
+        root_value = visit(game.root, (1., 1.))
         # Perfect recall makes own reach a property of the own parent sequence.
         own = np.ones(len(game.counts))
         for i, (parent, action) in enumerate(game.parent_seq):
@@ -139,6 +139,8 @@ def procedural_round(game, state, schedule, iteration):
         apply_seat(*state, q, weighted, game.counts, game.seats, seat,
                    schedule.kind, schedule.alpha, schedule.beta, schedule.gamma,
                    schedule.damping, iteration, iteration)
+        if observe is not None:
+            observe(iteration, seat, root_value, q, weighted, state)
 
 def parity(name, method, max_iterations):
     explicit = materialized(name)
