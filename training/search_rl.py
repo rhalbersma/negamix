@@ -32,7 +32,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from local_search import Blueprint, Searcher, Values, safe_agent, sub_reach
+from local_search import Blueprint, Searcher, Values, compose, safe_agent, sub_reach
 from pbs_value import deepstack_range, round_roots, strength_order
 from selfplay_game import Chart
 
@@ -42,6 +42,7 @@ class Config:
     game: str = 'leduc'
     depth: object = 'round'          # leaves after `depth` public decisions, or at the next betting round
     iterations: int = 64             # T: strategic updates per search
+    leaf: str = 'current'            # 'current': CFR-D (safe test-time agent); 'average': CFR-AVG (composed agent)
     episodes: int = 4096
     epsilon: float = .25             # ReBeL: one agent explores uniformly with probability 0.25
     warm: bool = True                # first solver iterate from the blueprint
@@ -130,7 +131,8 @@ def episode(cfg, chart, searcher, values, blueprint, vbuf, pbuf, rng, stats):
         if p_deal.sum() <= 0:
             break
         h = int(sub.roots[rng.choice(len(p_deal), p=p_deal/p_deal.sum())])
-        pt = res.sample_policy
+        # CFR-D walks pi^t and passes its beliefs; CFR-AVG uses the average (ReBeL Sec. 5.2)
+        pt = res.average if cfg.leaf == 'average' else res.sample_policy
         while not sub.leafmask[h] and owners[h] != -1:
             kids = [int(c) for c in children[h] if c >= 0]
             if owners[h] == -2:
@@ -162,7 +164,7 @@ def run(cfg, output, tag):
     rng = np.random.default_rng(cfg.seed)
     gen = torch.Generator().manual_seed(cfg.seed)
     chart = Chart(cfg.game)
-    searcher = Searcher(chart, cfg.depth, cfg.iterations)
+    searcher = Searcher(chart, cfg.depth, cfg.iterations, leaf=cfg.leaf)
     values = Values(chart, cfg.width, cfg.seed, cfg.lr)
     blueprint = Blueprint(chart, cfg.width, cfg.seed, cfg.lr)
     vbuf, pbuf = Replay(cfg.value_capacity), Replay(cfg.policy_capacity)
@@ -177,7 +179,10 @@ def run(cfg, output, tag):
         def evaluate(n):
             tick = perf_counter()
             bp = blueprint.policy()
-            searched, eval_work = safe_agent(searcher, values, bp, branches=cfg.eval_branches, warm=cfg.warm)
+            if cfg.leaf == 'average':
+                searched, eval_work = compose(searcher, values, bp, warm=cfg.warm)
+            else:
+                searched, eval_work = safe_agent(searcher, values, bp, branches=cfg.eval_branches, warm=cfg.warm)
             row = dict(episode=n, blueprint=chart.exploit(bp), searched=chart.exploit(searched),
                        value_error=value_error(values, probe), eval_work=eval_work, **stats)
             stats['eval_seconds'] += perf_counter() - tick

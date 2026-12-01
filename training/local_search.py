@@ -212,8 +212,10 @@ class SearchResult:
 class Searcher:
     """Depth-limited predictive DCFR+ with network leaf values (temporary solver memory)."""
 
-    def __init__(self, chart, depth, iterations, method='pdcfr+'):
-        self.chart, self.depth, self.iterations = chart, depth, iterations
+    def __init__(self, chart, depth, iterations, method='pdcfr+', leaf='current'):
+        """leaf='current': CFR-D (leaf PBS from the current iterate); 'average': CFR-AVG (ReBeL App. I), leaf PBS
+        from the running realisation-weighted average, so leaf values move smoothly."""
+        self.chart, self.depth, self.iterations, self.leaf = chart, depth, iterations, leaf
         self.schedule = SCHEDULES[method]
         self.cache = {}
         children, owners, info, chance, payoff = chart.tree[:5]
@@ -287,7 +289,18 @@ class Searcher:
             predict = discount(t, sch.alpha, sch.damping)
             for seat in (0, 1):
                 reach = sub_reach(p, sub.nodes, sub.roots, sub.leafmask, children, owners, info)
-                lv, e = self.leaf_values(sub, reach, r, value_fn)
+                if self.leaf == 'average' and len(sub.leaves):
+                    # leaf beliefs from the average including this iterate (CFR-AVG)
+                    xa = x.copy()
+                    own_now = self.own_reach(sub, reach, r, seat)
+                    xa[mine[seat]] = fade*x[mine[seat]] + own_now[mine[seat], None]*p[mine[seat]]
+                    tot = xa[sub.infosets].sum(1, keepdims=True)
+                    pa = p.copy()
+                    pa[sub.infosets] = np.where(tot > 0, xa[sub.infosets]/np.maximum(tot, 1e-300), p[sub.infosets])
+                    reach_leaf = sub_reach(pa, sub.nodes, sub.roots, sub.leafmask, children, owners, info)
+                else:
+                    reach_leaf = reach
+                lv, e = self.leaf_values(sub, reach_leaf, r, value_fn)
                 evals += e
                 _, q = sub_values(p, reach, sub.nodes, sub.leafmask, lv[seat], children, owners, info, chance,
                                   payoff, scale, seat, self.ninfo, self.width)
