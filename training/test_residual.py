@@ -263,3 +263,30 @@ def test_per_type_bounds_are_valid_and_repair_rare_error():
 def load_game_any(name):
     from residual_inputs import load_game as lg
     return lg(name)
+
+
+@pytest.mark.parametrize('rule', ['anchored', 'union'])
+def test_guarantee_holds_relative_to_each_new_anchor(kuhn, rule):
+    """After a certified anchor replacement the retained deployment must still satisfy
+    phi(d_t) <= phi(a_t) + eps for the *current* anchor (anchored part of the limit), and
+    anchors must improve strictly in actual phi."""
+    g, star, nash, rows, table = kuhn
+    eps = 1e-3
+    bad, _, _ = R.corrupt(nash, rows, table, 'flip')
+    gen = R.generator(g, bad, 'cfr+')
+    res = R.Residual(g, bad, gen, rule, eps, {'G': .4, 'P': .3, 'B': .3})
+    phi = lambda root: R.phi(g, rows, res._probs(root))
+    anchors = [phi(res.anchor)]
+    size = 1.
+    while res.total() < 5e4:
+        if not res.step(max(1, int(size))):
+            break
+        size *= 1.25
+        a = phi(res.anchor)
+        if a != anchors[-1]:
+            assert a < anchors[-1] + 1e-12            # strict certified improvement of the anchor
+            anchors.append(a)
+        d = phi(res.deployed)
+        limit = a + eps if rule == 'anchored' else max(a + eps, star + eps)
+        assert d <= limit + 1e-9
+    assert len(anchors) >= 2                          # the fixture exercises at least one replacement

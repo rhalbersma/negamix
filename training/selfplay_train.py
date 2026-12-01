@@ -1,0 +1,437 @@
+"""Neural-only predictive DCFR+ self-play with matched tabular control and projection diagnostics.
+
+SPDX-License-Identifier: BSL-1.0.
+
+One pipeline, three modes:
+
+* 'tabular'  exact PDCFR+ (Codex's `cfr_optimizer.step`, PR #50) on exact arrays;
+* 'gradient' neural-only: every strategic quantity lives in network weights.
+  Each iteration decodes the current policy by deployment (`rollout`: own
+  ranges, learned beliefs, no lookahead), the cumulative regret and the
+  realisation-average accumulator from the memory readouts at the zero
+  context, applies one exact PDCFR+ step (exact tree traversal of the
+  network's own play: no Nash targets, no search), and refits the network to
+  the new state by gradient steps on its weights. No table persists between
+  iterations;
+* both modes start from the same initial behaviour (the seed's random
+  network), so tabular and gradient trajectories are matched.
+
+Projection diagnostics (Section 9): for each stored quantity
+  d_t = target after the exact update - state before it,
+  e_t = state after projection - target,
+with kappa_t = |e_t| / |d_t|, plus regret-matched TV, support changes,
+spurious positives, errors relative to positive regret mass,
+realisation-weighted and rare-type errors. A detached exact observer
+averages the deployed current trajectory exactly (never fed back).
+
+Learning-rate annealing (Section 7): eta = eta0 * min(1, E_s/E0)^alpha with
+E_s the sustained best-so-far realisation-average exploitability (two
+consecutive evaluations); 'staircase' rounds the exponent to whole decades.
+"""
+
+import argparse
+from copy import deepcopy
+from dataclasses import asdict, dataclass, field
+import gzip
+import json
+from pathlib import Path
+import resource
+from time import perf_counter
+
+import numpy as np
+import torch
+
+from cfr_optimizer import SCHEDULES, step
+from generic_neural_tree import forward, policy as regret_matching, realization
+from selfplay_game import Chart
+from selfplay_net import SelfplayNNUE, inference_costs, parameter_count, policy_scores, rollout
+
+MILESTONES = (1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6)
+WEIGHTS = dict(policy=1., regret=.25, average=.75, value=.5, cfv=1., belief=.05)
+
+
+@dataclass
+class Config:
+    game: str
+    mode: str = 'gradient'           # 'gradient' or 'tabular'
+    width: int = 64
+    variant: str = 'D'
+    seed: int = 0
+    method: str = 'pdcfr+'
+    steps: int = 16                  # gradient steps per strategic update (fixed effort)
+    kappa: float = None              # adaptive effort: fit until kappa <= this (regret, average, policy)
+    max_steps: int = 256             # cap for adaptive effort
+    check: int = 4                   # adaptive check interval (steps)
+    optimizer: str = 'adam'          # 'adam', 'adamw' or 'lbfgs'
+    lr: float = 1e-3
+    alpha: float = 0.                # annealing exponent
+    schedule: str = 'continuous'     # 'continuous' or 'staircase'
+    anchor: float = None             # E0; default: first evaluated average exploitability
+    signal: str = 'exploit'          # annealing signal: 'exploit' (privileged) or 'residual'
+    normalize: bool = False          # per-head relative losses
+    weights: dict = field(default_factory=lambda: dict(WEIGHTS))
+    horizon: int = 4096
+    time_limit: float = 1800.
+    init_bias: float = .08
+
+
+def tensor(x):
+    return torch.as_tensor(x)
+
+
+class Learner:
+    def __init__(self, cfg):
+        self.cfg = cfg
+        torch.manual_seed(cfg.seed)
+        np.random.seed(cfg.seed)
+        self.chart = chart = Chart(cfg.game)
+        self.schedule = SCHEDULES[cfg.method]
+        self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, init_bias=cfg.init_bias)
+        self.T, self.A = chart.types, chart.width
+        nobs = len(chart.seat)
+        self.rowmask = np.zeros((nobs, self.T), dtype=bool)
+        self.rowmask[chart.row_obs, chart.row_type] = True
+        self.mask = tensor(self.rowmask[:, :, None] & chart.legal[:, None, :])
+        self.zero = torch.zeros((nobs, 2*self.T), dtype=torch.float64)
+        self.optimizer = self._optimizer()
+        self.t = 0
+        self.regret_scale, self.average_mass = 1., 0.
+        p0 = rollout(chart, self.net)[0]
+        self.p, self.r, self.x = p0.copy(), .1*p0, np.zeros_like(p0)      # tabular state / step inputs
+        self.observer = np.zeros_like(p0)
+        self.stats = dict(steps=0, traversals=0, train_seconds=0., evaluations=[], crossed={}, sustained={},
+                          best=np.inf, sustained_best=np.inf, lr=cfg.lr, anchor=cfg.anchor)
+        self.last = None
+        self.residual = float('nan')
+
+    def _optimizer(self):
+        params = self.net.parameters()
+        if self.cfg.optimizer == 'adam':
+            return torch.optim.Adam(params, lr=self.cfg.lr)
+        if self.cfg.optimizer == 'adamw':
+            return torch.optim.AdamW(params, lr=self.cfg.lr, weight_decay=1e-4)
+        if self.cfg.optimizer == 'lbfgs':
+            return torch.optim.LBFGS(params, lr=1., max_iter=self.cfg.steps, history_size=20,
+                                     tolerance_grad=1e-14, tolerance_change=1e-18, line_search_fn='strong_wolfe')
+        raise ValueError(self.cfg.optimizer)
+
+    # -------------------------------------------------------------- decode
+    @torch.no_grad()
+    def decode(self):
+        """Current policy by deployment; regret and average from the memory readouts."""
+        p = rollout(self.chart, self.net)[0]
+        out = self.net(self.zero)
+        rows = self.chart.row_obs, self.chart.row_type
+        legal = self.chart.legal[self.chart.row_obs]
+        r = out.regret.numpy()[rows]*legal*self.regret_scale
+        x = np.maximum(out.average.numpy()[rows], 0.)*legal*self.average_mass
+        return p, r, x
+
+    # ---------------------------------------------------------------- loss
+    def data(self, p, r, x, targets, ranges):
+        c = self.chart
+        return dict(ranges=tensor(ranges), joint=tensor(targets.joint), policy=tensor(policy_scores(c, p)),
+                    regret=tensor(c.dense(r/self.regret_scale)), average=tensor(c.dense(x/max(self.average_mass, 1e-300))),
+                    value=tensor(targets.value), cfv=tensor(targets.cfv), cfv_mask=tensor(c.cfv_mask),
+                    valid=tensor(c.valid))
+
+    def losses(self, d):
+        net, w, mask = self.net, self.cfg.weights, self.mask
+        bags = net.accumulators()
+        play = net(d['ranges'], exact=d['joint'], bags=bags)
+        memory = net(self.zero, exact=None if net.variant != 'B' else d['joint'], bags=bags)
+
+        def mse(a, b, m):
+            err = (a - b)[m].square().mean()
+            if self.cfg.normalize:
+                err = err/(b[m].square().mean() + 1e-12)
+            return err
+
+        terms = dict(policy=mse(play.policy, d['policy'], mask), value=mse(play.value, d['value'],
+                     torch.ones_like(d['value'], dtype=torch.bool)), cfv=mse(play.cfv, d['cfv'], d['cfv_mask']),
+                     regret=mse(memory.regret, d['regret'], mask), average=mse(memory.average, d['average'], mask))
+        if play.log_belief is not None:
+            log_b = play.log_belief.masked_fill(~d['valid'], 0.)
+            terms['belief'] = -(d['joint']*log_b).sum((1, 2)).mean()
+        return terms
+
+    def objective(self, d):
+        terms = self.losses(d)
+        return sum(self.cfg.weights[k]*v for k, v in terms.items()), terms
+
+    @torch.no_grad()
+    def readout(self, d):
+        """Network state at the training contexts (for kappa checks)."""
+        out = self.net(d['ranges'], exact=d['joint'])
+        mem = self.net(self.zero, exact=d['joint'] if self.net.variant == 'B' else None)
+        c = self.chart
+        rows = c.row_obs, c.row_type
+        legal = c.legal[c.row_obs]
+        r = mem.regret.numpy()[rows]*legal*self.regret_scale
+        x = np.maximum(mem.average.numpy()[rows], 0.)*legal*self.average_mass
+        p = self.net.probabilities(out.policy, tensor(c.legal)).numpy()[rows]
+        return p, r, x, out
+
+    def fit(self, d, before, target):
+        """Gradient projection onto the new strategic state; fixed or adaptive effort."""
+        cfg = self.cfg
+        used = 0
+        if cfg.optimizer == 'lbfgs':
+            def closure():
+                self.optimizer.zero_grad(set_to_none=True)
+                loss, _ = self.objective(d)
+                loss.backward()
+                return loss
+            self.optimizer.step(closure)
+            state = self.optimizer.state[next(iter(self.net.parameters()))]
+            return int(state.get('func_evals', cfg.steps))
+        budget = cfg.max_steps if cfg.kappa is not None else cfg.steps
+        while used < budget:
+            for _ in range(min(cfg.check if cfg.kappa is not None else budget, budget - used)):
+                self.optimizer.zero_grad(set_to_none=True)
+                loss, _ = self.objective(d)
+                loss.backward()
+                self.optimizer.step()
+                used += 1
+            if cfg.kappa is None:
+                break
+            p, r, x, _ = self.readout(d)
+            ok = all(norm(a - t) <= cfg.kappa*max(norm(t - b), 1e-300)
+                     for a, t, b in ((r, target[1], before[1]), (x, target[2], before[2]), (p, target[0], before[0])))
+            if ok:
+                break
+        return used
+
+    # ------------------------------------------------------------ schedule
+    def update_lr(self, signal):
+        cfg, s = self.cfg, self.stats
+        if cfg.alpha == 0. or not np.isfinite(signal):
+            return
+        if s['anchor'] is None:
+            s['anchor'] = signal
+        ratio = min(1., signal/s['anchor'])
+        if cfg.schedule == 'staircase':
+            ratio = 10.**np.ceil(np.log10(max(ratio, 1e-300)) - 1e-9)      # whole decades crossed
+        lr = cfg.lr*ratio**cfg.alpha
+        s['lr'] = lr
+        for group in self.optimizer.param_groups:
+            group['lr'] = lr
+
+    # ---------------------------------------------------------------- step
+    def iterate(self):
+        cfg, c, sch = self.cfg, self.chart, self.schedule
+        self.t += 1
+        t = self.t
+        clock = perf_counter()
+        if cfg.mode == 'gradient' and t > 1:
+            p, r, x = self.decode()
+        else:
+            p, r, x = self.p, self.r, self.x
+        before = (p.copy(), r.copy(), x.copy())
+        # Detached exact observer of the deployed current trajectory (diagnostic only).
+        fade = ((t - 1.)/t)**sch.gamma
+        self.observer = fade*self.observer + realization(p, forward(p, c.tree), c.tree)
+        innovation = np.zeros_like(r)
+        step(p, r, x, innovation, c.tree, sch.kind, sch.alpha, sch.beta, sch.gamma, sch.damping, t, t)
+        self.stats['traversals'] += 7
+        self.residual = float(np.maximum(innovation, 0.).sum())
+        info = dict(steps_used=0)
+        if cfg.mode == 'tabular':
+            self.p, self.r, self.x = p, r, x
+        else:
+            self.regret_scale = max(1., float(np.max(np.abs(r))))
+            self.average_mass = fade*self.average_mass + 1.
+            reach = c.reach(p)
+            targets = c.targets(p, reach)
+            d = self.data(p, r, x, targets, c.ranges(reach))
+            self.last = (d, before, (p, r, x), targets)
+            info['steps_used'] = self.fit(d, before, (p, r, x))
+            self.stats['steps'] += info['steps_used']
+        self.stats['train_seconds'] += perf_counter() - clock
+        return info
+
+    # ---------------------------------------------------------- evaluation
+    @torch.no_grad()
+    def evaluate(self, diagnostics=False):
+        c = self.chart
+        if self.cfg.mode == 'tabular':
+            current, avg = self.p, normalize(c, self.x)
+        else:
+            current = rollout(c, self.net)[0]
+            avg = rollout(c, self.net, average=True)[0]
+        row = dict(iteration=self.t, steps=self.stats['steps'], traversals=self.stats['traversals'],
+                   train_seconds=self.stats['train_seconds'], lr=self.stats['lr'],
+                   current=c.exploit(current), average=c.exploit(avg),
+                   observer=c.exploit(normalize(c, self.observer)), residual=self.residual)
+        s = self.stats
+        history = s['evaluations']
+        history.append(row['average'])
+        s['best'] = min(s['best'], row['average'])
+        if len(history) >= 2:
+            s['sustained_best'] = min(s['sustained_best'], max(history[-1], history[-2]))
+        for m in MILESTONES:
+            key = f'{m:g}'
+            if row['average'] <= m and key not in s['crossed']:
+                s['crossed'][key] = dict(iteration=self.t, steps=s['steps'], traversals=s['traversals'],
+                                         seconds=s['train_seconds'])
+        if diagnostics and self.last is not None:
+            row.update(self.projection())
+        return row
+
+    @torch.no_grad()
+    def projection(self):
+        """Residual-relative projection accuracy of every stored quantity (Section 9)."""
+        d, before, target, targets = self.last
+        c = self.chart
+        p_net, r_net, x_net, out = self.readout(d)
+        p_dep = rollout(c, self.net)[0]
+        legal = c.legal[c.row_obs]
+        p_b, r_b, x_b = before
+        p_t, r_t, x_t = target
+        own = np.array([self._own_reach(p_t)[i] for i in range(len(p_t))])
+        prior = np.array([c.type_prior(c.seat[o])[k] for o, k in zip(c.row_obs, c.row_type)])
+        rare = prior <= np.quantile(prior, .1) + 1e-15 if c.types > 1 else np.zeros(len(prior), bool)
+        res = {}
+
+        def ratio(name, after, tgt, bef, weights=None):
+            e, dd = after - tgt, tgt - bef
+            if weights is not None:
+                e, dd = e*weights[:, None], dd*weights[:, None]
+            res[f'{name}_e'] = norm(e)
+            res[f'{name}_d'] = norm(dd)
+            res[f'{name}_kappa'] = norm(e)/max(norm(dd), 1e-300)
+
+        ratio('regret', r_net, r_t, r_b)
+        ratio('regret_weighted', r_net, r_t, r_b, own)
+        ratio('average', x_net, x_t, x_b)
+        ratio('policy', p_dep, p_t, p_b)
+        ratio('policy_weighted', p_dep, p_t, p_b, own)
+        rm_t, rm_n = regret_matching(r_t, c.game.counts), regret_matching(r_net, c.game.counts)
+        tv = .5*np.abs(rm_t - rm_n).sum(1)
+        res['regret_rm_tv_mean'], res['regret_rm_tv_max'] = float(tv.mean()), float(tv.max())
+        res['regret_support_changes'] = int(np.count_nonzero(((r_t > 0) != (r_net > 0)) & legal))
+        res['regret_spurious_positive'] = int(np.count_nonzero((r_t <= 0) & (r_net > 0) & legal))
+        pos = np.maximum(r_t, 0.).sum(1)
+        rel = np.abs(r_net - r_t).sum(1)/np.maximum(pos, 1e-12)
+        res['regret_rel_positive_median'] = float(np.median(rel))
+        res['regret_rel_positive_max'] = float(rel.max())
+        ptv = .5*np.abs(p_dep - p_t).sum(1)
+        res['policy_tv_mean'], res['policy_tv_max'] = float(ptv.mean()), float(ptv.max())
+        res['policy_tv_weighted'] = float((ptv*own).sum()/max(own.sum(), 1e-300))
+        res['policy_support_changes'] = int(np.count_nonzero(((p_t > 0) != (p_dep > 0)) & legal))
+        if rare.any():
+            res['policy_tv_rare'] = float(ptv[rare].mean())
+            res['regret_kappa_rare'] = norm(r_net[rare] - r_t[rare])/max(norm(r_t[rare] - r_b[rare]), 1e-300)
+        # Playing heads: target after the update versus the previous policy's targets.
+        prev = c.targets(p_b)
+        res['value_e'] = norm(out.value.numpy() - targets.value)
+        res['value_d'] = norm(targets.value - prev.value)
+        res['value_kappa'] = res['value_e']/max(res['value_d'], 1e-300)
+        m = c.cfv_mask
+        res['cfv_e'] = norm((out.cfv.numpy() - targets.cfv)[m])
+        res['cfv_d'] = norm((targets.cfv - prev.cfv)[m])
+        res['cfv_kappa'] = res['cfv_e']/max(res['cfv_d'], 1e-300)
+        if out.log_belief is not None:
+            b = out.log_belief.exp().numpy()
+            reach_ok = targets.reachable
+            res['belief_tv'] = float(.5*np.abs(b - targets.joint)[reach_ok].sum((1, 2)).mean())
+            res['belief_e'] = norm((b - targets.joint)[reach_ok])
+            res['belief_d'] = norm((targets.joint - prev.joint)[reach_ok])
+            res['belief_kappa'] = res['belief_e']/max(res['belief_d'], 1e-300)
+        res['fit_terms'] = {k: float(v) for k, v in self.losses(d).items()}
+        return res
+
+    def _own_reach(self, p):
+        c = self.chart
+        reach = c.reach(p)
+        return reach[c.row_obs, c.seat[c.row_obs], c.row_type]
+
+    # ----------------------------------------------------------- checkpoint
+    def save(self, path, extra=None):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + '.tmp')
+        with gzip.open(tmp, 'wb', compresslevel=3) as s:
+            torch.save(dict(cfg=asdict(self.cfg), net=self.net.state_dict(),
+                            optimizer=self.optimizer.state_dict() if self.cfg.mode == 'gradient' else None,
+                            regret_scale=self.regret_scale, average_mass=self.average_mass, t=self.t,
+                            tabular=(self.p, self.r, self.x) if self.cfg.mode == 'tabular' else None,
+                            observer=self.observer, stats=self.stats, torch_rng=torch.get_rng_state(),
+                            numpy_rng=np.random.get_state(), extra=extra), s)
+        tmp.replace(path)
+
+
+def norm(x):
+    return float(np.sqrt(np.sum(np.square(x))))
+
+
+def normalize(chart, x):
+    legal = chart.legal[chart.row_obs]
+    x = np.maximum(x, 0.)*legal
+    mass = x.sum(1, keepdims=True)
+    return np.where(mass > 0., x/np.maximum(mass, 1e-300), legal/legal.sum(1, keepdims=True))
+
+
+def schedule_points(horizon):
+    pts = set(range(1, 33))
+    t = 32
+    while t < horizon:
+        t = int(np.ceil(t*2**(1/8)))
+        pts.add(min(t, horizon))
+    pts.add(horizon)
+    return pts
+
+
+def train(cfg, output, tag, every=None, checkpoints=True):
+    """Run one configuration; JSONL trajectory, milestone and final checkpoints."""
+    torch.set_num_threads(1)
+    learner = Learner(cfg)
+    log = schedule_points(cfg.horizon)
+    out = Path(output)
+    out.mkdir(parents=True, exist_ok=True)
+    with gzip.open(out/f'{tag}.jsonl.gz', 'wt') as stream:
+        def emit(row):
+            stream.write(json.dumps(row, default=float) + '\n')
+            stream.flush()
+        row = learner.evaluate()
+        emit(dict(row, iteration=0, config=asdict(cfg), parameters=parameter_count(learner.net)))
+        crossed = set()
+        while learner.t < cfg.horizon and learner.stats['train_seconds'] < cfg.time_limit:
+            info = learner.iterate()
+            t = learner.t
+            check = t in log or (every and t % every == 0) or cfg.alpha != 0.
+            if not check:
+                continue
+            row = learner.evaluate(diagnostics=t in log and cfg.mode == 'gradient')
+            signal = learner.stats['sustained_best'] if cfg.signal == 'exploit' else learner.residual/t
+            learner.update_lr(signal)
+            if t in log:
+                emit(dict(row, **info))
+            if checkpoints:
+                for m in MILESTONES:
+                    k = f'{m:g}'
+                    if k in learner.stats['crossed'] and k not in crossed:
+                        crossed.add(k)
+                        learner.save(out/'checkpoints'/f'{tag}-gate-{k}.pt.gz')
+        final = learner.evaluate(diagnostics=cfg.mode == 'gradient')
+        costs = inference_costs(learner.chart, learner.net)
+        emit(dict(final, final=True, parameters=parameter_count(learner.net), inference=costs,
+                  peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024.,
+                  crossed=learner.stats['crossed']))
+    if checkpoints:
+        learner.save(out/'checkpoints'/f'{tag}-final.pt.gz')
+    return learner
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--tag', required=True)
+    parser.add_argument('--config', required=True, help='JSON dict of Config fields')
+    args = parser.parse_args()
+    cfg = Config(**json.loads(args.config))
+    train(cfg, args.output, args.tag)
+
+
+if __name__ == '__main__':
+    main()
