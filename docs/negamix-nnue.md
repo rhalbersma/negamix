@@ -239,6 +239,177 @@ The tremble trades the vanishing-reach ill-conditioning for a fixed exploitabili
 - check whether the residual leakage effect at ε = 1e-4 calls for a slightly larger ε or a leakage-aware tremble;
 - run the closed loop for longer to see the lag shrink.
 
+## Fitting-lag isolation (D1–D3, ε = 1e-4, Leduc): **milestone passed**
+
+The forks start from the trembled phase D checkpoints at fit 256. They carry over the strategic arrays, both networks and all persistent Adam moments (`--fork`; bitwise-tested). The three variants:
+
+- **D1** continues the recipe.
+- **D2** freezes the teacher snapshot and keeps fitting, with the same learning-rate schedule.
+- **D3** uses 256 instead of 128 playing-network Adam steps per fit. The proposal network is unchanged, so D1 and D3 see the bitwise-identical teacher.
+
+Results are in `results/negamix-nnue/lag-isolation.json` and `q3/D{1,2,3}-t1e-4`, with off-path diagnostics in `offpath/lag-D*.json`. Each cell gives mBB/hand for teacher-conditioned / own / learned, with the worst of the last 32 fits in brackets.
+
+| Seed | Comparison | D1 continue | D2 frozen teacher | D3 256 steps |
+| --- | --- | --- | --- | --- |
+| 0 | matched work, 49,152 steps | 0.53 / 0.52 / 0.53 (0.60) | 0.51 / 0.49 / 0.51 (0.57) | 0.53 / 0.52 / 0.52 (0.69) |
+| 0 | matched work, 65,536 steps | 0.39 / 0.39 / 0.39 (0.43) | 0.37 / 0.36 / 0.36 (0.39) | 0.39 / 0.38 / 0.39 (0.44) |
+| 0 | matched rounds, 8,704 | 0.39 / 0.39 / 0.39 (0.43) | – | 0.29 / 0.29 / 0.29 (0.31) |
+| 42 | matched work, 49,152 steps | 0.47 / 0.51 / 0.47 (0.57) | 0.45 / 0.54 / 0.45 (0.61) | 0.46 / 0.52 / 0.46 (0.66) |
+| 42 | matched work, 65,536 steps | 0.35 / 0.35 / 0.35 (0.37) | 0.34 / 0.33 / 0.34 (0.36) | 0.35 / 0.33 / 0.34 (0.43) |
+| 42 | matched rounds, 8,704 | 0.35 / 0.35 / 0.35 (0.37) | – | 0.27 / 0.27 / 0.27 (0.28) |
+
+- **The phase D lag is neural fitting work, not the moving teacher.** At matched Adam steps the three variants agree within about 10%. Freezing the target gains at most 0.03 mBB.
+- **At matched strategic rounds, doubling the fitting work** lowers exploitability from 0.39 / 0.35 to 0.29 / 0.27 mBB.
+- **All three variants hold the 1 mBB Leduc gate in all three belief contexts** from about fit 384, on both seeds. The trembled-teacher floor is about 0.16 mBB.
+- **Scope.** This is autonomous deployment with a separate policy-only proposal network and a tremble. It is not yet autonomous learning (phase E) and not convergence of the untrembled game.
+
+## Phase E: why the policy target changes, and the factorial controls
+
+**PDCFR+ state.** The external optimizer keeps four arrays (`cfr_optimizer.apply_seat`): the behaviour p, the regrets r, the realization-average numerator, and the last instantaneous gain (innovation). In every round and for each seat in turn it:
+
+1. evaluates counterfactual action values q under p;
+2. adds p's realization weights to the average;
+3. updates r with the gain q − ⟨p, q⟩;
+4. **recomputes p = normalize(max(0, fade·r + gain))**.
+
+The behaviour is therefore not independent memory. It is a deterministic function of the persistent regret and innovation state. A proposal replaces p only for the first round of each 17-round batch; the other 16 rounds use the optimizer's own p.
+
+**Why the target must be the current iterate when the playing network is the proposal.** Regret matching keeps the Blackwell condition ⟨[R]₊, q − ⟨p,q⟩1⟩ = 0 only when the played p is the regret-matching response to R. If another strategy p̃ is played, the accounting acquires an extra term [R]₊·(⟨p,q⟩ − ⟨p̃,q⟩). That term is of order TV(p, p̃)·|R₊|·|q|.
+
+The separate proposal network in C/D is fitted to p, so p̃ − p is fitting error. At the converged D1 checkpoints (`e-average-mismatch.json`):
+
+| Seed | Proposal net vs p: mean / max TV | Proposal net residual | σ̄ vs p: mean / max TV | σ̄ residual |
+| --- | --- | --- | --- | --- |
+| 0 | 2.4e-5 / 1.4e-3 | 1.5e-7 | 1.7e-2 / 0.72 | 1.5e-2 |
+| 42 | 3.7e-8 / 7.6e-7 | 5e-13 | 7.7e-3 / 0.50 | 4.2e-3 |
+
+The residual is the first-round regret-accounting term, summed over both seats.
+
+So when the single policy head becomes the proposal, its target must be the optimizer's current iterate p for the PDCFR+ update to keep its semantics. This is **required by the update semantics, given the architectural decision** of one policy head that both proposes and deploys. With two policy heads, the average could stay the deployment target; the specification forbids a second head. Deploying the policy head therefore means last-iterate deployment.
+
+**E-average is not a clean control, so it is not run.** Training the proposing policy head on σ̄ would feed PDCFR+ an approximation of its own average. That breaks the regret accounting by a term that does not shrink as fitting improves: TV 0.5–0.7, residuals 5 to 10 orders of magnitude above the proposal network's.
+
+E-average would also add σ̄ back into the realization average. It is a different dynamical system (average-feedback), not PDCFR+ with neural proposals. Its four states would be:
+
+- **current behaviour:** the network's approximation of σ̄, used in round 1 only;
+- **persistent regrets and innovation:** unchanged and never reset;
+- **realization average:** keeps accumulating, now including the injected σ̄ round;
+- **deployment:** the policy head.
+
+Its result could not separate last-iterate supervision from neural feedback, because the feedback would itself be algorithmically wrong.
+
+**Clean replacement: exact proposals (no neural feedback).** The optimizer keeps its own p (`--proposal exact`). The playing network trains on learned beliefs as in D and deploys, but never feeds back. Together with the two existing proposal sources, this gives a 3 × 2 design without the inappropriate cell:
+
+| Proposal (feedback into PDCFR+) | Target: realization average | Target: current iterate |
+| --- | --- | --- |
+| exact, no neural feedback | X-average | X-current |
+| separate policy-only proposal net | D-average (= D1 continued) | D-current |
+| three-headed policy head | — (E-average, not PDCFR+; see above) | E-current |
+
+The contrasts:
+
+- **Last-iterate supervision:** current vs average at fixed feedback (X, D). The D pair shares a bitwise-identical teacher, because the proposal net does not depend on the playing network.
+- **Neural feedback:** X-current vs D-current vs E-current at a fixed target.
+- **Interaction:** the difference-in-differences between X and D across targets.
+
+All cells fork from the converged D1 checkpoints at fit 512 (8,704 rounds). Tremble, learning-rate schedule and the 128-step budget are unchanged, and each cell runs 256 further fits. Logged per fit:
+
+- current-iterate and average exploitability, separately;
+- proposal error against the optimizer's own p;
+- inter-fit target drift;
+- deployed-policy drift and tracking error;
+- all three belief contexts with their worst over the last 32 fits.
+
+### Factorial results (`phaseE-factorial.json`, `phaseE-factorial-transient.json`, `q3/F-*`)
+
+Every cell forks from the converged D1 checkpoint at fit 512 (8,704 rounds) and runs 256 further fits with identical tremble, learning-rate schedule and budget. Values are mBB/hand; "worst32" is the worst over the last 32 fits.
+
+| Cell | Seed | Own, final (worst32) | Learned, final (worst32) | Exact current, max32 | Exact average, max32 | Tracking TV, max | Target drift, max | Proposal error, max TV | First fit after switch: learned / own | Peak after fork: learned / own | Under 1 mBB from fit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| X-average | 0 | 0.30 (0.30) | 0.30 (0.30) | 0.004 | 0.003 | 1.8e-4 | 2.7e-5 | 0 | 0.39 / 0.38 | 0.39 / 0.39 | 513 |
+| X-current | 0 | 0.37 (0.39) | 0.35 (0.38) | 0.004 | 0.003 | 3.6e-4 | 4.8e-5 | 0 | 9.0 / 11.7 | 9.0 / 11.7 | 600 |
+| D-average | 0 | 0.29 (0.30) | 0.29 (0.30) | 0.004 | 0.003 | 1.8e-4 | 2.7e-5 | 3.0e-6 | 0.39 / 0.38 | 0.39 / 0.39 | 513 |
+| D-current | 0 | 0.37 (0.40) | 0.35 (0.38) | 0.004 | 0.003 | 3.6e-4 | 4.8e-5 | 3.0e-6 | 9.0 / 11.7 | 9.0 / 11.7 | 600 |
+| E-current | 0 | 0.49 (0.58) | 0.46 (0.52) | 0.018 | 0.018 | 8.8e-4 | 1.1e-4 | 8.9e-4 | 10.6 / 11.5 | **17.4 / 21.0 (fit 545)** | 702 |
+| X-average | 42 | 0.27 (0.28) | 0.27 (0.28) | 0.002 | 0.001 | 1.9e-4 | 7.9e-7 | 0 | 0.35 / 0.34 | 0.35 / 0.34 | 513 |
+| X-current | 42 | 0.30 (0.31) | 0.30 (0.31) | 0.002 (2.3 transient) | 0.001 | 3.2e-4 | 2.5e-5 | 0 | 3.1 / 4.0 | 3.1 / 4.0 | 657 |
+| D-average | 42 | 0.27 (0.28) | 0.27 (0.28) | 0.002 | 0.001 | 1.9e-4 | 3.3e-7 | 8.4e-7 | 0.35 / 0.34 | 0.35 / 0.35 | 513 |
+| D-current | 42 | 0.29 (0.30) | 0.29 (0.31) | 0.002 | 0.001 | 2.8e-4 | 1.1e-5 | 8.4e-7 | 3.1 / 4.0 | 3.1 / 4.0 | 579 |
+| E-current | 42 | 0.30 (0.32) | 0.30 (0.31) | 0.046 | 0.006 | 3.2e-4 | 2.4e-4 | 3.3e-4 | 3.2 / 4.2 | 3.2 / 4.2 | 553 |
+
+**Where Leduc's oscillations come from.**
+
+1. **Last-iterate supervision is the primary source.** Switching the target from σ̄ to the current iterate p is a jump of up to 0.5–0.7 TV at off-path rows. It produces an immediate transient of 3–12 mBB in X-current, with exact proposals and no neural feedback at all, and identically in D-current. Recovery takes 70–145 fits. In steady state, current-iterate targets carry about 2× the tracking error and target drift of average targets, and cost about 0.02–0.08 mBB. The exact optimizer's own current iterate also has an excursion (X-current seed 42: 2.3 mBB) without any network involved.
+2. **Neural feedback through the separate proposal network is negligible.** It stays within 1e-6 to 3e-6 TV of the optimizer's own iterate, and D equals X to the printed digits.
+3. **Feedback through the playing network (E) is an amplifying interaction.** Its proposals are off by 3–9e-4 TV. That raises the exact current iterate's exploitability 4–40× and the target drift 2–20×. On seed 0 the switch transient **grows** after the switch: learned 10.6 → 17.4 mBB at fit 545, while the optimizer's current iterate rises to 4.8 mBB. The network's off-target proposals perturb p, and p is its own target. Recovery takes 190 fits. Seed 42 shows no amplification.
+4. **At a converged steady state all five cells hold the 1 mBB Leduc gate in all three contexts on both seeds.** E-current is worst, at 0.58 / 0.32 mBB worst32.
+5. **The earlier phase E continuation from fit 256** was the same transient started from a much worse current iterate (6.7 mBB under the D proposal dynamics at fit 256). It had not recovered within 256 fits.
+
+**Implication.** The steady state is stable. The risk lies in non-stationary phases: a target switch, an unconverged current iterate, and a playing network that is temporarily off target while it also proposes. This is what the deployment/proposal distinction below refers to. No optimizer change was made.
+
+## Phase E random start: the Leduc seed-0 own-strategy failure
+
+**Results** (`q3/E-t1e-4`, `q3/E`; 512 fits from random initialization; worst of the last 32 fits in brackets):
+
+| Run | Teacher-conditioned | Autonomous own-strategy | Autonomous learned | Exact current iterate | Exact average |
+| --- | --- | --- | --- | --- | --- |
+| Leduc 0 (mBB) | 0.57 (0.74) | **11.1 (13.9)** | 0.49 (0.63) | 0.048 | 0.018 |
+| Leduc 42 (mBB) | 0.49 (0.58) | 0.53 (0.62) | 0.47 (0.56) | 0.024 | 0.018 |
+| KP13 0 / 42 (µ) | 0.03 / 0.08 | same | same, worst 0.27 / 0.29 | ≈ 0 | 0.012 / 0.016 |
+
+- **Learned-belief deployment passes the sustained gates on both Leduc seeds and both KP13 seeds**, from random initialization. The network's own policy head supplies PDCFR+'s proposals throughout.
+- **This is not a general failure of autonomous learning.** Only the own-strategy posterior context fails, and only on Leduc seed 0. Phase E is not yet passed, because the acceptance rule requires both autonomous contexts.
+
+**Convention checks** (`training/nnue_e_diagnose.py`, `phaseE-diagnose.json`, both seeds, all true):
+
+- The behaviour PDCFR+ consumes at the batch boundary is exactly the untrembled learned-belief policy head. Its smallest action probability is 1.6e-10, below the tremble floor of 3.3e-5, so it is untrembled.
+- Every deployment is exactly (1 − ε)·head + ε·uniform.
+- Policy supervision uses the untrembled post-batch current iterate.
+- Belief and value supervision use exactly the posterior and values of the trembled current iterate.
+
+**Where the failure is** (`offpath/phaseE-random-leduc-t1e-4.json`). It is concentrated in the same rare public histories as the phase A/D failures:
+
+| State | Seed 0 contribution |
+| --- | --- |
+| obs 50 | 9.5 mBB |
+| obs 87 | 0.8 mBB |
+| obs 19 | 0.1 mBB |
+| everything else | < 0.02 mBB |
+| **total own-strategy** | **11.1 mBB** |
+
+In seed 42 no state contributes more than 0.015 mBB.
+
+**Mechanisms.**
+
+| Mechanism | Evidence | Verdict |
+| --- | --- | --- |
+| Strategic optimizer instability | The own-context failure persists from fit 256 to 512 (23 → 11 mBB) while the exact current iterate goes from 4.2 to 0.05 mBB. At the end the target is 0.05 mBB (0.18 trembled). | not the cause at the endpoint; the current iterate oscillates earlier but does not track the failure |
+| Neural current-iterate tracking error, on-path | Teacher-conditioned 0.57 mBB; the rows at obs 50 match the target to 1e-3. | small |
+| Tail tracking error (probability leakage) | Along the path into obs 50/53, the target action has probability exactly 0 (RM+ current iterate). The head leaks 2e-5 to 1.7e-4 onto it, comparable to the tremble's ε/3 = 3.3e-5. The deployed own reach is then 1–4× the target's, a 0.4–1.5 nat log-reach error per type. | present, but **equally present where play passes**: E seed 42 has 1.1–1.5 nats, D1 seed 0 has 0.8–1.0 nats on targets of 1e-14 to 1e-10 |
+| Off-path Bayesian amplification | The log-reach errors become a posterior shift at obs 50 (seat 0's Q range 0.18 → 0.26). It moves seat 1's K-type response by 0.05 TV. | the transmission channel |
+| Interaction with strategic sensitivity | Seat 0's deterrence margin against deviating into obs 50 (obs 46, action 1) under the trembled target is J −0.0125, Q −0.0254, K −0.0046 (pot units). Under the own deployed policy it becomes **0.0 / −0.039 / 0.0**: deviation is a best response for J and K. In E seed 42 and in D1 the margins stay negative under the same order of reach error (`phaseE-deterrence-slack.json`). | **the decisive factor** |
+
+**Conclusion.** The seed-0 failure is an interaction, not one mechanism:
+
+1. Neural probability leakage in the tail, of order 1e-4, which policy KL barely penalizes, gives about 1-nat log-reach errors at doubly-rare histories.
+2. Bayesian conditioning turns those into an off-path posterior shift.
+3. Through seat 1's response, the shift removes a thin deterrence margin of about 0.005 pot units.
+
+Current-iterate targets with exact zeros make the leakage about 1.5–2× larger than in D, but the same mechanism exists in passing runs. Whether a given seed fails depends on the direction of the response shift against that equilibrium's margins.
+
+The learned-belief context avoids it because the belief head predicts the trembled target's posterior directly, instead of re-deriving it from the leaked reach. The remedy candidates under test in rhalbersma/negamix#66 attack the first link: relative-logit supervision of rare actions, and quantal perturbation in log space. A configuration that fixes phase A at matched cost will be tested on this seed.
+
+**Recorded connection: decision sensitivity and computational allocation.** Similar approximation errors produce very different exploitability depending on the local strategic margin. Log-reach errors of about 1 nat occur in passing and failing runs alike; what differs is whether seat 0's deterrence margin at the off-path state (here about 0.005 pot units) survives the induced response shift. Exploitability is therefore governed by error × decision sensitivity, not by error alone.
+
+This points to a possible link with decision-sensitive recursive search and future allocation of computation. Accuracy (fitting work, belief precision, local re-solving) would be worth most where the margins between a deviation and its deterrent response are thin, and least where they are wide. The margin itself is computable from conditional action values. The idea is recorded here only. Balanced depth-limited recursive CFR, exact boundary semantics and iterative deepening are being investigated independently by Codex and are not duplicated in this PR.
+
+**Recorded architectural distinction (no change made).** With one policy head, the same output serves two purposes:
+
+- **A proposal for continuing optimization.** It must approximate the optimizer's current iterate p, so that the PDCFR+ regret accounting stays valid.
+- **An equilibrium deployment policy.** Ideally this is the realization average, or a policy whose off-path behaviour is robust under its own posterior.
+
+The current iterate is a legitimate last-iterate deployment: both seeds end at 0.02–0.05 mBB exact. But it changes faster, and it puts exact zeros where the average has vanishing mass. A second policy output (proposal versus deployment) would separate the two roles. It is not introduced: the one-head architecture is kept until a demonstrated need.
+
 ## Not yet done
 
 - exact-posterior versus actual-deal belief supervision;
