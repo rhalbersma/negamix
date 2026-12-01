@@ -68,7 +68,8 @@ class GradientTests(unittest.TestCase):
 
     def test_split_adam_with_periodic_average_is_resumable(self):
         cfg = Config(game='kuhn', batch=17, steps=1, independent_average=True,
-                     average_period=2, residual_relative=True, average_both_contexts=True)
+                     average_period=2, residual_relative=True, average_both_contexts=True,
+                     fixed_strategy_ranges=True)
         run = Run(cfg)
         run.update()
         assert run.clock == 34 and run.fit_steps == 3
@@ -91,6 +92,36 @@ class GradientTests(unittest.TestCase):
         assert set(run.oracle_memory) == {'average', 'regret'}
         np.testing.assert_allclose(run.read().average, run.observer, atol=1e-14)
         assert abs(run.metrics()['stored_average'] - run.metrics()['detached']) < 1e-14
+
+    def test_decoded_strategy_is_invariant_to_both_ranges_in_leduc(self):
+        for seed in (0, 42):
+            run = Run(Config(game='leduc', seed=seed, fixed_strategy_ranges=True))
+            game = run.game
+            run.mass = 3.
+            p, _, inputs, _ = rollout(game, run.net)
+            rng = np.random.default_rng(seed)
+            replacements = rng.dirichlet(np.full(game.channels, .2), (len(inputs), 2))
+            one_hot = np.eye(game.channels)[rng.integers(game.channels, size=(len(inputs), 2))]
+            with torch.no_grad():
+                original = run.net(game.features, torch.from_numpy(inputs))
+                expected = run.read()
+                for changed in (replacements, one_hot, replacements[:, ::-1]):
+                    ranges = changed.reshape(inputs.shape).copy()
+                    out = run.net(game.features, torch.from_numpy(ranges))
+                    for head in ('policy', 'regret', 'average'):
+                        assert torch.equal(getattr(out, head), getattr(original, head))
+                    for head in ('log_belief', 'value', 'cfv'):
+                        assert not torch.equal(getattr(out, head), getattr(original, head))
+                    with patch('gradient_selfplay.rollout', return_value=(p, None, ranges, None)):
+                        decoded = run.read()
+                    np.testing.assert_array_equal(decoded.regret, expected.regret)
+                    np.testing.assert_array_equal(decoded.average, expected.average)
+                run.net.fixed_strategy_ranges = False
+                conditioned = run.net(game.features, torch.from_numpy(ranges))
+                for head in ('log_belief', 'value', 'cfv'):
+                    assert torch.equal(getattr(conditioned, head), getattr(out, head))
+                for head in ('policy', 'regret', 'average'):
+                    assert not torch.equal(getattr(conditioned, head), getattr(out, head))
 
     def test_independent_heads_and_range_inputs(self):
         run = Run(Config(game='kuhn'))

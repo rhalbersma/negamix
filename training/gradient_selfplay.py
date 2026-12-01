@@ -31,6 +31,7 @@ class Config:
     batch: int = 1
     mode: str = 'adam'
     variant: str = 'independent'
+    fixed_strategy_ranges: bool = False
     steps: int = 16
     lr: float = 1e-3
     anneal: float = 0.
@@ -45,9 +46,12 @@ class Config:
 
 def make_net(game, cfg):
     variant = 'E' if cfg.variant == 'independent' else 'D'
+    if cfg.fixed_strategy_ranges and variant != 'E':
+        raise ValueError('fixed strategic ranges require the parallel-head trunk')
     torch.manual_seed(cfg.seed)
     net = BootstrapNNUE(len(game.features.vocabulary), game.width, variant, memory=True,
                         channels=game.channels).double()
+    net.fixed_strategy_ranges = cfg.fixed_strategy_ranges
     with torch.no_grad():
         for param in net.parameters():
             param.normal_(0., .025)
@@ -334,6 +338,7 @@ def main():
     parser.add_argument('--batch', type=int, choices=(1, 17), default=1)
     parser.add_argument('--mode', choices=('adam', 'analytic', 'tabular'), default='adam')
     parser.add_argument('--variant', choices=('independent', 'coupled'), default='independent')
+    parser.add_argument('--fixed-strategy-ranges', action='store_true')
     parser.add_argument('--ablation', choices=('none', 'exact-regret', 'exact-average', 'exact-both', 'no-auxiliary'), default='none')
     parser.add_argument('--steps', type=int, default=16)
     parser.add_argument('--lr', type=float, default=1e-3)

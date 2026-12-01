@@ -35,6 +35,7 @@ class BootstrapNNUE(NegamixB):
         self.channels=channels
         self.deals=channels**2
         self.static_context=False
+        self.fixed_strategy_ranges=False
         self.tied_regret=False
         self.dense1=nn.Linear(512+2*channels,width)
         self.belief=nn.Linear(width,self.deals) if variant in ('C','D','E') else None
@@ -59,7 +60,8 @@ class BootstrapNNUE(NegamixB):
         bags=self.accumulators(public) if bags is None else bags
         if self.static_context:
             ranges=torch.full_like(ranges,1/self.channels)
-        first=self.dense1(torch.cat((bags.reshape(-1,512),ranges),dim=1)).clamp(0,1)
+        public_features=bags.reshape(-1,512)
+        first=self.dense1(torch.cat((public_features,ranges),dim=1)).clamp(0,1)
         if self.variant=='E':
             x=self.dense2(first).clamp(0,1)
             log_b=self.belief(x).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
@@ -76,13 +78,21 @@ class BootstrapNNUE(NegamixB):
                 connected=first.new_zeros((len(first),self.deals))
             x=self.dense2(torch.cat((first,connected),dim=1)).clamp(0,1)
 
+        strategy=x
+        if self.fixed_strategy_ranges:
+            # Reuse the same parameters and public accumulators. Only the
+            # auxiliary heads see the live ranges.
+            reference=torch.full_like(ranges,1/self.channels)
+            public_hidden=self.dense1(torch.cat((public_features,reference),dim=1)).clamp(0,1)
+            strategy=self.dense2(public_hidden).clamp(0,1)
+
         def ranks(head):
-            return None if head is None else head(x).reshape(-1,self.channels,self.actions)
+            return None if head is None else head(strategy).reshape(-1,self.channels,self.actions)
 
         raw=ranks(self.policy)
         return Output(raw,self.value(x).ravel(),
                       self.cfv(x).reshape(-1,2,self.channels,self.actions+1),log_b,
-                      raw if self.tied_regret else ranks(self.regret),ranks(self.average),ranks(self.magnet),x)
+                      raw if self.tied_regret else ranks(self.regret),ranks(self.average),ranks(self.magnet),strategy)
 
     @staticmethod
     def probabilities(scores, legal, cutoff=CUT):

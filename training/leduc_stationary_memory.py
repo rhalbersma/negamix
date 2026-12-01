@@ -42,6 +42,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('checkpoint', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--fixed-strategy-ranges', action='store_true')
     parser.add_argument('--steps', type=int, default=2048)
     parser.add_argument('--lr', type=float, default=.0003)
     parser.add_argument('--both-contexts', action='store_true',
@@ -56,18 +57,23 @@ def main():
     torch.use_deterministic_algorithms(True)
     with gzip.open(args.checkpoint, 'rb') as stream:
         cfg = Config(**torch.load(stream, weights_only=False)['config'])
+    if args.fixed_strategy_ranges and cfg.variant != 'independent':
+        parser.error('fixed strategic ranges require the parallel-head checkpoint')
     run = Run(cfg)
     run.restore(args.checkpoint)
     game = run.game
     state = run.read()
     state.average = run.observer.copy()
+    if args.fixed_strategy_ranges:
+        run.net.fixed_strategy_ranges = True
     memory = encode(game, state, CODEC)
     target = Target(game, state, memory, True, args.both_contexts)
     exact_average = policy(state.average, game.game.counts)
     np.savez_compressed(args.output / 'frozen-targets.npz', regret=state.regret, average=state.average,
                         policy=state.p, clock=state.clock, mass=state.mass)
     expected = dict(target_average=game.exploit(exact_average), target_current=game.exploit(state.p),
-                    lr=args.lr, steps=args.steps, both_contexts=args.both_contexts)
+                    lr=args.lr, steps=args.steps, both_contexts=args.both_contexts,
+                    fixed_strategy_ranges=args.fixed_strategy_ranges or cfg.fixed_strategy_ranges)
     (args.output / 'targets.json').write_text(json.dumps(expected, indent=2) + '\n')
     report_at = {0, 16, 64, 256, 512, 1024, args.steps}
     objectives = ('average',) if args.both_contexts else args.head or ('average', 'regret', 'joint')
