@@ -148,3 +148,15 @@ Following the decision-first roadmap (PR #45), the deployed root policy is refin
 * *Further results.* Tolerance slack composes as a recursive continuation allowance (no violation in 4,224 saturated samples), and per-type certification is implemented. Certification responds to ε as a threshold. Control- and risk-head traces are archived.
 
 [Derivations, guarantees, negative results and data](residual-refinement.md)
+
+## Learning × search scaling
+
+Frozen NNUE checkpoints after 0–1,024 training iterations were crossed with 0–1,024 decision-time search iterations on MP, RPS, RPS*, KP-3, KP-13 and LP. Every cell holds the exact exploitability of the deployed strategy.
+
+* *Substitution.* Search that resumes the network's own stored optimizer state substitutes for training almost iteration for iteration. Fresh full-width search ignores the network's knowledge and destroys strong blueprints unless certified. Exact per-seat certification removes every destructive transient for one best response per checkpoint.
+* *Diminishing returns.* Halving a checkpoint's exploitability costs search proportional to its training.
+* *Tolerance.* Practical tolerances improve 18 of 20 naturally occurring Leduc residuals, and stopping certification at the tolerance saves 85–94% of its work.
+* *Allocation.* Recursive allocation loses to uniform refinement at matched work.
+* *Ivey.* Fixed-target Iveys overstate defensive amplification.
+
+[Matrices, frontiers and negative results](learning-search-matrix.md)
