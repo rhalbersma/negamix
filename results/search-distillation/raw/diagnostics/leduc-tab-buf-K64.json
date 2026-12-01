@@ -1,0 +1,21 @@
+{
+ "rounds": 512,
+ "exploit": 0.01080085030115776,
+ "best": 0.011728677019990641,
+ "crossed": {
+  "0.1": {
+   "round": 2,
+   "updates": 128,
+   "traversals": 520,
+   "adam": 0,
+   "teacher_seconds": 0.007275487001606962,
+   "fit_seconds": 0.0
+  }
+ },
+ "peak_rss_mb": 447.6171875,
+ "updates": 32768,
+ "traversals": 133120,
+ "adam": 0,
+ "teacher_seconds": 1.997487787017235,
+ "fit_seconds": 0.0
+}

@@ -151,6 +151,7 @@ class Config:
     warm_weight: float = 15.         # W pseudo-iterations (ReBeL: 15)
     growth: str = 'fixed'            # 'fixed' W, or 'cumulative': W = warm_weight + fraction x strategic updates so far
     fraction: float = 1.             # share of the elapsed strategic updates the warm start represents
+    cap: float = 0.                  # maximum warm-start weight W (0 = uncapped)
     iterations: int = 16             # K exact strategic updates per teacher call (search effort)
     rounds: int = 512
     average: str = 'solver'          # 'solver': the teacher's average is seeded with W copies of the student;
@@ -165,6 +166,7 @@ class Config:
     floor: float = 1e-3              # minimum row weight relative to the largest (keeps rare rows learnable)
     polish: int = 0                  # extra Adam steps on the final buffer target (lr cosine-decayed from polish_lr)
     polish_lr: float = 1e-4
+    noise: float = 0.                # tabular control only: student = (1-noise) x target + noise x random rows
     weighting: str = 'mass'          # loss weight per row: 'mass' (realisation mass), 'sqrt' (its square root), 'uniform'
     time_limit: float = 1800.
 
@@ -218,6 +220,11 @@ class Student:
         self.target = normalize(c, target)          # the buffer's realisation-weighted average (diagnostic)
         if cfg.mode == 'tabular':
             self.table = self.target.copy()
+            if cfg.noise:
+                # Controlled imitation error, to test how warm starting amplifies student error.
+                rng = np.random.default_rng(len(self.buffer) + 7919*cfg.seed)
+                q = rng.dirichlet(np.ones(c.width), size=len(self.table))*self.legal
+                self.table = (1 - cfg.noise)*self.table + cfg.noise*q/q.sum(1, keepdims=True)
             return 0, 0.
         # The squared loss over the window equals (sum of weights) x squared error to the weighted mean
         # plus a constant, so one pass per step suffices (identical gradients).
@@ -299,6 +306,8 @@ def run(cfg, output, tag):
             sigma = student.policy()
             tick = perf_counter()
             weight = cfg.warm_weight + (cfg.fraction*stats['updates'] if cfg.growth == 'cumulative' else 0)
+            if cfg.cap:
+                weight = min(weight, cfg.cap)
             fresh = cfg.average == 'buffer'
             avg, targets, trav, mass = teacher.run(sigma, cfg.iterations, weight, seed_average=not fresh)
             stats['teacher_seconds'] += perf_counter() - tick

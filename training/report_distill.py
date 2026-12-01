@@ -98,8 +98,9 @@ def summary(runs):
         f = r['final']
         rows = r['rows']
         tail = [x['exploit'] for x in rows[-4:]]
-        out[tag] = dict(config={k: r['config'][k] for k in ('game', 'mode', 'warm', 'growth', 'iterations', 'seed',
-                                                            'steps', 'lr', 'halve_every', 'window')},
+        out[tag] = dict(config={k: r['config'].get(k) for k in ('game', 'mode', 'warm', 'growth', 'average', 'iterations',
+                                                                'seed', 'steps', 'lr', 'halve_every', 'window',
+                                                                'weighting')},
                         rounds=f['rounds'], final=f['exploit'], sustained_best=f['best'], tail_max=max(tail),
                         updates=f['updates'], traversals=f['traversals'], adam=f['adam'],
                         teacher_seconds=f['teacher_seconds'], fit_seconds=f['fit_seconds'], crossed=f['crossed'],
@@ -116,7 +117,7 @@ def main():
     refs = {g: reference(g) for g in GAMES}
     report = dict(reference={g: v for g, v in refs.items()})
     rows = []
-    for stage in ('tabular', 'neural', 'schedule', 'window'):
+    for stage in ('tabular', 'neural', 'schedule', 'liftoff', 'effort', 'weighting'):
         d = args.input/stage
         if not d.exists():
             continue

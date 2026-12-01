@@ -1,0 +1,30 @@
+{
+ "rounds": 512,
+ "exploit": 0.0034793689259072953,
+ "best": 0.0031093062196175733,
+ "crossed": {
+  "0.1": {
+   "round": 2,
+   "updates": 128,
+   "traversals": 520,
+   "adam": 0,
+   "teacher_seconds": 0.00788331100193318,
+   "fit_seconds": 0.0
+  },
+  "0.01": {
+   "round": 13,
+   "updates": 832,
+   "traversals": 3380,
+   "adam": 0,
+   "teacher_seconds": 0.049000650993548334,
+   "fit_seconds": 0.0
+  }
+ },
+ "polished": null,
+ "peak_rss_mb": 447.52734375,
+ "updates": 32768,
+ "traversals": 133120,
+ "adam": 0,
+ "teacher_seconds": 2.0124334629690566,
+ "fit_seconds": 0.0
+}
