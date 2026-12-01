@@ -48,6 +48,8 @@ class Layout:
 class ImplicitGame:
     """Only rules, public decision labels and policy coordinates persist."""
 
+    path_radix = 16
+
     def __init__(self, source):
         self.rules = rules(source) if isinstance(source, str) else source
         self.root = Context(self.rules.root)
@@ -122,9 +124,9 @@ class ImplicitGame:
         if actor >= 0:
             action = (self.info(ctx), a)
             seq = (action, seq[1]) if actor == 0 else (seq[0], action)
-        if a >= 15:
-            raise ValueError('path encoding allows a maximum of 15 actions')
-        path = ctx.path * 16 + a + 1
+        if a >= self.path_radix - 1:
+            raise ValueError(f'path encoding allows a maximum of {self.path_radix - 1} actions')
+        path = ctx.path * self.path_radix + a + 1
         if path >= 2**63:
             raise ValueError('path encoding exhausted signed 64-bit identity')
         return Context(state, path, ctx.chance * probability, seq)
@@ -132,7 +134,7 @@ class ImplicitGame:
     def decode(self, path):
         moves = []
         while path:
-            path, action = divmod(int(path), 16)
+            path, action = divmod(int(path), self.path_radix)
             moves.append(action - 1)
         ctx = self.root
         for a in reversed(moves):

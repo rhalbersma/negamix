@@ -1,0 +1,122 @@
+{
+  "game": "leduc",
+  "optimizer": "pdcfr+",
+  "max_iterations": 256,
+  "checks": [
+    {
+      "iteration": 1,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        1.04375,
+        1.3298611111111112
+      ],
+      "seat_values_q2": [
+        1.04375,
+        1.3298611111111112
+      ],
+      "q1_seconds": 2.4703172449953854,
+      "q2_seconds": 0.016628532990580425,
+      "q2_training_edges": 3870,
+      "q2_evaluation_edges": 1935,
+      "q1_training_passes": 4,
+      "q2_training_passes": 2
+    },
+    {
+      "iteration": 2,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.8999999999999999,
+        1.1517297979797978
+      ],
+      "seat_values_q2": [
+        0.8999999999999999,
+        1.1517297979797978
+      ],
+      "q1_seconds": 2.4703847159980796,
+      "q2_seconds": 0.02809130199602805,
+      "q2_training_edges": 7740,
+      "q2_evaluation_edges": 3870,
+      "q1_training_passes": 8,
+      "q2_training_passes": 4
+    },
+    {
+      "iteration": 17,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        0.03611030128553146,
+        0.12647460668942762
+      ],
+      "seat_values_q2": [
+        0.03611030128553144,
+        0.12647460668942767
+      ],
+      "q1_seconds": 2.4717859169468284,
+      "q2_seconds": 0.2350009080255404,
+      "q2_training_edges": 65790,
+      "q2_evaluation_edges": 5805,
+      "q1_training_passes": 68,
+      "q2_training_passes": 34
+    },
+    {
+      "iteration": 64,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        -0.033278035191690855,
+        0.063003820437538
+      ],
+      "seat_values_q2": [
+        -0.033278035191690813,
+        0.06300382043753798
+      ],
+      "q1_seconds": 2.4752327299502213,
+      "q2_seconds": 0.9004889040370472,
+      "q2_training_edges": 247680,
+      "q2_evaluation_edges": 7740,
+      "q1_training_passes": 256,
+      "q2_training_passes": 128
+    },
+    {
+      "iteration": 256,
+      "max_errors": {
+        "current": 0.0,
+        "regret": 0.0,
+        "average": 0.0,
+        "innovation": 0.0
+      },
+      "seat_values_q1": [
+        -0.0408453938096503,
+        0.046241961235591114
+      ],
+      "seat_values_q2": [
+        -0.040845393809650354,
+        0.04624196123559108
+      ],
+      "q1_seconds": 2.487170128733851,
+      "q2_seconds": 3.4133808001934085,
+      "q2_training_edges": 990720,
+      "q2_evaluation_edges": 9675,
+      "q1_training_passes": 1024,
+      "q2_training_passes": 512
+    }
+  ]
+}

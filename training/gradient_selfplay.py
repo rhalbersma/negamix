@@ -46,22 +46,24 @@ class Config:
     observer: bool = True
 
 
-def make_net(game, cfg):
+def make_net(game, cfg, *, memory=True):
     variant = {'independent': 'E', 'coupled': 'D', 'public': 'P'}[cfg.variant]
     if cfg.public_supervision != 'none' and (variant != 'P' or cfg.mode != 'adam'):
         raise ValueError('public supervision requires the public Adam model')
     if cfg.fixed_strategy_ranges and variant != 'E':
         raise ValueError('fixed strategic ranges require the parallel-head trunk')
     torch.manual_seed(cfg.seed)
-    net = BootstrapNNUE(len(game.features.vocabulary), game.width, variant, memory=True,
+    net = BootstrapNNUE(len(game.features.vocabulary), game.width, variant, memory=memory,
                         channels=game.channels).double()
     net.fixed_strategy_ranges = cfg.fixed_strategy_ranges
     with torch.no_grad():
         for param in net.parameters():
             param.normal_(0., .025)
-        for bias in (net.transform_bias, net.dense1.bias, net.dense2.bias,
-                     net.regret.bias, net.average.bias):
+        for bias in (net.transform_bias, net.dense1.bias, net.dense2.bias):
             bias.add_(.08)
+        for head in (net.regret, net.average):
+            if head is not None:
+                head.bias.add_(.08)
         net.policy.bias.add_(.25)
         if cfg.public_supervision != 'none':
             sizes = dict(value=1, cfv=2 * game.channels * (game.width + 1), belief=game.channels**2)

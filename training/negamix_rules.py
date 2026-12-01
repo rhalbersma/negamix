@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from itertools import permutations
 
+import numpy as np
+
 from kuhn_ladder import NEXT, OWNERS
 from matrix_ladder import GAMES
 from neural_only import chance
@@ -39,15 +41,21 @@ class Matrix:
 class Kuhn:
     units = 1.
     root = State(-2)
-    deals = tuple(permutations(range(3), 2))
+    def __init__(self, ranks=3):
+        self.deals = tuple(permutations(range(ranks), 2))
+        self.mass = np.full(len(self.deals), 1. / len(self.deals))
+        if ranks != 3:
+            # Match the full-suit reference's normalized deal vector.
+            self.mass[0] += 1. - self.mass.sum()
 
     def observation(self, state):
         return state.data[0]
 
     def edges(self, state, public_only=False):
         if state.actor == -2:
-            for cards in ((None,) if public_only else self.deals):
-                yield 1. / 6, State(0, cards=cards, data=(0,))
+            deals = ((None, self.mass[0]),) if public_only else zip(self.deals, self.mass)
+            for cards, weight in deals:
+                yield float(weight), State(0, cards=cards, data=(0,))
         elif state.actor >= 0:
             for a, h in enumerate(NEXT[state.data[0]]):
                 public = state.public + (a,)
@@ -114,6 +122,8 @@ class Leduc:
 def rules(name):
     if name == 'kuhn':
         return Kuhn()
+    if name == 'kuhn13':
+        return Kuhn(13)
     if name == 'leduc':
         return Leduc()
     return Matrix(name)

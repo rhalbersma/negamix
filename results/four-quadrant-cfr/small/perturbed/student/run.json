@@ -1,0 +1,16 @@
+{
+  "step": 512,
+  "teacher_iteration": 61,
+  "teacher_exploit": 9.366509560460035e-07,
+  "student_exploit": 9.367804010285141e-07,
+  "mean_tv": 1.873647199057693e-07,
+  "max_tv": 1.8754497387030167e-07,
+  "score_mse": 2.0172590292999656e-14,
+  "seconds": 0.4028987839992624,
+  "neural_batches": 516,
+  "neural_public_observations": 1032,
+  "student_history_passes": 12,
+  "matched": true,
+  "teacher_evaluation_passes": 3,
+  "peak_rss_bytes": 532606976
+}

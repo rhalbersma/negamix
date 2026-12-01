@@ -1,0 +1,153 @@
+{
+  "game": "leduc",
+  "optimizer": "cfr+",
+  "max_iterations": 262144,
+  "history_nodes": 1936,
+  "history_edges": 1935,
+  "infosets": 288,
+  "topology_and_features_bytes": 322432,
+  "strategic_bytes": 27648,
+  "setup_seconds": 2.628492041985737,
+  "warmup_seconds": 3.2657711550127715,
+  "milestones": [
+    {
+      "label": "100-mbb",
+      "threshold": 0.1,
+      "iteration": 19,
+      "average": 0.09695670326774194,
+      "seconds": 5.895476695004618,
+      "seconds_after_warmup": 0.0012125869980081916,
+      "training_history_passes": 76,
+      "evaluation_history_passes": 60,
+      "peak_rss_bytes": 438202368
+    },
+    {
+      "label": "10-mbb",
+      "threshold": 0.01,
+      "iteration": 79,
+      "average": 0.009607972661541911,
+      "seconds": 5.90105255600065,
+      "seconds_after_warmup": 0.006788437982322648,
+      "training_history_passes": 316,
+      "evaluation_history_passes": 240,
+      "peak_rss_bytes": 438202368
+    },
+    {
+      "label": "1-mbb",
+      "threshold": 0.001,
+      "iteration": 322,
+      "average": 0.00099652906779895,
+      "seconds": 5.917394745978527,
+      "seconds_after_warmup": 0.023130507994210348,
+      "training_history_passes": 1288,
+      "evaluation_history_passes": 969,
+      "peak_rss_bytes": 438202368
+    },
+    {
+      "label": "100-ubb",
+      "threshold": 0.0001,
+      "iteration": 1113,
+      "average": 9.927698536874724e-05,
+      "seconds": 5.967923399002757,
+      "seconds_after_warmup": 0.07365929198567756,
+      "training_history_passes": 4452,
+      "evaluation_history_passes": 3342,
+      "peak_rss_bytes": 438202368
+    },
+    {
+      "label": "10-ubb",
+      "threshold": 1e-05,
+      "iteration": 4174,
+      "average": 9.954631609590536e-06,
+      "seconds": 6.1657757030043285,
+      "seconds_after_warmup": 0.27151158498600125,
+      "training_history_passes": 16696,
+      "evaluation_history_passes": 12525,
+      "peak_rss_bytes": 438202368
+    },
+    {
+      "label": "1-ubb",
+      "threshold": 1e-06,
+      "iteration": 26557,
+      "average": 9.978039795174865e-07,
+      "seconds": 7.753116723994026,
+      "seconds_after_warmup": 1.858852625999134,
+      "training_history_passes": 106228,
+      "evaluation_history_passes": 79674,
+      "peak_rss_bytes": 438202368
+    }
+  ],
+  "unreached": [],
+  "trace": [
+    {
+      "iteration": 0,
+      "average": 1.1868055555555554
+    },
+    {
+      "iteration": 1,
+      "average": 1.1868055555555554
+    },
+    {
+      "iteration": 2,
+      "average": 1.0289583333333332
+    },
+    {
+      "iteration": 4,
+      "average": 0.8048275410609766
+    },
+    {
+      "iteration": 8,
+      "average": 0.429922559421956
+    },
+    {
+      "iteration": 16,
+      "average": 0.13809699313277762
+    },
+    {
+      "iteration": 32,
+      "average": 0.03579715469894135
+    },
+    {
+      "iteration": 64,
+      "average": 0.011389503717049963
+    },
+    {
+      "iteration": 128,
+      "average": 0.0050173713238312705
+    },
+    {
+      "iteration": 256,
+      "average": 0.0015157421999158205
+    },
+    {
+      "iteration": 512,
+      "average": 0.00043753462205814095
+    },
+    {
+      "iteration": 1024,
+      "average": 0.00012735897956620348
+    },
+    {
+      "iteration": 2048,
+      "average": 3.7020690207556495e-05
+    },
+    {
+      "iteration": 4096,
+      "average": 1.105434142636974e-05
+    },
+    {
+      "iteration": 8192,
+      "average": 5.0179922659251974e-06
+    },
+    {
+      "iteration": 16384,
+      "average": 1.9812409220859584e-06
+    },
+    {
+      "iteration": 26557,
+      "average": 9.978039795174865e-07
+    }
+  ],
+  "topology_bytes": 279424,
+  "feature_bytes": 43008
+}
