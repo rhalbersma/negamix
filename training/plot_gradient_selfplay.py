@@ -51,13 +51,50 @@ def plot(root, game, output):
     fig.savefig(output, dpi=150)
 
 
+def plot_leduc_repairs(root, output):
+    candidates = dict(traces(root, 'leduc'))
+    modes = [
+        ('precision', 'Joint Adam'),
+        ('separate-long', 'Separate average optimizer'),
+        ('residual', 'Residual weighting'),
+        ('avg-period2', 'Average every 34 rounds'),
+        ('tabular-long', 'Tabular'),
+    ]
+    fig, grid = plt.subplots(2, 2, sharey=True, figsize=(10, 6), layout='constrained')
+    for axis_row, metric in zip(grid, ('average', 'detached')):
+        for axis, unit in zip(axis_row, ('iteration', 'seconds')):
+            for index, (tag, label) in enumerate(modes):
+                for seed in (0, 42):
+                    rows = candidates.get(f'leduc-{tag}-17-{seed}', [])
+                    if tag == 'separate-long' and not rows:
+                        rows = candidates.get(f'leduc-separate-17-{seed}', [])
+                    if not rows:
+                        continue
+                    axis.semilogy([row[unit] for row in rows],
+                                  [max(1e-5, 1e3 * row[metric]) for row in rows],
+                                  color=f'C{index}', alpha=1 if seed == 0 else .5,
+                                  label=label if seed == 0 else None)
+            axis.axhline(1., color='.45', linestyle='--', lw=1, label='1 mBB target')
+            axis.set_xlabel('Exact strategic iterations' if unit == 'iteration' else 'Wall time (s)')
+            if unit == 'iteration':
+                axis.set_xlim(0, 4352)
+            axis.grid(axis='y', alpha=.2)
+        axis_row[0].set_ylabel(('Deployed' if metric == 'average' else 'Detached') + ' (mBB/hand)')
+    grid[0, 0].legend(loc='lower left', ncol=2, fontsize=7)
+    fig.suptitle('Leduc: projection and trajectory error')
+    fig.savefig(output, dpi=150)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
     parser.add_argument('game')
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
-    plot(args.root, args.game, args.output)
+    if args.game == 'leduc-repairs':
+        plot_leduc_repairs(args.root, args.output)
+    else:
+        plot(args.root, args.game, args.output)
 
 
 if __name__ == '__main__':

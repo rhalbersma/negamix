@@ -49,6 +49,8 @@ def main():
     parser.add_argument('--head', choices=('average', 'regret', 'joint'), action='append',
                         help='select fitting objectives; defaults to all three')
     args = parser.parse_args()
+    if args.both_contexts and args.head and args.head != ['average']:
+        parser.error('both-context fitting uses only the average-head objective')
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
@@ -68,11 +70,10 @@ def main():
                     lr=args.lr, steps=args.steps, both_contexts=args.both_contexts)
     (args.output / 'targets.json').write_text(json.dumps(expected, indent=2) + '\n')
     report_at = {0, 16, 64, 256, 512, 1024, args.steps}
-    objectives = args.head or ('average', 'regret', 'joint')
-    for trainable_trunk in (False, True):
+    objectives = ('average',) if args.both_contexts else args.head or ('average', 'regret', 'joint')
+    trunk_options = (True,) if args.both_contexts else (False, True)
+    for trainable_trunk in trunk_options:
         for objective in objectives:
-            if args.both_contexts and (objective != 'average' or not trainable_trunk):
-                continue
             net = copy.deepcopy(run.net)
             if not trainable_trunk:
                 for name, parameter in net.named_parameters():

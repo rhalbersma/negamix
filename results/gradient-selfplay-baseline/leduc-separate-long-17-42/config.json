@@ -1,0 +1,17 @@
+{
+  "game": "leduc",
+  "seed": 42,
+  "batch": 17,
+  "mode": "adam",
+  "variant": "independent",
+  "steps": 128,
+  "lr": 0.001,
+  "anneal": 0.5,
+  "cosine_fit": true,
+  "average_both_contexts": true,
+  "independent_average": true,
+  "residual_relative": false,
+  "average_period": 1,
+  "ablation": "none",
+  "observer": true
+}
