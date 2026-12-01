@@ -1,0 +1,212 @@
+{
+  "records": 370,
+  "explored": 104,
+  "held_out": 61,
+  "stats": {
+    "all": {
+      "rows": 61,
+      "guarded": {
+        "raw_gain_mae": 0.1374980974020541,
+        "verified_gain_mae": 0.00022401496780730205,
+        "log_seconds_mae": 1.190108108551592,
+        "target_brier": 0.39346032975956247,
+        "blunder_brier": 0.40948991267072377,
+        "correction_mae": 0.09453393101874333
+      },
+      "ridge": {
+        "raw_gain_mae": 6.480541147218137,
+        "verified_gain_mae": 0.004629094997618399,
+        "log_seconds_mae": 7.138244363357508,
+        "target_brier": 0.39345997733115945,
+        "blunder_brier": 0.4094895230804907,
+        "correction_mae": 2.3616291427420033
+      },
+      "constant": {
+        "raw_gain_mae": 0.13964373700309785,
+        "verified_gain_mae": 0.00025985131528783833,
+        "log_seconds_mae": 2.1810536385223687,
+        "target_brier": 0.3575171337630442,
+        "blunder_brier": 0.3716231192758158,
+        "correction_mae": 0.044464345410502634
+      }
+    },
+    "seed43": {
+      "rows": 28,
+      "guarded": {
+        "raw_gain_mae": 0.07705367720339824,
+        "verified_gain_mae": 3.3770795745395775e-05,
+        "log_seconds_mae": 0.48593572729448925,
+        "target_brier": 0.2857235039980605,
+        "blunder_brier": 0.10636032540437035,
+        "correction_mae": 0.05543039116733732
+      },
+      "ridge": {
+        "raw_gain_mae": 0.47183862293201084,
+        "verified_gain_mae": 0.0021673278110624123,
+        "log_seconds_mae": 0.6696160773305484,
+        "target_brier": 0.2857227362076111,
+        "blunder_brier": 0.10635947665421978,
+        "correction_mae": 0.35745442255818033
+      },
+      "constant": {
+        "raw_gain_mae": 0.16132937908117354,
+        "verified_gain_mae": 0.0001025581395348837,
+        "log_seconds_mae": 1.2900692404180885,
+        "target_brier": 0.2507146720234876,
+        "blunder_brier": 0.09706018697365373,
+        "correction_mae": 0.03821901948922442
+      }
+    },
+    "leduc": {
+      "rows": 24,
+      "guarded": {
+        "raw_gain_mae": 0.020814062545751848,
+        "verified_gain_mae": 0.00011083490171994988,
+        "log_seconds_mae": 1.3553246104145273,
+        "target_brier": 1.0,
+        "blunder_brier": 0.2916666666666667,
+        "correction_mae": 0.12976212220150016
+      },
+      "ridge": {
+        "raw_gain_mae": 1.3233816024634601,
+        "verified_gain_mae": 0.007574484461566364,
+        "log_seconds_mae": 2.0023526928744517,
+        "target_brier": 1.0,
+        "blunder_brier": 0.2916666666666667,
+        "correction_mae": 1.1841189846763491
+      },
+      "constant": {
+        "raw_gain_mae": 0.10953418335371111,
+        "verified_gain_mae": 0.0001025581395348837,
+        "log_seconds_mae": 2.536698009204627,
+        "target_brier": 0.8653326122228231,
+        "blunder_brier": 0.25583648819181537,
+        "correction_mae": 0.04252713389784498
+      }
+    },
+    "larger": {
+      "rows": 16,
+      "guarded": {
+        "raw_gain_mae": 0.3635636310376942,
+        "verified_gain_mae": 0.00016213995905841417,
+        "log_seconds_mae": 2.3220147930544006,
+        "target_brier": 0.0,
+        "blunder_brier": 0.9375,
+        "correction_mae": 0.13630709602480362
+      },
+      "ridge": {
+        "raw_gain_mae": 22.55295460011518,
+        "verified_gain_mae": 0.005758862409659803,
+        "log_seconds_mae": 24.027207786096426,
+        "target_brier": 0.0,
+        "blunder_brier": 0.9375,
+        "correction_mae": 7.196650408882613
+      },
+      "constant": {
+        "raw_gain_mae": 0.13099258185337015,
+        "verified_gain_mae": 0.00010255813953488372,
+        "log_seconds_mae": 3.4276629645491266,
+        "target_brier": 0.0048674959437533805,
+        "blunder_brier": 0.8115535424553812,
+        "correction_mae": 0.05686401665973914
+      }
+    },
+    "rare": {
+      "rows": 1,
+      "guarded": {
+        "raw_gain_mae": 0.07228960806098526,
+        "verified_gain_mae": 0.008353616542988308,
+        "log_seconds_mae": 0.3363011992283482,
+        "target_brier": 0.0008220033876185243,
+        "blunder_brier": 0.0007955615917759056,
+        "correction_mae": 0.020453535783969627
+      },
+      "ridge": {
+        "raw_gain_mae": 0.07228960806098526,
+        "verified_gain_mae": 0.008353616542988308,
+        "log_seconds_mae": 0.3363011992283482,
+        "target_brier": 0.0008220033876185243,
+        "blunder_brier": 0.0007955615917759056,
+        "correction_mae": 0.020453535783969627
+      },
+      "constant": {
+        "raw_gain_mae": 0.13039946583933842,
+        "verified_gain_mae": 0.009697441860465115,
+        "log_seconds_mae": 1.6731149388513495,
+        "target_brier": 0.8653326122228231,
+        "blunder_brier": 0.8653326122228231,
+        "correction_mae": 0.13265115196291968
+      }
+    }
+  },
+  "relative": {
+    "ties": 120,
+    "economic_nonzero_gain": 12,
+    "economic_returned_incumbent": 60,
+    "economic_over_time_from_setup": 32
+  },
+  "live_results": {
+    "ties": 10,
+    "economic_misses": 2,
+    "economic_accepted": 1,
+    "uniform_misses": 5,
+    "uniform_accepted": 1
+  },
+  "certified": 4,
+  "controls": [
+    {
+      "section": "negamax",
+      "reverse": false,
+      "score": 3.0,
+      "work": 6,
+      "aspiration_score": 3.0,
+      "aspiration_work": 10,
+      "aspiration_research": true
+    },
+    {
+      "section": "negamax",
+      "reverse": true,
+      "score": 3.0,
+      "work": 7,
+      "aspiration_score": 3.0,
+      "aspiration_work": 11,
+      "aspiration_research": true
+    },
+    {
+      "section": "interaction",
+      "advantages": [
+        0.0,
+        0.0
+      ],
+      "gain": 0.0,
+      "surplus": 0.0
+    },
+    {
+      "section": "interaction",
+      "advantages": [
+        0.6,
+        0.0
+      ],
+      "gain": 0.0,
+      "surplus": -0.04
+    },
+    {
+      "section": "interaction",
+      "advantages": [
+        0.0,
+        0.6
+      ],
+      "gain": 0.0,
+      "surplus": -0.04
+    },
+    {
+      "section": "interaction",
+      "advantages": [
+        0.6,
+        0.6
+      ],
+      "gain": 0.19999999999999996,
+      "surplus": 0.11999999999999995
+    }
+  ]
+}
