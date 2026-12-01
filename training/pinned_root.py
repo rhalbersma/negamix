@@ -77,7 +77,8 @@ def pin_game(game, seat, rows, probs):
             if not len(keep):
                 raise ValueError('pinned row without positive probability')
             w = row[keep]/row[keep].sum()
-            w[-1] = 1. - w[:-1].sum()
+            big = int(np.argmax(w))
+            w[big] += 1. - w.sum()          # exact normalization, all entries stay positive
             return Node(-2, tuple((float(wi), build(cs[a])) for wi, a in zip(w, keep)))
         obs, channel = game.groups[i]
         return Node(int(actor), tuple((1., build(c)) for c in cs), info=int(i),
