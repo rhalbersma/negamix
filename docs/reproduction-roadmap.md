@@ -130,3 +130,7 @@ Before qualifying new Negamix search work, run the generic explicit-history ladd
 ## Generic balanced root search
 
 The generic search milestone passed direct frozen deployment, negamax, full-depth reference consistency, and root-level equilibrium preservation. Refined two-ply Kuhn repeated a one-shot advantage on converged DCFR across all three seeds. Standard Leduc showed repeatable gains on earlier current policies and seed-dependent shallow wins on converged averages. Local nested safety with changing ancestor reach remains the next architectural gate. Keep the 60-run neural regression before qualifying further search changes. [Results and search contract](generic-search-liftoff.md)
+
+## Compositional nested search
+
+Certified replacement now works at any information-set-closed descendant region. Children receive their entry reach and windows on their opponent entry sequences. They return collapsed sparse response maps, which compose exactly into their parents, and every cached message is versioned. All 12,152 certified configurations and 728 Nash controls kept their window invariant under independent exact evaluation. Persistent search-local regrets avoid the stall of restarted budgets. Compute amplification over continued training is shown in work units on earlier Leduc stages and converged Kuhn, but not on converged Leduc and not in wall time. [Contract, proofs, counterexamples and results](nested-composition.md)
