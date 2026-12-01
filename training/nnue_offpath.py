@@ -96,7 +96,7 @@ def main():
         for s in r['states'][:4] + [x for x in r['states'] if x['context'] == 'learned'][:3]:
             print('  %-7s obs %3d seat %d gain %.2e teacher reach %s own reach %s possible %s defined %s maxTV %.2f' % (
                 s['context'], s['observation'], s['acting_seat'], s['exploit_reduction_if_teacher_rows'],
-                np.round(s['teacher_own_reach'], 6).tolist(), np.round(s['autonomous_own_reach'], 6).tolist(),
+                ['%.1e' % x for x in np.ravel(s['teacher_own_reach'])], ['%.1e' % x for x in np.ravel(s['autonomous_own_reach'])],
                 s['teacher_possible'], s['teacher_range_defined'], max(s['row_tv_autonomous_vs_teacher'])))
 
 
