@@ -172,7 +172,10 @@ class Student:
             self.optimizer = torch.optim.Adam(self.net.parameters(), lr=cfg.lr)
             self.mask = torch.as_tensor(c.dense(self.legal.astype(float)) > 0)
         else:
-            self.table = self.legal/self.legal.sum(1, keepdims=True)
+            # Seeded random start (Dirichlet(1) rows): uniform is already the equilibrium of MP and RPS.
+            rng = np.random.default_rng(cfg.seed)
+            table = rng.dirichlet(np.ones(c.width), size=len(self.legal))*self.legal
+            self.table = table/table.sum(1, keepdims=True)
         self.buffer = []
 
     def policy(self):
