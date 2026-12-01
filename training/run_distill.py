@@ -59,6 +59,17 @@ def stage(name):
                                  dict(game='leduc', growth='cumulative', average='buffer', window=100000, round_weight=0.,
                                       iterations=k, rounds=rounds, steps=256, lr=1e-3, halve_every=halve, seed=s,
                                       time_limit=5400)))
+    elif name == 'effort':
+        # Larger teacher effort per round (still far from solving Leduc in one call: see the cold controls).
+        for k in (128, 256):
+            runs.append((f'leduc-tab-none-K{k}', dict(game='leduc', mode='tabular', warm='none', iterations=k, rounds=2)))
+            runs.append((f'leduc-tab-buf-K{k}', dict(game='leduc', mode='tabular', growth='cumulative', average='buffer',
+                                                     window=100000, round_weight=0., iterations=k, rounds=512)))
+            for s in SEEDS:
+                runs.append((f'leduc-nn-buf-K{k}-R512-s{s}',
+                             dict(game='leduc', growth='cumulative', average='buffer', window=100000, round_weight=0.,
+                                  iterations=k, rounds=512, steps=256, lr=1e-3, halve_every=64, seed=s,
+                                  time_limit=5400)))
     elif name == 'weighting':
         for w in ('sqrt', 'uniform'):
             runs.append((f'leduc-nn-buf-K64-R512-{w}-s0',
