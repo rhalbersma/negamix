@@ -1,0 +1,161 @@
+{
+  "records": {
+    "slice": 1925,
+    "trajectory": 360,
+    "pr41": 1539
+  },
+  "alignment": {
+    "pennies/cfr+": {
+      "deltas": 11,
+      "positive": 7,
+      "improvement": 6,
+      "false_positive": 1,
+      "max_projection_error": 3.1401849173675503e-16
+    },
+    "pennies/dcfr": {
+      "deltas": 11,
+      "positive": 8,
+      "improvement": 8,
+      "false_positive": 0,
+      "max_projection_error": 6.280369834735101e-16
+    },
+    "pennies/mmd": {
+      "deltas": 11,
+      "positive": 8,
+      "improvement": 8,
+      "false_positive": 0,
+      "max_projection_error": 3.1401849173675503e-16
+    },
+    "rps/cfr+": {
+      "deltas": 11,
+      "positive": 8,
+      "improvement": 6,
+      "false_positive": 2,
+      "max_projection_error": 4.742874840267547e-16
+    },
+    "rps/dcfr": {
+      "deltas": 11,
+      "positive": 10,
+      "improvement": 6,
+      "false_positive": 4,
+      "max_projection_error": 3.885780586188048e-16
+    },
+    "rps/mmd": {
+      "deltas": 11,
+      "positive": 9,
+      "improvement": 8,
+      "false_positive": 1,
+      "max_projection_error": 2.830524433501838e-16
+    },
+    "perturbed/cfr+": {
+      "deltas": 11,
+      "positive": 9,
+      "improvement": 8,
+      "false_positive": 1,
+      "max_projection_error": 3.3306690738754696e-16
+    },
+    "perturbed/dcfr": {
+      "deltas": 11,
+      "positive": 8,
+      "improvement": 8,
+      "false_positive": 0,
+      "max_projection_error": 4.335559509131367e-16
+    },
+    "perturbed/mmd": {
+      "deltas": 11,
+      "positive": 4,
+      "improvement": 3,
+      "false_positive": 1,
+      "max_projection_error": 3.2487068343022356e-16
+    },
+    "kuhn/cfr+": {
+      "deltas": 11,
+      "positive": 8,
+      "improvement": 6,
+      "false_positive": 2,
+      "max_projection_error": 1.4142135623730951
+    },
+    "kuhn/dcfr": {
+      "deltas": 11,
+      "positive": 10,
+      "improvement": 6,
+      "false_positive": 4,
+      "max_projection_error": 1.4142135623730951
+    },
+    "kuhn/mmd": {
+      "deltas": 11,
+      "positive": 7,
+      "improvement": 7,
+      "false_positive": 0,
+      "max_projection_error": 0.8322840017659996
+    },
+    "leduc/cfr+": {
+      "deltas": 11,
+      "positive": 10,
+      "improvement": 7,
+      "false_positive": 3,
+      "max_projection_error": 0.854400452611267
+    },
+    "leduc/dcfr": {
+      "deltas": 11,
+      "positive": 7,
+      "improvement": 7,
+      "false_positive": 0,
+      "max_projection_error": 0.7856859888701091
+    },
+    "leduc/mmd": {
+      "deltas": 11,
+      "positive": 11,
+      "improvement": 10,
+      "false_positive": 1,
+      "max_projection_error": 0.5787648813875916
+    }
+  },
+  "example": [
+    {
+      "section": "pr41",
+      "game": "leduc",
+      "method": "direct",
+      "stage": "frozen-final",
+      "kind": "current",
+      "optimizer": "cfr+",
+      "budget": 0,
+      "seconds": 1.0154300252906977e-05,
+      "exploit_micro": 593.3287074850191,
+      "game_value": 354.95326593919935,
+      "root_loss": 1.9523748501990013,
+      "continuation": 829.7517741806398,
+      "bound": 1186.6574149700382
+    },
+    {
+      "section": "pr41",
+      "game": "leduc",
+      "method": "adaptive",
+      "stage": "frozen-final",
+      "kind": "current",
+      "optimizer": "cfr+",
+      "budget": 1024,
+      "seconds": 0.30407628940884024,
+      "exploit_micro": 363.9516237011059,
+      "game_value": 235.77257823170078,
+      "root_loss": 14.977583141013994,
+      "continuation": 477.1530860295942,
+      "bound": 727.9032474023089
+    },
+    {
+      "section": "pr41",
+      "game": "leduc",
+      "method": "adaptive",
+      "stage": "frozen-final",
+      "kind": "current",
+      "optimizer": "cfr+",
+      "budget": 16384,
+      "seconds": 0.9685011334076989,
+      "exploit_micro": 2.9875209372337563,
+      "game_value": 2.6752407722638316,
+      "root_loss": 0.14909344243224654,
+      "continuation": 3.1507076597853123,
+      "bound": 5.9750418744813905
+    }
+  ]
+}
