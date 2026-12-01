@@ -73,6 +73,7 @@ class Config:
     horizon: int = 4096
     time_limit: float = 1800.
     init_bias: float = .08
+    init: str = 'codex'              # accumulator initialisation: 'codex' N(0, .025^2) or 'uniform' U(0, .71)
 
 
 def tensor(x):
@@ -86,7 +87,7 @@ class Learner:
         np.random.seed(cfg.seed)
         self.chart = chart = Chart(cfg.game)
         self.schedule = SCHEDULES[cfg.method]
-        self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, init_bias=cfg.init_bias)
+        self.net = SelfplayNNUE(chart, cfg.width, cfg.variant, True, init_bias=cfg.init_bias, init=cfg.init)
         self.T, self.A = chart.types, chart.width
         nobs = len(chart.seat)
         self.rowmask = np.zeros((nobs, self.T), dtype=bool)
@@ -347,6 +348,40 @@ class Learner:
             res['belief_kappa'] = res['belief_e']/max(res['belief_d'], 1e-300)
         res['fit_terms'] = {k: float(v) for k, v in self.losses(d).items()}
         return res
+
+    def activations(self):
+        """Clipping and gradient diagnostics at the last training contexts (Section 8 of the brief)."""
+        if self.last is None:
+            return {}
+        d = self.last[0]
+        net = self.net
+        net.zero_grad(set_to_none=True)
+        bags_raw = net.transform(net.ids, net.offsets) + net.transform_bias
+        out = {}
+        for name, x in (('accumulator', bags_raw),):
+            out[f'{name}_clip0'] = float((x <= 0).double().mean())
+            out[f'{name}_clip1'] = float((x >= 1).double().mean())
+        play = net(d['ranges'], exact=d['joint'])
+        for name, x in (('layer1', play.first), ('layer2', play.hidden)):
+            pre = x.detach()
+            out[f'{name}_zero'] = float((pre <= 0).double().mean())
+            out[f'{name}_one'] = float((pre >= 1).double().mean())
+        terms = self.losses(d)
+        for head, loss in terms.items():
+            net.zero_grad(set_to_none=True)
+            loss.backward(retain_graph=True)
+            g = [p.grad.flatten() for p in net.parameters() if p.grad is not None]
+            out[f'grad_norm_{head}'] = float(torch.cat(g).norm()) if g else 0.
+        net.zero_grad(set_to_none=True)
+        total, _ = self.objective(d)
+        total.backward()
+        live = [float((p.grad != 0).double().mean()) for n, p in net.named_parameters()
+                if p.grad is not None and n in ('dense1.weight', 'dense2.weight', 'transform.weight')]
+        out['fraction_nonzero_grad'] = float(np.mean(live)) if live else 0.
+        rows = (net.dense1.weight.grad.abs().sum(1) > 0).double().mean()
+        out['layer1_neurons_with_grad'] = float(rows)
+        net.zero_grad(set_to_none=True)
+        return out
 
     def _own_reach(self, p):
         c = self.chart

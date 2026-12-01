@@ -49,7 +49,7 @@ class Output:
 
 
 class SelfplayNNUE(nn.Module):
-    def __init__(self, chart, width=64, variant='D', memory=True, bayes=False, init_bias=.08):
+    def __init__(self, chart, width=64, variant='D', memory=True, bayes=False, init_bias=.08, init='codex'):
         super().__init__()
         if variant not in 'ABCD':
             raise ValueError(variant)
@@ -66,7 +66,15 @@ class SelfplayNNUE(nn.Module):
         self.regret = nn.Linear(width, T*A) if memory else None
         self.average = nn.Linear(width, T*A) if memory else None
         with torch.no_grad():
-            nn.init.uniform_(self.transform.weight, 0., 2./np.sqrt(8.))
+            # 'codex': N(0, 0.025^2) as in Codex's NegamixB accumulator (the reference).
+            # 'uniform': the original U(0, 0.71) of this module, which saturates the clipped
+            # accumulators (kept only for the matched initialisation experiment).
+            if init == 'codex':
+                nn.init.normal_(self.transform.weight, std=.025)
+            elif init == 'uniform':
+                nn.init.uniform_(self.transform.weight, 0., 2./np.sqrt(8.))
+            else:
+                raise ValueError(init)
             self.policy.bias.fill_(.25)
             self.policy.bias.add_(init_bias*torch.randn_like(self.policy.bias))
             for head in (self.regret, self.average):
