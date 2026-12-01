@@ -285,8 +285,9 @@ class Searcher:
             if keep_iterates:
                 iterates.append(p.copy())
             fade = ((t - 1.)/t)**sch.gamma
-            keep = discount(t - 1, sch.alpha, sch.damping)
-            predict = discount(t, sch.alpha, sch.damping)
+            # regret discounting and prediction per schedule (cfr+: none; dcfr+: discount; pdcfr+: both)
+            keep = 1. if sch.kind == 0 else discount(t - 1, sch.alpha, sch.damping)
+            predict = discount(t, sch.alpha, sch.damping) if sch.kind == 3 else None
             for seat in (0, 1):
                 reach = sub_reach(p, sub.nodes, sub.roots, sub.leafmask, children, owners, info)
                 if self.leaf == 'average' and len(sub.leaves):
@@ -313,7 +314,7 @@ class Searcher:
                 base = (p[rows]*q[rows]).sum(1, keepdims=True)
                 gain = (q[rows] - base)*legal[rows]
                 regret[rows] = np.maximum(0., keep*regret[rows] + gain)
-                nxt = np.maximum(0., predict*regret[rows] + gain)*legal[rows]
+                nxt = (np.maximum(0., predict*regret[rows] + gain) if predict is not None else regret[rows])*legal[rows]
                 mass = nxt.sum(1, keepdims=True)
                 p[rows] = np.where(mass > 0, nxt/np.maximum(mass, 1e-300), legal[rows]/legal[rows].sum(1, keepdims=True))
         avg = np.zeros_like(p)
