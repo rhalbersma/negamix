@@ -43,11 +43,14 @@ CONDITIONAL_FLOOR = 1e-12
 
 @dataclass(frozen=True)
 class Stage:
-    value: float = 0.
     cfv: float = 0.
     belief: float = 0.
     local: float = 0.
-    belief_source: str = 'posterior'     # 'posterior' (exact KL) or 'samples' (actual self-play deals)
+    value: float = 0.                    # scalar value head: only in the historical #56 control (derivable)
+    cfv_loss: str = 'huber'              # 'huber' (SoG) or 'mse' (#56)
+    belief_loss: str = 'normalized'      # 'normalized' KL / log(valid deals), or 'raw' KL (#56)
+    local_loss: str = 'kl'               # 'kl' on softmax logits (SoG/ReBeL), or 'mse' on scores (#56)
+    belief_source: str = 'posterior'     # 'posterior' (exact) or 'samples' (actual self-play deals)
     consume: str = 'exact'               # belief read by the conditioned stage: 'exact' or 'learned'
     samples: int = 64                    # self-play episodes per fit (belief_source='samples')
     replay: int = 65536                  # (public state, deal) pairs kept
@@ -56,16 +59,21 @@ class Stage:
     def auxiliary(self):
         return any(w > 0 for w in (self.value, self.cfv, self.belief, self.local))
 
+    def weights(self):
+        return dict(policy=1., value=self.value, cfv=self.cfv, belief=self.belief, local=self.local)
 
+
+EQUAL = dict(cfv=1., belief=1., local=1.)
 STAGES = {
     'control': Stage(),
-    'value': Stage(value=.5, cfv=1.),
-    'belief': Stage(value=.5, cfv=1., belief=.05),
-    'joint': Stage(value=.5, cfv=1., belief=.05, local=1.),
-    'consume': Stage(value=.5, cfv=1., belief=.05, local=1., consume='learned'),
-    'belief-samples': Stage(value=.5, cfv=1., belief=.05, belief_source='samples'),
-    'joint-samples': Stage(value=.5, cfv=1., belief=.05, local=1., belief_source='samples'),
-    'consume-samples': Stage(value=.5, cfv=1., belief=.05, local=1., belief_source='samples', consume='learned'),
+    'cfv': Stage(cfv=1.),                                   # CFV only, exact beliefs consumed
+    'belief': Stage(cfv=1., belief=1.),                     # + belief head, exact beliefs still consumed
+    'joint': Stage(**EQUAL),                                # + local policy: equal weights (primary)
+    'consume': Stage(**EQUAL, consume='learned'),           # conditioned stage reads learned beliefs
+    'joint-samples': Stage(**EQUAL, belief_source='samples'),
+    'consume-samples': Stage(**EQUAL, belief_source='samples', consume='learned'),
+    'sog': Stage(cfv=1., belief=1., local=.01),             # SoG-inspired, CFV-prioritized (plus our belief head)
+    'hist56': Stage(value=.5, cfv=1., belief=.05, local=1., cfv_loss='mse', belief_loss='raw', local_loss='mse'),
 }
 
 
@@ -120,6 +128,11 @@ class BVPLoop(ClosedLoop):
         t = self.game.targets(target_policy)
         conditional = t.conditional
         mask = t.cfv_mask & (t.opponent_mass[..., None] > CONDITIONAL_FLOOR)
+        if self.game.matrix:
+            # matrix games: the non-acting seat's conditional CFV is not defined at the second observation
+            seat = self.game.seat
+            for s_ in (0, 1):
+                mask[seat != s_, s_] = False
         return dict(joint=torch.from_numpy(t.joint), value=torch.from_numpy(t.value),
                     cfv=torch.from_numpy(conditional), cfv_mask=torch.from_numpy(mask),
                     reachable=torch.from_numpy(t.reachable), weight=torch.from_numpy(t.weight))
@@ -146,15 +159,26 @@ class BVPLoop(ClosedLoop):
 
     def belief_loss(self, log_b, targets):
         valid = self.game.features.valid_deals
+        n_valid = valid.sum(1)
         if self.stage.belief_source == 'posterior':
             joint = targets['joint']
-            log_joint = joint.clamp_min(1e-300).log()
-            return (joint*(log_joint - log_b.masked_fill(~valid, 0.))).sum(1).mean()
-        idx = torch.from_numpy(self.replay_obs)
-        deal = torch.from_numpy(self.replay_deal)
-        return -log_b[idx, deal].mean()
+            per_state = (joint*(joint.clamp_min(1e-300).log() - log_b.masked_fill(~valid, 0.))).sum(1)
+        else:
+            idx = torch.from_numpy(self.replay_obs)
+            deal = torch.from_numpy(self.replay_deal)
+            if self.stage.belief_loss == 'raw':
+                return -log_b[idx, deal].mean()
+            norm = torch.log(n_valid[idx].double())
+            keep = norm > 0
+            return (-log_b[idx, deal][keep]/norm[keep]).mean() if keep.any() else log_b.sum()*0.
+        if self.stage.belief_loss == 'raw':
+            return per_state.mean()
+        keep = (n_valid > 1) & targets['reachable']
+        if not keep.any():
+            return log_b.new_zeros(())[()] + 0.*log_b.masked_fill(~valid, 0.).sum()
+        return (per_state[keep]/torch.log(n_valid[keep].double())).mean()
 
-    def losses(self, net, policy_target_scores, targets):
+    def losses(self, net, policy_target_scores, targets, target_policy):
         exact = targets['joint'] if self.stage.consume == 'exact' else None
         out = playing(net, self.game.features, exact)
         terms = {}
@@ -165,16 +189,23 @@ class BVPLoop(ClosedLoop):
         if st.value:
             terms['value'] = (out['value'] - targets['value'])[reach].square().mean()
         if st.cfv:
-            terms['cfv'] = (out['cfv'] - targets['cfv'])[targets['cfv_mask']].square().mean()
+            e = (out['cfv'] - targets['cfv'])[targets['cfv_mask']]
+            terms['cfv'] = (torch.nn.functional.huber_loss(e, torch.zeros_like(e)) if st.cfv_loss == 'huber'
+                            else e.square().mean())
         if st.belief:
             terms['belief'] = self.belief_loss(out['log_belief'], targets)
         if st.local:
-            terms['local'] = (out['local'][self.rows] - policy_target_scores)[self.legal].square().mean()
+            logits = out['local'][self.rows]
+            if st.local_loss == 'kl':
+                logp = logits.masked_fill(~self.legal, -torch.inf).log_softmax(1).masked_fill(~self.legal, 0.)
+                q = torch.from_numpy(target_policy)
+                terms['local'] = (q*(q.clamp_min(1e-300).log() - logp)).sum(1).mean()
+            else:
+                terms['local'] = (logits - policy_target_scores)[self.legal].square().mean()
         return terms, out
 
     def weighted(self, terms):
-        st = self.stage
-        w = dict(policy=1., value=st.value, cfv=st.cfv, belief=st.belief, local=st.local)
+        w = self.stage.weights()
         return sum(w[k]*v for k, v in terms.items())
 
     # --------------------------------------------------------------- fitting
@@ -204,7 +235,7 @@ class BVPLoop(ClosedLoop):
                 scale, phase = .3*lr, (k - joint)/max(1, steps - joint - 1)
             adam.param_groups[0]['lr'] = scale*.5*(1 + cos(pi*phase))
             adam.zero_grad(set_to_none=True)
-            terms, _ = self.losses(net, scores, targets)
+            terms, _ = self.losses(net, scores, targets, target)
             self.weighted(terms).backward()
             if k >= joint:
                 net.transform.weight.grad.mul_(self.token_mask)
@@ -235,26 +266,41 @@ class BVPLoop(ClosedLoop):
             cfv_err = (out['cfv'] - t['cfv']).abs()[t['cfv_mask']]
             res[f'cfv_mae_{mode}'] = float(cfv_err.mean())
             res[f'cfv_max_{mode}'] = float(cfv_err.max())
-            v_err = (out['value'] - t['value']).abs()[t['reachable']]
+            # scalar value derived exactly from the acting seat's conditional CFVs and the belief
+            C = game.channels
+            joint = (t['joint'] if exact is not None else out['log_belief'].exp()).reshape(-1, C, C)
+            seat = torch.from_numpy(game.seat)
+            w0, w1 = joint.sum(2), joint.sum(1)
+            derived = torch.where(seat == 0, (w0*out['cfv'][:, 0, :, 0]).sum(1), -(w1*out['cfv'][:, 1, :, 0]).sum(1))
+            v_err = (derived - t['value']).abs()[t['reachable']]
             res[f'value_mae_{mode}'] = float(v_err.mean())
-            local = game.rows(BootstrapNNUE.probabilities(out['local'], game.features.legal).numpy())
+            res[f'value_max_{mode}'] = float(v_err.max())
+            scores = out['local']
+            if self.stage.local_loss == 'kl':
+                local = game.rows(scores.masked_fill(~game.features.legal[:, None, :], -torch.inf)
+                                  .softmax(-1).nan_to_num(0.).numpy())
+            else:
+                local = game.rows(BootstrapNNUE.probabilities(scores, game.features.legal).numpy())
             res[f'local_exploit_{mode}'] = self.backend.exploit(local)
             res[f'local_tv_max_{mode}'] = distance(local, target)[1]
         return res
 
     def interference(self):
-        """Cosines between weighted per-head gradients on the shared representation, and loss magnitudes."""
+        """Per-head gradients on the shared trunk (accumulators, bias, first layer): raw norms, norms scaled by the
+        stage's weights (the actual influence on learning) and pairwise cosines. Heads with zero weight are also
+        measured at unit weight, as potential interference."""
         net = self.average_net
         target = policy(self.state[2], self.game.game.counts)
         scores = torch.from_numpy(policy_targets(self.game, target)[self.rows])
         targets = self.exact_targets(target)
         stage = self.stage
-        self.stage = Stage(value=1., cfv=1., belief=1., local=1., belief_source=stage.belief_source,
-                           consume=stage.consume, samples=stage.samples, replay=stage.replay)
+        probe = dict(cfv=1., belief=1., local=1.)
+        if stage.belief_source == 'samples' and not len(self.replay_obs):
+            probe['belief'] = 0.
+        self.stage = Stage(**{**asdict(stage), **{k: max(getattr(stage, k), v) if getattr(stage, k) else v
+                                                    for k, v in probe.items()}})
         try:
-            if stage.belief_source == 'samples' and not len(self.replay_obs):
-                self.stage = Stage(value=1., cfv=1., local=1., consume=stage.consume)
-            terms, _ = self.losses(net, scores, targets)
+            terms, _ = self.losses(net, scores, targets, target)
         finally:
             self.stage = stage
         shared = [net.transform.weight, net.transform_bias, net.dense1.weight, net.dense1.bias]
@@ -269,8 +315,10 @@ class BVPLoop(ClosedLoop):
             for b in names[i+1:]:
                 na, nb = grads[a].norm(), grads[b].norm()
                 cos_[f'{a}|{b}'] = float(grads[a] @ grads[b]/(na*nb)) if na > 0 and nb > 0 else 0.
+        w = stage.weights()
         return dict(cosine=cos_, loss={k: float(v.detach()) for k, v in terms.items()},
-                    grad_norm={k: float(v.norm()) for k, v in grads.items()})
+                    grad_norm={k: float(v.norm()) for k, v in grads.items()},
+                    weighted_grad_norm={k: float(w.get(k, 0.)*v.norm()) for k, v in grads.items()})
 
     def metrics(self):
         row = super().metrics()
@@ -304,7 +352,7 @@ def main():
     parser.add_argument('--stage', choices=tuple(STAGES), required=True)
     parser.add_argument('--fits', type=int, default=128)
     parser.add_argument('--steps', type=int, default=128)
-    parser.add_argument('--interference-every', type=int, default=16)
+    parser.add_argument('--interference-every', type=int, default=8)
     parser.add_argument('--snapshot-every', type=int, default=16)
     parser.add_argument('--topology', default='materialized')
     parser.add_argument('--chart', type=Path)
