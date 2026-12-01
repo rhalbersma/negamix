@@ -399,6 +399,10 @@ Current-iterate targets with exact zeros make the leakage about 1.5–2× larger
 
 The learned-belief context avoids it because the belief head predicts the trembled target's posterior directly, instead of re-deriving it from the leaked reach. The remedy candidates under test in rhalbersma/negamix#66 attack the first link: relative-logit supervision of rare actions, and quantal perturbation in log space. A configuration that fixes phase A at matched cost will be tested on this seed.
 
+**Recorded connection: decision sensitivity and computational allocation.** Similar approximation errors produce very different exploitability depending on the local strategic margin. Log-reach errors of about 1 nat occur in passing and failing runs alike; what differs is whether seat 0's deterrence margin at the off-path state (here about 0.005 pot units) survives the induced response shift. Exploitability is therefore governed by error × decision sensitivity, not by error alone.
+
+This points to a possible link with decision-sensitive recursive search and future allocation of computation. Accuracy (fitting work, belief precision, local re-solving) would be worth most where the margins between a deviation and its deterrent response are thin, and least where they are wide. The margin itself is computable from conditional action values. The idea is recorded here only. Balanced depth-limited recursive CFR, exact boundary semantics and iterative deepening are being investigated independently by Codex and are not duplicated in this PR.
+
 **Recorded architectural distinction (no change made).** With one policy head, the same output serves two purposes:
 
 - **A proposal for continuing optimization.** It must approximate the optimizer's current iterate p, so that the PDCFR+ regret accounting stays valid.
