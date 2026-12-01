@@ -29,6 +29,8 @@ class Experiment:
     steps: int
     batch: int = 17
     topology: str = 'materialized'
+    adam: str = 'fresh'          # 'fresh': new Adam moments per fit (PR #61/#62 recipe); 'persistent': moments
+                                 # survive across fits (and are checkpointed), avoiding Adam's scale-free restart kick
 
 
 def distance(first, second):
@@ -58,6 +60,7 @@ class ClosedLoop:
         self.previous_edges = 0
         self.elapsed = 0.
         self.fit_seconds = 0.
+        self.optimizers = {}
         if cfg.mode == 'teacher':
             self.current_net = None
         else:
@@ -76,12 +79,17 @@ class ClosedLoop:
         steps = self.cfg.steps
         joint = steps if self.cfg.mode == 'joint' else steps // 2
         lr = 1e-3 * (1. + self.rounds / 16.) ** -.5
-        adam = torch.optim.Adam(net.parameters(), lr=lr)
+        persistent = self.cfg.adam == 'persistent'
+        if persistent and label not in self.optimizers:
+            self.optimizers[label] = dict(full=torch.optim.Adam(net.parameters(), lr=lr),
+                                          sparse=torch.optim.Adam([net.transform.weight], lr=.3*lr))
+        adam = self.optimizers[label]['full'] if persistent else torch.optim.Adam(net.parameters(), lr=lr)
         for k in range(steps):
             if k == joint:
                 net.requires_grad_(False)
                 net.transform.weight.requires_grad_(True)
-                adam = torch.optim.Adam([net.transform.weight], lr=.3*lr)
+                adam = (self.optimizers[label]['sparse'] if persistent
+                        else torch.optim.Adam([net.transform.weight], lr=.3*lr))
             if k < joint:
                 scale, phase = lr, k / max(1, joint - 1)
             else:
@@ -162,6 +170,8 @@ class ClosedLoop:
             torch.save(dict(cfg=asdict(self.cfg), state=self.state,
                             current=None if self.current_net is None else self.current_net.state_dict(),
                             deployed=None if self.average_net is None else self.average_net.state_dict(),
+                            optimizers={label: {k: o.state_dict() for k, o in pair.items()}
+                                        for label, pair in self.optimizers.items()},
                             progress=row), stream)
         temp.replace(path)
 
@@ -180,6 +190,14 @@ class ClosedLoop:
         if self.average_net is not None:
             self.current_net.load_state_dict(data['current'])
             self.average_net.load_state_dict(data['deployed'])
+        if self.cfg.adam == 'persistent':
+            nets = dict(current=self.current_net, deployed=self.average_net)
+            for label, pair in data.get('optimizers', {}).items():
+                net = nets[label]
+                self.optimizers[label] = dict(full=torch.optim.Adam(net.parameters()),
+                                              sparse=torch.optim.Adam([net.transform.weight]))
+                for k, o in self.optimizers[label].items():
+                    o.load_state_dict(pair[k])
         progress = data['progress']
         for field in ('rounds', 'adam_steps', 'neural_batches', 'evaluation_passes', 'fit_seconds'):
             setattr(self, field, progress.get('evaluation_history_passes' if field == 'evaluation_passes' else field, 0))
@@ -204,6 +222,7 @@ def main():
     parser.add_argument('--topology', choices=('materialized', 'procedural'), default='materialized')
     parser.add_argument('--chart', type=Path)
     parser.add_argument('--switch-topology', action='store_true')
+    parser.add_argument('--adam', choices=('fresh', 'persistent'), default='fresh')
     args = parser.parse_args()
     if args.steps < 2 or args.steps % 2 or args.fits < 1 or args.snapshot_every < 1:
         parser.error('steps must be positive and even, and fits and snapshots must be positive')
@@ -214,7 +233,8 @@ def main():
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     args.output.mkdir(parents=True, exist_ok=True)
-    run = ClosedLoop(Experiment(args.game, args.seed, args.mode, args.steps, topology=args.topology), args.chart)
+    run = ClosedLoop(Experiment(args.game, args.seed, args.mode, args.steps, topology=args.topology, adam=args.adam),
+                     args.chart)
     checkpoint = args.output / 'checkpoint.pt.gz'
     log = args.output / 'trace.jsonl'
     if args.resume:
