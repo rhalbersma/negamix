@@ -204,7 +204,7 @@ class LocalMap:
     version: str
 
 
-def local_map(public, forest, selected, policy, hero):
+def local_map(public, forest, selected, policy, hero, assemble=None):
     """Fold a fixed hero suffix into coefficients independent of ancestor reach."""
     foe=1-hero
     editable=selected[public.seats[selected]==hero]
@@ -238,11 +238,15 @@ def local_map(public, forest, selected, policy, hero):
     for i,origin in zip(opponent,oflow):
         start=rival_offsets[i]
         who[start:start+width]=who[origin]
-    r,c,v=sparse_inputs(forest.nodes,forest.root_slot,public.children,public.owners,
-                        public.info,public.chance,public.payoff,public.seq,
-                        hero_offsets,rival_offsets,hs,os,policy,hero,forest.roots,width)
-    payoff=coo_matrix((v,(r,c)),shape=(len(who),len(hk)+len(editable)*width)).tocsr()
-    payoff.eliminate_zeros()
+    shape=(len(who),len(hk)+len(editable)*width)
+    if assemble is not None:
+        payoff=assemble(shape,hs,os,hero_offsets,rival_offsets,fixed)
+    else:
+        r,c,v=sparse_inputs(forest.nodes,forest.root_slot,public.children,public.owners,
+                            public.info,public.chance,public.payoff,public.seq,
+                            hero_offsets,rival_offsets,hs,os,policy,hero,forest.roots,width)
+        payoff=coo_matrix((v,(r,c)),shape=(len(who),len(hk)+len(editable)*width)).tocsr()
+        payoff.eliminate_zeros()
     return LocalMap(hero,forest.observation,hk,ok,hs,os,editable,fixed,opponent,
                     hflow,oflow,hero_offsets,rival_offsets,who,payoff,
                     digest(forest.roots,editable,hk,ok),digest(policy[fixed]))
