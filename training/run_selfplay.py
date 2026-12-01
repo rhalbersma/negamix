@@ -82,6 +82,14 @@ def stage(name):
                 runs.append((f'leduc-root-K17-G{steps}-lr0.001-a{alpha:g}-E0.01-s0',
                              dict(game='leduc', codec='root', batch=17, steps=steps, lr=1e-3, alpha=alpha, anchor=1e-2,
                                   horizon=8192, time_limit=1200)))
+    elif name == 'ladder':
+        # MP -> RPS -> RPS* -> KP-3 -> KP-13 -> LP, W64/128/256, two seeds; root codec, K=17, G=64.
+        # The random policy-head bias (init_bias) perturbs the start away from the uniform equilibria.
+        for g in GAMES:
+            for width in (64, 128, 256):
+                for s in SEEDS:
+                    runs.append((f'{g}-W{width}-s{s}', dict(game=g, codec='root', batch=17, steps=64, lr=1e-3, width=width,
+                                                             seed=s, horizon=8192, time_limit=900)))
     elif name == 'tabular':
         for g in GAMES:
             for s in SEEDS:

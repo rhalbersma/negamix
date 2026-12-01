@@ -400,11 +400,21 @@ class Learner:
             out[f'{name}_zero'] = float((pre <= 0).double().mean())
             out[f'{name}_one'] = float((pre >= 1).double().mean())
         terms = self.losses(d)
+        shared = [p for n, p in net.named_parameters() if n.split('.')[0] in ('transform', 'transform_bias', 'dense1', 'dense2')]
+        trunk = {}
         for head, loss in terms.items():
             net.zero_grad(set_to_none=True)
-            loss.backward(retain_graph=True)
+            (self.cfg.weights[head]*loss).backward(retain_graph=True)
             g = [p.grad.flatten() for p in net.parameters() if p.grad is not None]
             out[f'grad_norm_{head}'] = float(torch.cat(g).norm()) if g else 0.
+            trunk[head] = torch.cat([p.grad.flatten() if p.grad is not None else torch.zeros(p.numel(), dtype=p.dtype)
+                                     for p in shared])
+        # Multi-head interference: cosine between the weighted per-head gradients on the shared trunk.
+        names = sorted(trunk)
+        for i, a in enumerate(names):
+            for b in names[i+1:]:
+                na, nb = trunk[a].norm(), trunk[b].norm()
+                out[f'grad_cos_{a}_{b}'] = float(trunk[a] @ trunk[b]/(na*nb)) if na > 0 and nb > 0 else 0.
         net.zero_grad(set_to_none=True)
         total, _ = self.objective(d)
         total.backward()
