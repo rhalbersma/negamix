@@ -206,7 +206,12 @@ class ImplicitGame:
         records, cutoffs, roots = [], [], []
         live = set()
 
-        def walk(ctx, remaining):
+        branch_depths = depth if isinstance(depth, tuple) else None
+        if branch_depths is not None and (not branch_depths or min(branch_depths) < 1):
+            raise ValueError('branch depths must be positive')
+        limit = 1 if branch_depths is not None else -1 if depth is None else depth
+
+        def walk(ctx, remaining, branch_pending):
             actor = ctx.state.actor
             i = self.info(ctx) if actor >= 0 else -1
             index = len(records)
@@ -219,13 +224,17 @@ class ImplicitGame:
             elif actor != -1:
                 if i >= 0:
                     live.add(i)
-                for child in self.children(ctx):
-                    edges.append(walk(child, remaining - (actor >= 0)))
+                for a, child in enumerate(self.children(ctx)):
+                    first = branch_pending and actor >= 0
+                    if first and len(branch_depths) != self.counts[i]:
+                        raise ValueError('branch depths must cover all first-decision actions')
+                    next_depth = branch_depths[a]-1 if first else remaining-(actor >= 0)
+                    edges.append(walk(child, next_depth, branch_pending and not first))
             records[index] = (edges, kind, i, ctx.chance, ctx.state.payoff / self.rules.units)
             return index
 
         for root in forest.roots:
-            roots.append(walk(root, -1 if depth is None else depth))
+            roots.append(walk(root, limit, branch_depths is not None))
         edges, kinds, info, chance, payoff = zip(*records)
         children = np.full((len(edges), max(1, max(map(len, edges)))), -1, dtype=np.int64)
         for i, edge in enumerate(edges):
