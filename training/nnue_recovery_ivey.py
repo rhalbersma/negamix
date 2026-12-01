@@ -40,8 +40,8 @@ def response_policy(p, tree, seat):
 
 
 @torch.no_grad()
-def deployed(game, net, blueprint, seat):
-    reach = np.ones((len(game.seat), 2, 3))
+def deployed(game, net, blueprint, seat, average=False):
+    reach = np.ones((len(game.seat), 2, game.channels))
     dense = game.dense(blueprint)
     bags = net.accumulators(game.features).reshape(-1, 512)
     for group, public, transition in zip(game.levels, game.layer_features, game.layer_transitions):
@@ -50,7 +50,7 @@ def deployed(game, net, blueprint, seat):
         reach[valid, actor] *= dense[previous, :, action]
         ranges = torch.as_tensor(game.feature_ranges(reach[group]))
         out = net(public, ranges, bags=bags[group])
-        p = net.probabilities(out.policy, public.legal).numpy()
+        p = net.probabilities(out.average if average else out.policy, public.legal).numpy()
         controlled = game.seat[group] == seat
         dense[group[controlled]] = p[controlled]
     return game.rows(dense)

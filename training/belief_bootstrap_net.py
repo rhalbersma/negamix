@@ -27,22 +27,24 @@ class Output:
 class BootstrapNNUE(NegamixB):
     """Reuse the two perspective accumulators and clipped dense trunk."""
 
-    def __init__(self, budget, actions, variant='D', width=64, memory=False):
+    def __init__(self, budget, actions, variant='D', width=64, memory=False, channels=3):
         if variant not in ('A','B','C','D'):
             raise ValueError('unknown belief ablation')
         super().__init__(budget)
         self.variant,self.actions=variant,actions
+        self.channels=channels
+        self.deals=channels**2
         self.static_context=False
         self.tied_regret=False
-        self.dense1=nn.Linear(512+6,width)
-        self.belief=nn.Linear(width,9) if variant in ('C','D') else None
-        self.dense2=nn.Linear(width+9,width)
-        self.policy=nn.Linear(width,3*actions)
+        self.dense1=nn.Linear(512+2*channels,width)
+        self.belief=nn.Linear(width,self.deals) if variant in ('C','D') else None
+        self.dense2=nn.Linear(width+self.deals,width)
+        self.policy=nn.Linear(width,channels*actions)
         self.value=nn.Linear(width,1)
-        self.cfv=nn.Linear(width,2*3*(actions+1))
-        self.regret=nn.Linear(width,3*actions) if memory else None
-        self.average=nn.Linear(width,3*actions) if memory else None
-        self.magnet=nn.Linear(width,3*actions) if memory else None
+        self.cfv=nn.Linear(width,2*channels*(actions+1))
+        self.regret=nn.Linear(width,channels*actions) if memory else None
+        self.average=nn.Linear(width,channels*actions) if memory else None
+        self.magnet=nn.Linear(width,channels*actions) if memory else None
         with torch.no_grad():
             self.policy.bias.fill_(.25)
             if memory:
@@ -56,7 +58,7 @@ class BootstrapNNUE(NegamixB):
     def forward(self, public, ranges, exact=None, bags=None):
         bags=self.accumulators(public) if bags is None else bags
         if self.static_context:
-            ranges=torch.full_like(ranges,1/3)
+            ranges=torch.full_like(ranges,1/self.channels)
         first=self.dense1(torch.cat((bags.reshape(-1,512),ranges),dim=1)).clamp(0,1)
         log_b=(self.belief(first).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
                if self.belief is not None else None)
@@ -67,15 +69,15 @@ class BootstrapNNUE(NegamixB):
                 raise ValueError('oracle variant requires an exact public posterior')
             connected=exact
         else:
-            connected=first.new_zeros((len(first),9))
+            connected=first.new_zeros((len(first),self.deals))
         x=self.dense2(torch.cat((first,connected),dim=1)).clamp(0,1)
 
         def ranks(head):
-            return None if head is None else head(x).reshape(-1,3,self.actions)
+            return None if head is None else head(x).reshape(-1,self.channels,self.actions)
 
         raw=ranks(self.policy)
         return Output(raw,self.value(x).ravel(),
-                      self.cfv(x).reshape(-1,2,3,self.actions+1),log_b,
+                      self.cfv(x).reshape(-1,2,self.channels,self.actions+1),log_b,
                       raw if self.tied_regret else ranks(self.regret),ranks(self.average),ranks(self.magnet),x)
 
     @staticmethod
@@ -127,7 +129,7 @@ class BootstrapNNUE(NegamixB):
         mean=output.mean(0)
         u,s,v=np.linalg.svd(output-mean,full_matrices=False)
         rank=int(np.sum(s>1e-13))
-        lead=9 if self.belief is not None else 0
+        lead=(9 if self.channels==3 else len(scores)) if self.belief is not None else 0
         if lead+rank>width:
             return False
         coordinates=u[:,:rank]*s[:rank]
@@ -137,21 +139,25 @@ class BootstrapNNUE(NegamixB):
         bscale=np.full(9,160.)
         code=np.zeros((len(h),width))
         if lead:
-            code[:,:lead]=.65+b/bscale
+            code[:,:lead]=.65+b/bscale if self.channels==3 else np.eye(lead)
         code[:,lead:lead+rank]=h
         for param in self.parameters():
             param.zero_()
         path=torch.as_tensor(game.tokens[:,0])
         self.transform.weight[path,:width]=torch.as_tensor(code)
         self.dense1.weight[:,:width]=torch.eye(width,dtype=self.dense1.weight.dtype)
-        if lead:
+        if lead and self.channels==3:
             self.belief.weight[:, :9]=torch.diag(torch.as_tensor(bscale))
             self.belief.bias.copy_(torch.as_tensor(-.65*bscale))
+        elif lead:
+            # One knot per public observation, preserving the full 13x13
+            # posterior with four fixed-width private-deal logit features.
+            self.belief.weight[:,:lead]=torch.as_tensor(b.T)
         self.dense2.weight[:,:width]=torch.eye(width,dtype=self.dense2.weight.dtype)
         if self.variant in ('B','D') and rank:
             # Give the connection nonzero influence while preserving the exact
             # equilibrium on its own public distribution.
-            coupling=np.random.default_rng(411).uniform(-.025,.025,(rank,9))
+            coupling=np.random.default_rng(411).uniform(-.025,.025,(rank,self.deals))
             self.dense2.weight[lead:lead+rank,width:]=torch.as_tensor(coupling)
             self.transform.weight[path,lead:lead+rank]=torch.as_tensor(h-targets.joint@coupling.T)
         factors=(v[:rank]*scale[:,None]).T
@@ -171,10 +177,10 @@ def policy_targets(game,p):
 
 @torch.no_grad()
 def rollout(game,net,average=False):
-    reach=np.ones((len(game.seat),2,3))
-    dense=np.zeros((len(game.seat),3,game.width))
-    inputs=np.zeros((len(game.seat),6))
-    predicted=np.zeros((len(game.seat),9))
+    reach=np.ones((len(game.seat),2,game.channels))
+    dense=np.zeros((len(game.seat),game.channels,game.width))
+    inputs=np.zeros((len(game.seat),2*game.channels))
+    predicted=np.zeros((len(game.seat),game.channels**2))
     bags=net.accumulators(game.features).reshape(-1,512)
     for group, public, transition in zip(game.levels,game.layer_features,game.layer_transitions):
         valid,prev,action,seat=transition

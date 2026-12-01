@@ -14,7 +14,7 @@ from generic_neural_tree import evaluate, forward, policy, realization, strategi
 
 def model(game, cfg, memory):
     net=BootstrapNNUE(len(game.features.vocabulary),game.width,cfg['variant'],
-                      cfg['width'],memory).double()
+                      cfg['width'],memory,channels=game.channels).double()
     net.static_context=cfg.get('static_context',False)
     net.tied_regret=cfg.get('tied_regret',False)
     if net.tied_regret:
@@ -87,7 +87,7 @@ def metrics(game, net, average=False):
         results['belief_tv']=float(.5*np.abs(predicted-targets.joint)[reached].sum(1).mean())
         results['unreachable_belief_tv']=float(.5*np.abs(predicted-targets.joint)[~reached].sum(1).mean()
                                                 if np.any(~reached) else 0.)
-        legal=np.broadcast_to(game.valid.reshape(-1,9),predicted.shape)&reached[:,None]
+        legal=np.broadcast_to(game.valid.reshape(-1,game.channels**2),predicted.shape)&reached[:,None]
         pred, truth=predicted[legal],targets.joint[legal]
         ix=np.minimum(9,(pred*10).astype(int))
         results['belief_ece']=float(sum(abs((pred-truth)[ix==b].sum()) for b in range(10))/len(pred))
@@ -95,8 +95,8 @@ def metrics(game, net, average=False):
         for i,s in enumerate(game.seat):
             if not reached[i]:
                 continue
-            actual=targets.joint[i].reshape(3,3)
-            estimation=predicted[i].reshape(3,3)
+            actual=targets.joint[i].reshape(game.channels,game.channels)
+            estimation=predicted[i].reshape(game.channels,game.channels)
             if s==1:
                 actual,estimation=actual.T,estimation.T
             for r in range(game.ntypes):
@@ -132,8 +132,8 @@ def parameter_count(net):
 @torch.no_grad()
 def inference_seconds(game,net):
     x=game.features.subset([0])
-    ranges=tensor(np.full((1,6),1/3))
-    exact=tensor(game.prior[:1].reshape(1,9)) if net.variant=='B' else None
+    ranges=tensor(np.full((1,2*game.channels),1/game.channels))
+    exact=tensor(game.prior[:1].reshape(1,game.channels**2)) if net.variant=='B' else None
     clock=perf_counter()
     for _ in range(40):
         net.infer(x,ranges,exact)

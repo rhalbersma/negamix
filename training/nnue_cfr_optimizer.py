@@ -23,7 +23,7 @@ GUARD = 2e-13
 
 @torch.no_grad()
 def decode(game, net, r_scale, a_mass):
-    out = forecast(game, net, np.zeros((len(game.seat), 6)), None)
+    out = forecast(game, net, np.zeros((len(game.seat), 2*game.channels)), None)
     indices = game.row_obs, game.row_rank
     counts = game.game.counts
     r = canonical(out.regret.numpy()[indices].copy(), counts, GUARD) * r_scale
