@@ -1,0 +1,210 @@
+# NegamixNNUE: three playing heads in the exhaustive Q3 loop
+
+This PR (stacked on rhalbersma/negamix#63) implements the intended Negamix playing network. It is one NNUE with exactly three learned playing heads:
+
+- **belief:** factorized public ranges;
+- **value:** conditional continuation values;
+- **policy:** one behavioural strategy.
+
+Exact PDCFR+ remains the external strategic optimizer, and it supplies every target. Units are BB/hand in Leduc and native payoff units in KP13.
+
+## Status
+
+**The joint architecture passes the representational test.** Given the teacher's exact beliefs, one network represents all three quantities. On KP13 the policy matches the policy-only control at the 1 µ level. On Leduc it comes within 1.5–1.7× of the policy-only control, while the belief and value heads stay accurate.
+
+**Autonomous Bayesian equilibrium learning is not established.** Of the two autonomous belief contexts:
+
+- The **learned-belief** context reaches 0.77 / 1.00 mBB (seeds 0 / 42) after 256 closed-loop fits in phase D. The exact teacher it tracks is at 0.06 mBB at the same round.
+- The **own-strategy** context fails in Leduc at 2.9 / 21 mBB. The failure is concentrated in one or two off-path public states. Their cause is identified below, and a controlled trembling-hand remedy is under test.
+
+On KP13 all three contexts coincide in every phase.
+
+## Architecture and conventions (`training/negamix_nnue.py`)
+
+```
+public sparse features -> 2 x 256 accumulators -> 512 -> CReLU -> 64 -> CReLU            latent h
+belief    h -> 2T, masked softmax per player             -> range factors r0, r1
+joint     B(i,j) = C(i,j) r0(i) r1(j) / sum C r0 r1        (C: chance compatibility; exact-range override)
+strategic [h, r0, r1, vec B]: (64 + 2T + T^2) -> 64 -> CReLU                          latent z
+value     z -> 2T     conditional continuation values u_i(k)
+policy    z -> 2TA    per player and type, illegal actions masked
+```
+
+- Leduc has 39,744 dense weights.
+- There are no scalar-value, action-CFV, global/local policy, regret or average heads. Strategic state stays outside the network.
+- **Derived quantities.**
+  - The scalar value is Σ_k marginal_i(k) u_i(k).
+  - Counterfactual values are m_i⁻(k) u_i(k). The counterfactual mass m_i⁻ (chance × opponent reach) comes from the solver.
+  - Conditional values (supervised) and unnormalized CFVs (derived) are reported separately.
+- **Boundary conventions.**
+  - Zero own reach does not imply zero value: u_i(k) is supervised whenever m_i⁻(k) > 0.
+  - If m_i⁻(k) = 0, the value is undefined and masked.
+  - Impossible belief states (Σ C r0 r1 = 0) return an all-zero joint plus an `impossible` flag. They are never renormalized.
+  - Policy rows are supervised for every type, including types of zero own reach.
+- **Losses.** Each is normalized over its valid targets:
+  - belief: KL(exact joint ‖ predicted joint);
+  - value: Huber on conditional values;
+  - policy: KL per (state, acting player, type).
+- **Recipes:** equal (1, 1, 1) is primary. The controls are policy-only (0, 0, 1) and SoG (1, 1, 0.01).
+
+## Training loop (`training/nnue_loop.py`)
+
+All targets of one fit come from one strategy snapshot: the exact realization average σ̄ after the 17-round batch. That snapshot supplies the belief target (exact posterior), the value target (conditional values when both players follow σ̄) and the policy target (σ̄'s rows). Targets and contexts are frozen during the fit.
+
+Fitting uses the #63 recipe unchanged: persistent Adam, 128 sparse steps, and lr = 1e-3·(1 + rounds/16)^-½ with a cosine schedule.
+
+| Phase | Teacher | Behaviour | Strategic layer reads |
+| --- | --- | --- | --- |
+| A | frozen Q1 checkpoint (Leduc 1.0 µBB, KP13 0.93 µ) | – | exact snapshot ranges |
+| B | continuing exact PDCFR+, independent of every network | exact | exact snapshot ranges |
+| C | exact PDCFR+ | separate policy-only proposal net (#63 scaffolding) | exact snapshot ranges |
+| D | as C | as C | **learned ranges** |
+
+The proposal network has its own parameters, so the interference measured below is among the three playing heads only.
+
+## Three belief contexts
+
+The single policy head is always evaluated in all three contexts:
+
+| Context | Trace key | Ranges fed to the strategic layer | Meaning |
+| --- | --- | --- | --- |
+| **teacher-conditioned** | `teacher_conditioned` (= `deployed_snapshot`) | exact posterior of the teacher's snapshot σ̄ | representational quality given the teacher's beliefs; needs the exact scaffolding, so **not autonomous deployment** |
+| **autonomous, own-strategy** | `autonomous_own` | exact posterior of the network's own policy, propagated level by level | consistency of the inference–strategy fixed point |
+| **autonomous, learned** | `autonomous_learned` | the belief head | fully autonomous play |
+
+- `deployed` is the context a phase trains: teacher-conditioned in A–C, learned in D.
+- Belief consistency is measured against two posteriors:
+  - the teacher's posterior (`belief_*_teacher`);
+  - the posterior induced by the network's own policies (`belief_*_own` for the `deployed` policy, `belief_*_selfinduced_{own,learned}` for each autonomous policy).
+- The acceptance rule follows the brief: autonomous Bayesian equilibrium learning counts as established only when **both autonomous contexts** reach acceptable exploitability.
+
+## Results (equal recipe, 256 fits in B–D = 4,352 rounds; A: 512 fits on the frozen teacher)
+
+Each cell gives seed 0 / seed 42 at the final fit. Archives: `results/negamix-nnue/q3/`; phase A contexts: `phaseA-contexts.json`.
+
+### Leduc (mBB/hand)
+
+| Phase | Exact teacher | Teacher-conditioned | Autonomous own | Autonomous learned |
+| --- | --- | --- | --- | --- |
+| A equal | 0.001 | 0.19 / 0.19 | **14.8 / 20.2** | 0.19 / 0.20 |
+| A policy-only control | 0.001 | 0.13 / 0.11 | 13.4 / 50.6 | 68 / 124 (untrained belief head) |
+| A SoG (1, 1, 0.01) | 0.001 | 0.40 / 0.46 | 36.9 / 23.3 | 2.0 / 0.59 |
+| B equal | 0.027 / 0.020 | 0.75 / 0.59 | **1.8 / 14.8** | 0.76 / 0.73 |
+| C equal | 0.065 / 0.057 | 0.61 / 0.61 | **4.3 / 22.7** | 0.63 / 0.66 |
+| D equal | 0.065 / 0.057 | 0.78 / 1.02 | **2.9 / 21.4** | **0.77 / 1.00** |
+
+The worst value over the last 32 fits is about 1.4× the final value in B–D. The networks still lag a teacher that keeps improving. Phase A on a fixed target reaches 0.19 mBB, so 256 fits is a budget limit, not a floor.
+
+| Phase | Max belief TV vs teacher (pos-weighted) | Value MAE vs teacher | CFV MAE vs teacher | Weighted belief TV vs own deployed posterior |
+| --- | --- | --- | --- | --- |
+| A | 4.7e-4 / 4.4e-4 | 1.5e-4 / 9.6e-5 | 6.0e-6 / 3.6e-6 | – |
+| B | 2.8e-3 (1.9e-5) / 2.3e-3 (2.5e-5) | 3.6e-4 / 4.1e-4 | 1.1e-5 / 1.4e-5 | 1.8e-4 / 1.5e-4 |
+| C | 1.1e-3 (3.5e-5) / 1.3e-3 | 4.2e-4 / 4.6e-4 | 1.3e-5 / 1.6e-5 | 2.0e-4 |
+| D | 1.2e-3 (2.6e-5) / 3.3e-3 (4.3e-5) | 5.6e-3 / 5.5e-3 ¹ | 7.6e-5 / 8.0e-5 | 2.0e-4 / 2.2e-4 |
+
+¹ In phase D the value head is trained on learned contexts. The "vs teacher" column feeds it the teacher's exact ranges, which is off its training distribution.
+
+The maximum belief TV against the posterior of the own deployed policy is 0.96–1.0 in every Leduc phase. It is reached only at the vanishing-reach states described next. Weighted by the posterior, the same TV is 2e-4.
+
+### KP13
+
+All three contexts coincide to every printed digit in every phase:
+
+| Phase | Exact teacher | All contexts (final; worst of last 32) | Belief TV | Value MAE | CFV MAE |
+| --- | --- | --- | --- | --- | --- |
+| A equal | 9.3e-7 | 9.4e-7 / 9.4e-7 | 3.6e-7 / 6.1e-7 | 1.1e-6 / 3.4e-7 | 6e-8 / 2e-8 |
+| A policy-only | 9.3e-7 | 9.5e-7 / 1.0e-6 (learned: 4e-3 / 9e-3) | – | – | – |
+| A SoG | 9.3e-7 | 1.7e-6 / 1.7e-6 | 8.6e-7 / 3.0e-7 | 3.8e-6 / 3.1e-7 | 2e-7 / 2e-8 |
+| B equal | 6e-16 | 2.0e-6 (4.6e-6) / 2.4e-6 (5.6e-6) | 8.8e-6 / 1.1e-5 | 1.3e-6 / 1.5e-6 | 8e-8 |
+| C equal | 6e-10 / 8e-10 | 1.9e-6 (4.3e-6) / 2.4e-6 (5.5e-6) | 2.5e-5 / 1.0e-5 | 1.6e-5 / 1.6e-6 | 9e-7 / 1e-7 |
+| D equal | 6e-10 / 8e-10 | 1.7e-6 (5.2e-6) / 2.5e-6 (5.7e-6) | 1.0e-5 / 1.1e-5 | 1.9e-6 / 1.8e-6 | 1e-7 |
+
+The 1 µ sustained gate is not yet met in B–D at 256 fits. The behaviour resembles the policy-only Kuhn fitting excursions recorded in #63: the networks lag a target that is already at 1e-9 to 1e-15.
+
+### Interference among the playing heads
+
+Per-head gradient norms on the shared trunk are of similar size: 2–10e-5 in Leduc. The table gives the median cosine over the second half of training:
+
+| Pair | Leduc A–D | KP13 A–D |
+| --- | --- | --- |
+| trunk belief·policy | −0.47 … −0.76 | −0.28 … −1.00 |
+| trunk belief·value | −0.09 … −0.34 | −0.60 … +0.86 |
+| trunk policy·value | −0.44 … −0.73 | −0.15 … −0.89 (one +0.60) |
+| strategic policy·value | −0.58 … −0.73 | +0.02 … −0.29 |
+
+Near a joint optimum the three head gradients approximately cancel, so negative pairwise cosines are expected there. They mark a compromise point rather than an instability.
+
+The measured cost of sharing is the gap between the teacher-conditioned results of the equal recipe and the policy-only control: 0.19 vs 0.12 mBB in Leduc, and none in KP13. The SoG weighting does not help the policy: 0.40–0.46 mBB.
+
+## Off-path finding: vanishing-reach states (`results/negamix-nnue/offpath/`)
+
+`training/nnue_offpath.py` takes a checkpoint and does the following for each public state:
+
+1. Start from an autonomous policy.
+2. Replace the rows at that one state with the teacher-conditioned rows.
+3. Recompute exact exploitability.
+
+The drop is the state's contribution. For the states with the largest contributions it records:
+
+- absolute own reach of both players' types, under the teacher and under the network's own policy;
+- counterfactual masses;
+- normalized ranges in each context;
+- the policy rows of the teacher, of the teacher-conditioned policy and of the autonomous policy, with per-row TV;
+- exact and predicted conditional values, in both contexts and under the network's own strategy.
+
+**The own-strategy failure is almost entirely one or two seat-1 decision states (Leduc obs 50 and 53, sometimes 87, 43 or 62).** At these states seat 0 has made a move the teacher essentially never makes. Representative rows:
+
+| Checkpoint | State | Contribution (mBB) of own-context exploitability | Teacher's seat-0 reach (J, Q, K) | Network's seat-0 reach | Teacher range | Own range | Max row TV | Seat-1 value K (exact / own ctx / exact under own) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A seed 42 | obs 53 | 17.7 of 20.2 | 1e-19, 2e-13, 7e-16 | 1.2e-6, 4.0e-6, 1.5e-5 | 0, 0.995, 0.005 | 0.06, 0.20, 0.74 | 0.38 | 0.692 / 0.845 / 0.626 |
+| A seed 0 | obs 87 | 8.3 of 14.8 | 5e-21, 9e-13, 1e-12 | 3.5e-6, 3.7e-6, 5.5e-6 | 0, 0.42, 0.58 | 0.28, 0.29, 0.43 | 0.12 | −0.562 / −0.679 / −0.374 |
+| B seed 42 | obs 53 | 14.1 of 14.8 | 3e-18, 5e-11, 1e-14 | 5.6e-6, 1.6e-5, 2.7e-5 | 0, 1.000, 0 | 0.11, 0.33, 0.56 | 0.36 | 0.692 / 0.888 / 0.639 |
+| D seed 42 | obs 50 | 17.3 of 21.4 | 7e-14, 4e-12, 2e-12 | 1.2e-6, 1.1e-5, 5.0e-5 | 0.01, 0.65, 0.34 | 0.02, 0.17, 0.81 | 0.23 | −0.415 / −0.225 / −0.186 |
+
+**The teacher's off-path reach is vanishing, not exactly zero.** PDCFR+ drives the realization weight of a dominated action down geometrically. The teacher's normalized off-path range is therefore a ratio of numbers between 1e-11 and 1e-21: concentrated, and not determined in any robust way.
+
+The network's softmax leaks about 1e-6 to 1e-5 reach into the same states. Its own exact posterior is therefore a different, much flatter range that never appears in training. Seat 1's policy and values in that context are extrapolations. Seat 0 can exploit them by deviating into the state with any hand.
+
+The learned-belief context does not suffer from this, because the belief head outputs a smooth range at these states. In phase D its largest single-state contribution is 4e-6 BB, so its 0.8–1.0 mBB is diffuse fitting lag. The effect grows over training: as the teacher's off-path reach vanishes further, the gap to the network's leakage widens. B and C show the own-context exploitability rising in seed 42 while the other contexts improve.
+
+This is a conditioning defect of the inference–strategy loop, not a representational one. Teacher-conditioned play at the same states matches the teacher to 1e-3 TV.
+
+## Controlled trembling hand (in progress)
+
+The remedy under test (`--tremble ε`) makes off-path reach explicit and identical in training and deployment, instead of leaving it to vanishing realization weights on one side and softmax leakage on the other:
+
+- The belief targets, value targets and conditioning contexts are the exact posterior and continuation values of the trembled snapshot (1 − ε)σ̄ + ε·uniform(legal).
+- The policy targets stay σ̄'s untrembled rows.
+- Every deployment applies the same tremble explicitly. The untrembled exploitabilities are also logged (`*_untrembled`).
+
+On the frozen Leduc teacher, a uniform tremble costs about 1.6·ε BB/hand: 0.16 mBB at ε = 1e-4. ε = 1e-4 is the smallest tremble that dominates the observed leakage.
+
+One small run set, deliberately not a sweep: ε = 1e-4, Leduc seeds 0 and 42, phase A (512 fits) and phase D (256 fits). Results will be added here.
+
+## Not yet done
+
+- exact-posterior versus actual-deal belief supervision;
+- regression games (MP, RPS, RPS*, KP3);
+- the Q4 port and topology parity, which need procedural exact targets;
+- endurance and perturbation recovery, deferred until both autonomous contexts converge;
+- generalization to hypothetical off-policy beliefs, a later milestone.
+
+## Reproduction
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
+O=results/negamix-nnue/q3
+for g in leduc kuhn13; do for s in 0 42; do
+  python training/nnue_loop.py --game $g --seed $s --phase A --recipe equal --fits 512 \
+    --teacher results/four-quadrant-convergence/q1/$g/first-micro.pt.gz --output $O/A-equal/$g-$s
+  for p in B C D; do python training/nnue_loop.py --game $g --seed $s --phase $p --fits 256 --output $O/$p-equal/$g-$s; done
+done; done
+python training/nnue_offpath.py $O/D-equal/leduc-0/checkpoint.pt.gz $O/D-equal/leduc-42/checkpoint.pt.gz \
+  --output results/negamix-nnue/offpath/phaseD-leduc-equal.json
+python training/nnue_loop.py --game leduc --seed 0 --phase D --fits 256 --tremble 1e-4 --output $O/D-equal-t1e-4/leduc-0
+python -m unittest test_negamix_nnue      # from training/
+```
+
+Phases B–D resume bitwise from their checkpoints, which include both networks' Adam moments. Every checkpoint holds the strategic arrays, the playing network, the proposal network and their optimizers.
+
+Boost Software License 1.0.
