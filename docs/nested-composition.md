@@ -8,7 +8,27 @@ This milestone extends PR #30's certified root replacement to replacements at ar
 
 The implementation lives in `training/negamix_nested.py`. The synthetic fixtures are in `training/nested_fixtures.py`, the structural tests in `training/test_negamix_nested.py`, and the experiments in `training/run_nested_negamix.py`, `run_nested_selective.py`, `nested_reach_probe.py` and `nested_approx_probe.py`.
 
-RESULTS_SUMMARY
+## Outcome
+
+| Acceptance criterion (immediate milestone) | Result |
+| --- | --- |
+| Generic descendant search | Passed: any closed region, built by a game-independent closure and union-find; random hidden-action games, matrix games, Kuhn and Leduc |
+| Explicit inherited message semantics | Passed: section 3 tables; one message per seat and region |
+| Justified local certificate conditions | P1–P3 and P7, with counterexamples for each weaker rule |
+| Correct handling of changing ancestor reach | Passed: P4–P5; stale messages and maps raise `StaleCertificate`; revalidation is one sparse contraction |
+| Independent global verification | Passed: every deployed policy was scored by exact two-seat best responses; 12,152 certified configurations, worst increase 5.6 × 10⁻¹¹ micro-units |
+| Exact Nash preservation | Passed: 728 Nash controls, worst certified score 3.8 × 10⁻¹⁰ micro-units; uncertified nested search moved Nash to as much as 625,780 µBB/hand |
+| No silent reuse of invalid certificates | Passed: five deliberate staleness tests |
+| No poker-specific strategic machinery | Passed: the same code runs all games and random synthetic games |
+| Zero-depth, full-depth and negamax specializations preserved | Passed: PR #29 and #30 suites unchanged; full-depth local optimizer equals the canonical kernel to 10⁻¹²; perfect-information nested search equals negamax |
+
+| Subsequent milestones | Result |
+| --- | --- |
+| Persistent search | Nondegrading incumbent by construction and audit. Explicit transfer rules. Keeping or discounting search-local regrets beats independent restarts, which plateau. Shown on Kuhn and on Leduc at depth ≥ 2 |
+| Iterative deepening | Implemented with per-row state transfer. Mixed: helps early blueprints, hurts some converged ones. Not established as beneficial |
+| Strategic scouts | Accept/reject/inconclusive by segment convexity. Settles 82% of Leduc certification decisions. 0.62× evaluations with identical deployed quality. No wall-clock gain at this implementation level |
+| Selective search | SELECTIVE_OUTCOME |
+| Compute amplification over further training | Not established on converged Leduc. Single nested sweeps beat both measured training arms in **work units** on 26–41 of 216 earlier-stage Leduc configurations per readout, and on all three seeds for several converged Kuhn DCFR configurations. No nested configuration beats training in **wall time**, because the prototype's Python orchestration dominates |
 
 ## 1. Setting
 
@@ -118,7 +138,116 @@ Every cached object carries a digest of exactly what it depends on:
 - **Reduction and re-search.** Children off the opponent's current best-response path (zero window weight) are first searched with a reduced iteration budget. If anything in their subtree is accepted, they are re-searched at full budget with the same inherited message, which stays valid because their entry reach is unchanged. A zero reduced budget prunes them.
 - **Trajectory focus.** Only the regions on one played path are searched. The remaining regions contribute cached collapsed maps.
 
-RESULTS_DETAIL
+## Results
+
+All experiments use PR #29's frozen readouts: 30 neural runs at the early, intermediate, late and final stages, both readouts, plus the Nash controls from PR #30. Root search (PR #30's certified mechanism, rerun on this host), nested search, persistence, deepening, scouts and trajectory search all run on the same blueprints. Training-equivalent cost comes from 2,048-update continuations of both training arms measured on this host. Two cost measures are reported:
+
+- **Wall time** on this host. This is dominated by Python orchestration in the nested prototype. PR #30's root path uses compiled kernels.
+- **Work**: history visits plus sparse-coefficient visits for every phase (setup, optimization, map building, messages, certification, root values). One training update is charged two full-tree seat traversals; neural projection work is not charged, which favors training.
+
+A **win** requires a material improvement (≥ 1% and ≥ 10⁻³ micro-units), an observed equal-quality crossing in both training arms, and lower cost than both. If neither arm crossed within its horizon, the result is reported as a **censored lower bound**: horizon work divided by search work.
+
+### Safety
+
+| Game | Certified configurations | Worst increase (µ) | Nash controls | Worst certified Nash (µ) | Uncertified nested: worse / runs | Worst uncertified (µ) | Uncertified from Nash (µ) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Matching Pennies | 1,450 | 0 | 58 | 0 | 50 / 50 | 999,684 | 500,000 |
+| RPS | 1,450 | 0 | 58 | 0 | 50 / 50 | 999,512 | 500,000 |
+| Perturbed RPS | 1,450 | 0 | 58 | 0 | 50 / 50 | 499,360 | 250,000 |
+| Kuhn | 3,402 | 5.6 × 10⁻¹¹ | 378 | 4.2 × 10⁻¹¹ | 102 / 108 | 415,710 | 78,900 |
+| Standard Leduc | 4,400 | 4.9 × 10⁻¹¹ | 176 | 3.8 × 10⁻¹⁰ | 148 / 150 | 1,526,019 | 625,780 |
+
+Matrix-game units are native payoff units, Kuhn uses one ante as the BB-equivalent, and Leduc uses µBB/hand. The structural suite independently audits every single acceptance for its mode's invariant on random hidden-action games, RPS and Kuhn.
+
+### Quality
+
+Median over runs of the best deployed exploitability, relative to the blueprint (lower is better). "One sweep" is the best single nested pass over depth, budget, window mode and order. "Persistent" is 16 certified sweeps of 4 local iterations. "Deepening" is the schedule 1 → 2 (→ 4) → full depth with 16 local iterations per sweep.
+
+| Blueprint | Root (PR #30) | Nested, one sweep (gap) | Persistent restart | Persistent keep | Persistent discount | Deepening (restart) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kuhn early, current | **0.058** | 0.086 | 0.695 | 0.023 | 0.204 | 0.214 |
+| Kuhn early, average | 0.372 | 0.393 | 0.435 | **0.241** | 0.290 | 0.734 |
+| Kuhn converged, current | 0.394 | 0.690 | 0.960 | **0.151** | 0.567 | 0.914 |
+| Kuhn converged, average | 0.602 | 0.602 | 0.386 | **0.191** | 0.337 | 0.442 |
+| Leduc early, current | **0.260** | 0.524 | 0.444 | 0.375 | 0.340 | 0.441 |
+| Leduc intermediate, current | 0.743 | 0.589 | 0.451 | **0.391** | 0.416 | 0.539 |
+| Leduc late, average | 0.947 | 0.932 | 0.893 | 0.867 | **0.822** | 0.894 |
+| Leduc converged, current | 0.668 | 0.605 | 0.618 | **0.479** | 0.496 | 0.524 |
+| Leduc converged, average | 0.920 | 0.876 | 0.836 | 0.828 | **0.793** | 0.853 |
+
+PR #30's full-depth root optimization remains strongest on early current policies. On every later Leduc blueprint and on converged Kuhn, a single nested sweep matches or beats root search, and persistent sweeps improve further. On the matrix games, nesting adds little: root search reaches 0.20–0.43× and nested search 0.57–0.70× on converged blueprints. As the assignment anticipated, these games are better tests of optimization and persistence than of depth.
+
+### Persistence
+
+Restarting the optimizer at every sweep (`restart`) plateaus after about three sweeps. This reproduces PR #30's observation that independently restarted budgets stall. Keeping or discounting the search-local regrets under the certified incumbent keeps improving. Median ratio to blueprint after 1 and 16 sweeps:
+
+| Blueprint, local depth | Restart | Keep | Discount (γ = 0.5) |
+| --- | --- | --- | --- |
+| Kuhn converged current, d2 | 0.977 → 0.977 | 0.977 → **0.151** | 0.977 → 0.567 |
+| Kuhn converged average, d2 | 0.653 → 0.653 | 0.653 → **0.191** | 0.653 → 0.375 |
+| Kuhn early average, d2 | 0.673 → 0.630 | 0.673 → **0.104** | 0.673 → 0.337 |
+| Leduc converged current, d2 | 0.785 → 0.636 | 0.785 → 0.504 | 0.785 → **0.495** |
+| Leduc converged current, d4 | 0.850 → 0.805 | 0.850 → **0.594** | 0.850 → 0.680 |
+| Leduc converged average, d2 | 0.946 → 0.836 | 0.946 → 0.842 | 0.946 → **0.802** |
+| Leduc converged average, d1 | 0.957 → 0.894 | 0.957 → 0.889 | 0.957 → **0.865** |
+
+At depth 1 on Leduc the three rules differ little. Every region prefix there is a single decision layer, and the incumbent warm start dominates. Persistence matters more as local depth grows. Old regrets are not always valid after the objective changes. In iterative deepening, carrying regrets across depth changes (keep vs restart) gave mixed results. On Kuhn it helped the early average (0.50 vs 0.73) and the converged current policy (0.56 vs 0.91), but hurt the early current policy (0.49 vs 0.21). On Leduc it was worse at every shown stage: converged current 0.57 vs 0.52, converged average 0.89 vs 0.85. No single transfer rule is uniformly best.
+
+### Compute
+
+On the work measure, a nested sweep at depth 1 on Leduc costs about 1.3–1.8 × 10⁵ visits. That is 34–48 training updates, of which local optimization is 4 full-tree iteration equivalents and certification most of the rest. With the scout, certification uses 0.62× the evaluations.
+
+| Readout group | Root wins (work) | Nested one-sweep wins (work, gap bottom-up) | Persistent keep wins (work) | Root wins (wall) | Nested wins (wall) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Leduc earlier stages, current | 24 / 288 | 26 / 216 | 3 / 54 | 22 / 288 | 0 |
+| Leduc earlier stages, average | 8 / 288 | 41 / 216 | 3 / 54 | 15 / 288 | 0 |
+| Leduc converged, current | 0 / 96 | 1 / 72 | 0 / 18 | 0 / 96 | 0 |
+| Leduc converged, average | 0 / 96 | 0 / 72 | 0 / 18 | 2 / 96 | 0 |
+| Kuhn converged, average | 9 / 72 | 3 / 48 (tight: 12 / 48) | 0 / 12 | 7 / 72 | 0 |
+
+Repeated across all three seeds at a fixed configuration, on the work measure:
+
+- Leduc CFR+ early current policies: nested gap at depth 1 with 16 iterations; gap at depth 2 with 4 and 16; tight at depth 2 with 16; scout at depths 1 and 2.
+- Kuhn DCFR converged averages: tight nested at depth 1 with 4, 16 and 64 iterations, and gap or tight at depth 2 with 16.
+
+Persistent sweeps reach qualities that training did not reach within its horizon (censored), but they spend more work. Their censored lower bounds are at most about 4.3× on Leduc and 5× on Kuhn. Their median observed work multiplier on converged Leduc is 0.04 (keep) and 0.17 (discount), so measured training is cheaper where it crosses at all.
+
+### Trajectory search
+
+Searching only the regions along one played path, the warm latency per region was 5.5 ms at depth 1 and 8.0 ms at depth 2 on Leduc (medians; 6 and 3 regions per path). The first decision of a session also builds the collapsed maps, which took 166 ms and 90 ms in this prototype. On Kuhn the warm per-region latency was 3–4 ms. Trajectory search changed the deployed policy materially in 55–63% of sampled paths.
+
+### Reach dependence (case B)
+
+After random ancestor reach changes, 12% (random games, 106 certified cases) and 13% (Leduc, 60 cases) of previously certified child replacements became invalid. Uniform rescaling preserved all of them, as P4 predicts. The basis-envelope test certified 20% (random) and 69% (Leduc) of the still-valid cases, with no false accepts. Exact revalidation from the cached collapsed map took a median 28–30 µs, and the envelope test 17–21 µs. At this scale, exact revalidation is cheap enough that validity regions do not pay off.
+
+### Approximate messages (case E)
+
+Pruning composed maps at thresholds 10⁻⁴, 10⁻³, 10⁻² and 10⁻¹ kept 100%, 99%, 93% and 62% of the coefficients. Results over 20 random games and the converged and current Kuhn and Leduc readouts:
+
+- **Conservative envelopes** accepted 97%, 97%, 97% and 79% of what exact certification accepted, with zero best-response increases.
+- **Ledger acceptance** accepted 98%, 98%, 98% and 92%. At the coarsest threshold it produced two real best-response increases. Both stayed within the ledger bound, which was loose: the largest realized rise was 7.5 × 10⁻⁴ of the ledger.
+
+### Selective search and the LP diagnostic
+
+SELECTIVE_DETAIL
+
+## Negative results and obstacles
+
+- **No compute amplification on converged Leduc.** Nested search is safe, but on converged Leduc it does not reach a given exploitability with less work than continued training. Gains concentrate on earlier blueprints and on converged Kuhn. PR #30's result that strong replicated Leduc gains come from full-depth root optimization of early current policies still holds.
+- **Gap windows trade per-step monotonicity for freedom.** The extra freedom improves quality on most blueprints. Tight windows give strict per-step monotonicity at somewhat lower quality.
+- **Optimizer state is not reliably transferable across changed objectives.** Deepening with carried regrets is mixed, and no transfer rule wins everywhere.
+- **Wall time is dominated by orchestration.** The prototype is Python-level per region. The work counters show that certification and message handling dominate. Local compression removed a 17× global-indexing artifact, and supporting-line search cut certification evaluations a further 3×. Compiled per-region kernels belong to the C++ track.
+- **Validity regions over reach are conservative.** At current sizes they do not pay for themselves.
+- **The exact reach-dependent message is the whole collapsed map.** Its size grows with the eliminated region. Structural compression (opponent subtrees touching one entry column are linear), shared subexpressions and learned bounded approximations under P6 remain open.
+
+## Recommended next step
+
+Two things are worth doing next, roughly in this order:
+
+1. Move the validated contract to the C++ track: region closure, entry-sequence maps with global labels and local evaluation, tight and gap windows, versioned messages, persistent per-row optimizer tables and the convexity scout. Then measure wall-clock lift-off on the parameterized larger Leduc games, where the eliminated suffixes are large enough for composition to matter.
+2. Study objective-aware regret transfer for persistent and deepened search. One option is to rescale stored regrets by the change in each row's counterfactual values instead of a global discount. This would make persistence reliable across depth changes.
+
+Selective expansion beyond the minimal reduce-and-re-search rule should wait for those results.
 
 ## Reproduce
 
