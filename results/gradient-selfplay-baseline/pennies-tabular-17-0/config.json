@@ -1,0 +1,13 @@
+{
+  "game": "pennies",
+  "seed": 0,
+  "batch": 17,
+  "mode": "tabular",
+  "variant": "independent",
+  "steps": 16,
+  "lr": 0.001,
+  "anneal": 0.0,
+  "cosine_fit": false,
+  "ablation": "none",
+  "observer": true
+}

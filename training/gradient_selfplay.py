@@ -35,6 +35,7 @@ class Config:
     lr: float = 1e-3
     anneal: float = 0.
     cosine_fit: bool = False
+    average_both_contexts: bool = False
     ablation: str = 'none'
     observer: bool = True
 
@@ -78,7 +79,7 @@ def advance(game, state, rounds, observer):
 
 
 class Target:
-    def __init__(self, game, state, memory, auxiliary):
+    def __init__(self, game, state, memory, auxiliary, average_both_contexts):
         self.game = game
         self.rows = game.row_obs, game.row_rank
         self.legal = game.legal[game.row_obs]
@@ -89,6 +90,10 @@ class Target:
             'regret': torch.from_numpy(memory.regret),
             'average': torch.from_numpy(memory.average),
         }
+        self.average_ranges = None
+        if average_both_contexts:
+            avg = policy(state.average, game.game.counts)
+            self.average_ranges = torch.from_numpy(game.feature_ranges(game.inputs(avg)))
         self.aux = game.targets(state.p) if auxiliary else None
         if self.aux is not None:
             self.value = torch.from_numpy(self.aux.value)
@@ -104,6 +109,10 @@ class Target:
             head: (getattr(output, head)[self.rows] - target)[self.mask].square().mean()
             for head, target in self.targets.items()
         }
+        if self.average_ranges is not None:
+            avg_output = net(self.game.features, self.average_ranges, bags=bags)
+            avg_error = (avg_output.average[self.rows] - self.targets['average'])[self.mask]
+            components['average'] = .5 * (components['average'] + avg_error.square().mean())
         if self.aux is not None:
             log_belief = output.log_belief.masked_fill(~self.game.features.valid_deals, 0.)
             components.update(value=(output.value - self.value).square().mean(),
@@ -161,7 +170,8 @@ class Run:
             initialize_chart(game, self.net, state, CODEC)
             self.error = {}
         else:
-            target = Target(game, state, memory, cfg.ablation != 'no-auxiliary')
+            target = Target(game, state, memory, cfg.ablation != 'no-auxiliary',
+                            cfg.average_both_contexts)
             lr = cfg.lr * (1. + before.clock / 16.) ** -cfg.anneal
             for inner in range(cfg.steps):
                 if cfg.cosine_fit:
@@ -212,16 +222,20 @@ class Run:
         game = self.game
         readout = self.read()
         current = readout.p
-        if self.cfg.mode == 'tabular' or self.clock == 0:
-            avg = policy(readout.average, game.game.counts)
-        else:
+        fitted_avg = policy(readout.average, game.game.counts)
+        avg = fitted_avg
+        if self.cfg.mode != 'tabular' and self.clock > 0:
             avg = rollout(game, self.net, average=True, root_average=True)[0]
+        avg_diagnostics = {}
+        if self.oracle_memory is None:
+            avg_diagnostics['average_at_current_ranges'] = game.exploit(fitted_avg)
+            avg_diagnostics['average_context_tv'] = float(.5 * np.abs(fitted_avg - avg).sum(1).mean())
         return dict(iteration=self.clock, fit_steps=self.fit_steps,
                     strategic_traversals=4 * self.clock, observer_traversals=self.clock if self.observer is not None else 0,
                     seconds=self.seconds + perf_counter() - self.start, fit_seconds=self.fit_seconds,
                     current=game.exploit(current), average=game.exploit(avg),
                     detached=game.exploit(policy(self.observer, game.game.counts)) if self.observer is not None else None,
-                    **self.error)
+                    **self.error, **avg_diagnostics)
 
     def save(self, path, metrics):
         cfg = self.cfg
@@ -275,6 +289,7 @@ def main():
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--anneal', type=float, default=0.)
     parser.add_argument('--cosine-fit', action='store_true')
+    parser.add_argument('--average-both-contexts', action='store_true')
     parser.add_argument('--fits', type=int, default=256)
     parser.add_argument('--report-every', type=int, default=1)
     parser.add_argument('--checkpoint-every', type=int, default=32)
@@ -296,7 +311,20 @@ def main():
     if args.resume:
         run.restore(checkpoint)
         # Discard log entries after the last committed checkpoint.
-        entries = [line for line in log.read_text().splitlines() if json.loads(line)['iteration'] <= run.clock]
+        if log.exists():
+            previous = log.read_text()
+        else:
+            with gzip.open(log.with_suffix('.jsonl.gz'), 'rt') as stream:
+                previous = stream.read()
+        # A process killed during a log write can leave one incomplete line.
+        entries = []
+        for line in previous.splitlines():
+            try:
+                iteration = json.loads(line)['iteration']
+            except json.JSONDecodeError:
+                break
+            if iteration <= run.clock:
+                entries.append(line)
         log.write_text('\n'.join(entries) + '\n')
     elif log.exists():
         raise FileExistsError(log)

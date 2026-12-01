@@ -28,3 +28,30 @@ python training/plot_gradient_selfplay.py /tmp/negamix-gradient pennies pennies.
 ```
 
 A single run can be continued with the original options and a larger `--fits` value by adding `--resume`. Published checkpoints are trusted Torch artifacts. The payoff column is half the sum of the two exact best-response values. The recorded error-to-update ratios divide the projection's decoded (L_2) error by the exact target's change from the previous network state. The trace carries both this ratio and the error relative to the target norm. In a nearly stationary regime the update itself can be smaller than the projection error even when current exploitability is low.
+
+## Results
+
+The baseline uses 4,096 Adam steps in each run, 256 strategic iterations with K=1 and 4,352 with K=17. The last column is the worst of current and deployed average over both seeds and the final 32 fits. Each other column is the observed range across seeds at the final fit. Exploitability is in native payoff units per hand.
+
+| Game | K | Current | Deployed average | Detached average | Sustained worst |
+|---|---:|---:|---:|---:|---:|
+| Matching Pennies | 1 | 0.0603–0.259 | 0.00361–0.00886 | 0.00320–0.00658 | 0.304 |
+| Matching Pennies | 17 | 7.08e-6–2.63e-5 | 8.18e-5–1.99e-4 | 5.40e-6–7.27e-6 | 5.49e-4 |
+| RPS | 1 | 0.0182–0.0219 | 0.00777–0.0158 | 7.93e-4–8.99e-3 | 0.0591 |
+| RPS | 17 | 9.37e-6–2.06e-4 | 2.86e-4–3.48e-4 | 1.55e-6–2.44e-6 | 9.43e-4 |
+| Perturbed RPS | 1 | 0.0174–0.0246 | 0.00190–0.00224 | 4.32e-4–5.69e-4 | 0.0399 |
+| Perturbed RPS | 17 | 9.30e-15–1.21e-14 | 6.34e-13–1.43e-12 | 2.32e-13–4.25e-13 | 4.22e-12 |
+
+At a matched 255 exact iterations, K=17 already gave deployed averages of 1.38e-4–1.65e-4 in Matching Pennies and 6.53e-4–1.39e-3 in RPS. That used 15 network fits versus 255 for K=1. The K=17 tabular and analytic controls on Matching Pennies and RPS approach numerical precision at 4,352 iterations. Adam K=17 used 13–23 elapsed seconds on the first two rungs in this run.
+
+The Matching Pennies and RPS K=17 deployed averages still show projection error. In RPS they were roughly 143–185 times more exploitable than the detached averages of the same play. The median regret projection error over the last 32 fits was 0.99–1.35 times the size of the exact change in regret across those four K=17 runs. That ratio uses the small update as its denominator and can stay large as exploitability falls.
+
+### Matching Pennies failure isolation
+
+At K=1, giving seed 0 exact regret storage alone left current exploitability at 0.243 and increased detached average exploitability to 0.392. The current policy head still receives an Adam projection and continues to seed each strategic batch, so this control does not have exact strategic dynamics. Giving it exact average storage reduced deployed-average exploitability at the final fit from 0.00886 to 0.000496, while current exploitability was 0.123 and the sustained gate still failed. Removing auxiliary losses improved final current exploitability to 0.0133 and worsened the final deployed average to 0.0253. The coupled model ended at 0.273 current and 0.00462 deployed average. Gaussian draws downstream of the changed trunk dimensions differ between the two architectures, so this single comparison gives limited evidence about coupling by itself.
+
+With 128 Adam steps per fit and the decayed schedule, K=17 finished after 2,176 exact iterations with current exploitability 1.53e-7–9.53e-7 and deployed averages 2.45e-5–3.67e-5 across the two seeds. Elapsed time was 60–80 seconds, including startup and contention. The combined schedule-and-effort control shows improved fit accuracy has a large compute price. This control varies fitting effort and schedule together.
+
+Perturbed RPS is the first rung where the neural run closely follows tabular near the numerical floor. The deployed averages stayed below 4.22e-12 over the final 32 fits across both seeds. The corresponding tabular averages were in the low 1e-15 range. The deployment-vs-detached gap is much larger in symmetric RPS, despite the identical network family and optimizer schedule.
+
+Claude's later stationary and self-play investigation published a stronger Gaussian initialization setting for Kuhn, with 64 Adam steps at 0.0003. Its two K=1 deployed averages were 0.00131 and 0.00199 after 1,024 strategic rounds in his architecture. The follow-up here reuses that setting with K=17 and a W64 root/root independent-head trunk, without repeating his learning-rate or capacity sweep. [Claude's initialization results](https://github.com/rhalbersma/negamix/blob/19c2216a8cdf6ab623d674e92c7d05643764da8d/results/gradient-nnue/init/summary.txt)
