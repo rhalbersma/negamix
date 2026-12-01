@@ -58,6 +58,7 @@ class Config:
     variant: str = 'D'
     seed: int = 0
     method: str = 'pdcfr+'
+    batch: int = 1                   # K: exact strategic updates per neural fit (temporary exact state, then discarded)
     steps: int = 16                  # gradient steps per strategic update (fixed effort)
     kappa: float = None              # adaptive effort: fit until kappa <= this (regret, average, policy)
     max_steps: int = 256             # cap for adaptive effort
@@ -100,7 +101,7 @@ class Learner:
         p0 = rollout(chart, self.net)[0]
         self.p, self.r, self.x = p0.copy(), .1*p0, np.zeros_like(p0)      # tabular state / step inputs
         self.observer = np.zeros_like(p0)
-        self.stats = dict(steps=0, traversals=0, train_seconds=0., evaluations=[], crossed={}, sustained={},
+        self.stats = dict(steps=0, fits=0, traversals=0, train_seconds=0., evaluations=[], crossed={}, sustained={},
                           best=np.inf, sustained_best=np.inf, lr=cfg.lr, anchor=cfg.anchor)
         self.last = None
         self.residual = float('nan')
@@ -229,19 +230,30 @@ class Learner:
         else:
             p, r, x = self.p, self.r, self.x
         before = (p.copy(), r.copy(), x.copy())
-        # Detached exact observer of the deployed current trajectory (diagnostic only).
-        fade = ((t - 1.)/t)**sch.gamma
-        self.observer = fade*self.observer + realization(p, forward(p, c.tree), c.tree)
+        # K exact predictive DCFR+ updates between projections (Codex's PR #53 batching). The
+        # intermediate exact arrays (p, r, x, innovation) exist only inside this batch; they are
+        # discarded once the network has been refitted. The detached exact observer accumulates
+        # the realisation of every policy actually used in a strategic update (diagnostic only).
         innovation = np.zeros_like(r)
-        step(p, r, x, innovation, c.tree, sch.kind, sch.alpha, sch.beta, sch.gamma, sch.damping, t, t)
-        self.stats['traversals'] += 7
-        self.residual = float(np.maximum(innovation, 0.).sum())
+        residual = 0.
+        for inner in range(cfg.batch):
+            if inner:
+                self.t += 1
+                t = self.t
+            fade = ((t - 1.)/t)**sch.gamma
+            self.observer = fade*self.observer + realization(p, forward(p, c.tree), c.tree)
+            step(p, r, x, innovation, c.tree, sch.kind, sch.alpha, sch.beta, sch.gamma, sch.damping, t, t)
+            self.stats['traversals'] += 4
+            if cfg.mode != 'tabular':
+                self.average_mass = fade*self.average_mass + 1.
+            residual = float(np.maximum(innovation, 0.).sum())
+        self.stats['traversals'] += 3
+        self.residual = residual
         info = dict(steps_used=0)
         if cfg.mode == 'tabular':
             self.p, self.r, self.x = p, r, x
         else:
             self.regret_scale = max(1., float(np.max(np.abs(r))))
-            self.average_mass = fade*self.average_mass + 1.
             reach = c.reach(p)
             targets = c.targets(p, reach)
             if cfg.mode == 'analytic':
@@ -255,6 +267,7 @@ class Learner:
                 self.last = (d, before, (p, r, x), targets)
                 info['steps_used'] = self.fit(d, before, (p, r, x))
                 self.stats['steps'] += info['steps_used']
+        self.stats['fits'] += 1
         self.stats['train_seconds'] += perf_counter() - clock
         return info
 
@@ -438,19 +451,23 @@ def train(cfg, output, tag, every=None, checkpoints=True):
         row = learner.evaluate()
         emit(dict(row, iteration=0, config=asdict(cfg), parameters=parameter_count(learner.net)))
         crossed = set()
+        points = sorted(log)
+        nxt = 0
         while learner.t < cfg.horizon and learner.stats['train_seconds'] < cfg.time_limit:
             info = learner.iterate()
             t = learner.t
-            check = t in log or (every and t % every == 0) or cfg.alpha != 0.
-            if not check:
+            due = False
+            while nxt < len(points) and points[nxt] <= t:
+                due, nxt = True, nxt + 1
+            if not (due or (every and t % every == 0) or cfg.alpha != 0.):
                 continue
-            row = learner.evaluate(diagnostics=t in log and cfg.mode == 'gradient')
-            if t in log and cfg.mode == 'gradient' and (t & (t - 1)) == 0:
+            row = learner.evaluate(diagnostics=due and cfg.mode == 'gradient')
+            if due and cfg.mode == 'gradient' and learner.stats['fits'] & (learner.stats['fits'] - 1) == 0:
                 row.update(learner.activations())
             signal = learner.stats['sustained_best'] if cfg.signal == 'exploit' else learner.residual/t
             learner.update_lr(signal)
-            if t in log:
-                emit(dict(row, **info))
+            if due:
+                emit(dict(row, fits=learner.stats['fits'], **info))
             if checkpoints:
                 for m in MILESTONES:
                     k = f'{m:g}'
