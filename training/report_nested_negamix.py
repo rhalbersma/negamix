@@ -153,9 +153,20 @@ def wins(rows, rule=win):
     return {k: {m: [out[k][m], totals[k][m]] for m in totals[k]} for k in totals}
 
 
+def censored_bound(r):
+    """Lower bound on the work multiplier when neither training arm reached the quality."""
+    t, w = r.get('training'), work(r)
+    if not t or not w or not material(r):
+        return None
+    if not all(t[a]['censored'] for a in ('neural', 'tabular')):
+        return None
+    return min(t[a]['horizon_updates'] for a in ('neural', 'tabular'))*2*histories(r['game'])/w
+
+
 def multipliers(rows):
     out = defaultdict(list)
     censored = defaultdict(int)
+    lower = defaultdict(list)
     for r in rows:
         if r['method'] in ('followup', 'nested-raw', 'trajectory') or r['stage'].startswith('nash'):
             continue
@@ -165,8 +176,15 @@ def multipliers(rows):
             out[key].append(m)
         elif material(r):
             censored[key] += 1
-    return {k: dict(n=len(v), median=float(np.median(v)), best=float(max(v)),
-                    censored_material=censored[k]) for k, v in out.items()}
+            b = censored_bound(r)
+            if b is not None:
+                lower[key].append(b)
+    keys = set(out) | set(lower)
+    return {k: dict(n=len(out[k]), median=float(np.median(out[k])) if out[k] else None,
+                    best=float(max(out[k])) if out[k] else None, censored_material=censored[k],
+                    censored_lower_bounds_above_one=int(sum(b > 1 for b in lower[k])),
+                    best_censored_lower_bound=float(max(lower[k])) if lower[k] else None)
+            for k in keys}
 
 
 def repeated_wins(rows, rule=win):
