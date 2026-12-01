@@ -28,7 +28,7 @@ class BootstrapNNUE(NegamixB):
     """Reuse the two perspective accumulators and clipped dense trunk."""
 
     def __init__(self, budget, actions, variant='D', width=64, memory=False, channels=3):
-        if variant not in ('A','B','C','D'):
+        if variant not in ('A','B','C','D','E'):
             raise ValueError('unknown belief ablation')
         super().__init__(budget)
         self.variant,self.actions=variant,actions
@@ -37,8 +37,8 @@ class BootstrapNNUE(NegamixB):
         self.static_context=False
         self.tied_regret=False
         self.dense1=nn.Linear(512+2*channels,width)
-        self.belief=nn.Linear(width,self.deals) if variant in ('C','D') else None
-        self.dense2=nn.Linear(width+self.deals,width)
+        self.belief=nn.Linear(width,self.deals) if variant in ('C','D','E') else None
+        self.dense2=nn.Linear(width if variant=='E' else width+self.deals,width)
         self.policy=nn.Linear(width,channels*actions)
         self.value=nn.Linear(width,1)
         self.cfv=nn.Linear(width,2*channels*(actions+1))
@@ -61,7 +61,7 @@ class BootstrapNNUE(NegamixB):
             ranges=torch.full_like(ranges,1/self.channels)
         first=self.dense1(torch.cat((bags.reshape(-1,512),ranges),dim=1)).clamp(0,1)
         log_b=(self.belief(first).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
-               if self.belief is not None else None)
+               if self.belief is not None and self.variant!='E' else None)
         if self.variant=='D':
             connected=log_b.exp()
         elif self.variant=='B':
@@ -70,7 +70,9 @@ class BootstrapNNUE(NegamixB):
             connected=exact
         else:
             connected=first.new_zeros((len(first),self.deals))
-        x=self.dense2(torch.cat((first,connected),dim=1)).clamp(0,1)
+        x=self.dense2(first if self.variant=='E' else torch.cat((first,connected),dim=1)).clamp(0,1)
+        if self.variant=='E':
+            log_b=self.belief(x).masked_fill(~public.valid_deals,-torch.inf).log_softmax(1)
 
         def ranks(head):
             return None if head is None else head(x).reshape(-1,self.channels,self.actions)
@@ -81,8 +83,8 @@ class BootstrapNNUE(NegamixB):
                       raw if self.tied_regret else ranks(self.regret),ranks(self.average),ranks(self.magnet),x)
 
     @staticmethod
-    def probabilities(scores, legal):
-        active=(scores-CUT).clamp_min(0)*legal[:,None]
+    def probabilities(scores, legal, cutoff=CUT):
+        active=(scores-cutoff).clamp_min(0)*legal[:,None]
         mass=active.sum(-1,keepdim=True)
         return torch.where(mass>0.,active/mass.clamp_min(1e-300),
                            (legal/legal.sum(1,keepdim=True))[:,None])
@@ -185,7 +187,7 @@ def policy_targets(game,p):
 
 
 @torch.no_grad()
-def rollout(game,net,average=False):
+def rollout(game,net,average=False,root_average=False):
     reach=np.ones((len(game.seat),2,game.channels))
     dense=np.zeros((len(game.seat),game.channels,game.width))
     inputs=np.zeros((len(game.seat),2*game.channels))
@@ -202,7 +204,12 @@ def rollout(game,net,average=False):
             exact=torch.from_numpy(game.posterior(reach)[0][group])
         output=net(public,torch.from_numpy(inputs[group]),exact,bags[group])
         scores=output.average if average else output.policy
-        dense[group]=net.probabilities(scores,public.legal).numpy()
+        if average and root_average:
+            # The root codec stores square roots of realization mass.
+            scores=scores.clamp_min(0.).square()
+            dense[group]=net.probabilities(scores,public.legal,cutoff=0.).numpy()
+        else:
+            dense[group]=net.probabilities(scores,public.legal).numpy()
         if output.log_belief is not None:
             predicted[group]=output.log_belief.exp().numpy()
     return game.rows(dense),reach,inputs,predicted

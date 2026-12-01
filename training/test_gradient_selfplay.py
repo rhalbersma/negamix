@@ -1,0 +1,101 @@
+"""Regression checks for gradient-trained self-play. BSL-1.0."""
+
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+from belief_bootstrap_game import Benchmark
+from belief_bootstrap_net import rollout
+from generic_neural_tree import policy
+from gradient_selfplay import Config, Run, advance
+from strategic_memory import strategic
+
+
+def setUpModule():
+    torch.set_num_threads(1)
+
+
+def batch_and_seat_realization_parity(name):
+    run = Run(Config(game=name, mode='tabular'))
+    start = run.read()
+    detached = np.zeros_like(start.p)
+    observed = advance(run.game, start, 17, detached)
+    expected, _ = strategic(run.game, start, 17)
+    assert observed.clock == expected.clock == 17
+    np.testing.assert_array_equal(observed.p, expected.p)
+    np.testing.assert_array_equal(observed.regret, expected.regret)
+    np.testing.assert_array_equal(observed.average, expected.average)
+    np.testing.assert_allclose(observed.average, detached, rtol=1e-14, atol=1e-15)
+
+
+def gradient_observer_is_detached_and_checkpoint_resumes(tmp_path):
+    cfg = Config(game='perturbed', batch=17, steps=3)
+    observed, blind = Run(cfg), Run(replace(cfg, observer=False))
+    with patch.object(Benchmark, 'exact_policy', side_effect=AssertionError), patch(
+        'gradient_selfplay.initialize_chart', side_effect=AssertionError
+    ):
+        for _ in range(2):
+            observed.update()
+            blind.update()
+        for p, q in zip(observed.net.parameters(), blind.net.parameters()):
+            assert torch.equal(p, q)
+        assert observed.control is None and observed.oracle_memory is None
+        ckpt = tmp_path / 'checkpoint.pt.gz'
+        observed.save(ckpt, observed.metrics())
+        resumed = Run(cfg)
+        resumed.restore(ckpt)
+        observed.update()
+        resumed.update()
+    assert observed.metrics()['detached'] == resumed.metrics()['detached']
+    for p, q in zip(observed.net.parameters(), resumed.net.parameters()):
+        assert torch.equal(p, q)
+
+
+class GradientTests(unittest.TestCase):
+    def test_batch_and_seat_realization_parity(self):
+        for name in ('perturbed', 'kuhn', 'kuhn13', 'leduc'):
+            with self.subTest(game=name):
+                batch_and_seat_realization_parity(name)
+
+    def test_gradient_observer_is_detached_and_checkpoint_resumes(self):
+        with TemporaryDirectory() as directory:
+            gradient_observer_is_detached_and_checkpoint_resumes(Path(directory))
+
+    def test_independent_heads_and_range_inputs(self):
+        run = Run(Config(game='kuhn'))
+        game = run.game
+        net = run.net
+        assert net.dense1.in_features == 512 + 2 * game.channels
+        assert net.dense2.in_features == net.dense2.out_features == 64
+        _, _, ranges, _ = rollout(game, net)
+        inputs = torch.from_numpy(ranges)
+        original = net(game.features, inputs)
+        with torch.no_grad():
+            net.belief.bias[1] += 3.
+        shifted = net(game.features, inputs)
+        assert not torch.equal(original.log_belief, shifted.log_belief)
+        for head in ('value', 'policy', 'cfv'):
+            assert torch.equal(getattr(original, head), getattr(shifted, head))
+        assert next(net.parameters()).dtype == torch.float64
+
+
+    def test_average_uses_squared_scores(self):
+        run = Run(Config())
+        with torch.no_grad():
+            run.net.average.weight.zero_()
+            run.net.average.bias[:] = torch.tensor([1., 2.] * 3)
+        p = rollout(run.game, run.net, average=True, root_average=True)[0]
+        np.testing.assert_allclose(p, np.tile([.2, .8], (len(p), 1)), atol=1e-15)
+
+
+    def test_analytic_chart_average(self):
+        run = Run(Config(game='kuhn', mode='analytic', batch=17))
+        target = advance(run.game, run.read(), 17, None)
+        run.update()
+        p = rollout(run.game, run.net, average=True, root_average=True)[0]
+        np.testing.assert_allclose(p, policy(target.average, run.game.game.counts), atol=1e-10)
