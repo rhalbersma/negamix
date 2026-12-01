@@ -91,7 +91,7 @@ class NestedSearch:
             raise ValueError('unsupported local optimizer')
         began=perf_counter()
         self.game=game
-        self.public=PublicForests(game)
+        self.public=self.public_adapter(game)
         if (blueprint.shape!=(len(self.public.counts),self.public.width)
                 or not valid_rows(blueprint,np.arange(len(self.public.counts)),self.public.counts)):
             raise ValueError('invalid incumbent behavior')
@@ -109,6 +109,12 @@ class NestedSearch:
         self.log=[]
         self.persistent=True
         self.root_setup=perf_counter()-began
+
+    def public_adapter(self, game):
+        return PublicForests(game)
+
+    def forest_lookup(self, observation):
+        return self.public.forest(observation)
 
     def layout(self,forest,depth):
         key=(forest.observation,depth)
@@ -136,9 +142,23 @@ class NestedSearch:
         values=response(self.public,model,realization(self.public,model,self.incumbent,reach))[0]
         return message(model,reach,values),model,hit,invalid,seconds
 
+    def generator_input(self, forest, depth):
+        _,nodes,kinds,live=self.layout(forest,depth)
+        return self.game.data,nodes,kinds,live,forest.roots
+
+    def leaf_values(self, forest, depth, kinds):
+        if not np.any(kinds==-3):
+            return np.empty(0)
+        return recurse(self.game.data,forest.nodes,self.public.owners[forest.nodes],
+                       self.incumbent,np.zeros(len(self.public.owners)),0,False,
+                       np.empty(0,dtype=np.int64),forest.roots,np.ones(len(forest.roots)))[1]
+
+    def entry_sequences(self, forest):
+        return self.public.seq[:,forest.roots]
+
     def generator(self,forest,depth,budget):
         begin=perf_counter()
-        _,nodes,kinds,live=self.layout(forest,depth)
+        tree,nodes,kinds,live,root_indices=self.generator_input(forest,depth)
         if not len(live):
             return self.incumbent,dict(iteration_start=0,updates=0,prefix_passes=0,
                                        private_histories=len(nodes),cutoff=int(np.sum(kinds==-3)),
@@ -151,21 +171,16 @@ class NestedSearch:
         leaf_hit=known is not None and known.scope==sig
         start=perf_counter()
         if not leaf_hit:
-            if np.any(kinds==-3):
-                _,leaf=recurse(self.game.data,forest.nodes,self.public.owners[forest.nodes],
-                               self.incumbent,np.zeros(len(self.public.owners)),0,False,
-                               np.empty(0,dtype=np.int64),forest.roots,np.ones(len(forest.roots)))
-            else:
-                leaf=np.empty(0)
+            leaf=self.leaf_values(forest,depth,kinds)
             known=CachedDepth(leaf,sig,perf_counter()-start)
             self.leaves[key]=known
-        roots=np.stack([self.public.ancestor_reach(self.incumbent,self.public.seq[side,forest.roots])
-                        for side in (0,1)])
+        roots=np.stack([self.public.ancestor_reach(self.incumbent, keys)
+                        for keys in self.entry_sequences(forest)])
         if self.perfect:
             start=perf_counter()
             choices=np.full(len(self.incumbent),-1,dtype=np.int64)
-            recurse(self.game.data,nodes,kinds,self.incumbent,known.value,0,True,
-                    choices,forest.roots,roots[1])
+            recurse(tree,nodes,kinds,self.incumbent,known.value,0,True,
+                    choices,root_indices,roots[1])
             generation=perf_counter()-start
             result=self.incumbent.copy()
             result[live]=0.
@@ -175,7 +190,7 @@ class NestedSearch:
                                reset=False,generation_seconds=generation,leaf_hit=leaf_hit,
                                leaf_seconds=0. if leaf_hit else known.seconds,
                                local_setup_seconds=max(0.,perf_counter()-begin-generation),
-                               chance_outcomes=int(np.count_nonzero(self.public.children[nodes[kinds==-2]]>=0)))
+                               chance_outcomes=int(np.count_nonzero(tree[0][nodes[kinds==-2]]>=0)))
         initial=np.ones(len(self.public.counts))
         initial[live]=self.public.ancestor_reach(self.incumbent,self.public.parent_seq[live])
         obj=digest(roots,self.incumbent[fixed],np.asarray(live))
@@ -197,7 +212,7 @@ class NestedSearch:
             start_step=state.step
         iteration_start=start_step
         t0=perf_counter()
-        p,r,a,passes=optimize(self.game.data,nodes,kinds,forest.roots,live,p,
+        p,r,a,passes=optimize(tree,nodes,kinds,root_indices,live,p,
                               regret,average,start_step,budget,known.value,
                               roots,initial,self.optimizer=='dcfr')
         generation=perf_counter()-t0
@@ -208,7 +223,7 @@ class NestedSearch:
             total=a[i].sum()
             if total>0.:
                 result[i]=a[i]/total
-        count_chance=np.count_nonzero(self.public.children[nodes[kinds==-2]]>=0)
+        count_chance=np.count_nonzero(tree[0][nodes[kinds==-2]]>=0)
         return result,dict(iteration_start=iteration_start,updates=budget,prefix_passes=passes,
                            private_histories=len(nodes),cutoff=int(np.sum(kinds==-3)),reset=reset,
                            generation_seconds=generation,leaf_hit=leaf_hit,
@@ -302,12 +317,15 @@ class NestedSearch:
                 for hero in (0,1):
                     self.replace(forest,larger,hero,candidate)
             if nested:
-                for child in self.public.successors(forest)[::(-1 if reverse else 1)]:
+                children=self.public.successors(forest)
+                if reverse:
+                    children=reversed(tuple(children))
+                for child in children:
                     child_depth=1 if selective else depth
                     child_budget=min(2,budget) if selective else budget
                     visit(child,child_depth,child_budget,transfer(child,child_depth))
 
-        starting=self.public.forest(root)
+        starting=self.forest_lookup(root)
         visit(starting,depth,budget,transfer(starting,depth))
         return self.incumbent.copy()
 

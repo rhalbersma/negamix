@@ -206,12 +206,27 @@ class LocalMap:
 
 def local_map(public, forest, selected, policy, hero, assemble=None):
     """Fold a fixed hero suffix into coefficients independent of ancestor reach."""
+    if assemble is None:
+        def assemble(shape, hs, os, h, o, fixed):
+            r,c,v=sparse_inputs(forest.nodes,forest.root_slot,public.children,public.owners,
+                                public.info,public.chance,public.payoff,public.seq,
+                                h,o,hs,os,policy,hero,forest.roots,public.width)
+            payoff=coo_matrix((v,(r,c)),shape=shape).tocsr()
+            payoff.eliminate_zeros()
+            return payoff
+    return make_local_map(public, forest.observation, forest.roots, forest.infos,
+                          public.seq[:,forest.roots], selected, policy, hero, assemble)
+
+
+def make_local_map(public, observation, identity, infos, sequences, selected, policy, hero,
+                   assemble):
+    """Build realization coordinates independently of the history representation."""
     foe=1-hero
     editable=selected[public.seats[selected]==hero]
-    fixed=np.setdiff1d(forest.infos[public.seats[forest.infos]==hero],editable)
-    opponent=forest.infos[public.seats[forest.infos]==foe]
-    hk,hs=np.unique(public.seq[hero,forest.roots],axis=0,return_inverse=True)
-    ok,os=np.unique(public.seq[foe,forest.roots],axis=0,return_inverse=True)
+    fixed=np.setdiff1d(infos[public.seats[infos]==hero],editable)
+    opponent=infos[public.seats[infos]==foe]
+    hk,hs=np.unique(sequences[hero],axis=0,return_inverse=True)
+    ok,os=np.unique(sequences[foe],axis=0,return_inverse=True)
     width=public.width
     hero_offsets=np.full(len(public.counts),-1,dtype=np.int64)
     rival_offsets=hero_offsets.copy()
@@ -239,17 +254,10 @@ def local_map(public, forest, selected, policy, hero, assemble=None):
         start=rival_offsets[i]
         who[start:start+width]=who[origin]
     shape=(len(who),len(hk)+len(editable)*width)
-    if assemble is not None:
-        payoff=assemble(shape,hs,os,hero_offsets,rival_offsets,fixed)
-    else:
-        r,c,v=sparse_inputs(forest.nodes,forest.root_slot,public.children,public.owners,
-                            public.info,public.chance,public.payoff,public.seq,
-                            hero_offsets,rival_offsets,hs,os,policy,hero,forest.roots,width)
-        payoff=coo_matrix((v,(r,c)),shape=(len(who),len(hk)+len(editable)*width)).tocsr()
-        payoff.eliminate_zeros()
-    return LocalMap(hero,forest.observation,hk,ok,hs,os,editable,fixed,opponent,
+    payoff=assemble(shape,hs,os,hero_offsets,rival_offsets,fixed)
+    return LocalMap(hero,observation,hk,ok,hs,os,editable,fixed,opponent,
                     hflow,oflow,hero_offsets,rival_offsets,who,payoff,
-                    digest(forest.roots,editable,hk,ok),digest(policy[fixed]))
+                    digest(identity,editable,hk,ok),digest(policy[fixed]))
 
 
 @njit
