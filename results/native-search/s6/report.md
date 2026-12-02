@@ -391,3 +391,101 @@
 | leduc round (A-equal-t1e-4/leduc-0) | init | 90: 0.060 / 0.681 | - | - |
 | leduc round (A-equal-t1e-4/leduc-0) | values | 90: 0.063 / 0.643 | - | - |
 
+## S6d: scaling and performance
+
+| Run | Mode | Exploitability (milli-units) | Histories | Seconds | Provider seconds | Neural calls / max batch / forwards | Corrective re-search frequency | Pinned-root certified loss (milli) | Persistent bytes required |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kuhn d1 (R-E/kuhn-0) | full depth | 9.82e-11 | 1.13e+05 | 0.00 | - | - | - | - | 864 B |
+| kuhn d1 (R-E/kuhn-0) | always | 2.39 | 2.53e+07 | 0.2 | 0.0 | 0 / 0 / 0 | - | 3.6 | 360 B |
+| kuhn d1 (R-E/kuhn-0) | stored | 3.555 | 6.86e+05 | 0.0 | 0.0 | 0 / 0 / 0 | 0.40 | 2.44 | 360 B |
+| kuhn d1 (R-E/kuhn-0) | cold | 2.619 | 3.38e+06 | 0.0 | 0.0 | 0 / 0 / 0 | - | 3.64 | 344 B |
+| kuhn d1 (R-E/kuhn-0) | check | 3.716 | 1.85e+06 | 1.3 | 1.2 | 2048 / 2 / 4096 | 0.43 | 3.5 | 344 B + net 350.7 KiB |
+| kuhn d1 (R-E/kuhn-0) | init | 3.483 | 1.47e+06 | 1.3 | 1.2 | 2048 / 2 / 4096 | 0.35 | 3.58 | 344 B + net 350.7 KiB |
+| kuhn d1 (R-E/kuhn-0) | values | 2.64 | 2.68e+06 | 1.5 | 1.5 | 2048 / 2 / 4096 | 0.64 | 3.64 | 344 B + net 350.7 KiB |
+| kuhn d1 (R-E/kuhn-0) | cold-cache | 2.619 | 1.71e+06 | 0.0 | 0.0 | 0 / 0 / 0 | - | 3.64 | 344 B |
+| kuhn13 d1 (E/kuhn13-0) | full depth | 5.81e-11 | 2.88e+06 | 0.02 | - | - | - | - | 3.7 KiB |
+| kuhn13 d1 (E/kuhn13-0) | always | 2.003 | 6.58e+08 | 2.7 | 0.0 | 0 / 0 / 0 | - | 3.34 | 1.5 KiB |
+| kuhn13 d1 (E/kuhn13-0) | stored | 1.162 | 2.05e+07 | 0.1 | 0.0 | 0 / 0 / 0 | 0.51 | 1.31 | 1.5 KiB |
+| kuhn13 d1 (E/kuhn13-0) | cold | 2.09 | 8.79e+07 | 0.3 | 0.0 | 0 / 0 / 0 | - | 3.41 | 1.4 KiB |
+| kuhn13 d1 (E/kuhn13-0) | check | 0.4286 | 8.46e+06 | 1.4 | 1.4 | 2048 / 2 / 4096 | 0.03 | 0.841 | 1.4 KiB + net 481.3 KiB |
+| kuhn13 d1 (E/kuhn13-0) | init | 0.531 | 8.41e+06 | 1.9 | 1.8 | 2048 / 2 / 4096 | 0.03 | 1.05 | 1.4 KiB + net 481.3 KiB |
+| kuhn13 d1 (E/kuhn13-0) | values | 2.18 | 9.3e+07 | 1.7 | 1.3 | 2048 / 2 / 4096 | 1.00 | 3.39 | 1.4 KiB + net 481.3 KiB |
+| kuhn13 d1 (E/kuhn13-0) | cold-cache | 2.09 | 4.45e+07 | 0.3 | 0.0 | 0 / 0 / 0 | - | 3.41 | 1.4 KiB |
+| ld6 d2 (E-uniform/ld6-0) | full depth | 3.085 | 2.26e+07 | 0.14 | - | - | - | - | 632.8 KiB |
+| ld6 d2 (E-uniform/ld6-0) | always | 4.478 | 8.06e+08 | 6.1 | 0.0 | 0 / 0 / 0 | - | - | 153.7 KiB |
+| ld6 d2 (E-uniform/ld6-0) | stored | 4.743 | 9.35e+07 | 0.9 | 0.0 | 0 / 0 / 0 | 0.02 | - | 153.7 KiB |
+| ld6 d2 (E-uniform/ld6-0) | cold | 4.743 | 1.57e+09 | 12.6 | 0.0 | 0 / 0 / 0 | - | - | 2.9 KiB |
+| ld6 d2 (E-uniform/ld6-0) | check | 4.535 | 1.43e+09 | 12.3 | 1.4 | 64 / 5 / 640 | 0.23 | - | 2.9 KiB + net 2.6 MiB |
+| ld6 d2 (E-uniform/ld6-0) | init | 4.506 | 1.59e+09 | 13.4 | 1.5 | 64 / 5 / 640 | 0.23 | - | 2.9 KiB + net 2.6 MiB |
+| ld6 d2 (E-uniform/ld6-0) | values | 4.813 | 1.75e+09 | 15.6 | 1.5 | 64 / 5 / 640 | 0.70 | - | 2.9 KiB + net 2.6 MiB |
+| ld6 d2 (E-uniform/ld6-0) | cold-cache | 4.743 | 8.38e+08 | 7.4 | 0.0 | 0 / 0 / 0 | - | - | 2.9 KiB |
+| ld6 d4 (E-uniform/ld6-0) | full depth | 3.085 | 2.26e+07 | 0.14 | - | - | - | - | 632.8 KiB |
+| ld6 d4 (E-uniform/ld6-0) | always | 5.155 | 1.47e+09 | 9.6 | 0.0 | 0 / 0 / 0 | - | - | 171.5 KiB |
+| ld6 d4 (E-uniform/ld6-0) | stored | 4.683 | 1.01e+08 | 0.7 | 0.0 | 0 / 0 / 0 | 0.25 | - | 171.5 KiB |
+| ld6 d4 (E-uniform/ld6-0) | cold | 4.683 | 1.1e+09 | 10.3 | 0.0 | 0 / 0 / 0 | - | - | 29.2 KiB |
+| ld6 d4 (E-uniform/ld6-0) | check | 5.132 | 1.1e+09 | 8.8 | 1.1 | 64 / 10 / 512 | 0.43 | - | 29.2 KiB + net 2.6 MiB |
+| ld6 d4 (E-uniform/ld6-0) | init | 5.146 | 1.1e+09 | 8.8 | 1.2 | 64 / 10 / 512 | 0.43 | - | 29.2 KiB + net 2.6 MiB |
+| ld6 d4 (E-uniform/ld6-0) | values | 4.838 | 1.19e+09 | 10.8 | 1.3 | 64 / 10 / 512 | 1.00 | - | 29.2 KiB + net 2.6 MiB |
+| ld6 d4 (E-uniform/ld6-0) | cold-cache | 4.683 | 1.09e+09 | 7.7 | 0.0 | 0 / 0 / 0 | - | - | 29.2 KiB |
+| ld6 d4 (E-quantal/ld6-0) | full depth | 3.085 | 2.26e+07 | 0.14 | - | - | - | - | 632.8 KiB |
+| ld6 d4 (E-quantal/ld6-0) | always | 5.155 | 1.47e+09 | 9.5 | 0.0 | 0 / 0 / 0 | - | - | 171.5 KiB |
+| ld6 d4 (E-quantal/ld6-0) | stored | 4.683 | 1.01e+08 | 0.7 | 0.0 | 0 / 0 / 0 | 0.25 | - | 171.5 KiB |
+| ld6 d4 (E-quantal/ld6-0) | cold | 4.683 | 1.1e+09 | 8.2 | 0.0 | 0 / 0 / 0 | - | - | 29.2 KiB |
+| ld6 d4 (E-quantal/ld6-0) | check | 5.129 | 1.1e+09 | 9.0 | 1.1 | 64 / 10 / 512 | 0.43 | - | 29.2 KiB + net 2.6 MiB |
+| ld6 d4 (E-quantal/ld6-0) | init | 5.128 | 1.1e+09 | 10.9 | 1.3 | 64 / 10 / 512 | 0.43 | - | 29.2 KiB + net 2.6 MiB |
+| ld6 d4 (E-quantal/ld6-0) | values | 4.899 | 1.19e+09 | 10.1 | 1.2 | 64 / 10 / 512 | 1.00 | - | 29.2 KiB + net 2.6 MiB |
+| ld6 d4 (E-quantal/ld6-0) | cold-cache | 4.683 | 1.09e+09 | 7.8 | 0.0 | 0 / 0 / 0 | - | - | 29.2 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | full depth | 0.4373 | 3.96e+06 | 0.03 | - | - | - | - | 29.2 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | always | 5.68 | 1.98e+09 | 13.5 | 0.0 | 0 / 0 / 0 | - | 0.0615 | 7.5 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | stored | 4.906 | 4.14e+08 | 2.3 | 0.0 | 0 / 0 / 0 | 0.70 | 0.0651 | 7.5 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold | 5.754 | 5.45e+08 | 3.4 | 0.0 | 0 / 0 / 0 | - | 0.0666 | 1.4 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | check | 4.626 | 4.51e+08 | 12.2 | 9.3 | 2048 / 8 / 12288 | 0.80 | 0.11 | 1.4 KiB + net 821.7 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | init | 5.022 | 6.59e+08 | 12.0 | 8.1 | 2048 / 8 / 12288 | 0.86 | 0.124 | 1.4 KiB + net 821.7 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | values | 4.707 | 6.82e+08 | 13.8 | 9.6 | 2048 / 8 / 12288 | 1.00 | 0.147 | 1.4 KiB + net 821.7 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold-cache | 5.754 | 5.44e+08 | 3.7 | 0.0 | 0 / 0 / 0 | - | 0.0666 | 1.4 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | full depth | 0.4373 | 3.96e+06 | 0.03 | - | - | - | - | 29.2 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | always | 23.71 | 1.54e+09 | 10.8 | 0.0 | 0 / 0 / 0 | - | 1.38 | 13.8 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | stored | 20.26 | 2.15e+08 | 1.3 | 0.0 | 0 / 0 / 0 | 0.52 | 1.3 | 13.8 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold | 21.9 | 2.95e+08 | 1.9 | 0.0 | 0 / 0 / 0 | - | 1.7 | 10.8 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | check | 21.83 | 2.78e+08 | 8.0 | 6.2 | 2048 / 27 / 8192 | 0.80 | 1.43 | 10.8 KiB + net 821.7 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | init | 21.43 | 2.95e+08 | 7.5 | 5.7 | 2048 / 27 / 8192 | 0.80 | 1.05 | 10.8 KiB + net 821.7 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | values | 25.58 | 3.2e+08 | 7.9 | 5.8 | 2048 / 27 / 8192 | 1.00 | 1.25 | 10.8 KiB + net 821.7 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold-cache | 21.9 | 2.92e+08 | 2.1 | 0.0 | 0 / 0 / 0 | - | 1.7 | 10.8 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | full depth | 0.4373 | 3.96e+06 | 0.03 | - | - | - | - | 29.2 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | always | 15.95 | 9.61e+08 | 6.3 | 0.0 | 0 / 0 / 0 | - | 1.11 | 20.1 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | stored | 14.93 | 8.83e+07 | 0.5 | 0.0 | 0 / 0 / 0 | 0.35 | 1.05 | 20.1 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold | 16.51 | 1.36e+08 | 0.9 | 0.0 | 0 / 0 / 0 | - | 1.01 | 18.9 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | check | 14.75 | 1.06e+08 | 5.5 | 4.6 | 2048 / 24 / 6144 | 0.57 | 0.959 | 18.9 KiB + net 821.7 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | init | 14.69 | 1.16e+08 | 5.3 | 4.4 | 2048 / 24 / 6144 | 0.58 | 0.686 | 18.9 KiB + net 821.7 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | values | 16.9 | 1.38e+08 | 6.8 | 5.6 | 2048 / 24 / 6144 | 1.00 | 1.24 | 18.9 KiB + net 821.7 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold-cache | 16.51 | 1.27e+08 | 0.8 | 0.0 | 0 / 0 / 0 | - | 1.01 | 18.9 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | full depth | 0.4373 | 3.96e+06 | 0.03 | - | - | - | - | 29.2 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | always | 6.31 | 1.89e+09 | 12.0 | 0.0 | 0 / 0 / 0 | - | 0.293 | 8.2 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | stored | 6.014 | 3.88e+08 | 2.2 | 0.0 | 0 / 0 / 0 | 0.73 | 0.268 | 8.2 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | cold | 5.838 | 4.79e+08 | 2.7 | 0.0 | 0 / 0 / 0 | - | 0.186 | 2.8 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | check | 5.856 | 4.65e+08 | 10.2 | 7.3 | 2048 / 15 / 8192 | 0.92 | 0.28 | 2.8 KiB + net 821.7 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | init | 6.719 | 5.13e+08 | 11.8 | 8.3 | 2048 / 15 / 8192 | 0.91 | 0.424 | 2.8 KiB + net 821.7 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | values | 6.818 | 5.45e+08 | 9.6 | 6.4 | 2048 / 15 / 8192 | 1.00 | 0.374 | 2.8 KiB + net 821.7 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | cold-cache | 5.838 | 4.78e+08 | 3.7 | 0.0 | 0 / 0 / 0 | - | 0.186 | 2.8 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | full depth | 0.4373 | 3.96e+06 | 0.03 | - | - | - | - | 29.2 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | always | 6.31 | 1.89e+09 | 13.3 | 0.0 | 0 / 0 / 0 | - | 0.293 | 8.2 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | stored | 6.014 | 3.88e+08 | 2.5 | 0.0 | 0 / 0 / 0 | 0.73 | 0.268 | 8.2 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | cold | 5.838 | 4.79e+08 | 3.4 | 0.0 | 0 / 0 / 0 | - | 0.186 | 2.8 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | check | 6.254 | 4.6e+08 | 8.5 | 5.9 | 2048 / 15 / 8192 | 0.90 | 0.239 | 2.8 KiB + net 821.7 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | init | 7.324 | 5.15e+08 | 9.1 | 6.1 | 2048 / 15 / 8192 | 0.90 | 0.329 | 2.8 KiB + net 821.7 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | values | 6.87 | 5.49e+08 | 11.2 | 7.4 | 2048 / 15 / 8192 | 1.00 | 0.302 | 2.8 KiB + net 821.7 KiB |
+| leduc round (A-equal-t1e-4/leduc-0) | cold-cache | 5.838 | 4.78e+08 | 3.0 | 0.0 | 0 / 0 / 0 | - | 0.186 | 2.8 KiB |
+
+| Run | N / P / B / max_b rows | States / types | Full depth strategic | Stored: 4Pw + Bw | Neural: 4Pw + 8(T + 2S) | Network (float64) | As implemented (all solvers) | Transient: one solver 5 max_b w | Reconstruction buffer: batch / one state | Inference workspace (widest forward) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kuhn d1 (R-E/kuhn-0) | 12 / 3 / 9 / 6 | 2 / 12 | 864 B | 360 B | 344 B | 350.7 KiB | 936 B | 480 B | 240 B / 96 B | 11.9 KiB (2 states) |
+| kuhn13 d1 (E/kuhn13-0) | 52 / 13 / 39 / 26 | 2 / 52 | 3.7 KiB | 1.5 KiB | 1.4 KiB | 481.3 KiB | 4.0 KiB | 2.0 KiB | 1.0 KiB / 416 B | 16.9 KiB (2 states) |
+| ld6 d2 (E-uniform/ld6-0) | 3240 / 12 / 3228 / 2292 | 5 / 60 | 632.8 KiB | 153.7 KiB | 2.9 KiB | 2.6 MiB | 758.9 KiB | 537.2 KiB | 151.8 KiB / 107.4 KiB | 1.2 MiB (20 states) |
+| ld6 d4 (E-uniform/ld6-0) | 3240 / 132 / 3108 / 1608 | 10 / 420 | 632.8 KiB | 171.5 KiB | 29.2 KiB | 2.6 MiB | 754.2 KiB | 376.9 KiB | 149.0 KiB / 75.4 KiB | 1.2 MiB (20 states) |
+| ld6 d4 (E-quantal/ld6-0) | 3240 / 132 / 3108 / 1608 | 10 / 420 | 632.8 KiB | 171.5 KiB | 29.2 KiB | 2.6 MiB | 754.2 KiB | 376.9 KiB | 149.0 KiB / 75.4 KiB | 1.2 MiB (20 states) |
+| leduc d2 (E-quantal-log-1024/leduc-0) | 288 / 9 / 279 / 114 | 8 / 48 | 29.2 KiB | 7.5 KiB | 1.4 KiB | 821.7 KiB | 33.6 KiB | 13.4 KiB | 6.9 KiB / 2.7 KiB | 163.1 KiB (27 states) |
+| leduc d4 (E-quantal-log-1024/leduc-0) | 288 / 90 / 198 / 18 | 27 / 162 | 29.2 KiB | 13.8 KiB | 10.8 KiB | 821.7 KiB | 32.3 KiB | 2.1 KiB | 5.9 KiB / 432 B | 163.1 KiB (27 states) |
+| leduc d5 (E-quantal-log-1024/leduc-0) | 288 / 171 / 117 / 9 | 24 / 144 | 29.2 KiB | 20.1 KiB | 18.9 KiB | 821.7 KiB | 31.1 KiB | 1.1 KiB | 3.9 KiB / 216 B | 144.9 KiB (24 states) |
+| leduc round (E-quantal-log-1024/leduc-0) | 288 / 18 / 270 / 18 | 15 / 90 | 29.2 KiB | 8.2 KiB | 2.8 KiB | 821.7 KiB | 33.5 KiB | 2.1 KiB | 7.0 KiB / 432 B | 181.2 KiB (30 states) |
+| leduc round (A-equal-t1e-4/leduc-0) | 288 / 18 / 270 / 18 | 15 / 90 | 29.2 KiB | 8.2 KiB | 2.8 KiB | 821.7 KiB | 33.5 KiB | 2.1 KiB | 7.0 KiB / 432 B | 181.2 KiB (30 states) |
+

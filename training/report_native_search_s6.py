@@ -115,12 +115,46 @@ def s6c(root):
                    'zero own range'], err), '']
 
 
+def s6d(root):
+    p = root / 's6' / 's6d' / 'scaling.json'
+    if not p.exists():
+        return []
+    rows = json.loads(p.read_text())
+    perf, mem = [], []
+    for r in rows:
+        tag = f"{r['game']} {r['horizon']} ({short(r['checkpoint'])})"
+        f = r['full_depth']
+        perf.append([tag, 'full depth', fmt(f['exploit']*1e3), f"{f['histories']:.3g}", f"{f['seconds']:.2f}", '-', '-', '-', '-',
+                     size(f['strategic'])])
+        for m, v in r['modes'].items():
+            pin = (r['pinned'] or {}).get(m)
+            perf.append([tag, m, fmt(v['exploit']*1e3), f"{v['histories']:.3g}", f"{v['seconds']:.1f}",
+                         f"{v['provider_seconds']:.1f}", f"{v['neural_calls']} / {v['neural_batch_max']} / {v['forwards']}",
+                         '-' if v['corrective_frequency'] is None else f"{v['corrective_frequency']:.2f}",
+                         '-' if pin is None else f"{pin['pinned_loss']*1e3:.3g}",
+                         size(v['persistent_required']) + (f" + net {size(v['network_bytes'])}" if v['network_bytes'] else '')])
+        mem.append([tag, f"{r['N']} / {r['P']} / {r['B']} / {r['max_state_rows']}", f"{r['states']} / {r['types']}",
+                    size(f['strategic']), size(r['modes']['stored']['persistent_required']),
+                    size(r['modes']['check']['persistent_required']), size(r['network_bytes']),
+                    size(r['modes']['check']['persistent_implemented']), size(r['modes']['check']['transient_one_solver']),
+                    f"{size(r['modes']['check']['reconstruction_buffer_batch'])} / {size(r['modes']['check']['reconstruction_buffer_one_state'])}",
+                    f"{size(r['modes']['check']['inference_workspace'])} ({r['widest_forward']} states)"])
+    return ['## S6d: scaling and performance', '',
+            table(['Run', 'Mode', 'Exploitability (milli-units)', 'Histories', 'Seconds', 'Provider seconds',
+                   'Neural calls / max batch / forwards', 'Corrective re-search frequency', 'Pinned-root certified loss (milli)',
+                   'Persistent bytes required'], perf), '',
+            table(['Run', 'N / P / B / max_b rows', 'States / types', 'Full depth strategic', 'Stored: 4Pw + Bw',
+                   'Neural: 4Pw + 8(T + 2S)', 'Network (float64)', 'As implemented (all solvers)', 'Transient: one solver 5 max_b w',
+                   'Reconstruction buffer: batch / one state', 'Inference workspace (widest forward)'], mem), '']
+
+
 def report(root):
     root = Path(root)
     lines = ['# S6 results', '']
     lines += s6a(root)
     lines += s6b(root)
     lines += s6c(root)
+    lines += s6d(root)
     for extra in ('s6b.md', 's6c.md', 's6d.md'):
         p = root / 's6' / extra
         if p.exists():

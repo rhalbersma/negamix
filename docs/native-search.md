@@ -1269,7 +1269,7 @@ Further Leduc phases (A–D, q4, quantal A2–A5) and LD6 phases A and D are arc
 - Parameters: 44,888 (KP3), 61,608 (KP13), 105,182 (Leduc) and 342,784 (LD6), i.e. 0.35–2.6 MiB.
 
 **A native forward pass is warranted for wall time but not for correctness, and is not implemented here.**
-- In S6b the Python provider costs 3–4 ms per seat update on Leduc (S6d). Neural search wall time is therefore dominated by the callback, while the history work is native.
+- In S6b the Python provider costs 2–5 ms per seat update on Leduc (S6d), 69–84% of the neural runs' wall time; on LD6 it costs 18–22 ms, 12–13%. Neural search wall time in Leduc is therefore dominated by the callback, while the history work is native.
 - The network is tiny (Leduc: two 256-wide sparse accumulators, then 512 → 64 → 64 dense), so a C++ forward would cost microseconds per state.
 - Every S6 conclusion below is in history visits, network evaluations and exact exploitability, which a native forward would not change. Its parity target would be ≤ 1e-15 against the training path, the tolerance used here.
 
@@ -1425,6 +1425,79 @@ All per-type checks are exact post-checks (S5b `Exact`). The certificate is d's 
   - Where it passes at the root it can still break interior deterrence.
   - Its role is to save search work (S6b), not to replace the commitment LP.
 
+### S6d. Scaling and performance (`neural_scaling.py`, `s6d/scaling.json`)
+
+**Measurement conditions.**
+- Wall time is single core, one run at a time (OPENBLAS/OMP and torch at 1 thread), with load average 0.2–0.8 recorded before each batch.
+- Full depth means uninterrupted materialized PDCFR+ for the same number of rounds.
+- Pinned-root certified loss is #67's security interval of the deployed (oracle) profile. Every mode's deployment replaces the uniform incumbent under the strict rule; LD6 is not attempted.
+
+**Performance** (check mode = the useful neural mode; all modes in `s6/report.md`):
+
+| Run | Full depth: exploit, histories, seconds | Stored: exploit, histories, seconds | Neural check: exploit, histories, seconds (provider share) | Provider per call | Corrective re-search frequency: stored / neural | Pinned certified loss (milli): stored / check |
+| --- | --- | --- | --- | --- | --- | --- |
+| KP3 d1 | 1e-13, 1.1e5, 0.00 s | 3.56, 6.9e5, 0.01 s | 3.72, 1.9e6, 1.3 s (97%) | 0.6 ms | 0.40 / 0.44 | 2.44 / 3.50 |
+| KP13 d1 | 6e-14, 2.9e6, 0.02 s | 1.16, 2.0e7, 0.1 s | **0.43**, 8.5e6, 1.4 s (95%) | 0.7 ms | 0.51 / **0.03** | 1.31 / **0.84** |
+| Leduc round | 0.44, 4.0e6, 0.03 s | 6.01, 3.9e8, 2.2 s | 5.86, 4.6e8, 10.2 s (71%) | 3.6 ms | 0.73 / 0.92 | 0.27 / 0.28 |
+| Leduc d2 | 0.44, 4.0e6, 0.03 s | 4.91, 4.1e8, 2.3 s | 4.63, 4.5e8, 12.2 s (76%) | 4.6 ms | 0.70 / 0.80 | 0.065 / 0.11 |
+| Leduc d4 | 0.44, 4.0e6, 0.03 s | 20.3, 2.2e8, 1.3 s | 21.8, 2.8e8, 8.0 s (77%) | 3.0 ms | 0.52 / 0.80 | 1.30 / 1.43 |
+| Leduc d5 | 0.44, 4.0e6, 0.03 s | 14.9, 8.8e7, 0.5 s | 14.8, 1.1e8, 5.5 s (84%) | 2.3 ms | 0.35 / 0.57 | 1.05 / 0.96 |
+| LD6 d2 (32 rounds) | 3.09, 2.3e7, 0.14 s | 4.74, 9.4e7, 0.9 s | 4.53, 1.4e9, 12.3 s (12%) | 22 ms | 0.02 / 0.23 | – |
+| LD6 d4 | 3.09, 2.3e7, 0.14 s | 4.68, 1.0e8, 0.7 s | 5.13, 1.1e9, 8.8 s (13%) | 18 ms | 0.25 / 0.43 | – |
+
+**Notes on performance.**
+- **Neural evaluations.** One provider call per seat update: 2,048 calls (KP, Leduc) or 64 (LD6). Batch size equals the number of boundary states, at most 27. There are 2 (KP) to 10 (LD6 d2) forwards per call, one per subtree depth level, evaluating 3–93 public states per call.
+- **Exact acceptance is never relaxed.** The "corrective re-search frequency" is the share of evaluations whose reconstructed or stored continuation failed the exact check: neural 0.03 (KP13) to 0.92 (Leduc round); the value mode is 0.64–1.0.
+- **Full depth dominates every depth-limited configuration at these sizes,** at equal rounds:
+  - by 4–120× in histories;
+  - in exploitability by 10–50× (Leduc) and 1.5–1.7× (LD6), while KP full depth is exact. This was already true in S1–S5. The depth-limited architecture is about memory, not speed, in games this small.
+
+**Memory** (bytes, 8-byte doubles; N rows, P prefix rows, B rows below, max_b rows below the largest boundary state, T boundary types, S states):
+
+| Run | N / P / B / max_b | Full depth 4Nw | Stored, persistent: 4Pw + Bw | Neural, persistent search state: 4Pw + 8(T + 2S) | Network (float64) | Peak transient, neural: one solver 5·max_b·w + reconstruction buffer (batch) + inference workspace |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| KP3 d1 | 12 / 3 / 9 / 6 | 864 | 360 | 344 | 351 KiB | 480 + 240 + 12 KiB |
+| KP13 d1 | 52 / 13 / 39 / 26 | 3.7 KiB | 1.5 KiB | 1.4 KiB | 481 KiB | 2.0 + 1.0 + 17 KiB |
+| Leduc round | 288 / 18 / 270 / 18 | 29.2 KiB | 8.2 KiB | 2.8 KiB | 822 KiB | 2.1 + 7.0 + 181 KiB |
+| Leduc d2 | 288 / 9 / 279 / 114 | 29.2 KiB | 7.5 KiB | 1.4 KiB | 822 KiB | 13.4 + 6.9 + 163 KiB |
+| Leduc d4 | 288 / 90 / 198 / 18 | 29.2 KiB | 13.8 KiB | 10.8 KiB | 822 KiB | 2.1 + 5.9 + 163 KiB |
+| LD6 d2 | 3,240 / 12 / 3,228 / 2,292 | 633 KiB | 154 KiB | **2.9 KiB** | 2.6 MiB | 537 + 152 KiB + 1.2 MiB |
+| LD6 d4 | 3,240 / 132 / 3,108 / 1,608 | 633 KiB | 172 KiB | 29 KiB | 2.6 MiB | 377 + 149 KiB + 1.2 MiB |
+
+The implementation keeps every solver allocated (34 KiB Leduc, 755–759 KiB LD6; S5c). The minimal versions above are accounted from measured row counts.
+
+**Labels.**
+- **Persistent search state: asymptotic in principle, constant-factor here.**
+  - The neural modes keep only the prefix and the running commitment, Θ(P + T), against Θ(P + B) for the stored continuation and Θ(N) for full depth: 2.9 KiB against 154 KiB and 633 KiB on LD6 d2 (53× and 218×).
+  - This is the first S-stage configuration that keeps the S4-style corrective search with no Θ(rows below) persistent state.
+  - But peak transient memory still contains one boundary solver, Θ(max_b): 537 KiB on LD6 d2, where one subtree holds 71% of the rows below. So **peak** memory is only a constant factor below full depth for the search part.
+- **The reconstruction buffer is constant-factor.** As implemented it holds every subtree of one batch, Θ(B) transient; one state at a time is Θ(max_b), at the cost of more provider calls.
+- **The network is not constant in game size.**
+  - Its embedding grows with the public-feature vocabulary (256 per token).
+  - Its policy and value heads grow with T·A: LD6's policy head alone is 64 × 2,592.
+  - Its strategic input grows with T² in the dense-joint KP and Leduc networks.
+  - Parameters are 44,888 (KP3), 61,608 (KP13), 105,182 (Leduc) and 342,784 (LD6), which is **28× (Leduc) and 4.2× (LD6) the full-depth strategic tables** (and 130–420× in KP).
+  - The inference workspace of the widest forward is 12 KiB – 1.2 MiB.
+  - Network bytes would be a game-size constant only for an architecture whose vocabulary and type and action dimensions are fixed. These are not, so here the network is the largest memory item in every game.
+- **Error at rare and zero-range types.**
+  - At the teacher's contexts: LD6 zero-range value error up to 0.66 (S6a).
+  - At the deployed ranges: tiny-range types up to 3.75 BB in Leduc and 0.47 in LD6 (S6c).
+  - In search, the largest LD6 subtree (obs 2 / obs 4) is never accepted (S6b).
+  - The ranged scalar accuracy (6e-4 BB in Leduc at teacher contexts) does not bound any of these.
+
+### S6 conclusion
+
+- **The neural depth-first architecture is complete and checked.**
+  - A frozen three-headed NNUE serves the S1 contract and reconstructs continuations on demand with no cache. It is checked bitwise or to 1e-15 against its training path, and to 4e-16 against the procedural targets in native units.
+  - The S4 exact acceptance and correction, the S5 running commitments and an exact LP correction are kept.
+  - Never-accept limits, no-cache identity and resume parity are tested.
+- **The network replaces the stored continuation for search work only where its training contexts match the search's.**
+  - It recovers 57–118% of the reuse advantage in KP, 15–72% in Leduc, and 0–9% in LD6.
+  - In LD6 the saving lies in the off-path obs 2 subtree that #71's network reconstructs badly.
+  - Warm starts and the value head do not help under exact acceptance.
+- **For deployment the network adds nothing over the commitment LP.** Uncorrected it is unsafe: up to 5.8× the oracle's exploitability, with broken deterrence at Leduc obs 53 (d5) and LD6 obs 2 (d2).
+- **Memory.** Persistent search state falls to Θ(P + T) (an asymptotic change, 53× below the stored continuation on LD6 d2). Peak memory is still Θ(max_b) for one solver, and the network itself (0.35–2.6 MiB, growing with vocabulary, types and actions) exceeds the full-depth tables of every game studied. **No end-to-end memory saving is realized at these sizes.**
+
 ## Reproduce
 
 ```bash
@@ -1452,6 +1525,7 @@ python training/report_native_search_s5.py "$out"        # s5/report.md
 python training/neural_parity.py --output "$out/s6/s6a/parity.json"   # S6a frozen-network parity (~3 min)
 python training/neural_reconstruction.py --output "$out/s6/s6b"   # S6b modes x configurations (~15 min)
 python training/neural_deployment.py --input "$out/s6/s6b" --output "$out/s6/s6c/deployment.json"   # S6c (~5 min)
+python training/neural_scaling.py --input "$out/s6/s6b" --output "$out/s6/s6d/scaling.json"   # S6d (~3 min)
 python training/report_native_search_s6.py "$out"        # s6/report.md
 (cd training && python -m unittest test_s6)
 ```

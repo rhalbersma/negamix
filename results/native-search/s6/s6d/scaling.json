@@ -1,0 +1,1981 @@
+[
+ {
+  "game": "kuhn",
+  "horizon": "d1",
+  "rounds": 1024,
+  "checkpoint": "results/negamix-nnue/q3/R-E/kuhn-0/checkpoint.pt.gz",
+  "N": 12,
+  "P": 3,
+  "B": 9,
+  "max_state_rows": 6,
+  "types": 12,
+  "states": 2,
+  "width": 2,
+  "widest_forward": 2,
+  "network_parameters": 44888,
+  "network_bytes": 359104,
+  "full_depth": {
+   "exploit": 9.815759316467165e-14,
+   "histories": 112640,
+   "seconds": 0.0008680830001139839,
+   "strategic": 864
+  },
+  "pinned": {
+   "always": {
+    "pinned_loss": 0.003602339270894067,
+    "interval": [
+     -0.05915789482644959,
+     -0.05915789482644961
+    ],
+    "replaces_uniform": true
+   },
+   "stored": {
+    "pinned_loss": 0.0024362413137700573,
+    "interval": [
+     -0.057991796869325596,
+     -0.057991796869325624
+    ],
+    "replaces_uniform": true
+   },
+   "cold": {
+    "pinned_loss": 0.0036438251353014817,
+    "interval": [
+     -0.05919938069085698,
+     -0.05919938069085703
+    ],
+    "replaces_uniform": true
+   },
+   "check": {
+    "pinned_loss": 0.00349693440544252,
+    "interval": [
+     -0.05905248996099802,
+     -0.05905248996099799
+    ],
+    "replaces_uniform": true
+   },
+   "init": {
+    "pinned_loss": 0.0035760169610077885,
+    "interval": [
+     -0.05913157251656331,
+     -0.0591315725165634
+    ],
+    "replaces_uniform": true
+   },
+   "values": {
+    "pinned_loss": 0.0036357272353136905,
+    "interval": [
+     -0.05919128279086924,
+     -0.059191282790869215
+    ],
+    "replaces_uniform": true
+   },
+   "cold-cache": {
+    "pinned_loss": 0.0036438251353014817,
+    "interval": [
+     -0.05919938069085698,
+     -0.05919938069085703
+    ],
+    "replaces_uniform": true
+   }
+  },
+  "modes": {
+   "always": {
+    "exploit": 0.0023900408338438234,
+    "histories": 25327712,
+    "seconds": 0.1682544219997908,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 360,
+    "network_bytes": 0,
+    "persistent_implemented": 936,
+    "transient_one_solver": 480,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.003555371234623593,
+    "histories": 686384,
+    "seconds": 0.005160440000054223,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.400390625,
+    "persistent_required": 360,
+    "network_bytes": 0,
+    "persistent_implemented": 936,
+    "transient_one_solver": 480,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.002619264167043611,
+    "histories": 3381248,
+    "seconds": 0.022757166000019424,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 344,
+    "network_bytes": 0,
+    "persistent_implemented": 936,
+    "transient_one_solver": 480,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.003716025160205305,
+    "histories": 1854872,
+    "seconds": 1.2786049409999123,
+    "provider_seconds": 1.235403164992249,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "corrective_frequency": 0.4345703125,
+    "persistent_required": 344,
+    "network_bytes": 359104,
+    "persistent_implemented": 936,
+    "transient_one_solver": 480,
+    "reconstruction_buffer_batch": 240,
+    "reconstruction_buffer_one_state": 96,
+    "inference_workspace": 12176
+   },
+   "init": {
+    "exploit": 0.0034829887795832237,
+    "histories": 1474208,
+    "seconds": 1.260798971999975,
+    "provider_seconds": 1.220813882994662,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "corrective_frequency": 0.34521484375,
+    "persistent_required": 344,
+    "network_bytes": 359104,
+    "persistent_implemented": 936,
+    "transient_one_solver": 480,
+    "reconstruction_buffer_batch": 240,
+    "reconstruction_buffer_one_state": 96,
+    "inference_workspace": 12176
+   },
+   "values": {
+    "exploit": 0.0026403309306680667,
+    "histories": 2680052,
+    "seconds": 1.5110035069999412,
+    "provider_seconds": 1.455534167002952,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "corrective_frequency": 0.641845703125,
+    "persistent_required": 344,
+    "network_bytes": 359104,
+    "persistent_implemented": 936,
+    "transient_one_solver": 480,
+    "reconstruction_buffer_batch": 240,
+    "reconstruction_buffer_one_state": 96,
+    "inference_workspace": 12176
+   },
+   "cold-cache": {
+    "exploit": 0.002619264167043611,
+    "histories": 1711712,
+    "seconds": 0.01966138000011597,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 344,
+    "network_bytes": 0,
+    "persistent_implemented": 936,
+    "transient_one_solver": 480,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "kuhn13",
+  "horizon": "d1",
+  "rounds": 1024,
+  "checkpoint": "results/negamix-nnue/q3/E/kuhn13-0/checkpoint.pt.gz",
+  "N": 52,
+  "P": 13,
+  "B": 39,
+  "max_state_rows": 26,
+  "types": 52,
+  "states": 2,
+  "width": 2,
+  "widest_forward": 2,
+  "network_parameters": 61608,
+  "network_bytes": 492864,
+  "full_depth": {
+   "exploit": 5.805078640008787e-14,
+   "histories": 2877440,
+   "seconds": 0.015501652999773796,
+   "strategic": 3744
+  },
+  "pinned": {
+   "always": {
+    "pinned_loss": 0.0033386358085348566,
+    "interval": [
+     -0.06744119991109879,
+     -0.06744119991109875
+    ],
+    "replaces_uniform": true
+   },
+   "stored": {
+    "pinned_loss": 0.001312617474171024,
+    "interval": [
+     -0.06541518157673486,
+     -0.06541518157673482
+    ],
+    "replaces_uniform": true
+   },
+   "cold": {
+    "pinned_loss": 0.0034135536569591535,
+    "interval": [
+     -0.067516117759523,
+     -0.06751611775952311
+    ],
+    "replaces_uniform": true
+   },
+   "check": {
+    "pinned_loss": 0.000840935779137561,
+    "interval": [
+     -0.06494349988170148,
+     -0.06494349988170153
+    ],
+    "replaces_uniform": true
+   },
+   "init": {
+    "pinned_loss": 0.001046953240997378,
+    "interval": [
+     -0.06514951734356131,
+     -0.06514951734356131
+    ],
+    "replaces_uniform": true
+   },
+   "values": {
+    "pinned_loss": 0.003386491814770465,
+    "interval": [
+     -0.06748905591733437,
+     -0.06748905591733431
+    ],
+    "replaces_uniform": true
+   },
+   "cold-cache": {
+    "pinned_loss": 0.0034135536569591535,
+    "interval": [
+     -0.067516117759523,
+     -0.06751611775952311
+    ],
+    "replaces_uniform": true
+   }
+  },
+  "modes": {
+   "always": {
+    "exploit": 0.0020031679573275785,
+    "histories": 658469312,
+    "seconds": 2.6585773470001186,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 1560,
+    "network_bytes": 0,
+    "persistent_implemented": 4056,
+    "transient_one_solver": 2080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.001162425747728471,
+    "histories": 20483912,
+    "seconds": 0.07244178899986764,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.51025390625,
+    "persistent_required": 1560,
+    "network_bytes": 0,
+    "persistent_implemented": 4056,
+    "transient_one_solver": 2080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.002089731454876266,
+    "histories": 87861248,
+    "seconds": 0.3081510539998362,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 1384,
+    "network_bytes": 0,
+    "persistent_implemented": 4056,
+    "transient_one_solver": 2080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.0004285648522409924,
+    "histories": 8459120,
+    "seconds": 1.428666438999926,
+    "provider_seconds": 1.3507944550015054,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "corrective_frequency": 0.0302734375,
+    "persistent_required": 1384,
+    "network_bytes": 492864,
+    "persistent_implemented": 4056,
+    "transient_one_solver": 2080,
+    "reconstruction_buffer_batch": 1040,
+    "reconstruction_buffer_one_state": 416,
+    "inference_workspace": 17296
+   },
+   "init": {
+    "exploit": 0.0005310147951806538,
+    "histories": 8406080,
+    "seconds": 1.8571682609999698,
+    "provider_seconds": 1.7594381049977983,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "corrective_frequency": 0.029296875,
+    "persistent_required": 1384,
+    "network_bytes": 492864,
+    "persistent_implemented": 4056,
+    "transient_one_solver": 2080,
+    "reconstruction_buffer_batch": 1040,
+    "reconstruction_buffer_one_state": 416,
+    "inference_workspace": 17296
+   },
+   "values": {
+    "exploit": 0.00218018277367632,
+    "histories": 93026096,
+    "seconds": 1.7238291359999494,
+    "provider_seconds": 1.3487705039954108,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "corrective_frequency": 1.0,
+    "persistent_required": 1384,
+    "network_bytes": 492864,
+    "persistent_implemented": 4056,
+    "transient_one_solver": 2080,
+    "reconstruction_buffer_batch": 1040,
+    "reconstruction_buffer_one_state": 416,
+    "inference_workspace": 17296
+   },
+   "cold-cache": {
+    "exploit": 0.002089731454876266,
+    "histories": 44453312,
+    "seconds": 0.26088215899994793,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 1384,
+    "network_bytes": 0,
+    "persistent_implemented": 4056,
+    "transient_one_solver": 2080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "ld6",
+  "horizon": "d2",
+  "rounds": 32,
+  "checkpoint": "results/ld6-nnue/E-uniform/ld6-0/checkpoint.pt.gz",
+  "N": 3240,
+  "P": 12,
+  "B": 3228,
+  "max_state_rows": 2292,
+  "types": 60,
+  "states": 5,
+  "width": 6,
+  "widest_forward": 20,
+  "network_parameters": 342784,
+  "network_bytes": 2742272,
+  "full_depth": {
+   "exploit": 0.0030852159446163874,
+   "histories": 22588480,
+   "seconds": 0.14296121200004563,
+   "strategic": 648000
+  },
+  "pinned": null,
+  "modes": {
+   "always": {
+    "exploit": 0.004477651920677311,
+    "histories": 805888792,
+    "seconds": 6.127379087000008,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 157344,
+    "network_bytes": 0,
+    "persistent_implemented": 777120,
+    "transient_one_solver": 550080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.004742911513927028,
+    "histories": 93508480,
+    "seconds": 0.865027001000044,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.015748031496062964,
+    "persistent_required": 157344,
+    "network_bytes": 0,
+    "persistent_implemented": 777120,
+    "transient_one_solver": 550080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.004742911513927056,
+    "histories": 1567297216,
+    "seconds": 12.555322882000155,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 2960,
+    "network_bytes": 0,
+    "persistent_implemented": 777120,
+    "transient_one_solver": 550080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.0045347494334725125,
+    "histories": 1427652784,
+    "seconds": 12.261837427000046,
+    "provider_seconds": 1.412082163998548,
+    "neural_calls": 64,
+    "neural_queries": 320,
+    "neural_batch_max": 5,
+    "forwards": 640,
+    "states_evaluated": 5632,
+    "corrective_frequency": 0.22812500000000002,
+    "persistent_required": 2960,
+    "network_bytes": 2742272,
+    "persistent_implemented": 777120,
+    "transient_one_solver": 550080,
+    "reconstruction_buffer_batch": 155424,
+    "reconstruction_buffer_one_state": 110016,
+    "inference_workspace": 1218560
+   },
+   "init": {
+    "exploit": 0.00450586377155876,
+    "histories": 1594899424,
+    "seconds": 13.392053271000123,
+    "provider_seconds": 1.4650721970008362,
+    "neural_calls": 64,
+    "neural_queries": 320,
+    "neural_batch_max": 5,
+    "forwards": 640,
+    "states_evaluated": 5632,
+    "corrective_frequency": 0.22812500000000002,
+    "persistent_required": 2960,
+    "network_bytes": 2742272,
+    "persistent_implemented": 777120,
+    "transient_one_solver": 550080,
+    "reconstruction_buffer_batch": 155424,
+    "reconstruction_buffer_one_state": 110016,
+    "inference_workspace": 1218560
+   },
+   "values": {
+    "exploit": 0.00481284663688461,
+    "histories": 1746341344,
+    "seconds": 15.64033167499997,
+    "provider_seconds": 1.534688843999902,
+    "neural_calls": 64,
+    "neural_queries": 320,
+    "neural_batch_max": 5,
+    "forwards": 640,
+    "states_evaluated": 5632,
+    "corrective_frequency": 0.696875,
+    "persistent_required": 2960,
+    "network_bytes": 2742272,
+    "persistent_implemented": 777120,
+    "transient_one_solver": 550080,
+    "reconstruction_buffer_batch": 155424,
+    "reconstruction_buffer_one_state": 110016,
+    "inference_workspace": 1218560
+   },
+   "cold-cache": {
+    "exploit": 0.004742911513927056,
+    "histories": 838100656,
+    "seconds": 7.378508983000074,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 2960,
+    "network_bytes": 0,
+    "persistent_implemented": 777120,
+    "transient_one_solver": 550080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "ld6",
+  "horizon": "d4",
+  "rounds": 32,
+  "checkpoint": "results/ld6-nnue/E-uniform/ld6-0/checkpoint.pt.gz",
+  "N": 3240,
+  "P": 132,
+  "B": 3108,
+  "max_state_rows": 1608,
+  "types": 420,
+  "states": 10,
+  "width": 6,
+  "widest_forward": 20,
+  "network_parameters": 342784,
+  "network_bytes": 2742272,
+  "full_depth": {
+   "exploit": 0.0030852159446163874,
+   "histories": 22588480,
+   "seconds": 0.14296121200004563,
+   "strategic": 648000
+  },
+  "pinned": null,
+  "modes": {
+   "always": {
+    "exploit": 0.005154791165165901,
+    "histories": 1471981312,
+    "seconds": 9.610179921000054,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 175584,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.004683046793750256,
+    "histories": 100500976,
+    "seconds": 0.65792128399994,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.24861878453038677,
+    "persistent_required": 175584,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.004683046793750256,
+    "histories": 1100643616,
+    "seconds": 10.307718160999912,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 29920,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.005132266826861687,
+    "histories": 1099837504,
+    "seconds": 8.772858417999942,
+    "provider_seconds": 1.1222950970000056,
+    "neural_calls": 64,
+    "neural_queries": 640,
+    "neural_batch_max": 10,
+    "forwards": 512,
+    "states_evaluated": 4352,
+    "corrective_frequency": 0.43281250000000004,
+    "persistent_required": 29920,
+    "network_bytes": 2742272,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 152544,
+    "reconstruction_buffer_one_state": 77184,
+    "inference_workspace": 1218560
+   },
+   "init": {
+    "exploit": 0.005146022564158914,
+    "histories": 1097245504,
+    "seconds": 8.820384998000009,
+    "provider_seconds": 1.153316004999624,
+    "neural_calls": 64,
+    "neural_queries": 640,
+    "neural_batch_max": 10,
+    "forwards": 512,
+    "states_evaluated": 4352,
+    "corrective_frequency": 0.43281250000000004,
+    "persistent_required": 29920,
+    "network_bytes": 2742272,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 152544,
+    "reconstruction_buffer_one_state": 77184,
+    "inference_workspace": 1218560
+   },
+   "values": {
+    "exploit": 0.004838382147000747,
+    "histories": 1188250624,
+    "seconds": 10.80300803199998,
+    "provider_seconds": 1.2961128719996395,
+    "neural_calls": 64,
+    "neural_queries": 640,
+    "neural_batch_max": 10,
+    "forwards": 512,
+    "states_evaluated": 4352,
+    "corrective_frequency": 1.0,
+    "persistent_required": 29920,
+    "network_bytes": 2742272,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 152544,
+    "reconstruction_buffer_one_state": 77184,
+    "inference_workspace": 1218560
+   },
+   "cold-cache": {
+    "exploit": 0.004683046793750256,
+    "histories": 1086335776,
+    "seconds": 7.705087494999816,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 29920,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "ld6",
+  "horizon": "d4",
+  "rounds": 32,
+  "checkpoint": "results/ld6-nnue/E-quantal/ld6-0/checkpoint.pt.gz",
+  "N": 3240,
+  "P": 132,
+  "B": 3108,
+  "max_state_rows": 1608,
+  "types": 420,
+  "states": 10,
+  "width": 6,
+  "widest_forward": 20,
+  "network_parameters": 342784,
+  "network_bytes": 2742272,
+  "full_depth": {
+   "exploit": 0.0030852159446163874,
+   "histories": 22588480,
+   "seconds": 0.14296121200004563,
+   "strategic": 648000
+  },
+  "pinned": null,
+  "modes": {
+   "always": {
+    "exploit": 0.005154791165165901,
+    "histories": 1471981312,
+    "seconds": 9.484405037999977,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 175584,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.004683046793750256,
+    "histories": 100500976,
+    "seconds": 0.7068752430000131,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.24861878453038677,
+    "persistent_required": 175584,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.004683046793750256,
+    "histories": 1100643616,
+    "seconds": 8.155691755999896,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 29920,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.0051287157440416675,
+    "histories": 1099837504,
+    "seconds": 8.982393328999933,
+    "provider_seconds": 1.126459536999846,
+    "neural_calls": 64,
+    "neural_queries": 640,
+    "neural_batch_max": 10,
+    "forwards": 512,
+    "states_evaluated": 4352,
+    "corrective_frequency": 0.43281250000000004,
+    "persistent_required": 29920,
+    "network_bytes": 2742272,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 152544,
+    "reconstruction_buffer_one_state": 77184,
+    "inference_workspace": 1218560
+   },
+   "init": {
+    "exploit": 0.005127734255408162,
+    "histories": 1099837504,
+    "seconds": 10.883678852000003,
+    "provider_seconds": 1.3271906619993388,
+    "neural_calls": 64,
+    "neural_queries": 640,
+    "neural_batch_max": 10,
+    "forwards": 512,
+    "states_evaluated": 4352,
+    "corrective_frequency": 0.43281250000000004,
+    "persistent_required": 29920,
+    "network_bytes": 2742272,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 152544,
+    "reconstruction_buffer_one_state": 77184,
+    "inference_workspace": 1218560
+   },
+   "values": {
+    "exploit": 0.004898892384119585,
+    "histories": 1190842624,
+    "seconds": 10.0518909540001,
+    "provider_seconds": 1.173977626000351,
+    "neural_calls": 64,
+    "neural_queries": 640,
+    "neural_batch_max": 10,
+    "forwards": 512,
+    "states_evaluated": 4352,
+    "corrective_frequency": 1.0,
+    "persistent_required": 29920,
+    "network_bytes": 2742272,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 152544,
+    "reconstruction_buffer_one_state": 77184,
+    "inference_workspace": 1218560
+   },
+   "cold-cache": {
+    "exploit": 0.004683046793750256,
+    "histories": 1086335776,
+    "seconds": 7.841797061000079,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 29920,
+    "network_bytes": 0,
+    "persistent_implemented": 772320,
+    "transient_one_solver": 385920,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "leduc",
+  "horizon": "d2",
+  "rounds": 1024,
+  "checkpoint": "results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz",
+  "N": 288,
+  "P": 9,
+  "B": 279,
+  "max_state_rows": 114,
+  "types": 48,
+  "states": 8,
+  "width": 3,
+  "widest_forward": 27,
+  "network_parameters": 105182,
+  "network_bytes": 841456,
+  "full_depth": {
+   "exploit": 0.0004372999032951977,
+   "histories": 3964928,
+   "seconds": 0.027259240999683243,
+   "strategic": 29952
+  },
+  "pinned": {
+   "always": {
+    "pinned_loss": 6.149003114456347e-05,
+    "interval": [
+     -0.04286470207014473,
+     -0.04286470207014484
+    ],
+    "replaces_uniform": true
+   },
+   "stored": {
+    "pinned_loss": 6.512618570555379e-05,
+    "interval": [
+     -0.04286833822470562,
+     -0.04286833822470581
+    ],
+    "replaces_uniform": true
+   },
+   "cold": {
+    "pinned_loss": 6.658843462865188e-05,
+    "interval": [
+     -0.04286980047362882,
+     -0.04286980047362883
+    ],
+    "replaces_uniform": true
+   },
+   "check": {
+    "pinned_loss": 0.00010976406292226987,
+    "interval": [
+     -0.04291297610192245,
+     -0.042912976101922504
+    ],
+    "replaces_uniform": true
+   },
+   "init": {
+    "pinned_loss": 0.00012446425387267063,
+    "interval": [
+     -0.042927676292872814,
+     -0.04292767629287285
+    ],
+    "replaces_uniform": true
+   },
+   "values": {
+    "pinned_loss": 0.00014654031493673697,
+    "interval": [
+     -0.04294975235393694,
+     -0.04294975235393695
+    ],
+    "replaces_uniform": true
+   },
+   "cold-cache": {
+    "pinned_loss": 6.658843462865188e-05,
+    "interval": [
+     -0.04286980047362882,
+     -0.04286980047362883
+    ],
+    "replaces_uniform": true
+   }
+  },
+  "modes": {
+   "always": {
+    "exploit": 0.005679789505788669,
+    "histories": 1979740964,
+    "seconds": 13.480747832999896,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 7632,
+    "network_bytes": 0,
+    "persistent_implemented": 34416,
+    "transient_one_solver": 13680,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.00490584220411433,
+    "histories": 414070268,
+    "seconds": 2.2581409519998488,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.697593452235524,
+    "persistent_required": 7632,
+    "network_bytes": 0,
+    "persistent_implemented": 34416,
+    "transient_one_solver": 13680,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.005753555772521672,
+    "histories": 545113346,
+    "seconds": 3.3652780889999576,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 1448,
+    "network_bytes": 0,
+    "persistent_implemented": 34416,
+    "transient_one_solver": 13680,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.0046255923644226635,
+    "histories": 450914924,
+    "seconds": 12.244511271999954,
+    "provider_seconds": 9.330556130001469,
+    "neural_calls": 2048,
+    "neural_queries": 16384,
+    "neural_batch_max": 8,
+    "forwards": 12288,
+    "states_evaluated": 190464,
+    "corrective_frequency": 0.79791259765625,
+    "persistent_required": 1448,
+    "network_bytes": 841456,
+    "persistent_implemented": 34416,
+    "transient_one_solver": 13680,
+    "reconstruction_buffer_batch": 7080,
+    "reconstruction_buffer_one_state": 2736,
+    "inference_workspace": 166968
+   },
+   "init": {
+    "exploit": 0.005022040798670288,
+    "histories": 659294600,
+    "seconds": 12.01735523299999,
+    "provider_seconds": 8.062802534000411,
+    "neural_calls": 2048,
+    "neural_queries": 16384,
+    "neural_batch_max": 8,
+    "forwards": 12288,
+    "states_evaluated": 190464,
+    "corrective_frequency": 0.8626708984375,
+    "persistent_required": 1448,
+    "network_bytes": 841456,
+    "persistent_implemented": 34416,
+    "transient_one_solver": 13680,
+    "reconstruction_buffer_batch": 7080,
+    "reconstruction_buffer_one_state": 2736,
+    "inference_workspace": 166968
+   },
+   "values": {
+    "exploit": 0.0047074597135373375,
+    "histories": 681823340,
+    "seconds": 13.778009064000116,
+    "provider_seconds": 9.554333918996235,
+    "neural_calls": 2048,
+    "neural_queries": 16384,
+    "neural_batch_max": 8,
+    "forwards": 12288,
+    "states_evaluated": 190464,
+    "corrective_frequency": 1.0,
+    "persistent_required": 1448,
+    "network_bytes": 841456,
+    "persistent_implemented": 34416,
+    "transient_one_solver": 13680,
+    "reconstruction_buffer_batch": 7080,
+    "reconstruction_buffer_one_state": 2736,
+    "inference_workspace": 166968
+   },
+   "cold-cache": {
+    "exploit": 0.005753555772521672,
+    "histories": 544496450,
+    "seconds": 3.6754573220000566,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 1448,
+    "network_bytes": 0,
+    "persistent_implemented": 34416,
+    "transient_one_solver": 13680,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "leduc",
+  "horizon": "d4",
+  "rounds": 1024,
+  "checkpoint": "results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz",
+  "N": 288,
+  "P": 90,
+  "B": 198,
+  "max_state_rows": 18,
+  "types": 162,
+  "states": 27,
+  "width": 3,
+  "widest_forward": 27,
+  "network_parameters": 105182,
+  "network_bytes": 841456,
+  "full_depth": {
+   "exploit": 0.0004372999032951977,
+   "histories": 3964928,
+   "seconds": 0.027259240999683243,
+   "strategic": 29952
+  },
+  "pinned": {
+   "always": {
+    "pinned_loss": 0.001383954942963693,
+    "interval": [
+     -0.04418716698196387,
+     -0.04418716698196394
+    ],
+    "replaces_uniform": true
+   },
+   "stored": {
+    "pinned_loss": 0.0013047218408666142,
+    "interval": [
+     -0.044107933879866675,
+     -0.04410793387986678
+    ],
+    "replaces_uniform": true
+   },
+   "cold": {
+    "pinned_loss": 0.0016970714432482867,
+    "interval": [
+     -0.044500283482248514,
+     -0.04450028348224843
+    ],
+    "replaces_uniform": true
+   },
+   "check": {
+    "pinned_loss": 0.0014256150997823194,
+    "interval": [
+     -0.04422882713878243,
+     -0.04422882713878238
+    ],
+    "replaces_uniform": true
+   },
+   "init": {
+    "pinned_loss": 0.0010458456761912524,
+    "interval": [
+     -0.043849057715191285,
+     -0.04384905771519141
+    ],
+    "replaces_uniform": true
+   },
+   "values": {
+    "pinned_loss": 0.0012541665913350444,
+    "interval": [
+     -0.04405737863033517,
+     -0.044057378630335264
+    ],
+    "replaces_uniform": true
+   },
+   "cold-cache": {
+    "pinned_loss": 0.0016970714432482867,
+    "interval": [
+     -0.044500283482248514,
+     -0.04450028348224843
+    ],
+    "replaces_uniform": true
+   }
+  },
+  "modes": {
+   "always": {
+    "exploit": 0.023713604061800675,
+    "histories": 1539486176,
+    "seconds": 10.836871839999958,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 14112,
+    "network_bytes": 0,
+    "persistent_implemented": 33120,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.020263395662600305,
+    "histories": 215189808,
+    "seconds": 1.3163287340000807,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.5224922299569239,
+    "persistent_required": 14112,
+    "network_bytes": 0,
+    "persistent_implemented": 33120,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.021901521418092096,
+    "histories": 294867376,
+    "seconds": 1.8629193839999516,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 11088,
+    "network_bytes": 0,
+    "persistent_implemented": 33120,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.021831321376533146,
+    "histories": 278331168,
+    "seconds": 8.019210403999978,
+    "provider_seconds": 6.19444188499142,
+    "neural_calls": 2048,
+    "neural_queries": 55296,
+    "neural_batch_max": 27,
+    "forwards": 8192,
+    "states_evaluated": 135168,
+    "corrective_frequency": 0.8012333622685185,
+    "persistent_required": 11088,
+    "network_bytes": 841456,
+    "persistent_implemented": 33120,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 6048,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 166968
+   },
+   "init": {
+    "exploit": 0.02143152670243767,
+    "histories": 294559776,
+    "seconds": 7.535947714000031,
+    "provider_seconds": 5.682311327004072,
+    "neural_calls": 2048,
+    "neural_queries": 55296,
+    "neural_batch_max": 27,
+    "forwards": 8192,
+    "states_evaluated": 135168,
+    "corrective_frequency": 0.7960973668981481,
+    "persistent_required": 11088,
+    "network_bytes": 841456,
+    "persistent_implemented": 33120,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 6048,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 166968
+   },
+   "values": {
+    "exploit": 0.025580084574430638,
+    "histories": 319537808,
+    "seconds": 7.922049299999799,
+    "provider_seconds": 5.835107431998722,
+    "neural_calls": 2048,
+    "neural_queries": 55296,
+    "neural_batch_max": 27,
+    "forwards": 8192,
+    "states_evaluated": 135168,
+    "corrective_frequency": 0.9999457465277778,
+    "persistent_required": 11088,
+    "network_bytes": 841456,
+    "persistent_implemented": 33120,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 6048,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 166968
+   },
+   "cold-cache": {
+    "exploit": 0.021901521418092096,
+    "histories": 292334512,
+    "seconds": 2.123717096000064,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 11088,
+    "network_bytes": 0,
+    "persistent_implemented": 33120,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "leduc",
+  "horizon": "d5",
+  "rounds": 1024,
+  "checkpoint": "results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz",
+  "N": 288,
+  "P": 171,
+  "B": 117,
+  "max_state_rows": 9,
+  "types": 144,
+  "states": 24,
+  "width": 3,
+  "widest_forward": 24,
+  "network_parameters": 105182,
+  "network_bytes": 841456,
+  "full_depth": {
+   "exploit": 0.0004372999032951977,
+   "histories": 3964928,
+   "seconds": 0.027259240999683243,
+   "strategic": 29952
+  },
+  "pinned": {
+   "always": {
+    "pinned_loss": 0.0011142170846284924,
+    "interval": [
+     -0.0439174291236286,
+     -0.043917429123628636
+    ],
+    "replaces_uniform": true
+   },
+   "stored": {
+    "pinned_loss": 0.001053012031662963,
+    "interval": [
+     -0.04385622407066318,
+     -0.043856224070663086
+    ],
+    "replaces_uniform": true
+   },
+   "cold": {
+    "pinned_loss": 0.0010117417421946148,
+    "interval": [
+     -0.04381495378119478,
+     -0.043814953781194814
+    ],
+    "replaces_uniform": true
+   },
+   "check": {
+    "pinned_loss": 0.0009592150452233592,
+    "interval": [
+     -0.043762427084223586,
+     -0.043762427084223586
+    ],
+    "replaces_uniform": true
+   },
+   "init": {
+    "pinned_loss": 0.0006861729859086937,
+    "interval": [
+     -0.04348938502490884,
+     -0.0434893850249088
+    ],
+    "replaces_uniform": true
+   },
+   "values": {
+    "pinned_loss": 0.0012445606908327092,
+    "interval": [
+     -0.04404777272983294,
+     -0.0440477727298329
+    ],
+    "replaces_uniform": true
+   },
+   "cold-cache": {
+    "pinned_loss": 0.0010117417421946148,
+    "interval": [
+     -0.04381495378119478,
+     -0.043814953781194814
+    ],
+    "replaces_uniform": true
+   }
+  },
+  "modes": {
+   "always": {
+    "exploit": 0.015954546055125283,
+    "histories": 960528800,
+    "seconds": 6.322165305999988,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 20592,
+    "network_bytes": 0,
+    "persistent_implemented": 31824,
+    "transient_one_solver": 1080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.014925408543316303,
+    "histories": 88287824,
+    "seconds": 0.5401913030000287,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.35425126122800543,
+    "persistent_required": 20592,
+    "network_bytes": 0,
+    "persistent_implemented": 31824,
+    "transient_one_solver": 1080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.016514111458192496,
+    "histories": 136031216,
+    "seconds": 0.9300987990000067,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 19320,
+    "network_bytes": 0,
+    "persistent_implemented": 31824,
+    "transient_one_solver": 1080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.014751541245324646,
+    "histories": 106030880,
+    "seconds": 5.465988272999994,
+    "provider_seconds": 4.604408378003654,
+    "neural_calls": 2048,
+    "neural_queries": 49152,
+    "neural_batch_max": 24,
+    "forwards": 6144,
+    "states_evaluated": 79872,
+    "corrective_frequency": 0.57391357421875,
+    "persistent_required": 19320,
+    "network_bytes": 841456,
+    "persistent_implemented": 31824,
+    "transient_one_solver": 1080,
+    "reconstruction_buffer_batch": 3960,
+    "reconstruction_buffer_one_state": 216,
+    "inference_workspace": 148416
+   },
+   "init": {
+    "exploit": 0.014688214952723915,
+    "histories": 116002944,
+    "seconds": 5.3205828870000005,
+    "provider_seconds": 4.4359681149994685,
+    "neural_calls": 2048,
+    "neural_queries": 49152,
+    "neural_batch_max": 24,
+    "forwards": 6144,
+    "states_evaluated": 79872,
+    "corrective_frequency": 0.5774739583333333,
+    "persistent_required": 19320,
+    "network_bytes": 841456,
+    "persistent_implemented": 31824,
+    "transient_one_solver": 1080,
+    "reconstruction_buffer_batch": 3960,
+    "reconstruction_buffer_one_state": 216,
+    "inference_workspace": 148416
+   },
+   "values": {
+    "exploit": 0.016901586719782456,
+    "histories": 138419280,
+    "seconds": 6.788595686000008,
+    "provider_seconds": 5.62845176699966,
+    "neural_calls": 2048,
+    "neural_queries": 49152,
+    "neural_batch_max": 24,
+    "forwards": 6144,
+    "states_evaluated": 79872,
+    "corrective_frequency": 0.99652099609375,
+    "persistent_required": 19320,
+    "network_bytes": 841456,
+    "persistent_implemented": 31824,
+    "transient_one_solver": 1080,
+    "reconstruction_buffer_batch": 3960,
+    "reconstruction_buffer_one_state": 216,
+    "inference_workspace": 148416
+   },
+   "cold-cache": {
+    "exploit": 0.016514111458192496,
+    "histories": 127035632,
+    "seconds": 0.770874176999996,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 19320,
+    "network_bytes": 0,
+    "persistent_implemented": 31824,
+    "transient_one_solver": 1080,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "leduc",
+  "horizon": "round",
+  "rounds": 1024,
+  "checkpoint": "results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz",
+  "N": 288,
+  "P": 18,
+  "B": 270,
+  "max_state_rows": 18,
+  "types": 90,
+  "states": 15,
+  "width": 3,
+  "widest_forward": 30,
+  "network_parameters": 105182,
+  "network_bytes": 841456,
+  "full_depth": {
+   "exploit": 0.0004372999032951977,
+   "histories": 3964928,
+   "seconds": 0.027259240999683243,
+   "strategic": 29952
+  },
+  "pinned": {
+   "always": {
+    "pinned_loss": 0.0002934362166030699,
+    "interval": [
+     -0.04309664825560332,
+     -0.04309664825560323
+    ],
+    "replaces_uniform": true
+   },
+   "stored": {
+    "pinned_loss": 0.0002676789822724304,
+    "interval": [
+     -0.043070891021272595,
+     -0.0430708910212728
+    ],
+    "replaces_uniform": true
+   },
+   "cold": {
+    "pinned_loss": 0.00018565071733844113,
+    "interval": [
+     -0.04298886275633858,
+     -0.042988862756338536
+    ],
+    "replaces_uniform": true
+   },
+   "check": {
+    "pinned_loss": 0.0002798011403929504,
+    "interval": [
+     -0.04308301317939317,
+     -0.043083013179393045
+    ],
+    "replaces_uniform": true
+   },
+   "init": {
+    "pinned_loss": 0.00042449076496905297,
+    "interval": [
+     -0.043227702803969176,
+     -0.043227702803969224
+    ],
+    "replaces_uniform": true
+   },
+   "values": {
+    "pinned_loss": 0.0003737373526347468,
+    "interval": [
+     -0.04317694939163486,
+     -0.043176949391634925
+    ],
+    "replaces_uniform": true
+   },
+   "cold-cache": {
+    "pinned_loss": 0.00018565071733844113,
+    "interval": [
+     -0.04298886275633858,
+     -0.042988862756338536
+    ],
+    "replaces_uniform": true
+   }
+  },
+  "modes": {
+   "always": {
+    "exploit": 0.006310332281464624,
+    "histories": 1894963808,
+    "seconds": 11.988965152999981,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 8352,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.006013516320329829,
+    "histories": 387952208,
+    "seconds": 2.176128758999994,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.7302843740838464,
+    "persistent_required": 8352,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.005837728901977937,
+    "histories": 478851248,
+    "seconds": 2.7125056879999647,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 2832,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.005855864630739744,
+    "histories": 465028448,
+    "seconds": 10.229202278999992,
+    "provider_seconds": 7.2941765960069915,
+    "neural_calls": 2048,
+    "neural_queries": 30720,
+    "neural_batch_max": 15,
+    "forwards": 8192,
+    "states_evaluated": 184320,
+    "corrective_frequency": 0.9222005208333334,
+    "persistent_required": 2832,
+    "network_bytes": 841456,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 7200,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 185520
+   },
+   "init": {
+    "exploit": 0.006719246753116321,
+    "histories": 512776688,
+    "seconds": 11.795631299000206,
+    "provider_seconds": 8.32847054199783,
+    "neural_calls": 2048,
+    "neural_queries": 30720,
+    "neural_batch_max": 15,
+    "forwards": 8192,
+    "states_evaluated": 184320,
+    "corrective_frequency": 0.9127278645833333,
+    "persistent_required": 2832,
+    "network_bytes": 841456,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 7200,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 185520
+   },
+   "values": {
+    "exploit": 0.0068183942682432455,
+    "histories": 544617008,
+    "seconds": 9.587792142999888,
+    "provider_seconds": 6.387716284996486,
+    "neural_calls": 2048,
+    "neural_queries": 30720,
+    "neural_batch_max": 15,
+    "forwards": 8192,
+    "states_evaluated": 184320,
+    "corrective_frequency": 0.9999674479166667,
+    "persistent_required": 2832,
+    "network_bytes": 841456,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 7200,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 185520
+   },
+   "cold-cache": {
+    "exploit": 0.005837728901977937,
+    "histories": 478459568,
+    "seconds": 3.7177076739999393,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 2832,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ },
+ {
+  "game": "leduc",
+  "horizon": "round",
+  "rounds": 1024,
+  "checkpoint": "results/negamix-nnue/q3/A-equal-t1e-4/leduc-0/checkpoint.pt.gz",
+  "N": 288,
+  "P": 18,
+  "B": 270,
+  "max_state_rows": 18,
+  "types": 90,
+  "states": 15,
+  "width": 3,
+  "widest_forward": 30,
+  "network_parameters": 105182,
+  "network_bytes": 841456,
+  "full_depth": {
+   "exploit": 0.0004372999032951977,
+   "histories": 3964928,
+   "seconds": 0.027259240999683243,
+   "strategic": 29952
+  },
+  "pinned": {
+   "always": {
+    "pinned_loss": 0.0002934362166030699,
+    "interval": [
+     -0.04309664825560332,
+     -0.04309664825560323
+    ],
+    "replaces_uniform": true
+   },
+   "stored": {
+    "pinned_loss": 0.0002676789822724304,
+    "interval": [
+     -0.043070891021272595,
+     -0.0430708910212728
+    ],
+    "replaces_uniform": true
+   },
+   "cold": {
+    "pinned_loss": 0.00018565071733844113,
+    "interval": [
+     -0.04298886275633858,
+     -0.042988862756338536
+    ],
+    "replaces_uniform": true
+   },
+   "check": {
+    "pinned_loss": 0.00023905839566604886,
+    "interval": [
+     -0.04304227043466614,
+     -0.043042270434666095
+    ],
+    "replaces_uniform": true
+   },
+   "init": {
+    "pinned_loss": 0.0003288398045030935,
+    "interval": [
+     -0.043132051843503195,
+     -0.04313205184350324
+    ],
+    "replaces_uniform": true
+   },
+   "values": {
+    "pinned_loss": 0.00030192078488195523,
+    "interval": [
+     -0.04310513282388206,
+     -0.04310513282388205
+    ],
+    "replaces_uniform": true
+   },
+   "cold-cache": {
+    "pinned_loss": 0.00018565071733844113,
+    "interval": [
+     -0.04298886275633858,
+     -0.042988862756338536
+    ],
+    "replaces_uniform": true
+   }
+  },
+  "modes": {
+   "always": {
+    "exploit": 0.006310332281464624,
+    "histories": 1894963808,
+    "seconds": 13.291600881000022,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 8352,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "stored": {
+    "exploit": 0.006013516320329829,
+    "histories": 387952208,
+    "seconds": 2.5397888649999913,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": 0.7302843740838464,
+    "persistent_required": 8352,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "cold": {
+    "exploit": 0.005837728901977937,
+    "histories": 478851248,
+    "seconds": 3.3652443060000223,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 2832,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   },
+   "check": {
+    "exploit": 0.006253568353142665,
+    "histories": 459695888,
+    "seconds": 8.544303728999921,
+    "provider_seconds": 5.881129312001121,
+    "neural_calls": 2048,
+    "neural_queries": 30720,
+    "neural_batch_max": 15,
+    "forwards": 8192,
+    "states_evaluated": 184320,
+    "corrective_frequency": 0.9043619791666666,
+    "persistent_required": 2832,
+    "network_bytes": 841456,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 7200,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 185520
+   },
+   "init": {
+    "exploit": 0.007323885583391948,
+    "histories": 515073728,
+    "seconds": 9.144257959000015,
+    "provider_seconds": 6.083361725999339,
+    "neural_calls": 2048,
+    "neural_queries": 30720,
+    "neural_batch_max": 15,
+    "forwards": 8192,
+    "states_evaluated": 184320,
+    "corrective_frequency": 0.9032877604166667,
+    "persistent_required": 2832,
+    "network_bytes": 841456,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 7200,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 185520
+   },
+   "values": {
+    "exploit": 0.0068697147315012995,
+    "histories": 549047888,
+    "seconds": 11.18521561800003,
+    "provider_seconds": 7.378256076999605,
+    "neural_calls": 2048,
+    "neural_queries": 30720,
+    "neural_batch_max": 15,
+    "forwards": 8192,
+    "states_evaluated": 184320,
+    "corrective_frequency": 0.9990885416666667,
+    "persistent_required": 2832,
+    "network_bytes": 841456,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 7200,
+    "reconstruction_buffer_one_state": 432,
+    "inference_workspace": 185520
+   },
+   "cold-cache": {
+    "exploit": 0.005837728901977937,
+    "histories": 478459568,
+    "seconds": 2.9567623059999733,
+    "provider_seconds": 0.0,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "forwards": 0,
+    "states_evaluated": 0,
+    "corrective_frequency": null,
+    "persistent_required": 2832,
+    "network_bytes": 0,
+    "persistent_implemented": 34272,
+    "transient_one_solver": 2160,
+    "reconstruction_buffer_batch": 0,
+    "reconstruction_buffer_one_state": 0,
+    "inference_workspace": 0
+   }
+  }
+ }
+]
