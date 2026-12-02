@@ -1731,6 +1731,77 @@ The dataset, target semantics, checkpoint format and evaluator interface are spe
   - The network itself (2.6 MiB) exceeds both.
 - **What a bounded-memory version would need** (left to S8): a streaming exact check that evaluates the composed continuation public state by public state, keeping only the path, and generates the network's continuation on the fly.
 
+### S7e. Optimizer-compatible warm starts (`warm_starts.py`, `s7e/warm-*.json`, `s7c/*-warm.json`)
+
+**Setting.**
+- PDCFR+ is unchanged. Only the initial state of the fresh corrective nested solve differs.
+- **Offline.** Held-out S7a contexts where the network's candidate π fails the exact check (initial gap > τ). The corrective solve uses the S4 fixed rule: checks at n0, 2·n0, … up to 256 iterations (LD6: n0 = 4, at most 32), τ = 1e-2.
+- **Variants.** Each solve starts from one of five states:
+  - cold;
+  - policy (S6 "init"): current = π;
+  - compat-k, k = 1, 4, 16: current = π, regrets k·G(I)·π(·|I) and the iteration clock offset by k. G(I) is the L1 instantaneous regret of row I under π at the context's ranges.
+- **Why the clock offset.** At clock 0 the PDCFR+ discount is d(0) = 0, so any initial regret is erased by the first update.
+- **Separating the two qualities.** The initial gap measures equilibrium-policy accuracy. The work to acceptance (nested history visits, including compat's extra typed pass per seat) measures optimizer-state quality. To separate them, π also comes from a controlled source: the exact target continuation mixed with uniform (λ = 0.02, 0.1).
+- **In search** (`s7_repeat.py --modes init,compat4,compat16 --suffix=-warm`): the S6b configurations with the network's candidate as the warm start of every corrective solve (`adaptive` keys `regret_scale`, `clock`), at the same τ.
+
+**Initialization conditions.**
+
+| Variant | Initial current | Regrets | Innovation | Average | Clock | Nonnegative regrets | Zero initial average | Discount-clock consistency | Covered by the PDCFR+ convergence analysis |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cold | uniform | 0 | 0 | 0 | 0 (t = 1, 2, …) | yes | yes | yes | yes (the standard fresh start) |
+| policy (S6 init) | π | 0 | 0 | 0 | 0 | yes | yes | yes | Formally yes: it is cold with a different first iterate, which the bound does not depend on. Its regrets carry no information about π, so π is forgotten after one update. |
+| compat-k | π | k·G(I)·π(·\|I) | 0 | 0 | k (t = k + 1, …) | yes | yes | **no**: the regrets claim k iterations of history that never happened, and the discounts d(k), d(k + 1), … weight a fabricated sum | **no**: the bound assumes regrets accumulated by the solver's own iterations from zero at t = 1. No guarantee is claimed; the exact acceptance check is the only safeguard. |
+| learned regret or innovation | – | – | – | – | – | – | – | – | **Not done.** Regret and innovation are trajectory- and clock-dependent optimizer state, not functions of (public state, ranges). The S7a targets store only converged averages and values. A head predicting that state would need targets from snapshots of nested solves at stated clocks: a new dataset and architecture, outside S7's constraints. Compat-k is the cheapest optimizer-consistent construction from the existing policy head. |
+
+**The never-accept limit is kept and tested** (`test_s7`): with tolerance 0, every warm-started solve, offline (policy and compat-16) and in search (compat-16), runs to its maximum and nothing is accepted. A warm start never changes how a result is accepted or used, and with `regret_scale` 0 and `clock` 0 the search reproduces S6's policy init bitwise.
+
+**Offline results** (work relative to cold, summed over contexts; solves that end exhausted, i.e. gap > τ at the maximum, in brackets; cold is never exhausted):
+
+| Game, cut | Initial policy | Contexts | Initial gap q50 | Policy only (S6) | Compat k = 1 | k = 4 | k = 16 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leduc (4 cuts) | original network | 240 | 0.31 BB (q90 2.0) | 1.03 | 1.08 | 1.15 (3) | **1.96 (27)** |
+| Leduc | mixed network | 240 | 0.17 BB (q90 0.72) | 1.18 | 1.17 | **0.92** | 1.20 (4) |
+| Leduc | target + 2% uniform | 240 | 0.031 BB | 1.16 | 1.16 | 1.05 | **0.84** |
+| Leduc | target + 10% uniform | 240 | 0.17 BB | 1.13 | 1.07 | 0.94 | **0.74** |
+| LD6 d2 (obs 2) | original network | 60 | 0.39 | 1.08 | **0.66 (3)** | 0.99 (14) | 1.12 (58) |
+| LD6 d2 | target + 2% uniform | 60 | 0.023 | 1.10 (**46**) | 0.75 | 0.48 | **0.46** |
+| LD6 d2 | target + 10% uniform | 60 | 0.12 | 1.10 (1) | 0.77 (10) | 0.49 | **0.35** |
+| LD6 d4 (obs 4) | original network | 60 | 0.19 | 0.98 | 0.74 | 0.70 | **0.65** |
+| LD6 d4 | target + 2% uniform | 60 | 0.012 | 1.00 | 0.87 | 0.71 | **0.23** |
+| LD6 d4 | target + 10% uniform | 60 | 0.062 | 1.00 | 0.87 | 0.71 | **0.23** |
+
+**In search** (S6b configurations, seed 0; histories ÷ S6 cold; the share of S6's stored-continuation advantage recovered in brackets, as in S7c; deployed exploitability in milli; S6 cold deploys LD6 4.74 / 4.68, Leduc 5.84 / 5.75 / 21.9 / 16.5):
+
+| Game, cut | Network | Check (cold correction) | Policy init (S6) | Compat k = 4 | Compat k = 16 |
+| --- | --- | --- | --- | --- | --- |
+| LD6 d2 | original | 0.91 (+0.09) | 1.02 | 0.85 (+0.16) | 1.05; **69 exhausted, 18.3 milli** |
+| LD6 d2 | mixed | 0.94 (+0.06) | 0.71 (+0.31) | **0.59 (+0.44)**; deploys **7.86 milli** | 0.64 (+0.39); 6 exhausted |
+| LD6 d4 | original | 1.00 | 1.00 | 0.73 (+0.30) | 0.58 (+0.46) |
+| LD6 d4 | mixed | 1.03 | 1.08 | 0.78 (+0.24) | **0.36 (+0.70)**; 4.93 milli |
+| Leduc round / d2 / d4 / d5 | original | 0.97 / 0.83 / 0.94 / 0.78 | 1.07 / 1.21 / 1.00 / 0.85 | 0.99 / 1.07 / 1.04 / 0.93 | 1.40 / 1.22 / 1.98 / 1.87; 2,214 / 351 / 3,597 / 1,357 exhausted |
+| Leduc round / d2 / d4 / d5 | mixed | 1.02 / 1.01 / 1.01 / 1.03 | 1.08 / 1.14 / 1.11 / 1.08 | **0.86 / 0.94 / 0.90** / 1.04 | 1.00 / 0.96 / 1.39 / 1.51; 43 / 57 / 390 / 173 exhausted |
+
+Every row is exact under the same rule: each evaluation is accepted at τ or, at the maximum, used and counted as exhausted (S5-0 semantics), exactly as in S4–S6.
+
+**S7e findings.**
+- **Policy-only warm starts (S6 init) do not help offline** (Leduc 1.03–1.21×, LD6 0.98–1.10×).
+  - The policy is forgotten after one update: d(0) = 0 erases the regrets and the next current policy is rebuilt from π's own instantaneous regrets.
+  - From a near-exact π this can be **worse than cold**. At LD6 d2 with target + 2% uniform, 46 of 60 policy-only solves exhaust 32 iterations that cold accepts: π's instantaneous regrets are near zero, so the second iterate follows their noise.
+  - The in-search exception (LD6 d2 mixed, 0.71) is one configuration of eight.
+- **Compatible regrets (compat-k) make π persist** (p ∝ k·G·π ∝ π). The saving grows with π's accuracy and with k:
+  - from target + 10% uniform: Leduc 0.74, LD6 0.35 (d2) and 0.23 (d4) at k = 16;
+  - from the networks' own candidates: best k = 4 in Leduc (mixed, 0.92), k = 1 at LD6 d2 (0.66) and k = 16 at LD6 d4 (0.65).
+- **The scale must match π's accuracy.** A strong prior on an inaccurate π is the worst case:
+  - offline, the original Leduc network with k = 16 needs 1.96× the work, with 11% exhausted, and LD6 d2 network k = 16 exhausts 58 of 60 solves;
+  - in search, k = 16 exhausts thousands of Leduc evaluations, and 69 at LD6 d2 with the original network, where the deployed exploitability rises to 18.3 milli.
+- **Equilibrium-policy accuracy and optimizer-state quality are different things.** Lower initial gaps do not imply less work, and they move in opposite directions under k when π is inaccurate.
+- **Primary S7c target, partly met through S7e.** With the search-trained (mixed) LD6 network, compat warm starts cut the corrective work to **0.36× (d4, k = 16)** and **0.59× (d2, k = 4)** of cold. That recovers **70% and 44% of S6's stored-continuation advantage** (S6 stored: 0.09 / 0.06 of cold), against at most +0.21 in S7c (values mode) and +0.11 in check mode. This combines S7b's training (the mixed network) with S7e's optimizer state: with the original network the best is 0.58 (d4, +0.46).
+- **Caveat.**
+  - At LD6 d2 mixed k = 4, every evaluation is accepted at τ, but the deployed exploitability after 32 outer rounds is 7.86 milli against 4.5–5.0 for the other modes.
+  - τ bounds each local conditional gap. It does not bound the outer trajectory, which changes with the selected ε-equilibria.
+  - A single seed is measured, so this is recorded and not explained away.
+- **Compat-k is outside the convergence analysis** (discount-clock consistency fails). Its use rests on the exact acceptance check alone.
+
 ## Reproduce
 
 ```bash
@@ -1768,6 +1839,8 @@ for s in 0 42; do for a in original eq search mixed weighted mixed-br; do python
 python training/selection_diagnostic.py; python training/selection_diagnostic.py --memorize
 for a in original eq mixed weighted mixed-br; do python training/s7_repeat.py --game leduc --seed 0 --arm $a --deploy; done   # S7c (LD6 likewise)
 for g in leduc ld6; do for a in original mixed; do python training/window_correction.py --game $g --arm $a --per-case 24; done; done   # S7d
+for g in leduc ld6; do python training/warm_starts.py --game $g --arm original; done; python training/warm_starts.py --game leduc --arm mixed   # S7e offline (LD6 ~15 min)
+for g in leduc ld6; do for a in original mixed; do python training/s7_repeat.py --game $g --seed 0 --arm $a --modes init,compat4,compat16 --suffix=-warm; done; done   # S7e in search
 python training/report_native_search_s7.py "$out"        # s7/report.md
 (cd training && python -m unittest test_s7)
 ```

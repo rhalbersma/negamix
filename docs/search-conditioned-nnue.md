@@ -9,6 +9,7 @@ This document specifies the S7 interfaces of `claude/native-search-s7` (see `doc
 | Context **provenance**: the search trajectories (outer PDCFR+ iterates of the native depth-limited search, fixed S4 rule) | **Yes**: contexts are the ranges an outer PDCFR+ (α 2.3, β 0, γ 5, alternating) produces. A B/BH run generates its own contexts by driving the same native search with its own outer optimizer and recording them with the same observer (`Search.set_observer`). |
 | Target **solver**: nested PDCFR+ from a fresh state to a stated residual gap | **Partly**: the solver is PDCFR+, but the target is defined solver-independently (an ε-equilibrium of the boundary state's continuation game at the context's ranges, with its exact residual gap). Any exact local solver (LP, another CFR) can replace it, provided it records the residual. |
 | Dataset **format**, target **semantics**, split rules | No |
+| S7e warm-start state (compatible regrets k·G·π, clock offset) | **Yes**: it fabricates PDCFR+ regrets and its discount clock; another optimizer needs its own construction. The policy init alone is optimizer-agnostic. |
 | Network architecture, checkpoint format, training code (`search_training.Trainer`) | No (the recipe is #64/#71's Adam recipe; it does not involve the strategic optimizer) |
 | Evaluator interface (`neural_boundary.FrozenNetwork`, `Provider`, `Search.set_neural`) and exact checks (`Local.check`) | No |
 
@@ -105,6 +106,7 @@ For a context (cut, boundary state b, ranges x_0, x_1):
   - `.check(obs, r0, r1, policy)` returns the exact conditional gap, typed best-response values (`values*`), on-policy values (`onpolicy*`) and masses.
   - `.solve(obs, r0, r1, iterations, tolerance, check, init_policy, regret_scale, clock)` is a fresh nested PDCFR+ solve with optional S7e warm start.
   - `.rows()` gives each boundary state's local rows.
+- **Warm starts (S7e):** `Local.solve(..., init_policy, regret_scale k, clock t0)` and the search's `adaptive` keys `regret_scale`, `clock` (with `neural_init`) start the corrective PDCFR+ solve from current = π, regrets k·G(I)·π(·|I) (G the L1 instantaneous regret of row I under π; one extra typed pass per seat, counted in `nested_histories`) and the iteration clock at t0. Average and innovation start at 0. k = 0, t0 = 0 is S6's policy init. This is the only optimizer-specific part of the evaluator interface (it fabricates PDCFR+ state); acceptance is unchanged.
 - **Observer:** `Search.set_observer(fn)` sees every seat-update batch: the state, observation and raw ranges.
 - **Window corrector (S7d):** `ns.window_correct(game, cut, obs, r0, r1, inner, iterations, provider)` runs PDCFR+ on the boundary state's subtree above the horizon `inner`, valued by `provider(queries) -> [(v0, v1)]`. It returns the window policy, its rows and the inner states with their ranges. Acceptance is never inside it: compose and call `Local.check`.
 

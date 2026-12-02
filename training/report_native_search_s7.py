@@ -245,8 +245,8 @@ def report(root):
     lines += s7b(root, 's7b/recipe-v1', '## S7b (negative): first recipe (one batch per fit, lr 1e-4 to 7.7e-5)')
     lines += s7c(root)
     lines += s7d(root)
-    lines += s7f(root)
     lines += s7e(root)
+    lines += s7f(root)
     for extra in ('s7b.md', 's7c.md', 's7d.md', 's7e.md', 's7f.md'):
         p = root/'s7'/extra
         if p.exists():
