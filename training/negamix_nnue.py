@@ -143,6 +143,32 @@ def weighted_mean(x, weight):
     return (x*weight).sum()/safe_z
 
 
+def relative_logit_loss(policy_logits, target_log, row_weight, delta=1.0):
+    """Shift-invariant supervision of relative log-probabilities.
+
+    For each supervised row (state, acting player, type) let S be the legal actions whose target probability is
+    strictly positive (finite log target). Exact zeros (-inf) and illegal actions are masked: no finite target is
+    invented for them. With c(x) = x - mean_S x the loss compares centered logits with centered target
+    log-probabilities, which equals comparing log-probability ratios and is invariant to additive logit shifts
+    (logits and log-softmax give the same value). Rows with |S| < 2 carry no relative information.
+
+    Normalization: Huber (delta = 1 nat, the value-loss convention), averaged over valid (row, action) pairs, so a
+    single nat of relative log-probability error costs about as much as one unit of the other losses, and the
+    gradient of a far-off rare-action logit is bounded instead of growing with the error (log ratios of 40 nats
+    occur in Leduc's teacher)."""
+    valid = torch.isfinite(target_log) & (row_weight[..., None] > 0)
+    count = valid.sum(dim=-1, keepdim=True)
+    usable = valid & (count >= 2)
+    n = count.clamp_min(1)
+    z = torch.where(usable, policy_logits, torch.zeros_like(policy_logits))
+    t = torch.where(usable, target_log, torch.zeros_like(policy_logits))
+    cz = z - z.sum(dim=-1, keepdim=True)/n
+    ct = t - t.sum(dim=-1, keepdim=True)/n
+    err = F.huber_loss(cz, ct, reduction='none', delta=delta)
+    pairs = usable.sum()
+    return torch.where(usable, err, torch.zeros_like(err)).sum()/pairs.clamp_min(1)
+
+
 def playing_loss(out, target_belief, target_values, target_policy, belief_weight, value_weight, policy_weight,
                  lambdas=(1.0, 1.0, 1.0), huber_delta=1.0):
     """Three primary losses, each normalized over its valid targets.

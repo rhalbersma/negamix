@@ -59,6 +59,13 @@ def tensors(run):
         out.update({f'target.{k}': v for k, v in t.items()})
         out['target.log_reach'] = torch.as_tensor(snap.log_reach) if hasattr(snap, 'log_reach') else torch.as_tensor(
             run.game.inputs(snap.sigma))
+        out['target.perturbed_policy'] = torch.as_tensor(snap.sigma)          # perturbation probabilities applied
+        if getattr(snap, 'log_joint', None) is not None:
+            out['target.log_joint'] = torch.as_tensor(snap.log_joint)
+        values = getattr(snap, 'action_values', None)
+        if values is not None:                                              # quantal action values and definedness
+            out['target.action_values'] = torch.as_tensor(values[0])
+            out['target.action_values_defined'] = torch.as_tensor(values[1])
     return out
 
 
@@ -114,6 +121,9 @@ def main():
     parser.add_argument('--checkpoint', type=Path, help='materialized checkpoint; omit for random initialization')
     parser.add_argument('--phase', default='D')
     parser.add_argument('--tremble', type=float, default=0.)
+    parser.add_argument('--perturbation', default='uniform')
+    parser.add_argument('--tau', type=float, default=0.)
+    parser.add_argument('--logspace', action='store_true')
     parser.add_argument('--fits', type=int, default=16)
     parser.add_argument('--chart', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -124,7 +134,8 @@ def main():
         with gzip.open(args.checkpoint, 'rb') as s:
             setup = Setup(**torch.load(s, weights_only=False)['setup'])
     else:
-        setup = Setup(args.phase, tremble=args.tremble)
+        setup = Setup(args.phase, tremble=args.tremble, perturbation=args.perturbation, tau=args.tau,
+                      logspace=args.logspace)
     report = window(args.checkpoint, args.game, args.seed, setup, args.chart, args.fits, args.checkpoint is None)
     bitwise = all(not r['tensor_mismatches'] and not r['row_mismatches'] for r in report) and len(report) == args.fits
     source = None if args.checkpoint is None else saved_topology(args.checkpoint)

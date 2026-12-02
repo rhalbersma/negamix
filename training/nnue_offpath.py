@@ -24,7 +24,8 @@ import torch
 
 from closed_loop_cfr import Experiment
 from generic_neural_tree import policy
-from nnue_loop import NNUELoop, Setup, Targets, deployed_policy, snapshot_targets
+from nnue_loop import NNUELoop, Setup, Targets, deployed_policy, deployed_policy_log, snapshot_targets
+from perturbation import action_values
 
 
 def analyse(path, top=12):
@@ -35,12 +36,23 @@ def analyse(path, top=12):
     run.state = data['state']
     game, net = run.game, run.playing
     eps = run.setup.tremble
-    teacher = snapshot_targets(game, run.snapshot_policy(), eps)          # phase E: the current iterate
+    setup = run.setup
+    teacher = snapshot_targets(game, run.snapshot_policy(), eps, setup)          # phase E: the current iterate
     tens = teacher.tensors(game)
     contexts = {}
-    for mode in ('snapshot', 'own', 'learned'):
-        p, out = deployed_policy(game, net, mode, tens['ranges'], eps)
-        contexts[mode] = dict(policy=p, out=out, exploit=run.backend.exploit(p))
+    if setup.classic():
+        for mode in ('snapshot', 'own', 'learned'):
+            p, out = deployed_policy(game, net, mode, tens['ranges'], eps)
+            contexts[mode] = dict(policy=p, out=out, exploit=run.backend.exploit(p))
+    else:                       # the same per-context action-value sources as `measure_perturbed`
+        values = teacher.action_values
+        auto = values
+        if setup.perturbation == 'quantal' and setup.q_source == 'self':
+            _, learned = deployed_policy_log(game, net, 'learned', setup, values=values)
+            auto = action_values(game, np.exp(learned['log_policy_rows']))
+        for mode in ('snapshot', 'own', 'learned'):
+            p, out = deployed_policy_log(game, net, mode, setup, tens['ranges'], values if mode == 'snapshot' else auto)
+            contexts[mode] = dict(policy=p, out=out, exploit=run.backend.exploit(p))
     own_targets = Targets(game, contexts['own']['policy'])
     reach_teacher = game.inputs(teacher.sigma)*teacher.type_mask
     reach_own = game.inputs(contexts['own']['policy'])*teacher.type_mask
