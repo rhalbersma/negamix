@@ -8,8 +8,9 @@ from negamix_cpp import LeducSoG
 
 
 class NativeSoG:
-    def __init__(self, network):
+    def __init__(self, network, *, learned=False):
         self.network = network
+        self.learned = learned
         self.solver = LeducSoG()
 
     def evaluate(self, budget, seed, *, record=False):
@@ -17,7 +18,7 @@ class NativeSoG:
         # seed only when the corresponding public resolve actually runs.
         streams = [np.random.default_rng(np.random.SeedSequence((seed, hero))).integers(
             2**30, size=self.solver.observations).tolist() for hero in (0, 1)] if budget else [[], []]
-        policy, work, trace = self.solver.evaluate(self.network, budget, streams, record)
+        policy, work, trace = self.solver.evaluate(self.network, budget, streams, record, self.learned)
         if record:
             return policy, SimpleNamespace(**work), trace
         return policy, SimpleNamespace(**work)

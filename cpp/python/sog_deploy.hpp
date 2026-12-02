@@ -32,13 +32,14 @@ inline void bind_sog_deploy(py::module_& module) {
         .def(py::init<>())
         .def_property_readonly("observations", &LeducSoG::observations)
         .def("evaluate", [](const LeducSoG& solver, LeducNNUE& network, int budget,
-                            const LeducSoG::Seeds& seeds, bool record) {
-            auto out = solver.evaluate(network, budget, seeds, record);
+                            const LeducSoG::Seeds& seeds, bool record, bool learned) {
+            auto out = solver.evaluate(network, budget, seeds, record, learned ?
+                                       LeducNNUE::Belief::learned : LeducNNUE::Belief::exact);
             py::list trace;
             for (const auto& t : out.trace)
                 trace.append(py::make_tuple(t.hero, t.observation, t.paths, t.reach, t.cap, t.expansions));
             return py::make_tuple(sog_policy(solver, out.policy), sog_work(out.work), trace);
-        }, py::arg("network"), py::arg("simulations"), py::arg("seeds"), py::arg("record") = false)
+        }, py::arg("network"), py::arg("simulations"), py::arg("seeds"), py::arg("record") = false, py::arg("learned") = false)
         .def("resolve", [](const LeducSoG& solver, LeducNNUE& network, const std::vector<std::uint64_t>& paths,
                             const std::vector<SeatPair>& entry, std::optional<std::array<double, 3>> cap,
                             int hero, int budget, std::uint32_t seed, bool record) {

@@ -118,14 +118,15 @@ public:
     std::size_t rows() const { return game_.rows(); }
     std::size_t observations() const { return rows_.size(); }
 
-    Deployment evaluate(LeducNNUE& network, int budget, const Seeds& seeds, bool record = false) const {
+    Deployment evaluate(LeducNNUE& network, int budget, const Seeds& seeds, bool record = false,
+                        LeducNNUE::Belief source = LeducNNUE::Belief::exact) const {
         if (budget < 0) throw std::invalid_argument("simulation budget must be nonnegative");
         if (budget > 0)
             for (const auto& stream : seeds)
                 if (stream.size() < observations()) throw std::invalid_argument("insufficient resolve seeds");
         Deployment out{uniform_, {}, {}};
         if (budget == 0) {
-            direct(network, out);
+            direct(network, out, source);
             return out;
         }
         Scratch scratch(game_.rows(), observations());
@@ -144,7 +145,7 @@ public:
                     for (const auto& ctx : forest.roots) trace->paths.push_back(ctx.path);
                 }
                 solve<false>(network, scratch, forest, pending, o, hero, budget, seeds[hero][draw++], out.work,
-                             trace, nullptr, false);
+                             trace, nullptr, false, source);
                 if (seats_[o] == hero) copy_rows(o, scratch.average_policy, out.policy);
             }
         }
@@ -166,7 +167,7 @@ public:
         LocalResult out;
         Scratch scratch(game_.rows(), observations());
         std::vector<Forest> pending(observations());
-        solve<true>(network, scratch, forest, pending, o, hero, budget, seed, out.work, nullptr, &out, record_query);
+        solve<true>(network, scratch, forest, pending, o, hero, budget, seed, out.work, nullptr, &out, record_query, LeducNNUE::Belief::exact);
         out.policy = std::move(scratch.average_policy);
         return out;
     }
@@ -219,9 +220,9 @@ private:
         return factors;
     }
 
-    static LeducNNUE::Output query(LeducNNUE& net, int o, const Factors& factors, SoGWork& work) {
+    static LeducNNUE::Output query(LeducNNUE& net, int o, const Factors& factors, SoGWork& work, LeducNNUE::Belief source) {
         ++work.inference_queries;
-        return net.infer(static_cast<std::size_t>(o), factors);
+        return net.infer(static_cast<std::size_t>(o), factors, source);
     }
 
     void set_prior(int o, const LeducNNUE::Policy& p, std::vector<double>& policy) const {
@@ -229,7 +230,7 @@ private:
             std::copy_n(p.data() + rank*width, width, policy.data() + rows_[o][rank]*width);
     }
 
-    void direct(LeducNNUE& network, Deployment& out) const {
+    void direct(LeducNNUE& network, Deployment& out, LeducNNUE::Belief source) const {
         std::vector<Forest> pending(observations());
         pending[first_] = initial_forest();
         Flags active(observations());
@@ -239,7 +240,7 @@ private:
             Factors factors{};
             for (std::size_t k = 0; k < forest.roots.size(); ++k)
                 set_factors(factors, forest.roots[k], forest.entry[k]);
-            set_prior(o, query(network, o, normalize_factors(factors), out.work).policy, out.policy);
+            set_prior(o, query(network, o, normalize_factors(factors), out.work, source).policy, out.policy);
             ++out.work.boundary_queries;
             active[o] = true;
             Boundary boundary{active, unused};
@@ -296,7 +297,7 @@ private:
     template<bool Actor, class ObserveQuery>
     void pass(LeducNNUE& network, Scratch& s, const Forest& forest, const SeatPair* entry, int o, int hero,
               const std::vector<double>& policy, double cap_weight, double total_weight,
-              std::vector<Forest>* pending, SeatPair* values, SoGWork& work, ObserveQuery observe_query) const {
+              std::vector<Forest>* pending, SeatPair* values, SoGWork& work, LeducNNUE::Belief source, ObserveQuery observe_query) const {
         clear(s.queried);
         clear(s.factors);
         clear(s.q);
@@ -326,7 +327,7 @@ private:
             const auto& f = s.factors[obs];
             const auto normalized = normalize_factors(f);
             if constexpr (Actor) if (static_cast<int>(obs) != o) observe_query(static_cast<int>(obs), normalized);
-            auto prediction = query(network, static_cast<int>(obs), normalized, work);
+            auto prediction = query(network, static_cast<int>(obs), normalized, work, source);
             set_prior(static_cast<int>(obs), prediction.policy, s.prior);
             if (static_cast<int>(obs) != o) {
                 ++work.boundary_queries;
@@ -349,7 +350,7 @@ private:
     template<bool Actor>
     void solve(LeducNNUE& network, Scratch& s, const Forest& forest, std::vector<Forest>& pending,
                int o, int hero, int budget, std::uint32_t seed, SoGWork& work, ResolveTrace* trace,
-               LocalResult* local, bool record_query) const {
+               LocalResult* local, bool record_query, LeducNNUE::Belief source) const {
         s.p = s.prior = uniform_;
         clear(s.active);
         clear(s.average);
@@ -381,7 +382,7 @@ private:
                     entry[k] = follow_reach(forest, k, hero, follow);
                 if (seat == 0) expansion_entry = entry;
                 pass<Actor>(network, s, forest, entry.data(), o, hero, s.p, seat == 1-hero ? w : 0.,
-                     total_weight, nullptr, values.data(), work, observe_query);
+                     total_weight, nullptr, values.data(), work, source, observe_query);
                 ++work.backup_passes;
                 if (seat == 1-hero && forest.cap) {
                     work.action_updates += 6;
@@ -413,7 +414,7 @@ private:
         for (std::size_t k = 0; k < forest.roots.size(); ++k)
             entry[k] = follow_reach(forest, k, hero, follow);
         pass<false>(network, s, forest, entry.data(), o, hero, s.average_policy, 0., total_weight,
-                    &pending, values.data(), work, [](int, const Factors&) {});
+                    &pending, values.data(), work, source, [](int, const Factors&) {});
         if constexpr (Actor) {
             auto add = [&](const Ctx& ctx, SeatPair reach) {
                 const int obs = game_.observation(ctx);
