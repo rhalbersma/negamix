@@ -33,3 +33,24 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python training/mia_autonomous.py \
     --checkpoints-out /tmp/mia-profiles > /tmp/mia-autonomous.jsonl
 python -m unittest discover -s training -p 'test_mia*.py'
 ```
+
+## G2b. Frozen-teacher neural representation
+
+The existing FP64 three-headed W64 NNUE uses two 256-wide perspective accumulators with 139 shared feature tokens. There are 123 post-throw public rows and 1,323 claim-response rows. Tokens encode previous rank, budget, throw index, claim, active role and perspective. Current dice rank indexes shared output channels. Only the roller has a dice type. The receiver has one dummy type and observes only the claim and throws used. Last-throw rerolls and acceptance of Mia are masked exactly.
+
+The factorized posterior is formed from the teacher's occupation flow after a claim and uses the exact dice prior after a new throw. The strategic layers consume exact teacher beliefs during fitting. The belief loss separately reads the learned head, including when exact beliefs are supplied to the value and policy branches. Signals with zero mass have zero beliefs and no posterior target. Roller conditional deviation values are defined for each type even at zero-mass receiver signals. A receiver value conditional on the undefined posterior is masked.
+
+Two seeds fit the same LP profile from random initialization for 2,048 stratified full-head Adam steps. At evaluation, teacher-conditioned uses the exact equilibrium ranges, own-strategy uses the posterior induced by the network's roller policy from the known dice prior, and learned uses predicted beliefs directly. Value RMSE and belief TV below use teacher targets as the common reference. Global results use independent rational best responses to the complete policy at the final checkpoint.
+
+| Seed | Teacher-context exploitability | Own-strategy exploitability | Learned-belief exploitability | Policy TV | Value RMSE | Belief TV |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.03623 | 0.03823 | 0.03782 | 0.1804 | 0.1075 | 0.2116 |
+| 42 | 0.05282 | 0.05170 | 0.05024 | 0.1851 | 0.1142 | 0.2101 |
+
+Both seeds start around 0.49 exploitability. The residual fitting gap remains large relative to the exact teacher and G2a. Neither exact nor learned belief inputs remove it. An early wiring trial erroneously sent the exact override through the belief loss. The archived results use the corrected loss, with a gradient regression test.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python training/mia_nnue.py \
+    --save /tmp/mia-nnue > /tmp/mia-nnue.jsonl
+python -m unittest discover -s training -p 'test_mia_nnue.py'
+```
