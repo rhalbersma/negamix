@@ -5,6 +5,8 @@ exact boundaries, both topologies, the boundary contract for later range-conditi
 stage A–D studies: correctness, Leduc search quality, depth × iterations with iterative deepening and optimizer-state
 provenance, and an LD6 smoke test. No neural evaluation, learned beliefs or SoG code is involved.
 
+> **S2 update.** From S2 on, the deployed profile of an equilibrium boundary is the exact complete-strategy average (below). #67's re-solve deployment, which the S1 tables below call "re-solve" or "stitched average", is kept as a control. S1 tables are unchanged.
+
 ## Result in brief
 
 - **Correctness (stage A).**
@@ -390,6 +392,177 @@ The reference is full-depth PDCFR+ after 3000 rounds (9.8e-15). obs 2 = 1a: seat
   - **Unbalanced horizons.** Any horizon may be an explicit per-public-state cut list. `deepen_at(game, horizon, observation)` deepens one boundary state by one decision level and yields an unbalanced horizon that the solver, evaluators and transfers accept (tested).
   - **Re-search policy inputs.** `boundary_values(policy, seat)` exposes per boundary state the ranges, masses, typed values and nested gap. A re-search policy would use these to decide where to deepen.
 
+## S2: hand-off, averaging, storage, resume and iterative deepening
+
+Traces and tables are in `results/native-search/s2s3/`: `raw/`, `report.md`, `decomposition.json` and `storage.json`. Everything stays tabular with exact beliefs. PDCFR+ is unchanged: α 2.3, β 0, γ 5, alternating.
+
+**S2 in brief.**
+- **Deployment.** The primary deployment is now the exact complete-strategy average. It equals a brute-force average of the complete profiles bitwise, including zero-range types.
+- **Hand-off.** Re-solving at the average prefix ranges (#67) loses 5–345 mBB against it in Leduc from 256 rounds on, and 6–41 milli-units in KP13. At 64 rounds the re-solve is occasionally better (d6: −4.1 mBB). This loss is not equilibrium selection: exact LP continuation equilibria at the same ranges lose the same.
+- **Boundary values.** Nested-256 values err by ≤ 1.3 mBB in total against exact continuation values. With 32 inner iterations the error is 4–34 mBB, and fixed-profile values err by 20–200 mBB.
+- **Storage.** The continuation average is an oracle: it stores every row below the horizon.
+- **Resume.** Resuming is bitwise identical to an uninterrupted run, including accumulators and work counts.
+- **Deepening.** No horizon ladder or state transfer beats the uninterrupted problem at its final horizon.
+
+### S2a. Exact complete-strategy averaging (primary deployment)
+
+**Definition.** Seat i's update in outer round t uses a complete profile σ_i^t:
+- the prefix current policy p_i^t, frozen at that half-round;
+- below each boundary state, the continuation policy of the nested solve that this update used, at the ranges induced by p^t.
+
+**Accumulation.**
+- **Numerator.** For every row I of seat i and action a: A(I, a) ← f_t A(I, a) + σ_i^t(a | I) x_i^t(I).
+  - f_t = ((t − 1)/t)^5 is the PDCFR+ average fade.
+  - x_i^t(I) is the own realization reach of I under σ_i^t, multiplied along the global own-sequence chain.
+- **Prefix rows.** This is exactly #73's `apply_seat` average.
+- **Continuation rows.** `ContinuationSolver::accumulate` adds the same quantity. It forms the reach as the type's entry reach (the prefix part), then multiplies the continuation policy along the own sequence.
+- **Deployment.** The deployed behaviour is σ̄(a | I) = A(I, a) / Σ_b A(I, b).
+
+**Zero-reach convention.**
+- **Zero weight.** An iteration where x_i^t(I) = 0 contributes exactly 0. This covers zero-range types and own reach zero inside the continuation.
+- **Uniform where no weight.** A row whose total weight Σ_a A(I, a) is 0 deploys the uniform policy (`normalize_policy`, the #67/#73 convention for unobserved rows).
+- **Why it is harmless.** In a single-clock problem, all rows share the weights W_t = Π_{s>t} f_s. So Σ_a A(I, a) = (Σ_t W_t) × x̄_i(I), where x̄_i is the own reach under the average realization plan. Hence σ̄ is exactly the behavioural strategy of the average realization plan. A zero-weight row has zero own reach under σ̄, so its behaviour cannot affect any payoff.
+- **Exception.** The heuristic `all` and `average` transfers carry per-row clocks, which break this equal-weight property.
+
+**Tests** (CTest `averaging_parity`):
+- **Brute force.** σ̄ equals a brute-force average of the explicitly assembled complete profiles σ_i^t: global arrays, global own-reach chain and the same fade. The match is bitwise.
+- **Cases covered.**
+  - KP3 d1, KP13 d2, Leduc round and d3: uniform blueprints and random blueprints with exact zeros.
+  - LD6 d4 with a random blueprint.
+- **Zero-range coverage.** Between 7 and 462 zero-range type entries are exercised per case.
+
+**Side-effect-free sampling.**
+- **The problem.** Deployment solves used to overwrite the nested reuse cache, so sampling a deployment changed later work counts (never results).
+- **The fix.** The evaluator now restores its last solves and cache after deployment.
+- **Checks.** A test confirms that sampling deployments every round leaves state and search work unchanged.
+
+**Deployed (primary) vs re-solve (control)** (mBB/hand; work = search histories; materialized; native strategic = prefix optimizer + evaluator strategic state):
+
+| Leduc, 1024 rounds | Deployed | Re-solve | Pinned loss (deployed) | Work | Seconds | Native strategic | Continuation average (oracle) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| full depth | 0.437 | 0.437 | 0.017 | 3.97e6 | 0.022 | 36.0 KiB | 0 |
+| d1 nested 256 | 1.874 | 7.219 | 0.661 | 1.01e9 | 7.0 | 40.5 KiB | 6.7 KiB |
+| d2 nested 256 | 5.680 | 11.44 | 0.061 | 1.98e9 | 14.4 | 40.4 KiB | 6.5 KiB |
+| d3 nested 256 | 7.995 | 89.89 | 1.42 | 1.87e9 | 11.7 | 40.0 KiB | 6.0 KiB |
+| d4 nested 256 | 23.71 | 369.0 | 1.38 | 1.54e9 | 11.4 | 39.1 KiB | 4.6 KiB |
+| d5 nested 256 | 15.95 | 268.0 | 1.11 | 9.61e8 | 5.8 | 37.8 KiB | 2.7 KiB |
+| d6 nested 256 | 5.912 | 70.68 | 0.340 | 3.82e8 | 3.0 | 36.7 KiB | 1.1 KiB |
+| round nested 256 | 6.310 | 21.92 | 0.293 | 1.89e9 | 12.4 | 40.2 KiB | 6.3 KiB |
+| round nested 32 | 10.65 | 22.88 | 1.07 | 2.44e8 | 2.1 | 40.2 KiB | 6.3 KiB |
+| KP13 d1 / d2 nested 256 (milli-units) | 2.003 / 0.786 | 43.34 / 7.009 | 3.34 / 0.0034 | 6.6e8 / 4.9e8 | 3.7 / 2.9 | 4.8 / 4.6 KiB | 624 / 208 B |
+| LD6 d2 / d4 / d6 nested 32, 32 rounds (milli-units) | 4.48 / 5.16 / 3.07 | 4.48 / 5.16 / 3.07 | – | 8.1e8 / 1.5e9 / 1.2e9 | 6.5 / 11.5 / 9.3 | 911 / 906 / 887 KiB | 151 / 146 / 123 KiB |
+
+**Early rounds and LD6.**
+- **Early rounds favour re-solve.** The deployed average can be worse than the re-solve early on (Leduc d1 at 32 rounds: 10.3 vs 8.6 mBB; d4 at 32: 176 vs 154; d6 at 32 and 64), because the average still carries the early iterations. From 256 rounds on it is better in every Leduc and KP13 configuration.
+- **LD6 at 32 rounds.** Deployed and re-solve agree to 1e-17. Neither best response gains anything below the horizon there, so the deployed loss sits entirely in the prefix.
+
+### S2a. Decomposition of the deployed loss (`decompose_deployed_loss.py`)
+
+For each configuration, at 64, 256 and 1024 rounds (Leduc; KP13 for d1 and d2), the following are measured exactly.
+
+1. **Hand-off (averaging) error.**
+   - **Definition.** exploit(re-solve) − exploit(deployed).
+   - **Selection witnesses.** Re-solves at the same deployed prefix ranges with three exact LP continuation equilibria (#67's `ContinuationLP`, secondary objectives −1/0/+1) and with a 4096-iteration native solve. All of them are equilibria with the same ranged value.
+2. **Region split.**
+   - **Identity.** The performance-difference identity BR_i − u_i = Σ_I x_i(I) [max_a Q^BR(I, a) − Σ_a σ(a | I) Q^BR(I, a)], summed over prefix rows and over each boundary state's continuation.
+   - **Accuracy.** The parts sum to NashConv within ≤ 1.3e-15.
+3. **Boundary-evaluation error.**
+   - **Exact reference.** Per boundary state, the exact continuation value V* from the LP at the same ranges. V* is selection-invariant.
+   - **Nested solver.** Against V*, the nested solver's best-response bounds U = Σ_t x_0 B_0 and L = −Σ_t x_1 B_1.
+   - **Fixed profile.** Against V*, the fixed-profile value Σ_h c x_0 x_1 u(h) of the uniform blueprint.
+   - **Units.** All are absolute (BB per hand), summed over boundary states. They are measured at the current ranges, which are the values the optimizer actually uses, and at the deployed ranges.
+
+| Leduc, 1024 rounds | Deployed | Re-solve | Hand-off | Re-solve, exact LP equilibria (−1/0/+1) | Re-solve, native 4096 | Prefix share of deployed loss | Prefix share of re-solve loss | Σ\|nested − V*\| current | Σ\|profile − V*\| deployed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| d1 nested 256 | 1.874 | 7.219 | 5.35 | 6.376 (all three) | 6.390 | 0.08 | 0.82 | 1.02 | 20.6 |
+| d2 nested 256 | 5.680 | 11.44 | 5.76 | 11.25 | 11.25 | 0.61 | 0.96 | 0.52 | 170 |
+| d3 nested 256 | 7.995 | 89.89 | 81.9 | 108.4 (one witness failed) | 89.76 | 0.30 | 1.00 | 0.20 | 143 |
+| d4 nested 256 | 23.71 | 369.0 | 345 | 369.9 | 369.2 | 0.67 | 1.00 | 0.14 | 82.7 |
+| d5 nested 256 | 15.95 | 268.0 | 252 | 270.5 | 270.5 | 0.64 | 1.00 | 2e-5 | 61.8 |
+| d6 nested 256 | 5.912 | 70.68 | 64.8 | 70.68 | 70.68 | 0.91 | 1.00 | 0.006 | 20.8 |
+| round nested 256 | 6.310 | 21.92 | 15.6 | 20.80 | 20.78 | 0.40 | 0.98 | 0.67 | 74.4 |
+| d2 nested 32 | 23.05 | 31.89 | 8.85 | 10.32 | 10.32 | 0.06 | 0.30 | 27.1 | 162 |
+| d4 nested 32 | 26.78 | 242.1 | 215 | 240.2 | 240.2 | 0.63 | 0.99 | 4.99 | 75.7 |
+| round nested 32 | 10.65 | 22.88 | 12.2 | 23.50 | 24.94 | 0.14 | 0.67 | 11.6 | 77.3 |
+| d4 fixed profile | 867.8 | 867.8 | 0 | 662–850 | 716.0 | 0.61 | 0.61 | – | 155 |
+| round fixed profile | 924.7 | 924.7 | 0 | 427–486 | 404.3 | 0.20 | 0.20 | – | 143 |
+| KP13 d1 / d2 nested 256 (milli-units) | 2.003 / 0.786 | 43.34 / 7.009 | 41.3 / 6.22 | 43.34 / 7.009 | 43.34 / 7.009 | 0.22 / 0.56 | 1.00 / 1.00 | 1e-7 / 2e-12 | 219 / 77 |
+
+All rounds (64, 256, 1024) are in `s2s3/report.md`.
+
+**Findings.**
+- **Hand-off error is not selection.**
+  - **Witnesses agree.** At the deployed prefix ranges, exact continuation equilibria with different secondary objectives give the same re-solved exploitability within 0.1 mBB in every nested-256 configuration, and so does a 4096-iteration native solve.
+  - **Exceptions.** The d3 witness is one where a face LP failed. At the round cut with 32 iterations, native and LP differ by 1.4 mBB, which is solver error.
+  - **What causes the loss.** The equilibrium face at the averaged ranges is effectively unique. The loss comes from re-solving at averaged ranges itself: an equilibrium of the continuation at the average ranges is not the continuation that the prefix average was optimized against.
+  - **Where it shows up.** Under re-solve the exploiter's gain sits almost entirely in prefix rows (82–100%). The deployed average's loss is split between prefix and continuation (8–91% prefix, growing with depth).
+- **Boundary-evaluation error is small with an adequate inner budget, and it matters.**
+  - **Nested 256.** The total value error at the ranges actually used is ≤ 1.3 mBB.
+  - **Nested 32.** The error is 4–34 mBB, and the deployed loss is correspondingly larger: d2 23.0 vs 5.7 mBB, round 10.7 vs 6.3.
+  - **Fixed profile.** Its values err by 20–200 mBB.
+  - **KP13.** The values are essentially exact (≤ 1e-7), yet the hand-off still costs 6–41 milli-units.
+- **Equilibrium selection.**
+  - **At deployment.** For nested runs it is negligible at the deployed ranges.
+  - **Fixed-profile-trained prefixes.** Their ranges contain zero and near-zero types. There, exact continuation equilibria at the same ranges differ by up to 190 mBB in exploitability (d4: 662–850), which is selection at zero range.
+  - **During optimization.** The zero-range selection of the values the prefix trains against (S1: 4.5 vs 3.5 vs 1.5 BB at the widest Leduc path) acts on the optimization trajectory. Its effect there is not separable from boundary-evaluation error, because the two compound through every update. It is not decomposed exactly here.
+  - **Measurement limit.** The selection measurements are at fixed ranges, and two or three witnesses only bound the face from inside.
+
+### S2a. Continuation storage (`storage.json`, bytes)
+
+| Game, horizon | Prefix rows / rows | Prefix strategic | Continuation average (ORACLE) | Nested evaluator strategic (solver tables + average) | Full-depth strategic |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Leduc d1 / d2 / d4 / d6 | 3 / 9 / 90 / 243 of 288 | 7.1 / 7.7 / 15.9 / 31.4 KiB | 6.7 / 6.5 / 4.6 / 1.1 KiB | 33.4 / 32.7 / 23.2 / 5.3 KiB | 36.0 KiB |
+| KP13 d1 / d2 | 13 / 39 of 52 | 1.7 / 3.6 KiB | 624 / 208 B | 3.0 / 1.0 KiB | 4.5 KiB |
+| LD6 d2 / d4 / d6 / d8 | 12 / 132 / 612 / 1512 of 3240 | 154 / 178 / 271 / 447 KiB | 151 / 146 / 123 / 81 KiB | 757 / 728 / 616 / 405 KiB | 785 KiB |
+
+**Storage findings.**
+- **The average is an oracle.** The materialized continuation average stores one policy-sized table entry for every information set below the horizon. It is a full-continuation object, not a bounded-memory construction.
+- **Scaling.** It scales with the number of rows below the horizon, which for shallow cuts is nearly the whole game (LD6 d2: 3228 of 3240 rows). Its size is a quarter of the full-depth four-array strategic state for those rows.
+- **Nested solver tables.** Our implementation also keeps a four-array solver table per boundary state, which brings the evaluator total close to the full-depth state. A shared transient solver table would remove this part; the oracle average would remain.
+- **Total.** Prefix plus oracle average is 38–90% of the full-depth strategic bytes in Leduc and 39–67% in LD6.
+- **Consequence.** With exact deployment, depth limits buy no strategic-memory reduction in these games. The only deployment that does not store the continuation, the re-solve, is the one that fails above. A bounded-memory deployment with a correctness guarantee remains open.
+
+### S2b. Resume and iterative deepening
+
+**Checkpoint.** A checkpoint consists of `state()` and `set_state(..., evaluator=, work=)`:
+- **Strategic state.** The four strategic arrays, per-row clocks and the round count.
+- **Evaluator state.** For every boundary state: the continuation-average accumulator, the last solve (policy, typed values, best responses, masses, rescaled ranges, gap, iterations) and the reuse cache.
+- **Work counters.** Both the search and the deployment counters.
+
+**Resume parity (exact reuse of an unchanged problem), all bitwise:**
+- **CTest.** Nested procedural, nested materialized and fixed-profile solvers on KP3 d1, KP13 d2, Leduc round, Leduc d3 and LD6 d6. Strategic state, both stitched deployments and every work counter match.
+- **Python.** Leduc d3, KP13 d2 and LD6 d6 in both topologies, including the evaluator state.
+- **Traces.** `leduc-nested256-d4-resumed` checkpoints at round 100 into a fresh object. Its 12 samples are identical to the uninterrupted run in deployed, re-solved and current exploitability, work, diagnostics and storage.
+
+**Changed horizons (heuristic transfer, provenance rule as in S1).**
+- **cold.** No state is carried.
+- **policy / compatible.** As in #67.
+- **all.** Every previously active row's arrays and clock are carried.
+- **average (new, heuristic).** Every newly active row starts from the previous deployed complete-strategy average:
+  - previous prefix average numerators and clocks;
+  - for rows that were below the previous horizon, the continuation accumulator, with the previous round count as clock;
+  - current policy from the previous current or the deployed continuation;
+  - regret and innovation reset.
+- **Provenance check.** Only `compatible` carries optimizer state that the provenance rule allows (none in Leduc, 13 rows in KP13). Every carried row is listed in the traces.
+
+| Ladder (rounds per stage) | cold | policy | compatible | all | average | Uninterrupted control, same total rounds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leduc nested d2 → d4 → d6 (128) | 31.0 | 52.9 | 52.9 | 53.5 | 46.5 | d6 nested: 11.6; full depth: 1.21 |
+| Leduc nested d2 → round → full (128) | 6.79 | 5.41 | 5.41 | 12.7 | 15.1 | full depth: 1.21 |
+| KP13 nested d1 → d2 → full (32; milli-units) | 0.056 | 0.070 | 0.407 | 0.804 | 4.69 | full depth: 8.3e-5 |
+
+Final deployed (complete-strategy average) exploitability. The carried rows are 0/0 (Leduc compatible), 9/90 and 90/243 (Leduc all/average) and 0/13 (KP13 compatible). Per-stage values are in `s2s3/report.md`.
+
+**Deepening findings.**
+- **Against the uninterrupted control.**
+  - **Leduc d2 → d4 → d6.** Every ladder ending at d6 is 2.7–4.6× worse than running d6 for all 384 rounds (11.6 mBB).
+  - **Ending at full depth.** Every ladder ending at full depth is 4.5–12.5× worse than full depth for 384 rounds (1.21 mBB).
+- **Heuristic transfers.**
+  - **all / average.** These are worse than a cold restart in all three ladders.
+  - **average in particular.** It is the worst variant in two of three ladders. Carrying the deployed average imports the earlier horizons' continuation, which was optimized for a different problem, with large weight.
+- **Policy warm start.** It helps only in the ladder that ends at full depth (5.41 vs 6.79 mBB).
+- **Conclusion.** Exact reuse of an unchanged problem is exact and cheap. No transfer across a changed horizon helps consistently, and none beats the uninterrupted problem at the final horizon.
+
 ## Reproduce
 
 ```bash
@@ -399,6 +572,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 out=results/native-search                  # or an empty directory; runs are skipped if their trace exists
 bash training/run_native_search.sh "$out" all   # stage B, stage C matrix, deepening, stage D, timing, zero range (~30 min)
 python training/report_native_search.py "$out"   # report.md, summary.json, leduc-convergence.png
+bash training/run_native_search.sh "$out" s2      # S2: runs, storage.json, decomposition.json under $out/s2s3 (~15 min)
+python training/report_native_search_s2.py "$out/s2s3"
 ```
 
 **Single runs.** For example: `python training/run_native_search.py --game leduc --horizon d4 --boundary nested --nested-iterations 256 --rounds 1024 --output /tmp/x.jsonl`. Deepening ladders use `--horizon d2,d4,full --reuse compatible --rounds 128`.

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 out=${1:?pass an output directory}
-track=${2:?pass b, c, deepen, d, timing, zero or all}
+track=${2:?pass b, c, deepen, d, timing, zero, all or s2}
 python=${PYTHON:-python}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 mkdir -p "$out/raw"
@@ -89,12 +89,51 @@ zero() {
     [ -e "$out/zero-range.json" ] || "$python" training/probe_native_zero_range.py --output "$out/zero-range.json"
 }
 
+s2() {
+    # S2 (docs/native-search.md): deployed complete-strategy average as the primary metric, continuation storage,
+    # resume parity, iterative deepening with exact reuse separated from heuristic transfer. Output under s2s3/.
+    local base=$out
+    out=$base/s2s3
+    mkdir -p "$out/raw"
+    run leduc-full --game leduc --horizon full --rounds 1024
+    run kuhn13-full --game kuhn13 --horizon full --rounds 1024
+    for d in d1 d2 d3 d4 d5 d6 round; do
+        run "leduc-nested256-$d" --game leduc --horizon "$d" --boundary nested --rounds 1024
+    done
+    run leduc-nested32-round --game leduc --horizon round --boundary nested --nested-iterations 32 --rounds 1024
+    for d in d1 d2; do
+        run "kuhn13-nested256-$d" --game kuhn13 --horizon "$d" --boundary nested --rounds 1024
+    done
+    run ld6-full --game ld6 --horizon full --rounds 256
+    for d in d2 d4 d6; do
+        run "ld6-nested32-$d" --game ld6 --horizon "$d" --boundary nested --nested-iterations 32 --rounds 32
+    done
+    # exact reuse of an unchanged problem: checkpoint, fresh object, resume (traces equal the uninterrupted run)
+    run leduc-nested256-d4-resumed --game leduc --horizon d4 --boundary nested --rounds 1024 --resume-at 100
+    run leduc-nested256-d6-384 --game leduc --horizon d6 --boundary nested --rounds 384 --sample-every 16
+    run leduc-full-384 --game leduc --horizon full --rounds 384 --sample-every 16
+    run kuhn13-full-96 --game kuhn13 --horizon full --rounds 96 --sample-every 8
+    # heuristic transfer across changed horizons (provenance rule)
+    for reuse in cold policy compatible all average; do
+        run "leduc-nested-ladder-d2-d4-d6-$reuse" --game leduc --horizon d2,d4,d6 --boundary nested --reuse "$reuse" \
+            --rounds 128 --sample-every 16
+        run "leduc-nested-ladder-d2-round-full-$reuse" --game leduc --horizon d2,round,full --boundary nested \
+            --reuse "$reuse" --rounds 128 --sample-every 16
+        run "kuhn13-nested-ladder-d1-d2-full-$reuse" --game kuhn13 --horizon d1,d2,full --boundary nested \
+            --reuse "$reuse" --rounds 32 --sample-every 8
+    done
+    [ -e "$out/storage.json" ] || "$python" training/storage_native_search.py --output "$out/storage.json"
+    [ -e "$out/decomposition.json" ] || "$python" training/decompose_deployed_loss.py --output "$out/decomposition.json"
+    out=$base
+}
+
 case "$track" in
 b) stage_b ;;
 c) stage_c ;;
 deepen) deepen ;;
 d) stage_d ;;
 timing) timing ;;
+s2) s2 ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;
