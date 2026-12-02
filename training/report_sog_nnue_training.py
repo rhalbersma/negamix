@@ -57,6 +57,9 @@ def main():
                     color = axis.plot(x, [r['exact_seed_mixture_mbb'] for r in y], marker='o',
                                       label=f'{choice} '+('sims' if first else 'episodes'))[0].get_color()
                     axis.plot(x, [r['mean_seed_mbb'] for r in y], linestyle=':', color=color)
+                    individuals = [[x['exploit_mbb'] for x in r['seeds']] for r in y]
+                    axis.fill_between(x, [min(xs) for xs in individuals], [max(xs) for xs in individuals],
+                                      color=color, alpha=.12)
             axis.set(xlabel=title, ylabel='Exploitability (mBB/hand)', title=f'Training seed {seed}',
                      yscale='log')
             axis.set_xscale('symlog', linthresh=33)
