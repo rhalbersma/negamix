@@ -19,6 +19,8 @@ class Work:
     boundary_queries: int = 0
     expansion_visits: int = 0
     resolves: int = 0
+    action_updates: int = 0
+    backup_passes: int = 0
 
 
 class ProceduralLeduc:
@@ -59,6 +61,19 @@ class SearchResult:
     values: dict
     expanded: np.ndarray
     work: Work
+    query: tuple | None = None
+
+
+@dataclass
+class FrontierQuery:
+    random: np.random.RandomState
+    seen: int = 0
+    chosen: tuple | None = None
+
+    def observe(self, observation, factors):
+        self.seen += 1
+        if self.random.random_sample()*self.seen < 1.:
+            self.chosen = (observation, factors.copy())
 
 
 def _sample(random, probabilities, total):
@@ -103,7 +118,7 @@ class ProceduralSoG:
             visit(root, values)
         return found
 
-    def _neural(self, found, flags, prior, root_obs):
+    def _neural(self, found, flags, prior, root_obs, query=None):
         c = self.chart
         factors = {}
         for ctx, reach in found.values():
@@ -114,7 +129,7 @@ class ProceduralSoG:
                 ranks = ctx.state.cards
                 pair = factors.setdefault(o, np.zeros((2, 3)))
                 pair[0, ranks[0]], pair[1, ranks[1]] = reach
-        return self._boundary(factors, prior, root_obs)
+        return self._boundary(factors, prior, root_obs, query)
 
     def _predict(self, observations, factors):
         if self.predictor is not None:
@@ -124,9 +139,13 @@ class ProceduralSoG:
                                  for o, r in zip(observations, factors, strict=True)), strict=True)
         return values, policies
 
-    def _boundary(self, factors, prior, root_obs):
+    def _boundary(self, factors, prior, root_obs, query=None):
         observations = np.asarray(sorted(factors), dtype=np.int64)
         normal = np.asarray([normalized_factors(factors[o]) for o in observations])
+        if query is not None:
+            for o, r in zip(observations, normal, strict=True):
+                if o != root_obs:
+                    query.observe(o, r)
         values, policies = self._predict(observations, normal)
         messages = {}
         for o, v, p in zip(observations, values, policies, strict=True):
@@ -218,10 +237,10 @@ class ProceduralSoG:
     def _prepare(self, roots):
         pass
 
-    def _phase(self, roots, entry, active, p, prior, root_obs, seat, hero, cap_weight, work):
+    def _phase(self, roots, entry, active, p, prior, root_obs, seat, hero, cap_weight, work, query):
         c = self.chart
         found = self._prefix(roots, entry, active, p)
-        messages = self._neural(found, active, prior, root_obs)
+        messages = self._neural(found, active, prior, root_obs, query)
         q, mass, values = self._backup(roots, found, active, p, messages)
         work.history_visits += 2*len(found)
         work.boundary_queries += len(messages)
@@ -234,7 +253,7 @@ class ProceduralSoG:
                 representatives[c.game.info(state)] = reach[seat]
         return q, mass, representatives, np.column_stack([values[root.path] for root in roots]), terms
 
-    def solve(self, roots, base, cap, hero, budget, seed):
+    def solve(self, roots, base, cap, hero, budget, seed, *, record=False):
         c = self.chart
         p = c.uniform.copy()
         prior = p.copy()
@@ -249,6 +268,7 @@ class ProceduralSoG:
         o = c.obs(roots[0])
         active[o] = True
         random, work = np.random.RandomState(seed), Work(resolves=1)
+        query = FrontierQuery(random) if record else None
         total_weight = 0.
         self._prepare(roots)
         for t in range(1, budget+1):
@@ -259,7 +279,8 @@ class ProceduralSoG:
                 if seat == 0:
                     expansion_entry = entry
                 q, mass, representatives, v, terms = self._phase(
-                    roots, entry, active, p, prior, o, seat, hero, w if seat == 1-hero else 0., work)
+                    roots, entry, active, p, prior, o, seat, hero, w if seat == 1-hero else 0., work, query)
+                work.backup_passes += 1
                 if seat == 0:
                     combined, combined_mass = q, mass
                 else:
@@ -268,6 +289,7 @@ class ProceduralSoG:
                 retain, prediction = discount(t-1, PREDICTIVE.alpha, PREDICTIVE.damping), discount(t, PREDICTIVE.alpha, PREDICTIVE.damping)
                 if seat == 1-hero:
                     if cap is not None:
+                        work.action_updates += 2*len(cap)
                         average_follow += w*follow
                         follow = update_gadget(gadget, follow, indices, hands, base, chance,
                                                v, hero, cap, True, retain, prediction)
@@ -275,6 +297,7 @@ class ProceduralSoG:
                         cap_terms[key] = cap_terms.get(key, 0.)+term
                 for row, x in representatives.items():
                     n = c.counts[row]
+                    work.action_updates += int(n)
                     baseline = np.sum(p[row, :n]*q[row, :n])
                     average[row, :n] += w*x*p[row, :n]
                     gain = q[row, :n]-baseline
@@ -298,7 +321,7 @@ class ProceduralSoG:
         work.boundary_queries += len(messages)
         _, _, final = self._backup(roots, found, readout, avg, messages)
         return SearchResult(avg, found, {h: v/total_weight for h, v in cap_terms.items()},
-                            final, np.asarray(samples), work)
+                            final, np.asarray(samples), work, None if query is None else query.chosen)
 
     def direct(self):
         c = self.chart

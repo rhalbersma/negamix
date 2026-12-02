@@ -56,13 +56,13 @@ class TrainingWork:
 
 
 class Learner:
-    def __init__(self, chart, seed, *, lr, batch, steps, width, teacher_rounds, caps, optimizer='simultaneous-rm+'):
+    def __init__(self, chart, seed, *, lr, batch, steps, width, teacher_rounds, caps, optimizer='simultaneous-rm+', net_factory=None):
         self.chart = chart
         self.caps = caps
         self.strategic_optimizer = optimizer
         self.rng = np.random.default_rng(seed)
         torch.manual_seed(seed)
-        self.net = CVPN(len(chart.nodes), width)
+        self.net = CVPN(len(chart.nodes), width) if net_factory is None else net_factory()
         self.optimizer = torch.optim.Adam(self.net.parameters(), lr=lr)
         self.values = deque(maxlen=20_000)
         self.policies = deque(maxlen=20_000)
@@ -110,6 +110,10 @@ class Learner:
         self.values.append((o, factors, target, supported))
         self.training.samples += 1
 
+    def make_actor(self):
+        return StudentOfGames(self.chart, self.chart.uniform, model=self.net.frozen(),
+                              caps=self.caps, optimizer=self.strategic_optimizer)
+
     def episode(self, simulations, *, explore=.1):
         c = self.chart
         tree = c.game.data
@@ -118,7 +122,7 @@ class Learner:
         roots = c.roots[pbs]
         h = int(self.rng.choice(roots, p=chance[roots]/chance[roots].sum()))
         summaries = [(np.ones((len(roots), 2)), None) for _ in range(2)]
-        agent = StudentOfGames(c, c.uniform, model=self.net.frozen(), caps=self.caps, optimizer=self.strategic_optimizer)
+        agent = self.make_actor()
         value_queries = []
         while actors[h] >= 0:
             o = c.layout.observation[h]

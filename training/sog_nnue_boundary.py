@@ -11,8 +11,7 @@ from negamix_cpp import LeducNNUE
 from negamix_nnue import NegamixNNUE
 
 
-def load_nnue(checkpoint, chart):
-    game = Benchmark('leduc')
+def public_inputs(game, chart):
     counts = chart.counts[chart.rows[:, 0]]
     if (not np.array_equal(game.seat, chart.public_seats)
             or not np.array_equal(game.legal, np.arange(3)[None, :] < counts[:, None])):
@@ -25,11 +24,6 @@ def load_nnue(checkpoint, chart):
         if not np.array_equal(chance, game.chance[o]):
             raise ValueError(f'incompatible public observation or chance map at {o}')
 
-    with gzip.open(checkpoint, 'rb') as ckpt:
-        state = torch.load(ckpt, map_location='cpu', weights_only=False)['playing']
-    net = NegamixNNUE(len(game.features.vocabulary), 3, 3).double().eval()
-    net.load_state_dict(state)
-
     offsets = game.features.offsets.tolist()
     tokens = game.features.indices.tolist()
     bags = [[Counter(tokens[offsets[i]:offsets[i+1]]) for i in (2*o, 2*o+1)]
@@ -41,8 +35,23 @@ def load_nnue(checkpoint, chart):
         removed = [(prev-current).elements() for current, prev in zip(bags[o], parent, strict=True)]
         observations.append((int(a), int(game.seat[o]), int(counts[o]), [list(x) for x in added],
                              [list(x) for x in removed], game.chance[o].ravel().tolist()))
-    native = LeducNNUE({k: v.contiguous().numpy() for k, v in state.items()}, observations, game.scale)
-    return native, TorchLeducNNUE(net, game)
+    return observations
+
+
+def compile_nnue(net, observations, scale):
+    state = {k: v.detach().contiguous().numpy() for k, v in net.state_dict().items()}
+    return LeducNNUE(state, observations, scale)
+
+
+def load_nnue(checkpoint, chart):
+    game = Benchmark('leduc')
+    observations = public_inputs(game, chart)
+    with gzip.open(checkpoint, 'rb') as ckpt:
+        state = torch.load(ckpt, map_location='cpu', weights_only=False)['playing']
+    net = NegamixNNUE(len(game.features.vocabulary), 3, 3).double().eval()
+    net.load_state_dict(state)
+
+    return compile_nnue(net, observations, game.scale), TorchLeducNNUE(net, game)
 
 
 class TorchLeducNNUE:

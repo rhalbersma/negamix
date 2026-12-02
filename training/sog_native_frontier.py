@@ -16,9 +16,9 @@ class NativeFrontierSoG(ProceduralSoG):
     def _prepare(self, roots):
         self.frontier.set_roots([root.path for root in roots])
 
-    def _phase(self, roots, entry, active, p, prior, root_obs, seat, hero, cap_weight, work):
+    def _phase(self, roots, entry, active, p, prior, root_obs, seat, hero, cap_weight, work, query):
         factors, queried = self.frontier.forward(entry, active, p)
-        messages = self._boundary({o: factors[o] for o in np.flatnonzero(queried)}, prior, root_obs)
+        messages = self._boundary({o: factors[o] for o in np.flatnonzero(queried)}, prior, root_obs, query)
         leaf = np.zeros_like(factors)
         for o, value in messages.items():
             leaf[o] = value
