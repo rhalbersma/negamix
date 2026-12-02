@@ -109,6 +109,7 @@ inline void predict_row(double* p, const double* previous, const double* r, cons
 struct Improvement {
     long double signed_value = 0.L;
     long double magnitude = 0.L;
+    long double centering_scale = 0.L;
 
     void add(double reach, double gain) noexcept {
         const long double term = static_cast<long double>(reach) * gain;
@@ -131,7 +132,8 @@ Prediction select_prediction(PredictionBudget& budget, bool half_first, double f
         } else if (rule == Prediction::monotone) {
             // The analytic fallback is monotone. Permit only cancellation at
             // the scale of the computed prediction dot products.
-            const long double tolerance = 64.L * std::numeric_limits<double>::epsilon() * change.magnitude;
+            const long double tolerance = 64.L * std::numeric_limits<double>::epsilon() *
+                                          (change.magnitude + change.centering_scale);
             if (next < -tolerance) throw std::runtime_error("negative monotone improvement account");
             budget.account = 0.;
             ++budget.clamps;
@@ -212,14 +214,17 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
         backend.prepare_safeguard(s.current);
         std::copy_n(s.current, scratch.candidate.size(), scratch.candidate.data());
         std::copy_n(work.own.data(), s.rows, scratch.old_own.data());
+        long double centering_scale = 0.L;
         // Stage seat 0's innovations and accumulators in existing traversal
         // buffers. The caller's strategy and checkpoint remain unchanged.
         for (std::size_t i = 0; i < s.rows; ++i) {
             if (seats[i] != 0) continue;
             const auto j = i * s.width;
             double baseline = 0.;
-            for (std::int64_t a = 0; a < counts[i]; ++a)
+            for (std::int64_t a = 0; a < counts[i]; ++a) {
                 baseline += s.current[j + a] * work.q[j + a];
+                centering_scale += std::abs(work.q[j + a]);
+            }
             for (std::int64_t a = 0; a < counts[i]; ++a) {
                 work.q[j + a] -= baseline;
                 work.rewards[j + a] = numba_max(0., previous_discount * s.regret[j + a] + work.q[j + a]);
@@ -235,6 +240,7 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
             }
             realization_from_sequences(game, scratch.candidate.data(), work);
             Improvement result;
+            result.centering_scale = centering_scale;
             for (std::size_t i = 0; i < s.rows; ++i) {
                 if (seats[i] != 0) continue;
                 for (std::int64_t a = 0; a < counts[i]; ++a) {

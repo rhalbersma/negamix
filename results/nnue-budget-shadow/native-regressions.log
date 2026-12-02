@@ -24,8 +24,9 @@ test_path_identities (training.test_cpp_backend.Structure.test_path_identities)
 Path identity (radix encoding of slot sequences) of each row's first-visited history. ... ok
 test_procedural_benchmark_parity (training.test_cpp_backend.Targets.test_procedural_benchmark_parity) ... ok
 test_public_tables_and_targets (training.test_cpp_backend.Targets.test_public_tables_and_targets) ... ok
+test_exact_conditional_values_reconstruct_counterfactual_q (training.test_nnue_shadow_budget.ShadowBudgetTests.test_exact_conditional_values_reconstruct_counterfactual_q) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 45.169s
+Ran 22 tests in 91.002s
 
 OK

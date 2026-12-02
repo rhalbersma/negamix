@@ -11,7 +11,7 @@ The convergence proof in #88 applies to the synchronized schedule from uniform p
 
 ## Floating-point deficits
 
-The first two candidates are accepted only when the extended-precision signed account is nonnegative. Monotone fallback can lose this sign by cancellation at a theoretical zero. The implementation reports the number of clamped deficits and the largest absolute deficit in the units of the normalized account. An exception is raised when a monotone deficit exceeds 64 binary64 machine epsilons times the absolute sum of the accumulated candidate terms. This is a roundoff policy for the code, while the convergence proof assumes exact arithmetic. Neither Leduc nor LD6 hit this branch in the optimized comparison. The synthetic test accepts a deficit of one machine epsilon against two cancelling unit terms, and rejects a unit deficit. The five-field snapshot remains readable. Full checkpoint snapshots include both telemetry fields and new reads accept the old format.
+The first two candidates are accepted only when the extended-precision signed account is nonnegative. Monotone fallback can lose this sign by cancellation at a theoretical zero. The implementation reports the number of clamped deficits and the largest absolute deficit in the units of the normalized account. An exception is raised when a monotone deficit exceeds 64 binary64 machine epsilons times the sum of absolute candidate terms and raw counterfactual action values. The latter accounts for centering cancellation when action values share a large common component. This is a roundoff policy for the code, while the convergence proof assumes exact arithmetic. Neither Leduc nor LD6 hit this branch in the optimized comparison. The synthetic test accepts a deficit of one machine epsilon against two cancelling unit terms, and rejects a unit deficit. The five-field snapshot remains readable. Full checkpoint snapshots include both telemetry fields and new reads accept the old format.
 
 ## Exception safety and candidate reuse
 
@@ -23,9 +23,9 @@ The unguarded P and H controls can now take the same reach-reuse path. This make
 
 | Game | Schedule | Original (s) | Unguarded reuse (s) | Guarded reuse (s) |
 | --- | --- | ---: | ---: | ---: |
-| Leduc, 30,000 | P / B | 0.684 | 0.533 | 0.656 |
-| Leduc, 30,000 | H / BH | 0.660 | 0.512 | 0.614 |
-| LD6, 3,000 | P / B | 13.092 | 9.730 | 10.629 |
-| LD6, 3,000 | H / BH | 12.169 | 10.708 | 10.860 |
+| Leduc, 30,000 | P / B | 1.387 | 0.741 | 0.976 |
+| Leduc, 30,000 | H / BH | 1.345 | 0.882 | 0.958 |
+| LD6, 3,000 | P / B | 28.187 | 26.369 | 23.623 |
+| LD6, 3,000 | H / BH | 12.347 | 9.464 | 10.056 |
 
 Single-thread, one measurement per arm, optimization time after setup. State arrays matched bitwise to the original P or H in every row. The revised persistent budget occupies 72 bytes. Dynamic scratch is 9,280 bytes in Leduc and 181,552 bytes in LD6. These figures count the staged policy, old own reach and fallback breakpoints. [Raw reach-reuse controls](../results/nnue-budget-shadow/reuse.json)
