@@ -82,11 +82,45 @@ def s6b(root):
                    'Peak reconstruction buffer'], neural), '']
 
 
+def s6c(root):
+    p = root / 's6' / 's6c' / 'deployment.json'
+    if not p.exists():
+        return []
+    rows = json.loads(p.read_text())
+    names = ('oracle', 'gadget-exact', 'gadget-run', 'neural', 'neural+LP')
+    body, deter, err = [], [], []
+    for r in rows:
+        tag = f"{r['game']} {r['horizon']} ({short(r['checkpoint'])})"
+        for d in r['deployments']:
+            w = d['witnesses']
+            body.append([tag, d['mode']] + [fmt(w[n]['exploit']*1e3) for n in names]
+                        + [fmt(d['certificate']*1e3), f"{d['neural_kept']} / {d['neural_corrected']}",
+                           ' / '.join(f"{w[n]['excess']:.0e}" for n in names[1:]),
+                           f"{d['zero_mass']} / {d['tiny_mass']} / {d['pairs']}", size(d['commitment_bytes'])])
+            for n in ('oracle', 'gadget-run', 'neural', 'neural+LP'):
+                g = w[n]['diagnostics']
+                if g:
+                    deter.append([tag, d['mode'], n] + [f"{g[o]['margin_brcont']:+.3f} / {g[o]['forced_margin_brcont']:+.3f}"
+                                                        for o in sorted(g, key=int)])
+            v = d['value_error']
+            err.append([tag, d['mode']] + ['-' if not v[c]['n'] else f"{v[c]['n']}: {v[c]['mean']:.3f} / {v[c]['max']:.3f}"
+                                           for c in ('regular', 'tiny', 'zero')])
+    return ['## S6c: compact deployment (deployed prefix fixed; milli-units)', '',
+            table(['Run', 'Search mode', 'Oracle (diagnostic)', 'Gadget, exact CFVs', 'Gadget, running bound',
+                   'Neural at deployed ranges', 'Neural + LP correction', 'Running certificate',
+                   'Neural kept / corrected (state, seat)', 'Per-type excess: exact / run / neural / neural+LP',
+                   'Zero / tiny mass / pairs', 'Commitment bytes'], body), '',
+            table(['Run', 'Search mode', 'Deployment', 'obs 50 (LD6: 2): margin BR-cont / forced', 'obs 53'], deter), '',
+            table(['Run', 'Search mode', 'Value head vs exact typed BR, regular: n: mean / max', 'tiny own range',
+                   'zero own range'], err), '']
+
+
 def report(root):
     root = Path(root)
     lines = ['# S6 results', '']
     lines += s6a(root)
     lines += s6b(root)
+    lines += s6c(root)
     for extra in ('s6b.md', 's6c.md', 's6d.md'):
         p = root / 's6' / extra
         if p.exists():

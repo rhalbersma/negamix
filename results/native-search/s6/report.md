@@ -120,3 +120,274 @@
 | leduc round (A-equal-t1e-4/leduc-0) | init | 30720 | 2971 | 0 | 0.11 | 0.0093 / 0.058 / 0.23 | 0.032 / 0.11 / 0.45 | 2048 | 8192 | 184320 | 6.1 / 3.9 | 7.0 KiB |
 | leduc round (A-equal-t1e-4/leduc-0) | values | 30720 | 28 | 4010 | 0.00 | 0.0053 / 0.056 / 0.22 | 0.035 / 0.11 / 0.46 | 2048 | 8192 | 184320 | 7.4 / 4.7 | 7.0 KiB |
 
+## S6c: compact deployment (deployed prefix fixed; milli-units)
+
+| Run | Search mode | Oracle (diagnostic) | Gadget, exact CFVs | Gadget, running bound | Neural at deployed ranges | Neural + LP correction | Running certificate | Neural kept / corrected (state, seat) | Per-type excess: exact / run / neural / neural+LP | Zero / tiny mass / pairs | Commitment bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kuhn d1 (R-E/kuhn-0) | stored | 3.555 | 2.016 | 2.016 | 6.195 | 2.016 | 4.807 | 0 / 3 | 1e-17 / 2e-15 / 4e-03 / 2e-15 | 1 / 0 / 4 | 128 B |
+| kuhn d1 (R-E/kuhn-0) | cold | 2.619 | 2.431 | 2.431 | 6.207 | 2.431 | 3.143 | 0 / 3 | 0e+00 / 2e-15 / 6e-03 / 2e-15 | 1 / 0 / 4 | 128 B |
+| kuhn d1 (R-E/kuhn-0) | check | 3.716 | 2.149 | 2.149 | 4.143 | 2.149 | 3.889 | 0 / 3 | 3e-17 / 2e-15 / 7e-04 / 2e-15 | 1 / 0 / 4 | 128 B |
+| kuhn d1 (R-E/kuhn-0) | init | 3.483 | 2.087 | 2.087 | 3.555 | 2.087 | 3.634 | 0 / 3 | 0e+00 / 2e-15 / 2e-04 / 2e-15 | 1 / 0 / 4 | 128 B |
+| kuhn d1 (R-E/kuhn-0) | values | 2.64 | 2.374 | 2.374 | 3.388 | 2.374 | 2.814 | 0 / 3 | 0e+00 / 2e-15 / 2e-03 / 2e-15 | 1 / 0 / 4 | 128 B |
+| kuhn13 d1 (E/kuhn13-0) | stored | 1.162 | 1.128 | 1.128 | 0.6619 | 1.128 | 2.779 | 0 / 3 | 3e-17 / 5e-17 / 2e-03 / 5e-17 | 1 / 0 / 4 | 448 B |
+| kuhn13 d1 (E/kuhn13-0) | cold | 2.09 | 2.055 | 2.055 | 1.714 | 2.055 | 2.467 | 0 / 3 | 3e-17 / 2e-17 / 1e-03 / 2e-17 | 1 / 0 / 4 | 448 B |
+| kuhn13 d1 (E/kuhn13-0) | check | 0.4286 | 0.4286 | 0.4286 | 0.4286 | 0.4286 | 0.4286 | 0 / 3 | 7e-18 / 4e-17 / 9e-11 / 4e-17 | 1 / 0 / 4 | 448 B |
+| kuhn13 d1 (E/kuhn13-0) | init | 0.531 | 0.531 | 0.531 | 0.531 | 0.531 | 0.531 | 0 / 3 | 7e-18 / 4e-17 / 9e-11 / 4e-17 | 1 / 0 / 4 | 448 B |
+| kuhn13 d1 (E/kuhn13-0) | values | 2.18 | 2.02 | 2.021 | 1.7 | 2.021 | 2.58 | 0 / 3 | 1e-15 / 3e-16 / 9e-04 / 3e-16 | 1 / 0 / 4 | 448 B |
+| ld6 d2 (E-uniform/ld6-0) | stored | 4.743 | 4.738 | 4.738 | 9.788 | 4.738 | 4.743 | 2 / 8 | 7e-18 / 1e-17 / 5e-03 / 1e-17 | 0 / 0 / 10 | 560 B |
+| ld6 d2 (E-uniform/ld6-0) | cold | 4.743 | 4.738 | 4.738 | 9.788 | 4.738 | 4.743 | 2 / 8 | 6e-13 / 3e-17 / 5e-03 / 3e-17 | 0 / 0 / 10 | 560 B |
+| ld6 d2 (E-uniform/ld6-0) | check | 4.535 | 4.447 | 4.447 | 9.569 | 4.527 | 4.575 | 2 / 8 | 4e-19 / 3e-17 / 5e-03 / 3e-17 | 0 / 0 / 10 | 560 B |
+| ld6 d2 (E-uniform/ld6-0) | init | 4.506 | 4.405 | 4.405 | 9.651 | 4.502 | 4.547 | 2 / 8 | 3e-17 / 2e-17 / 5e-03 / 2e-17 | 0 / 0 / 10 | 560 B |
+| ld6 d2 (E-uniform/ld6-0) | values | 4.813 | 4.812 | 4.812 | 9.863 | 4.812 | 4.815 | 2 / 8 | 1e-17 / 4e-17 / 5e-03 / 4e-17 | 0 / 0 / 10 | 560 B |
+| ld6 d4 (E-uniform/ld6-0) | stored | 4.683 | 4.682 | 4.682 | 5.522 | 4.682 | 4.683 | 5 / 15 | 9e-19 / 3e-18 / 1e-03 / 3e-18 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-uniform/ld6-0) | cold | 4.683 | 4.682 | 4.682 | 5.522 | 4.682 | 4.683 | 6 / 14 | 2e-18 / 3e-18 / 1e-03 / 3e-18 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-uniform/ld6-0) | check | 5.132 | 5.128 | 5.128 | 6.051 | 5.132 | 5.132 | 7 / 13 | 7e-19 / 3e-18 / 1e-03 / 3e-18 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-uniform/ld6-0) | init | 5.146 | 5.142 | 5.142 | 6.062 | 5.146 | 5.146 | 8 / 12 | 2e-12 / 2e-12 / 1e-03 / 2e-12 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-uniform/ld6-0) | values | 4.838 | 4.838 | 4.838 | 5.7 | 4.838 | 4.838 | 4 / 16 | 2e-18 / 4e-18 / 1e-03 / 4e-18 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-quantal/ld6-0) | stored | 4.683 | 4.682 | 4.682 | 5.156 | 4.682 | 4.683 | 7 / 13 | 9e-19 / 3e-18 / 1e-03 / 3e-18 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-quantal/ld6-0) | cold | 4.683 | 4.682 | 4.682 | 5.156 | 4.682 | 4.683 | 8 / 12 | 2e-18 / 3e-18 / 1e-03 / 3e-18 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-quantal/ld6-0) | check | 5.129 | 5.129 | 5.129 | 5.661 | 5.129 | 5.129 | 10 / 10 | 3e-18 / 2e-18 / 1e-03 / 2e-18 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-quantal/ld6-0) | init | 5.128 | 5.128 | 5.128 | 5.66 | 5.128 | 5.128 | 8 / 12 | 3e-18 / 2e-12 / 1e-03 / 2e-12 | 0 / 1 / 20 | 3.4 KiB |
+| ld6 d4 (E-quantal/ld6-0) | values | 4.899 | 4.899 | 4.899 | 5.39 | 4.899 | 4.899 | 2 / 18 | 2e-12 / 2e-12 / 1e-03 / 2e-12 | 0 / 1 / 20 | 3.4 KiB |
+| leduc d2 (E-quantal-log-1024/leduc-0) | stored | 4.906 | 3.241 | 3.608 | 11.07 | 2.914 | 5.874 | 3 / 13 | 1e-16 / -6e-07 / 1e-02 / -2e-07 | 0 / 0 / 16 | 512 B |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold | 5.754 | 3.725 | 4.11 | 10.25 | 4.108 | 6.654 | 2 / 14 | 6e-17 / -8e-08 / 8e-03 / -8e-08 | 0 / 0 / 16 | 512 B |
+| leduc d2 (E-quantal-log-1024/leduc-0) | check | 4.626 | 2.776 | 3.684 | 11.3 | 3.393 | 6.084 | 3 / 13 | 3e-17 / -7e-08 / 9e-03 / -7e-08 | 0 / 0 / 16 | 512 B |
+| leduc d2 (E-quantal-log-1024/leduc-0) | init | 5.022 | 3.986 | 4.303 | 17.85 | 4.273 | 6.086 | 1 / 15 | 1e-16 / -6e-08 / 1e-02 / -6e-08 | 0 / 0 / 16 | 512 B |
+| leduc d2 (E-quantal-log-1024/leduc-0) | values | 4.707 | 3.747 | 4.005 | 16.55 | 4.005 | 5.83 | 1 / 15 | 3e-17 / -1e-08 / 1e-02 / -1e-08 | 0 / 0 / 16 | 512 B |
+| leduc d4 (E-quantal-log-1024/leduc-0) | stored | 20.26 | 16.96 | 16.82 | 78.88 | 16.82 | 21.63 | 8 / 40 | 2e-16 / 2e-16 / 5e-02 / 7e-19 | 6 / 0 / 54 | 1.7 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold | 21.9 | 18.33 | 18.42 | 76.65 | 18.4 | 23.72 | 10 / 38 | 3e-17 / 2e-18 / 4e-02 / 2e-18 | 6 / 0 / 54 | 1.7 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | check | 21.83 | 18.3 | 18.26 | 77.22 | 18.26 | 22.95 | 9 / 39 | 5e-16 / 5e-16 / 5e-02 / 7e-18 | 6 / 0 / 54 | 1.7 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | init | 21.43 | 18.73 | 18.72 | 77.26 | 18.73 | 22.78 | 13 / 35 | 3e-15 / 3e-15 / 4e-02 / 2e-18 | 6 / 0 / 54 | 1.7 KiB |
+| leduc d4 (E-quantal-log-1024/leduc-0) | values | 25.58 | 20.21 | 19.76 | 77 | 21.86 | 27.09 | 11 / 37 | 4e-17 / 4e-17 / 4e-02 / 4e-17 | 6 / 0 / 54 | 1.7 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | stored | 14.93 | 13.89 | 13.87 | 16.75 | 13.85 | 15.23 | 6 / 30 | 3e-17 / 3e-17 / 7e-02 / 3e-17 | 12 / 0 / 48 | 1.5 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold | 16.51 | 15.57 | 15.58 | 25.06 | 15.58 | 16.68 | 6 / 30 | 3e-17 / 4e-17 / 7e-02 / 4e-17 | 12 / 0 / 48 | 1.5 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | check | 14.75 | 13.66 | 13.62 | 15.93 | 13.62 | 14.95 | 12 / 24 | 3e-17 / 1e-16 / 7e-02 / 1e-16 | 12 / 0 / 48 | 1.5 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | init | 14.69 | 13.57 | 13.49 | 15.07 | 13.49 | 14.88 | 12 / 24 | 1e-17 / 1e-17 / 7e-02 / 1e-17 | 12 / 0 / 48 | 1.5 KiB |
+| leduc d5 (E-quantal-log-1024/leduc-0) | values | 16.9 | 16.23 | 16.22 | 27.19 | 16.22 | 17.14 | 10 / 26 | 3e-17 / 3e-17 / 7e-02 / 3e-17 | 12 / 0 / 48 | 1.5 KiB |
+| leduc round (E-quantal-log-1024/leduc-0) | stored | 6.014 | 5.059 | 5.424 | 32.49 | 5.424 | 7.234 | 0 / 30 | -8e-15 / -6e-09 / 2e-02 / -6e-09 | 0 / 0 / 30 | 960 B |
+| leduc round (E-quantal-log-1024/leduc-0) | cold | 5.838 | 4.904 | 5.592 | 32.76 | 5.592 | 7.329 | 0 / 30 | -8e-14 / -3e-08 / 2e-02 / -3e-08 | 0 / 0 / 30 | 960 B |
+| leduc round (E-quantal-log-1024/leduc-0) | check | 5.856 | 4.793 | 5.587 | 32.56 | 5.587 | 7.589 | 0 / 30 | -2e-14 / -6e-08 / 2e-02 / -6e-08 | 0 / 0 / 30 | 960 B |
+| leduc round (E-quantal-log-1024/leduc-0) | init | 6.719 | 5.635 | 6.121 | 38.61 | 6.121 | 7.968 | 0 / 30 | -2e-18 / -6e-08 / 2e-02 / -6e-08 | 0 / 0 / 30 | 960 B |
+| leduc round (E-quantal-log-1024/leduc-0) | values | 6.818 | 5.707 | 5.984 | 39.31 | 5.984 | 7.869 | 0 / 30 | -3e-17 / -1e-08 / 2e-02 / -1e-08 | 0 / 0 / 30 | 960 B |
+| leduc round (A-equal-t1e-4/leduc-0) | stored | 6.014 | 5.059 | 5.424 | 27.71 | 5.615 | 7.234 | 2 / 28 | -8e-15 / -6e-09 / 1e-02 / -6e-09 | 0 / 0 / 30 | 960 B |
+| leduc round (A-equal-t1e-4/leduc-0) | cold | 5.838 | 4.904 | 5.592 | 27.97 | 5.677 | 7.329 | 1 / 29 | -8e-14 / -3e-08 / 1e-02 / -3e-08 | 0 / 0 / 30 | 960 B |
+| leduc round (A-equal-t1e-4/leduc-0) | check | 6.254 | 5.196 | 5.68 | 27.69 | 5.717 | 7.522 | 3 / 27 | -6e-14 / -9e-09 / 1e-02 / -3e-11 | 0 / 0 / 30 | 960 B |
+| leduc round (A-equal-t1e-4/leduc-0) | init | 7.324 | 6.464 | 6.748 | 30.54 | 6.863 | 8.325 | 3 / 27 | -4e-17 / -7e-09 / 1e-02 / -3e-11 | 0 / 0 / 30 | 960 B |
+| leduc round (A-equal-t1e-4/leduc-0) | values | 6.87 | 6.118 | 6.4 | 29.82 | 6.491 | 7.808 | 2 / 28 | -4e-17 / -8e-07 / 1e-02 / -4e-07 | 0 / 0 / 30 | 960 B |
+
+| Run | Search mode | Deployment | obs 50 (LD6: 2): margin BR-cont / forced | obs 53 |
+|---|---:|---:|---:|---:|
+| ld6 d2 (E-uniform/ld6-0) | stored | oracle | -0.027 / -0.027 |
+| ld6 d2 (E-uniform/ld6-0) | stored | gadget-run | -0.033 / -0.033 |
+| ld6 d2 (E-uniform/ld6-0) | stored | neural | +0.001 / +0.001 |
+| ld6 d2 (E-uniform/ld6-0) | stored | neural+LP | -0.033 / -0.033 |
+| ld6 d2 (E-uniform/ld6-0) | cold | oracle | -0.027 / -0.027 |
+| ld6 d2 (E-uniform/ld6-0) | cold | gadget-run | -0.033 / -0.033 |
+| ld6 d2 (E-uniform/ld6-0) | cold | neural | +0.001 / +0.001 |
+| ld6 d2 (E-uniform/ld6-0) | cold | neural+LP | -0.033 / -0.033 |
+| ld6 d2 (E-uniform/ld6-0) | check | oracle | -0.028 / -0.028 |
+| ld6 d2 (E-uniform/ld6-0) | check | gadget-run | -0.033 / -0.033 |
+| ld6 d2 (E-uniform/ld6-0) | check | neural | +0.001 / +0.001 |
+| ld6 d2 (E-uniform/ld6-0) | check | neural+LP | -0.034 / -0.034 |
+| ld6 d2 (E-uniform/ld6-0) | init | oracle | -0.027 / -0.027 |
+| ld6 d2 (E-uniform/ld6-0) | init | gadget-run | -0.033 / -0.033 |
+| ld6 d2 (E-uniform/ld6-0) | init | neural | +0.002 / +0.002 |
+| ld6 d2 (E-uniform/ld6-0) | init | neural+LP | -0.034 / -0.034 |
+| ld6 d2 (E-uniform/ld6-0) | values | oracle | -0.027 / -0.027 |
+| ld6 d2 (E-uniform/ld6-0) | values | gadget-run | -0.033 / -0.033 |
+| ld6 d2 (E-uniform/ld6-0) | values | neural | +0.001 / +0.001 |
+| ld6 d2 (E-uniform/ld6-0) | values | neural+LP | -0.033 / -0.033 |
+| ld6 d4 (E-uniform/ld6-0) | stored | oracle | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | stored | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | stored | neural | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | stored | neural+LP | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | cold | oracle | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | cold | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | cold | neural | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | cold | neural+LP | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | check | oracle | -0.026 / -0.026 |
+| ld6 d4 (E-uniform/ld6-0) | check | gadget-run | -0.026 / -0.026 |
+| ld6 d4 (E-uniform/ld6-0) | check | neural | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | check | neural+LP | -0.026 / -0.026 |
+| ld6 d4 (E-uniform/ld6-0) | init | oracle | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | init | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | init | neural | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | init | neural+LP | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | values | oracle | -0.026 / -0.026 |
+| ld6 d4 (E-uniform/ld6-0) | values | gadget-run | -0.026 / -0.026 |
+| ld6 d4 (E-uniform/ld6-0) | values | neural | -0.027 / -0.027 |
+| ld6 d4 (E-uniform/ld6-0) | values | neural+LP | -0.026 / -0.026 |
+| ld6 d4 (E-quantal/ld6-0) | stored | oracle | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | stored | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | stored | neural | -0.028 / -0.028 |
+| ld6 d4 (E-quantal/ld6-0) | stored | neural+LP | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | cold | oracle | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | cold | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | cold | neural | -0.028 / -0.028 |
+| ld6 d4 (E-quantal/ld6-0) | cold | neural+LP | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | check | oracle | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | check | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | check | neural | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | check | neural+LP | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | init | oracle | -0.026 / -0.026 |
+| ld6 d4 (E-quantal/ld6-0) | init | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | init | neural | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | init | neural+LP | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | values | oracle | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | values | gadget-run | -0.027 / -0.027 |
+| ld6 d4 (E-quantal/ld6-0) | values | neural | -0.028 / -0.028 |
+| ld6 d4 (E-quantal/ld6-0) | values | neural+LP | -0.027 / -0.027 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | stored | oracle | -0.023 / -0.023 | -0.125 / -0.125 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | stored | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | stored | neural | +0.006 / +0.006 | +0.016 / +0.016 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | stored | neural+LP | +0.006 / +0.006 | +0.016 / +0.016 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold | oracle | -0.025 / -0.025 | -0.124 / -0.124 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold | neural | +0.002 / +0.002 | +0.022 / +0.022 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | check | oracle | -0.006 / -0.006 | -0.045 / -0.045 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | check | gadget-run | +0.000 / +0.000 | -0.000 / -0.000 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | check | neural | +0.001 / +0.001 | +0.034 / +0.034 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | check | neural+LP | +0.001 / +0.001 | +0.034 / +0.034 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | init | oracle | -0.037 / -0.037 | -0.108 / -0.108 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | init | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | init | neural | -0.017 / -0.017 | +0.063 / +0.063 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | init | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | values | oracle | -0.036 / -0.036 | -0.108 / -0.108 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | values | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | values | neural | -0.016 / -0.016 | +0.064 / +0.064 |
+| leduc d2 (E-quantal-log-1024/leduc-0) | values | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | stored | oracle | +0.042 / +0.042 | -0.030 / -0.030 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | stored | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | stored | neural | -0.054 / -0.054 | +0.035 / +0.035 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | stored | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold | oracle | +0.062 / +0.062 | -0.035 / -0.035 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold | neural | -0.040 / -0.040 | +0.026 / +0.026 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | check | oracle | +0.056 / +0.056 | -0.045 / -0.045 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | check | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | check | neural | -0.044 / -0.044 | +0.037 / +0.037 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | check | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | init | oracle | +0.057 / +0.057 | -0.026 / -0.026 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | init | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | init | neural | -0.054 / -0.054 | +0.041 / +0.041 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | init | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | values | oracle | +0.066 / +0.066 | -0.027 / -0.027 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | values | gadget-run | -0.000 / -0.000 | +0.000 / +0.000 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | values | neural | -0.044 / -0.044 | +0.028 / +0.028 |
+| leduc d4 (E-quantal-log-1024/leduc-0) | values | neural+LP | -0.000 / -0.000 | +0.000 / +0.000 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | stored | oracle | +0.018 / +0.018 | -0.034 / -0.034 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | stored | gadget-run | -0.042 / -0.042 | -0.116 / -0.116 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | stored | neural | -0.043 / -0.043 | +0.047 / +0.047 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | stored | neural+LP | -0.099 / -0.099 | -0.116 / -0.116 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold | oracle | -0.023 / -0.023 | -0.036 / -0.036 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold | gadget-run | -0.084 / -0.084 | -0.086 / -0.086 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold | neural | -0.021 / -0.021 | +0.054 / +0.054 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold | neural+LP | -0.074 / -0.074 | -0.086 / -0.086 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | check | oracle | -0.015 / -0.015 | -0.028 / -0.028 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | check | gadget-run | -0.075 / -0.075 | -0.128 / -0.128 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | check | neural | -0.073 / -0.073 | +0.030 / +0.030 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | check | neural+LP | -0.066 / -0.066 | -0.051 / -0.051 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | init | oracle | -0.023 / -0.023 | -0.033 / -0.033 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | init | gadget-run | -0.103 / -0.103 | -0.130 / -0.130 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | init | neural | -0.072 / -0.072 | +0.032 / +0.032 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | init | neural+LP | -0.048 / -0.048 | -0.049 / -0.049 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | values | oracle | -0.021 / -0.021 | -0.026 / -0.026 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | values | gadget-run | -0.084 / -0.084 | -0.074 / -0.074 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | values | neural | -0.028 / -0.028 | +0.049 / +0.049 |
+| leduc d5 (E-quantal-log-1024/leduc-0) | values | neural+LP | -0.082 / -0.082 | -0.074 / -0.074 |
+| leduc round (E-quantal-log-1024/leduc-0) | stored | oracle | -0.010 / -0.010 | -0.080 / -0.080 |
+| leduc round (E-quantal-log-1024/leduc-0) | stored | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | stored | neural | -0.050 / -0.050 | +0.032 / +0.032 |
+| leduc round (E-quantal-log-1024/leduc-0) | stored | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | cold | oracle | -0.005 / -0.005 | -0.066 / -0.066 |
+| leduc round (E-quantal-log-1024/leduc-0) | cold | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | cold | neural | -0.042 / -0.042 | +0.032 / +0.032 |
+| leduc round (E-quantal-log-1024/leduc-0) | cold | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | check | oracle | -0.004 / -0.004 | -0.063 / -0.063 |
+| leduc round (E-quantal-log-1024/leduc-0) | check | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | check | neural | -0.047 / -0.047 | +0.035 / +0.035 |
+| leduc round (E-quantal-log-1024/leduc-0) | check | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | init | oracle | +0.000 / +0.000 | -0.057 / -0.057 |
+| leduc round (E-quantal-log-1024/leduc-0) | init | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | init | neural | -0.064 / -0.064 | +0.027 / +0.027 |
+| leduc round (E-quantal-log-1024/leduc-0) | init | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | values | oracle | -0.001 / -0.001 | -0.059 / -0.059 |
+| leduc round (E-quantal-log-1024/leduc-0) | values | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (E-quantal-log-1024/leduc-0) | values | neural | -0.062 / -0.062 | +0.024 / +0.024 |
+| leduc round (E-quantal-log-1024/leduc-0) | values | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | stored | oracle | -0.010 / -0.010 | -0.080 / -0.080 |
+| leduc round (A-equal-t1e-4/leduc-0) | stored | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | stored | neural | -0.040 / -0.040 | +0.029 / +0.029 |
+| leduc round (A-equal-t1e-4/leduc-0) | stored | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | cold | oracle | -0.005 / -0.005 | -0.066 / -0.066 |
+| leduc round (A-equal-t1e-4/leduc-0) | cold | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | cold | neural | -0.037 / -0.037 | +0.029 / +0.029 |
+| leduc round (A-equal-t1e-4/leduc-0) | cold | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | check | oracle | -0.004 / -0.004 | -0.066 / -0.066 |
+| leduc round (A-equal-t1e-4/leduc-0) | check | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | check | neural | -0.038 / -0.038 | +0.029 / +0.029 |
+| leduc round (A-equal-t1e-4/leduc-0) | check | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | init | oracle | -0.009 / -0.009 | -0.051 / -0.051 |
+| leduc round (A-equal-t1e-4/leduc-0) | init | gadget-run | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | init | neural | -0.038 / -0.038 | +0.024 / +0.024 |
+| leduc round (A-equal-t1e-4/leduc-0) | init | neural+LP | +0.000 / +0.000 | +0.000 / +0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | values | oracle | -0.009 / -0.009 | -0.049 / -0.049 |
+| leduc round (A-equal-t1e-4/leduc-0) | values | gadget-run | +0.000 / +0.000 | -0.000 / -0.000 |
+| leduc round (A-equal-t1e-4/leduc-0) | values | neural | -0.033 / -0.033 | +0.026 / +0.026 |
+| leduc round (A-equal-t1e-4/leduc-0) | values | neural+LP | +0.000 / +0.000 | -0.000 / -0.000 |
+
+| Run | Search mode | Value head vs exact typed BR, regular: n: mean / max | tiny own range | zero own range |
+|---|---:|---:|---:|---:|
+| kuhn d1 (R-E/kuhn-0) | stored | 11: 0.025 / 0.231 | 1: 0.000 / 0.000 | - |
+| kuhn d1 (R-E/kuhn-0) | cold | 11: 0.023 / 0.207 | 1: 0.000 / 0.000 | - |
+| kuhn d1 (R-E/kuhn-0) | check | 11: 0.013 / 0.128 | 1: 0.000 / 0.000 | - |
+| kuhn d1 (R-E/kuhn-0) | init | 11: 0.010 / 0.098 | 1: 0.000 / 0.000 | - |
+| kuhn d1 (R-E/kuhn-0) | values | 11: 0.010 / 0.088 | 1: 0.000 / 0.000 | - |
+| kuhn13 d1 (E/kuhn13-0) | stored | 51: 0.040 / 0.315 | 1: 0.140 / 0.140 | - |
+| kuhn13 d1 (E/kuhn13-0) | cold | 51: 0.041 / 0.277 | 1: 0.139 / 0.139 | - |
+| kuhn13 d1 (E/kuhn13-0) | check | 48: 0.037 / 0.278 | 4: 0.000 / 0.000 | - |
+| kuhn13 d1 (E/kuhn13-0) | init | 48: 0.037 / 0.280 | 4: 0.000 / 0.000 | - |
+| kuhn13 d1 (E/kuhn13-0) | values | 51: 0.042 / 0.276 | 1: 0.139 / 0.139 | - |
+| ld6 d2 (E-uniform/ld6-0) | stored | 51: 0.046 / 0.462 | 9: 0.042 / 0.108 | - |
+| ld6 d2 (E-uniform/ld6-0) | cold | 51: 0.046 / 0.462 | 9: 0.042 / 0.108 | - |
+| ld6 d2 (E-uniform/ld6-0) | check | 51: 0.038 / 0.462 | 9: 0.042 / 0.108 | - |
+| ld6 d2 (E-uniform/ld6-0) | init | 51: 0.038 / 0.461 | 9: 0.042 / 0.109 | - |
+| ld6 d2 (E-uniform/ld6-0) | values | 51: 0.044 / 0.462 | 9: 0.042 / 0.109 | - |
+| ld6 d4 (E-uniform/ld6-0) | stored | 286: 0.150 / 0.836 | 134: 0.094 / 0.470 | - |
+| ld6 d4 (E-uniform/ld6-0) | cold | 286: 0.150 / 0.836 | 134: 0.094 / 0.470 | - |
+| ld6 d4 (E-uniform/ld6-0) | check | 292: 0.157 / 0.836 | 128: 0.100 / 0.457 | - |
+| ld6 d4 (E-uniform/ld6-0) | init | 292: 0.159 / 0.836 | 128: 0.103 / 0.457 | - |
+| ld6 d4 (E-uniform/ld6-0) | values | 292: 0.153 / 0.836 | 128: 0.099 / 0.468 | - |
+| ld6 d4 (E-quantal/ld6-0) | stored | 286: 0.131 / 0.894 | 134: 0.038 / 0.139 | - |
+| ld6 d4 (E-quantal/ld6-0) | cold | 286: 0.131 / 0.894 | 134: 0.038 / 0.139 | - |
+| ld6 d4 (E-quantal/ld6-0) | check | 292: 0.135 / 0.894 | 128: 0.036 / 0.205 | - |
+| ld6 d4 (E-quantal/ld6-0) | init | 292: 0.135 / 0.894 | 128: 0.036 / 0.205 | - |
+| ld6 d4 (E-quantal/ld6-0) | values | 292: 0.133 / 0.894 | 128: 0.041 / 0.139 | - |
+| leduc d2 (E-quantal-log-1024/leduc-0) | stored | 48: 0.016 / 0.081 | - | - |
+| leduc d2 (E-quantal-log-1024/leduc-0) | cold | 48: 0.019 / 0.094 | - | - |
+| leduc d2 (E-quantal-log-1024/leduc-0) | check | 48: 0.016 / 0.054 | - | - |
+| leduc d2 (E-quantal-log-1024/leduc-0) | init | 48: 0.031 / 0.097 | - | - |
+| leduc d2 (E-quantal-log-1024/leduc-0) | values | 48: 0.030 / 0.094 | - | - |
+| leduc d4 (E-quantal-log-1024/leduc-0) | stored | 149: 0.303 / 4.892 | 13: 0.906 / 3.754 | - |
+| leduc d4 (E-quantal-log-1024/leduc-0) | cold | 154: 0.314 / 4.272 | 8: 1.288 / 3.742 | - |
+| leduc d4 (E-quantal-log-1024/leduc-0) | check | 151: 0.303 / 4.629 | 11: 1.028 / 3.629 | - |
+| leduc d4 (E-quantal-log-1024/leduc-0) | init | 149: 0.295 / 4.822 | 13: 0.900 / 3.681 | - |
+| leduc d4 (E-quantal-log-1024/leduc-0) | values | 153: 0.323 / 4.549 | 9: 1.118 / 3.557 | - |
+| leduc d5 (E-quantal-log-1024/leduc-0) | stored | 129: 0.233 / 2.018 | 15: 0.557 / 3.590 | - |
+| leduc d5 (E-quantal-log-1024/leduc-0) | cold | 134: 0.349 / 2.512 | 10: 1.030 / 3.554 | - |
+| leduc d5 (E-quantal-log-1024/leduc-0) | check | 127: 0.248 / 2.111 | 17: 0.480 / 3.583 | - |
+| leduc d5 (E-quantal-log-1024/leduc-0) | init | 127: 0.231 / 2.084 | 17: 0.483 / 3.599 | - |
+| leduc d5 (E-quantal-log-1024/leduc-0) | values | 136: 0.330 / 2.615 | 8: 1.201 / 3.589 | - |
+| leduc round (E-quantal-log-1024/leduc-0) | stored | 90: 0.055 / 0.616 | - | - |
+| leduc round (E-quantal-log-1024/leduc-0) | cold | 90: 0.057 / 0.586 | - | - |
+| leduc round (E-quantal-log-1024/leduc-0) | check | 90: 0.057 / 0.592 | - | - |
+| leduc round (E-quantal-log-1024/leduc-0) | init | 90: 0.057 / 0.632 | - | - |
+| leduc round (E-quantal-log-1024/leduc-0) | values | 90: 0.058 / 0.638 | - | - |
+| leduc round (A-equal-t1e-4/leduc-0) | stored | 90: 0.059 / 0.650 | - | - |
+| leduc round (A-equal-t1e-4/leduc-0) | cold | 90: 0.061 / 0.619 | - | - |
+| leduc round (A-equal-t1e-4/leduc-0) | check | 90: 0.057 / 0.632 | - | - |
+| leduc round (A-equal-t1e-4/leduc-0) | init | 90: 0.060 / 0.681 | - | - |
+| leduc round (A-equal-t1e-4/leduc-0) | values | 90: 0.063 / 0.643 | - | - |
+

@@ -1356,6 +1356,75 @@ Further Leduc phases (A–D, q4, quantal A2–A5) and LD6 phases A and D are arc
   - worse in 4: KP3 +5%, Leduc round with network A +4%, and LD6 d4 +10% with both networks (5.13 vs 4.68 milli-units).
 - **The value head and the warm start do not help** under exact acceptance. Mode 3a is the useful mode.
 
+### S6c. Compact deployment: neural reconstruction under the running commitments (`neural_deployment.py`, `s6c/deployment.json`)
+
+**Setting.** For every S6b run, the deployed prefix (the PDCFR+ average of the prefix) is held fixed and the continuation below every boundary state is deployed for both seats. Only the running commitment (Θ(boundary types), 128 B – 3.4 KiB) and the network are needed; the oracle is a diagnostic reference only.
+
+**Deployments:**
+- **Oracle** (diagnostic): the materialized average.
+- **Gadget, exact**: the S5b max-margin LP under the oracle's exact typed values. This needs the oracle once.
+- **Gadget, running**: the same LP under the running bound.
+- **Neural**: the network's continuation reconstructed at the deployed (average) boundary ranges, uncorrected.
+- **Neural + LP**: the neural continuation for each (state, seat) whose exact typed values meet the running commitment, and the running-bound LP witness for the rest.
+
+All per-type checks are exact post-checks (S5b `Exact`). The certificate is d's exact trunk best response with the running bound.
+
+**Exploitability** (milli-units, Leduc mBB; one row per network and cut, search mode check; all 50 rows in `s6/report.md`):
+
+| Run | Oracle | Gadget exact | Gadget running | Neural | Neural + LP | Certificate | Neural kept / corrected | Neural per-type excess |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| KP3 d1 | 3.72 | 2.15 | 2.15 | 4.14 | 2.15 | 3.89 | 0 / 3 | 7e-4 |
+| KP13 d1 | 0.43 | 0.43 | 0.43 | 0.43 | 0.43 | 0.43 | 0 / 3 | 9e-11 |
+| Leduc round | 5.86 | 4.79 | 5.59 | **32.6** | 5.59 | 7.59 | 0 / 30 | 0.02 |
+| Leduc d2 | 4.63 | 2.78 | 3.68 | **11.3** | 3.39 | 6.08 | 3 / 13 | 0.009 |
+| Leduc d4 | 21.8 | 18.3 | 18.3 | **77.2** | 18.3 | 22.9 | 9 / 39 | 0.05 |
+| Leduc d5 | 14.8 | 13.7 | 13.6 | 15.9 | 13.6 | 14.9 | 12 / 24 | 0.07 |
+| LD6 d2 | 4.53 | 4.45 | 4.45 | **9.57** | 4.53 | 4.58 | 2 / 8 | 0.005 |
+| LD6 d4 (E-uniform) | 5.13 | 5.13 | 5.13 | 6.05 | 5.13 | 5.13 | 7 / 13 | 0.001 |
+
+**Across all 50 deployments:**
+- **Uncorrected neural continuations are unsafe.**
+  - They exceed the running commitment per type by up to 0.07 (Leduc d5).
+  - They are up to 5.8× as exploitable as the oracle: Leduc round 28–39 mBB against 6, and d4 77 against 20.
+  - The exceptions are KP13, where they equal or beat the oracle (0.57–1.0×), and LD6 d4, at 1.1–1.2×.
+- **Neural + LP is safe by construction and checked.**
+  - Excess over the commitment ≤ 2e-12, and exploitability ≤ the certificate in every row.
+  - It is within 0.81–1.11× of the pure running-bound gadget.
+  - The neural continuation survives the exact check at only 0–13 of 4–54 (state, seat) pairs, so the deployment is mostly the LP.
+- **The gadgets reproduce S5b.**
+  - The running-bound gadget is ≤ the oracle in all 50 rows. This is measured, not guaranteed; the certificate exceeds the oracle by up to 1.8 milli-units.
+  - The exact-value gadget is ≤ the oracle by monotonicity.
+
+**Controls.**
+- **Zero range.** (state, seat) pairs with zero entry mass: 1 of 4 (KP), 6 of 54 (Leduc d4), 12 of 48 (Leduc d5). There the rows are uniform and payoff-irrelevant.
+- **Tiny range.** One pair below 1e-6 (LD6 d4). The LP is normalized by entry mass, so tiny ranges are as safe as large ones (S5b probe). Every number above is post-checked.
+- **Forced-entry deterrence** (best-response-continuation / deviator-forced margins, BB; negative = deterred):
+  - **Leduc d5** (obs 50 and 53 are boundary states):
+    - Neural uncorrected leaves obs 53 undeterred in all five search modes (+0.031 to +0.054).
+    - Neural + LP deters both: obs 50 −0.048 to −0.099, obs 53 −0.049 to −0.116.
+  - **LD6 obs 2** (a boundary state at d2):
+    - Neural uncorrected breaks it (+0.0008 to +0.0016), which is #71's off-path failure again.
+    - Neural + LP and the gadgets deter it (−0.033 to −0.034).
+    - At d4, where obs 2 is in the prefix, every deployment deters it (−0.026 to −0.028).
+  - **Interior states** (Leduc d2, round and d4, where obs 50 and 53 lie inside a continuation): the gadgets give indifference (0), as in S5b.
+    - Neural + LP inherits the neural continuation's margin wherever that continuation passed the root check. At Leduc d2 this leaves obs 53 undeterred: +0.016 (stored search) and +0.034 (check search).
+    - Root commitments do not control interior deterrence. The repair of the oracle's broken obs 50 at d4 (+0.04 to +0.07 → 0) comes from the LP, not the network.
+- **Value head at the deployed ranges,** against the exact typed best responses to the deployed continuation:
+  - KP: mean 0.01–0.04, max 0.31.
+  - Leduc round: mean 0.055–0.063, max 0.68.
+  - Leduc d4: mean 0.30, max 4.9 BB.
+  - **Tiny-range types** (< 1e-6 of the seat's maximum range): Leduc d4/d5 mean 0.48–1.29, max 3.75; LD6 d4 mean 0.04–0.10, max 0.47.
+  - Zero-range types do not occur at the average ranges. At the teacher's contexts LD6's zero-range error reaches 0.66 (S6a).
+  - **The scalar ranged accuracy of S6a (≈ 6e-4 BB) says nothing about these typed errors,** and no claim is made from it.
+
+**S6c findings.**
+- **The compact deployment is complete without the oracle:** the running commitment (≤ 3.4 KiB) plus the frozen network plus a correction LP. Its per-type safety is the exact post-check, and its global guarantee is the running certificate.
+- **The network's continuation adds nothing to the deployment's quality here.**
+  - It fails the per-type check at most states.
+  - Where kept, it is not better than the LP.
+  - Where it passes at the root it can still break interior deterrence.
+  - Its role is to save search work (S6b), not to replace the commitment LP.
+
 ## Reproduce
 
 ```bash
@@ -1382,6 +1451,7 @@ python training/report_native_search_s5.py "$out"        # s5/report.md
 (cd training && python -m unittest test_s5)
 python training/neural_parity.py --output "$out/s6/s6a/parity.json"   # S6a frozen-network parity (~3 min)
 python training/neural_reconstruction.py --output "$out/s6/s6b"   # S6b modes x configurations (~15 min)
+python training/neural_deployment.py --input "$out/s6/s6b" --output "$out/s6/s6c/deployment.json"   # S6c (~5 min)
 python training/report_native_search_s6.py "$out"        # s6/report.md
 (cd training && python -m unittest test_s6)
 ```
