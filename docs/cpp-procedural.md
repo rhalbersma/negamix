@@ -26,6 +26,47 @@ Both are compiled, so their comparison is free of the Python-interpreter confoun
   - **Three-headed LD6.** The batch costs 31–35 s with every topology. Strategic rounds take 0.08–0.38 s; the rest is the 128-step fit of the 216-channel network.
 - **Allocation-free hot path.** CFR rounds and best responses of both topologies perform zero dynamic allocations after construction. A counting `operator new` checks this in CTest (`test_allocations`) and in the benchmark driver.
 
+## Milestone: native backend completed
+
+The generic C++23 backend is complete as a native-backend milestone:
+- all seven adapters, both topologies;
+- every parity gate bitwise against the Python specification;
+- LD6 11/30 and the 132-round PDCFR+ trajectory reproduced;
+- an allocation-free hot path;
+- the compiled stored-versus-regenerated comparison.
+
+**Verification status.**
+
+| Configuration | Status |
+| --- | --- |
+| Linux, GCC 13 and Clang 18, release and ASan/UBSan, locally and in GitHub Actions | passes |
+| Windows / MSVC 2022 | outstanding |
+| MSVC sanitizer preset | not run |
+
+On Windows, the first CI runs reached the build only after the checkout was changed: the repository holds a Windows-reserved result path (`aux`), so the job sparse-checks-out the C++ sources with `core.protectNTFS` disabled. MSVC then compiled the library, and 4 of 5 CTest executables passed. The fifth found a real sign-of-zero difference: MSVC lowered numba's `max` select to `maxsd`. That is fixed by a branch-free bit select (`numeric.hpp`). Windows is recorded as verified only once its CI job passes on the fixed commit.
+
+## Integration guide (for search code, e.g. the Negamix transformation of the SoG reference)
+
+```python
+import negamix_cpp                                   # build: cmake --preset gcc-release -DNEGAMIX_BUILD_PYTHON=ON
+from cpp_backend import CppBackend, CppBenchmark    # training/cpp_backend.py
+
+chart = 'results/cpp-procedural/charts/ld6.npz'     # public charts: results/four-quadrant-convergence/charts/<game>.npz
+backend = CppBackend('ld6', chart, topology='cpp-procedural')   # or 'cpp-materialized'; any of the seven games
+backend.advance(state, start, end)                   # PDCFR+ rounds in place on the four NumPy state arrays
+backend.exploit(policy)                              # exact half-NashConv, native units
+targets = CppBenchmark('ld6', chart).targets(policy) # beliefs, conditional values, CFVs, opponent masses
+```
+
+- **Arrays:** everything is exchanged as contiguous float64 NumPy arrays in the Python row order. The order is that of `ImplicitGame`, the public charts and `docs/negamix-interface.md`, so checkpoints and strategic states move between Python and C++ unchanged.
+- **Loops:** `closed_loop_cfr.py` and `nnue_loop.py` accept `--topology cpp-procedural|cpp-materialized`.
+- **C++ extension points**, which use no virtual dispatch:
+  - `GameRules` for new games;
+  - `BoundaryEvaluator`, for depth-limited search: the place to plug in leaf or value-network evaluation, which stays exact and terminal for now;
+  - `Schedule<Kind>` for optimizer policies;
+  - `StrategyView` for strategic storage, through which neural proposals are installed by writing the current-policy array.
+- **Out of scope:** search algorithms (depth limits, iterative deepening, pruning) are not part of this backend. They belong to the search work built on top of it.
+
 ## Architecture
 
 Header-only library `negamix::negamix` (`cpp/include/negamix/`). Everything below the Python boundary is statically typed: no virtual functions, no type erasure in traversals. Runtime game selection by name happens once, through `std::variant`, in `registry.hpp` and the pybind11 module.
