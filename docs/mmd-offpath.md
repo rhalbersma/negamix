@@ -466,6 +466,140 @@ The beliefs at s describe who is there under the current play. The deterrent mus
 - **H1:** the failure follows the posterior, and restoring upstream beliefs fixes it;
 - **H2:** the failure follows the responder's counterfactual reach, and fixing only the downstream rows, or normalizing the step, fixes it.
 
+## Selective normalization (follow-up)
+
+**Question.** Can counterfactual normalization be applied selectively, so that it repairs the reach-starved obs-53 deterrent without the disadvantages of global normalization (no overall speed-up, occasional instability)?
+
+**How normalization is applied.** It acts only through the per-information-set weights w_I of the dilated mirror map, ψ_w(x) = Σ_I w_I x_p(I) d(π_I). The sequence-form utility gradient is never changed, and feasibility and the original game are untouched.
+- **Weights.** w_I = m_I gives a local step in conditional units, where m_I is the counterfactual mass, normalized per seat to maximum 1. w_I = 1 is the unnormalized method.
+- **Interpretation.** A constant weight c is equivalent to η → η/c and α → αc. Weights below 1 therefore also enlarge the local proximal step of the moving-magnet (proximal-point) outer loop at those information sets.
+
+**Setup.**
+- **Configurations.** The best existing copy-magnet configurations, unchanged: dil-ent (α = .01, η = 3, K = 167) and dil-euc (α = .1, η = .3, K = 167).
+- **Runs.** 200,000 iterations with a 20,000 checkpoint, from the existing starts (uniform, and seeded random `random1`).
+- **Reference.** The PDCFR+ Leduc average (2.6e-8). Obs 53 has public reach 3.2e-16 under it.
+- **Measurements, every run.** Current and average exploitability; regularized gap; obs-53 downstream substitution; the deviator types' advantage with BR continuation; obs-53 counterfactual mass and effective signal η·m/w; the on-path/off-path split; time and work; stability over the last 10% of magnet epochs (log10 std, max/min, final/best).
+- **Code and data.** `training/mmd_selective.py`; summaries and traces in `results/mmd-offpath/selective/`.
+
+**Tests**, in `training/test_mmd.py` (now 20 tests, all pass):
+- the weighted dilated MMD step against brute-force minimization from definitions (entropy and Euclidean, random weights);
+- an equilibrium with the magnet at it stays a fixed point for arbitrary weights, so the weights change the metric and not the objective;
+- feasibility and flow constraints after weighted steps, and the weighted regularized gap (dual agrees, ≥ 0);
+- the selection indicators on a hand-checked Kuhn toy.
+
+### Experiment 1: oracle localization
+
+This is a game-specific diagnostic, not a proposal. The weights are adaptive (recomputed at each magnet epoch). The table gives 200k exploitability, with 20k in parentheses.
+
+| Run | Unnormalized | Global | Obs 53 rows only | Obs 53 subtree |
+| --- | --- | --- | --- | --- |
+| dil-ent, uniform | 1.77e-3 (1.37e-2); obs 53 20%, Q +0.013 | **1.86 (diverges)** | 8.1e-3 (1.21e-2); repaired, Q −0.015; tail max/min 7.4, final/best 2.7 | 9.4e-3 (1.38e-2); repaired, −0.034; final/best 4.0 |
+| dil-ent, random1 | 1.38e-2 (4.1e-2); obs 53 0% | 0.88 | 1.34e-2 | 1.28e-2 |
+| dil-euc, uniform | 2.81e-4 (3.24e-3); obs 53 65%, Q +0.004 | **0.15** | **1.81e-4** (3.28e-3); repaired, Q −0.017; tail 1.5 | **1.56e-4** (3.47e-3); repaired, −0.006 |
+| dil-euc, random1 | 9.9e-5 (9.3e-3); obs 53 1% | 0.30 | 1.19e-4 (6.4e-3) | 1.19e-4 (4.6e-3) |
+
+**Signal and deterrence at obs 53.**
+- Unnormalized, the effective signal there is 8e-10 (entropy) and 3e-6 (Euclidean).
+- Under oracle normalization the deviation stops entirely: mass 1e-88 to 0.
+- Once the deterrent is learned, starvation is harmless.
+
+**Cost.** Wall time is 6–10 s per 200k run; computing the weights costs well under 1 s.
+
+**Outcome.**
+- **Euclidean:** (i). The localized repair of obs 53 works: about −36% to −44% at 200k, unchanged at 20k, and +20% on the start where obs 53 was not binding.
+- **Entropy:** obs 53 is repaired, but overall exploitability and tail stability get worse, a mild (iii).
+- **Global β = 1:** (iii), in both mirrors.
+
+### Experiment 2: partial normalization w_I = (m_I + δ)^β
+
+Settings: δ ∈ {1e-12, 1e-6, 1e-3}; β ∈ {0.25, 0.5, 0.75, 1}, where β = 0 is unnormalized. Mass sources:
+- **fixed-ref:** masses of the PDCFR+ reference, a fixed mirror map;
+- **fixed-early:** the run's own iterate at t = 1,000, frozen;
+- **adaptive:** recomputed every epoch.
+
+200k exploitability, uniform start, δ = 1e-12 / 1e-6 / 1e-3:
+
+| dil-euc | fixed-ref | fixed-early | adaptive |
+| --- | --- | --- | --- |
+| β = 0.25 | 1.8e-2 / **7.3e-6 / 7.2e-6** | **7.7e-6 / 7.8e-6 / 7.1e-6** | **6.1e-6 / 1.2e-5 / 9.8e-6** |
+| β = 0.5 | 2.1e-1 / 5.0e-2 / 1.7e-3 | 1.0e-2 / 1.1e-2 / 9.3e-3 | 5.6e-3 / 5.6e-3 / 1.2e-3 |
+| β = 0.75 | 3.5e-1 / 1.6e-1 / 3.3e-2 | 8.0e-2 / 9.1e-2 / 5.7e-2 | 1.0e-1 / 3.1e-2 / 3.3e-2 |
+| β = 1 | 1.4e-1 / 1.3e-1 / 1.9e-1 | 2.0e-1 / 1.4e-1 / 1.0e-1 | 2.9e-1 / 2.0e-1 / 1.2e-1 |
+| dil-ent, all β ≥ 0.25 | 5.6e-2 to 8.3e-1 | 6.5e-2 to 7.8e-1 | 4.7e-2 to 1.45 |
+
+**Euclidean, β = 0.25.** Every source works except fixed-ref with δ = 1e-12, which weights the reference's off-path rows at about 1e-3:
+- exploitability **6e-6 to 1.2e-5 at 200k**, against 2.8e-4 unnormalized (25–45× better);
+- 0.9e-3 to 1.9e-3 at 20k, against 3.2e-3;
+- stable: final/best 1.0, tail max/min 1.6–2.6, gap ≤ 1e-12;
+- obs 53 repaired, with the Q advantage at −0.001 to −0.002: deterred, but thinly.
+
+**Robustness from the random start** (`2r`, δ = 1e-6): 5.2e-6 to 1.2e-5 at 200k against 9.9e-5 unnormalized, and 5e-4 to 1.4e-3 at 20k against 9.3e-3.
+
+**Step-size control.** The unweighted Euclidean method with η × 2 and η × 4 (same α and K) is unchanged at 2.8e-4. The gain therefore does not come from a uniformly larger step. Its plausible source is the per-information-set rescaling of the outer proximal step, α → αw_I with β = 0.25, which gives w between 0.03 and 0.74 (10–90% quantiles) and minimum 0.03. This attribution is not proven.
+
+**Outcome.**
+- **Euclidean β = 0.25:** (ii), improves both, for one configuration of one mirror map.
+- **Euclidean β ≥ 0.5, and every entropy setting:** (iii).
+- **Entropy.** The η = 3, α = .01 entropy configuration does not tolerate the enlarged steps.
+
+### Fixed versus adaptive weights: what the theory says
+
+**Fixed weights** (fixed-ref; fixed-early after t = 1,000):
+- **The map.** ψ_w is a fixed dilated distance-generating function (perspective construction, strictly convex; Legendre for entropy). The dilated KL weights fix the Bregman geometry, so MMD with ψ_w is MMD with a different but fixed mirror map.
+- **Fixed magnet.** The MMD and QRE convergence argument (linear convergence to the ψ_w-regularized saddle point under a step condition of the form η ≤ α μ/L²) applies once ψ_w is μ-strongly convex in a norm in which the payoff operator is L-Lipschitz.
+- **Constants not derived here.** For dilated entropy, strong convexity moduli are known for specific recursive weight schedules. For arbitrary weights the modulus degrades with the small weights, but μ(w) and L(w) were not computed. "The existing arguments apply with modified constants" is therefore a structural statement, not a derived bound.
+- **Copy magnet.** It is an inexact Bregman proximal-point method in that fixed geometry.
+
+**Adaptive weights:**
+- **What breaks.** The mirror map is time-varying, so the potential B_{w_t}(x*, x_t) used by these proofs need not decrease across weight changes. No guarantee transfers automatically.
+- **What would be needed.** A variable-metric condition, for example bounded weights with summable relative changes Σ_t max_I |log w_{t+1,I} − log w_{t,I}| < ∞, as in variable-metric proximal-point or quasi-Fejér analyses, with the inner errors also summable.
+- **Not verified.** The adaptive masses here change by orders of magnitude at off-path rows, so the condition is not verified.
+
+The **weighted objective** also differs. With a fixed magnet the iteration targets the w-weighted regularized saddle point, not the unweighted one. With the moving magnet the intended limit is still a Nash equilibrium of the original game.
+
+### Experiment 3: game-independent selection
+
+The indicators use only quantities available during optimization: no observation numbers and no reference. Rules are fixed in advance and recomputed at every epoch; selected rows get w_I = max(m_I, 1e-12), others w_I = 1.
+- **low-reach:** select if m_I < 1e-4.
+- **starved:** select if m_I < 1e-2 · m^BR_I, where m^BR_I is the counterfactual mass when the opponent plays its best response to the current strategy (how much the exploiter would visit I).
+- **Diagnostics only:**
+  - potential unilateral reach, the opponent's reach replaced by 1;
+  - the BR weight x_own(I)·m^BR_I, i.e. the sensitivity of the opponent's best-response value to I's rows, up to the local value spread.
+
+**Static check on the 200k checkpoints** (`indicator-ranks.json`):
+- the starvation ratio ranks obs 53's rows 1–4 of 144 seat-1 rows;
+- the starved rule selects only 4 states, including obs 53;
+- low-reach selects 19–20 states, including 53;
+- the BR weight ranks obs 53 at 18–29.
+
+**Dynamic runs.**
+
+| Run, 200k | Exploitability | Obs 53 | Stability |
+| --- | --- | --- | --- |
+| dil-euc starved | 3.1e-3 (20k 1.1e-2) | repaired, Q −0.027 | tail max/min 20.6; obs 53 selected in only 1.4% of epochs, about 8 rows per epoch |
+| dil-euc low-reach | 2.9e-2 | repaired | obs 53 selected in 42% of epochs, about 33 rows per epoch |
+| dil-ent, both rules | 1.0–1.4 (diverges) | – | – |
+
+**Outcome:** (iii). Selecting with full normalization (β = 1) on the selected rows destabilizes the run, much as global β = 1 does. The starved indicator flags obs 53 on fixed iterates, but once the selection perturbs the trajectory, obs 53 is rarely selected.
+
+**LD6 check (indicators only).** Full LD6 runs were not repeated, because the rules fail on Leduc. Indicator ranks of obs 2's rows among 948 seat-1 rows (`ld6-indicator-ranks.json`):
+
+| Iterate | Starvation ratio | Low mass | BR weight | Rule selections |
+| --- | --- | --- | --- | --- |
+| Transients at t = 737 (obs 2 exploitable) | about 390–445 | about 915 | **5–11** | neither rule selects obs 2 |
+| 20k finals | – | – | – | starved selects nothing; low-reach selects obs 2 in 4 of 5 runs, where it is already deterred |
+
+Consistent with the LD6 finding that obs 2 is not starved while it matters, reach-based selection does not identify it. The BR-sensitivity indicator does.
+
+### Conclusions
+
+1. **Selective (oracle) normalization at obs 53 repairs the deterrent:** outcome (i). For Euclidean MMD that is −36% to −44% at 200k where obs 53 binds; for entropy MMD overall convergence is worse.
+2. **Partial normalization with β = 0.25 improves both for dilated Euclidean MMD:** outcome (ii), 8–45× at 200k, from both starts, with fixed or adaptive masses, stable. Two caveats:
+   - it holds for one mirror map and configuration, and every entropy variant is (iii);
+   - its mechanism (per-information-set proximal-step rescaling) is plausible, but only the step-size control has been run.
+3. **Global and full-strength selective normalization are (iii).** Game-independent reach-based selection triggers at obs 53 on fixed iterates, but not robustly during optimization, and not at LD6 obs 2. Best-response sensitivity is the indicator that flags LD6 obs 2.
+4. **Guarantees.** The fixed-weight variants are fixed mirror maps, so existing arguments apply with constants not derived here. The adaptive variants have no transferred guarantee.
+
 ## MMD investigation: closed (negative control)
 
 The MMD investigation is closed. MMD is retained as a **documented negative control** for the off-path Bayesian-amplification hypothesis.
@@ -477,6 +611,8 @@ The MMD investigation is closed. MMD is retained as a **documented negative cont
 - **The #66 perturbations do not help MMD.**
 - **LD6:** dilated entropy MMD converges (4.5e-11). The obs-2 deterrent is learned late without normalization (weak H2) and early with it.
 - **Common mechanism.** Neural H1 and MMD H2 are distinct routes to one algorithm-independent fragility: thin deterrence at rarely reached states.
+
+**Follow-up (selective normalization, above).** Oracle-selective normalization repairs obs 53, outcome (i). Partial weights (β = 0.25) improve dilated Euclidean MMD overall, outcome (ii). Global and full-strength game-independent selection destabilize, outcome (iii).
 
 **Open (not pursued).**
 - A theoretical rate for MMD's outer magnet loop on Leduc. Why Leduc is slow while LD6 converges fast.
@@ -515,6 +651,10 @@ python training/mmd_experiments.py perturbed --iterations 200000 --reference-ite
 python training/mmd_mechanisms.py --perturbed-analysis
 python training/mmd_mechanisms.py --game ld6 --iterations 20000          # LD6 H2 replication (results/mmd-offpath/ld6)
 python training/mmd_mechanisms.py --game ld6 --transient 381 737 2759     # obs-2 substitutions at transient iterates
+python training/mmd_selective.py ranks 1                                 # selective normalization (Leduc), exp. 1
+python training/mmd_selective.py 2 --short 200000                         # exp. 2 (200k, 20k checkpoint recorded)
+python training/mmd_selective.py 2r control 3                             # robustness, step-size control, exp. 3
+python training/mmd_selective.py ld6-ranks                                # indicator check on LD6 obs 2
 ```
 
 ## Files

@@ -302,6 +302,37 @@ def experiment3(an, ref, args, summaries, iterations=None):
                extra=dict(experiment=3, mirror=name, rule=rule), summaries=summaries)
 
 
+def robustness(an, ref, args, summaries):
+    """The beta = 0.25 dilated-Euclidean result from the seeded random start (no new parameters)."""
+    s = args.suspect
+    init = random_policy(an.g.counts, an.g.width, 1)
+    for source in ('fixed-ref', 'fixed-early', 'adaptive'):
+        w = Weights('partial', an, beta=.25, delta=1e-6, source=source, reference=ref)
+        go(an, f'E2r dil-euc beta=0.25 delta=1e-06 {source} random1', CONFIGS['dil-euc'], w, args.long, ref, s, init=init,
+           extra=dict(experiment='2r', mirror='dil-euc', beta=.25, delta=1e-6, source=source, init='random1'),
+           summaries=summaries)
+
+
+def control(an, ref, args, summaries):
+    """Step-size controls for the partial-normalization result: weights w = (m + delta)^beta <= 1 also enlarge the
+    local step everywhere, so the unweighted method is rerun with eta x2 and x4 (same alpha and magnet epoch), and
+    the weight distribution of the beta = 0.25 rule is reported."""
+    s = args.suspect
+    base = CONFIGS['dil-euc']
+    for factor in (2., 4.):
+        cfg = Config(**{**base.__dict__, 'eta': base.eta*factor})
+        go(an, f'C dil-euc unweighted eta x{factor:g}', cfg, Weights('none', an), args.long, ref, s,
+           extra=dict(experiment='control', mirror='dil-euc', eta_factor=factor), summaries=summaries)
+    data = np.load('results/mmd-offpath/checkpoints/leduc-long/dil-euc_copy_a.1_e.3.npz')
+    m = masses(an, normalize(data['final_played'], an.g.counts))
+    for beta in (.25, .5):
+        w = (m + 1e-6)**beta
+        q = np.quantile(w, [.1, .5, .9])
+        print('beta %.2f: weight quantiles 10/50/90%% %s, min %.1e' % (beta, np.round(q, 3), w.min()), flush=True)
+        summaries.append(dict(experiment='control', weight_quantiles_beta=beta, q10=q[0], q50=q[1], q90=q[2],
+                              minimum=float(w.min())))
+
+
 def indicator_ranks(an, p, suspect):
     """Rank (1 = most fragile) of the suspect's rows among all rows of the same seat under each indicator."""
     ind = indicators(an, p)
@@ -324,13 +355,16 @@ def indicator_ranks(an, p, suspect):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('experiments', nargs='+', choices=('1', '2', '3', 'ranks', 'ld6'))
+    parser.add_argument('experiments', nargs='+', choices=('1', '2', '2r', '3', 'control', 'ranks', 'ld6', 'ld6-ranks'))
     parser.add_argument('--short', type=int, default=20000)
     parser.add_argument('--long', type=int, default=200000)
     parser.add_argument('--suspect', type=int, default=53)
     args = parser.parse_args()
     if 'ld6' in args.experiments:
         ld6(args)
+        return
+    if 'ld6-ranks' in args.experiments:
+        ld6_ranks(args)
         return
     an = Analysis('leduc')
     ref = normalize(np.load('results/mmd-offpath/checkpoints/leduc/pdcfr+.npz')['average'], an.g.counts)
@@ -348,8 +382,32 @@ def main():
                     print(path, key, {k: v for k, v in r.items() if k != 'suspect_values'}, flush=True)
             (OUT / 'indicator-ranks.json').write_text(json.dumps(ranks, indent=1, default=float))
             continue
-        {'1': experiment1, '2': experiment2, '3': experiment3}[e](an, ref, args, summaries)
+        {'1': experiment1, '2': experiment2, '2r': robustness, '3': experiment3, 'control': control}[e](an, ref, args, summaries)
         write(OUT / f'experiment{e}.jsonl.gz', summaries)
+
+
+def ld6_ranks(args):
+    """Do the game-independent indicators single out LD6 obs 2? Indicator ranks of obs 2's rows on the 20k final
+    iterates (results/mmd-offpath/ld6/finals.npz) and on transient iterates (t = 737), where obs 2 still carried
+    exploitability. No training beyond the 737-iteration transients."""
+    from tabular_offpath import reference_policy
+    an = Analysis('ld6')
+    s = 2
+    out = {}
+    finals = np.load('results/mmd-offpath/ld6/finals.npz')
+    pols = {f'final {k}': normalize(finals[k], an.g.counts) for k in finals.files}
+    for name, cfg in CONFIGS.items():
+        solver = Mmd(an.g, cfg)
+        solver.advance(737)
+        pols[f'transient t=737 {name}'] = solver.played().copy()
+    for label, p in pols.items():
+        r = indicator_ranks(an, p, s)
+        out[label] = r
+        print('%-40s E %.2e ranks %s | starved selects %d states (obs 2: %s), low-reach %d (obs 2: %s)' % (
+            label, an.exploit(p), {k: r[k] for k in ('low_mass', 'starvation_ratio', 'br_weight')},
+            len(r['selected_starved']), 2 in r['selected_starved'], len(r['selected_low_reach']),
+            2 in r['selected_low_reach']), flush=True)
+    (OUT / 'ld6-indicator-ranks.json').write_text(json.dumps(out, indent=1, default=float))
 
 
 def ld6(args):
