@@ -1049,6 +1049,106 @@ Columns:
   - In both cases the search itself must already hold Θ(rows below) last continuations for its reuse rule.
 - **Constant-factor savings only:** dropping the oracle table (≤ 2× on the minimal per-state state), and a state-by-state replay of the transient solvers. **No asymptotic saving.**
 
+### S5b. Compact strategic commitments (`compact_commitments.py`, `commitment_witnesses.py`, `s5b/witnesses.json`)
+
+**Question.** Can the continuation below each boundary state be reconstructed from compact constraints, one scalar per opponent type, instead of from the Θ(rows below) oracle? We use exact LP witnesses at the deployed prefix. The fixed reference rule is used throughout: 1,024 rounds for KP and Leduc, 32 for LD6.
+
+**Commitment.** At boundary state b, for defender r and opponent d = 1 − r, the commitment is the opponent's typed counterfactual best-response value:
+
+CFV_b(c) = Σ BR_d(j) over d's entry information sets j at or below b of private type c, plus the terminals below b that d reaches with its last own sequence above b.
+
+Here d's own reach is excluded, while chance and r's complete-profile realization are included.
+- **Monotonicity.** d's global best response is a maximum over d's trunk strategies of a function that is non-decreasing in every CFV_b(c). Any continuation with CFV_b(c) ≤ U_b(c) for all (b, c) therefore yields d a best response no larger than the trunk best response with U in place of the values.
+- **Checked exactly.** `trunk_best_response` with the exact values reproduces `best_responses` to 1e-13 on KP3 d1, Leduc d2 and Leduc d4 (test).
+
+**Theory: whose trunk is fixed.**
+- **Burch, Johanson and Bowling (CFR-D re-solving).** They store the opponent's counterfactual values against a strategy σ and re-solve the subgame under a gadget. The guarantee is relative to σ with σ's trunk held fixed.
+- **Moravčík et al. (DeepStack, continual re-solving).** The trunk is the history actually played. The opponent values are those of the previous re-solve, enforced by the gadget, and the error is the sum of the value and re-solve errors.
+- **Brown and Sandholm (safe and nested subgame solving).** They use reach and max-margin gadgets. Safety is per opponent type at the subgame root, relative to a blueprint whose trunk and values are fixed.
+- **Our alternating trajectory.** The trunk moves every round, and every nested solve is an equilibrium for that round's ranges only. The deployed object is the realization-weighted average over rounds, so the fixed-trunk guarantee applies only after the run, to the deployed trunk with the oracle's values. Two commitments follow:
+  - **Exact (fixed trunk).** U = CFV of the oracle, computed once from the oracle after the run and then stored as Θ(boundary types). Guarantee: BR_d(reconstruction) ≤ BR_d(oracle) for each seat.
+  - **Running bound (moving trunk, `SearchConfig::commitments`).** At each accumulation event, d's typed values against the continuation used, with r's raw range, are averaged with exactly the oracle's fade. The values are linear in r's realization, so this average is ≥ the values against the averaged continuation (convexity of the max), with equality after one round (tested).
+    - It is Θ(boundary types) online and **never needs the oracle**.
+    - Its guarantee is relative to the bound only: BR_d(reconstruction) ≤ `cert`_d, the exact trunk best response with U in place of the values. `cert` is ≥ the oracle's best response.
+
+**Witnesses** (both seats, every boundary state, trunk = deployed prefix):
+- **Max-margin LP.** Minimize ε subject to CFV_b(c) − U_b(c) ≤ ε. Variables: r's sequence form below b anchored at the trunk, and d's best-response values. The constraint rows are normalized by r's entry mass, which leaves r's rows uniform when the mass is zero.
+- **Control 1: S2 re-solve** at the deployed ranges.
+- **Control 2: the trunk-conditioned global LP.** For each seat, the exact minimum of d's global best response over all of the seat's rows below the horizon. It uses D2 minimax and needs no commitment, but it is one LP over the whole game below the horizon.
+
+**Exploitability** (milli-units; Leduc in mBB; exact):
+
+| Game, cut | Rows below | Oracle bytes | Commitment bytes | Oracle | Re-solve (S2) | Gadget, exact CFVs | Gadget, running bound | Running certificate | Trunk-conditioned LP | LP time, all states |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| KP3 d1 | 9 | 144 B | 128 B | 3.56 | 84.6 | 2.02 | 2.02 | 4.81 | 1.22 | 0.01 s |
+| KP13 d1 | 39 | 624 B | 448 B | 1.16 | 19.9 | 1.13 | 1.13 | 2.78 | 0.66 | 0.01 s |
+| KP13 d2 | 13 | 208 B | 224 B | 0.79 | 7.01 | 0.79 | 0.79 | 1.99 | 0.79 | 0.003 s |
+| Leduc d2 | 279 | 6.5 KiB | 512 B | 4.91 | 9.39 | 3.24 | 3.61 | 5.87 | 1.08 | 0.06 s |
+| Leduc round | 270 | 6.3 KiB | 960 B | 6.01 | 19.4 | 5.06 | 5.42 | 7.23 | 2.06 | 0.08 s |
+| Leduc d4 | 198 | 4.6 KiB | 1.7 KiB | 20.3 | 294 | 17.0 | 16.8 | 21.6 | 11.1 | 0.13 s |
+| Leduc d5 | 117 | 2.7 KiB | 1.5 KiB | 14.9 | 276 | 13.9 | 13.9 | 15.2 | 8.32 | 0.11 s |
+| LD6 d2 | 3,228 | 151 KiB | 560 B | 4.743 | 4.629 | 4.738 | 4.738 | 4.743 | 4.594 | 0.98 s |
+| LD6 d4 | 3,108 | 146 KiB | 3.4 KiB | 4.683 | 4.682 | 4.682 | 4.682 | 4.683 | 4.682 | 0.86 s |
+
+**Per-type checks** (exact typed values recomputed from each assembled profile):
+- **Gadget with exact values.**
+  - The excess over the commitment is ≤ 2.2e-16 absolute and ≤ 3.2e-16 relative to the entry mass in every row.
+  - Each seat's best response is ≤ the oracle's.
+  - Exploitability is lower than the oracle in all 9 rows: by 1.1e-8 (KP13 d2) to 34% (Leduc d2, 4.91 → 3.24 mBB).
+- **Gadget with the running bound.**
+  - The excess over its bound is ≤ 2.3e-15.
+  - Exploitability is ≤ the certificate in all rows.
+  - Here it is also ≤ the oracle in all 9 rows. **This is not guaranteed:** the certificate exceeds the oracle by 0.3–1.6 milli-units in KP and Leduc.
+- **Running-bound looseness** (bound − exact value against the oracle):
+  - minimum ≥ −2.3e-15, as an upper bound should be;
+  - maximum 6.5e-4 to 2.5e-3 (KP), 6.7e-4 to 8.9e-3 (Leduc), 1.4e-4 (LD6 d2), and 2.6e-18 on LD6 d4 (tight at 32 rounds).
+- **Re-solve (S2) is not safe per type.** Its typed values exceed the oracle's by up to 0.17 (KP3), 0.20 (Leduc d5) and 1.5e-3 (LD6 d4).
+- **The trunk-conditioned LP is not per-type safe either.** It exceeds the oracle's typed values by 1.5e-3 to 7.7e-2 and redistributes value across types, yet it has the lowest exploitability everywhere because it optimizes the global best response directly.
+
+**Controls.**
+- **Zero range.** (state, seat) pairs where the defender never enters: 1 of 4 (KP3), 1 of 4 (KP13 d1), 1 of 2 (KP13 d2), 6 of 54 (Leduc d4), 12 of 48 (Leduc d5).
+  - There all typed values are zero for any continuation, so the LP is skipped and the rows are uniform; the exact check covers them.
+  - LD6 d4 has one tiny-mass pair (< 1e-6).
+- **Tiny-range probe.** The same LP is solved at the range × 1e-9.
+  - Normalized by the entry mass, the excess is ≤ 8.9e-11 relative.
+  - Unnormalized, HiGHS's absolute tolerances let the per-type excess reach 1.5e-2 to 0.47 of the mass (KP13 to Leduc d5; KP3 is unaffected).
+  - **A per-type statement at tiny ranges therefore needs normalization or an exact post-check;** every number above is post-checked.
+- **Forced-entry deterrence.** Margins below are best-response-continuation / deviator-forced, in BB:
+
+  | Leduc d5 (obs 50 and 53 are boundary states) | obs 50 | obs 53 |
+  | --- | ---: | ---: |
+  | Oracle | +0.018 | −0.034 |
+  | Re-solve | **+0.564 / +0.564, gain 12.5 mBB** | **+0.240** |
+  | Gadget, exact | **−0.015** | −0.078 |
+  | Gadget, running | **−0.042** | −0.116 |
+
+  - **Leduc d5.** The re-solve reproduces the S2 failure, while both gadgets deter both deviations.
+  - **Leduc d2, round and d4** (obs 50 and 53 lie inside a continuation). The gadgets turn every margin into indifference (|margin| ≤ 1e-13). This loses the oracle's strict deterrence where it had it (d2: −0.023 and −0.125), and **repairs** the oracle's broken obs 50 at d4 (+0.043 → 0). The root constraints do not control interior margins.
+  - **LD6 obs 2** is deterred by every witness: −0.027 (oracle) and −0.033 (gadgets, at d2).
+  - **The trunk LP** makes every Leduc margin exactly indifferent.
+
+**Instrumentation and cost.**
+- Trajectories are bitwise unchanged with the running bound on (all 9 runs and a test); it travels in the checkpoint (resume test), and replay stays bitwise.
+- Cost: one typed best-response pass per accumulation event. Repeated single-core minima: +8% (Leduc round, 2.18 → 2.37 s) and +38% (LD6 d4, 0.48 → 0.66 s). Load average 0.3–0.5.
+- The LPs at deployment take ≤ 1 s for all LD6 states and both seats; the largest LP has 2,893 variables (LD6 d2).
+
+**Storage, labelled.**
+- **The commitment is Θ(Σ_b boundary types).** It is 128 B to 3.4 KiB here, against the oracle's Θ(rows below): 13× smaller (Leduc d2), 42× (LD6 d4) and 277× (LD6 d2), but the same size in KP, where boundary types ≈ rows below.
+- **This is an asymptotic saving in the stored deployment artifact** when subgames are large compared with their roots.
+  - The gadget re-solve at deployment is transient Θ(rows below one state) plus LP time.
+  - The exact-value commitment still needs the oracle once, at the end of the run.
+  - The running bound needs no oracle at any time.
+- **It is not by itself a saving in search memory.** The reuse rule still holds the last continuation per state (S5a); see S5c.
+
+**S5b findings.**
+- **Yes, at the deployed prefix.** With the trunk held fixed, max-margin LPs under one scalar per opponent type reconstruct continuations that meet the commitment per type, to ≤ 1e-15 after an exact check. They are never more exploitable than the oracle (exact values, by monotonicity), and in these runs they are less exploitable.
+- **The running bound removes the oracle entirely.** Its guarantee is relative to the bound, which is loose by up to 1.6 milli-units of certificate in Leduc and tight in LD6. The fixed-trunk safety of Burch et al. or Brown and Sandholm does not transfer to the moving trunk; convexity gives only an upper bound.
+- **Per-type root constraints do not preserve interior deterrence.**
+  - Strict margins collapse to indifference.
+  - At boundary states the gadgets deter where the re-solve fails (Leduc d5).
+- **Naive re-solve remains unsafe** (S2): it violates the commitments by up to 0.2 per type and is 1.9–24× more exploitable in KP and Leduc. In LD6 it is within 2.5% of the oracle.
+- **The trunk-conditioned global LP is the best witness in exploitability,** but it is not decomposed by boundary state and is not per-type safe.
+
 ## Reproduce
 
 ```bash
@@ -1069,6 +1169,7 @@ python training/report_native_search_s4.py "$out/s4"
 (cd training && python -m unittest test_adaptive_budget)
 bash training/run_native_search.sh "$out" s5-0    # S5-0 instrumentation re-run of the S4 reference rows
 bash training/run_native_search.sh "$out" s5a     # S5a replay parity, storage and time scaling (~2 min)
+bash training/run_native_search.sh "$out" s5b     # S5b compact commitments, LP witnesses, deterrence controls (~5 min)
 python training/report_native_search_s5.py "$out"        # s5/report.md
 (cd training && python -m unittest test_s5)
 ```

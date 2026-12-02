@@ -198,6 +198,7 @@ struct SearchConfig {
     // continuation average (false: replay only).
     bool replay_log = false;
     bool oracle = true;
+    bool commitments = false;      // S5b: running bound on the opponent's typed counterfactual values (Theta(types))
 };
 
 // A boundary evaluator: one batched call per seat update.
@@ -503,6 +504,19 @@ public:
         }
     }
 
+    // S5b: the opponent's typed counterfactual best-response values against `seat`'s current continuation policy, with
+    // `seat`'s raw (unscaled) range at the root and the opponent's own reach excluded (out[types of 1 - seat]). These
+    // are linear in `seat`'s realization below the root, so their realization-weighted running average bounds the
+    // opponent's typed values against the averaged continuation from above (convexity of the max). Scratch only.
+    void opponent_values(int seat, const double* range, double* out) {
+        const BoundaryState& b = *state_;
+        commit_entry_.assign(2 * b.histories(), 1.);
+        for (std::size_t h = 0; h < b.histories(); ++h)
+            commit_entry_[2 * h + static_cast<std::size_t>(seat)] = range[b.history_type[seat][h]];
+        backup_.typed_best_response(policy_.data(), 1 - seat, commit_entry_.data(), out,
+                                    static_cast<std::size_t>(b.types[1 - seat]));
+    }
+
     // Accumulated numerators into a global array (rows of this forest), marking those rows.
     void accumulated_global(double* global, std::uint8_t* mask) const {
         for (std::size_t i = 0; i < forest_.rows(); ++i) {
@@ -627,7 +641,7 @@ private:
     Backup<R, M> backup_;
     StrategicTable table_;
     PredictiveDcfrPlus schedule_{2.3, 0., 5};
-    std::vector<double> q_, weighted_, policy_, own_, entry_, accumulated_;
+    std::vector<double> q_, weighted_, policy_, own_, entry_, accumulated_, commit_entry_;
     std::vector<double> best_[2], mass_[2], values_[2], range_[2];
     std::uint64_t rows_[2] = {0, 0};
     double gap_ = 0.;
@@ -657,6 +671,7 @@ public:
         }
         cache_.resize(prefix.boundary().size());
         records_.resize(prefix.boundary().size());
+        commitments_.resize(prefix.boundary().size());
         current_solve_.assign(prefix.boundary().size(), -1);
         accumulate_.assign(prefix.boundary().size(), 1);
     }
@@ -721,7 +736,29 @@ public:
                                                 static_cast<std::int32_t>(k), current_solve_[k],
                                                 std::vector<double>(request.range[seat], request.range[seat] + request.state->types[seat])});
             if (cfg_.oracle && accumulate_[k]) solvers_[k]->accumulate(seat, fade, request.range[seat]);
+            if (cfg_.commitments) {
+                auto& c = commitments_[k];
+                auto& bound = c.bound[seat];
+                bound.resize(static_cast<std::size_t>(request.state->types[1 - seat]), 0.);
+                commit_scratch_.resize(bound.size());
+                solvers_[k]->opponent_values(seat, request.range[seat], commit_scratch_.data());
+                for (std::size_t t = 0; t < bound.size(); ++t) bound[t] = fade * bound[t] + commit_scratch_[t];
+                c.weight[seat] = fade * c.weight[seat] + 1.;
+            }
         }
+    }
+
+    // S5b compact commitment of boundary state k for `seat`'s continuation: the running bound (numerator) on the
+    // opponent's typed counterfactual values and its weight; bound / weight >= the values against the deployed average.
+    struct Commitment {
+        std::vector<double> bound[2];  // [seat][types of 1 - seat]
+        double weight[2] = {0., 0.};
+    };
+    const Commitment& commitment(std::size_t k) const { return commitments_[k]; }
+    std::size_t commitment_bytes() const noexcept {
+        std::size_t b = 0;
+        for (const auto& c : commitments_) b += (c.bound[0].size() + c.bound[1].size() + 2) * sizeof(double);
+        return b;
     }
 
     // S5 restriction of the materialized accumulation to some boundary states (query-time deployment).
@@ -830,6 +867,14 @@ public:
                 out.push_back(x);
             out.insert(out.end(), u.range.begin(), u.range.end());
         }
+        // S5b commitments: part of the checkpoint when enabled
+        if (cfg_.commitments)
+            for (const auto& c : commitments_)
+                for (int s = 0; s < 2; ++s) {
+                    out.push_back(static_cast<double>(c.bound[s].size()));
+                    out.insert(out.end(), c.bound[s].begin(), c.bound[s].end());
+                    out.push_back(c.weight[s]);
+                }
         return out;
     }
     void load(const double* in, std::size_t size) {
@@ -885,6 +930,14 @@ public:
             u.range.assign(in, in + t);
             in += t;
         }
+        if (cfg_.commitments)
+            for (auto& c : commitments_)
+                for (int s = 0; s < 2; ++s) {
+                    const auto t = static_cast<std::size_t>(*in++);
+                    c.bound[s].assign(in, in + t);
+                    in += t;
+                    c.weight[s] = *in++;
+                }
         if (static_cast<std::size_t>(in - begin) != size) throw std::invalid_argument("evaluator checkpoint has the wrong size");
     }
 
@@ -1137,6 +1190,8 @@ private:
     std::size_t replay_scratch_bytes_ = 0;
     std::vector<LogEntry> log_;
     std::vector<Record> records_;
+    std::vector<Commitment> commitments_;
+    std::vector<double> commit_scratch_;
     double accepted_error_ = 0.;
     std::int64_t round_ = 0;
     bool allow_provisional_ = true;

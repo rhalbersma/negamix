@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSL-1.0
-"""S5 invariants: outcome instrumentation (S5-0) does not change trajectories and classifies correctly."""
+"""S5 invariants: outcome instrumentation (S5-0), exact replay (S5a) and compact commitments (S5b)."""
 
 import gzip
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from compact_commitments import Exact
 from native_search import load
 
 ns = load()
@@ -118,6 +119,106 @@ class Replay(unittest.TestCase):
             base = tuple(paths[boundary[target]['observation']])
             rows = [i for i in range(len(groups)) if tuple(paths[groups[i, 0]])[:len(base)] == base]
             self.assertEqual(part[rows].tobytes(), full[rows].tobytes())
+
+
+def commitment_search(name, horizon, **extra):
+    adaptive = dict(rule=0, low=8, check=8, tolerance=1e-2, commitments=True)
+    adaptive.update(extra)
+    return ns.Search(name, 'materialized', horizon, 'nested', nested_iterations=32, adaptive=adaptive)
+
+
+def running_bounds(search, E, p):
+    out = {}
+    for k, b in enumerate(search.info()['boundary']):
+        c = search.commitments()[k]
+        for r in (0, 1):
+            ub = c[f'bound{r}'] / c[f'weight{r}']
+            out[(b['observation'], r)] = {int(ch): float(ub[t]) for t, ch in enumerate(b[f'channels{1 - r}'])}
+    return out
+
+
+class Commitments(unittest.TestCase):
+    def test_instrumentation_does_not_change_the_trajectory_and_resumes(self):
+        a = commitment_search('leduc', 'round', commitments=False)
+        b = commitment_search('leduc', 'round')
+        a.advance(12)
+        b.advance(12)
+        for k in ('current', 'regret', 'average', 'innovation'):
+            self.assertEqual(a.state()[k].tobytes(), b.state()[k].tobytes())
+        self.assertEqual(a.stitch_accumulated().tobytes(), b.stitch_accumulated().tobytes())
+        c = commitment_search('leduc', 'round')
+        c.advance(6)
+        st = c.state()
+        d = commitment_search('leduc', 'round')
+        d.set_state(st['current'], st['regret'], st['average'], st['innovation'], st['clock'], st['rounds'],
+                    evaluator=st['evaluator'], work=st['work'])
+        d.advance(6)
+        for x, y in zip(b.commitments(), d.commitments()):
+            self.assertEqual(x['bound0'].tobytes(), y['bound0'].tobytes())
+            self.assertEqual(x['bound1'].tobytes(), y['bound1'].tobytes())
+
+    def test_typed_values_decompose_the_best_response(self):
+        for name, horizon in (('kuhn', 'd1'), ('leduc', 'd2'), ('leduc', 'd4')):
+            s = commitment_search(name, horizon)
+            s.advance(9)
+            p = s.stitch_accumulated()
+            E = Exact(name)
+            boundary = [b['observation'] for b in s.info()['boundary']]
+            br = ns.best_responses(name, p)
+            for d in (0, 1):
+                values = {o: E.opponent_values(p, o, 1 - d) for o in boundary}
+                self.assertAlmostEqual(E.trunk_best_response(p, d, boundary, values), br[d], places=13)
+
+    def test_running_bound_is_exact_after_one_round_and_an_upper_bound_after(self):
+        for name, horizon in (('kuhn', 'd1'), ('leduc', 'd2'), ('leduc', 'round')):
+            s = commitment_search(name, horizon)
+            E = Exact(name)
+            for rounds in (1, 15):
+                s.advance(rounds - s.rounds)
+                p = s.stitch_accumulated()
+                for (o, r), U in running_bounds(s, E, p).items():
+                    v = E.opponent_values(p, o, r)
+                    for c in set(v) | set(U):
+                        if rounds == 1:
+                            self.assertAlmostEqual(U.get(c, 0.), v.get(c, 0.), places=14)
+                        else:
+                            self.assertGreaterEqual(U.get(c, 0.) - v.get(c, 0.), -1e-14)
+
+    def test_lp_witness_meets_the_commitment_per_type(self):
+        for name, horizon in (('kuhn', 'd1'), ('kuhn13', 'd2')):
+            s = commitment_search(name, horizon)
+            s.advance(20)
+            p = s.stitch_accumulated()
+            E = Exact(name)
+            boundary = [b['observation'] for b in s.info()['boundary']]
+            q = p.copy()
+            for o in boundary:
+                row, _ = E.under(o)
+                for r in (0, 1):
+                    U = E.opponent_values(p, o, r)
+                    w, eps, _ = E.witness(p, o, r, U)
+                    self.assertLessEqual(eps, 1e-12)
+                    q[row & (E.seats == r)] = w[row & (E.seats == r)]
+            for o in boundary:  # exact per-type check of the assembled profile
+                for r in (0, 1):
+                    U, v = E.opponent_values(p, o, r), E.opponent_values(q, o, r)
+                    for c in set(U) | set(v):
+                        self.assertLessEqual(v.get(c, 0.) - U.get(c, 0.), 1e-12)
+            # fixed-trunk monotonicity: neither seat's best-response value can rise
+            for x, y in zip(ns.best_responses(name, q), ns.best_responses(name, p)):
+                self.assertLessEqual(x, y + 1e-12)
+            # the running bound gives an exact certificate for its own witness
+            R = running_bounds(s, E, p)
+            q = p.copy()
+            for o in boundary:
+                row, _ = E.under(o)
+                for r in (0, 1):
+                    w, _, _ = E.witness(p, o, r, R[(o, r)])
+                    q[row & (E.seats == r)] = w[row & (E.seats == r)]
+            br = ns.best_responses(name, q)
+            for d in (0, 1):
+                cert = E.trunk_best_response(p, d, boundary, {o: R[(o, 1 - d)] for o in boundary})
+                self.assertLessEqual(br[d], cert + 1e-12)
 
 
 if __name__ == '__main__':

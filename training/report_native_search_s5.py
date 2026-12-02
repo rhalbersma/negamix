@@ -70,12 +70,54 @@ def s5a(root):
                    'Full-depth strategic', 'Query-time re-run (one state): time, accumulator'], body), '']
 
 
+def s5b(root):
+    p = root / 's5' / 's5b' / 'witnesses.json'
+    if not p.exists():
+        return []
+    rows = json.loads(p.read_text())
+    names = ('oracle', 'resolve', 'gadget-exact', 'gadget-run', 'trunk-LP')
+    body, safety, deter = [], [], []
+    for r in rows:
+        w = r['witnesses']
+        body.append([f"{r['game']} {r['horizon']}", r['rounds'], f"{r['rows_below']} / {r['rows']}",
+                     size(r['oracle_bytes']), size(r['commitment_bytes'])]
+                    + [fmt(milli(w[n]['exploit'])) if n in w else '-' for n in names]
+                    + [fmt(milli(r['running_certificate']['exploit'])),
+                       f"{fmt(r['lp']['gadget-exact']['seconds'], 2)} / {fmt(r['lp']['trunk-LP']['seconds'], 2)}",
+                       f"{r['search_seconds']:.2f} / {r['search_seconds_with_commitments']:.2f}"])
+        probe = r['tiny_probe']
+        safety.append([f"{r['game']} {r['horizon']}", 'yes' if r['trajectory_unchanged'] else 'NO',
+                       'bitwise' if r['replay_bitwise'] else 'DIFFERENT', f"{r['zero_mass']} / {r['tiny_mass']} / {r['pairs']}",
+                       f"{r['bound_minus_exact']['min']:.1e} / {r['bound_minus_exact']['max']:.1e}"]
+                      + [f"{w[n]['violation']:.1e}" if n in w else '-' for n in ('resolve', 'gadget-exact', 'gadget-run', 'trunk-LP')]
+                      + [f"{max((x['violation_relative'] for x in probe if x['normalize'] and 'violation_relative' in x), default=0.):.1e} / "
+                         f"{max((x['violation_relative'] for x in probe if not x['normalize'] and 'violation_relative' in x), default=0.):.1e}"])
+        for n in names:
+            d = w[n]['diagnostics'] if n in w else None
+            if d:
+                deter.append([f"{r['game']} {r['horizon']}", n] + [
+                    f"{d[o]['margin_brcont']:+.4f} / {d[o]['forced_margin_brcont']:+.4f} / {milli(d[o]['gain']):.2f}"
+                    for o in sorted(d, key=int)])
+    return ['## S5b: compact commitments, exact LP witnesses at the deployed prefix', '',
+            table(['Game, cut', 'Rounds', 'Rows below / rows', 'Oracle bytes', 'Commitment bytes (running bound)',
+                   'Oracle', 'Re-solve (S2)', 'Gadget, exact CFVs', 'Gadget, running bound', 'Trunk-conditioned LP',
+                   'Running-bound certificate', 'LP seconds: gadgets / trunk LP', 'Search seconds: plain / with bound'],
+                  body), '',
+            'Exploitability in milli-units (Leduc: mBB). Gadget witnesses: max-margin LP per (boundary state, seat).', '',
+            table(['Game, cut', 'Trajectory unchanged', 'Replay', '(state, seat) zero / tiny mass / all',
+                   'Running bound − exact CFV min / max', 'Per-type excess over the commitment: re-solve',
+                   'gadget exact', 'gadget running', 'trunk LP', 'Tiny-range probe (×1e-9) relative excess: normalized / raw'],
+                  safety), '',
+            table(['Game, cut', 'Witness', 'obs 50 (or 2): margin BR-cont / forced / gain mBB', 'obs 53'], deter), '']
+
+
 def report(root):
     root = Path(root)
     lines = ['# S5 results', '']
     if (root / 's5' / 's5-0' / 'raw').exists():
         lines += s5_0(root)
     lines += s5a(root)
+    lines += s5b(root)
     for extra in ('s5a.md', 's5b.md', 's5c.md'):
         p = root / 's5' / extra
         if p.exists():

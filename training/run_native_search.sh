@@ -175,6 +175,12 @@ s5a() {
     [ -f "$out/s5/s5a/replay.json" ] || "$python" training/replay_scaling.py --output "$out/s5/s5a/replay.json"
 }
 
+s5b() {
+    # S5b: compact commitments, exact LP witnesses at the deployed prefix.
+    mkdir -p "$out/s5/s5b"
+    [ -f "$out/s5/s5b/witnesses.json" ] || "$python" training/commitment_witnesses.py --output "$out/s5/s5b/witnesses.json"
+}
+
 s4() {
     # S4: adaptive continuation budgets and acceptance (docs/native-search.md S4). Output under s4/.
     local base=$out
@@ -271,6 +277,7 @@ s3c) s3c ;;
 s4) s4 ;;
 s5-0) s5_0 ;;
 s5a) s5a ;;
+s5b) s5b ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;

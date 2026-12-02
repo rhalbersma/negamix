@@ -54,3 +54,64 @@
 | ld6 d4 | 16 | 3108 / 3240 | bitwise | 25.8 KiB | 145.7 KiB | 145.7 KiB | 81.4 KiB | 5211 | 400.6 KiB | 74 / 320 | 0.213 | 0.298 | 632.8 KiB | - |
 | ld6 d4 | 32 | 3108 / 3240 | bitwise | 25.8 KiB | 145.7 KiB | 145.7 KiB | 161.8 KiB | 5179 | 487.5 KiB | 145 / 640 | 0.364 | 0.634 | 632.8 KiB | 0.651 s, 75.4 KiB |
 
+## S5b: compact commitments, exact LP witnesses at the deployed prefix
+
+| Game, cut | Rounds | Rows below / rows | Oracle bytes | Commitment bytes (running bound) | Oracle | Re-solve (S2) | Gadget, exact CFVs | Gadget, running bound | Trunk-conditioned LP | Running-bound certificate | LP seconds: gadgets / trunk LP | Search seconds: plain / with bound |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kuhn d1 | 1024 | 9 / 12 | 144 B | 128 B | 3.555 | 84.55 | 2.016 | 2.016 | 1.218 | 4.807 | 0.0095 / 0.0061 | 0.01 / 0.01 |
+| kuhn13 d1 | 1024 | 39 / 52 | 624 B | 448 B | 1.162 | 19.89 | 1.128 | 1.128 | 0.6563 | 2.779 | 0.014 / 0.0099 | 0.08 / 0.08 |
+| kuhn13 d2 | 1024 | 13 / 52 | 208 B | 224 B | 0.7859 | 7.009 | 0.7859 | 0.7859 | 0.7859 | 1.994 | 0.0031 / 0.0033 | 0.11 / 0.10 |
+| leduc d2 | 1024 | 279 / 288 | 6.5 KiB | 512 B | 4.906 | 9.386 | 3.241 | 3.608 | 1.08 | 5.874 | 0.063 / 0.035 | 2.74 / 2.30 |
+| leduc round | 1024 | 270 / 288 | 6.3 KiB | 960 B | 6.014 | 19.41 | 5.059 | 5.424 | 2.063 | 7.234 | 0.083 / 0.027 | 2.28 / 2.75 |
+| leduc d4 | 1024 | 198 / 288 | 4.6 KiB | 1.7 KiB | 20.26 | 294.3 | 16.96 | 16.82 | 11.12 | 21.63 | 0.13 / 0.032 | 1.38 / 1.39 |
+| leduc d5 | 1024 | 117 / 288 | 2.7 KiB | 1.5 KiB | 14.93 | 275.9 | 13.89 | 13.87 | 8.319 | 15.23 | 0.11 / 0.025 | 0.60 / 0.54 |
+| ld6 d2 | 32 | 3228 / 3240 | 151.3 KiB | 560 B | 4.743 | 4.629 | 4.738 | 4.738 | 4.594 | 4.743 | 0.98 / 0.38 | 0.75 / 0.81 |
+| ld6 d4 | 32 | 3108 / 3240 | 145.7 KiB | 3.4 KiB | 4.683 | 4.682 | 4.682 | 4.682 | 4.682 | 4.683 | 0.86 / 0.39 | 0.57 / 0.84 |
+
+Exploitability in milli-units (Leduc: mBB). Gadget witnesses: max-margin LP per (boundary state, seat).
+
+| Game, cut | Trajectory unchanged | Replay | (state, seat) zero / tiny mass / all | Running bound − exact CFV min / max | Per-type excess over the commitment: re-solve | gadget exact | gadget running | trunk LP | Tiny-range probe (×1e-9) relative excess: normalized / raw |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kuhn d1 | yes | bitwise | 1 / 0 / 4 | -2.3e-15 / 2.5e-03 | 1.7e-01 | 1.4e-17 | 2.3e-15 | 3.3e-03 | 1.4e-17 / 5.6e-17 |
+| kuhn13 d1 | yes | bitwise | 1 / 0 / 4 | -7.8e-16 / 7.8e-04 | 6.4e-03 | 2.8e-17 | 4.9e-17 | 3.2e-03 | 2.8e-17 / 1.5e-02 |
+| kuhn13 d2 | yes | bitwise | 1 / 0 / 2 | -4.2e-17 / 6.5e-04 | 6.4e-03 | 0.0e+00 | 2.8e-17 | 9.1e-03 | -1.0e-10 / 9.5e-03 |
+| leduc d2 | yes | bitwise | 0 / 0 / 16 | -1.1e-16 / 6.7e-04 | 1.5e-02 | 1.1e-16 | -6.0e-07 | 5.8e-03 | 8.4e-17 / 6.7e-02 |
+| leduc round | yes | bitwise | 0 / 0 / 30 | -1.2e-16 / 4.4e-03 | 1.7e-02 | -7.9e-15 | -5.8e-09 | 1.0e-02 | -1.1e-14 / 2.9e-01 |
+| leduc d4 | yes | bitwise | 6 / 0 / 54 | -1.4e-16 / 8.9e-03 | 1.6e-01 | 2.2e-16 | 2.2e-16 | 2.6e-02 | 2.8e-17 / 1.4e-01 |
+| leduc d5 | yes | bitwise | 12 / 0 / 48 | -4.4e-16 / 7.0e-03 | 2.0e-01 | 3.2e-17 | 3.2e-17 | 7.7e-02 | 0.0e+00 / 4.7e-01 |
+| ld6 d2 | yes | bitwise | 0 / 0 / 10 | -1.4e-17 / 1.4e-04 | 2.1e-04 | 6.9e-18 | 1.4e-17 | 4.5e-03 | 8.9e-11 / 7.3e-02 |
+| ld6 d4 | yes | bitwise | 0 / 1 / 20 | -2.6e-18 / 2.6e-18 | 1.5e-03 | 8.7e-19 | 3.5e-18 | 1.5e-03 | 1.2e-18 / 5.0e-02 |
+
+| Game, cut | Witness | obs 50 (or 2): margin BR-cont / forced / gain mBB | obs 53 |
+|---|---:|---:|---:|
+| leduc d2 | oracle | -0.0233 / -0.0233 / 0.00 | -0.1247 / -0.1247 / 0.00 |
+| leduc d2 | resolve | -0.0035 / -0.0035 / 0.00 | -0.1403 / -0.1403 / 0.00 |
+| leduc d2 | gadget-exact | +0.0000 / +0.0000 / 0.00 | +0.0000 / +0.0000 / 0.00 |
+| leduc d2 | gadget-run | +0.0000 / +0.0000 / 0.00 | +0.0000 / +0.0000 / 0.00 |
+| leduc d2 | trunk-LP | +0.0000 / +0.0000 / 0.00 | +0.0000 / +0.0000 / 0.00 |
+| leduc round | oracle | -0.0098 / -0.0098 / -0.91 | -0.0797 / -0.0797 / 0.00 |
+| leduc round | resolve | -0.0014 / -0.0014 / 0.00 | -0.0006 / -0.0006 / 0.00 |
+| leduc round | gadget-exact | +0.0000 / +0.0000 / -0.93 | -0.0000 / -0.0000 / 0.00 |
+| leduc round | gadget-run | +0.0000 / +0.0000 / -0.93 | +0.0000 / +0.0000 / 0.00 |
+| leduc round | trunk-LP | +0.0000 / +0.0000 / -1.80 | +0.0000 / +0.0000 / 0.00 |
+| leduc d4 | oracle | +0.0425 / +0.0425 / 0.00 | -0.0296 / -0.0296 / 0.00 |
+| leduc d4 | resolve | +0.0002 / +0.0002 / 0.00 | +0.0000 / +0.0000 / 0.00 |
+| leduc d4 | gadget-exact | +0.0000 / +0.0000 / 0.00 | +0.0000 / +0.0000 / 0.00 |
+| leduc d4 | gadget-run | +0.0000 / +0.0000 / 0.00 | +0.0000 / +0.0000 / 0.00 |
+| leduc d4 | trunk-LP | +0.0000 / +0.0000 / -1.96 | +0.0000 / +0.0000 / 0.00 |
+| leduc d5 | oracle | +0.0180 / +0.0180 / 0.00 | -0.0339 / -0.0339 / 0.00 |
+| leduc d5 | resolve | +0.5638 / +0.5638 / 12.53 | +0.2402 / +0.2402 / 0.00 |
+| leduc d5 | gadget-exact | -0.0148 / -0.0148 / 0.00 | -0.0777 / -0.0777 / 0.00 |
+| leduc d5 | gadget-run | -0.0421 / -0.0421 / 0.00 | -0.1164 / -0.1164 / 0.00 |
+| leduc d5 | trunk-LP | +0.0000 / +0.0000 / -2.02 | +0.0000 / +0.0000 / 0.00 |
+| ld6 d2 | oracle | -0.0270 / -0.0270 / 0.00 |
+| ld6 d2 | resolve | -0.0297 / -0.0297 / 0.00 |
+| ld6 d2 | gadget-exact | -0.0333 / -0.0333 / -4.80 |
+| ld6 d2 | gadget-run | -0.0333 / -0.0333 / -4.80 |
+| ld6 d2 | trunk-LP | +0.0000 / +0.0000 / -3.87 |
+| ld6 d4 | oracle | -0.0271 / -0.0271 / 0.00 |
+| ld6 d4 | resolve | -0.0276 / -0.0276 / 0.00 |
+| ld6 d4 | gadget-exact | -0.0271 / -0.0271 / 0.00 |
+| ld6 d4 | gadget-run | -0.0271 / -0.0271 / 0.00 |
+| ld6 d4 | trunk-LP | -0.0257 / -0.0257 / 0.00 |
+

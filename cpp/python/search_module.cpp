@@ -154,6 +154,7 @@ struct AnySearch {
     virtual py::object stitch_replay() = 0;
     virtual py::dict replay_info() = 0;
     virtual void set_accumulation(const std::vector<std::uint8_t>& mask) = 0;
+    virtual py::list commitments() = 0;
 };
 
 template <GameRules R, bool M, class E>
@@ -412,6 +413,27 @@ struct SearchImpl final : AnySearch {
         return ok ? py::object(out) : py::object(py::none());
     }
 
+    // S5b: per boundary state, the running bound on the opponent's typed counterfactual values for each seat's
+    // continuation (numerator and weight; empty before the first update).
+    py::list commitments() override {
+        py::list out;
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            auto& e = solver.evaluator();
+            for (std::size_t k = 0; k < e.size(); ++k) {
+                const auto& c = e.commitment(k);
+                py::dict d;
+                for (int s = 0; s < 2; ++s) {
+                    py::array_t<double> b(static_cast<py::ssize_t>(c.bound[s].size()));
+                    std::copy(c.bound[s].begin(), c.bound[s].end(), b.mutable_data());
+                    d[s == 0 ? "bound0" : "bound1"] = b;
+                    d[s == 0 ? "weight0" : "weight1"] = c.weight[s];
+                }
+                out.append(d);
+            }
+        }
+        return out;
+    }
+
     py::dict replay_info() override {
         py::dict d;
         if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
@@ -422,6 +444,7 @@ struct SearchImpl final : AnySearch {
             d["scratch_bytes"] = e.replay_scratch_bytes();
             d["accumulated_allocated_bytes"] = e.accumulated_allocated_bytes();
             d["oracle_bytes"] = e.continuation_average_bytes();
+            d["commitment_bytes"] = e.commitment_bytes();
             d["work"] = work_dict(solver.replay_work());
         }
         return d;
@@ -510,6 +533,7 @@ void apply_adaptive(SearchConfig& cfg, const py::dict& d) {
         else if (key == "tremble_tolerance") cfg.tremble_tolerance = v.cast<double>();
         else if (key == "replay_log") cfg.replay_log = v.cast<bool>();
         else if (key == "oracle") cfg.oracle = v.cast<bool>();
+        else if (key == "commitments") cfg.commitments = v.cast<bool>();
         else throw std::invalid_argument("unknown adaptive setting " + key);
     }
 }
@@ -600,6 +624,7 @@ PYBIND11_MODULE(negamix_search, m) {
         .def("stitch_replay", [](Search& s) { return s.impl().stitch_replay(); })
         .def("replay_info", [](Search& s) { return s.impl().replay_info(); })
         .def("set_accumulation", [](Search& s, const std::vector<std::uint8_t>& mask) { s.impl().set_accumulation(mask); })
+        .def("commitments", [](Search& s) { return s.impl().commitments(); })
         .def_property_readonly("rounds", [](Search& s) { return s.impl().rounds(); });
 
     m.def("game_info", [](const std::string& name) {
