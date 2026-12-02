@@ -1,0 +1,134 @@
+{
+ "game": "kuhn13",
+ "seed": 42,
+ "checkpoint": "None",
+ "source_topology": null,
+ "setup": {
+  "phase": "E",
+  "recipe": "equal",
+  "stop_belief_gradient": false,
+  "tremble": 0.0,
+  "playing_steps": 128,
+  "freeze_teacher": false,
+  "target": "",
+  "proposal": ""
+ },
+ "fits": 16,
+ "bitwise": true,
+ "compared_tensors": 67,
+ "compared_row_fields": 77,
+ "windows": [
+  {
+   "fit": 1,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 73,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 2,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 3,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 4,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 5,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 6,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 7,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 8,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 9,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 10,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 11,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 12,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 13,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 14,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 15,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  },
+  {
+   "fit": 16,
+   "tensors": 67,
+   "tensor_mismatches": {},
+   "row_fields": 77,
+   "row_mismatches": {}
+  }
+ ]
+}

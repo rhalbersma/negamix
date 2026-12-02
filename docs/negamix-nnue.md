@@ -410,6 +410,56 @@ This points to a possible link with decision-sensitive recursive search and futu
 
 The current iterate is a legitimate last-iterate deployment: both seeds end at 0.02–0.05 mBB exact. But it changes faster, and it puts exact zeros where the average has vanishing mass. A second policy output (proposal versus deployment) would separate the two roles. It is not introduced: the one-head architecture is kept until a demonstrated need.
 
+## Frozen exhaustive reference (six games)
+
+**Frozen reference learner.**
+
+| Component | Choice |
+| --- | --- |
+| Network | three-headed NegamixNNUE: belief, value, policy; equal loss weights |
+| Optimizer | external predictive DCFR+, batches of 17 rounds |
+| Fitting | persistent Adam, 128-step sparse fits |
+| Phase | **D**: separate policy-only proposal network; the playing network consumes its learned beliefs and fits realization-average targets |
+| Budget | 1,024 fits from random initialization |
+| Leduc | uniform ε = 1e-4, so the Leduc result is for a perturbed game |
+
+It passes the sustained gates on all six games and both seeds: 1 µ for the small games and KP13, 1 mBB for Leduc, worst over the last 32 fits in all three belief contexts.
+
+| Game | Seed 0 worst32 | Seed 42 worst32 | Runs |
+| --- | --- | --- | --- |
+| MP | 4.4e-7 | 2.9e-7 | `q3/R-D-1024` |
+| RPS | 2.3e-7 | 4.2e-7 | `q3/R-D-1024` |
+| RPS* | 6.2e-7 | 2.6e-8 | `q3/R-D-1024` |
+| KP3 | 7.5e-7 | 5.1e-7 | `q3/R-D-1024` |
+| KP13 | 1.2e-7 | 1.3e-7 | `q3/D-equal-1024` |
+| Leduc (ε = 1e-4) | 0.43 mBB | 0.37 mBB | `q3/D1-t1e-4`, fit 512 |
+
+**Q3–Q4 topology parity is bitwise in both directions over bounded windows.** In this branch (`results/negamix-nnue/topology-parity`):
+- 27 windows materialized → procedural: six games, phases D and E, from random, intermediate and converged checkpoints;
+- 5 windows procedural → materialized: Leduc D and E, KP13 E.
+
+Each window runs 16 fits and compares strategic arrays, reach masses, policy/belief/value targets, both networks, all Adam moments and the full evaluator row. The quantal reference has 8 further windows in rhalbersma/negamix#66. These are **bounded parity tests**. The procedural runs (`q4/`) are 32-fit checkpoints for the reverse direction, not convergence runs.
+
+**Phase E (the playing network's policy head proposes; current-iterate targets) is not part of the frozen reference.** At 1,024 fits:
+
+| Game | Result |
+| --- | --- |
+| MP | passes: 1.7e-7 / 4.0e-7 |
+| RPS | passes: 2.7e-7 / 2.8e-7 |
+| KP13 | passes: 0.27 / 0.29 µ at 512 fits |
+| Leduc, quantal configuration 4 | passes: 0.25 / 0.21 mBB, perturbed game; #66 |
+| RPS* | seed 0 misses at 1.07e-6 (a fitting excursion: its current iterate is 2e-13); seed 42 passes at 4.8e-7 |
+| **KP3** | **fails: 1.3e-6 / 7.6e-5** |
+
+The KP3 mechanism is neural feedback into last-iterate convergence:
+- The network tracks its target to 8e-6 TV.
+- Its proposals differ from the optimizer's own iterate by about 1e-5 TV.
+- That keeps PDCFR+'s current iterate drifting by 4–6e-4 per fit, at about 6e-5 exploitability on seed 42.
+- Under the same dynamics, the realization average converges to 7.6e-9.
+- In phase D the separate proposal network is within 1e-7 to 1e-10 TV and the current iterate converges to 4e-11.
+
+This is the strongest evidence so far for the recorded distinction between a proposal policy (which must match the current iterate) and a deployment policy (better served by the average). No architectural change is made here.
+
 ## Not yet done
 
 - exact-posterior versus actual-deal belief supervision;
