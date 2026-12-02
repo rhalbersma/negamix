@@ -5,7 +5,7 @@
 set -euo pipefail
 
 out=${1:?pass an output directory}
-track=${2:?pass b, c, deepen, d or all}
+track=${2:?pass b, c, deepen, d, timing, zero or all}
 python=${PYTHON:-python}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 mkdir -p "$out/raw"
@@ -46,6 +46,8 @@ stage_c() {
 
 deepen() {
     # Iterative deepening with explicit state provenance; controls: uninterrupted full depth (same problem).
+    run leduc-full-control --game leduc --horizon full --rounds 384 --sample-every 32
+    run kuhn13-full-control --game kuhn13 --horizon full --rounds 96 --sample-every 32
     for boundary in profile nested; do
         for reuse in cold policy compatible all; do
             for per in 32 128; do
@@ -69,10 +71,20 @@ stage_d() {
     for d in d4 d6; do
         run "ld6-nested32-$d-materialized" --game ld6 --horizon "$d" --boundary nested --nested-iterations 32 --rounds 32
     done
-    run ld6-nested32-d2-materialized --game ld6 --horizon d2 --boundary nested --nested-iterations 32 --rounds 16
+    run ld6-nested32-d2-materialized --game ld6 --horizon d2 --boundary nested --nested-iterations 32 --rounds 32
     run ld6-nested128-d6-materialized --game ld6 --horizon d6 --boundary nested --nested-iterations 128 --rounds 16
     run ld6-full-procedural --game ld6 --horizon full --rounds 64 --topology procedural
     run ld6-profile-d4-procedural --game ld6 --horizon d4 --rounds 64 --topology procedural
+}
+
+timing() {
+    # Interleaved repeated single-core timing of the key configurations (load recorded).
+    [ -e "$out/timing.json" ] || "$python" training/time_native_search.py --repeats 3 --output "$out/timing.json"
+}
+
+zero() {
+    # Zero-range behaviour of the native equilibrium boundary (three-type control, #67's sparse Leduc tests).
+    [ -e "$out/zero-range.json" ] || "$python" training/probe_native_zero_range.py --output "$out/zero-range.json"
 }
 
 case "$track" in
@@ -80,6 +92,8 @@ b) stage_b ;;
 c) stage_c ;;
 deepen) deepen ;;
 d) stage_d ;;
-all) stage_b; stage_c; deepen; stage_d ;;
+timing) timing ;;
+zero) zero ;;
+all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;
 esac

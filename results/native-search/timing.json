@@ -1,0 +1,547 @@
+{
+ "loadavg": [
+  [
+   1.33,
+   1.86,
+   1.81
+  ],
+  [
+   1.28,
+   1.84,
+   1.8
+  ],
+  [
+   1.28,
+   1.84,
+   1.8
+  ],
+  [
+   1.25,
+   1.82,
+   1.8
+  ],
+  [
+   1.25,
+   1.82,
+   1.8
+  ],
+  [
+   1.21,
+   1.79,
+   1.79
+  ]
+ ],
+ "repeats": 3,
+ "timings": {
+  "leduc/full/profile/materialized": {
+   "setup_median": 0.00027177099991604337,
+   "round_median": 2.2501173827293997e-05,
+   "round_min": 2.2382806641019215e-05,
+   "round_max": 2.4663980468631053e-05,
+   "histories_per_round": 3872.0,
+   "ns_per_history": 5.811253571098657,
+   "memory": {
+    "topology": 197228,
+    "strategic": 36864,
+    "working": 81024,
+    "evaluator_topology": 0,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 20736
+   }
+  },
+  "leduc/full/profile/procedural": {
+   "setup_median": 6.96330002938339e-05,
+   "round_median": 5.5201195311660456e-05,
+   "round_min": 5.507913085978089e-05,
+   "round_max": 6.728971874991885e-05,
+   "histories_per_round": 3872.0,
+   "ns_per_history": 14.256507053631315,
+   "memory": {
+    "topology": 32664,
+    "strategic": 36864,
+    "working": 34560,
+    "evaluator_topology": 0,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 20736
+   }
+  },
+  "leduc/round/profile/materialized": {
+   "setup_median": 0.00027870999974766164,
+   "round_median": 3.841033202611754e-06,
+   "round_min": 3.778359374706497e-06,
+   "round_max": 5.397205078416789e-06,
+   "histories_per_round": 512.0,
+   "ns_per_history": 7.502017973851083,
+   "memory": {
+    "topology": 57098,
+    "strategic": 8784,
+    "working": 12384,
+    "evaluator_topology": 131142,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 20736
+   }
+  },
+  "leduc/round/profile/procedural": {
+   "setup_median": 0.0001138450002144964,
+   "round_median": 7.813796875311141e-06,
+   "round_min": 7.611835937559874e-06,
+   "round_max": 1.38813789067882e-05,
+   "histories_per_round": 512.0,
+   "ns_per_history": 15.261322022092072,
+   "memory": {
+    "topology": 35334,
+    "strategic": 8784,
+    "working": 6240,
+    "evaluator_topology": 20862,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d4/profile/materialized": {
+   "setup_median": 0.00021903700007896987,
+   "round_median": 9.86926562429602e-06,
+   "round_min": 9.628693359076124e-06,
+   "round_max": 1.5675857421904027e-05,
+   "histories_per_round": 1376.0,
+   "ns_per_history": 7.172431413005828,
+   "memory": {
+    "topology": 105458,
+    "strategic": 16272,
+    "working": 34656,
+    "evaluator_topology": 116334,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d4/profile/procedural": {
+   "setup_median": 0.00013846699994246592,
+   "round_median": 2.3467728515136344e-05,
+   "round_min": 2.2563742187564628e-05,
+   "round_max": 3.5740501953540615e-05,
+   "histories_per_round": 1376.0,
+   "ns_per_history": 17.055035258093273,
+   "memory": {
+    "topology": 46974,
+    "strategic": 16272,
+    "working": 18144,
+    "evaluator_topology": 26166,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d1/nested256/materialized": {
+   "setup_median": 0.00021129500009919866,
+   "round_median": 0.005895419750004294,
+   "round_min": 0.005755196000023943,
+   "round_max": 0.00772360287498941,
+   "histories_per_round": 1048253.1764705882,
+   "ns_per_history": 5.624041865395394,
+   "memory": {
+    "topology": 27347,
+    "strategic": 7224,
+    "working": 1608,
+    "evaluator_topology": 132963,
+    "evaluator_strategic": 34200,
+    "evaluator_working": 76632,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d1/nested256/procedural": {
+   "setup_median": 0.0001494279999860737,
+   "round_median": 0.016295682250017762,
+   "round_min": 0.013594601437489473,
+   "round_max": 0.01796681062498351,
+   "histories_per_round": 1048253.1764705882,
+   "ns_per_history": 15.545559618416272,
+   "memory": {
+    "topology": 24963,
+    "strategic": 7224,
+    "working": 936,
+    "evaluator_topology": 15405,
+    "evaluator_strategic": 34200,
+    "evaluator_working": 30408,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d2/nested256/materialized": {
+   "setup_median": 0.0003816110001935158,
+   "round_median": 0.011664412312484274,
+   "round_min": 0.011200548312501724,
+   "round_max": 0.012683067937501846,
+   "histories_per_round": 1899623.1764705882,
+   "ns_per_history": 6.14038218577445,
+   "memory": {
+    "topology": 40082,
+    "strategic": 7848,
+    "working": 6192,
+    "evaluator_topology": 147780,
+    "evaluator_strategic": 33480,
+    "evaluator_working": 77136,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d2/nested256/procedural": {
+   "setup_median": 0.0001622259997020592,
+   "round_median": 0.026268746999988934,
+   "round_min": 0.025341078624990132,
+   "round_max": 0.026276750625015666,
+   "histories_per_round": 1899623.1764705882,
+   "ns_per_history": 13.828398876873596,
+   "memory": {
+    "topology": 29793,
+    "strategic": 7848,
+    "working": 3288,
+    "evaluator_topology": 32775,
+    "evaluator_strategic": 33480,
+    "evaluator_working": 31992,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d3/nested256/materialized": {
+   "setup_median": 0.0004234089997225965,
+   "round_median": 0.010325668000007227,
+   "round_min": 0.009704851812500692,
+   "round_max": 0.011539719250009739,
+   "histories_per_round": 1796687.1764705882,
+   "ns_per_history": 5.747059440971225,
+   "memory": {
+    "topology": 65351,
+    "strategic": 10344,
+    "working": 16584,
+    "evaluator_topology": 173250,
+    "evaluator_strategic": 30600,
+    "evaluator_working": 76224,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d3/nested256/procedural": {
+   "setup_median": 0.0002537769996706629,
+   "round_median": 0.027544294812514636,
+   "round_min": 0.022792601437515714,
+   "round_max": 0.030475306249996947,
+   "histories_per_round": 1796687.1764705882,
+   "ns_per_history": 15.330601327395591,
+   "memory": {
+    "topology": 38997,
+    "strategic": 10344,
+    "working": 9144,
+    "evaluator_topology": 64119,
+    "evaluator_strategic": 30600,
+    "evaluator_working": 33528,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d4/nested256/materialized": {
+   "setup_median": 0.0005326199998307857,
+   "round_median": 0.007998081500005583,
+   "round_min": 0.007895666750016517,
+   "round_max": 0.0102559491250247,
+   "histories_per_round": 1481696.0,
+   "ns_per_history": 5.397923393196433,
+   "memory": {
+    "topology": 105458,
+    "strategic": 16272,
+    "working": 34656,
+    "evaluator_topology": 175182,
+    "evaluator_strategic": 23760,
+    "evaluator_working": 65664,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d4/nested256/procedural": {
+   "setup_median": 0.0003453809999882651,
+   "round_median": 0.019608722625008568,
+   "round_min": 0.016868627249976953,
+   "round_max": 0.023128392187487634,
+   "histories_per_round": 1481696.0,
+   "ns_per_history": 13.233971492808625,
+   "memory": {
+    "topology": 46974,
+    "strategic": 16272,
+    "working": 18144,
+    "evaluator_topology": 85590,
+    "evaluator_strategic": 23760,
+    "evaluator_working": 30528,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d5/nested256/materialized": {
+   "setup_median": 0.00048239099987767986,
+   "round_median": 0.006395413500001723,
+   "round_min": 0.004930587562483879,
+   "round_max": 0.006540473999990581,
+   "histories_per_round": 929808.9411764706,
+   "ns_per_history": 6.87820176466546,
+   "memory": {
+    "topology": 150695,
+    "strategic": 24696,
+    "working": 56232,
+    "evaluator_topology": 129381,
+    "evaluator_strategic": 14040,
+    "evaluator_working": 42888,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d5/nested256/procedural": {
+   "setup_median": 0.0003512970001793292,
+   "round_median": 0.0107220189374857,
+   "round_min": 0.009474667562500372,
+   "round_max": 0.012328810937503931,
+   "histories_per_round": 929808.9411764706,
+   "ns_per_history": 11.53142163154435,
+   "memory": {
+    "topology": 47331,
+    "strategic": 24696,
+    "working": 27048,
+    "evaluator_topology": 74133,
+    "evaluator_strategic": 14040,
+    "evaluator_working": 21000,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d6/nested256/materialized": {
+   "setup_median": 0.00038577700024688966,
+   "round_median": 0.0019990569375067935,
+   "round_min": 0.0019377470624988291,
+   "round_max": 0.002016642624994347,
+   "histories_per_round": 358911.0588235294,
+   "ns_per_history": 5.569783622882728,
+   "memory": {
+    "topology": 182567,
+    "strategic": 32184,
+    "working": 72552,
+    "evaluator_topology": 58101,
+    "evaluator_strategic": 5400,
+    "evaluator_working": 17736,
+    "game_representation": 20736
+   }
+  },
+  "leduc/d6/nested256/procedural": {
+   "setup_median": 0.0001983449997169373,
+   "round_median": 0.003311236250027605,
+   "round_min": 0.0033002780625110972,
+   "round_max": 0.0033662596875103645,
+   "histories_per_round": 358911.0588235294,
+   "ns_per_history": 9.225784964334812,
+   "memory": {
+    "topology": 40443,
+    "strategic": 32184,
+    "working": 32424,
+    "evaluator_topology": 36621,
+    "evaluator_strategic": 5400,
+    "evaluator_working": 9096,
+    "game_representation": 20736
+   }
+  },
+  "leduc/round/nested256/materialized": {
+   "setup_median": 0.0003109560002485523,
+   "round_median": 0.010245072374999609,
+   "round_min": 0.010018933062497126,
+   "round_max": 0.01033029699999588,
+   "histories_per_round": 1829142.5882352942,
+   "ns_per_history": 5.601024458614662,
+   "memory": {
+    "topology": 57098,
+    "strategic": 8784,
+    "working": 12384,
+    "evaluator_topology": 163110,
+    "evaluator_strategic": 32400,
+    "evaluator_working": 76800,
+    "game_representation": 20736
+   }
+  },
+  "leduc/round/nested256/procedural": {
+   "setup_median": 0.00018020500010607066,
+   "round_median": 0.02367852918752078,
+   "round_min": 0.02327656843749537,
+   "round_max": 0.02405067387499571,
+   "histories_per_round": 1829142.5882352942,
+   "ns_per_history": 12.945152193063945,
+   "memory": {
+    "topology": 35334,
+    "strategic": 8784,
+    "working": 6240,
+    "evaluator_topology": 52830,
+    "evaluator_strategic": 32400,
+    "evaluator_working": 33600,
+    "game_representation": 20736
+   }
+  },
+  "kuhn13/full/profile/materialized": {
+   "setup_median": 0.0005872680003449204,
+   "round_median": 1.273969921911089e-05,
+   "round_min": 1.2485404296214142e-05,
+   "round_max": 1.3987138672177934e-05,
+   "histories_per_round": 2810.0,
+   "ns_per_history": 4.533700789719178,
+   "memory": {
+    "topology": 950486,
+    "strategic": 4576,
+    "working": 38296,
+    "evaluator_topology": 0,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 2884
+   }
+  },
+  "kuhn13/full/profile/procedural": {
+   "setup_median": 5.759599980592611e-05,
+   "round_median": 2.8762175781515964e-05,
+   "round_min": 2.853242187494942e-05,
+   "round_max": 2.9060707031902666e-05,
+   "histories_per_round": 2810.0,
+   "ns_per_history": 10.235649744311731,
+   "memory": {
+    "topology": 4917,
+    "strategic": 4576,
+    "working": 4576,
+    "evaluator_topology": 0,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 2884
+   }
+  },
+  "kuhn13/d2/nested256/materialized": {
+   "setup_median": 0.00044166999987282907,
+   "round_median": 0.0014925684062490063,
+   "round_min": 0.0013984286874944019,
+   "round_max": 0.0018403704062421866,
+   "histories_per_round": 483290.0,
+   "ns_per_history": 3.0883494511556338,
+   "memory": {
+    "topology": 752405,
+    "strategic": 3640,
+    "working": 32784,
+    "evaluator_topology": 37966,
+    "evaluator_strategic": 1040,
+    "evaluator_working": 15704,
+    "game_representation": 2884
+   }
+  },
+  "kuhn13/d2/nested256/procedural": {
+   "setup_median": 0.00010526400001253933,
+   "round_median": 0.003668512656247458,
+   "round_min": 0.003597322937494596,
+   "round_max": 0.00415911759375831,
+   "histories_per_round": 483290.0,
+   "ns_per_history": 7.59070673146032,
+   "memory": {
+    "topology": 16812,
+    "strategic": 3640,
+    "working": 6552,
+    "evaluator_topology": 10666,
+    "evaluator_strategic": 1040,
+    "evaluator_working": 4472,
+    "game_representation": 2884
+   }
+  },
+  "ld6/full/profile/materialized": {
+   "setup_median": 0.04002476599998772,
+   "round_median": 0.004289826124988849,
+   "round_min": 0.0038820638750109993,
+   "round_max": 0.005420272437504536,
+   "histories_per_round": 705890.0,
+   "ns_per_history": 6.0771878408659274,
+   "memory": {
+    "topology": 26126816,
+    "strategic": 803520,
+    "working": 9170520,
+    "evaluator_topology": 0,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 241400
+   }
+  },
+  "ld6/full/profile/procedural": {
+   "setup_median": 0.008642617000077735,
+   "round_median": 0.019543498374986257,
+   "round_min": 0.01783000993751216,
+   "round_max": 0.02021035387500092,
+   "histories_per_round": 705890.0,
+   "ns_per_history": 27.686322762733933,
+   "memory": {
+    "topology": 361827,
+    "strategic": 803520,
+    "working": 699840,
+    "evaluator_topology": 0,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 241400
+   }
+  },
+  "ld6/d4/profile/materialized": {
+   "setup_median": 0.04929834299991853,
+   "round_median": 4.55639374976613e-05,
+   "round_min": 4.427978124965648e-05,
+   "round_max": 6.501910937117827e-05,
+   "histories_per_round": 7778.0,
+   "ns_per_history": 5.858053162466097,
+   "memory": {
+    "topology": 746924,
+    "strategic": 181920,
+    "working": 166488,
+    "evaluator_topology": 25936207,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 241400
+   }
+  },
+  "ld6/d4/profile/procedural": {
+   "setup_median": 0.025838992999979382,
+   "round_median": 0.00019252604688091424,
+   "round_min": 0.0001903990156222335,
+   "round_max": 0.00019802482812281141,
+   "histories_per_round": 7778.0,
+   "ns_per_history": 24.75264166635565,
+   "memory": {
+    "topology": 463023,
+    "strategic": 181920,
+    "working": 73152,
+    "evaluator_topology": 288799,
+    "evaluator_strategic": 0,
+    "evaluator_working": 0,
+    "game_representation": 241400
+   }
+  },
+  "ld6/d4/nested32/materialized": {
+   "setup_median": 0.048217619999832095,
+   "round_median": 0.3013031350001256,
+   "round_min": 0.2834695894998731,
+   "round_max": 0.3467163855000308,
+   "histories_per_round": 46325522.0,
+   "ns_per_history": 6.504041875666844,
+   "memory": {
+    "topology": 746924,
+    "strategic": 181920,
+    "working": 166488,
+    "evaluator_topology": 25988002,
+    "evaluator_strategic": 745920,
+    "evaluator_working": 9102144,
+    "game_representation": 241400
+   }
+  },
+  "ld6/d4/nested32/procedural": {
+   "setup_median": 0.017001042000174493,
+   "round_median": 1.1757545944999492,
+   "round_min": 1.168628338499957,
+   "round_max": 1.2283035395000752,
+   "histories_per_round": 46325522.0,
+   "ns_per_history": 25.3802773015693,
+   "memory": {
+    "topology": 463023,
+    "strategic": 181920,
+    "working": 73152,
+    "evaluator_topology": 392434,
+    "evaluator_strategic": 745920,
+    "evaluator_working": 672960,
+    "game_representation": 241400
+   }
+  }
+ }
+}

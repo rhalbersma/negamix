@@ -123,6 +123,19 @@ def report(directory):
              '(stitching) solves are counted separately. Seconds = single-core search time (setup + rounds), '
              'excluding stitching, exact evaluation, certification and diagnostics.', '']
     summary = {k: summarize_run(v) for k, v in runs.items()}
+    timing = directory / 'timing.json'
+    if timing.exists():
+        t = json.loads(timing.read_text())
+        body = [[k, f"{v['setup_median'] * 1e3:.3g}", f"{v['round_median'] * 1e3:.4g}",
+                 f"[{v['round_min'] * 1e3:.4g}, {v['round_max'] * 1e3:.4g}]", f"{v['ns_per_history']:.3g}",
+                 size(v['memory']['topology']), size(v['memory']['strategic']), size(v['memory']['working']),
+                 size(v['memory']['evaluator_topology'] + v['memory']['evaluator_strategic'] + v['memory']['evaluator_working'])]
+                for k, v in t['timings'].items()]
+        lines += ['## Interleaved single-core timing (median of %d repeats; load average %s)' % (
+            t['repeats'], ' .. '.join(str(x) for x in t['loadavg'][::max(1, len(t['loadavg']) - 1)])), '',
+            table(['Configuration', 'Setup ms', 'Round ms', 'Range', 'ns / history visit', 'Topology', 'Strategic',
+                   'Working', 'Evaluator'], body), '']
+        summary['timing'] = t
 
     # ---------------------------------------------------------------- stage B
     lines += ['## Stage B: Leduc search quality (materialized backups)', '']
@@ -139,10 +152,12 @@ def report(directory):
                 continue
             cert = r['certificate'] or {}
             body.append([k.replace('-materialized', ''), b, fmt(milli(cert.get('pinned_loss'))),
-                         fmt(milli(r['exploit_average'])), fmt(milli(r['exploit_current'])),
+                         fmt(milli(r['exploit_average'])), fmt(milli(r.get('exploit_accumulated'))),
+                         fmt(milli(r['exploit_current'])),
                          fmt(search_work(r)), fmt(r['work']['nested_iterations']),
                          fmt(r['work']['nested_gap_max'], 3), fmt(r['seconds']['search'] + r['seconds']['setup'], 3)])
-    lines += [table(['Run', 'Rounds', 'Pinned loss', 'Stitched avg', 'Stitched current', 'Search histories',
+    lines += [table(['Run', 'Rounds', 'Pinned loss', 'Stitched avg (re-solve)', 'Stitched avg (accumulated)',
+                     'Stitched current', 'Search histories',
                      'Nested iterations', 'Max nested gap', 'Seconds'], body), '']
     old = legacy(Path('results/depth-limited-recursive-reference/raw'))
     body = []
@@ -171,12 +186,18 @@ def report(directory):
             cells = [d, b]
             for budget in BUDGETS:
                 r = at(rows, budget)
-                cells.append(fmt(milli(r['exploit_average'])) if r else '-')
+                if r is None:
+                    cells.append('-')
+                elif r.get('exploit_accumulated') is not None:
+                    cells.append(f"{fmt(milli(r['exploit_average']))} / {fmt(milli(r['exploit_accumulated']))}")
+                else:
+                    cells.append(fmt(milli(r['exploit_average'])))
             r = rows[-1]
             cells += [fmt(milli(r['exploit_current'])), fmt(search_work(r)), fmt(r['seconds']['search'] + r['seconds']['setup'], 3),
                       size(memory_total(r)), r['active_rows'], r['boundary_states']]
             body.append(cells)
-        lines += [table(['Depth', 'Boundary'] + [f'avg @{b}' for b in BUDGETS] +
+        lines += ['Cells: stitched average exploitability; for nested boundaries "re-solve / accumulated" deployment.', '',
+                  table(['Depth', 'Boundary'] + [f'avg @{b}' for b in BUDGETS] +
                         ['current @1024', 'Search histories @1024', 'Seconds @1024', 'Native bytes', 'Prefix rows',
                          'Boundary states'], body), '']
         # memory split and topologies
@@ -201,21 +222,26 @@ def report(directory):
                                     (1e-3, 1e-2, 1e-1, 1., 10.))):
             body = []
             for k, rows in mat.items():
-                cells = [k.replace(f'{game}-', '').replace('-materialized', '')]
-                for limit in limits:
-                    r = best_within(rows, key, limit)
-                    cells.append('-' if r is None else f"{fmt(milli(r['exploit_average']))} (r{r['rounds']})")
-                body.append(cells)
+                for field in ('exploit_average', 'exploit_accumulated'):
+                    if rows[-1].get(field) is None:
+                        continue
+                    tag = '' if field == 'exploit_average' else ' (accumulated)'
+                    cells = [k.replace(f'{game}-', '').replace('-materialized', '') + tag]
+                    for limit in limits:
+                        ok = [r for r in rows if key(r) <= limit]
+                        r = min(ok, key=lambda r: r[field]) if ok else None
+                        cells.append('-' if r is None else f"{fmt(milli(r[field]))} (r{r['rounds']})")
+                    body.append(cells)
             lines += [f'Best stitched average exploitability at matched {title} ({game}):', '',
                       table(['Run'] + [fmt(x) for x in limits], body), '']
         body = []
-        for k, rows in mat.items():
+        for k, rows in sorted(mat.items(), key=lambda kv: memory_total(kv[1][-1])):
             r = rows[-1]
+            acc = [x['exploit_accumulated'] for x in rows if x.get('exploit_accumulated') is not None]
             body.append([k.replace(f'{game}-', '').replace('-materialized', ''), size(memory_total(r)),
-                         fmt(milli(min(x['exploit_average'] for x in rows)))])
-        body.sort(key=lambda c: c[1])
+                         fmt(milli(min(x['exploit_average'] for x in rows))), fmt(milli(min(acc))) if acc else '-'])
         lines += [f'Native memory (all strategic, topology and working bytes incl. evaluator) and best exploitability ({game}):',
-                  '', table(['Run', 'Native bytes', 'Best avg'], body), '']
+                  '', table(['Run', 'Native bytes', 'Best avg (re-solve)', 'Best avg (accumulated)'], body), '']
 
     # ---------------------------------------------------------------- deepening
     lines += ['## Stage C: iterative deepening and optimizer-state provenance', '']
@@ -235,13 +261,16 @@ def report(directory):
     lines += [table(['Run', 'Stitched avg at end of each stage', 'Final current', 'Final pinned loss',
                      'Carried rows per transition', 'Search histories', 'Seconds'], body), '']
     body = []
-    for k in ('leduc-full-materialized', 'kuhn13-full-materialized'):
+    for k in ('leduc-full-control', 'kuhn13-full-control'):
         if k in runs:
-            for b in (96, 384):
-                r = at(runs[k], b) or min(runs[k], key=lambda x: abs(x['rounds'] - b))
-                body.append([k, r['rounds'], fmt(milli(r['exploit_average'])), fmt(search_work(r))])
+            for b in (32, 96, 128, 384):
+                r = at(runs[k], b)
+                if r is not None:
+                    cert = r['certificate'] or {}
+                    body.append([k, r['rounds'], fmt(milli(r['exploit_average'])), fmt(milli(r['exploit_current'])),
+                                 fmt(milli(cert.get('pinned_loss'))), fmt(search_work(r))])
     lines += ['Uninterrupted full-depth controls (exact continuation of one problem):', '',
-              table(['Run', 'Rounds', 'Stitched avg', 'Search histories'], body), '']
+              table(['Run', 'Rounds', 'Stitched avg', 'Current', 'Pinned loss', 'Search histories'], body), '']
 
     # ---------------------------------------------------------------- diagnostics
     lines += ['## Deterrence diagnostics at the fragile states (final stitched average)', '']
@@ -250,8 +279,10 @@ def report(directory):
         last = rows[-1]
         if not last['diagnostics'] or '-deepen-' in k or 'procedural' in k:
             continue
-        for d in last['diagnostics']['average']:
-            body.append([k.replace('-materialized', ''), f"{d['observation']} {d['label']}", fmt(milli(d['substitution_gain'])),
+        for kind in ('average', 'accumulated', 'current'):
+          for d in last['diagnostics'].get(kind, []):
+            body.append([k.replace('-materialized', '') + ('' if kind == 'average' else f' [{kind}]'),
+                         f"{d['observation']} {d['label']}", fmt(milli(d['substitution_gain'])),
                          fmt(d['max_margin_brcont'], 3), fmt(max(d['responder_cf_mass']), 3), fmt(d['public_reach'], 3),
                          fmt(max(d['deviation_probability']), 3)])
     lines += [table(['Run', 'State', 'Substitution gain', 'Max BR-continuation margin', 'Max responder cf mass',
@@ -269,12 +300,13 @@ def report(directory):
             r = at(rows, b)
             d = (r['diagnostics'] or {}).get('average') or [None]
             d = d[0]
-            body.append([k, b, fmt(milli(r['exploit_average'])), fmt(milli(r['exploit_current'])), fmt(search_work(r)),
+            body.append([k, b, fmt(milli(r['exploit_average'])), fmt(milli(r.get('exploit_accumulated'))),
+                         fmt(milli(r['exploit_current'])), fmt(search_work(r)),
                          fmt(r['work']['nested_iterations']), fmt(r['seconds']['search'] + r['seconds']['setup'], 3),
                          size(memory_total(r)),
                          '-' if d is None else fmt(milli(d['substitution_gain'])),
                          '-' if d is None else fmt(d['max_margin_brcont'], 3)])
-    lines += [table(['Run', 'Rounds', 'Stitched avg', 'Current', 'Search histories', 'Nested iterations', 'Seconds',
+    lines += [table(['Run', 'Rounds', 'Stitched avg', 'Accumulated', 'Current', 'Search histories', 'Nested iterations', 'Seconds',
                      'Native bytes', 'obs 2 substitution gain', 'obs 2 max BR-continuation margin'], body), '']
     (directory / 'report.md').write_text('\n'.join(lines) + '\n')
     (directory / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
