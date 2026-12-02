@@ -21,3 +21,20 @@ These are game-native exploitability units. The raw traces record all three beli
 PYTHONPATH=build:training OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     python training/nnue_safeguarded_teachers.py --save /tmp/n4-a > /tmp/n4-a.jsonl
 ```
+
+## Closed-loop Phase B–E pilot
+
+The existing Phase B–E recurrence uses a native materialized optimizer adapter. B retains an independent exact teacher starting at uniform. C fits a separate policy-only proposal and uses exact input ranges for the playing network. D keeps the separate proposal and uses learned range inputs. E feeds the playing head's learned-belief policy into the next strategic batch and trains the playing network on the post-batch current policy. B–D train the playing heads against the realization average. Teacher-current and teacher-average results are logged for each phase.
+
+Each configuration starts with the same seed-specific weights and uses 17 strategic rounds per batch plus 32 playing Adam steps per fit. C and D additionally charge 32 proposal Adam steps per fit. Inside each phase the only experimental variable is the native optimizer. The actual work includes exact candidate sequence-reach reconstruction and the native opponent backup. The three logged history passes per strategic round count full graph visits. Information-set candidate work appears separately in the exact budget's choice counts and in wall time. Time measurements capture the actual loop update, excluding evaluation. Programs may share the host, so the timings are descriptive.
+
+An exact safeguard account is retained for B and BH. In C–E the network replaces the behavioral policy at the batch boundary. This external replacement is outside the assumptions of the exact fixed-recurrence convergence result. Learned improvement estimates never select a branch.
+
+```sh
+PYTHONPATH=build:training OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+    python training/nnue_safeguarded_phases.py --save /tmp/n4-loop > /tmp/n4-loop.jsonl
+```
+
+At two fits on both games, P and B agree throughout the three belief contexts to the logged precision. Every B and BH run chose its preferred first candidate. In Phase E, Leduc BH improved the exact current iterate on both seeds, but the learned policy was slightly better on seed 0 and worse on seed 42. LD6 Phase E learned-policy exploitability is 0.60424 / 0.61247 for P and 0.60426 / 0.61184 for BH in native units. Both games remain early in training. The pilot provides no comparison of actual fallback benefits or evidence for a preferred learned teacher.
+
+The revised roadmap resumes N4 after GT2. Any future Mia experiment retains cash units inside the evaluator and uses the G2 reporting convention of 1 BB = 0.5 cash units and 2,000 mBB per cash unit.
