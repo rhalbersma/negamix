@@ -10,7 +10,7 @@ import numpy as np
 
 
 GAMES = ('pennies', 'pennies-biased', 'rps', 'rps-biased', 'perturbed',
-         'kuhn', 'kuhn13', 'leduc', 'ld6')
+         'kuhn', 'kuhn13', 'leduc', 'ld6', 'mia')
 SCHEDULES = ('cfr+', 'dcfr+', 'pdcfr+', 'h-pdcfr+', 'b-pdcfr+', 'bh-pdcfr+')
 
 
@@ -72,11 +72,17 @@ def main():
     parser.add_argument('--small', type=int, default=4000)
     parser.add_argument('--leduc', type=int, default=30000)
     parser.add_argument('--ld6', type=int, default=3000)
+    parser.add_argument('--mia', type=int, default=8192)
     args = parser.parse_args()
     for name in args.games:
-        horizon = dict(leduc=args.leduc, ld6=args.ld6).get(name, args.small)
+        horizon = dict(leduc=args.leduc, ld6=args.ld6, mia=args.mia).get(name, args.small)
         for schedule in args.schedules:
-            for row in benchmark(name, schedule, args.topology, horizon):
+            if name == 'mia':
+                from mia_benchmark import benchmark as local_benchmark
+                trace = local_benchmark(schedule, points(horizon))
+            else:
+                trace = benchmark(name, schedule, args.topology, horizon)
+            for row in trace:
                 print(json.dumps(row, allow_nan=False), flush=True)
 
 
