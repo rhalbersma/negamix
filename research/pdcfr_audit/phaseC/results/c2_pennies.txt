@@ -1,0 +1,11 @@
+game: pennies
+T: 4000
+rows: 2
+parity: 0.0
+NC_code: 0.0
+U: 1.0
+debt_ledger_rel_err: 0.0
+debt_monotone: True
+seconds: 5.9
+s0: {'iters_with_local_violation': 0, 'violating_row_steps': 0, 'late_iters_with_violation': 0, 'max_neg_mass': 0.0, 'iters_J_negative': 0, 'B_rejections': 0, 'DB_rejections': 0, 'RB_rejections': 0, 'H_would_pass_B': 0, 'min_DB_acct_over_W': 0.0, 'final_m_over_W': 0.0, 'min_A_over_W': 0.0, 'max_lambda_minus_1': 0.0, 'max_rel_dZ': 0.0, 'max_dp_L1': 0.0, 'Gamma_over_W': 0.0}
+s1: {'iters_with_local_violation': 0, 'violating_row_steps': 0, 'late_iters_with_violation': 0, 'max_neg_mass': 0.0, 'iters_J_negative': 0, 'B_rejections': 0, 'DB_rejections': 0, 'RB_rejections': 0, 'H_would_pass_B': 0, 'min_DB_acct_over_W': None, 'final_m_over_W': 0.0, 'min_A_over_W': 0.0, 'max_lambda_minus_1': 0.0, 'max_rel_dZ': 0.0, 'max_dp_L1': 0.0, 'Gamma_over_W': 0.0}

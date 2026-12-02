@@ -623,3 +623,116 @@ Seat-level variants. **Only seat 0 is safeguarded**; seat 1 runs unmodified PDCF
 * My Phase C opening note suggested the invariant might fail because λ* is unbounded.
   That is withdrawn: λ* is unbounded, but E is not.
 * My initial "DB" (a deterministic deficit O(w_t√t)) is renamed RB.
+
+## C2. Virtual instrumentation on unchanged PDCFR+ — E
+
+Script: `c2_virtual.py`. Every iteration is logged, and the per-iteration logs are in
+`results/c2_*.npz`. Repository parity of the unchanged trajectory is **0.0 in every run**.
+
+The DB debt ledger Σw g = w_TR_T − D_T was checked at the end of each run. It is exact to
+about 1e‑15 relative to |D|. RPS* shows a 3% error *relative to Σw g*, which is float
+cancellation between two terms of about 5·10^17. Implementations should store D/w_t; the C3
+engine does.
+
+Counts below are for seat 0 (seat 1 is similar; see logs). "Violations" are rows with
+j_t(I) < 0, i.e. where M would fire. B/DB/RB rejections are counted on the unchanged account.
+
+| Game | T | iters with local violation (late half) | violating row-steps | iters with seat J < 0 | B / DB / RB rejections | min A_t/W_t | max λ*−1 | max ‖Δp‖₁ at M rows | Γ/W |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MP | 4000 | 0 (0) | 0 | 0 | 0 / 0 / 0 | 0 | 0 | 0 | 0 |
+| RPS | 4000 | 0 (0) | 0 | 0 | 0 / 0 / 0 | 0 | 0 | 0 | 0 |
+| RPS* | 4000 | 0 (0) | 0 | 1361 | 0 / 0 / 0 | 6e‑17 | 0 | 0 | 4e‑20 |
+| KP3 | 4000 | 2 (0) | 2 | 1838 | 0 / 0 / 0 | 2e‑16 | 0.55 | 0.064 | 8e‑20 |
+| KP13 | 4000 | 11 (0) | 76 | 1855 | 0 / 0 / 0 | 4e‑17 | 37 | 0.40 | 7e‑20 |
+| Leduc | 3000 | 1735 (912) | 2852 | **0** | 0 / 0 / 0 | 1e‑4 | 5.2·10³ | 0.30 | 3e‑10 |
+| LD6 | 300 | 24 (1) | 248 | 53 | 0 / 0 / 0 | 6e‑10 | 58 | 0.24 | 6e‑13 |
+
+* Seat-level J is negative on up to about 46% of iterations, yet the cumulative account never
+  goes negative.
+* **B, DB and RB would never reject.** The DB account (account + m^x + m^y_{t−1}) is even
+  further from zero: its minimum over W is 5e‑4 to 2e‑2.
+* **M would fire persistently on Leduc**, including late (912 of the last 1500 iterations),
+  with very large multipliers. On the other games it fires only early.
+
+## C3. Comparative benchmark (research harness) — E
+
+Script: `c3_engine.py` (variants as in C0). H runs half prediction at **both** seats as an
+algorithm; M, B and DB safeguard seat 0 only.
+* Repository parity: CFR+, DCFR+ and PDCFR+ match `advance` on KP3 and Leduc to ≤ 1.1e‑15,
+  the float order of the fade multiply.
+* NashConv is that of the code's realization-weighted average (repository units). Results
+  are in `results/c3_*.json` with full curves (iteration, work, NC).
+
+**Final NashConv at T** (MP and RPS start at their uniform equilibrium, so they are trivial):
+
+| Game | T | cfr+ | dcfr+ | pdcfr+ | H | M | B | DB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MP | 2000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| RPS | 2000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| RPS* | 2000 | 1.9e‑04 | 9.5e‑05 | 3.4e‑15 | 3.9e‑15 | 4.7e‑12 | 3.4e‑15 | 3.4e‑15 |
+| KP3 | 2000 | 8.7e‑05 | 1.1e‑04 | 3.3e‑15 | 6.9e‑16 | 1.8e‑11 | 3.3e‑15 | 3.3e‑15 |
+| KP13 | 2000 | 7.3e‑06 | 2.7e‑05 | 2.3e‑15 | 1.5e‑15 | 1.3e‑06 | 2.3e‑15 | 2.3e‑15 |
+| Leduc | 3000 | 3.5e‑05 | 2.0e‑05 | 1.4e‑04 | 6.9e‑05 | 2.1e‑04 | 1.4e‑04 | 1.4e‑04 |
+| LD6 | 300 | 5.0e‑04 | 6.5e‑04 | 1.9e‑08 | 1.1e‑08 | 1.6e‑08 | 1.9e‑08 | 1.9e‑08 |
+
+**Interventions, divergence and cost:**
+
+| Game | M: corrected row-steps (max ‖Δp‖₁) | M max policy div. vs PDCFR+ | H max div. | B raw accepted | DB raw accepted | B/DB div. | work × (B, DB) as implemented |
+|---|---:|---:|---:|---:|---:|---:|---|
+| RPS* | 200 (0.00) | 4e‑08 | 0.34 | 2000/2000 | 2000/2000 | 0 | 1.17, 1.50 |
+| KP3 | 574 (0.06) | 0.074 | 0.62 | 2000/2000 | 2000/2000 | 0 | 1.17, 1.50 |
+| KP13 | 8272 (1.94) | 0.87 | 0.99 | 2000/2000 | 2000/2000 | 0 | 1.17, 1.50 |
+| Leduc | 4811 (1.00) | 1.0 | 1.0 | 3000/3000 | 3000/3000 | 0 | 1.17, 1.50 |
+| LD6 | 14132 (1.00) | 0.84 | 0.87 | 300/300 | 300/300 | 0 | 1.17, 1.50 |
+
+**Work.** One unit is one tree pass.
+* B's extra pass is the reach of x_{t+1} needed for J_t. Seat 1's next forward pass computes
+  exactly this, so **with reuse B costs zero extra passes while the raw step is accepted**.
+  It costs one or two re-evaluations only on rejection.
+* DB adds a bottom-up minimisation over own infosets per half-round (counted as one pass here;
+  it touches own infosets only).
+* Matched work therefore equals matched iterations for B, and is within the DB bookkeeping
+  factor for DB.
+
+**Memory.**
+* B: one candidate-policy buffer [rows × width] plus a scalar account.
+* DB: additionally the cumulative-debt array [rows × width] and two scalars.
+* M and H need nothing extra.
+
+**Stress tests:**
+* **Cloned actions** (`c3_clones.py`): three B2 games, multiplicities mult^½ and mult^1,
+  T = 2·10^4, with the multiplicity-weighted monotone projection.
+  * B and DB accepted raw on all 20000 iterations, so their results equal PDCFR+ exactly.
+  * At mult^½, H is better or equal on game 45 (2.4e‑6 vs 2.9e‑5) and comparable elsewhere.
+    M is worse (7.9e‑10 vs 2.9e‑12; 8.4e‑11 vs 3.4e‑13).
+  * At mult^1 every method, including CFR+, is still in the clone transient (NC ≈ 0.5–1).
+* **Activation-heavy:** Leduc. B3 recorded about 2000 own-reach collapse events. B and DB never
+  intervened. M intervened on 4811 row-steps, with maximal policy divergence, and was worse.
+* **Fallback paths:** never triggered on any benchmark game, so they were exercised separately.
+  * Adversarial single-row feedback (`c3_fallback_exercise.py`, a greedy most-negative-j
+    adversary) never drove the account negative. This is consistent with §3: small rows
+    cannot sustain negative cumulative improvement.
+  * On the §5 six-phase witness (`c3_witness_exercise.py`; undiscounted, warm start,
+    replication N = 10^8, feedback re-centred against the played policy), raw PDCFR+ drives
+    the account to −17.7.
+  * B and DB intervene **once**, with M at the first would-be-negative step. That breaks the
+    harmful cycle, and the account stays ≥ 0 thereafter (final +0.23).
+  * This is a code-path test with external feedback, not a game.
+
+## C-summary: theorem / candidate / observation
+
+* **T — unconditional O(T^{−1/2}) average convergence** for M-PDCFR+, B-PDCFR+, DB-PDCFR+ and
+  RB-PDCFR+ on finite zero-sum perfect-recall EFGs, under the actual schedule (α 2.3, γ 5).
+  The proofs are C1.1–C1.8. All of them rest on the switching invariant sup E_t ≤ G.
+* **C — H:** conditional only. There is no unconditional proof for the discounted EFG version.
+* **E — B and DB are behaviourally identical to PDCFR+** on MP, RPS, RPS*, KP3, KP13, Leduc,
+  LD6 and the cloned-action games: zero interventions and zero divergence. They add guarantees
+  at the cost of one reusable reach pass (B), plus a debt array and own-infoset minimisation (DB).
+* **E — M is invasive.** It is persistent on Leduc and KP13 and slows convergence (KP13: 1e‑6
+  against 2e‑15).
+* **E — H often beats PDCFR+** (Leduc 6.9e‑5 vs 1.4e‑4; LD6 1.1e‑8 vs 1.9e‑8; KP3, KP13), but
+  is slightly worse on RPS*.
+* Not done: H's 9× collapse threshold (clipped cases) is not audited, and long-horizon runs
+  beyond T = 3000 (Leduc) and T = 300 (LD6) are not done.
+
+`research/pdcfr_audit/phaseC/README` lists the commands.
