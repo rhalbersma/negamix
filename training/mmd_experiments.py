@@ -83,8 +83,7 @@ def summary(label, cfg, trace, extra=None):
     return out
 
 
-def control_configs():
-    a, e = .05, .5
+def control_configs(a=.05, e=.5):
     return {
         'dil-ent fixed': Config(eta=e, alpha=a),
         'dil-ent copy': Config(eta=e, alpha=a, magnet='copy', magnet_every=epoch(a, e)),
@@ -102,21 +101,28 @@ def controls(args):
     rows = []
     for name in CONTROL_GAMES:
         g = Game(name)
-        for label, cfg in control_configs().items():
-            _, trace, _ = mmd_run(g, cfg, args.iterations)
+        init = None if args.init_seed is None else random_policy(g.counts, g.width, args.init_seed)
+        for label, cfg in control_configs(args.alpha, args.eta).items():
+            _, trace, _ = mmd_run(g, cfg, args.iterations, init=init)
             rows.append(dict(game=name, **summary(label, cfg, trace)))
-            write_jsonl(args.output / 'traces' / 'controls' / f'{name}--{label.replace(" ", "_")}.jsonl.gz', trace)
+            tag = ('' if args.init_seed is None else f'--random{args.init_seed}') + suffix(args)
+            write_jsonl(args.output / 'traces' / 'controls' / f'{name}--{label.replace(" ", "_")}{tag}.jsonl.gz', trace)
             print(name, '%-18s' % label, 'cur %.2e avg %.2e gap %s %.2fs' % (
                 rows[-1]['exploit_current'], rows[-1]['exploit_average'],
                 '%.1e' % rows[-1]['regularized_gap'] if 'regularized_gap' in rows[-1] else '-', rows[-1]['seconds']),
                 flush=True)
-        for sched in ('cfr+', 'pdcfr+'):
+        for sched in ('cfr+', 'pdcfr+') if args.init_seed is None else ():
             _, trace = cfr_run(g, sched, args.iterations, per_decade=16)
             rows.append(dict(game=name, **summary(sched, None, trace)))
             write_jsonl(args.output / 'traces' / 'controls' / f'{name}--{sched}.jsonl.gz', trace)
             print(name, '%-18s' % sched, 'cur %.2e avg %.2e' % (rows[-1]['exploit_current'], rows[-1]['exploit_average']),
                   flush=True)
-    write_jsonl(args.output / 'controls.jsonl.gz', rows)
+    write_jsonl(args.output / (('controls' if args.init_seed is None else f'controls-random{args.init_seed}') +
+                               suffix(args) + '.jsonl.gz'), rows)
+
+
+def suffix(args):
+    return '' if (args.alpha, args.eta) == (.05, .5) else f'-a{args.alpha:g}-e{args.eta:g}'
 
 
 def leduc_configs():
@@ -255,6 +261,9 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('results/mmd-offpath'))
     parser.add_argument('--iterations', type=int, default=20000)
     parser.add_argument('--reference-iterations', type=int, default=100000)
+    parser.add_argument('--alpha', type=float, default=.05, help='controls: regularization')
+    parser.add_argument('--eta', type=float, default=.5, help='controls: stepsize')
+    parser.add_argument('--init-seed', type=int, help='controls: seeded random interior initial strategy')
     parser.add_argument('--configs', nargs='*', default=[], help='perturbed: label:{json Config kwargs}')
     args = parser.parse_args()
     {'controls': controls, 'leduc': leduc, 'long': long_runs, 'perturbed': perturbed}[args.stage](args)
