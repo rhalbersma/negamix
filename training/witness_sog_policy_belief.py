@@ -86,8 +86,8 @@ def witness(chart, paths, archives, network, row):
 
 
 def profile_errors(chart, paths, archives, networks):
-    jobs, labels, truths = [], [], []
-    for archive in archives.values():
+    jobs, labels, truths, cases = [], [], [], []
+    for context, archive in archives.items():
         for key in archive.files:
             seed, budget, resolver = map(int, key.split('-'))
             p = archive[key]
@@ -101,15 +101,46 @@ def profile_errors(chart, paths, archives, networks):
                 jobs.append((start.ravel().tolist(), path_likelihoods(chart, paths, p, line)))
                 labels.append((seed, o))
                 truths.append(exact)
+                cases.append(dict(context=context, training_seed=seed, simulations=budget,
+                                  resolver_seed=resolver, observation=o, public_reach=mass))
     learned = {(seed, o): posterior(chart, o, net.belief_factors(o))
                for seed, net in networks.items() for o in range(len(chart.roots))}
-    options = {'D': [learned[key] for key in labels]}
-    for method in STATES:
-        options[method] = [posterior(chart, o, f) for (_, o), f in zip(
-            labels, replay_policy_beliefs(jobs, method), strict=True)]
-    return {method: dict(profiles=len(truths), mean_tv=float(err.mean()), p95_tv=float(np.quantile(err, .95)),
-                         max_tv=float(err.max())) for method, predicted in options.items()
-            for err in (np.array([tv(a, b) for a, b in zip(truths, predicted, strict=True)]),)}
+    projected = {method: replay_policy_beliefs(jobs, method) for method in STATES}
+    options = {method: [posterior(chart, o, f) for (_, o), f in zip(labels, batches, strict=True)]
+               for method, batches in projected.items()}
+    options['D'] = [learned[key] for key in labels]
+    errors = {}
+    for method, predicted in options.items():
+        err = np.array([tv(a, b) for a, b in zip(truths, predicted, strict=True)])
+        errors[method] = dict(profile_observation_cases=len(truths), mean_tv=float(err.mean()),
+                              p95_tv=float(np.quantile(err, .95)), max_tv=float(err.max()))
+
+    worst = max(range(len(truths)), key=lambda i: tv(truths[i], options['L'][i]))
+    root, steps = jobs[worst]
+    prefixes = [(root, steps[:i]) for i in range(len(steps)+1)]
+    tail = dict(**cases[worst], exact_posterior=truths[worst].tolist(),
+                coarse_posterior=options['L'][worst].tolist(), likelihoods=steps,
+                exact_prefix_factors=replay_policy_beliefs(prefixes, 'E'),
+                coarse_prefix_factors=replay_policy_beliefs(prefixes, 'L'))
+
+    obs = np.array([o for _, o in labels], dtype=np.int64)
+    sources = np.array([seed for seed, _ in labels])
+    factors = {method: np.asarray(raw).reshape(-1, 2, 3) for method, raw in projected.items()}
+    head_errors = {}
+    for method in ('H', 'L', 'D'):
+        values, policies = [], []
+        for seed, net in networks.items():
+            selected = sources == seed
+            v, p = net.infer_batch(obs[selected], factors['E'][selected])
+            q, r = net.infer_batch(obs[selected], factors['E' if method == 'D' else method][selected],
+                                   learned=(method == 'D'))
+            values.extend(np.abs(v-q).ravel())
+            policies.extend(.5*np.abs(p-r).sum(axis=-1).ravel())
+        head_errors[method] = dict(value_mae_bb=float(np.mean(values)),
+                                   value_max_error_bb=float(np.max(values)),
+                                   policy_mean_tv=float(np.mean(policies)),
+                                   policy_max_tv=float(np.max(policies)))
+    return errors, head_errors, tail
 
 
 def run():
@@ -136,7 +167,8 @@ def run():
             durations.append(perf_counter()-start)
         timings[method] = dict(state_bytes=size, ns_per_path=1e9*median(durations)/len(batch),
                                repeats=len(durations), paths_per_repeat=len(batch))
-    return dict(witnesses=rows, belief_errors=profile_errors(chart, paths, archives, models),
+    errors, head_errors, tail = profile_errors(chart, paths, archives, models)
+    return dict(witnesses=rows, belief_errors=errors, frozen_head_errors=head_errors, coarse_tail=tail,
                 replay_timing_with_binding=timings)
 
 
