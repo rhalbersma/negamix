@@ -36,6 +36,17 @@ class LearnedBeliefProvider(unittest.TestCase):
         np.testing.assert_array_equal(v.view(np.uint64), alt_v.view(np.uint64))
         np.testing.assert_array_equal(p.view(np.uint64), alt_p.view(np.uint64))
 
+    def test_four_contexts_keep_distinct_root_and_inner_roles(self):
+        no_search = {c: NativeSoG(self.network, context=c).evaluate(0, 0)[0] for c in 'ABCD'}
+        np.testing.assert_array_equal(no_search['A'].view(np.uint64), no_search['C'].view(np.uint64))
+        np.testing.assert_array_equal(no_search['B'].view(np.uint64), no_search['D'].view(np.uint64))
+        self.assertGreater(float(np.max(np.abs(no_search['A']-no_search['B']))), 0.)
+        for c in 'ABCD':
+            policy, work = NativeSoG(self.network, context=c).evaluate(17, 0)
+            np.testing.assert_allclose(policy.sum(axis=-1), 1., rtol=0., atol=2e-15)
+            self.assertEqual(work.root_belief_queries, work.resolves if c == 'B' else 0)
+            self.assertEqual(work.extra_belief_bytes > 0, c == 'B')
+
     def test_both_providers_can_deploy_a_legal_policy(self):
         for learned in (False, True):
             with self.subTest(learned=learned):

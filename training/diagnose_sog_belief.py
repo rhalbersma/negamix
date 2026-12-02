@@ -185,6 +185,15 @@ def identifiability(cases, observation):
                 posteriors=[a[1].tolist(), b[1].tolist()])
 
 
+def identity_report(cases):
+    return [dict(pooled=identifiability(cases, o),
+                 by_training_seed=[
+                     dict(training_seed=seed, **identifiability(
+                         [r for r in cases if r['training_seed'] == seed], o))
+                     for seed in SEEDS])
+            for o in TARGETS]
+
+
 def run(heads, screen, output):
     torch.set_num_threads(1)
     chart = Leduc()
@@ -221,7 +230,7 @@ def run(heads, screen, output):
                     print(json.dumps(case, allow_nan=False), file=raw, flush=True)
                     cases.append(case)
     with (output/'identifiability.json').open('x') as out:
-        json.dump([identifiability(cases, o) for o in TARGETS], out, indent=2)
+        json.dump(identity_report(cases), out, indent=2)
         out.write('\n')
 
 
