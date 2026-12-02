@@ -1,0 +1,46 @@
+no allocations in CFR rounds or best responses
+pennies    targets bitwise (2 observations, 3 channels)
+rps        targets bitwise (2 observations, 3 channels)
+perturbed  targets bitwise (2 observations, 3 channels)
+kuhn       targets bitwise (4 observations, 3 channels)
+kuhn13     targets bitwise (4 observations, 13 channels)
+leduc      targets bitwise (96 observations, 3 channels)
+ld6        targets bitwise (95 observations, 216 channels)
+pennies    histories        7 rows     2 width 2 observations 2 depth 2
+rps        histories       13 rows     2 width 3 observations 2 depth 2
+perturbed  histories       13 rows     2 width 3 observations 2 depth 2
+kuhn       histories       55 rows    12 width 2 observations 4 depth 4
+kuhn13     histories     1405 rows    52 width 2 observations 4 depth 4
+leduc      histories     1936 rows   288 width 3 observations 96 depth 10
+ld6        histories   352945 rows  3240 width 6 observations 95 depth 18
+pennies    cfr+     200 rounds: bitwise, exploit 0
+pennies    pdcfr+   200 rounds: bitwise, exploit 0
+pennies    dcfr     200 rounds: bitwise, exploit 0
+pennies    dcfr+    200 rounds: bitwise, exploit 0
+rps        cfr+     200 rounds: bitwise, exploit 0
+rps        pdcfr+   200 rounds: bitwise, exploit 0
+rps        dcfr     200 rounds: bitwise, exploit 0
+rps        dcfr+    200 rounds: bitwise, exploit 0
+perturbed  cfr+     200 rounds: bitwise, exploit 0.000696355
+perturbed  pdcfr+   200 rounds: bitwise, exploit 7.95415e-10
+perturbed  dcfr     200 rounds: bitwise, exploit 0.000886011
+perturbed  dcfr+    200 rounds: bitwise, exploit 0.000462785
+kuhn       cfr+     200 rounds: bitwise, exploit 0.00029496
+kuhn       pdcfr+   200 rounds: bitwise, exploit 1.7524e-09
+kuhn       dcfr     200 rounds: bitwise, exploit 0.000909198
+kuhn       dcfr+    200 rounds: bitwise, exploit 0.00116296
+kuhn13     cfr+     200 rounds: bitwise, exploit 5.12664e-05
+kuhn13     pdcfr+   200 rounds: bitwise, exploit 1.02997e-09
+kuhn13     dcfr     200 rounds: bitwise, exploit 1.91411e-05
+kuhn13     dcfr+    200 rounds: bitwise, exploit 0.000121795
+leduc      cfr+     200 rounds: bitwise, exploit 0.00250506
+leduc      pdcfr+   200 rounds: bitwise, exploit 0.00373254
+leduc      dcfr     200 rounds: bitwise, exploit 0.000898488
+leduc      dcfr+    200 rounds: bitwise, exploit 0.00113344
+ld6        cfr+      20 rounds: bitwise, exploit 0.0174526
+ld6        pdcfr+    20 rounds: bitwise, exploit 0.00591393
+ld6        dcfr      20 rounds: bitwise, exploit 0.00910249
+ld6        dcfr+     20 rounds: bitwise, exploit 0.00908019
+0 -17.668 0 0 0 0
+1 0 0.229508 2399 0 1
+2 0 0.20873 0 2399 1

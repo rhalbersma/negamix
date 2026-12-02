@@ -19,7 +19,8 @@ using AnyRules = std::variant<games::Matrix, games::Kuhn, games::Leduc, games::L
 inline constexpr std::string_view game_names[] = {"pennies", "rps", "perturbed", "kuhn", "kuhn13", "leduc", "ld6"};
 
 inline AnyRules rules_named(std::string_view name) {
-    if (name == "pennies" || name == "rps" || name == "perturbed") return games::Matrix(name);
+    if (name == "pennies" || name == "rps" || name == "perturbed" ||
+        name == "pennies-biased" || name == "rps-biased") return games::Matrix(name);
     if (name == "kuhn") return games::Kuhn(3);
     if (name == "kuhn13") return games::Kuhn(13);
     if (name == "leduc") return games::Leduc();

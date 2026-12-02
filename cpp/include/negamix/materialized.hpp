@@ -130,7 +130,7 @@ public:
     }
 
     // generic_neural_tree.evaluate (also fills values(), belief_bootstrap_game.values when q unused)
-    double evaluate(const double* p, int seat) noexcept {
+    double evaluate(const double* p, int seat, const double* candidate_reach = nullptr) noexcept {
         const auto w = static_cast<std::size_t>(game_->width());
         const std::size_t d = t_.degree;
         std::fill(work_.q.begin(), work_.q.end(), 0.);
@@ -152,9 +152,11 @@ public:
                     total += (t_.chance[cc] / t_.chance[h]) * value_[cc];
                 } else {
                     total += p[i * w + a] * value_[cc];
-                    if (actor == seat)
-                        q[i * w + a] += static_cast<double>(1 - 2 * seat) * t_.chance[h] *
-                                        reach_[2 * h + static_cast<std::size_t>(1 - seat)] * value_[cc];
+                    if (actor == seat) {
+                        const double other = candidate_reach ? sequence_weight(t_.seq[2 * h], candidate_reach, w)
+                                                             : reach_[2 * h + static_cast<std::size_t>(1 - seat)];
+                        q[i * w + a] += static_cast<double>(1 - 2 * seat) * t_.chance[h] * other * value_[cc];
+                    }
                 }
             }
             value_[h] = total;
@@ -193,6 +195,17 @@ public:
             const double own = reach_[2 * static_cast<std::size_t>(t_.reps[i]) + static_cast<std::size_t>(seats[i])];
             for (std::size_t a = 0; a < w; ++a) work_.weighted[i * w + a] = p[i * w + a] * own;
         }
+    }
+
+    void prepare_safeguard(const double* p) noexcept {
+        forward(p);
+        evaluate(p, 0);
+        realization(p);
+    }
+
+    void evaluate_candidate(const double* p) noexcept {
+        // The accepted sequence weights replace seat 0's forward history pass.
+        evaluate(p, 1, work_.weighted.data());
     }
 
     template <int Kind, class Observe = std::nullptr_t>

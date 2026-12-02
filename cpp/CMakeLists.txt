@@ -38,7 +38,7 @@ endif()
 
 if(NEGAMIX_BUILD_TESTS)
   enable_testing()
-  foreach(name IN ITEMS test_games test_optimizer test_parity test_beliefs test_allocations)
+  foreach(name IN ITEMS test_games test_optimizer test_parity test_beliefs test_allocations test_prediction_budget)
     add_executable(${name} tests/${name}.cpp)
     target_link_libraries(${name} PRIVATE negamix::negamix negamix_warnings)
     add_test(NAME ${name} COMMAND ${name})

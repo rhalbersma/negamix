@@ -111,6 +111,27 @@ public:
         });
     }
 
+    std::size_t advance_guarded(Array current, Array regret, Array average, Array innovation,
+                                std::int64_t rounds, PredictionBudget& budget, const std::string& schedule) {
+        if (schedule != "b-pdcfr+" && schedule != "bh-pdcfr+")
+            throw std::invalid_argument("guarded schedule must be b-pdcfr+ or bh-pdcfr+");
+        const auto n = rows(), w = width();
+        const StrategyView view{mutable_data(current, n, w, "current"), mutable_data(regret, n, w, "regret"),
+                                mutable_data(average, n, w, "average"), mutable_data(innovation, n, w, "innovation"),
+                                n, w};
+        PredictionScratch scratch;
+        {
+            py::gil_scoped_release release;
+            with([&](auto& e) {
+                if (e.arrays)
+                    advance_safeguarded(*e.arrays, view, rounds, schedule == "bh-pdcfr+", budget, scratch);
+                else
+                    advance_safeguarded(e.procedural, view, rounds, schedule == "bh-pdcfr+", budget, scratch);
+            });
+        }
+        return scratch.bytes();
+    }
+
     // One seat update of round t, returning (root value, q, weighted) for observers.
     py::tuple seat_step(Array current, Array regret, Array average, Array innovation, std::int64_t t, int seat,
                         const std::string& schedule) {
@@ -343,6 +364,26 @@ private:
 
 PYBIND11_MODULE(negamix_cpp, m) {
     m.doc() = "Negamix C++ strategic backend (procedural and materialized CFR, best response, belief targets)";
+    py::class_<PredictionBudget>(m, "PredictionBudget")
+        .def(py::init<>())
+        .def_property_readonly("memory_bytes", [](const PredictionBudget&) { return sizeof(PredictionBudget); })
+        .def("snapshot", [](const PredictionBudget& b) {
+            return py::make_tuple(b.account, b.regret_clock, b.average_clock, b.accepted, b.mode);
+        })
+        .def_static("restore", [](double account, std::int64_t rt, std::int64_t at,
+                                  std::array<std::uint64_t, 3> accepted, int mode) {
+            if (!(account >= 0.) || !std::isfinite(account) || rt < 0 || at < 0 || mode < 0 || mode > 2)
+                throw std::invalid_argument("invalid prediction budget checkpoint");
+            std::uint64_t remaining = static_cast<std::uint64_t>(std::min(rt, at));
+            for (auto count : accepted) {
+                if (count > remaining) throw std::invalid_argument("prediction counters exceed clocks");
+                remaining -= count;
+            }
+            if (mode == 0 && (account != 0. || std::any_of(accepted.begin(), accepted.end(),
+                                                            [](auto count) { return count != 0; })))
+                throw std::invalid_argument("unset prediction budget has an account or counters");
+            return PredictionBudget{account, rt, at, accepted, mode};
+        });
     py::class_<Game>(m, "Game")
         .def(py::init<const std::string&, const std::string&>(), py::arg("name"), py::arg("topology") = "procedural")
         .def_property_readonly("name", &Game::name)
@@ -352,6 +393,9 @@ PYBIND11_MODULE(negamix_cpp, m) {
         .def("advance", &Game::advance, py::arg("current").noconvert(), py::arg("regret").noconvert(),
              py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("start"), py::arg("end"),
              py::arg("schedule") = "pdcfr+", py::arg("regret_clock") = 0, py::arg("average_clock") = 0)
+        .def("advance_guarded", &Game::advance_guarded, py::arg("current").noconvert(), py::arg("regret").noconvert(),
+             py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("rounds"),
+             py::arg("budget"), py::arg("schedule") = "b-pdcfr+")
         .def("seat_step", &Game::seat_step, py::arg("current").noconvert(), py::arg("regret").noconvert(),
              py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("t"), py::arg("seat"),
              py::arg("schedule") = "pdcfr+")

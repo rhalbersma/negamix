@@ -69,13 +69,15 @@ using CfrPlus = Schedule<0>;
 using Dcfr = Schedule<1>;
 using DcfrPlus = Schedule<2>;
 using PredictiveDcfrPlus = Schedule<3>;
-using AnySchedule = std::variant<CfrPlus, Dcfr, DcfrPlus, PredictiveDcfrPlus>;
+using HalfPredictiveDcfrPlus = Schedule<4>;
+using AnySchedule = std::variant<CfrPlus, Dcfr, DcfrPlus, PredictiveDcfrPlus, HalfPredictiveDcfrPlus>;
 
 inline AnySchedule schedule_named(std::string_view name) {
     if (name == "cfr+") return CfrPlus{0., 0., 1};
     if (name == "dcfr") return Dcfr{1.5, 0., 2};
     if (name == "dcfr+") return DcfrPlus{1.5, 0., 4};
     if (name == "pdcfr+") return PredictiveDcfrPlus{2.3, 0., 5};
+    if (name == "h-pdcfr+") return HalfPredictiveDcfrPlus{2.3, 0., 5};
     if (name == "dcfr+-reference-code") return DcfrPlus{1.5, 0., 4, 1.5};
     throw std::invalid_argument("unknown schedule");
 }
@@ -96,7 +98,7 @@ void apply_seat(const StrategyView& s, const double* q, const double* weighted,
     const double fade = int_power((static_cast<double>(at) - 1.) / static_cast<double>(at), schedule.gamma);
     const double previous_positive = Kind == 0 ? 1. : discount(rt - 1, schedule.alpha, schedule.damping);
     const double previous_negative = Kind == 1 ? discount(rt - 1, schedule.beta, 1.) : previous_positive;
-    const double predicted_fade = Kind == 3 ? discount(rt, schedule.alpha, schedule.damping) : 1.;
+    const double predicted_fade = Kind >= 3 ? discount(rt, schedule.alpha, schedule.damping) : 1.;
     const std::size_t w = s.width;
     for (std::size_t i = 0; i < counts.size(); ++i) {
         if (seats[i] != seat) continue;
@@ -120,6 +122,7 @@ void apply_seat(const StrategyView& s, const double* q, const double* weighted,
             double running = factor * r[a] + gain;
             r[a] = Kind == 1 ? running : numba_max(0., running);
             if constexpr (Kind == 3) running = predicted_fade * r[a] + gain;
+            if constexpr (Kind == 4) running = predicted_fade * r[a] + (0.5 * predicted_fade) * gain;
             p[a] = numba_max(0., running);
             mass += p[a];
         }
