@@ -152,8 +152,9 @@ def evaluate(encoder, model, targets, rational=False):
     return results
 
 
-def loss_for(encoder, model, ids, target, exact_beliefs=True):
-    out = encoder.forward(model, ids, target.belief[ids] if exact_beliefs else None)
+def loss_for(encoder, model, ids, target, exact_beliefs=True, *, out=None):
+    if out is None:
+        out = encoder.forward(model, ids, target.belief[ids] if exact_beliefs else None)
     # With exact inputs, out['factors'] describes the override rather than
     # the prediction. Compatibility is a support mask in this game.
     out['factors'] = tuple(out['learned_ranges'].unbind(dim=1))
