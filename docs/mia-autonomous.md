@@ -54,3 +54,23 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python training/mia_nnue.py \
     --save /tmp/mia-nnue > /tmp/mia-nnue.jsonl
 python -m unittest discover -s training -p 'test_mia_nnue.py'
 ```
+
+## G2c. Policy versus continuation errors
+
+Each arm begins with either the frozen LP policy or the frozen network's policy under its own coherent beliefs. The matched offline probe starts each local BH update from that behavioral policy with zero regret and average accumulators. It uses either the LP's entry values or neural entry values obtained by integrating the roller's first-throw conditional outputs against the known dice distribution. Both continuation vectors stay fixed throughout the probe. Exact global evaluation uses the original game. A direct policy readout at zero iterations is independent of the boundary source. The raw grid includes rounds 0, 1, 16 and 128.
+
+| Initial policy | Boundary | Final exploitability, seed 0 | Final exploitability, seed 42 |
+| --- | --- | ---: | ---: |
+| LP | LP | 0.001657 | 0.001657 |
+| LP | Neural | 0.095804 | 0.163939 |
+| Neural | LP | 0.001565 | 0.001518 |
+| Neural | Neural | 0.088844 | 0.166297 |
+
+The learned entry value error dominates this equal-round refinement test. It even damages the LP policy, which begins below 1e-15 exploitability. The exact-boundary refinement also moves the LP policy away from equilibrium. Finite, unprotected updates with newly initialized accumulators carry no fixed-point or safety certificate. The exact-boundary arms quantify this separately. The study is a complete-policy diagnostic over all 61 DAG keys.
+
+For future native integration, S7 at aaa6496 measures typed boundary quality and certification cost separately. The Mia adapter can expose one exact chance distribution per new throw, one private-type mask, and a negative scalar accepting continuation. Identical accepting children share the claim and throws used. Cached numerical values also require a continuation source/checkpoint and version. Retained optimizer state belongs to its local objective and clock. This interface is recorded here for S8 coordination. The selective/window solver remains on its original branch.
+
+```sh
+python training/mia_nnue_components.py results/mia-autonomous/mia-{0,42}-2048.pt
+python training/plot_mia_autonomous.py results/mia-autonomous
+```
