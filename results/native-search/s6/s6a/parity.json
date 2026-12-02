@@ -1,0 +1,500 @@
+[
+ {
+  "game": "kuhn",
+  "checkpoint": "results/negamix-nnue/q3/R-E/kuhn-0/checkpoint.pt.gz",
+  "phase": "E",
+  "setup": {
+   "phase": "E",
+   "recipe": "equal",
+   "stop_belief_gradient": false,
+   "tremble": 0.0,
+   "playing_steps": 128,
+   "freeze_teacher": false,
+   "target": "",
+   "proposal": ""
+  },
+  "rounds": 8704,
+  "parameters": 44888,
+  "parameter_bytes": 359104,
+  "scale": 2.0,
+  "types": 3,
+  "width": 2,
+  "public_states": 4,
+  "forward_parity": {
+   "level_values": 2.220446049250313e-16,
+   "level_policy": 1.3877787807814457e-17,
+   "single_state": 2.220446049250313e-16
+  },
+  "unit_parity": {
+   "cut": "d1",
+   "max_abs": 0.0,
+   "boundary_states": 2
+  },
+  "value_error": {
+   "regular": {
+    "n": 11,
+    "mean": 8.932674060990742e-07,
+    "max": 3.8025591691526195e-06
+   },
+   "tiny": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "zero": {
+    "n": 1,
+    "mean": 3.4302066578839607e-06,
+    "max": 3.4302066578839607e-06
+   },
+   "range_mass_weighted": 1.1377720516980185e-06
+  },
+  "candidate_gap": {
+   "states": 4,
+   "reached": 4,
+   "gap_max": 9.060225593651795e-07,
+   "gap_median": 5.080504324706872e-07,
+   "discrepancy_median": 2.0672261055846357e-06,
+   "below_tau": 4
+  },
+  "teacher_gap": {
+   "states": 4,
+   "reached": 4,
+   "gap_max": 2.8439193640638624e-07,
+   "gap_median": 1.8569369878863787e-07,
+   "discrepancy_median": 2.0078987777271546,
+   "below_tau": 4
+  },
+  "inference": {
+   "seconds_per_forward_all": 0.00029310559999657927,
+   "seconds_per_state": 7.328871249967506e-05
+  }
+ },
+ {
+  "game": "kuhn13",
+  "checkpoint": "results/negamix-nnue/q3/A-equal/kuhn13-0/checkpoint.pt.gz",
+  "phase": "A",
+  "setup": {
+   "phase": "A",
+   "recipe": "equal",
+   "stop_belief_gradient": false
+  },
+  "rounds": 64,
+  "parameters": 61608,
+  "parameter_bytes": 492864,
+  "scale": 2.0,
+  "types": 13,
+  "width": 2,
+  "public_states": 4,
+  "forward_parity": {
+   "level_values": 2.220446049250313e-16,
+   "level_policy": 2.220446049250313e-16,
+   "single_state": 2.220446049250313e-16
+  },
+  "unit_parity": {
+   "cut": "d1",
+   "max_abs": 0.0,
+   "boundary_states": 2
+  },
+  "value_error": {
+   "regular": {
+    "n": 52,
+    "mean": 2.1930122840676865e-06,
+    "max": 8.545278213770158e-06
+   },
+   "tiny": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "zero": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "range_mass_weighted": 2.1937003812852306e-06
+  },
+  "candidate_gap": {
+   "states": 4,
+   "reached": 4,
+   "gap_max": 1.4728743101048778e-06,
+   "gap_median": 1.1172865255609575e-06,
+   "discrepancy_median": 4.672196383871369e-06,
+   "below_tau": 4
+  },
+  "teacher_gap": {
+   "states": 4,
+   "reached": 4,
+   "gap_max": 1.4580316208043744e-06,
+   "gap_median": 1.0952492417713422e-06,
+   "discrepancy_median": 1.6608028099625445,
+   "below_tau": 4
+  },
+  "inference": {
+   "seconds_per_forward_all": 0.0005925772000011875,
+   "seconds_per_state": 0.00014815361249986836
+  }
+ },
+ {
+  "game": "kuhn13",
+  "checkpoint": "results/negamix-nnue/q3/E/kuhn13-0/checkpoint.pt.gz",
+  "phase": "E",
+  "setup": {
+   "phase": "E",
+   "recipe": "equal",
+   "stop_belief_gradient": false,
+   "tremble": 0.0,
+   "playing_steps": 128,
+   "freeze_teacher": false,
+   "target": "",
+   "proposal": ""
+  },
+  "rounds": 8704,
+  "parameters": 61608,
+  "parameter_bytes": 492864,
+  "scale": 2.0,
+  "types": 13,
+  "width": 2,
+  "public_states": 4,
+  "forward_parity": {
+   "level_values": 4.440892098500626e-16,
+   "level_policy": 2.220446049250313e-16,
+   "single_state": 4.440892098500626e-16
+  },
+  "unit_parity": {
+   "cut": "d1",
+   "max_abs": 0.0,
+   "boundary_states": 2
+  },
+  "value_error": {
+   "regular": {
+    "n": 48,
+    "mean": 1.061075030575331e-06,
+    "max": 3.919247931527536e-06
+   },
+   "tiny": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "zero": {
+    "n": 4,
+    "mean": 9.62363540732425e-07,
+    "max": 2.67262264075363e-06
+   },
+   "range_mass_weighted": 1.0693082753385467e-06
+  },
+  "candidate_gap": {
+   "states": 4,
+   "reached": 4,
+   "gap_max": 3.444089828196671e-08,
+   "gap_median": 3.396615556229767e-08,
+   "discrepancy_median": 2.2096901651920474e-06,
+   "below_tau": 4
+  },
+  "teacher_gap": {
+   "states": 4,
+   "reached": 4,
+   "gap_max": 9.201896508687581e-11,
+   "gap_median": 4.6009553580363125e-11,
+   "discrepancy_median": 1.6727540075031073,
+   "below_tau": 4
+  },
+  "inference": {
+   "seconds_per_forward_all": 0.0005962439000029463,
+   "seconds_per_state": 0.000149067175000539
+  }
+ },
+ {
+  "game": "leduc",
+  "checkpoint": "results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz",
+  "phase": "E",
+  "setup": {
+   "phase": "E",
+   "recipe": "equal",
+   "stop_belief_gradient": false,
+   "tremble": 0.0002324,
+   "playing_steps": 128,
+   "freeze_teacher": false,
+   "target": "",
+   "proposal": "",
+   "perturbation": "quantal",
+   "tau": 0.1,
+   "logspace": true,
+   "relative_logit": 0.0,
+   "q_source": "self"
+  },
+  "rounds": 17408,
+  "parameters": 105182,
+  "parameter_bytes": 841456,
+  "scale": 6.5,
+  "types": 3,
+  "width": 3,
+  "public_states": 96,
+  "forward_parity": {
+   "level_values": 4.996003610813204e-16,
+   "level_policy": 4.440892098500626e-16,
+   "single_state": 1.3322676295501878e-15
+  },
+  "unit_parity": {
+   "cut": "round",
+   "max_abs": 4.440892098500626e-16,
+   "boundary_states": 15
+  },
+  "value_error": {
+   "regular": {
+    "n": 87,
+    "mean": 0.0006144857530592532,
+    "max": 0.0025661228020090743
+   },
+   "tiny": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "zero": {
+    "n": 3,
+    "mean": 0.0007986223719739968,
+    "max": 0.0013171501218984805
+   },
+   "range_mass_weighted": 0.0006532920133090276
+  },
+  "candidate_gap": {
+   "states": 30,
+   "reached": 30,
+   "gap_max": 0.009715350413211317,
+   "gap_median": 0.00015127133750429103,
+   "discrepancy_median": 0.0012743084226508317,
+   "below_tau": 30
+  },
+  "teacher_gap": {
+   "states": 30,
+   "reached": 30,
+   "gap_max": 8.43020503254318e-05,
+   "gap_median": 6.72737575834788e-06,
+   "discrepancy_median": 2.8439956069071015,
+   "below_tau": 30
+  },
+  "inference": {
+   "seconds_per_forward_all": 0.0014053625500025646,
+   "seconds_per_state": 1.463956145831465e-05
+  }
+ },
+ {
+  "game": "leduc",
+  "checkpoint": "results/negamix-nnue/q3/A-equal-t1e-4/leduc-0/checkpoint.pt.gz",
+  "phase": "A",
+  "setup": {
+   "phase": "A",
+   "recipe": "equal",
+   "stop_belief_gradient": false,
+   "tremble": 0.0001
+  },
+  "rounds": 10837,
+  "parameters": 105182,
+  "parameter_bytes": 841456,
+  "scale": 6.5,
+  "types": 3,
+  "width": 3,
+  "public_states": 96,
+  "forward_parity": {
+   "level_values": 4.440892098500626e-16,
+   "level_policy": 4.440892098500626e-16,
+   "single_state": 9.992007221626409e-16
+  },
+  "unit_parity": {
+   "cut": "round",
+   "max_abs": 4.440892098500626e-16,
+   "boundary_states": 15
+  },
+  "value_error": {
+   "regular": {
+    "n": 87,
+    "mean": 0.00045179908557383785,
+    "max": 0.0025158597964134444
+   },
+   "tiny": {
+    "n": 3,
+    "mean": 0.0008640025139420073,
+    "max": 0.00150069027745392
+   },
+   "zero": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "range_mass_weighted": 0.0004908697591218753
+  },
+  "candidate_gap": {
+   "states": 30,
+   "reached": 30,
+   "gap_max": 0.06480238353542034,
+   "gap_median": 0.00012410315788403682,
+   "discrepancy_median": 0.0009225702999948057,
+   "below_tau": 28
+  },
+  "teacher_gap": {
+   "states": 30,
+   "reached": 30,
+   "gap_max": 4.483511330896173e-06,
+   "gap_median": 1.403221938089825e-07,
+   "discrepancy_median": 2.8439869115344236,
+   "below_tau": 30
+  },
+  "inference": {
+   "seconds_per_forward_all": 0.0014087996000000658,
+   "seconds_per_state": 1.467555208337264e-05
+  }
+ },
+ {
+  "game": "ld6",
+  "checkpoint": "results/ld6-nnue/E-uniform/ld6-0/checkpoint.pt.gz",
+  "phase": "E",
+  "setup": {
+   "phase": "E",
+   "recipe": "equal",
+   "stop_belief_gradient": false,
+   "tremble": 0.000228,
+   "playing_steps": 128,
+   "freeze_teacher": false,
+   "target": "",
+   "proposal": "",
+   "perturbation": "uniform",
+   "tau": 0.0,
+   "logspace": false,
+   "relative_logit": 0.0,
+   "q_source": "self",
+   "belief_input": "factors"
+  },
+  "rounds": 17408,
+  "parameters": 342784,
+  "parameter_bytes": 2742272,
+  "scale": 1.0,
+  "types": 216,
+  "width": 6,
+  "public_states": 95,
+  "forward_parity": {
+   "level_values": 8.881784197001252e-16,
+   "level_policy": 4.440892098500626e-16,
+   "single_state": 1.7763568394002505e-15
+  },
+  "unit_parity": {
+   "cut": "d2",
+   "max_abs": 0.0,
+   "boundary_states": 5
+  },
+  "value_error": {
+   "regular": {
+    "n": 34,
+    "mean": 0.0004349816140825767,
+    "max": 0.0015640756407172551
+   },
+   "tiny": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "zero": {
+    "n": 20,
+    "mean": 0.05346357379665234,
+    "max": 0.6607796040049418
+   },
+   "range_mass_weighted": 0.0004026229461133476
+  },
+  "candidate_gap": {
+   "states": 10,
+   "reached": 8,
+   "gap_max": 7.793864547094125e-06,
+   "gap_median": 5.073417529106814e-06,
+   "discrepancy_median": 0.0007849297504734836,
+   "below_tau": 8
+  },
+  "teacher_gap": {
+   "states": 10,
+   "reached": 8,
+   "gap_max": 0.0,
+   "gap_median": -2.0816683810918515e-17,
+   "discrepancy_median": 1.3333333333333333,
+   "below_tau": 8
+  },
+  "inference": {
+   "seconds_per_forward_all": 0.009360706949996711,
+   "seconds_per_state": 9.853412947366355e-05
+  }
+ },
+ {
+  "game": "ld6",
+  "checkpoint": "results/ld6-nnue/E-quantal/ld6-0/checkpoint.pt.gz",
+  "phase": "E",
+  "setup": {
+   "phase": "E",
+   "recipe": "equal",
+   "stop_belief_gradient": false,
+   "tremble": 0.0016865,
+   "playing_steps": 128,
+   "freeze_teacher": false,
+   "target": "",
+   "proposal": "",
+   "perturbation": "quantal",
+   "tau": 0.0692,
+   "logspace": true,
+   "relative_logit": 0.0,
+   "q_source": "self",
+   "belief_input": "factors"
+  },
+  "rounds": 17408,
+  "parameters": 342784,
+  "parameter_bytes": 2742272,
+  "scale": 1.0,
+  "types": 216,
+  "width": 6,
+  "public_states": 95,
+  "forward_parity": {
+   "level_values": 6.661338147750939e-16,
+   "level_policy": 4.440892098500626e-16,
+   "single_state": 1.1657341758564144e-15
+  },
+  "unit_parity": {
+   "cut": "d2",
+   "max_abs": 0.0,
+   "boundary_states": 5
+  },
+  "value_error": {
+   "regular": {
+    "n": 34,
+    "mean": 0.0003924488369730721,
+    "max": 0.00217904286242554
+   },
+   "tiny": {
+    "n": 0,
+    "mean": null,
+    "max": null
+   },
+   "zero": {
+    "n": 20,
+    "mean": 0.02432095903946427,
+    "max": 0.12714582813067624
+   },
+   "range_mass_weighted": 0.00030488448156465627
+  },
+  "candidate_gap": {
+   "states": 10,
+   "reached": 8,
+   "gap_max": 0.0001660133316870593,
+   "gap_median": 8.968235908006176e-06,
+   "discrepancy_median": 0.000538234538834659,
+   "below_tau": 8
+  },
+  "teacher_gap": {
+   "states": 10,
+   "reached": 8,
+   "gap_max": 0.0,
+   "gap_median": 0.0,
+   "discrepancy_median": 1.3333333333333333,
+   "below_tau": 8
+  },
+  "inference": {
+   "seconds_per_forward_all": 0.010000193349998198,
+   "seconds_per_state": 0.00010526562052632472
+  }
+ }
+]

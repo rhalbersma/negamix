@@ -1,0 +1,1032 @@
+{
+ "game": "kuhn",
+ "horizon": "d1",
+ "rounds": 1024,
+ "checkpoint": "results/negamix-nnue/q3/R-E/kuhn-0/checkpoint.pt.gz",
+ "runs": [
+  {
+   "mode": "always",
+   "seconds": 0.1682544219997908,
+   "exploit": 0.0023900408338438234,
+   "work": {
+    "histories": 38912,
+    "setup_histories": 86,
+    "rows_updated": 3072,
+    "seat_updates": 2048,
+    "boundary_calls": 2048,
+    "boundary_requests": 4096,
+    "boundary_histories": 24576,
+    "boundary_max_batch": 2,
+    "cache_hits": 2046,
+    "continuation_histories": 0,
+    "nested_solves": 2050,
+    "nested_iterations": 524800,
+    "nested_histories": 25288800,
+    "nested_rows_updated": 2361600,
+    "nested_unreached": 0,
+    "provisional_evaluations": 0,
+    "provisional_accepted": 0,
+    "provisional_histories": 0,
+    "provisional_wasted": 0,
+    "adaptive_checks": 0,
+    "early_accepted": 0,
+    "tremble_checks": 0,
+    "tremble_rejections": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 2050,
+    "exhausted_gap_max": 0.0,
+    "accepted_error": 0.0,
+    "residual_error": 0.0,
+    "nested_gap_max": 1.036722670076903e-09,
+    "nested_gap_mean": 5.6810662521731146e-11,
+    "nested_gap_last": 8.23292861473182e-15,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "neural_candidates": 0,
+    "neural_accepted": 0,
+    "neural_value_rejections": 0,
+    "neural_values_used": 0
+   },
+   "total_histories": 25327712,
+   "outcomes": {
+    "reuse_accepted": 0,
+    "early_accepted": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 2050,
+    "unreached": 0,
+    "cache": 2046,
+    "neural_accepted": 0
+   },
+   "evaluations": 4096,
+   "exhausted_residual": null,
+   "memory": {
+    "topology": 3579,
+    "strategic": 216,
+    "working": 1200,
+    "evaluator_topology": 4035,
+    "evaluator_strategic": 720,
+    "evaluator_working": 2472,
+    "continuation_average": 144,
+    "blueprint": 192,
+    "replay_log": 0,
+    "game_representation": 804
+   },
+   "neural_peak_bytes": 0,
+   "rows_below_state": {
+    "1": 6,
+    "2": 3
+   },
+   "commitments": [
+    {
+     "bound0": [
+      15.27693713615142,
+      67.1815749056747,
+      -35.0651882914782
+     ],
+     "bound1": [
+      -57.055691189210705,
+      -19.018563719600618,
+      66.56497305527806
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    },
+    {
+     "bound0": [
+      -28.521799350566432,
+      13.427131523161343,
+      -21.990502897732075
+     ],
+     "bound1": [
+      -57.66046320695115,
+      -28.52784556790917,
+      66.76656373555797
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    }
+   ]
+  },
+  {
+   "mode": "stored",
+   "seconds": 0.005160440000054223,
+   "exploit": 0.003555371234623593,
+   "work": {
+    "histories": 38912,
+    "setup_histories": 86,
+    "rows_updated": 3072,
+    "seat_updates": 2048,
+    "boundary_calls": 2048,
+    "boundary_requests": 4096,
+    "boundary_histories": 24576,
+    "boundary_max_batch": 2,
+    "cache_hits": 2046,
+    "continuation_histories": 0,
+    "nested_solves": 822,
+    "nested_iterations": 13152,
+    "nested_histories": 549168,
+    "nested_rows_updated": 44880,
+    "nested_unreached": 0,
+    "provisional_evaluations": 2048,
+    "provisional_accepted": 1228,
+    "provisional_histories": 98304,
+    "provisional_wasted": 32208,
+    "adaptive_checks": 822,
+    "early_accepted": 822,
+    "tremble_checks": 0,
+    "tremble_rejections": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "exhausted_gap_max": 0.0,
+    "accepted_error": 3.6443352382187717,
+    "residual_error": 0.0,
+    "nested_gap_max": 0.009226688284807317,
+    "nested_gap_mean": 0.00014663085939349002,
+    "nested_gap_last": 1.1697905986425262e-07,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "neural_candidates": 0,
+    "neural_accepted": 0,
+    "neural_value_rejections": 0,
+    "neural_values_used": 0
+   },
+   "total_histories": 686384,
+   "outcomes": {
+    "reuse_accepted": 1228,
+    "early_accepted": 822,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "unreached": 0,
+    "cache": 2046,
+    "neural_accepted": 0
+   },
+   "evaluations": 4096,
+   "exhausted_residual": null,
+   "memory": {
+    "topology": 3579,
+    "strategic": 216,
+    "working": 1200,
+    "evaluator_topology": 4035,
+    "evaluator_strategic": 720,
+    "evaluator_working": 2472,
+    "continuation_average": 144,
+    "blueprint": 192,
+    "replay_log": 0,
+    "game_representation": 804
+   },
+   "neural_peak_bytes": 0,
+   "rows_below_state": {
+    "1": 6,
+    "2": 3
+   },
+   "commitments": [
+    {
+     "bound0": [
+      15.30318343643674,
+      67.50899868555332,
+      -34.72640887905083
+     ],
+     "bound1": [
+      -57.055691189210705,
+      -18.935496269397653,
+      66.52344359876136
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    },
+    {
+     "bound0": [
+      -28.926767201218414,
+      14.052170547888995,
+      -22.32926871038125
+     ],
+     "bound1": [
+      -57.62576125087522,
+      -28.527828541785635,
+      66.75500493271743
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    }
+   ]
+  },
+  {
+   "mode": "cold",
+   "seconds": 0.022757166000019424,
+   "exploit": 0.002619264167043611,
+   "work": {
+    "histories": 38912,
+    "setup_histories": 86,
+    "rows_updated": 3072,
+    "seat_updates": 2048,
+    "boundary_calls": 2048,
+    "boundary_requests": 4096,
+    "boundary_histories": 24576,
+    "boundary_max_batch": 2,
+    "cache_hits": 0,
+    "continuation_histories": 0,
+    "nested_solves": 4096,
+    "nested_iterations": 65536,
+    "nested_histories": 3342336,
+    "nested_rows_updated": 294912,
+    "nested_unreached": 0,
+    "provisional_evaluations": 0,
+    "provisional_accepted": 0,
+    "provisional_histories": 0,
+    "provisional_wasted": 0,
+    "adaptive_checks": 4096,
+    "early_accepted": 4096,
+    "tremble_checks": 0,
+    "tremble_rejections": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "exhausted_gap_max": 0.0,
+    "accepted_error": 1.881095006545198,
+    "residual_error": 0.0,
+    "nested_gap_max": 0.009226688284807317,
+    "nested_gap_mean": 0.0007014125331267667,
+    "nested_gap_last": 1.125467302392629e-07,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "neural_candidates": 0,
+    "neural_accepted": 0,
+    "neural_value_rejections": 0,
+    "neural_values_used": 0
+   },
+   "total_histories": 3381248,
+   "outcomes": {
+    "reuse_accepted": 0,
+    "early_accepted": 4096,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "unreached": 0,
+    "cache": 0,
+    "neural_accepted": 0
+   },
+   "evaluations": 4096,
+   "exhausted_residual": null,
+   "memory": {
+    "topology": 3579,
+    "strategic": 216,
+    "working": 1200,
+    "evaluator_topology": 4035,
+    "evaluator_strategic": 720,
+    "evaluator_working": 2472,
+    "continuation_average": 144,
+    "blueprint": 192,
+    "replay_log": 0,
+    "game_representation": 804
+   },
+   "neural_peak_bytes": 0,
+   "rows_below_state": {
+    "1": 6,
+    "2": 3
+   },
+   "commitments": [
+    {
+     "bound0": [
+      15.789732194502342,
+      67.25309133604324,
+      -34.30664721619774
+     ],
+     "bound1": [
+      -57.055691189210705,
+      -18.891495066495988,
+      66.50144300027637
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    },
+    {
+     "bound0": [
+      -29.52914386236427,
+      13.918623539497169,
+      -22.74904396425092
+     ],
+     "bound1": [
+      -57.30009531227759,
+      -28.527828521751818,
+      66.6464496265295
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    }
+   ]
+  },
+  {
+   "mode": "check",
+   "seconds": 1.2786049409999123,
+   "exploit": 0.003716025160205305,
+   "work": {
+    "histories": 38912,
+    "setup_histories": 86,
+    "rows_updated": 3072,
+    "seat_updates": 2048,
+    "boundary_calls": 2048,
+    "boundary_requests": 4096,
+    "boundary_histories": 24576,
+    "boundary_max_batch": 2,
+    "cache_hits": 0,
+    "continuation_histories": 0,
+    "nested_solves": 1780,
+    "nested_iterations": 28480,
+    "nested_histories": 1619352,
+    "nested_rows_updated": 147792,
+    "nested_unreached": 0,
+    "provisional_evaluations": 4096,
+    "provisional_accepted": 0,
+    "provisional_histories": 196608,
+    "provisional_wasted": 95256,
+    "adaptive_checks": 1780,
+    "early_accepted": 1780,
+    "tremble_checks": 0,
+    "tremble_rejections": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "exhausted_gap_max": 0.0,
+    "accepted_error": 9.779806469448301,
+    "residual_error": 0.0,
+    "nested_gap_max": 0.008832840967012548,
+    "nested_gap_mean": 0.0011595323029355616,
+    "nested_gap_last": 1.2149762851070745e-07,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "neural_candidates": 4096,
+    "neural_accepted": 2316,
+    "neural_value_rejections": 0,
+    "neural_values_used": 0
+   },
+   "total_histories": 1854872,
+   "outcomes": {
+    "reuse_accepted": 0,
+    "early_accepted": 1780,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "unreached": 0,
+    "cache": 0,
+    "neural_accepted": 2316
+   },
+   "evaluations": 4096,
+   "exhausted_residual": null,
+   "memory": {
+    "topology": 3579,
+    "strategic": 216,
+    "working": 1200,
+    "evaluator_topology": 4035,
+    "evaluator_strategic": 720,
+    "evaluator_working": 2472,
+    "continuation_average": 144,
+    "blueprint": 192,
+    "replay_log": 0,
+    "game_representation": 804
+   },
+   "neural_peak_bytes": 240,
+   "neural": {
+    "provider_calls": 2048,
+    "queries": 4096,
+    "provider_seconds": 1.235403164992249,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "network_seconds": 0.9804908910041377,
+    "by_round": [
+     {
+      "rounds": [
+       1,
+       127
+      ],
+      "candidates": 508,
+      "accepted": 0.2204724409448819,
+      "gap": [
+       0.004089036724786521,
+       0.020267483763206952,
+       0.1114445710066578
+      ],
+      "discrepancy": [
+       4.4195389290874946e-07,
+       0.044203030955709564,
+       0.12279276944602228
+      ]
+     },
+     {
+      "rounds": [
+       128,
+       511
+      ],
+      "candidates": 1536,
+      "accepted": 0.4108072916666667,
+      "gap": [
+       0.008765794677734529,
+       0.01248643004271989,
+       0.01971254192045855
+      ],
+      "discrepancy": [
+       4.467573287997627e-07,
+       0.03519200002503069,
+       0.06823505305500616
+      ]
+     },
+     {
+      "rounds": [
+       512,
+       1024
+      ],
+      "candidates": 2052,
+      "accepted": 0.7665692007797271,
+      "gap": [
+       0.006649039599526763,
+       0.009390542418739978,
+       0.011128406226139101
+      ],
+      "discrepancy": [
+       4.4683802218456824e-07,
+       0.027430077136045533,
+       0.05091177091489832
+      ]
+     }
+    ],
+    "by_observation": {
+     "1": {
+      "candidates": 2048,
+      "accepted": 0.36572265625,
+      "gap": [
+       0.006333843768541809,
+       0.011251023798000418,
+       0.017454132524146414
+      ],
+      "discrepancy": [
+       0.03162635097882567,
+       0.05218162463237343,
+       0.08005566725787606
+      ]
+     },
+     "2": {
+      "candidates": 2048,
+      "accepted": 0.76513671875,
+      "gap": [
+       0.008856437385583926,
+       0.009549045008042972,
+       0.04315742109201351
+      ],
+      "discrepancy": [
+       4.464228905415867e-07,
+       4.471197699251736e-07,
+       0.00959333690633738
+      ]
+     }
+    }
+   },
+   "rows_below_state": {
+    "1": 6,
+    "2": 3
+   },
+   "commitments": [
+    {
+     "bound0": [
+      16.713659415819595,
+      67.69992590511188,
+      -32.879380437396335
+     ],
+     "bound1": [
+      -57.055691189210705,
+      -18.881438688688053,
+      66.49641191429652
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    },
+    {
+     "bound0": [
+      -31.57607766015687,
+      14.917979329906963,
+      -24.172649080773084
+     ],
+     "bound1": [
+      -57.055817885852676,
+      -28.527842361098298,
+      66.56501745178633
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    }
+   ]
+  },
+  {
+   "mode": "init",
+   "seconds": 1.260798971999975,
+   "exploit": 0.0034829887795832237,
+   "work": {
+    "histories": 38912,
+    "setup_histories": 86,
+    "rows_updated": 3072,
+    "seat_updates": 2048,
+    "boundary_calls": 2048,
+    "boundary_requests": 4096,
+    "boundary_histories": 24576,
+    "boundary_max_batch": 2,
+    "cache_hits": 0,
+    "continuation_histories": 0,
+    "nested_solves": 1414,
+    "nested_iterations": 22624,
+    "nested_histories": 1238688,
+    "nested_rows_updated": 111792,
+    "nested_unreached": 0,
+    "provisional_evaluations": 4096,
+    "provisional_accepted": 0,
+    "provisional_histories": 196608,
+    "provisional_wasted": 72864,
+    "adaptive_checks": 1414,
+    "early_accepted": 1414,
+    "tremble_checks": 0,
+    "tremble_rejections": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "exhausted_gap_max": 0.0,
+    "accepted_error": 10.887879750193514,
+    "residual_error": 0.0,
+    "nested_gap_max": 0.00271172413129429,
+    "nested_gap_mean": 0.0013262228980187917,
+    "nested_gap_last": 1.2384360429692374e-08,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "neural_candidates": 4096,
+    "neural_accepted": 2682,
+    "neural_value_rejections": 0,
+    "neural_values_used": 0
+   },
+   "total_histories": 1474208,
+   "outcomes": {
+    "reuse_accepted": 0,
+    "early_accepted": 1414,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "unreached": 0,
+    "cache": 0,
+    "neural_accepted": 2682
+   },
+   "evaluations": 4096,
+   "exhausted_residual": null,
+   "memory": {
+    "topology": 3579,
+    "strategic": 216,
+    "working": 1200,
+    "evaluator_topology": 4035,
+    "evaluator_strategic": 720,
+    "evaluator_working": 2472,
+    "continuation_average": 144,
+    "blueprint": 192,
+    "replay_log": 0,
+    "game_representation": 804
+   },
+   "neural_peak_bytes": 240,
+   "neural": {
+    "provider_calls": 2048,
+    "queries": 4096,
+    "provider_seconds": 1.220813882994662,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "network_seconds": 0.9708141390026412,
+    "by_round": [
+     {
+      "rounds": [
+       1,
+       127
+      ],
+      "candidates": 508,
+      "accepted": 0.2125984251968504,
+      "gap": [
+       0.004051015242674436,
+       0.020229137010091054,
+       0.11205875838530979
+      ],
+      "discrepancy": [
+       4.4129513880976234e-07,
+       0.04490969001083071,
+       0.12354436598875117
+      ]
+     },
+     {
+      "rounds": [
+       128,
+       511
+      ],
+      "candidates": 1536,
+      "accepted": 0.404296875,
+      "gap": [
+       0.008797062557277736,
+       0.011269598546832231,
+       0.01971351388761406
+      ],
+      "discrepancy": [
+       4.4673643837105097e-07,
+       0.03268657772922791,
+       0.06688291503568396
+      ]
+     },
+     {
+      "rounds": [
+       512,
+       1024
+      ],
+      "candidates": 2052,
+      "accepted": 0.9517543859649122,
+      "gap": [
+       0.0050803896739891885,
+       0.00903389463589879,
+       0.009900604569588663
+      ],
+      "discrepancy": [
+       4.468336407550423e-07,
+       0.02246417674576685,
+       0.04023552939195111
+      ]
+     }
+    ],
+    "by_observation": {
+     "1": {
+      "candidates": 2048,
+      "accepted": 0.55322265625,
+      "gap": [
+       0.0048948527946856045,
+       0.008973665408650681,
+       0.017098838294811413
+      ],
+      "discrepancy": [
+       0.025182798231358324,
+       0.04286510387486885,
+       0.07814499536646011
+      ]
+     },
+     "2": {
+      "candidates": 2048,
+      "accepted": 0.75634765625,
+      "gap": [
+       0.008932658617004333,
+       0.009596373710208427,
+       0.04362849527680701
+      ],
+      "discrepancy": [
+       4.454808359549355e-07,
+       4.4708946125972594e-07,
+       0.010275730029132337
+      ]
+     }
+    }
+   },
+   "rows_below_state": {
+    "1": 6,
+    "2": 3
+   },
+   "commitments": [
+    {
+     "bound0": [
+      17.04588565078366,
+      67.65504963853023,
+      -32.396049839980485
+     ],
+     "bound1": [
+      -57.055691189210705,
+      -18.916366118273743,
+      66.51387513108608
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    },
+    {
+     "bound0": [
+      -32.21264775368183,
+      15.209596576051885,
+      -24.650683938809603
+     ],
+     "bound1": [
+      -57.05590149169986,
+      -28.527843357053555,
+      66.5650448289501
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    }
+   ]
+  },
+  {
+   "mode": "values",
+   "seconds": 1.5110035069999412,
+   "exploit": 0.0026403309306680667,
+   "work": {
+    "histories": 38912,
+    "setup_histories": 86,
+    "rows_updated": 3072,
+    "seat_updates": 2048,
+    "boundary_calls": 2048,
+    "boundary_requests": 4096,
+    "boundary_histories": 24576,
+    "boundary_max_batch": 2,
+    "cache_hits": 0,
+    "continuation_histories": 0,
+    "nested_solves": 2629,
+    "nested_iterations": 42064,
+    "nested_histories": 2444532,
+    "nested_rows_updated": 224496,
+    "nested_unreached": 0,
+    "provisional_evaluations": 4096,
+    "provisional_accepted": 0,
+    "provisional_histories": 196608,
+    "provisional_wasted": 143796,
+    "adaptive_checks": 2629,
+    "early_accepted": 2629,
+    "tremble_checks": 0,
+    "tremble_rejections": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "exhausted_gap_max": 0.0,
+    "accepted_error": 7.765736668729116,
+    "residual_error": 0.0,
+    "nested_gap_max": 0.002722662284740764,
+    "nested_gap_mean": 0.00177258824171476,
+    "nested_gap_last": 0.002624459528560538,
+    "neural_calls": 2048,
+    "neural_queries": 4096,
+    "neural_batch_max": 2,
+    "neural_candidates": 4096,
+    "neural_accepted": 1467,
+    "neural_value_rejections": 1109,
+    "neural_values_used": 1467
+   },
+   "total_histories": 2680052,
+   "outcomes": {
+    "reuse_accepted": 0,
+    "early_accepted": 2629,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "unreached": 0,
+    "cache": 0,
+    "neural_accepted": 1467
+   },
+   "evaluations": 4096,
+   "exhausted_residual": null,
+   "memory": {
+    "topology": 3579,
+    "strategic": 216,
+    "working": 1200,
+    "evaluator_topology": 4035,
+    "evaluator_strategic": 720,
+    "evaluator_working": 2472,
+    "continuation_average": 144,
+    "blueprint": 192,
+    "replay_log": 0,
+    "game_representation": 804
+   },
+   "neural_peak_bytes": 240,
+   "neural": {
+    "provider_calls": 2048,
+    "queries": 4096,
+    "provider_seconds": 1.455534167002952,
+    "forwards": 4096,
+    "states_evaluated": 6144,
+    "network_seconds": 1.158213694008282,
+    "by_round": [
+     {
+      "rounds": [
+       1,
+       127
+      ],
+      "candidates": 508,
+      "accepted": 0.07086614173228346,
+      "gap": [
+       0.00420333928058827,
+       0.0195049001913763,
+       0.10857274179695721
+      ],
+      "discrepancy": [
+       4.459225232195589e-07,
+       0.04111045472698914,
+       0.12207935142755515
+      ]
+     },
+     {
+      "rounds": [
+       128,
+       511
+      ],
+      "candidates": 1536,
+      "accepted": 0.318359375,
+      "gap": [
+       0.006862259743949693,
+       0.011846407517872836,
+       0.02184951390386584
+      ],
+      "discrepancy": [
+       4.443305499966643e-07,
+       0.03150997857981691,
+       0.06989089698812183
+      ]
+     },
+     {
+      "rounds": [
+       512,
+       1024
+      ],
+      "candidates": 2052,
+      "accepted": 0.4590643274853801,
+      "gap": [
+       0.004196870608099412,
+       0.009225463603169018,
+       0.009976408639716884
+      ],
+      "discrepancy": [
+       4.4682245884222455e-07,
+       0.016156718723240787,
+       0.042625601583927065
+      ]
+     }
+    ],
+    "by_observation": {
+     "1": {
+      "candidates": 2048,
+      "accepted": 0.0,
+      "gap": [
+       0.004091455395600739,
+       0.00944806937889698,
+       0.0171424946818935
+      ],
+      "discrepancy": [
+       0.021732505787556432,
+       0.04457858566242217,
+       0.0785558364774403
+      ]
+     },
+     "2": {
+      "candidates": 2048,
+      "accepted": 0.71630859375,
+      "gap": [
+       0.00901931284534104,
+       0.009665831184721946,
+       0.04522236229228515
+      ],
+      "discrepancy": [
+       4.4180175784601954e-07,
+       4.470473895822995e-07,
+       0.011606127627585344
+      ]
+     }
+    }
+   },
+   "rows_below_state": {
+    "1": 6,
+    "2": 3
+   },
+   "commitments": [
+    {
+     "bound0": [
+      17.16013099964574,
+      67.278510925215,
+      -32.248969876479244
+     ],
+     "bound1": [
+      -57.055691189210705,
+      -18.828309461586883,
+      66.46984593080079
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    },
+    {
+     "bound0": [
+      -32.393840973772356,
+      15.293180626169445,
+      -24.806721312730474
+     ],
+     "bound1": [
+      -57.055936165232666,
+      -28.52784343325131,
+      66.56505632962522
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    }
+   ]
+  },
+  {
+   "mode": "cold-cache",
+   "seconds": 0.01966138000011597,
+   "exploit": 0.002619264167043611,
+   "work": {
+    "histories": 38912,
+    "setup_histories": 86,
+    "rows_updated": 3072,
+    "seat_updates": 2048,
+    "boundary_calls": 2048,
+    "boundary_requests": 4096,
+    "boundary_histories": 24576,
+    "boundary_max_batch": 2,
+    "cache_hits": 2046,
+    "continuation_histories": 0,
+    "nested_solves": 2050,
+    "nested_iterations": 32800,
+    "nested_histories": 1672800,
+    "nested_rows_updated": 147600,
+    "nested_unreached": 0,
+    "provisional_evaluations": 0,
+    "provisional_accepted": 0,
+    "provisional_histories": 0,
+    "provisional_wasted": 0,
+    "adaptive_checks": 2050,
+    "early_accepted": 2050,
+    "tremble_checks": 0,
+    "tremble_rejections": 0,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "exhausted_gap_max": 0.0,
+    "accepted_error": 0.9417893662868844,
+    "residual_error": 0.0,
+    "nested_gap_max": 0.009226688284807317,
+    "nested_gap_mean": 0.0007018024684385365,
+    "nested_gap_last": 1.125467302392629e-07,
+    "neural_calls": 0,
+    "neural_queries": 0,
+    "neural_batch_max": 0,
+    "neural_candidates": 0,
+    "neural_accepted": 0,
+    "neural_value_rejections": 0,
+    "neural_values_used": 0
+   },
+   "total_histories": 1711712,
+   "outcomes": {
+    "reuse_accepted": 0,
+    "early_accepted": 2050,
+    "max_satisfied": 0,
+    "max_exhausted": 0,
+    "max_untested": 0,
+    "unreached": 0,
+    "cache": 2046,
+    "neural_accepted": 0
+   },
+   "evaluations": 4096,
+   "exhausted_residual": null,
+   "memory": {
+    "topology": 3579,
+    "strategic": 216,
+    "working": 1200,
+    "evaluator_topology": 4035,
+    "evaluator_strategic": 720,
+    "evaluator_working": 2472,
+    "continuation_average": 144,
+    "blueprint": 192,
+    "replay_log": 0,
+    "game_representation": 804
+   },
+   "neural_peak_bytes": 0,
+   "rows_below_state": {
+    "1": 6,
+    "2": 3
+   },
+   "commitments": [
+    {
+     "bound0": [
+      15.789732194502342,
+      67.25309133604324,
+      -34.30664721619774
+     ],
+     "bound1": [
+      -57.055691189210705,
+      -18.891495066495988,
+      66.50144300027637
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    },
+    {
+     "bound0": [
+      -29.52914386236427,
+      13.918623539497169,
+      -22.74904396425092
+     ],
+     "bound1": [
+      -57.30009531227759,
+      -28.527828521751818,
+      66.6464496265295
+     ],
+     "weight0": 171.16707356763092,
+     "weight1": 171.16707356763092
+    }
+   ]
+  }
+ ]
+}

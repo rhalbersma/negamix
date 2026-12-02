@@ -1,0 +1,76 @@
+{
+ "checkpoint": "/tmp/claude-0/-home-user-negamix/7565aad5-fc53-573d-b49d-592aeea46d0f/scratchpad/ld6nnue/A-quantal/ld6-0/checkpoint.pt.gz",
+ "game": "ld6",
+ "setup": {
+  "phase": "A",
+  "recipe": "equal",
+  "stop_belief_gradient": false,
+  "tremble": 0.0016865,
+  "playing_steps": 128,
+  "freeze_teacher": false,
+  "target": "",
+  "proposal": "",
+  "perturbation": "quantal",
+  "tau": 0.0692,
+  "logspace": true,
+  "relative_logit": 0.0,
+  "q_source": "self",
+  "belief_input": "factors"
+ },
+ "exploit": {
+  "target": 0.00013397767652087444,
+  "own": 0.0001455549537761336,
+  "learned": 0.00014503852585592836
+ },
+ "states": [
+  {
+   "observation": 2,
+   "parent": 0,
+   "action": 0,
+   "deviator": 0,
+   "deviator_types": 6,
+   "target_deviation_probability": {
+    "min": 1.8481433437866203e-13,
+    "max": 1.4650354522599422e-05,
+    "exact_zero_rows": 0
+   },
+   "head_deviation_probability_learned": {
+    "min": 5.321027289524501e-07,
+    "max": 8.759634477144835e-05
+   },
+   "head_deviation_probability_own": {
+    "min": 5.321029201045439e-07,
+    "max": 8.759621441844356e-05
+   },
+   "deployed_deviation_probability_target": {
+    "min": 1.0585368213944799e-12,
+    "max": 0.00023654596686838584
+   },
+   "target_reach": {
+    "min": 1.0585368213944799e-12,
+    "max": 0.00023654596686838584
+   },
+   "own_reach": {
+    "min": 5.312064035049823e-07,
+    "max": 0.00030976181033696477
+   },
+   "log_reach_error": {
+    "min": 0.2696610962666437,
+    "max": 13.12601833448433,
+    "max_abs": 13.12601833448433
+   },
+   "posterior_shift_tv": 0.06475051280288666,
+   "response_shift_max_row_tv": 0.021390788462177773,
+   "deterrence_margin_target": {
+    "max": -0.034931472025343246,
+    "min": -1.4694514884729495
+   },
+   "deterrence_margin_own": {
+    "max": -0.036553523388675346,
+    "min": -1.469918135760039
+   },
+   "deterrence_lost_types": 0,
+   "deterrence_types": 6
+  }
+ ]
+}
