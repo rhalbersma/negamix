@@ -45,7 +45,10 @@ inline void bind_sog_deploy(py::module_& module) {
             auto out = solver.resolve(network, paths, entry, cap, hero, budget, seed, record);
             py::list reached;
             for (const auto& x : out.reached) reached.append(py::make_tuple(x.path, x.reach, x.cap_term));
-            return py::make_tuple(sog_policy(solver, out.policy), sog_work(out.work), reached, out.query);
+            py::dict handoffs;
+            for (const auto& child : out.handoffs)
+                handoffs[py::int_(child.observation)] = py::make_tuple(child.entry, child.cap);
+            return py::make_tuple(sog_policy(solver, out.policy), sog_work(out.work), reached, out.query, handoffs);
         }, py::arg("network"), py::arg("paths"), py::arg("entry"), py::arg("cap"), py::arg("hero"),
            py::arg("simulations"), py::arg("seed"), py::arg("record_query") = false);
 }

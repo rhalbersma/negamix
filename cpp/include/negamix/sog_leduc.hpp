@@ -78,6 +78,12 @@ public:
             double cap_term;
         };
         std::vector<Reached> reached;
+        struct Handoff {
+            int observation;
+            std::vector<SeatPair> entry;
+            Ranks cap;
+        };
+        std::vector<Handoff> handoffs;
         std::optional<std::pair<int, Factors>> query;
     };
 
@@ -414,8 +420,11 @@ private:
                 local->reached.push_back({ctx.path, reach, s.cap_terms[obs][deal(ctx)]/total_weight});
             };
             for (std::size_t k = 0; k < forest.roots.size(); ++k) add(forest.roots[k], entry[k]);
-            for (const auto& next : pending)
+            for (std::size_t child = 0; child < pending.size(); ++child) {
+                const auto& next = pending[child];
                 for (std::size_t k = 0; k < next.roots.size(); ++k) add(next.roots[k], next.entry[k]);
+                if (next.cap) local->handoffs.push_back({static_cast<int>(child), next.entry, *next.cap});
+            }
         }
     }
 

@@ -50,8 +50,13 @@ class Actor:
 
 class NativeActor(Actor):
     def solve(self, o, reach, cap, hero, budget, seed, *, record=False):
-        return self.episode_output(*self.solver.resolve(
-            self.forests[o], reach, cap, hero, budget, seed, record=record))
+        policy, work, histories, query, handoffs = self.solver.resolve(
+            self.forests[o], reach, cap, hero, budget, seed, record=record)
+        return (*self.episode_output(policy, work, histories, query), handoffs)
+
+    def handoff(self, out, child, hero):
+        entry, cap = out[13][child]
+        return np.asarray(entry), np.asarray(cap)
 
 
 class LeducNNUEInputs:
