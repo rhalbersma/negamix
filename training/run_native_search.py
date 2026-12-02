@@ -27,7 +27,8 @@ from search_diagnostics import Diagnostics
 WORK_SUM = ('histories', 'setup_histories', 'rows_updated', 'seat_updates', 'boundary_calls', 'boundary_requests',
             'boundary_histories', 'cache_hits', 'continuation_histories', 'nested_solves', 'nested_iterations',
             'nested_histories', 'nested_rows_updated', 'nested_unreached', 'provisional_evaluations',
-            'provisional_accepted', 'provisional_histories', 'provisional_wasted')
+            'provisional_accepted', 'provisional_histories', 'provisional_wasted', 'adaptive_checks', 'early_accepted',
+            'tremble_checks', 'tremble_rejections', 'accepted_error', 'residual_error')
 
 
 def loadavg():
@@ -120,7 +121,8 @@ def run(args):
             t0 = perf_counter()
             fresh = ns.Search(name, args.topology, horizon, args.boundary, blueprint=blueprint,
                               nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
-                              nested_check=args.nested_check, provisional_tolerance=args.provisional_tolerance)
+                              nested_check=args.nested_check, provisional_tolerance=args.provisional_tolerance,
+                              adaptive=json.loads(args.adaptive) if args.adaptive else None)
             carried = []
             if search is not None:
                 if args.reuse == 'cold':
@@ -165,7 +167,8 @@ def run(args):
                 diag = None
                 if mark in (0, args.rounds) or (mark & (mark - 1)) == 0:
                     t0 = perf_counter()
-                    diag = dict(deployed=diagnostics.report(deployed, e_dep), current=diagnostics.report(current, e_cur))
+                    diag = dict(deployed=diagnostics.report(deployed, e_dep, forced=args.forced),
+                                current=diagnostics.report(current, e_cur))
                     if accumulated is not None:
                         diag['resolve'] = diagnostics.report(average, e_avg)
                     clock['diagnostics'] += perf_counter() - t0
@@ -191,6 +194,9 @@ def run(args):
                            exploit_deployed=e_dep, exploit_resolve=e_avg, exploit_average=e_avg, exploit_current=e_cur,
                            exploit_accumulated=e_acc, continuation_average_bytes=memory['continuation_average'],
                            strategic_bytes=memory['strategic'] + memory['evaluator_strategic'],
+                           persistent_bytes=memory['strategic'] + memory['continuation_average'],
+                           transient_bytes=memory['evaluator_strategic'] - memory['continuation_average']
+                           + memory['evaluator_working'] + memory['working'], adaptive=args.adaptive,
                            best_responses_average=list(br_avg),
                            best_responses_current=list(br_cur), certificate=cert, diagnostics=diag,
                            work=w, deploy_work=dw, seconds=dict(clock), memory=memory, memory_peak=dict(memory_peak),
@@ -206,7 +212,8 @@ def run(args):
                     state = search.state()
                     resumed = ns.Search(name, args.topology, horizon, args.boundary, blueprint=blueprint,
                                         nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
-                                        nested_check=args.nested_check, provisional_tolerance=args.provisional_tolerance)
+                                        nested_check=args.nested_check, provisional_tolerance=args.provisional_tolerance,
+                                        adaptive=json.loads(args.adaptive) if args.adaptive else None)
                     resumed.set_state(state['current'], state['regret'], state['average'], state['innovation'],
                                       state['clock'], state['rounds'], evaluator=state['evaluator'], work=state['work'])
                     search = resumed
@@ -225,6 +232,9 @@ def main():
     parser.add_argument('--nested-iterations', type=int, default=256)
     parser.add_argument('--nested-tolerance', type=float, default=0.)
     parser.add_argument('--nested-check', type=int, default=0)
+    parser.add_argument('--adaptive', default=None, help='S4 adaptive budget settings as JSON (rule, low, high, check, '
+                        'reuse, threshold, tolerance, power, budget, tremble, tremble_tolerance)')
+    parser.add_argument('--forced', action='store_true', help='forced-entry deterrence diagnostics')
     parser.add_argument('--provisional-tolerance', type=float, default=0.,
                         help='provisional evaluation before commit: re-evaluate the previous continuation, accept if '
                              'its conditional gap <= tolerance, else re-solve (S3c)')

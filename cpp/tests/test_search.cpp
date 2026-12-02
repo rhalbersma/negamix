@@ -364,6 +364,48 @@ void provisional() {
                 static_cast<unsigned long long>(c.work().nested_solves), static_cast<unsigned long long>(a.work().nested_solves));
 }
 
+// S4 adaptive budgets: for every rule, schedule, error budget and the typed (trembled) criterion, a tolerance that no
+// evaluation meets reproduces the always-solve trajectory bitwise (reuse attempts and acceptance checks are pure extra
+// work), and a realistic tolerance resumes bitwise from a checkpoint.
+void adaptive_rules() {
+    using games::Leduc;
+    ImplicitGame<Leduc> game{Leduc()};
+    const auto bp = uniform(game);
+    const auto round = predicate_horizon(game, [](const Leduc::State& s, int) { return s.round == 1; }, "round");
+    SearchConfig base{32, 0., 0, true};
+    using S = Solver<Leduc, false, NestedEquilibrium<Leduc, false>>;
+    S always(game, round, bp, base);
+    always.advance(6);
+    int variants = 0;
+    for (int rule = 0; rule <= 5; ++rule)
+        for (int variant = 0; variant < 4; ++variant) {
+            SearchConfig c = base;
+            c.budget_rule = rule;
+            c.budget_low = 4;
+            c.budget_high = 8;
+            c.budget_check = 4;
+            c.signal_threshold = rule == 2 ? .05 : rule == 4 ? 1. : rule == 5 ? .01 : 1e-3;
+            c.accept_tolerance = 1e-300;
+            if (variant == 1) c.tolerance_power = .5;
+            if (variant == 2) c.error_budget = 1e-9;
+            if (variant == 3) {
+                c.tremble = 1e-3;
+                c.tremble_tolerance = 1.;
+            }
+            S never(game, round, bp, c);
+            never.advance(6);
+            CHECK(same_state(always, never));
+            CHECK(never.work().provisional_accepted == 0 && never.work().early_accepted == 0);
+            CHECK(never.work().nested_iterations == always.work().nested_iterations);
+            SearchConfig live = c;
+            live.accept_tolerance = 1e-2;
+            CHECK((resume_parity<S>(game, round, bp, live, 6)));
+            ++variants;
+        }
+    std::printf("leduc   round  adaptive budgets: %d rule/schedule/typed variants: never-accept = always-solve (bitwise), "
+                "tolerance 1e-2 checkpoint resume bitwise\n", variants);
+}
+
 // Three-type control: the zero-range deviation value is a selection, the one-sided limits are -1 and +1.
 void zero_range() {
     ThreeType rules;
@@ -435,6 +477,7 @@ int main() {
     provenance();
     unbalanced();
     provisional();
+    adaptive_rules();
     zero_range();
     return 0;
 }
