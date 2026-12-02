@@ -9,6 +9,7 @@
 #include "nnue_leduc.hpp"
 #include "optimizer.hpp"
 #include "public_frontier.hpp"
+#include "policy_belief.hpp"
 #include "sog_steps.hpp"
 
 namespace negamix {
@@ -17,6 +18,7 @@ struct SoGWork {
     std::uint64_t history_visits = 0, boundary_queries = 0, expansion_visits = 0;
     std::uint64_t resolves = 0, action_updates = 0, backup_passes = 0, inference_queries = 0;
     std::uint64_t root_belief_queries = 0, extra_belief_bytes = 0;
+    std::uint64_t belief_updates = 0, belief_state_bytes = 0, factor_table_bytes = 0, support_table_bytes = 0;
 };
 
 class LeducSoG {
@@ -54,7 +56,7 @@ class LeducSoG {
     };
 
 public:
-    enum class Input { exact, propagated_root, learned_inner, learned_both };
+    enum class Input { exact, propagated_root, learned_inner, learned_both, exact_path, fine_path, coarse_path };
 
     using Seeds = std::array<std::vector<std::uint32_t>, 2>;
 
@@ -93,7 +95,8 @@ public:
     LeducSoG() : game_(Rules{}), parent_(game_.observations(), -1), rows_(game_.observations()),
                  seats_(game_.observations()), uniform_(game_.rows() * width) {
         const auto& paths = game_.public_paths();
-        std::vector<std::vector<int>> children(paths.size());
+        children_.resize(paths.size());
+        action_.resize(paths.size());
         for (std::size_t o = 0; o < paths.size(); ++o) {
             if (paths[o].empty()) { first_ = static_cast<int>(o); continue; }
             for (std::size_t a = 0; a < paths.size(); ++a)
@@ -102,12 +105,13 @@ public:
                     std::equal(paths[a].begin(), paths[a].end(), paths[o].begin()))
                     parent_[o] = static_cast<int>(a);
             if (parent_[o] < 0) throw std::logic_error("disconnected public tree");
-            children[parent_[o]].push_back(static_cast<int>(o));
+            children_[parent_[o]].push_back(static_cast<int>(o));
+            action_[o] = paths[o][paths[parent_[o]].size()];
         }
         breadth_.reserve(paths.size());
         breadth_.push_back(first_);
         for (std::size_t i = 0; i < breadth_.size(); ++i) {
-            const auto& next = children[breadth_[i]];
+            const auto& next = children_[breadth_[i]];
             for (int child : next) breadth_.push_back(child);
         }
         for (std::size_t i = 0; i < game_.rows(); ++i) {
@@ -115,6 +119,10 @@ public:
             rows_[o][rank] = static_cast<int>(i);
             seats_[o] = static_cast<int>(game_.seats()[i]);
             for (int a = 0; a < game_.counts()[i]; ++a) uniform_[width*i + a] = 1. / game_.counts()[i];
+        }
+        for (std::size_t o = 0; o < paths.size(); ++o) {
+            if (parent_[o] >= 0 && (action_[o] < 0 || action_[o] >= game_.counts()[rows_[parent_[o]][0]]))
+                throw std::logic_error("invalid public action coordinate");
         }
     }
 
@@ -132,7 +140,13 @@ public:
             direct(network, out, source);
             return out;
         }
-        Scratch scratch(game_.rows(), observations());
+        Scratch scratch(game_.rows(), observations(), path_input(source));
+        out.work.factor_table_bytes = scratch.factors.capacity()*sizeof(Factors);
+        out.work.support_table_bytes = scratch.support.capacity()*sizeof(std::uint8_t);
+        if (path_input(source)) {
+            out.work.belief_state_bytes = source == Input::exact_path ? sizeof(ExactPathBelief)
+                : source == Input::fine_path ? sizeof(FinePathBelief) : sizeof(CoarsePathBelief);
+        }
         if (source == Input::propagated_root) {
             scratch.propagated.resize(observations());
             out.work.extra_belief_bytes = scratch.propagated.capacity()*sizeof(Factors)+sizeof(Factors);
@@ -186,13 +200,13 @@ private:
     struct Scratch {
         std::vector<double> p, prior, regret, average, average_policy, visits, q, pooled_q, mass, pooled_mass, own;
         std::vector<Factors> propagated;
-        Flags active, queried;
+        Flags active, queried, support;
         std::vector<Factors> factors, messages;
         std::vector<std::array<double, 9>> cap_terms;
-        explicit Scratch(std::size_t rows, std::size_t obs)
+        explicit Scratch(std::size_t rows, std::size_t obs, bool path = false)
             : p(rows*width), prior(p), regret(p), average(p), average_policy(p), visits(p),
               q(p), pooled_q(p), mass(rows), pooled_mass(rows), own(rows), active(obs), queried(obs),
-              factors(obs), messages(obs), cap_terms(obs) {}
+              support(path ? obs : 0), factors(path ? 0 : obs), messages(obs), cap_terms(obs) {}
     };
 
     static void clear(auto& v) { std::fill(v.begin(), v.end(), typename std::decay_t<decltype(v)>::value_type{}); }
@@ -236,6 +250,10 @@ private:
     void set_prior(int o, const LeducNNUE::Policy& p, std::vector<double>& policy) const {
         for (int rank = 0; rank < 3; ++rank)
             std::copy_n(p.data() + rank*width, width, policy.data() + rows_[o][rank]*width);
+    }
+
+    static bool path_input(Input s) {
+        return s == Input::exact_path || s == Input::fine_path || s == Input::coarse_path;
     }
 
     static bool learned_root(Input s) {
@@ -314,6 +332,38 @@ private:
         }
     }
 
+    template<class Belief>
+    void path_queries(LeducNNUE& network, Scratch& s, const std::vector<double>& policy,
+                      int root, const Factors& root_factors, SoGWork& work) const {
+        auto visit = [&](auto&& recurse, int obs, const Belief& state) -> void {
+            if (s.queried[obs]) {
+                // All treatments receive the exact entry message at the current resolve root.
+                const auto f = normalize_factors(obs == root ? root_factors : state.decode());
+                auto prediction = query(network, obs, f, work, LeducNNUE::Belief::exact);
+                set_prior(obs, prediction.policy, s.prior);
+                if (obs != root) {
+                    ++work.boundary_queries;
+                    for (int seat = 0; seat < 2; ++seat)
+                        if (!(s.support[obs] & (1 << (1-seat))))
+                            std::fill_n(prediction.values.data()+3*seat, 3, 0.);
+                    s.messages[obs] = prediction.values;
+                }
+            }
+            if (!s.active[obs]) return;
+            for (const int child : children_[obs]) {
+                if (!s.active[child] && !s.queried[child]) continue;
+                ActionLikelihood likelihood;
+                for (int k = 0; k < 3; ++k)
+                    likelihood[k] = policy[rows_[obs][k]*width+action_[child]];
+                auto next = state;
+                next.update(seats_[obs], likelihood);
+                ++work.belief_updates;
+                recurse(recurse, child, next);
+            }
+        };
+        visit(visit, root, Belief(root_factors));
+    }
+
     template<bool Actor, class ObserveQuery>
     void pass(LeducNNUE& network, Scratch& s, const Forest& forest, const SeatPair* entry, int o, int hero,
               const std::vector<double>& policy, double cap_weight, double total_weight,
@@ -321,6 +371,7 @@ private:
               const Factors& root_belief, ObserveQuery observe_query) const {
         clear(s.queried);
         clear(s.factors);
+        clear(s.support);
         clear(s.q);
         clear(s.mass);
         std::fill(s.own.begin(), s.own.end(), -1.);
@@ -333,7 +384,12 @@ private:
             if (!stop) s.own[info] = reach[actor];
             if (stop || obs == o) {
                 s.queried[obs] = true;
-                set_factors(s.factors[obs], ctx, reach);
+                if (path_input(source)) {
+                    for (int seat = 0; seat < 2; ++seat)
+                        if (reach[seat] > 0.) s.support[obs] |= static_cast<std::uint8_t>(1 << seat);
+                } else {
+                    set_factors(s.factors[obs], ctx, reach);
+                }
             }
             if (pending && parent_[obs] == o) {
                 auto& f = (*pending)[obs];
@@ -357,7 +413,14 @@ private:
         } else {
             for (std::size_t k = 0; k < forest.roots.size(); ++k) walk.forward(forest.roots[k], entry[k], enter);
         }
-        for (std::size_t obs = 0; obs < observations(); ++obs) if (s.queried[obs]) {
+        if (path_input(source)) {
+            Factors factors{};
+            for (std::size_t k = 0; k < forest.roots.size(); ++k)
+                set_factors(factors, forest.roots[k], entry[k]);
+            if (source == Input::exact_path) path_queries<ExactPathBelief>(network, s, policy, o, factors, work);
+            else if (source == Input::fine_path) path_queries<FinePathBelief>(network, s, policy, o, factors, work);
+            else path_queries<CoarsePathBelief>(network, s, policy, o, factors, work);
+        } else for (std::size_t obs = 0; obs < observations(); ++obs) if (s.queried[obs]) {
             const auto& f = s.factors[obs];
             const auto normalized = normalize_factors(f);
             if constexpr (Actor) if (static_cast<int>(obs) != o) observe_query(static_cast<int>(obs), normalized);
@@ -493,7 +556,8 @@ private:
 
     Game game_;
     int first_ = 0;
-    std::vector<int> parent_, breadth_;
+    std::vector<int> parent_, breadth_, action_;
+    std::vector<std::vector<int>> children_;
     std::vector<Rows> rows_;
     std::vector<int> seats_;
     std::vector<double> uniform_;
