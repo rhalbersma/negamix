@@ -73,9 +73,10 @@ def _sample(random, probabilities, total):
 class ProceduralSoG:
     """Same PUCT and PDCFR+ choices, with only transient private histories."""
 
-    def __init__(self, chart, model, *, mix=.5, exploration=1.25):
+    def __init__(self, chart, model, *, mix=.5, exploration=1.25, predictor=None):
         self.chart = chart
         self.model = model
+        self.predictor = predictor
         self.mix = mix
         self.exploration = exploration
 
@@ -115,12 +116,22 @@ class ProceduralSoG:
                 pair[0, ranks[0]], pair[1, ranks[1]] = reach
         return self._boundary(factors, prior, root_obs)
 
-    def _boundary(self, factors, prior, root_obs):
+    def _predict(self, observations, factors):
+        if self.predictor is not None:
+            return self.predictor.infer_batch(observations, factors)
         c = self.chart
+        values, policies = zip(*(decode(self.model, o, r, c.counts[c.rows[o, 0]])
+                                 for o, r in zip(observations, factors, strict=True)), strict=True)
+        return values, policies
+
+    def _boundary(self, factors, prior, root_obs):
+        observations = np.asarray(sorted(factors), dtype=np.int64)
+        normal = np.asarray([normalized_factors(factors[o]) for o in observations])
+        values, policies = self._predict(observations, normal)
         messages = {}
-        for o, pair in sorted(factors.items()):
-            v, p = decode(self.model, o, normalized_factors(pair), c.counts[c.rows[o, 0]])
-            prior[c.rows[o]] = p
+        for o, v, p in zip(observations, values, policies, strict=True):
+            pair = factors[o]
+            prior[self.chart.rows[o]] = p
             if o != root_obs:
                 if pair[1].sum() <= 0.:
                     v[0] = 0.
@@ -300,8 +311,8 @@ class ProceduralSoG:
             for k, root in enumerate(roots):
                 x, y = root.state.cards
                 factors[0, x], factors[1, y] = entry[k]
-            _, prior = decode(self.model, o, normalized_factors(factors), c.counts[c.rows[o, 0]])
-            result[c.rows[o]] = prior
+            _, prior = self._predict(np.array([o], dtype=np.int64), normalized_factors(factors)[None])
+            result[c.rows[o]] = prior[0]
             flags = np.zeros(len(c.rows), dtype=bool)
             flags[o] = True
             reached = self._prefix(roots, entry, flags, result)
