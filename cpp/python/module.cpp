@@ -362,7 +362,10 @@ private:
 
 }  // namespace
 
+void bind_mia(py::module_& module);
+
 PYBIND11_MODULE(negamix_cpp, m) {
+    bind_mia(m);
     m.doc() = "Negamix C++ strategic backend (procedural and materialized CFR, best response, belief targets)";
     py::class_<PredictionBudget>(m, "PredictionBudget")
         .def(py::init<>())

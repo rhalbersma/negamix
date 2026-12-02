@@ -21,11 +21,12 @@ def dependencies(key):
 
 
 class Learner:
-    def __init__(self, mode, method, pinned=None):
+    def __init__(self, mode, method, pinned=None, *, kernel=advance):
         if method not in METHODS:
             raise ValueError(f'unknown continuation method {method}')
         if (pinned is not None) != (method == 'pinned'):
             raise ValueError('only the pinned control may receive LP values')
+        self.kernel = kernel
         self.method, self.mode = method, MODES.index(mode)
         self.turns = {key: Turn(*key) for key in states()}
         self.contests = {key: turn.challenge() for key, turn in self.turns.items()}
@@ -42,7 +43,7 @@ class Learner:
     def local(self, key, end, source):
         turn = self.turns[key]
         continuation = self.used[key] = turn.continuation(source)
-        self.account[key] = advance(self.tables[key], self.contests[key], continuation, PROBABILITIES,
+        self.account[key] = self.kernel(self.tables[key], self.contests[key], continuation, PROBABILITIES,
                                     self.clocks[key], end, self.mode, self.account[key],
                                     self.accepted[key], self.precision[key])
         self.clocks[key] = end
