@@ -59,6 +59,7 @@ import resource
 from time import perf_counter
 
 import numpy as np
+from scipy.special import logsumexp
 import torch
 
 from closed_loop_cfr import ClosedLoop, Experiment, distance
@@ -149,17 +150,35 @@ class Targets:
         C = game.channels
         self.type_mask = np.stack((game.chance.sum(2) > 0, game.chance.sum(1) > 0), axis=1)     # [N, 2, T]
         self._joint, self.factors = None, None
-        if getattr(game, 'independent_chance', False) and not logspace:
-            # product posterior: exact factors b_s = normalize(c_s * reach_s); no T^2 tensor (joint is lazy)
-            reach = game.inputs(sigma)
-            b0, b1, self.possible = game.posterior_factors(reach)
+        if getattr(game, 'independent_chance', False):
+            # product posterior: exact factors b_s = normalize(c_s * reach_s); no T^2 tensor (joint is lazy).
+            # In log space the reaches are accumulated additively and each factor is normalized with log-sum-exp.
+            if logspace:
+                log_sigma = safe_log(sigma) if log_sigma is None else log_sigma
+                self.log_reach = log_inputs(game, log_sigma)
+                reach = np.exp(self.log_reach)
+                factors = []
+                for side, c in enumerate(game.chance_factors):
+                    lm = safe_log(c) + self.log_reach[:, side]
+                    lz = logsumexp(lm, axis=1, keepdims=True)
+                    ok = np.isfinite(lz)
+                    lb = np.where(ok, lm - np.where(ok, lz, 0.), -np.inf)
+                    factors.append((np.exp(lb), ok[:, 0]))
+                (b0, p0), (b1, p1) = factors
+                self.possible = p0 & p1
+                b0, b1 = np.where(self.possible[:, None], b0, 0.), np.where(self.possible[:, None], b1, 0.)
+                lr, self.range_defined = log_ranges(game, self.log_reach)
+                self.ranges = np.exp(lr)
+            else:
+                reach = game.inputs(sigma)
+                b0, b1, self.possible = game.posterior_factors(reach)
+                own = reach*self.type_mask
+                own_total = own.sum(-1, keepdims=True)
+                self.ranges = np.divide(own, own_total, out=np.zeros_like(own), where=own_total > 0)
+                self.range_defined = (own_total[..., 0] > 0)
+                self.log_reach = safe_log(reach)
             self.factors = (b0, b1)
             t = game.targets(sigma, reach)
-            own = reach*self.type_mask
-            own_total = own.sum(-1, keepdims=True)
-            self.ranges = np.divide(own, own_total, out=np.zeros_like(own), where=own_total > 0)
-            self.range_defined = (own_total[..., 0] > 0)
-            self.log_reach = safe_log(reach)
         elif logspace:
             log_sigma = safe_log(sigma) if log_sigma is None else log_sigma
             self.log_reach = log_inputs(game, log_sigma)

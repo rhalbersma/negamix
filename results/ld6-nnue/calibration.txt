@@ -1,0 +1,13 @@
+teacher exploit 9.918e-07
+A-factors/ld6-0    near-zero target actions 162: head prob quantiles 50/90/99/max [4.26e-06, 3.796e-05, 8.425e-05, 0.00013418]
+A-factors/ld6-42   near-zero target actions 162: head prob quantiles 50/90/99/max [5.21e-06, 3.68e-05, 0.00010179, 0.00014574]
+D-factors/ld6-0    near-zero target actions 204: head prob quantiles 50/90/99/max [1.85e-06, 1.039e-05, 6.143e-05, 0.00015233]
+D-factors/ld6-42   near-zero target actions 284: head prob quantiles 50/90/99/max [6.5e-07, 9e-06, 5.086e-05, 7.655e-05]
+action disadvantage quantiles 50/90/99/max [0.0, 0.3185, 2.0, 2.0]
+uniform eps 1e-05 cost 5.644e-06
+uniform eps 3e-05 cost 1.731e-05
+uniform eps 1e-04 cost 5.820e-05
+uniform eps 3e-04 cost 1.750e-04
+uniform eps 1e-03 cost 5.838e-04
+RULES: uniform eps = n_max * leakage90 = 6 * 3.8e-05 = 2.280e-04 ; tau = disadvantage90 / ln 100 = 0.0692
+matched cost 1.3296e-04 (native units); quantal eps 1.6865e-03 (7.40x uniform); min quantal action prob 1.1e-13; min uniform action prob 3.8e-05

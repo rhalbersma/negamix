@@ -214,6 +214,41 @@ public:
         for (std::int64_t k = start + 1; k <= end; ++k) round(s, schedule, regret_clock + k, average_clock + k);
     }
 
+    // Counterfactual action values of `seat` under p into workspace().q; returns the root value.
+    double seat_values(const double* p, int seat) noexcept {
+        forward(p);
+        return evaluate(p, seat);
+    }
+
+    // Sequence-form utility gradient of both seats (see Procedural::sequence_values), terminals in preorder.
+    std::array<double, 2> sequence_values(const double* p, double* out) noexcept {
+        forward(p);
+        const auto w = static_cast<std::size_t>(game_->width());
+        std::fill(out, out + game_->rows() * w, 0.);
+        std::array<double, 2> results{0., 0.};
+        for (std::size_t h = 0; h < t_.histories(); ++h) {
+            if (t_.owners[h] != terminal_actor) continue;
+            for (int seat = 0; seat < 2; ++seat) {
+                const Sequence s = t_.seq[2 * h + static_cast<std::size_t>(seat)];
+                const double val = static_cast<double>(1 - 2 * seat) * t_.chance[h] *
+                                   reach_[2 * h + static_cast<std::size_t>(1 - seat)] * t_.payoff[h];
+                if (s.info < 0) results[static_cast<std::size_t>(seat)] += val;
+                else out[static_cast<std::size_t>(s.info) * w + static_cast<std::size_t>(s.action)] += val;
+            }
+        }
+        return results;
+    }
+
+    // Counterfactual mass of the rows of `seat` (chance * opponent reach summed over the row's histories).
+    void counterfactual_mass(const double* p, int seat, double* out) noexcept {
+        forward(p);
+        std::fill(out, out + game_->rows(), 0.);
+        for (std::size_t h = 0; h < t_.histories(); ++h)
+            if (t_.owners[h] == seat)
+                out[static_cast<std::size_t>(t_.info[h])] +=
+                    t_.chance[h] * reach_[2 * h + static_cast<std::size_t>(1 - seat)];
+    }
+
     // generic_neural_tree.best_responses
     std::array<double, 2> best_responses(const double* p) noexcept {
         forward(p);
