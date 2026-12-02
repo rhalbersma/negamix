@@ -43,10 +43,50 @@ def s6a(root):
                    'Snapshot continuation gap median / max', 'Forward, all public states'], body), '']
 
 
+def s6b(root):
+    d = root / 's6' / 's6b'
+    files = sorted(d.glob('*.json')) if d.exists() else []
+    if not files:
+        return []
+    body, neural = [], []
+    for f in files:
+        data = json.loads(f.read_text())
+        runs = {r['mode']: r for r in data['runs']}
+        w_all, w_cold, w_st = (runs[m]['total_histories'] for m in ('always', 'cold', 'stored'))
+        tag = f"{data['game']} {data['horizon']} ({short(data['checkpoint'])})"
+        for m, r in runs.items():
+            o = r['outcomes']
+            rec = '-' if m in ('always', 'stored', 'cold', 'cold-cache') or w_cold == w_st else f"{(w_cold - r['total_histories'])/(w_cold - w_st):+.2f}"
+            ex = r['exhausted_residual']
+            body.append([tag, m, fmt(r['exploit']*1e3), f"{r['total_histories']:.3g}", f"{r['total_histories']/w_all:.3f}",
+                         f"{r['total_histories']/w_cold:.2f}", rec, o['neural_accepted'], o['reuse_accepted'],
+                         o['early_accepted'], o['max_satisfied'],
+                         f"{o['max_exhausted']}" + ('' if ex is None else f" ({ex['q50']:.3f} / {ex['max']:.3f})"),
+                         f"{o['max_untested']} / {o['unreached']} / {o['cache']}", f"{r['seconds']:.1f}"])
+            if 'neural' in r:
+                n = r['neural']
+                late = n['by_round'][-1]
+                neural.append([tag, m, f"{r['work']['neural_candidates']}", f"{r['work']['neural_accepted']}",
+                               f"{r['work']['neural_value_rejections']}", f"{late['accepted']:.2f}",
+                               '-' if late['gap'] is None else ' / '.join(f'{x:.2g}' for x in late['gap']),
+                               '-' if late['discrepancy'] is None else ' / '.join(f'{x:.2g}' for x in late['discrepancy']),
+                               n['provider_calls'], n['forwards'], n['states_evaluated'],
+                               f"{n['provider_seconds']:.1f} / {n['network_seconds']:.1f}", size(r['neural_peak_bytes'])])
+    return ['## S6b: neural continuation reconstruction (fixed rule, τ = 1e-2)', '',
+            table(['Run', 'Mode', 'Deployed (oracle) milli-units', 'Histories', '÷ always', '÷ cold',
+                   'Reuse advantage recovered', 'Neural accepted', 'Reuse accepted', 'Early accepted', 'Max, gap ≤ τ',
+                   'Max, exhausted (residual q50 / max)', 'Untested / unreached / cache', 'Seconds'], body), '',
+            table(['Run', 'Mode', 'Candidates', 'Accepted', 'Value rejections', 'Acceptance, last half',
+                   'Candidate gap q10 / q50 / q90, last half', 'Value discrepancy q10 / q50 / q90, last half',
+                   'Provider calls', 'Forwards', 'States evaluated', 'Provider / network seconds',
+                   'Peak reconstruction buffer'], neural), '']
+
+
 def report(root):
     root = Path(root)
     lines = ['# S6 results', '']
     lines += s6a(root)
+    lines += s6b(root)
     for extra in ('s6b.md', 's6c.md', 's6d.md'):
         p = root / 's6' / extra
         if p.exists():

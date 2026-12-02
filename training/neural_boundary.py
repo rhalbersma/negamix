@@ -73,6 +73,7 @@ class FrozenNetwork:
         self.subtrees = {}
         self.forwards = 0          # network forward calls
         self.states_evaluated = 0  # public states in those calls
+        self.max_states = 0        # largest forward batch (inference workspace)
         self.seconds = 0.
 
     # ------------------------------------------------------------------------------------------ network access
@@ -81,6 +82,16 @@ class FrozenNetwork:
 
     def parameter_bytes(self):
         return sum(p.numel()*p.element_size() for p in self.net.parameters())
+
+    def workspace_bytes(self, states):
+        """Activation bytes of one forward over `states` public states (float64): two accumulators, the shared and
+        strategic latents, the strategic input, belief logits/ranges, values and policy logits/probabilities."""
+        net = self.net
+        acc = net.transform_bias.numel()
+        width = net.shared.out_features
+        strategic_in = net.strategic.in_features
+        per = 2*acc + 2*width + strategic_in + 4*self.T + 2*self.T + 4*self.T*self.A
+        return int(states*per*8)
 
     @torch.no_grad()
     def forward(self, obs, ranges):
@@ -97,6 +108,7 @@ class FrozenNetwork:
                        torch.from_numpy(np.ascontiguousarray(ranges)), need_joint=False)
         self.forwards += 1
         self.states_evaluated += len(obs)
+        self.max_states = max(self.max_states, len(obs))
         self.seconds += perf_counter() - t0
         return out
 

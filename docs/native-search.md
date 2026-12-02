@@ -1278,6 +1278,84 @@ Further Leduc phases (A–D, q4, quantal A2–A5) and LD6 phases A and D are arc
 - **At the teacher's contexts the policy head reconstructs continuations that pass τ = 1e-2 almost everywhere,** and the value head is accurate to about 1e-3 BB in Leduc.
 - **Value error at zero-range types is large in LD6 (up to 0.66)**, the S1 zero-range selection problem seen from the network side.
 
+### S6b. Neural continuation reconstruction (`neural_reconstruction.py`, `s6b/*.json`)
+
+**Setting.** S4 fixed-rule acceptance throughout: exact ranged conditional saddle gap ≤ τ = 1e-2, first check at n0 = 16 (LD6: 4), then chunks to the maximum of 256 (LD6: 32). Runs are 1,024 rounds (LD6: 32), materialized, with running commitments and the oracle on as diagnostics; neither changes a trajectory.
+
+**Modes** (new `SearchConfig` flags `neural`, `neural_init`, `neural_values`, `forget`):
+
+| Mode | What carries a continuation across updates | Per evaluation |
+| --- | --- | --- |
+| always | – | S5 reference: always-solve at the full budget (with #67's bitwise range cache) |
+| 1 stored | the last continuation per state (S4) | provisional reuse, exact check, corrective solve |
+| 2 cold | nothing (`forget`: solvers drop their solution after commit; no range cache) | fresh solve with early acceptance |
+| 3a check | nothing but the frozen network | the network's reconstructed continuation is checked exactly; on rejection a cold corrective solve |
+| 3 init | nothing but the network | as 3a, and the corrective solve starts from the reconstructed policy |
+| 4 values | nothing but the network | as 3, and on acceptance the boundary values are the value head's, which must also lie within τ of the candidate's exact typed best-response values (same weighting as the gap); otherwise re-search |
+| cold-cache | the range cache only (diagnostic) | cold, but a state whose ranges are bitwise unchanged reuses its solve |
+
+**Mode details.**
+- **Reconstruction is on demand.** One provider call per seat-update batch receives the raw ranges of every requested boundary state. It returns that state's whole continuation, propagated level by level from those ranges with the network's own policy, plus its typed values. Nothing survives the batch.
+- **Warm start in mode 3 changes only the initial current policy.** Regrets, average and innovation are zero and the iteration clock is that of a fresh solve. Uniform rows reproduce a fresh solve bitwise (test).
+- **No cache is used in the neural modes.** Tests show that runs with and without `forget` are bitwise identical in every neural mode, as are runs with a freshly loaded network.
+- **Exact checks never relax.** An unreached state (zero joint mass, gap undefined) is never accepted, in any mode.
+
+**Work and exploitability** (histories = prefix + nested + exact checks; full table with outcome classes in `s6/report.md`):
+
+| Run (network) | Always: histories, deployed | Stored ÷ always | Cold ÷ always | Neural check ÷ always (recovered) | Neural init (recovered) | Neural values (recovered) | Deployed, milli-units: stored / cold / check / init / values |
+| --- | --- | ---: | ---: | --- | --- | --- | --- |
+| KP3 d1 (R-E) | 2.5e7, 2.39 | 0.027 | 0.133 | 0.073 (+0.57) | 0.058 (+0.71) | 0.106 (+0.26) | 3.56 / 2.62 / 3.72 / 3.48 / 2.64 |
+| KP13 d1 (E) | 6.6e8, 2.00 | 0.031 | 0.133 | **0.013 (+1.18)** | **0.013 (+1.18)** | 0.141 (−0.08) | 1.16 / 2.09 / **0.43** / 0.53 / 2.18 |
+| Leduc round (E-quantal) | 1.9e9, 6.31 | 0.205 | 0.253 | 0.245 (+0.15) | 0.271 (−0.37) | 0.287 (−0.72) | 6.01 / 5.84 / 5.86 / 6.72 / 6.82 |
+| Leduc round (A, ε 1e-4) | 1.9e9, 6.31 | 0.205 | 0.253 | 0.243 (+0.21) | 0.272 (−0.40) | 0.290 (−0.77) | 6.01 / 5.84 / 6.25 / 7.32 / 6.87 |
+| Leduc d2 (E-quantal) | 2.0e9, 5.68 | 0.209 | 0.275 | 0.228 (+0.72) | 0.333 (−0.87) | 0.344 (−1.04) | 4.91 / 5.75 / 4.63 / 5.02 / 4.71 |
+| Leduc d4 (E-quantal) | 1.5e9, 23.7 | 0.140 | 0.192 | 0.181 (+0.21) | 0.191 (+0.00) | 0.208 (−0.31) | 20.3 / 21.9 / 21.8 / 21.4 / 25.6 |
+| Leduc d5 (E-quantal) | 9.6e8, 16.0 | 0.092 | 0.142 | 0.110 (+0.63) | 0.121 (+0.42) | 0.144 (−0.05) | 14.9 / 16.5 / 14.8 / 14.7 / 16.9 |
+| LD6 d2 (E-uniform) | 8.1e8, 4.48 | 0.116 | **1.945** | 1.772 (+0.09) | 1.979 (−0.02) | 2.167 (−0.12) | 4.74 / 4.74 / 4.53 / 4.51 / 4.81 |
+| LD6 d4 (E-uniform) | 1.5e9, 5.16 | 0.068 | 0.748 | 0.747 (+0.00) | 0.745 (+0.00) | 0.807 (−0.09) | 4.68 / 4.68 / 5.13 / 5.15 / 4.84 |
+| LD6 d4 (E-quantal) | 1.5e9, 5.16 | 0.068 | 0.748 | 0.747 (+0.00) | 0.747 (+0.00) | 0.809 (−0.09) | 4.68 / 4.68 / 5.13 / 5.13 / 4.90 |
+
+**How to read the table.**
+- **"Recovered"** is (W_cold − W_mode) / (W_cold − W_stored): the share of the stored-continuation saving recovered without any persistent continuation.
+- **The S4 reuse advantage** (stored ÷ always) is 0.027–0.21, as in S4.
+- **Part of it is the bitwise range cache, not provisional reuse.** Cold-cache, which keeps only the cache, halves cold's work in KP (1.7e6 vs 3.4e6; 4.4e7 vs 8.8e7) and LD6 d2 (8.4e8 vs 1.6e9), but changes Leduc and LD6 d4 by less than 7%.
+- **In KP the cache saves the seat update that does not move the ranges.** At d1, seat 1 has no prefix rows, so its update leaves the boundary ranges unchanged.
+- **Without a cache, an unreached state is re-solved at the full budget on every update.** Its gap is undefined, so no exact check can accept it. This is why cold exceeds always-solve on LD6 d2 (1.9×).
+
+**Outcomes and residual gaps** (S5-0 classes):
+- **Exhausted continuations are rare in every mode:** at most 7 of 55,296 at Leduc d4 (residual q50 0.011, max 0.012), 0–2 elsewhere.
+- **Mode 3 (init)** has none at Leduc d4.
+- **The other accepted evaluations** are neural accepted or early accepted. Unreached states are solved at the maximum.
+
+**Where the network helps and where it fails.** Late-run (last half) candidate acceptance and gaps:
+- **KP3 and KP13.** Acceptance is 0.77–1.0, with median candidate gap 7.7e-4 to 9.4e-3. On KP13 the network's continuation beats the stored one: work 0.013 of always vs 0.031, and deployed 0.43 vs 1.16 milli-units.
+- **Leduc.** Acceptance is 0.09–0.44, with median gap 0.02–0.11 BB and q90 0.09–0.97 BB.
+  - Second-round states are almost never accepted: e.g. obs 8, 14, 27, 33, 40 and 46 at the round cut, with median gaps 0.04–0.31 BB.
+  - At the teacher's contexts the same network passes τ at every round-cut state (S6a). **The failure is distribution shift:** the search evaluates at the alternating current iterate's ranges, not at the converged average's ranges the network was trained on.
+- **LD6.** Acceptance is 0.54–0.80, yet nothing is recovered.
+  - **The largest boundary subtree, obs 2 at d2 (2,292 of 3,228 rows) and its descendant obs 4 at d4 (1,608 rows), is never accepted** (median gaps 0.39 and 0.25; E-quantal 0.14 at q90).
+  - Obs 2 is exactly #71's off-path own-strategy failure state.
+  - The accepted states are small subtrees.
+- **The value head is almost never usable in search.** Its late-run discrepancy against the candidate's exact typed best responses has median 0.06–0.54 BB in Leduc, 0.01–0.27 in LD6 and 0.066–0.075 in KP13, against τ = 1e-2. Mode 4 accepts almost nothing beyond KP3 (Leduc: 0–171 of 30,720–55,296; KP13 and LD6 d4: 0) and only adds the cost of the check.
+
+**Warm start (mode 3 vs 3a): a negative result in Leduc.**
+- Starting the corrective PDCFR+ solve from the network's policy, with fresh regrets, makes Leduc solves slower: work rises by +10% (round), +46% (d2), +6% (d4) and +9% (d5).
+- Exploitability is mixed: worse at the round cut and d2 (6.72 vs 5.86 and 5.02 vs 4.63 mBB), about equal at d4 and d5.
+- It helps only in KP3 (−21% work). KP13 and LD6 are unchanged.
+- The predictive optimizer's first iterate carries the warm policy, but its regrets do not. The warm start therefore perturbs the early iterates rather than shortening the solve.
+
+**Second networks.**
+- Leduc phase A (ε 1e-4) recovers +0.21 at the round cut, against +0.15 for E-quantal.
+- LD6 E-quantal behaves like E-uniform: the same 363 of 640 acceptances, with a smaller but still rejected gap at obs 4.
+
+**S6b findings.**
+- **Neural reconstruction without a cache recovers 57–118% of the reuse advantage in KP and 15–72% in Leduc** (check mode; d2 and d5 at 63–72%), **and none in LD6.** In LD6 the saving sits in one large off-path subtree that the network reconstructs badly and that cannot be skipped without a stored solution.
+- **Exploitability is comparable** (check mode against stored and cold):
+  - better than both in 4 runs (KP13, Leduc d2 and d5, LD6 d2);
+  - between them in 2 (Leduc round, Leduc d4);
+  - worse in 4: KP3 +5%, Leduc round with network A +4%, and LD6 d4 +10% with both networks (5.13 vs 4.68 milli-units).
+- **The value head and the warm start do not help** under exact acceptance. Mode 3a is the useful mode.
+
 ## Reproduce
 
 ```bash
@@ -1303,6 +1381,7 @@ bash training/run_native_search.sh "$out" s5c     # S5c memory accounting, alway
 python training/report_native_search_s5.py "$out"        # s5/report.md
 (cd training && python -m unittest test_s5)
 python training/neural_parity.py --output "$out/s6/s6a/parity.json"   # S6a frozen-network parity (~3 min)
+python training/neural_reconstruction.py --output "$out/s6/s6b"   # S6b modes x configurations (~15 min)
 python training/report_native_search_s6.py "$out"        # s6/report.md
 (cd training && python -m unittest test_s6)
 ```
