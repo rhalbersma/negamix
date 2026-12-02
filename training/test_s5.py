@@ -52,5 +52,73 @@ class Instrumentation(unittest.TestCase):
             self.assertEqual(w['exhausted_gap_max'], float(gap[kind == 3].max()) if np.any(kind == 3) else 0.)
 
 
+CONFIGS = [dict(nested_iterations=32, adaptive=dict(rule=0, low=8, check=8, tolerance=1e-2, replay_log=True)),
+           dict(nested_iterations=32, provisional_tolerance=1e-2, adaptive=dict(rule=-1, replay_log=True)),
+           dict(nested_iterations=32, nested_tolerance=1e-3, nested_check=8, adaptive=dict(rule=-1, replay_log=True)),
+           dict(nested_iterations=32, adaptive=dict(rule=-1, replay_log=True))]
+
+
+class Replay(unittest.TestCase):
+    def test_log_replay_equals_the_materialized_oracle_bitwise(self):
+        for name, horizon, rounds in (('kuhn', 'd1', 24), ('kuhn13', 'd2', 16), ('leduc', 'round', 12), ('leduc', 'd4', 8),
+                                      ('ld6', 'd4', 2)):
+            for kw in CONFIGS:
+                for topology in ('procedural', 'materialized'):
+                    with self.subTest(game=name, horizon=horizon, config=kw, topology=topology):
+                        s = ns.Search(name, topology, horizon, 'nested', **kw)
+                        s.advance(rounds)
+                        self.assertEqual(s.stitch_replay().tobytes(), s.stitch_accumulated().tobytes())
+
+    def test_replay_without_the_oracle(self):
+        kw = CONFIGS[0]
+        a = ns.Search('leduc', 'procedural', 'round', 'nested', **kw)
+        b = ns.Search('leduc', 'procedural', 'round', 'nested',
+                      **dict(kw, adaptive=dict(kw['adaptive'], oracle=False)))
+        a.advance(10)
+        b.advance(10)
+        self.assertEqual(b.memory()['continuation_average'], 0)
+        self.assertEqual(b.replay_info()['accumulated_allocated_bytes'], 0)
+        self.assertEqual(b.stitch_replay().tobytes(), a.stitch_accumulated().tobytes())
+        for k in ('current', 'regret', 'average', 'innovation'):  # the trajectory does not depend on the oracle
+            self.assertEqual(a.state()[k].tobytes(), b.state()[k].tobytes())
+
+    def test_resume_keeps_the_replay_log(self):
+        kw = CONFIGS[0]
+        a = ns.Search('leduc', 'materialized', 'd2', 'nested', **kw)
+        a.advance(10)
+        b = ns.Search('leduc', 'materialized', 'd2', 'nested', **kw)
+        b.advance(5)
+        st = b.state()
+        c = ns.Search('leduc', 'materialized', 'd2', 'nested', **kw)
+        c.set_state(st['current'], st['regret'], st['average'], st['innovation'], st['clock'], st['rounds'],
+                    evaluator=st['evaluator'], work=st['work'])
+        c.advance(5)
+        self.assertEqual(c.stitch_replay().tobytes(), a.stitch_replay().tobytes())
+        self.assertEqual(c.replay_info()['log_bytes'], a.replay_info()['log_bytes'])
+
+    def test_rerun_and_query_time_replay(self):
+        kw = dict(nested_iterations=32, adaptive=dict(rule=0, low=8, check=8, tolerance=1e-2))
+        a = ns.Search('leduc', 'materialized', 'd3', 'nested', **kw)
+        a.advance(10)
+        full = a.stitch_accumulated()
+        # deterministic re-run (no stored history) reproduces the deployed profile
+        b = ns.Search('leduc', 'materialized', 'd3', 'nested', **kw)
+        b.advance(10)
+        self.assertEqual(b.stitch_accumulated().tobytes(), full.tobytes())
+        # query-time: accumulate one boundary state only; its continuation rows match the full deployment
+        boundary = a.info()['boundary']
+        paths, groups = ns.game_info('leduc')['paths'], ns.game_info('leduc')['groups']
+        for target in (0, len(boundary) - 1):
+            q = ns.Search('leduc', 'materialized', 'd3', 'nested', **kw)
+            q.set_accumulation([1 if k == target else 0 for k in range(len(boundary))])
+            q.advance(10)
+            allocated = q.replay_info()['accumulated_allocated_bytes']  # before deployment allocates the output
+            self.assertLess(allocated, a.replay_info()['accumulated_allocated_bytes'] / 2)
+            part = q.stitch_accumulated()
+            base = tuple(paths[boundary[target]['observation']])
+            rows = [i for i in range(len(groups)) if tuple(paths[groups[i, 0]])[:len(base)] == base]
+            self.assertEqual(part[rows].tobytes(), full[rows].tobytes())
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -169,6 +169,12 @@ s5_0() {
     out=$base
 }
 
+s5a() {
+    # S5a: exact historical replay (log replay, re-run, query-time) storage and time scaling.
+    mkdir -p "$out/s5/s5a"
+    [ -f "$out/s5/s5a/replay.json" ] || "$python" training/replay_scaling.py --output "$out/s5/s5a/replay.json"
+}
+
 s4() {
     # S4: adaptive continuation budgets and acceptance (docs/native-search.md S4). Output under s4/.
     local base=$out
@@ -264,6 +270,7 @@ s3) s3 ;;
 s3c) s3c ;;
 s4) s4 ;;
 s5-0) s5_0 ;;
+s5a) s5a ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;

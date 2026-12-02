@@ -979,6 +979,76 @@ The remaining evaluations are unreached public states or cache hits.
 - **S3c continuation with τ = 1e-3.** It uses exhausted continuations in 9–32% of evaluations, with residual gaps up to 0.027. Its "tolerance" is often not met, and its work saving comes partly from early acceptance and partly from simply stopping at the maximum.
 - **Always-solve.** Gaps reach 0.010–0.032, the same order as τ = 1e-2. The reference rule's acceptance is therefore no looser than the fixed 256-iteration budget.
 
+### S5a. Exact historical replay (`replay_scaling.py`, `s5a/replay.json`)
+
+**Question.** Can the deployed continuation average be reconstructed exactly from range summaries plus deterministic solver provenance, without storing the S2 oracle (the materialized realization-weighted continuation average, Θ(rows below the horizon))? The fixed reference rule is used throughout (`adaptive=dict(rule=0, low=16, check=16, tolerance=1e-2)`; LD6 4 → 32), on materialized topology. Tests cover both topologies.
+
+**Mechanisms** (`SearchConfig::replay_log`, `SearchConfig::oracle`):
+- **R1, log replay.**
+  - What is logged:
+    - every fresh nested solve, as (state, iterations, both raw ranges);
+    - every accumulation event, as (round, seat, state, index of the solve whose continuation was used, seat range).
+  - A reused continuation (provisional accept, cache hit) points to its originating solve, so the dependency chain is explicit.
+  - **Deployment** (`stitch_replay()`) re-runs each referenced solve, plain PDCFR+ at the logged iteration count with no checks, then accumulates in the original order with the original fade.
+  - The oracle can be switched off (`oracle=False`); the trajectory does not depend on it.
+- **R2, re-run.** Nothing extra is stored. Deployment re-runs the whole deterministic search with the accumulator on.
+- **R2, query-time.** The same re-run, but with `set_accumulation(mask)` so that only the queried boundary states accumulate.
+
+**Parity.** Log replay equals the oracle **bitwise** in every measured case:
+- all 28 rows below;
+- in `test_s5.py`, on KP3 d1, KP13 d2, Leduc round/d4 and LD6 d4 × {fixed rule, S3c reuse, S3c continuation, always-solve} × {procedural, materialized};
+- after a mid-run checkpoint and resume (the log travels in the evaluator checkpoint);
+- with the oracle off.
+
+The deterministic re-run is also bitwise. Query-time re-run reproduces the queried states' rows bitwise and allocates the accumulator only for them.
+
+The replay redoes exactly the logged nested work: at KP3 r256 it makes the same 301 solves over 4,816 iterations and 230,316 histories as the search. It skips the prefix and the provisional checks.
+
+**Stored bytes against rounds R** (selected rows; full table in `s5/report.md`):
+
+| Game, cut | Rows below / all | Oracle | Last continuation per state (needed for reuse) | Replay log at R = 16 / 64 / 256 / 1024 | Log ÷ oracle at the last R | Evaluator checkpoint at the last R | Replay ÷ search time | Query re-run of one state |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | --- |
+| KP3 d1 | 9 / 12 | 144 B | 144 B | 4.1 / 15 / 54 / 193 KiB | 1,372× | 277 KiB | 0.7–3.2 | 4.5 ms, 96 B |
+| KP13 d1 | 39 / 52 | 624 B | 624 B | 14 / 49 / 177 / 689 KiB | 1,130× | 777 KiB | 0.9–1.1 | 69 ms, 416 B |
+| KP13 d2 | 13 / 52 | 208 B | 208 B | 7.0 / 28 / 113 / 450 KiB | 2,215× | 498 KiB | 0.8–1.2 | 65 ms, 208 B |
+| Leduc d2 | 279 / 288 | 6.5 KiB | 6.5 KiB | 21 / 81 / 321 / 1,246 KiB | 186× | 1.6 MiB | 0.9–1.0 | 2.28 s (search 2.80 s), 432 B |
+| Leduc round | 270 / 288 | 6.3 KiB | 6.3 KiB | 39 / 157 / 623 / 2,393 KiB | 369× | 3.0 MiB | 1.0–1.2 | 2.44 s (2.33 s), 432 B |
+| Leduc d4 | 198 / 288 | 4.6 KiB | 4.6 KiB | 64 / 249 / 939 / 3,657 KiB | 770× | 4.7 MiB | 0.7–1.0 | 1.20 s (1.54 s), 144 B |
+| LD6 d4 (R = 4 / 8 / 16 / 32) | 3,108 / 3,240 | 146 KiB | 146 KiB | 26 / 44 / 81 / 162 KiB | 0.18× at R 4, **1.11×** at R 32 | 488 KiB | 0.6–1.0 | 0.65 s (0.63 s), 75 KiB |
+
+Columns:
+- Full-depth strategic tables are 864 B (KP3), 3.7 KiB (KP13), 29 KiB (Leduc) and 633 KiB (LD6).
+- The prefix's own strategic state is 216 B to 26 KiB.
+- Timings: single core, one at a time, load average 0.2–0.7.
+
+**Transient memory.**
+- A log replay keeps one scratch continuation solver per boundary state: the same footprint as the search's own evaluator.
+  - Leduc d4: 263 KB materialized, 139 KB procedural.
+  - LD6 d4: 35.8 MB materialized, 1.8 MB procedural.
+- The accumulators of different boundary states are independent, so a state-by-state replay would hold one solver at a time (not implemented). That would be a constant-factor change.
+- The deployed output itself is still Θ(rows below) unless deployment is query-time.
+
+**Accounting of all state the reference rule keeps (fixed game):**
+- **Last continuation per boundary state, Θ(rows below).** The reuse rule must keep the last continuation policy of every boundary state in order to re-evaluate it at the next ranges. This is exactly the oracle's size, independent of whether the oracle is kept.
+  - The implementation keeps all four PDCFR+ tables per state (current, regret, average and innovation) plus the oracle: 5× the oracle, 746 KB vs 149 KB in LD6. Only the last policy (one table) is needed for reuse.
+  - **Dropping the oracle (R1 or R2) therefore saves at best one of two tables (last continuation plus oracle): a factor ≤ 2, constant.**
+- **Replay log, Θ(R × Σ boundary types × (1 + fresh-solve share)) × 8 B.** It grows linearly and without bound in R: 0.2–6.5 KB per round here.
+  - It is smaller than the oracle only while R < rows below × width ÷ (2 × boundary types × (1 + f)). That holds below ≈ 29 rounds in LD6 d4 and never beyond R = 16 in KP or Leduc.
+  - At 1,024 rounds the log is 186–2,215× the oracle and 42–229× the **full-depth** strategic tables.
+  - **This is not a saving. Memory is moved from Θ(rows below) into Θ(R × boundary types).**
+- **Evaluator checkpoint.** It contains the log, so a resumable R1 search carries the log as well (2.3–2,451× the oracle).
+- **R2, re-run.** It adds zero stored bytes beyond the search's own state, which already contains the Θ(rows below) last continuations. Deployment costs a full search: 0.65–2.4 s here, against 0 for reading the oracle.
+  - Query-time cuts the transient accumulator to the queried states (96 B to 75 KiB) but still costs a full search per query.
+  - Checkpointing every K rounds trades time for memory (R/K checkpoints, each Θ(rows below)). It does not beat the oracle.
+
+**S5a findings.**
+- **Exact historical replay is feasible and bitwise.** The dependency chain of reused continuations is the only non-obvious provenance; it needs one solve index per accumulation event.
+- **It is not a memory reduction for this search.**
+  - The log grows linearly in rounds and exceeds the oracle after 16–29 rounds in every game measured.
+  - The deterministic re-run stores nothing, but it pays the whole search per deployment or query.
+  - In both cases the search itself must already hold Θ(rows below) last continuations for its reuse rule.
+- **Constant-factor savings only:** dropping the oracle table (≤ 2× on the minimal per-state state), and a state-by-state replay of the transient solvers. **No asymptotic saving.**
+
 ## Reproduce
 
 ```bash
@@ -998,6 +1068,7 @@ bash training/run_native_search.sh "$out" s4      # S4: adaptive budgets, LD6 d4
 python training/report_native_search_s4.py "$out/s4"
 (cd training && python -m unittest test_adaptive_budget)
 bash training/run_native_search.sh "$out" s5-0    # S5-0 instrumentation re-run of the S4 reference rows
+bash training/run_native_search.sh "$out" s5a     # S5a replay parity, storage and time scaling (~2 min)
 python training/report_native_search_s5.py "$out"        # s5/report.md
 (cd training && python -m unittest test_s5)
 ```

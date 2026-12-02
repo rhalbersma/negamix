@@ -50,11 +50,32 @@ def s5_0(root):
                    'Untested gap q50 / q90 / max', 'Accepted gap max', 'Deployed (final)'], body), '']
 
 
+def s5a(root):
+    p = root / 's5' / 's5a' / 'replay.json'
+    if not p.exists():
+        return []
+    rows = json.loads(p.read_text())
+    body = []
+    for r in rows:
+        body.append([f"{r['game']} {r['horizon']}", r['rounds'], f"{r['rows_below']} / {r['rows']}",
+                     'bitwise' if r['parity'] else 'DIFFERENT', size(r['prefix_strategic']), size(r['continuation_policies']),
+                     size(r['oracle']), size(r['replay_log']), f"{r['replay_log'] / max(r['rounds'], 1):.0f}",
+                     size(r['checkpoint_evaluator']), f"{r['solves']} / {r['updates']}", fmt(r['replay_seconds'], 3),
+                     fmt(r['search_seconds'], 3), size(r['full_strategic']),
+                     '-' if 'query_rerun_seconds' not in r else f"{fmt(r['query_rerun_seconds'], 3)} s, {size(r['query_accumulator_bytes'])}"])
+    return ['## S5a: exact historical replay (fixed reference rule)', '',
+            table(['Game, cut', 'Rounds', 'Rows below / rows', 'Replay vs oracle', 'Prefix strategic',
+                   'Last continuation per state (reuse)', 'Oracle average', 'Replay log', 'Log bytes per round',
+                   'Checkpoint (evaluator)', 'Logged solves / updates', 'Replay seconds', 'Search seconds',
+                   'Full-depth strategic', 'Query-time re-run (one state): time, accumulator'], body), '']
+
+
 def report(root):
     root = Path(root)
     lines = ['# S5 results', '']
     if (root / 's5' / 's5-0' / 'raw').exists():
         lines += s5_0(root)
+    lines += s5a(root)
     for extra in ('s5a.md', 's5b.md', 's5c.md'):
         p = root / 's5' / extra
         if p.exists():
