@@ -1687,6 +1687,50 @@ The dataset, target semantics, checkpoint format and evaluator interface are spe
 - **Exact acceptance at the expensive LD6 states stays at zero.**
 - **The only positive effect is indirect:** policies trained on search contexts are better warm starts for the corrective solve (LD6 +0.21; Leduc k = 4 compatible start, S7e). That is 21% of the reuse advantage at best, against S4's stored continuation.
 
+### S7d. Recursive correction feasibility (`window.hpp`, `ns.window_correct`, `window_correction.py`, `s7d/window-*.json`)
+
+**Prototype: a window corrector (`WindowSolver<R, M>`).**
+- **Forest.** Rooted at the boundary state's hidden histories, with entry ranges per root type. It is cut at an inner horizon k public decision levels below the boundary.
+- **Solve.** Unchanged PDCFR+ runs on the window rows. The inner boundary is valued at every seat update by the network's value head at the window's current ranges: one batched provider call, the S1 contract.
+- **Below the window.** The network reconstructs the continuation at the inner ranges of the window's average policy.
+- **Acceptance stays exact.** The composed continuation is accepted only by the exact typed best-response check over the full subtree (`Local.check`).
+- **Budget.** Restarts with doubled budgets (n0, 2·n0, …, maximum) until accepted, at most twice the final budget's work.
+- **Reference.** The exact full-subtree corrective solve of S3–S6.
+- **Interfaces for S8.** The forest gains a `root_type` per boundary type, so nested forests can carry entry ranges. `WindowSolver` takes a horizon and a provider and exposes its policy and its inner states with their ranges.
+- **Exactness limit (tested).** With no inner cut (`inner = 'full'`), the window solve equals the exact corrective solve bitwise (Leduc and LD6).
+
+**Results** (held-out contexts whose network candidate fails; inner horizon k levels below the boundary; histories include the window solves and every exact check):
+
+| Game, state | Network | Inner horizon | Exact accepted | Window accepted | Window gap q50 | Window ÷ exact histories |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Leduc d2 (all states) | original · mixed | +2 | 1.00 | 0.13 · 0.00 | 0.97 · 0.057 | 5.5 · 6.3 |
+| Leduc d2 | original · mixed | +3 | 1.00 | 0.25 · **0.42** | 0.11 · 0.038 | 3.7 · 3.3 |
+| Leduc round | original · mixed | +2 | 1.00 | 0.00 · 0.00 | 0.61 · 0.39 | 4.2 |
+| LD6 obs 2 (d2) | original · mixed | +2 / +3 | 1.00 | **0.00** | 0.04–0.13 | 0.12–0.13 |
+| LD6 obs 4 (d4) | original · mixed | +2 / +3 | 1.00 | **0.00** | 0.06–0.13 | 0.18–0.24 |
+
+**Storage, kept separate** (bytes, largest case; float64; procedural topology excluded on both sides):
+
+| Item | Leduc d2 (+3) | LD6 obs 2 (+2) | LD6 obs 4 (+2) |
+| --- | ---: | ---: | ---: |
+| Persistent strategic storage | 0 (both correctors are transient per evaluation) | 0 | 0 |
+| Exact corrector: 4 PDCFR+ tables + policy + q + weights of the full subtree | 18.7 KiB | 752 KiB | 528 KiB |
+| Window corrector: tables + scratch of the window | 10.8 KiB | 25.0 KiB | 61.8 KiB |
+| Reconstruction buffer + composed continuation (full subtree) | 4.4 KiB | 213 KiB | 148 KiB |
+| Exact check accumulators (full subtree) | 2.7 KiB | 107 KiB | 75 KiB |
+| Inference workspace (largest forward) | 72.5 KiB | 595 KiB | 357 KiB |
+| Network parameters | 822 KiB | 2.6 MiB | 2.6 MiB |
+
+**S7d findings.**
+- **The window corrector cuts the allocated solver storage by 1.7–30×** (LD6 obs 2: 25 KiB against 752 KiB). It cuts the solve's history work by 4–8× on LD6 (0.12–0.24 of the exact correction, including the exact checks).
+- **No LD6 window correction is accepted** (median gap 0.04–0.13 against τ = 1e-2). The network's typed values at the inner boundary are the binding error, the S6/S7b value-head error at search ranges.
+- **In Leduc** the windows cost 3–6× the exact work: restarts plus a full exact check per attempt. They are accepted in 13–42% of the cases at +3 and never at the round cut.
+- **No bounded-memory claim is made.**
+  - Total accounting does not support it. Accepting a window requires the exact check over the full subtree, and both the composed continuation and the check's accumulators are Θ(rows of the subtree).
+  - Summed without the network, the window path's peak (window + buffers + workspace) is 940 KiB against 752 KiB for the exact corrector on LD6 obs 2. Without the inference workspace it is 345 KiB, a 2.2× constant factor.
+  - The network itself (2.6 MiB) exceeds both.
+- **What a bounded-memory version would need** (left to S8): a streaming exact check that evaluates the composed continuation public state by public state, keeping only the path, and generates the network's continuation on the fly.
+
 ## Reproduce
 
 ```bash
@@ -1723,6 +1767,7 @@ for s in 0 42; do for a in eq search mixed weighted mixed-br; do python training
 for s in 0 42; do for a in original eq search mixed weighted mixed-br; do python training/search_evaluation.py --game leduc --seed $s --arm $a; done; done
 python training/selection_diagnostic.py; python training/selection_diagnostic.py --memorize
 for a in original eq mixed weighted mixed-br; do python training/s7_repeat.py --game leduc --seed 0 --arm $a --deploy; done   # S7c (LD6 likewise)
+for g in leduc ld6; do for a in original mixed; do python training/window_correction.py --game $g --arm $a --per-case 24; done; done   # S7d
 python training/report_native_search_s7.py "$out"        # s7/report.md
 (cd training && python -m unittest test_s7)
 ```

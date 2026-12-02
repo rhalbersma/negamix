@@ -1,0 +1,3724 @@
+{
+ "game": "leduc",
+ "seed": 0,
+ "arm": "mixed",
+ "network_bytes": 841456,
+ "cases": [
+  {
+   "cut": "d2",
+   "k": 2601,
+   "observation": 14,
+   "kind": 1,
+   "candidate_gap": 0.03543213403954744,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.00623411577530455,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.00017405300059181172,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.03307253015120358,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.03673181956840255
+      },
+      {
+       "budget": 32,
+       "gap": 0.03380739681261224
+      },
+      {
+       "budget": 64,
+       "gap": 0.03334893604431015
+      },
+      {
+       "budget": 128,
+       "gap": 0.03307774241032764
+      },
+      {
+       "budget": 256,
+       "gap": 0.03307253015120358
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4938163099996018,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.02251362860897637,
+     "accepted": false,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 992,
+     "forwards": 997,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.0558732895314712
+      },
+      {
+       "budget": 32,
+       "gap": 0.010210088660840078
+      },
+      {
+       "budget": 64,
+       "gap": 0.020883790976083706
+      },
+      {
+       "budget": 128,
+       "gap": 0.021921719665550166
+      },
+      {
+       "budget": 256,
+       "gap": 0.02251362860897637
+      }
+     ],
+     "histories": 104368,
+     "window_histories": 103168,
+     "check_histories": 1200,
+     "seconds": 0.314647656003217,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2216,
+   "observation": 77,
+   "kind": 1,
+   "candidate_gap": 0.5218395013565484,
+   "subtree_rows": 57,
+   "exact": {
+    "gap": 0.004045789716835302,
+    "iterations": 16,
+    "accepted": true,
+    "histories": 13932,
+    "seconds": 0.00021032299991929904,
+    "allocated": {
+     "strategic": 5472,
+     "policy": 4104
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.19624776587495535,
+     "accepted": false,
+     "window_rows": 30,
+     "inner_states": 6,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.3706386944658733
+      },
+      {
+       "budget": 32,
+       "gap": 0.22895986833009327
+      },
+      {
+       "budget": 64,
+       "gap": 0.21057268487414543
+      },
+      {
+       "budget": 128,
+       "gap": 0.20174121331290218
+      },
+      {
+       "budget": 256,
+       "gap": 0.19624776587495535
+      }
+     ],
+     "histories": 221118,
+     "window_histories": 217248,
+     "check_histories": 3870,
+     "seconds": 0.46808509699985734,
+     "allocated": {
+      "window_strategic": 2880,
+      "window_topology": 8622,
+      "window_scratch": 4512,
+      "reconstruction_buffer": 648,
+      "composed_policy": 1368,
+      "check_accumulators": 1368,
+      "inference_workspace": 37104
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2211,
+   "observation": 14,
+   "kind": 1,
+   "candidate_gap": 0.14384163034932526,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.001301468531878579,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.0001857050010585226,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.024489655759857894,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.027089291223380774
+      },
+      {
+       "budget": 32,
+       "gap": 0.02453402838192985
+      },
+      {
+       "budget": 64,
+       "gap": 0.02449038114190515
+      },
+      {
+       "budget": 128,
+       "gap": 0.024489667178079266
+      },
+      {
+       "budget": 256,
+       "gap": 0.024489655759857894
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.32515312299983634,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.006658223219061452,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 224,
+     "forwards": 227,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.016889195676566344
+      },
+      {
+       "budget": 32,
+       "gap": 0.011794785479081187
+      },
+      {
+       "budget": 64,
+       "gap": 0.006658223219061452
+      }
+     ],
+     "histories": 24016,
+     "window_histories": 23296,
+     "check_histories": 720,
+     "seconds": 0.09997614200074167,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2327,
+   "observation": 2,
+   "kind": 1,
+   "candidate_gap": 0.05859310136392123,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0015020315667333701,
+    "iterations": 16,
+    "accepted": true,
+    "histories": 4320,
+    "seconds": 0.00016992500059131999,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.29213622998042343,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.2921362966876557
+      },
+      {
+       "budget": 32,
+       "gap": 0.2921362312002052
+      },
+      {
+       "budget": 64,
+       "gap": 0.29213623000039635
+      },
+      {
+       "budget": 128,
+       "gap": 0.2921362299807518
+      },
+      {
+       "budget": 256,
+       "gap": 0.29213622998042343
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.3451825519987324,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.0003581090583807328,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 32,
+     "forwards": 33,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.0003581090583807328
+      }
+     ],
+     "histories": 3568,
+     "window_histories": 3328,
+     "check_histories": 240,
+     "seconds": 0.009543592001136858,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2609,
+   "observation": 59,
+   "kind": 3,
+   "candidate_gap": 0.6794744736297234,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.008541857361463448,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.0003071289993386017,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.5360185927230688,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.3315767921042629
+      },
+      {
+       "budget": 32,
+       "gap": 0.3333111058207078
+      },
+      {
+       "budget": 64,
+       "gap": 0.4915937331966568
+      },
+      {
+       "budget": 128,
+       "gap": 0.5165382311168809
+      },
+      {
+       "budget": 256,
+       "gap": 0.5360185927230688
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.2765858200000366,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.009623059571822341,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 224,
+     "forwards": 227,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.06734159332532633
+      },
+      {
+       "budget": 32,
+       "gap": 0.048013007450539574
+      },
+      {
+       "budget": 64,
+       "gap": 0.009623059571822341
+      }
+     ],
+     "histories": 24016,
+     "window_histories": 23296,
+     "check_histories": 720,
+     "seconds": 0.059444926997457515,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2316,
+   "observation": 77,
+   "kind": 1,
+   "candidate_gap": 0.18778506489999314,
+   "subtree_rows": 57,
+   "exact": {
+    "gap": 0.006007852441167282,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 40248,
+    "seconds": 0.0006018599997332785,
+    "allocated": {
+     "strategic": 5472,
+     "policy": 4104
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.1354259204897196,
+     "accepted": false,
+     "window_rows": 30,
+     "inner_states": 6,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.16249089314610837
+      },
+      {
+       "budget": 32,
+       "gap": 0.13692592051697072
+      },
+      {
+       "budget": 64,
+       "gap": 0.13417634591694344
+      },
+      {
+       "budget": 128,
+       "gap": 0.131533384379244
+      },
+      {
+       "budget": 256,
+       "gap": 0.1354259204897196
+      }
+     ],
+     "histories": 221118,
+     "window_histories": 217248,
+     "check_histories": 3870,
+     "seconds": 0.36039958800029126,
+     "allocated": {
+      "window_strategic": 2880,
+      "window_topology": 8622,
+      "window_scratch": 4512,
+      "reconstruction_buffer": 648,
+      "composed_policy": 1368,
+      "check_accumulators": 1368,
+      "inference_workspace": 37104
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2466,
+   "observation": 77,
+   "kind": 1,
+   "candidate_gap": 0.12210273400723833,
+   "subtree_rows": 57,
+   "exact": {
+    "gap": 0.005820299823089967,
+    "iterations": 80,
+    "accepted": true,
+    "histories": 66564,
+    "seconds": 0.0009276769997086376,
+    "allocated": {
+     "strategic": 5472,
+     "policy": 4104
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.4054304229372718,
+     "accepted": false,
+     "window_rows": 30,
+     "inner_states": 6,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.5162649899103128
+      },
+      {
+       "budget": 32,
+       "gap": 0.41943406015227497
+      },
+      {
+       "budget": 64,
+       "gap": 0.40725923614453996
+      },
+      {
+       "budget": 128,
+       "gap": 0.40548025743436944
+      },
+      {
+       "budget": 256,
+       "gap": 0.4054304229372718
+      }
+     ],
+     "histories": 221118,
+     "window_histories": 217248,
+     "check_histories": 3870,
+     "seconds": 0.3581125870041433,
+     "allocated": {
+      "window_strategic": 2880,
+      "window_topology": 8622,
+      "window_scratch": 4512,
+      "reconstruction_buffer": 648,
+      "composed_policy": 1368,
+      "check_accumulators": 1368,
+      "inference_workspace": 37104
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2342,
+   "observation": 20,
+   "kind": 1,
+   "candidate_gap": 0.14332700179524255,
+   "subtree_rows": 114,
+   "exact": {
+    "gap": 0.006374538566026412,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 106812,
+    "seconds": 0.001509997999164625,
+    "allocated": {
+     "strategic": 10944,
+     "policy": 8208
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.7307811466382719,
+     "accepted": false,
+     "window_rows": 42,
+     "inner_states": 12,
+     "provider_calls": 992,
+     "forwards": 1007,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.5936326806669932
+      },
+      {
+       "budget": 32,
+       "gap": 0.6509304555096547
+      },
+      {
+       "budget": 64,
+       "gap": 0.7105780116203099
+      },
+      {
+       "budget": 128,
+       "gap": 0.7213716487997622
+      },
+      {
+       "budget": 256,
+       "gap": 0.7307811466382719
+      }
+     ],
+     "histories": 323196,
+     "window_histories": 315456,
+     "check_histories": 7740,
+     "seconds": 0.4538990359997115,
+     "allocated": {
+      "window_strategic": 4032,
+      "window_topology": 13650,
+      "window_scratch": 7008,
+      "reconstruction_buffer": 1728,
+      "composed_policy": 2736,
+      "check_accumulators": 2736,
+      "inference_workspace": 74208
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2521,
+   "observation": 14,
+   "kind": 1,
+   "candidate_gap": 0.03708242569523802,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0027107738916232757,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.00012726000022666994,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.0510724465076468,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.05277310776005668
+      },
+      {
+       "budget": 32,
+       "gap": 0.050583197340631963
+      },
+      {
+       "budget": 64,
+       "gap": 0.051704526629997236
+      },
+      {
+       "budget": 128,
+       "gap": 0.05124639533939621
+      },
+      {
+       "budget": 256,
+       "gap": 0.0510724465076468
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.27956900100070925,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.017402311019300638,
+     "accepted": false,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 992,
+     "forwards": 997,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.052838242790814005
+      },
+      {
+       "budget": 32,
+       "gap": 0.017048452409523907
+      },
+      {
+       "budget": 64,
+       "gap": 0.021433482262056294
+      },
+      {
+       "budget": 128,
+       "gap": 0.01954308573383603
+      },
+      {
+       "budget": 256,
+       "gap": 0.017402311019300638
+      }
+     ],
+     "histories": 104368,
+     "window_histories": 103168,
+     "check_histories": 1200,
+     "seconds": 0.25244831100098963,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2612,
+   "observation": 20,
+   "kind": 1,
+   "candidate_gap": 0.05029039625811282,
+   "subtree_rows": 114,
+   "exact": {
+    "gap": 0.008847984056709196,
+    "iterations": 80,
+    "accepted": true,
+    "histories": 133128,
+    "seconds": 0.0018991850010934286,
+    "allocated": {
+     "strategic": 10944,
+     "policy": 8208
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.5443009846237232,
+     "accepted": false,
+     "window_rows": 42,
+     "inner_states": 12,
+     "provider_calls": 992,
+     "forwards": 1007,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.5933849815181118
+      },
+      {
+       "budget": 32,
+       "gap": 0.584947724210387
+      },
+      {
+       "budget": 64,
+       "gap": 0.5416529244651638
+      },
+      {
+       "budget": 128,
+       "gap": 0.5397123545954613
+      },
+      {
+       "budget": 256,
+       "gap": 0.5443009846237232
+      }
+     ],
+     "histories": 323196,
+     "window_histories": 315456,
+     "check_histories": 7740,
+     "seconds": 0.4571274230002018,
+     "allocated": {
+      "window_strategic": 4032,
+      "window_topology": 13650,
+      "window_scratch": 7008,
+      "reconstruction_buffer": 1728,
+      "composed_policy": 2736,
+      "check_accumulators": 2736,
+      "inference_workspace": 74208
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2680,
+   "observation": 8,
+   "kind": 5,
+   "candidate_gap": 0.45164587657352867,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.005282077549698334,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.00018297600036021322,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.27694415220155716,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.40333046958198493
+      },
+      {
+       "budget": 32,
+       "gap": 0.29324268335370346
+      },
+      {
+       "budget": 64,
+       "gap": 0.28805148425469124
+      },
+      {
+       "budget": 128,
+       "gap": 0.2811442003990027
+      },
+      {
+       "budget": 256,
+       "gap": 0.27694415220155716
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.27529342100024223,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.009331883337112278,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 96,
+     "forwards": 98,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.04816221837662926
+      },
+      {
+       "budget": 32,
+       "gap": 0.009331883337112278
+      }
+     ],
+     "histories": 10464,
+     "window_histories": 9984,
+     "check_histories": 480,
+     "seconds": 0.026349711000875686,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2586,
+   "observation": 77,
+   "kind": 1,
+   "candidate_gap": 0.08942410053728735,
+   "subtree_rows": 57,
+   "exact": {
+    "gap": 0.008559462440353023,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 53406,
+    "seconds": 0.0008063679997576401,
+    "allocated": {
+     "strategic": 5472,
+     "policy": 4104
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.44813204810584106,
+     "accepted": false,
+     "window_rows": 30,
+     "inner_states": 6,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.5350777651008161
+      },
+      {
+       "budget": 32,
+       "gap": 0.47722495877801646
+      },
+      {
+       "budget": 64,
+       "gap": 0.503145428663257
+      },
+      {
+       "budget": 128,
+       "gap": 0.46113841115644283
+      },
+      {
+       "budget": 256,
+       "gap": 0.44813204810584106
+      }
+     ],
+     "histories": 221118,
+     "window_histories": 217248,
+     "check_histories": 3870,
+     "seconds": 0.3685500030005642,
+     "allocated": {
+      "window_strategic": 2880,
+      "window_topology": 8622,
+      "window_scratch": 4512,
+      "reconstruction_buffer": 648,
+      "composed_policy": 1368,
+      "check_accumulators": 1368,
+      "inference_workspace": 37104
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 1761,
+   "observation": 14,
+   "kind": 1,
+   "candidate_gap": 0.16774063372303358,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.005549351303637778,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.00022661299954052083,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.0514846916573729,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.1036409884119237
+      },
+      {
+       "budget": 32,
+       "gap": 0.06500431004517526
+      },
+      {
+       "budget": 64,
+       "gap": 0.05899746520312644
+      },
+      {
+       "budget": 128,
+       "gap": 0.05175673945884731
+      },
+      {
+       "budget": 256,
+       "gap": 0.0514846916573729
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.3711060719961097,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.078958289549527,
+     "accepted": false,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 992,
+     "forwards": 997,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.059971253586262166
+      },
+      {
+       "budget": 32,
+       "gap": 0.07822310648147672
+      },
+      {
+       "budget": 64,
+       "gap": 0.07894627117348832
+      },
+      {
+       "budget": 128,
+       "gap": 0.078958100368569
+      },
+      {
+       "budget": 256,
+       "gap": 0.078958289549527
+      }
+     ],
+     "histories": 104368,
+     "window_histories": 103168,
+     "check_histories": 1200,
+     "seconds": 0.28703912400305853,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2372,
+   "observation": 20,
+   "kind": 1,
+   "candidate_gap": 0.19985478457965278,
+   "subtree_rows": 114,
+   "exact": {
+    "gap": 0.007758726371129898,
+    "iterations": 112,
+    "accepted": true,
+    "histories": 185760,
+    "seconds": 0.0026017479995061876,
+    "allocated": {
+     "strategic": 10944,
+     "policy": 8208
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.5041485259217636,
+     "accepted": false,
+     "window_rows": 42,
+     "inner_states": 12,
+     "provider_calls": 992,
+     "forwards": 1007,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.48601511072349607
+      },
+      {
+       "budget": 32,
+       "gap": 0.5498901467790285
+      },
+      {
+       "budget": 64,
+       "gap": 0.5247878507288399
+      },
+      {
+       "budget": 128,
+       "gap": 0.5079205228875072
+      },
+      {
+       "budget": 256,
+       "gap": 0.5041485259217636
+      }
+     ],
+     "histories": 323196,
+     "window_histories": 315456,
+     "check_histories": 7740,
+     "seconds": 0.5581349620006222,
+     "allocated": {
+      "window_strategic": 4032,
+      "window_topology": 13650,
+      "window_scratch": 7008,
+      "reconstruction_buffer": 1728,
+      "composed_policy": 2736,
+      "check_accumulators": 2736,
+      "inference_workspace": 74208
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2749,
+   "observation": 8,
+   "kind": 6,
+   "candidate_gap": 0.3989815107100427,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.00846161288595464,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.000131436998344725,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.9387413129562348,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.9130011587014278
+      },
+      {
+       "budget": 32,
+       "gap": 0.9355503677384401
+      },
+      {
+       "budget": 64,
+       "gap": 0.93895793135024
+      },
+      {
+       "budget": 128,
+       "gap": 0.9466140053708865
+      },
+      {
+       "budget": 256,
+       "gap": 0.9387413129562348
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.32934249700156215,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.05598180653735678,
+     "accepted": false,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 992,
+     "forwards": 997,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.16682006029100943
+      },
+      {
+       "budget": 32,
+       "gap": 0.13813497838859667
+      },
+      {
+       "budget": 64,
+       "gap": 0.08568227239158466
+      },
+      {
+       "budget": 128,
+       "gap": 0.06746467495071237
+      },
+      {
+       "budget": 256,
+       "gap": 0.05598180653735678
+      }
+     ],
+     "histories": 104368,
+     "window_histories": 103168,
+     "check_histories": 1200,
+     "seconds": 0.3800085279999621,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 1874,
+   "observation": 65,
+   "kind": 2,
+   "candidate_gap": 0.25248358864095666,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.008591921597044062,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.00014497899974230677,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.09057088795024971,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.0908222635076744
+      },
+      {
+       "budget": 32,
+       "gap": 0.09054618374976746
+      },
+      {
+       "budget": 64,
+       "gap": 0.09057014120275154
+      },
+      {
+       "budget": 128,
+       "gap": 0.09057087467164066
+      },
+      {
+       "budget": 256,
+       "gap": 0.09057088795024971
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4700476480011275,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.007441660419108749,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 224,
+     "forwards": 227,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.054775685732411386
+      },
+      {
+       "budget": 32,
+       "gap": 0.024221461670299635
+      },
+      {
+       "budget": 64,
+       "gap": 0.007441660419108749
+      }
+     ],
+     "histories": 24016,
+     "window_histories": 23296,
+     "check_histories": 720,
+     "seconds": 0.08272374200168997,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2114,
+   "observation": 65,
+   "kind": 2,
+   "candidate_gap": 0.2484104406829621,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0009801145719697786,
+    "iterations": 16,
+    "accepted": true,
+    "histories": 4320,
+    "seconds": 8.387599882553332e-05,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.015221735241898916,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.101773495622567
+      },
+      {
+       "budget": 32,
+       "gap": 0.05571721028049138
+      },
+      {
+       "budget": 64,
+       "gap": 0.03917940467595623
+      },
+      {
+       "budget": 128,
+       "gap": 0.02064310916076828
+      },
+      {
+       "budget": 256,
+       "gap": 0.015221735241898916
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.5480587619986181,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.0001902735256345156,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 32,
+     "forwards": 33,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.0001902735256345156
+      }
+     ],
+     "histories": 3568,
+     "window_histories": 3328,
+     "check_histories": 240,
+     "seconds": 0.011934289999771863,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2013,
+   "observation": 65,
+   "kind": 1,
+   "candidate_gap": 0.2029039631872927,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.009816236366393626,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.00016897199930099305,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.05672272997443917,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.06973023040626786
+      },
+      {
+       "budget": 32,
+       "gap": 0.053704841625864294
+      },
+      {
+       "budget": 64,
+       "gap": 0.07421983895210327
+      },
+      {
+       "budget": 128,
+       "gap": 0.05841981962298616
+      },
+      {
+       "budget": 256,
+       "gap": 0.05672272997443917
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.39919758399810235,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.006464975731802425,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 224,
+     "forwards": 227,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.04602692091078336
+      },
+      {
+       "budget": 32,
+       "gap": 0.011033228073610154
+      },
+      {
+       "budget": 64,
+       "gap": 0.006464975731802425
+      }
+     ],
+     "histories": 24016,
+     "window_histories": 23296,
+     "check_histories": 720,
+     "seconds": 0.07805422199999157,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 1948,
+   "observation": 59,
+   "kind": 1,
+   "candidate_gap": 0.10192956542688017,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.007095963738092397,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.0002599990002636332,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.13616317919705692,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.10550475928938177
+      },
+      {
+       "budget": 32,
+       "gap": 0.1476879701183538
+      },
+      {
+       "budget": 64,
+       "gap": 0.14533153596902437
+      },
+      {
+       "budget": 128,
+       "gap": 0.1424128209916608
+      },
+      {
+       "budget": 256,
+       "gap": 0.13616317919705692
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4091392739992443,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.05285103172791046,
+     "accepted": false,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 992,
+     "forwards": 997,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.024096491252239685
+      },
+      {
+       "budget": 32,
+       "gap": 0.02542857795209419
+      },
+      {
+       "budget": 64,
+       "gap": 0.022526453557647454
+      },
+      {
+       "budget": 128,
+       "gap": 0.04224540972134122
+      },
+      {
+       "budget": 256,
+       "gap": 0.05285103172791046
+      }
+     ],
+     "histories": 104368,
+     "window_histories": 103168,
+     "check_histories": 1200,
+     "seconds": 0.3575348939975811,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2242,
+   "observation": 20,
+   "kind": 1,
+   "candidate_gap": 0.6524378235742861,
+   "subtree_rows": 114,
+   "exact": {
+    "gap": 0.009721229070373002,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 80496,
+    "seconds": 0.0011725029999070102,
+    "allocated": {
+     "strategic": 10944,
+     "policy": 8208
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.49732648377164773,
+     "accepted": false,
+     "window_rows": 42,
+     "inner_states": 12,
+     "provider_calls": 992,
+     "forwards": 1007,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.44407763164652064
+      },
+      {
+       "budget": 32,
+       "gap": 0.45725271855254396
+      },
+      {
+       "budget": 64,
+       "gap": 0.4889855327719689
+      },
+      {
+       "budget": 128,
+       "gap": 0.4916361337549852
+      },
+      {
+       "budget": 256,
+       "gap": 0.49732648377164773
+      }
+     ],
+     "histories": 323196,
+     "window_histories": 315456,
+     "check_histories": 7740,
+     "seconds": 0.6099545529978059,
+     "allocated": {
+      "window_strategic": 4032,
+      "window_topology": 13650,
+      "window_scratch": 7008,
+      "reconstruction_buffer": 1728,
+      "composed_policy": 2736,
+      "check_accumulators": 2736,
+      "inference_workspace": 74208
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2011,
+   "observation": 14,
+   "kind": 1,
+   "candidate_gap": 0.03155408717100638,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.003953406200752822,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.0001781329992809333,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.01778970436451919,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.02616262376199348
+      },
+      {
+       "budget": 32,
+       "gap": 0.011781093645820412
+      },
+      {
+       "budget": 64,
+       "gap": 0.011131709235120095
+      },
+      {
+       "budget": 128,
+       "gap": 0.010292398909220148
+      },
+      {
+       "budget": 256,
+       "gap": 0.01778970436451919
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.3226629540004069,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.004314625808830011,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 480,
+     "forwards": 484,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.09195474416418849
+      },
+      {
+       "budget": 32,
+       "gap": 0.037023962878598674
+      },
+      {
+       "budget": 64,
+       "gap": 0.022638905389852335
+      },
+      {
+       "budget": 128,
+       "gap": 0.004314625808830011
+      }
+     ],
+     "histories": 50880,
+     "window_histories": 49920,
+     "check_histories": 960,
+     "seconds": 0.1433647789999668,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 1943,
+   "observation": 65,
+   "kind": 1,
+   "candidate_gap": 0.30871141910473304,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.009373682365062015,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.0001995130005525425,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.12806162890741057,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.14520010136244807
+      },
+      {
+       "budget": 32,
+       "gap": 0.12995825125413546
+      },
+      {
+       "budget": 64,
+       "gap": 0.12822649624362273
+      },
+      {
+       "budget": 128,
+       "gap": 0.12806852499454144
+      },
+      {
+       "budget": 256,
+       "gap": 0.12806162890741057
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.3318645880008262,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.009690645511464436,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 224,
+     "forwards": 227,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.06100221921858486
+      },
+      {
+       "budget": 32,
+       "gap": 0.014792734449732886
+      },
+      {
+       "budget": 64,
+       "gap": 0.009690645511464436
+      }
+     ],
+     "histories": 24016,
+     "window_histories": 23296,
+     "check_histories": 720,
+     "seconds": 0.0794279040001129,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2112,
+   "observation": 20,
+   "kind": 1,
+   "candidate_gap": 0.05119228439865641,
+   "subtree_rows": 114,
+   "exact": {
+    "gap": 0.006799548137040026,
+    "iterations": 80,
+    "accepted": true,
+    "histories": 133128,
+    "seconds": 0.0025246389996027574,
+    "allocated": {
+     "strategic": 10944,
+     "policy": 8208
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "failed": "boundary entry sequence outside the forest"
+    },
+    {
+     "inner": "d5",
+     "gap": 0.5466190878012295,
+     "accepted": false,
+     "window_rows": 42,
+     "inner_states": 12,
+     "provider_calls": 992,
+     "forwards": 1007,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.5945398053523765
+      },
+      {
+       "budget": 32,
+       "gap": 0.5823600017987777
+      },
+      {
+       "budget": 64,
+       "gap": 0.5348774276112817
+      },
+      {
+       "budget": 128,
+       "gap": 0.5333693087318045
+      },
+      {
+       "budget": 256,
+       "gap": 0.5466190878012295
+      }
+     ],
+     "histories": 323196,
+     "window_histories": 315456,
+     "check_histories": 7740,
+     "seconds": 0.5885092919997987,
+     "allocated": {
+      "window_strategic": 4032,
+      "window_topology": 13650,
+      "window_scratch": 7008,
+      "reconstruction_buffer": 1728,
+      "composed_policy": 2736,
+      "check_accumulators": 2736,
+      "inference_workspace": 74208
+     }
+    }
+   ]
+  },
+  {
+   "cut": "d2",
+   "k": 2199,
+   "observation": 59,
+   "kind": 3,
+   "candidate_gap": 0.1446358720803279,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0017774968007473523,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.00017800700152292848,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.012474862152775996,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.01175738822376874
+      },
+      {
+       "budget": 32,
+       "gap": 0.013657454080413025
+      },
+      {
+       "budget": 64,
+       "gap": 0.01497033190927757
+      },
+      {
+       "budget": 128,
+       "gap": 0.013626292090172165
+      },
+      {
+       "budget": 256,
+       "gap": 0.012474862152775996
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.2834058049993473,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    },
+    {
+     "inner": "d5",
+     "gap": 0.004004160240842982,
+     "accepted": true,
+     "window_rows": 15,
+     "inner_states": 1,
+     "provider_calls": 96,
+     "forwards": 98,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.012537692231577533
+      },
+      {
+       "budget": 32,
+       "gap": 0.004004160240842982
+      }
+     ],
+     "histories": 10464,
+     "window_histories": 9984,
+     "check_histories": 480,
+     "seconds": 0.026559565001662122,
+     "allocated": {
+      "window_strategic": 1440,
+      "window_topology": 4195,
+      "window_scratch": 1896,
+      "reconstruction_buffer": 72,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 6184
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3878,
+   "observation": 27,
+   "kind": 2,
+   "candidate_gap": 0.37333069757700826,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.007466463234672932,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.00023947100089571904,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.384118462745368,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.42573696139864875
+      },
+      {
+       "budget": 32,
+       "gap": 0.43454506094392314
+      },
+      {
+       "budget": 64,
+       "gap": 0.41442111426717754
+      },
+      {
+       "budget": 128,
+       "gap": 0.39783192415899027
+      },
+      {
+       "budget": 256,
+       "gap": 0.384118462745368
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.28628579399810405,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4976,
+   "observation": 65,
+   "kind": 6,
+   "candidate_gap": 0.7280981572968157,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.004027080136761747,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.0001278830004594056,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.5103060654859521,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.4784032772872557
+      },
+      {
+       "budget": 32,
+       "gap": 0.5052220955638366
+      },
+      {
+       "budget": 64,
+       "gap": 0.5102229978066233
+      },
+      {
+       "budget": 128,
+       "gap": 0.510304757930521
+      },
+      {
+       "budget": 256,
+       "gap": 0.5103060654859521
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.28984279300129856,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4941,
+   "observation": 78,
+   "kind": 2,
+   "candidate_gap": 0.86194443258192,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.009799678307258282,
+    "iterations": 144,
+    "accepted": true,
+    "histories": 36960,
+    "seconds": 0.0005229070011409931,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.8573282681721892,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 1.5295956876256938
+      },
+      {
+       "budget": 32,
+       "gap": 1.40711875535776
+      },
+      {
+       "budget": 64,
+       "gap": 0.9104942087892929
+      },
+      {
+       "budget": 128,
+       "gap": 0.8387959749160873
+      },
+      {
+       "budget": 256,
+       "gap": 0.8573282681721892
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.446883192000314,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4052,
+   "observation": 71,
+   "kind": 1,
+   "candidate_gap": 0.07312623823582455,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.008766787603132563,
+    "iterations": 80,
+    "accepted": true,
+    "histories": 20640,
+    "seconds": 0.0002898379989346722,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.1582142104665571,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.23629197076729125
+      },
+      {
+       "budget": 32,
+       "gap": 0.16606505897200133
+      },
+      {
+       "budget": 64,
+       "gap": 0.1584461358421213
+      },
+      {
+       "budget": 128,
+       "gap": 0.15783111745451386
+      },
+      {
+       "budget": 256,
+       "gap": 0.1582142104665571
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4661266839993914,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4418,
+   "observation": 14,
+   "kind": 1,
+   "candidate_gap": 0.10403251778691557,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0010849354890712973,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.0001815369996620575,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.9035806824053472,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.690231186088371
+      },
+      {
+       "budget": 32,
+       "gap": 0.7684923096059348
+      },
+      {
+       "budget": 64,
+       "gap": 0.8556930666714857
+      },
+      {
+       "budget": 128,
+       "gap": 0.8878251314137532
+      },
+      {
+       "budget": 256,
+       "gap": 0.9035806824053472
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.583889341000031,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4986,
+   "observation": 21,
+   "kind": 6,
+   "candidate_gap": 0.5688255997671777,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.009041217081203421,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.00019508500008669216,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 1.343898425170914,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 1.3522931367895152
+      },
+      {
+       "budget": 32,
+       "gap": 1.3440417738098092
+      },
+      {
+       "budget": 64,
+       "gap": 1.343900768581786
+      },
+      {
+       "budget": 128,
+       "gap": 1.3438984620584928
+      },
+      {
+       "budget": 256,
+       "gap": 1.343898425170914
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.358067402998131,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3792,
+   "observation": 90,
+   "kind": 1,
+   "candidate_gap": 0.3728756412142491,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.009044545507405587,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.00018270100008521695,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.4852307868058662,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.5332274340052552
+      },
+      {
+       "budget": 32,
+       "gap": 0.4385528749588069
+      },
+      {
+       "budget": 64,
+       "gap": 0.4377585643634256
+      },
+      {
+       "budget": 128,
+       "gap": 0.4727372113846809
+      },
+      {
+       "budget": 256,
+       "gap": 0.4852307868058662
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.37756931399962923,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4428,
+   "observation": 90,
+   "kind": 1,
+   "candidate_gap": 0.43189375663531127,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0011502655660392228,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.0001331290004600305,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.665976130742174,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.6256661495743974
+      },
+      {
+       "budget": 32,
+       "gap": 0.6388852832537482
+      },
+      {
+       "budget": 64,
+       "gap": 0.6593972674594984
+      },
+      {
+       "budget": 128,
+       "gap": 0.6659006288009031
+      },
+      {
+       "budget": 256,
+       "gap": 0.665976130742174
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4149313739999343,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3323,
+   "observation": 84,
+   "kind": 1,
+   "candidate_gap": 0.6706714432073724,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0030017437633227165,
+    "iterations": 16,
+    "accepted": true,
+    "histories": 4320,
+    "seconds": 8.237400106736459e-05,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.02826687373402967,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.2667335060146658
+      },
+      {
+       "budget": 32,
+       "gap": 0.14935350385823448
+      },
+      {
+       "budget": 64,
+       "gap": 0.07290314958324547
+      },
+      {
+       "budget": 128,
+       "gap": 0.02974882635191792
+      },
+      {
+       "budget": 256,
+       "gap": 0.02826687373402967
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4407565869987593,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3312,
+   "observation": 78,
+   "kind": 1,
+   "candidate_gap": 0.3991864878809284,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.008662943309263276,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.00028528399889182765,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.5363948172225703,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.5354164081790682
+      },
+      {
+       "budget": 32,
+       "gap": 0.5363781198313529
+      },
+      {
+       "budget": 64,
+       "gap": 0.5363945442625413
+      },
+      {
+       "budget": 128,
+       "gap": 0.536394812925913
+      },
+      {
+       "budget": 256,
+       "gap": 0.5363948172225703
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4537627089994203,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3305,
+   "observation": 84,
+   "kind": 1,
+   "candidate_gap": 0.4494469505398129,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0036758859768174757,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.00023286800023925025,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.3711227312721182,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.37588778758090974
+      },
+      {
+       "budget": 32,
+       "gap": 0.37093148107363194
+      },
+      {
+       "budget": 64,
+       "gap": 0.37112146075666413
+      },
+      {
+       "budget": 128,
+       "gap": 0.3711227173840787
+      },
+      {
+       "budget": 256,
+       "gap": 0.3711227312721182
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.41517384400140145,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3673,
+   "observation": 33,
+   "kind": 3,
+   "candidate_gap": 0.20184152886118706,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.007745510636529192,
+    "iterations": 16,
+    "accepted": true,
+    "histories": 4320,
+    "seconds": 8.358700142707676e-05,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.17053830081132815,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.17023564184911502
+      },
+      {
+       "budget": 32,
+       "gap": 0.17043671295787038
+      },
+      {
+       "budget": 64,
+       "gap": 0.17044812306406495
+      },
+      {
+       "budget": 128,
+       "gap": 0.17053640364390057
+      },
+      {
+       "budget": 256,
+       "gap": 0.17053830081132815
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.39805277500454395,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3422,
+   "observation": 59,
+   "kind": 1,
+   "candidate_gap": 0.5167300054234613,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0005537040141541898,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.00013253799988888204,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.8443328926577761,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.8842748924614038
+      },
+      {
+       "budget": 32,
+       "gap": 0.8790243196938458
+      },
+      {
+       "budget": 64,
+       "gap": 0.8600356067885128
+      },
+      {
+       "budget": 128,
+       "gap": 0.8496840904535353
+      },
+      {
+       "budget": 256,
+       "gap": 0.8443328926577761
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.42457673200260615,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4118,
+   "observation": 78,
+   "kind": 2,
+   "candidate_gap": 0.8593009802814023,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.00916436974007018,
+    "iterations": 144,
+    "accepted": true,
+    "histories": 36960,
+    "seconds": 0.0005857830001332331,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.8513203137672352,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 1.5307739328880756
+      },
+      {
+       "budget": 32,
+       "gap": 1.4199324558915638
+      },
+      {
+       "budget": 64,
+       "gap": 0.9465626646592238
+      },
+      {
+       "budget": 128,
+       "gap": 0.830773409491904
+      },
+      {
+       "budget": 256,
+       "gap": 0.8513203137672352
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.41410121799890476,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3515,
+   "observation": 40,
+   "kind": 1,
+   "candidate_gap": 0.0984164311042995,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.00027959406316850285,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.00014100000043981709,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d6",
+     "gap": 0.06673979036203866,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.06504404526832039
+      },
+      {
+       "budget": 32,
+       "gap": 0.07578433647816447
+      },
+      {
+       "budget": 64,
+       "gap": 0.06488472741871902
+      },
+      {
+       "budget": 128,
+       "gap": 0.06637006825202323
+      },
+      {
+       "budget": 256,
+       "gap": 0.06673979036203866
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.3743310690006183,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3424,
+   "observation": 78,
+   "kind": 1,
+   "candidate_gap": 0.16786924749292037,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.009128515205636022,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.0002483950011082925,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.36545170167066954,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.3196235552539814
+      },
+      {
+       "budget": 32,
+       "gap": 0.37346798744837567
+      },
+      {
+       "budget": 64,
+       "gap": 0.36997437451703896
+      },
+      {
+       "budget": 128,
+       "gap": 0.3667480839594115
+      },
+      {
+       "budget": 256,
+       "gap": 0.36545170167066954
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.28483917100129474,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3809,
+   "observation": 71,
+   "kind": 1,
+   "candidate_gap": 0.18364377580688843,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.008994611833847857,
+    "iterations": 80,
+    "accepted": true,
+    "histories": 20640,
+    "seconds": 0.0003010660002473742,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.1339426781122764,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.26899844294473263
+      },
+      {
+       "budget": 32,
+       "gap": 0.1593834650710817
+      },
+      {
+       "budget": 64,
+       "gap": 0.1340581311938555
+      },
+      {
+       "budget": 128,
+       "gap": 0.13617682713864768
+      },
+      {
+       "budget": 256,
+       "gap": 0.1339426781122764
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.28257043300072837,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4249,
+   "observation": 14,
+   "kind": 1,
+   "candidate_gap": 0.038496830298788504,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0063152298521693,
+    "iterations": 32,
+    "accepted": true,
+    "histories": 8400,
+    "seconds": 0.00013926300016464666,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d4",
+     "gap": 0.019661605529923926,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.05970893045148513
+      },
+      {
+       "budget": 32,
+       "gap": 0.021470531179366086
+      },
+      {
+       "budget": 64,
+       "gap": 0.010838106829382601
+      },
+      {
+       "budget": 128,
+       "gap": 0.01273445998812264
+      },
+      {
+       "budget": 256,
+       "gap": 0.019661605529923926
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.38062192800134653,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4536,
+   "observation": 52,
+   "kind": 3,
+   "candidate_gap": 0.3514607984562618,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.006156994594389183,
+    "iterations": 48,
+    "accepted": true,
+    "histories": 12480,
+    "seconds": 0.000258043999565416,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d6",
+     "gap": 0.28610832979542566,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.2762202661784067
+      },
+      {
+       "budget": 32,
+       "gap": 0.28641962882443445
+      },
+      {
+       "budget": 64,
+       "gap": 0.28611842378199104
+      },
+      {
+       "budget": 128,
+       "gap": 0.28610850049608894
+      },
+      {
+       "budget": 256,
+       "gap": 0.28610832979542566
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.49168160400040506,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3716,
+   "observation": 84,
+   "kind": 1,
+   "candidate_gap": 0.08878636411344676,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.00916850177001741,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.00033235299997613765,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.2839305243286002,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.3487883520061724
+      },
+      {
+       "budget": 32,
+       "gap": 0.27971984087525176
+      },
+      {
+       "budget": 64,
+       "gap": 0.28414650891983556
+      },
+      {
+       "budget": 128,
+       "gap": 0.2839711148008078
+      },
+      {
+       "budget": 256,
+       "gap": 0.2839305243286002
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4393905030028691,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4265,
+   "observation": 78,
+   "kind": 1,
+   "candidate_gap": 0.09481047343761212,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.008602442484646993,
+    "iterations": 96,
+    "accepted": true,
+    "histories": 24720,
+    "seconds": 0.0004714229999080999,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.2299918189519432,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.19420386353673108
+      },
+      {
+       "budget": 32,
+       "gap": 0.22933343982079657
+      },
+      {
+       "budget": 64,
+       "gap": 0.2299810695902737
+      },
+      {
+       "budget": 128,
+       "gap": 0.2299916497499568
+      },
+      {
+       "budget": 256,
+       "gap": 0.2299918189519432
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.4148581549998198,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4851,
+   "observation": 27,
+   "kind": 2,
+   "candidate_gap": 0.3434544733453302,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.007979490369014856,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.0002490030001354171,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.40234202721566675,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 2.0661184800110277
+      },
+      {
+       "budget": 32,
+       "gap": 2.111907644497985
+      },
+      {
+       "budget": 64,
+       "gap": 2.1152292851014494
+      },
+      {
+       "budget": 128,
+       "gap": 2.259407365084846
+      },
+      {
+       "budget": 256,
+       "gap": 0.40234202721566675
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.27676641499965626,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 3661,
+   "observation": 90,
+   "kind": 1,
+   "candidate_gap": 0.18444970317907203,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.0052287113169052655,
+    "iterations": 80,
+    "accepted": true,
+    "histories": 20640,
+    "seconds": 0.00030213299942261074,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 1.2921362852095513,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 1.1665262889485581
+      },
+      {
+       "budget": 32,
+       "gap": 1.3150503599153807
+      },
+      {
+       "budget": 64,
+       "gap": 1.2929048956158462
+      },
+      {
+       "budget": 128,
+       "gap": 1.2921492939563857
+      },
+      {
+       "budget": 256,
+       "gap": 1.2921362852095513
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.27787292600078217,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  },
+  {
+   "cut": "round",
+   "k": 4136,
+   "observation": 78,
+   "kind": 1,
+   "candidate_gap": 0.37732684314453835,
+   "subtree_rows": 18,
+   "exact": {
+    "gap": 0.006603432023603014,
+    "iterations": 64,
+    "accepted": true,
+    "histories": 16560,
+    "seconds": 0.0002525370000512339,
+    "allocated": {
+     "strategic": 1728,
+     "policy": 1296
+    }
+   },
+   "windows": [
+    {
+     "inner": "d5",
+     "gap": 0.6307773106767054,
+     "accepted": false,
+     "window_rows": 9,
+     "inner_states": 2,
+     "provider_calls": 992,
+     "forwards": 1002,
+     "attempts": [
+      {
+       "budget": 16,
+       "gap": 0.25419879070218054
+      },
+      {
+       "budget": 32,
+       "gap": 0.5049695986169803
+      },
+      {
+       "budget": 64,
+       "gap": 0.6257263659840074
+      },
+      {
+       "budget": 128,
+       "gap": 0.6229921453402768
+      },
+      {
+       "budget": 256,
+       "gap": 0.6307773106767054
+      }
+     ],
+     "histories": 64688,
+     "window_histories": 63488,
+     "check_histories": 1200,
+     "seconds": 0.27776912599983916,
+     "allocated": {
+      "window_strategic": 864,
+      "window_topology": 4769,
+      "window_scratch": 1480,
+      "reconstruction_buffer": 216,
+      "composed_policy": 432,
+      "check_accumulators": 432,
+      "inference_workspace": 12368
+     }
+    }
+   ]
+  }
+ ]
+}

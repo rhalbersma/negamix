@@ -300,3 +300,22 @@
 | leduc | round | 42 | original | check | 6.083 | 5.759 | 24.07 | 5.759 | 7.544 | 0/30 | 1.1e-02 / -8.2e-08 |
 | leduc | round | 42 | original | values | 7.423 | 6.782 | 27.37 | 6.782 | 8.465 | 0/30 | 1.2e-02 / -1.3e-08 |
 
+## S7d: depth-limited (window) correction against the exact full-subtree correction
+
+| Game | Network | Cut | Boundary obs | Inner horizon | Cases | Exact accepted | Window accepted (exact check) | Window gap q50 | Window ÷ exact histories | Exact: tables + policy + q + weights | Window: tables + scratch | Reconstruction + composed policy | Exact check accumulators | Inference workspace | Network |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ld6 | mixed | d2 | 2 | inner #1 (d4) | 12 | 1.00 | 0.00 | 0.0356 | 0.12 | 752.1 KiB | 25.0 KiB | 213.2 KiB | 107.4 KiB | 595.0 KiB | 2.6 MiB |
+| ld6 | mixed | d2 | 2 | inner #2 (d5) | 12 | 1.00 | 0.00 | 0.129 | 0.13 | 752.1 KiB | 96.2 KiB | 206.4 KiB | 107.4 KiB | 595.0 KiB | 2.6 MiB |
+| ld6 | mixed | d4 | 4 | inner #1 (d6) | 12 | 1.00 | 0.00 | 0.132 | 0.18 | 527.6 KiB | 61.8 KiB | 147.9 KiB | 75.4 KiB | 357.0 KiB | 2.6 MiB |
+| ld6 | mixed | d4 | 4 | inner #2 (d7) | 12 | 1.00 | 0.00 | 0.0834 | 0.24 | 527.6 KiB | 138.6 KiB | 142.9 KiB | 75.4 KiB | 357.0 KiB | 2.6 MiB |
+| ld6 | original | d2 | 2 | inner #1 (d4) | 12 | 1.00 | 0.00 | 0.0992 | 0.12 | 752.1 KiB | 25.0 KiB | 213.2 KiB | 107.4 KiB | 595.0 KiB | 2.6 MiB |
+| ld6 | original | d2 | 2 | inner #2 (d5) | 12 | 1.00 | 0.00 | 0.0881 | 0.13 | 752.1 KiB | 96.2 KiB | 206.4 KiB | 107.4 KiB | 595.0 KiB | 2.6 MiB |
+| ld6 | original | d4 | 4 | inner #1 (d6) | 12 | 1.00 | 0.00 | 0.0611 | 0.18 | 527.6 KiB | 61.8 KiB | 147.9 KiB | 75.4 KiB | 357.0 KiB | 2.6 MiB |
+| ld6 | original | d4 | 4 | inner #2 (d7) | 12 | 1.00 | 0.00 | 0.0874 | 0.24 | 527.6 KiB | 138.6 KiB | 142.9 KiB | 75.4 KiB | 357.0 KiB | 2.6 MiB |
+| leduc | mixed | d2 | all | inner #1 (d4) | 15 | 1.00 | 0.00 | 0.0567 | 6.28 | 3.0 KiB | 2.3 KiB | 648 B | 432 B | 12.1 KiB | 821.7 KiB |
+| leduc | mixed | d2 | all | inner #2 (d5) | 24 | 1.00 | 0.42 | 0.0377 | 3.33 | 18.7 KiB | 10.8 KiB | 4.4 KiB | 2.7 KiB | 72.5 KiB | 821.7 KiB |
+| leduc | mixed | round | all | inner #1 (d5) | 24 | 1.00 | 0.00 | 0.393 | 4.21 | 3.0 KiB | 2.3 KiB | 648 B | 432 B | 12.1 KiB | 821.7 KiB |
+| leduc | original | d2 | all | inner #1 (d4) | 15 | 1.00 | 0.13 | 0.972 | 5.47 | 3.0 KiB | 2.3 KiB | 648 B | 432 B | 12.1 KiB | 821.7 KiB |
+| leduc | original | d2 | all | inner #2 (d5) | 24 | 1.00 | 0.25 | 0.108 | 3.67 | 18.7 KiB | 10.8 KiB | 4.4 KiB | 2.7 KiB | 72.5 KiB | 821.7 KiB |
+| leduc | original | round | all | inner #1 (d5) | 24 | 1.00 | 0.00 | 0.609 | 4.21 | 3.0 KiB | 2.3 KiB | 648 B | 432 B | 12.1 KiB | 821.7 KiB |
+
