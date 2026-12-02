@@ -1,0 +1,97 @@
+{
+ "game": "leduc",
+ "cut": "d2",
+ "types": 3,
+ "width": 3,
+ "kinds": [
+  "equilibrium",
+  "search",
+  "rare-tiny",
+  "rare-zero",
+  "forced",
+  "perturbed",
+  "dirichlet"
+ ],
+ "splits": [
+  "train",
+  "heldout",
+  "test",
+  "benchmark"
+ ],
+ "modes": [
+  "stored",
+  "check"
+ ],
+ "contexts": 2824,
+ "trajectories": [
+  [
+   0,
+   "stored",
+   "benchmark"
+  ],
+  [
+   0,
+   "check",
+   "benchmark"
+  ],
+  [
+   1,
+   "stored",
+   "train"
+  ],
+  [
+   2,
+   "check",
+   "train"
+  ],
+  [
+   3,
+   "stored",
+   "heldout"
+  ],
+  [
+   4,
+   "check",
+   "heldout"
+  ]
+ ],
+ "settings": {
+  "rounds": 1024,
+  "iterations": 256,
+  "low": 16
+ },
+ "sample_rounds": [
+  1,
+  2,
+  3,
+  4,
+  6,
+  8,
+  12,
+  16,
+  24,
+  32,
+  48,
+  64,
+  96,
+  128,
+  192,
+  256,
+  384,
+  512,
+  640,
+  768,
+  896,
+  1024
+ ],
+ "target": {
+  "solver": "native nested PDCFR+ (2.3, 0, 5, alternating), procedural, warm start from the reference equilibrium continuation, regrets 16 G pi, clock 16",
+  "init": "reference",
+  "tolerance": 1e-05,
+  "check": 32,
+  "max_iterations": 8192
+ },
+ "check_network": "results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz",
+ "optimizer": "PDCFR+ (2.3, 0, 5, alternating), fixed S4 rule tau 1e-2",
+ "seconds": 94.16913248800029
+}

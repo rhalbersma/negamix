@@ -48,6 +48,7 @@ struct BoundaryState {
     std::vector<std::int32_t> type_of_channel[2];  // private channel -> type, -1 if absent
     std::vector<std::int32_t> channel_of_type[2];
     std::vector<Sequence> sequence[2];  // own entry sequence per type (local rows of the prefix)
+    std::vector<std::int32_t> root_type[2];  // private entry type, at the forest root, each type descends from
     std::vector<double> chance;         // absolute chance c(h), per history
     std::vector<std::int32_t> history_type[2];
     std::vector<std::int32_t> index;  // [t0 * T1 + t1] -> history, -1 if incompatible
@@ -142,7 +143,7 @@ private:
         const int actor = R::actor(ctx.state);
         if (actor == terminal_actor) return false;
         if (actor >= 0 && cut_pnode_[static_cast<std::size_t>(ctx.pnode)]) {
-            record(ctx, depth, actor);
+            record(ctx, depth, actor, root);
             return true;
         }
         EdgeBuffer<R> edges;
@@ -162,7 +163,7 @@ private:
         return any;
     }
 
-    void record(const Ctx& ctx, int depth, int actor) {
+    void record(const Ctx& ctx, int depth, int actor, const Root<R>& root) {
         auto& slot = boundary_of_pnode_[static_cast<std::size_t>(ctx.pnode)];
         if (slot < 0) {
             slot = static_cast<std::int32_t>(boundary_.size());
@@ -184,8 +185,11 @@ private:
                 t = static_cast<std::int32_t>(b.channel_of_type[s].size());
                 b.channel_of_type[s].push_back(ch);
                 b.sequence[s].push_back(ctx.seq[s]);
+                b.root_type[s].push_back(root.type[s]);
             } else if (!(b.sequence[s][static_cast<std::size_t>(t)] == ctx.seq[s])) {
                 throw std::logic_error("own entry sequence differs within an entry type");
+            } else if (b.root_type[s][static_cast<std::size_t>(t)] != root.type[s]) {
+                throw std::logic_error("a boundary type descends from two root types");
             }
             b.history_type[s].push_back(t);
         }

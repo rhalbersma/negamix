@@ -1498,6 +1498,370 @@ The implementation keeps every solver allocated (34 KiB Leduc, 755–759 KiB LD6
 - **For deployment the network adds nothing over the commitment LP.** Uncorrected it is unsafe: up to 5.8× the oracle's exploitability, with broken deterrence at Leduc obs 53 (d5) and LD6 obs 2 (d2).
 - **Memory.** Persistent search state falls to Θ(P + T) (an asymptotic change, 53× below the stored continuation on LD6 d2). Peak memory is still Θ(max_b) for one solver, and the network itself (0.35–2.6 MiB, growing with vocabulary, types and actions) exceeds the full-depth tables of every game studied. **No end-to-end memory saving is realized at these sizes.**
 
+## S7: search-conditioned NNUE learning
+
+S7 is on branch `claude/native-search-s7`, created from S6 (8329b13). Results are in `results/native-search/s7/` (`report.md`, `s7a/`, `s7b/`, `s7c/`, `s7d/`, `s7e/`; S7f's evaluations are in `s7b/eval-*.json`).
+
+**Fixed constraints.** PDCFR+ (α 2.3, β 0, γ 5, alternating) is unchanged and is the optimizer control. There is no D2-guided deepening, no native inference and no architecture change.
+
+**Motivation (S6).** The equilibrium-trained networks are accurate at their teacher's contexts but are queried by the search at the moving outer iterate's ranges. S7 changes only the data distribution and measures what that buys.
+
+The dataset, target semantics, checkpoint format and evaluator interface are specified for reuse by other optimizers in [`docs/search-conditioned-nnue.md`](search-conditioned-nnue.md). That page also says which parts are PDCFR+-specific (the trajectories) and which are optimizer-agnostic (formats, targets, training and evaluator code).
+
+### S7a. Search-context dataset (`search_contexts.py`, `s7a/<game>-<cut>.npz`)
+
+**Contexts.** A context is (cut, boundary state, raw entry ranges of both seats). Cuts are Leduc round/d2/d4/d5 and LD6 d2/d4, with S6b's fixed rule (τ = 1e-2) and budgets.
+
+| Source | What | Split |
+| --- | --- | --- |
+| search | outer-iterate ranges at every boundary state and seat update (Leduc: 22 rounds on a fixed grid of 1–1,024; LD6: all 32) | by trajectory seed |
+| rejected | the subset from neural-check trajectories (S6 frozen network) where the candidate failed the exact check, with its gap | by seed |
+| rare-tiny / rare-zero | one positive type of one seat set to 1e-6 × max, or 0 (every 4th context) | as source |
+| forced | the deviator's range set to 1 for every type at Leduc obs 50/53 (d5), LD6 obs 2 (d2) and its descendant obs 4 (d4) | as source |
+| equilibrium | ranges of the full-depth reference equilibrium at every boundary state | train |
+| perturbed / dirichlet | held-out ranges × exp(N(0, 1)) per type; Dirichlet(1) ranges | test |
+
+**Trajectories.**
+- Seed 0 is S6's uniform-start benchmark trajectory, in both stored and check modes. It is never trained on, and it is reported as `benchmark` (S6's acceptance-test contexts).
+- Seeds 1–4 start PDCFR+ from a random current policy (Dirichlet(1) rows): train is seeds 1 (stored) and 2 (check); held-out is seeds 3 (stored) and 4 (check).
+- **Coinciding inputs.** Some inputs coincide exactly across splits: 17 of 26,529 Leduc contexts, and 28 (LD6 d4) and 271 (LD6 d2) of the LD6 contexts. They are excluded from every evaluation (tested).
+  - In Leduc these are degenerate ranges reached by different trajectories.
+  - In LD6 d2, 248 of the 271 are forced obs-2 copies whose ranges equal the prior (every type 1 for both seats).
+  - As a result, held-out forced entry at LD6 obs 2 is mostly not evaluable.
+
+**Targets.**
+- Fresh nested PDCFR+ at the context's ranges, run until the exact conditional saddle gap is ≤ 1e-5 (every 32 iterations, at most 8,192).
+- Stored per context:
+  - the residual gap and iteration count;
+  - the target continuation (float32);
+  - typed best-response and on-policy conditional values (rule units);
+  - masses.
+- Semantics are in `docs/search-conditioned-nnue.md`.
+
+**Dataset** (per-cut and per-kind tables in `s7/report.md`):
+
+| Game, cut | Contexts | train / held-out / test / benchmark | Rejected by the S6 network (of checked) | Target residual gap q50 / max | Unreached (gap undefined; run to the cap) | Reached, at the iteration cap | LD6 obs 2/4 | File | Generation |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Leduc round | 5,287 | 1,647 / 1,648 / 330 / 1,662 | 1,853 / 1,980 | 7.8e-6 / 3.5e-4 | 108 | 367 | – | 1.4 MB | 68 s |
+| Leduc d2 | 2,824 | 880 / 880 / 176 / 888 | 935 / 1,056 | 8.0e-6 / 1.9e-4 | 31 | 194 | – | 1.0 MB | 93 s |
+| Leduc d4 | 9,457 | 2,942 / 2,950 / 594 / 2,971 | 2,959 / 3,564 | 9.4e-7 / 5.3e-4 | 1,085 | 191 | – | 1.5 MB | 50 s |
+| Leduc d5 | 8,961 | 2,804 / 2,799 / 528 / 2,830 | 2,052 / 3,168 | 2.8e-8 / 1.1e-4 | 890 | 89 | – | 1.1 MB | 25 s |
+| LD6 d2 | 2,941 | 924 / 926 / 160 / 931 | 228 / 960 | 2.9e-6 / 1.6e-5 | 67 | 1 | 896 | 1.8 MB | 6,309 s |
+| LD6 d4 | 5,310 | 1,657 / 1,660 / 320 / 1,673 | 831 / 1,920 | 3.5e-9 / 1.0e-5 | 1,503 | 0 | 833 | 1.6 MB | 4,692 s |
+
+**Notes on the targets.**
+- **Residual gaps.** Targets reach the stated 1e-5 residual except where they stop at the cap. Those are recorded and are at most 5.3e-4, 19× below τ.
+- **Unreached contexts** (zero joint mass) have an undefined gap, so their solve always runs to the cap. Their continuations still price zero-range types. They dominate LD6's generation time: 1,503 LD6 d4 contexts at 8,192 iterations.
+- **Size.** The dataset is 8.1 MB compressed in total, with policies in float32.
+- **Rejection rate of the S6 network.** It rejects 88–94% of the checked Leduc search contexts at the round, d2 and d4 cuts, and 65% at d5. On LD6 it rejects 24% (d2) and 43% (d4), including every checked obs-4 context.
+
+**S7a findings.**
+- **The search contexts exist in quantity and are cheap to label** in Leduc, but cost 1.3–1.8 hours per LD6 cut.
+- **The S6 network fails at most of them.**
+- **Ranges are seldom degenerate,** except forced entry at LD6 obs 2, which often equals the prior.
+
+### S7b. Controlled retraining (`search_training.py`, `search_evaluation.py`, `s7b/`)
+
+**Setup.**
+- **Architecture and recipe.** Unchanged three-headed NNUE: dense joint input for Leduc, factorized for LD6. The #64/#71 recipe: persistent Adam, fits of 64 full-network plus 64 sparse embedding steps, cosine schedule, lr = 1e-3 (1 + R/16)^−½.
+- **Bases.** Every arm starts from the frozen phase-E checkpoint of its seed: Leduc E-quantal configuration 4, LD6 E-uniform, seeds 0 and 42.
+- **Matched compute.** Every arm gets the same Adam steps × rows per step:
+  - Leduc: 128 fits × 128 steps × 512 rows = 8.4M row-steps.
+  - LD6: 48 fits × 128 steps × 256 rows = 1.6M row-steps.
+  - A fresh batch is drawn every step.
+- **Arms** (fixed in advance):
+  1. **eq**: the original distribution. The reference equilibrium's contexts at every public state, with each network's own perturbation and phase-E conventions.
+  2. **search**: rows of the S7a train-split contexts. Every public state of the context's subtree, at ranges propagated by the exact target; policy targets everywhere and on-policy value targets at the boundary.
+  3. **mixed**: half and half.
+  4. **weighted**: mixed, with search rows drawn with weight (1 + 3·[rare or forced]) (1 + [rejected]) (rows_below / mean)^½.
+
+**Measures** (held-out by trajectory; S6's benchmark contexts reported separately):
+- Exact conditional gap of the network's reconstructed continuation, and its acceptance at τ = 1e-2.
+- Work-weighted acceptance: the share of the cold fixed-rule corrective work that the accepted contexts would save.
+- Per-type value error by own-range class.
+- #64/#71's teacher-conditioned, own-strategy and learned-belief exploitability.
+
+**Leduc results** (seeds 0 / 42; acceptance = share of contexts whose reconstructed continuation passes; work = share of cold corrective work saved):
+
+| Arm | Equilibrium play, mBB: teacher / own / learned | Held-out acceptance (work-weighted) | S6 benchmark contexts | Held-out gap q50 (BB) | Value error vs exact, regular / zero-range types (BB, mean) |
+| --- | --- | --- | --- | --- | --- |
+| original (frozen) | 0.22 / 0.24 / 0.21 · 0.19 / 0.21 / 0.18 | 0.169 (0.027) · 0.176 (0.038) | 0.169 (0.062) · 0.173 (0.046) | 0.32 | 0.82 / 1.52 |
+| eq | 0.56 / 0.55 / 0.57 · 0.26 / 0.30 / 0.25 | 0.168 (0.030) · 0.170 (0.047) | 0.178 (0.067) · 0.178 (0.060) | 0.34 · 0.31 | 0.81 / 1.51 |
+| search | 188 / 197 / 348 · 206 / 170 / 344 | 0.016 (0.001) · 0.004 (0.000) | 0.012 · 0.004 | 0.25 | 0.59 / 1.10 |
+| mixed | 56 / 47 / 47 · 54 / 44 / 50 | 0.019 (0.002) · 0.014 (0.001) | 0.012 · 0.009 | 0.26 | 0.67 / 1.22 |
+| weighted | 62 / 54 / 54 · 73 / 78 / 68 | 0.024 (0.002) · 0.020 (0.002) | 0.017 · 0.015 | 0.26 | 0.67 / 1.24 |
+| mixed, consistent-selection targets | 44 / 45 / 39 · 48 / 45 / 43 | 0.020 (0.002) · 0.020 (0.002) | 0.015 · 0.017 | 0.26 | 0.65 / 1.23 |
+| mixed, BR value targets (S7f) | 55 / 47 / 45 · 55 / 46 / 51 | 0.019 (0.002) · 0.014 (0.001) | 0.014 · 0.009 | 0.26 · 0.27 | 0.66 / 1.21 |
+
+**Leduc findings.**
+- **Search-context training lowers acceptance by about 10×** (0.17 → 0.02) on training, held-out, test and S6 benchmark contexts alike. The work-weighted acceptance falls from 0.03–0.06 to 0.002.
+- **It degrades equilibrium play by two orders of magnitude**: 45–80 mBB mixed, 170–350 mBB search-only, against 0.2 mBB.
+- **The equilibrium-only arm keeps both** (0.26–0.57 mBB, acceptance 0.17). Rare-type weighting, consistent-selection targets and BR value targets change nothing.
+- **First recipe** (one batch per fit, lr 1e-4): the same collapse, archived in `s7b/recipe-v1/`.
+
+**Diagnosis** (`selection_diagnostic.py`, `s7b/selection-leduc.json`, `s7b/memorize-leduc.json`).
+- **Imitation improves but acceptance does not.** The imitation loss falls 5–8× and generalizes (train = held-out):
+  - boundary rows 1.42 → 0.29 nats;
+  - rows 1–3 levels deeper 0.7–1.0 → 0.12–0.14.
+
+  The held-out median gap even falls (0.32 → 0.26 BB), yet acceptance collapses. A smaller average KL to the solver's target buys no exact-gap acceptance: τ requires every reached row of the continuation to be accurate.
+- **Memorization.** 40 contexts fitted to KL 0.007 nats still give a median gap of 0.20 BB at those very contexts, and 7.5% acceptance. Fitting only their boundary rows (KL 0.0014) gives 0.47 BB.
+- **Not target discontinuity.** Nearby contexts (ranges within TV 0.02) have targets within TV 0.024 on average (q90 0.043). Consistent-selection targets, warm-started from the reference equilibrium, are equally continuous and train no better.
+- **Why the frozen network passes 17%.** It is accepted almost only in late, near-equilibrium contexts, where its own equilibrium family applies (S6). Imitation replaces that family by an average over the solver's per-context selections and loses those acceptances.
+
+**LD6 results** (seeds 0 / 42; units ±1 per game, milli-units for play):
+
+| Arm | Equilibrium play: teacher / own / learned | Held-out acceptance (work-weighted) | Benchmark | Held-out gap q50 | Value error, regular / tiny / zero types | Held-out obs 2 / obs 4 acceptance |
+| --- | --- | --- | --- | --- | --- | --- |
+| original | 0.144 / 0.144 / 0.146 · 0.144 / 0.144 / 0.143 | 0.506 (0.020) · 0.494 (0.021) | 0.467 · 0.455 | 0.0035 · 0.015 | 0.157 / 0.134 / 0.160 | 0 / 0 |
+| eq | 12.9 / 12.2 / 11.3 · 12.1 / 13.7 / 8.7 | 0.181 (0.000) · 0.322 (0.007) | 0.159 · 0.325 | 0.11 · 0.12 | 0.30 / 0.17 / 0.34 | 0 / 0 |
+| search (seed 0) | 167 / 177 / 173 | 0.415 (**0.036**) | 0.380 | 0.012 | **0.047** / 0.112 / 0.051 | 0 / 0 |
+| mixed | 14.2 / 14.3 / 12.9 · 17.9 / 15.6 / 11.9 | 0.234 (0.009) · 0.237 (0.001) | 0.212 · 0.194 | 0.022 · 0.038 | 0.070 / 0.125 / 0.072 | 0 / 0 |
+| weighted | 11.3 / 9.3 / 9.1 · 25.8 / 21.7 / 20.8 | 0.225 (0.004) · 0.325 (0.009) | 0.188 · 0.290 | 0.029 · 0.038 | 0.071 / 0.133 / 0.081 | 0 / 0 |
+| mixed, BR values | 14.4 / 14.5 / 13.1 · 17.9 / 15.6 / 11.9 | 0.231 (0.008) · 0.237 (0.001) | 0.214 · 0.203 | 0.022 · 0.038 | 0.070 / 0.125 / 0.072 | 0 / 0 |
+
+**LD6 findings.**
+- **The context-weighted acceptance falls** (0.50 → 0.18–0.42), but the search-only arm raises the work-weighted acceptance from 0.020 to 0.036. That is its only gain, and it costs 1,200× worse equilibrium play (0.14 → 170 milli).
+- **No network is ever accepted at obs 2 or obs 4**, the subtrees that carry LD6's corrective work. The work-weighted acceptance stays below 4% everywhere.
+- **The value head does improve on search contexts:** the regular-type error halves (0.157 → 0.070) and the zero-range error halves (0.160 → 0.072).
+- **Even the eq arm degrades LD6 play** (0.14 → 9–14 milli). It retrains on the reference equilibrium at lr 1e-3, its belief loss rises to 0.06–0.11, and play is measured at the checkpoint's own teacher contexts, which no longer match.
+
+**S7b conclusion.**
+- **Changing the data distribution alone does not make the frozen architecture's reconstructions acceptable at search contexts.** This holds within the fixed architecture, recipe family and matched compute.
+- **Search-context training trades equilibrium play** (two to three orders of magnitude worse) for better values and lower average imitation loss. It does not deliver exact-gap acceptance, the quantity that saves corrective work.
+- **This is a negative result for S7's premise as tested here.** It is retained, together with its diagnosis: average imitation is the wrong objective for exact acceptance.
+
+**Compute and storage.**
+- Training: about 200 s per Leduc arm and 270–390 s per LD6 arm, single-threaded, up to three in parallel.
+- Checkpoints: state dicts only, float64, gzip. 0.80 MB (Leduc) and 2.6 MB (LD6) each; 21 checkpoints, 32 MB.
+- The first recipe's checkpoints were deleted; their logs and evaluations are kept.
+
+### S7c. S6b benchmarks with the S7 networks (`s7_repeat.py`, `s7c/`)
+
+**Setting.**
+- The same S6b configurations (uniform start), fixed rule and τ = 1e-2. Exact checks and tolerances are unchanged.
+- The stored, cold and always-solve references are S6b's, which are network-independent.
+- Only the frozen network changes.
+- With the original networks the runs reproduce S6b exactly: e.g. Leduc d2 check 4.626 milli, recovered +0.72, as in S6b.
+
+**Leduc, check mode** (histories ÷ cold; "recovered" = the share of the stored-continuation saving recovered without any stored continuation):
+
+| Network | round | d2 | d4 | d5 |
+| --- | --- | --- | --- | --- |
+| original, seed 0 | 0.97 (+0.15) | 0.83 (+0.72) | 0.94 (+0.21) | 0.78 (+0.63) |
+| original, seed 42 | 0.97 (+0.17) | 0.93 (+0.31) | 0.93 (+0.24) | 0.78 (+0.63) |
+| eq, seed 0 | 0.97 (+0.17) | 0.88 (+0.51) | 0.95 (+0.18) | 0.77 (+0.64) |
+| mixed, seed 0 / 42 | 1.02 (−0.08) · 1.02 (−0.08) | 1.01 (−0.06) · 1.01 (−0.06) | 1.01 (−0.02) · 1.02 (−0.09) | 1.02 (−0.07) · 0.99 (+0.03) |
+| weighted, seed 0 | 1.02 (−0.08) | 1.01 (−0.06) | 1.01 (−0.04) | 1.02 (−0.05) |
+| mixed, BR values, seed 0 | 1.02 (−0.08) | 1.01 (−0.06) | 1.01 (−0.05) | 1.00 (−0.01) |
+
+**Leduc observations.**
+- **The search-trained networks accept almost nothing.** Their acceptance is 0–4% in the last half of the run, against 9–44% for the original networks, so they recover none of the stored-continuation advantage.
+- **Exhaustion and value mode.** Exhausted continuations stay rare: at most 14 of 55,296, with residual ≤ 0.015. Value mode is never usable with any network.
+- **Compact deployment (S6c checks).** Every deployment is post-checked: neural + LP excess ≤ 4e-14 and below the certificate. The uncorrected neural continuation of the search-trained networks is more exploitable than the original's at the deployed ranges: Leduc d2 44–53 mBB against 11.
+
+**LD6** (histories ÷ S6 cold, with recovered shares; S6 stored is 0.06 (d2) and 0.09 (d4) of cold):
+
+| Network | d2 check | d2 values (with warm start) | d4 check | d4 values |
+| --- | --- | --- | --- | --- |
+| original, seed 0 | 0.91 (+0.09) | 1.11 (−0.12) | 1.00 (+0.00) | 1.08 (−0.09) |
+| original, seed 42 | 0.90 (+0.11) | 1.13 (−0.14) | 1.01 (−0.02) | 1.03 (−0.03) |
+| eq, seed 0 | 1.02 (−0.02) | 0.90 (+0.10) | 1.04 (−0.04) | 1.00 (−0.00) |
+| mixed, seed 0 | 0.94 (+0.06) | **0.80 (+0.21)** | 1.03 (−0.04) | 1.09 (−0.10) |
+| weighted, seed 0 | 0.94 (+0.06) | 0.91 (+0.10) | 1.04 (−0.04) | 1.09 (−0.10) |
+| mixed, BR values, seed 0 | 0.95 (+0.05) | 0.82 (+0.19) | 1.03 (−0.04) | 1.09 (−0.10) |
+| search, seed 0 | 0.90 (+0.11) | 1.09 (−0.10; 57 exhausted) | 1.02 (−0.02) | **0.81 (+0.21)** |
+
+**LD6 observations.**
+- **Check mode never recovers more than +0.11 with any network**, because obs 2 and obs 4 are never accepted.
+- **The gains come from the warm start, not from acceptance.** Value mode also warm-starts the corrective solve from the network's policy (S6 "init"), and almost no value is ever accepted (0–2 of 320–640). With the search-trained networks this warm start does recover work:
+  - +0.21 with mixed at d2, and +0.21 with search at d4;
+  - the original network's warm start costs work instead (−0.09 to −0.14).
+
+  The search-trained policies are closer to the corrective solution even when they are not accepted. S7e separates this effect.
+- **Exhaustion.** A few corrective solves exhaust their budget (up to 57 at LD6 d2 with the search network, residual ≤ 0.015). They are recorded and used, as under the S4 rule.
+- **Compact deployment** (neural + LP, running commitments) stays exactly safe: excess ≤ 2e-12 and below the certificate in every run. The uncorrected neural continuation at LD6 d4 improves from 6.05 to 4.85–4.90 milli with the trained networks, against an oracle of 4.69–4.75.
+
+**S7c finding.**
+- **The primary target is not met.** No S7 network recovers the stored-continuation work advantage without full continuation tables.
+- **Exact acceptance at the expensive LD6 states stays at zero.**
+- **The only positive effect is indirect:** policies trained on search contexts are better warm starts for the corrective solve (LD6 +0.21; Leduc k = 4 compatible start, S7e). That is 21% of the reuse advantage at best, against S4's stored continuation.
+
+### S7d. Recursive correction feasibility (`window.hpp`, `ns.window_correct`, `window_correction.py`, `s7d/window-*.json`)
+
+**Prototype: a window corrector (`WindowSolver<R, M>`).**
+- **Forest.** Rooted at the boundary state's hidden histories, with entry ranges per root type. It is cut at an inner horizon k public decision levels below the boundary.
+- **Solve.** Unchanged PDCFR+ runs on the window rows. The inner boundary is valued at every seat update by the network's value head at the window's current ranges: one batched provider call, the S1 contract.
+- **Below the window.** The network reconstructs the continuation at the inner ranges of the window's average policy.
+- **Acceptance stays exact.** The composed continuation is accepted only by the exact typed best-response check over the full subtree (`Local.check`).
+- **Budget.** Restarts with doubled budgets (n0, 2·n0, …, maximum) until accepted, at most twice the final budget's work.
+- **Reference.** The exact full-subtree corrective solve of S3–S6.
+- **Interfaces for S8.** The forest gains a `root_type` per boundary type, so nested forests can carry entry ranges. `WindowSolver` takes a horizon and a provider and exposes its policy and its inner states with their ranges.
+- **Exactness limit (tested).** With no inner cut (`inner = 'full'`), the window solve equals the exact corrective solve bitwise (Leduc and LD6).
+
+**Results** (held-out contexts whose network candidate fails; inner horizon k levels below the boundary; histories include the window solves and every exact check):
+
+| Game, state | Network | Inner horizon | Exact accepted | Window accepted | Window gap q50 | Window ÷ exact histories |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Leduc d2 (all states) | original · mixed | +2 | 1.00 | 0.13 · 0.00 | 0.97 · 0.057 | 5.5 · 6.3 |
+| Leduc d2 | original · mixed | +3 | 1.00 | 0.25 · **0.42** | 0.11 · 0.038 | 3.7 · 3.3 |
+| Leduc round | original · mixed | +2 | 1.00 | 0.00 · 0.00 | 0.61 · 0.39 | 4.2 |
+| LD6 obs 2 (d2) | original · mixed | +2 / +3 | 1.00 | **0.00** | 0.04–0.13 | 0.12–0.13 |
+| LD6 obs 4 (d4) | original · mixed | +2 / +3 | 1.00 | **0.00** | 0.06–0.13 | 0.18–0.24 |
+
+**Storage, kept separate** (bytes, largest case; float64; procedural topology excluded on both sides):
+
+| Item | Leduc d2 (+3) | LD6 obs 2 (+2) | LD6 obs 4 (+2) |
+| --- | ---: | ---: | ---: |
+| Persistent strategic storage | 0 (both correctors are transient per evaluation) | 0 | 0 |
+| Exact corrector: 4 PDCFR+ tables + policy + q + weights of the full subtree | 18.7 KiB | 752 KiB | 528 KiB |
+| Window corrector: tables + scratch of the window | 10.8 KiB | 25.0 KiB | 61.8 KiB |
+| Reconstruction buffer + composed continuation (full subtree) | 4.4 KiB | 213 KiB | 148 KiB |
+| Exact check accumulators (full subtree) | 2.7 KiB | 107 KiB | 75 KiB |
+| Inference workspace (largest forward) | 72.5 KiB | 595 KiB | 357 KiB |
+| Network parameters | 822 KiB | 2.6 MiB | 2.6 MiB |
+
+**S7d findings.**
+- **The window corrector cuts the allocated solver storage by 1.7–30×** (LD6 obs 2: 25 KiB against 752 KiB). It cuts the solve's history work by 4–8× on LD6 (0.12–0.24 of the exact correction, including the exact checks).
+- **No LD6 window correction is accepted** (median gap 0.04–0.13 against τ = 1e-2). The network's typed values at the inner boundary are the binding error, the S6/S7b value-head error at search ranges.
+- **In Leduc** the windows cost 3–6× the exact work: restarts plus a full exact check per attempt. They are accepted in 13–42% of the cases at +3 and never at the round cut.
+- **No bounded-memory claim is made.**
+  - Total accounting does not support it. Accepting a window requires the exact check over the full subtree, and both the composed continuation and the check's accumulators are Θ(rows of the subtree).
+  - Summed without the network, the window path's peak (window + buffers + workspace) is 940 KiB against 752 KiB for the exact corrector on LD6 obs 2. Without the inference workspace it is 345 KiB, a 2.2× constant factor.
+  - The network itself (2.6 MiB) exceeds both.
+- **What a bounded-memory version would need** (left to S8): a streaming exact check that evaluates the composed continuation public state by public state, keeping only the path, and generates the network's continuation on the fly.
+
+### S7e. Optimizer-compatible warm starts (`warm_starts.py`, `s7e/warm-*.json`, `s7c/*-warm.json`)
+
+**Setting.**
+- PDCFR+ is unchanged. Only the initial state of the fresh corrective nested solve differs.
+- **Offline.** Held-out S7a contexts where the network's candidate π fails the exact check (initial gap > τ). The corrective solve uses the S4 fixed rule: checks at n0, 2·n0, … up to 256 iterations (LD6: n0 = 4, at most 32), τ = 1e-2.
+- **Variants.** Each solve starts from one of five states:
+  - cold;
+  - policy (S6 "init"): current = π;
+  - compat-k, k = 1, 4, 16: current = π, regrets k·G(I)·π(·|I) and the iteration clock offset by k. G(I) is the L1 instantaneous regret of row I under π at the context's ranges.
+- **Why the clock offset.** At clock 0 the PDCFR+ discount is d(0) = 0, so any initial regret is erased by the first update.
+- **Separating the two qualities.** The initial gap measures equilibrium-policy accuracy. The work to acceptance (nested history visits, including compat's extra typed pass per seat) measures optimizer-state quality. To separate them, π also comes from a controlled source: the exact target continuation mixed with uniform (λ = 0.02, 0.1).
+- **In search** (`s7_repeat.py --modes init,compat4,compat16 --suffix=-warm`): the S6b configurations with the network's candidate as the warm start of every corrective solve (`adaptive` keys `regret_scale`, `clock`), at the same τ.
+
+**Initialization conditions.**
+
+| Variant | Initial current | Regrets | Innovation | Average | Clock | Nonnegative regrets | Zero initial average | Discount-clock consistency | Covered by the PDCFR+ convergence analysis |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cold | uniform | 0 | 0 | 0 | 0 (t = 1, 2, …) | yes | yes | yes | yes (the standard fresh start) |
+| policy (S6 init) | π | 0 | 0 | 0 | 0 | yes | yes | yes | Formally yes: it is cold with a different first iterate, which the bound does not depend on. Its regrets carry no information about π, so π is forgotten after one update. |
+| compat-k | π | k·G(I)·π(·\|I) | 0 | 0 | k (t = k + 1, …) | yes | yes | **no**: the regrets claim k iterations of history that never happened, and the discounts d(k), d(k + 1), … weight a fabricated sum | **no**: the bound assumes regrets accumulated by the solver's own iterations from zero at t = 1. No guarantee is claimed; the exact acceptance check is the only safeguard. |
+| learned regret or innovation | – | – | – | – | – | – | – | – | **Not done.** Regret and innovation are trajectory- and clock-dependent optimizer state, not functions of (public state, ranges). The S7a targets store only converged averages and values. A head predicting that state would need targets from snapshots of nested solves at stated clocks: a new dataset and architecture, outside S7's constraints. Compat-k is the cheapest optimizer-consistent construction from the existing policy head. |
+
+**The never-accept limit is kept and tested** (`test_s7`): with tolerance 0, every warm-started solve, offline (policy and compat-16) and in search (compat-16), runs to its maximum and nothing is accepted. A warm start never changes how a result is accepted or used, and with `regret_scale` 0 and `clock` 0 the search reproduces S6's policy init bitwise.
+
+**Offline results** (work relative to cold, summed over contexts; solves that end exhausted, i.e. gap > τ at the maximum, in brackets; cold is never exhausted):
+
+| Game, cut | Initial policy | Contexts | Initial gap q50 | Policy only (S6) | Compat k = 1 | k = 4 | k = 16 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leduc (4 cuts) | original network | 240 | 0.31 BB (q90 2.0) | 1.03 | 1.08 | 1.15 (3) | **1.96 (27)** |
+| Leduc | mixed network | 240 | 0.17 BB (q90 0.72) | 1.18 | 1.17 | **0.92** | 1.20 (4) |
+| Leduc | target + 2% uniform | 240 | 0.031 BB | 1.16 | 1.16 | 1.05 | **0.84** |
+| Leduc | target + 10% uniform | 240 | 0.17 BB | 1.13 | 1.07 | 0.94 | **0.74** |
+| LD6 d2 (obs 2) | original network | 60 | 0.39 | 1.08 | **0.66 (3)** | 0.99 (14) | 1.12 (58) |
+| LD6 d2 | target + 2% uniform | 60 | 0.023 | 1.10 (**46**) | 0.75 | 0.48 | **0.46** |
+| LD6 d2 | target + 10% uniform | 60 | 0.12 | 1.10 (1) | 0.77 (10) | 0.49 | **0.35** |
+| LD6 d4 (obs 4) | original network | 60 | 0.19 | 0.98 | 0.74 | 0.70 | **0.65** |
+| LD6 d4 | target + 2% uniform | 60 | 0.012 | 1.00 | 0.87 | 0.71 | **0.23** |
+| LD6 d4 | target + 10% uniform | 60 | 0.062 | 1.00 | 0.87 | 0.71 | **0.23** |
+
+**In search** (S6b configurations, seed 0; histories ÷ S6 cold; the share of S6's stored-continuation advantage recovered in brackets, as in S7c; deployed exploitability in milli; S6 cold deploys LD6 4.74 / 4.68, Leduc 5.84 / 5.75 / 21.9 / 16.5):
+
+| Game, cut | Network | Check (cold correction) | Policy init (S6) | Compat k = 4 | Compat k = 16 |
+| --- | --- | --- | --- | --- | --- |
+| LD6 d2 | original | 0.91 (+0.09) | 1.02 | 0.85 (+0.16) | 1.05; **69 exhausted, 18.3 milli** |
+| LD6 d2 | mixed | 0.94 (+0.06) | 0.71 (+0.31) | **0.59 (+0.44)**; deploys **7.86 milli** | 0.64 (+0.39); 6 exhausted |
+| LD6 d4 | original | 1.00 | 1.00 | 0.73 (+0.30) | 0.58 (+0.46) |
+| LD6 d4 | mixed | 1.03 | 1.08 | 0.78 (+0.24) | **0.36 (+0.70)**; 4.93 milli |
+| Leduc round / d2 / d4 / d5 | original | 0.97 / 0.83 / 0.94 / 0.78 | 1.07 / 1.21 / 1.00 / 0.85 | 0.99 / 1.07 / 1.04 / 0.93 | 1.40 / 1.22 / 1.98 / 1.87; 2,214 / 351 / 3,597 / 1,357 exhausted |
+| Leduc round / d2 / d4 / d5 | mixed | 1.02 / 1.01 / 1.01 / 1.03 | 1.08 / 1.14 / 1.11 / 1.08 | **0.86 / 0.94 / 0.90** / 1.04 | 1.00 / 0.96 / 1.39 / 1.51; 43 / 57 / 390 / 173 exhausted |
+
+Every row is exact under the same rule: each evaluation is accepted at τ or, at the maximum, used and counted as exhausted (S5-0 semantics), exactly as in S4–S6.
+
+**S7e findings.**
+- **Policy-only warm starts (S6 init) do not help offline** (Leduc 1.03–1.21×, LD6 0.98–1.10×).
+  - The policy is forgotten after one update: d(0) = 0 erases the regrets and the next current policy is rebuilt from π's own instantaneous regrets.
+  - From a near-exact π this can be **worse than cold**. At LD6 d2 with target + 2% uniform, 46 of 60 policy-only solves exhaust 32 iterations that cold accepts: π's instantaneous regrets are near zero, so the second iterate follows their noise.
+  - The in-search exception (LD6 d2 mixed, 0.71) is one configuration of eight.
+- **Compatible regrets (compat-k) make π persist** (p ∝ k·G·π ∝ π). The saving grows with π's accuracy and with k:
+  - from target + 10% uniform: Leduc 0.74, LD6 0.35 (d2) and 0.23 (d4) at k = 16;
+  - from the networks' own candidates: best k = 4 in Leduc (mixed, 0.92), k = 1 at LD6 d2 (0.66) and k = 16 at LD6 d4 (0.65).
+- **The scale must match π's accuracy.** A strong prior on an inaccurate π is the worst case:
+  - offline, the original Leduc network with k = 16 needs 1.96× the work, with 11% exhausted, and LD6 d2 network k = 16 exhausts 58 of 60 solves;
+  - in search, k = 16 exhausts thousands of Leduc evaluations, and 69 at LD6 d2 with the original network, where the deployed exploitability rises to 18.3 milli.
+- **Equilibrium-policy accuracy and optimizer-state quality are different things.** Lower initial gaps do not imply less work, and they move in opposite directions under k when π is inaccurate.
+- **Primary S7c target, partly met through S7e.** With the search-trained (mixed) LD6 network, compat warm starts cut the corrective work to **0.36× (d4, k = 16)** and **0.59× (d2, k = 4)** of cold. That recovers **70% and 44% of S6's stored-continuation advantage** (S6 stored: 0.09 / 0.06 of cold), against at most +0.21 in S7c (values mode) and +0.11 in check mode. This combines S7b's training (the mixed network) with S7e's optimizer state: with the original network the best is 0.58 (d4, +0.46).
+- **Caveat.**
+  - At LD6 d2 mixed k = 4, every evaluation is accepted at τ, but the deployed exploitability after 32 outer rounds is 7.86 milli against 4.5–5.0 for the other modes.
+  - τ bounds each local conditional gap. It does not bound the outer trajectory, which changes with the selected ε-equilibria.
+  - A single seed is measured, so this is recorded and not explained away.
+- **Compat-k is outside the convergence analysis** (discount-clock consistency fails). Its use rests on the exact acceptance check alone.
+
+### S7f. Typed best-response value learning (`search_training.py` arm `mixed-br`, `search_evaluation.py`, `s7b/eval-*.json`)
+
+**Target semantics** (details in `docs/search-conditioned-nnue.md`). All values are per type t of seat s, conditional (counterfactual value ÷ counterfactual mass M_s(t)), in rule units, at the context's raw ranges rescaled per seat:
+- **Equilibrium (on-policy) values** `onpolicy`, the existing value semantics: both seats follow the target continuation.
+- **Typed best-response values** `br`: seat s best-responds, type by type, to the other seat's target continuation.
+  - This is S5's commitment semantics; S5 stores the counterfactual (mass-weighted) form.
+  - `br` ≥ `onpolicy` holds for every type with M_s(t) > 0, exactly and not only at equilibrium. It is tested on all S7a files: smallest difference −3e-15.
+  - Where M_s(t) = 0 both are undefined, stored as 0 and masked.
+- **How far apart the targets are.** At the targets' residual gaps (median ≤ 1e-5), BR − on-policy averages 2e-5 BB in Leduc and 1e-6 in LD6. The largest differences are 0.055 BB (Leduc d2) and 2e-4 (LD6 d2), at zero own-range types: an off-support type's value depends on which ε-equilibrium is selected.
+
+**Comparison.**
+- **As targets.** The `mixed-br` arm is the mixed arm with BR boundary value targets for the search rows; the equilibrium rows keep their on-policy targets. Compute and seeds are the same.
+- **As outputs.** Every network's value head is scored per type against both exact targets, by own-range class:
+  - regular;
+  - tiny (≤ 1e-6 × the seat's maximum: the rare-type control);
+  - zero, with M_s(t) > 0 (the zero-range control).
+- **Upper-bound violations.** A prediction below the exact BR value counts as an upper-bound violation. The rate and the mean shortfall over the violations are reported.
+
+**Results** (mean absolute error per type in rule units, Leduc BB and LD6 ±1; held-out split; seed 0 · seed 42):
+
+| Game | Network (value targets) | Error vs on-policy, regular | Error vs BR: regular | tiny | zero | Violation rate: regular | zero | Mean shortfall: regular | zero |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leduc | original (S6) | 0.81 · 0.80 | 0.81 · 0.80 | 1.07 · 1.07 | 1.52 · 1.56 | 0.55 · 0.58 | 0.71 · 0.71 | 0.50 · 0.54 | 1.22 · 1.27 |
+| Leduc | eq | 0.80 · 0.82 | 0.80 · 0.82 | 1.13 · 1.14 | 1.51 · 1.58 | 0.56 · 0.57 | 0.72 · 0.75 | 0.50 · 0.53 | 1.21 · 1.31 |
+| Leduc | mixed (on-policy) | 0.665 · 0.676 | 0.665 · 0.676 | 0.887 · 0.864 | 1.218 · 1.234 | 0.48 · 0.49 | 0.60 · 0.59 | 0.36 · 0.37 | 0.81 · 0.83 |
+| Leduc | **mixed-br (BR)** | 0.664 · 0.675 | 0.664 · 0.675 | 0.886 · 0.874 | 1.212 · 1.233 | 0.49 · 0.49 | 0.60 · 0.60 | 0.36 · 0.37 | 0.81 · 0.83 |
+| LD6 | original (S6) | 0.157 · 0.118 | 0.157 · 0.118 | 0.134 · 0.147 | 0.160 · 0.121 | 0.48 · 0.44 | 0.60 · 0.46 | 0.089 · 0.048 | 0.133 · 0.077 |
+| LD6 | eq | 0.300 · 0.252 | 0.300 · 0.252 | 0.168 · 0.199 | 0.341 · 0.298 | 0.55 · 0.52 | 0.70 · 0.62 | 0.19 · 0.15 | 0.31 · 0.23 |
+| LD6 | mixed (on-policy) | 0.070 · 0.072 | 0.070 · 0.072 | 0.125 · 0.127 | 0.072 · 0.079 | 0.38 · 0.42 | 0.52 · 0.48 | 0.021 · 0.027 | 0.042 · 0.045 |
+| LD6 | **mixed-br (BR)** | 0.070 · 0.072 | 0.070 · 0.072 | 0.125 · 0.127 | 0.072 · 0.079 | 0.38 · 0.41 | 0.52 · 0.48 | 0.021 · 0.027 | 0.042 · 0.045 |
+
+The benchmark split (S6's acceptance-test contexts, never trained on) gives the same picture: Leduc mixed-br 0.643 / 0.76 / 1.17 against mixed 0.643 / 0.76 / 1.18; LD6 0.069 / 0.124 / 0.055 for both. In search (S7c, values mode), mixed-br and mixed differ by at most 0.02 in work ÷ cold (Leduc 1.06–1.13 against 1.08–1.14; LD6 0.82 / 1.09 against 0.80 / 1.09). No value-head value passes the exact check in either: values used 0.
+
+**S7f findings.**
+- **BR and on-policy targets are interchangeable at these residuals.** They differ by 2e-5 on average, while the value heads err by 0.07 (LD6) to 0.66 BB (Leduc). The `mixed-br` networks differ from `mixed` in weight space but match it to within 0.01 in every class, both seeds, both games. Neither semantics is easier to learn.
+- **No upper-bound property, as either target or output.**
+  - Trained on BR targets, the network still falls below the exact BR value at 38–49% of regular types and 48–60% of zero-range types.
+  - The mean shortfall is 0.021–0.027 (LD6) and 0.36–0.37 BB (Leduc) at regular types, and twice that at zero-range types.
+  - A regression head is an unbiased estimate, not a bound. A margin that covered these shortfalls would be an empirical calibration, not a rigorous bound.
+- **Rare and zero-range types remain the weakest classes.**
+  - In Leduc, zero-range errors are 1.8–1.9× the regular error for every network, and tiny-range errors 1.3×.
+  - In LD6, the search-trained networks err 1.8× more at tiny types (mixed 0.125 against 0.070); the original does not (0.134 against 0.157).
+  - Search-context training reduces the zero-range error (Leduc 1.52 → 1.22, LD6 0.160 → 0.072) but leaves the tiny class almost unchanged in LD6 (0.134 → 0.125).
+- **Deployment rule.** No network value is used as a commitment or an accepted value anywhere in S7 (value-head values used: 0 in every S7c run).
+  - Any later use of typed BR outputs, e.g. as S5 commitments, must be post-checked exactly.
+  - The exact check that accepts a continuation (`Local.check`, `Search`'s acceptance) already returns its exact typed BR values (`values0/1`) at no extra cost. Those, not the network's, are what S5's commitments store.
+
+### S7 conclusion
+
+- **Data (S7a).** 34,780 contexts (26,529 Leduc, 8,251 LD6) with exact local targets (median residual ≤ 1e-5), split by trajectory, with the S6 acceptance-test trajectory held out. The S6 networks' candidates fail the exact check at 88–94% of the Leduc search contexts (65% at d5) and 24–43% of the LD6 ones; LD6 obs 4 always fails.
+- **Search-conditioned training (S7b) improves imitation, not acceptance.**
+  - Policy KL falls 1.42 → 0.29 at the boundary rows, and the LD6 value error halves (0.157 → 0.070).
+  - Held-out acceptance at τ = 1e-2 falls (Leduc 0.169 → 0.016–0.024; LD6 0.506 → 0.234–0.415), and play degrades.
+  - Even memorizing 40 contexts (KL 0.007) leaves the gap at 0.20, with 7.5% accepted. The exact conditional gap at τ demands a local accuracy that imitation of a selected ε-equilibrium does not deliver.
+  - This is a negative result for "train on the search distribution" as an acceptance lever.
+- **Benchmarks (S7c).** Without warm starts, the S7 networks recover at most 21% of S6's stored-continuation advantage (LD6 values mode), and none in Leduc. Deployment stays exact.
+- **Recursive correction (S7d).** A window corrector cuts allocated solver storage 1.7–30× but is never accepted on LD6, because the network's inner values are the binding error. Total memory does not support a bounded-memory claim. The interfaces (`WindowSolver`, per-type `root_type`) are ready for S8.
+- **Warm starts (S7e) are the one positive lever.** They combine a search-trained policy with optimizer-compatible regrets: the mixed LD6 network with compat warm starts recovers 70% (d4) and 44% (d2) of the stored-continuation advantage at unchanged τ. This lies outside the convergence analysis, and one run deploys a worse outer policy (7.86 against about 4.7 milli). Policy-only warm starts never help.
+- **BR values (S7f).** Typed best-response targets equal the on-policy targets to 2e-5 and train identical heads, with no upper-bound property (38–60% violations). Network values are never deployed without the exact check.
+
 ## Reproduce
 
 ```bash
@@ -1528,6 +1892,17 @@ python training/neural_deployment.py --input "$out/s6/s6b" --output "$out/s6/s6c
 python training/neural_scaling.py --input "$out/s6/s6b" --output "$out/s6/s6d/scaling.json"   # S6d (~3 min)
 python training/report_native_search_s6.py "$out"        # s6/report.md
 (cd training && python -m unittest test_s6)
+for c in round d2 d4 d5; do python training/search_contexts.py --game leduc --cut $c --output "$out/s7/s7a/leduc-$c.npz"; done   # S7a (~4 min)
+for c in d2 d4; do python training/search_contexts.py --game ld6 --cut $c --output "$out/s7/s7a/ld6-$c.npz"; done     # S7a LD6 (~3 h)
+for s in 0 42; do for a in eq search mixed weighted mixed-br; do python training/search_training.py --game leduc --seed $s --arm $a --output "$out/s7/s7b/leduc-$s-$a.pt.gz"; done; done   # S7b (LD6 likewise)
+for s in 0 42; do for a in original eq search mixed weighted mixed-br; do python training/search_evaluation.py --game leduc --seed $s --arm $a; done; done
+python training/selection_diagnostic.py; python training/selection_diagnostic.py --memorize
+for a in original eq mixed weighted mixed-br; do python training/s7_repeat.py --game leduc --seed 0 --arm $a --deploy; done   # S7c (LD6 likewise)
+for g in leduc ld6; do for a in original mixed; do python training/window_correction.py --game $g --arm $a --per-case 24; done; done   # S7d
+for g in leduc ld6; do python training/warm_starts.py --game $g --arm original; done; python training/warm_starts.py --game leduc --arm mixed   # S7e offline (LD6 ~15 min)
+for g in leduc ld6; do for a in original mixed; do python training/s7_repeat.py --game $g --seed 0 --arm $a --modes init,compat4,compat16 --suffix=-warm; done; done   # S7e in search
+python training/report_native_search_s7.py "$out"        # s7/report.md
+(cd training && python -m unittest test_s7)
 ```
 
 **Single runs.** For example: `python training/run_native_search.py --game leduc --horizon d4 --boundary nested --nested-iterations 256 --rounds 1024 --output /tmp/x.jsonl`. Deepening ladders use `--horizon d2,d4,full --reuse compatible --rounds 128`.

@@ -163,6 +163,7 @@ struct AnySearch {
     virtual void set_accumulation(const std::vector<std::uint8_t>& mask) = 0;
     virtual py::list commitments() = 0;
     virtual void set_neural(py::object fn) = 0;
+    virtual void set_observer(py::object fn) = 0;
     virtual py::list continuation_rows() = 0;
     virtual std::size_t neural_peak_bytes() = 0;
     virtual py::dict neural_log() = 0;
@@ -492,6 +493,38 @@ struct SearchImpl final : AnySearch {
         }
     }
 
+    // S7a: observer fn(queries) with the same query dicts as set_neural; its return value is ignored.
+    void set_observer(py::object fn) override {
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            auto& e = solver.evaluator();
+            if (fn.is_none()) {
+                e.set_observer({});
+                return;
+            }
+            const std::int64_t* rounds = nullptr;
+            (void)rounds;
+            e.set_observer([fn, &e](std::span<NeuralQuery> queries) {
+                py::gil_scoped_acquire gil;
+                py::list items;
+                for (const auto& q : queries) {
+                    const auto& st = e.solver(static_cast<std::size_t>(q.state)).state();
+                    py::dict d;
+                    d["state"] = q.state;
+                    d["observation"] = st.observation;
+                    for (int s = 0; s < 2; ++s) {
+                        py::array_t<double> r(static_cast<py::ssize_t>(st.types[s]));
+                        std::copy_n(q.range[s], st.types[s], r.mutable_data());
+                        d[s == 0 ? "range0" : "range1"] = r;
+                    }
+                    items.append(d);
+                }
+                fn(items);
+            });
+        } else {
+            throw std::logic_error("observers need the nested boundary");
+        }
+    }
+
     py::list continuation_rows() override {
         py::list out;
         if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
@@ -642,6 +675,8 @@ void apply_adaptive(SearchConfig& cfg, const py::dict& d) {
         else if (key == "neural_init") cfg.neural_init = v.cast<bool>();
         else if (key == "neural_values") cfg.neural_values = v.cast<bool>();
         else if (key == "forget") cfg.forget = v.cast<bool>();
+        else if (key == "regret_scale") cfg.neural_regret_scale = v.cast<double>();
+        else if (key == "clock") cfg.neural_clock = v.cast<int>();
         else throw std::invalid_argument("unknown adaptive setting " + key);
     }
 }
@@ -694,11 +729,152 @@ private:
     std::unique_ptr<AnySearch> impl_;
 };
 
+template <GameRules R>
+std::size_t boundary_index(const Forest<R>& prefix, std::int32_t observation, const Array& range0, const Array& range1) {
+    std::size_t b = 0;
+    while (b < prefix.boundary().size() && prefix.boundary()[b].observation != observation) ++b;
+    if (b == prefix.boundary().size()) throw std::invalid_argument("observation is not a boundary state");
+    const auto& st = prefix.boundary()[b];
+    if (range0.size() != st.types[0] || range1.size() != st.types[1])
+        throw std::invalid_argument("ranges must have one entry per boundary type");
+    return b;
+}
+
+
+// S7: exact local checks and solves at arbitrary ranges, with one forest and continuation solver per boundary state
+// kept for the object's lifetime (procedural topology; discovery is paid once).
+struct AnyLocal {
+    virtual ~AnyLocal() = default;
+    virtual py::dict check(std::int32_t observation, const Array& r0, const Array& r1, const Array& policy) = 0;
+    virtual py::dict solve(std::int32_t observation, const Array& r0, const Array& r1, int iterations, double tolerance,
+                           int check, const std::optional<Array>& init, double regret_scale, std::int64_t clock) = 0;
+    virtual py::list rows() = 0;
+};
+
+template <GameRules R>
+struct LocalImpl final : AnyLocal {
+    LocalImpl(std::shared_ptr<GameData<R>> g, Horizon h) : data(std::move(g)), prefix(Forest<R>::prefix(data->game, std::move(h))) {
+        solvers.resize(prefix.boundary().size());
+    }
+    std::shared_ptr<GameData<R>> data;
+    Forest<R> prefix;
+    std::vector<std::unique_ptr<ContinuationSolver<R, false>>> solvers;
+
+    ContinuationSolver<R, false>& at(std::int32_t observation, const Array& r0, const Array& r1) {
+        const std::size_t b = boundary_index(prefix, observation, r0, r1);
+        if (!solvers[b]) {
+            solvers[b] = std::make_unique<ContinuationSolver<R, false>>(prefix, b);
+            solvers[b]->set_oracle(false);
+        }
+        return *solvers[b];
+    }
+    py::dict outputs(ContinuationSolver<R, false>& solver) {
+        py::dict d;
+        const auto& st = solver.state();
+        std::vector<double> on[2] = {std::vector<double>(static_cast<std::size_t>(st.types[0])),
+                                     std::vector<double>(static_cast<std::size_t>(st.types[1]))};
+        solver.onpolicy_values(on[0].data(), on[1].data());
+        for (int s = 0; s < 2; ++s) {
+            const auto t = static_cast<py::ssize_t>(st.types[s]);
+            d[s == 0 ? "values0" : "values1"] = numpy(solver.values(s).data(), {t});
+            d[s == 0 ? "best0" : "best1"] = numpy(solver.best(s).data(), {t});
+            d[s == 0 ? "onpolicy0" : "onpolicy1"] = numpy(on[s].data(), {t});
+            d[s == 0 ? "mass0" : "mass1"] = numpy(solver.mass(s).data(), {t});
+        }
+        d["gap"] = solver.gap();
+        return d;
+    }
+    py::dict check(std::int32_t observation, const Array& r0, const Array& r1, const Array& policy) override {
+        auto& solver = at(observation, r0, r1);
+        const std::size_t w = static_cast<std::size_t>(data->game.width());
+        if (static_cast<std::size_t>(policy.size()) != solver.forest().rows() * w) throw std::invalid_argument("policy shape");
+        Work work;
+        {
+            py::gil_scoped_release release;
+            solver.candidate(policy.data(), r0.data(), r1.data(), work);
+        }
+        auto d = outputs(solver);
+        d["histories"] = work.provisional_histories;
+        return d;
+    }
+    py::dict solve(std::int32_t observation, const Array& r0, const Array& r1, int iterations, double tolerance, int check,
+                   const std::optional<Array>& init, double regret_scale, std::int64_t clock) override {
+        auto& solver = at(observation, r0, r1);
+        const std::size_t w = static_cast<std::size_t>(data->game.width());
+        const std::size_t n = solver.forest().rows();
+        Work work;
+        double initial = std::numeric_limits<double>::quiet_NaN();
+        if (init) {
+            if (static_cast<std::size_t>(init->size()) != n * w) throw std::invalid_argument("init shape");
+            initial = solver.candidate(init->data(), r0.data(), r1.data(), work);
+        }
+        const std::uint64_t pre = work.provisional_histories;
+        const WarmStart warm{init ? init->data() : nullptr, regret_scale, clock};
+        const int chunk = check > 0 ? check : 16;
+        {
+            py::gil_scoped_release release;
+            solver.solve_adaptive(r0.data(), r1.data(), iterations, tolerance > 0. ? chunk : std::numeric_limits<int>::max(),
+                                  chunk, [&] { return tolerance > 0. && solver.gap() <= tolerance; }, work, true, &warm);
+        }
+        auto d = outputs(solver);
+        d["policy"] = numpy(solver.policy().data(), {static_cast<py::ssize_t>(n), static_cast<py::ssize_t>(w)});
+        d["initial_gap"] = initial;
+        d["initial_histories"] = pre;
+        d["iterations"] = solver.iterations();
+        d["accepted_early"] = solver.accepted_early();
+        d["work"] = work_dict(work);
+        return d;
+    }
+    py::list rows() override {
+        py::list out;
+        for (std::size_t b = 0; b < prefix.boundary().size(); ++b) {
+            if (!solvers[b]) {
+                solvers[b] = std::make_unique<ContinuationSolver<R, false>>(prefix, b);
+                solvers[b]->set_oracle(false);
+            }
+            py::dict d;
+            d["observation"] = prefix.boundary()[b].observation;
+            d["rows"] = solvers[b]->forest().global_of();
+            d["histories"] = solvers[b]->forest().histories();
+            out.append(d);
+        }
+        return out;
+    }
+};
+
+class Local {
+public:
+    Local(const std::string& name, const py::object& horizon) {
+        impl_ = std::visit(
+            [&](const auto& g) -> std::unique_ptr<AnyLocal> {
+                using R = typename std::decay_t<decltype(*g)>::Rules;
+                return std::make_unique<LocalImpl<R>>(g, parse_horizon(g->game, horizon));
+            },
+            game_named(name));
+    }
+    AnyLocal& impl() { return *impl_; }
+
+private:
+    std::unique_ptr<AnyLocal> impl_;
+};
+
 }  // namespace
 
 PYBIND11_MODULE(negamix_search, m) {
     m.doc() = "Native depth-limited recursive PDCFR+ search with exact boundaries";
 
+    py::class_<Local>(m, "Local")
+        .def(py::init<const std::string&, const py::object&>(), py::arg("game"), py::arg("horizon"))
+        .def("check", [](Local& l, std::int32_t o, const Array& r0, const Array& r1, const Array& p) { return l.impl().check(o, r0, r1, p); })
+        .def("solve",
+             [](Local& l, std::int32_t o, const Array& r0, const Array& r1, int iterations, double tolerance, int check,
+                const std::optional<Array>& init, double regret_scale, std::int64_t clock) {
+                 return l.impl().solve(o, r0, r1, iterations, tolerance, check, init, regret_scale, clock);
+             },
+             py::arg("observation"), py::arg("range0"), py::arg("range1"), py::arg("iterations") = 256,
+             py::arg("tolerance") = 0., py::arg("check") = 0, py::arg("init_policy") = py::none(),
+             py::arg("regret_scale") = 0., py::arg("clock") = 0)
+        .def("rows", [](Local& l) { return l.impl().rows(); });
     py::class_<Search>(m, "Search")
         .def(py::init<const std::string&, const std::string&, const py::object&, const std::string&,
                       const std::optional<Array>&, int, double, int, bool, double, const std::optional<py::dict>&>(),
@@ -734,6 +910,7 @@ PYBIND11_MODULE(negamix_search, m) {
         .def("set_accumulation", [](Search& s, const std::vector<std::uint8_t>& mask) { s.impl().set_accumulation(mask); })
         .def("commitments", [](Search& s) { return s.impl().commitments(); })
         .def("set_neural", [](Search& s, py::object fn) { s.impl().set_neural(std::move(fn)); })
+        .def("set_observer", [](Search& s, py::object fn) { s.impl().set_observer(std::move(fn)); })
         .def("continuation_rows", [](Search& s) { return s.impl().continuation_rows(); })
         .def("neural_peak_bytes", [](Search& s) { return s.impl().neural_peak_bytes(); })
         .def("neural_log", [](Search& s) { return s.impl().neural_log(); })
@@ -999,4 +1176,199 @@ PYBIND11_MODULE(negamix_search, m) {
         },
         py::arg("game"), py::arg("horizon"), py::arg("observation"), py::arg("range0"), py::arg("range1"),
         py::arg("iterations") = 256, py::arg("tolerance") = 0., py::arg("check") = 0, py::arg("topology") = "procedural");
+
+    // ---------------------------------------------------------------- S7: local targets, exact checks, windows
+    // local_solve: one nested PDCFR+ solve of a boundary state's continuation at given ranges (target generation and
+    // S7e warm starts). init_policy: local rows x width (the S6/S7e initial current policy); regret_scale / clock: S7e
+    // compatible regrets and clock offset. Returns the local policy and its global rows, the exact conditional gap, the
+    // typed best-response values (values*), on-policy typed values (onpolicy*), masses, the initial policy's gap.
+    m.def(
+        "local_solve",
+        [](const std::string& name, const py::object& horizon, std::int32_t observation, const Array& range0,
+           const Array& range1, int iterations, double tolerance, int check, const std::string& topology,
+           const std::optional<Array>& init_policy, double regret_scale, std::int64_t clock) {
+            return std::visit(
+                [&](const auto& g) -> py::dict {
+                    using R = typename std::decay_t<decltype(*g)>::Rules;
+                    auto prefix = Forest<R>::prefix(g->game, parse_horizon(g->game, horizon));
+                    const std::size_t b = boundary_index(prefix, observation, range0, range1);
+                    py::dict d;
+                    auto run = [&](auto& solver) {
+                        const std::size_t w = static_cast<std::size_t>(g->game.width());
+                        const std::size_t rows = solver.forest().rows();
+                        Work work;
+                        double initial = std::numeric_limits<double>::quiet_NaN();
+                        if (init_policy) {
+                            if (static_cast<std::size_t>(init_policy->size()) != rows * w) throw std::invalid_argument("init shape");
+                            initial = solver.candidate(init_policy->data(), range0.data(), range1.data(), work);
+                        }
+                        const WarmStart warm{init_policy ? init_policy->data() : nullptr, regret_scale, clock};
+                        const int chunk = check > 0 ? check : 16;
+                        {
+                            py::gil_scoped_release release;
+                            solver.solve_adaptive(range0.data(), range1.data(), iterations,
+                                                  tolerance > 0. ? chunk : std::numeric_limits<int>::max(), chunk,
+                                                  [&] { return tolerance > 0. && solver.gap() <= tolerance; }, work, true,
+                                                  &warm);
+                        }
+                        const auto& st = solver.state();
+                        std::vector<double> on[2] = {std::vector<double>(static_cast<std::size_t>(st.types[0])),
+                                                     std::vector<double>(static_cast<std::size_t>(st.types[1]))};
+                        solver.onpolicy_values(on[0].data(), on[1].data());
+                        for (int s = 0; s < 2; ++s) {
+                            const auto t = static_cast<py::ssize_t>(st.types[s]);
+                            d[s == 0 ? "values0" : "values1"] = numpy(solver.values(s).data(), {t});
+                            d[s == 0 ? "onpolicy0" : "onpolicy1"] = numpy(on[s].data(), {t});
+                            d[s == 0 ? "mass0" : "mass1"] = numpy(solver.mass(s).data(), {t});
+                            d[s == 0 ? "channels0" : "channels1"] = st.channel_of_type[s];
+                        }
+                        d["policy"] = numpy(solver.policy().data(), {static_cast<py::ssize_t>(rows), static_cast<py::ssize_t>(w)});
+                        d["rows"] = solver.forest().global_of();
+                        d["gap"] = solver.gap();
+                        d["initial_gap"] = initial;
+                        d["iterations"] = solver.iterations();
+                        d["accepted_early"] = solver.accepted_early();
+                        d["work"] = work_dict(work);
+                    };
+                    if (topology == "materialized") {
+                        ContinuationSolver<R, true> solver(prefix, b);
+                        run(solver);
+                    } else {
+                        ContinuationSolver<R, false> solver(prefix, b);
+                        run(solver);
+                    }
+                    return d;
+                },
+                game_named(name));
+        },
+        py::arg("game"), py::arg("horizon"), py::arg("observation"), py::arg("range0"), py::arg("range1"),
+        py::arg("iterations") = 256, py::arg("tolerance") = 0., py::arg("check") = 0, py::arg("topology") = "procedural",
+        py::arg("init_policy") = py::none(), py::arg("regret_scale") = 0., py::arg("clock") = 0);
+
+    // check_continuation: the exact typed best-response check of a given continuation (local rows x width) at given
+    // ranges: conditional gap, typed best-response values, on-policy values, masses, and the check's working set.
+    m.def(
+        "check_continuation",
+        [](const std::string& name, const py::object& horizon, std::int32_t observation, const Array& range0,
+           const Array& range1, const Array& policy, const std::string& topology) {
+            return std::visit(
+                [&](const auto& g) -> py::dict {
+                    using R = typename std::decay_t<decltype(*g)>::Rules;
+                    auto prefix = Forest<R>::prefix(g->game, parse_horizon(g->game, horizon));
+                    const std::size_t b = boundary_index(prefix, observation, range0, range1);
+                    py::dict d;
+                    auto run = [&](auto& solver) {
+                        const std::size_t w = static_cast<std::size_t>(g->game.width());
+                        if (static_cast<std::size_t>(policy.size()) != solver.forest().rows() * w) throw std::invalid_argument("policy shape");
+                        Work work;
+                        solver.candidate(policy.data(), range0.data(), range1.data(), work);
+                        const auto& st = solver.state();
+                        std::vector<double> on[2] = {std::vector<double>(static_cast<std::size_t>(st.types[0])),
+                                                     std::vector<double>(static_cast<std::size_t>(st.types[1]))};
+                        solver.onpolicy_values(on[0].data(), on[1].data());
+                        for (int s = 0; s < 2; ++s) {
+                            const auto t = static_cast<py::ssize_t>(st.types[s]);
+                            d[s == 0 ? "values0" : "values1"] = numpy(solver.values(s).data(), {t});
+                            d[s == 0 ? "best0" : "best1"] = numpy(solver.best(s).data(), {t});
+                            d[s == 0 ? "onpolicy0" : "onpolicy1"] = numpy(on[s].data(), {t});
+                            d[s == 0 ? "mass0" : "mass1"] = numpy(solver.mass(s).data(), {t});
+                        }
+                        d["gap"] = solver.gap();
+                        d["histories"] = work.provisional_histories;
+                        d["topology_bytes"] = solver.topology_bytes();
+                        d["scratch_bytes"] = solver.scratch_bytes();
+                        d["table_bytes"] = solver.strategic_bytes();
+                    };
+                    if (topology == "materialized") {
+                        ContinuationSolver<R, true> solver(prefix, b);
+                        solver.set_oracle(false);
+                        run(solver);
+                    } else {
+                        ContinuationSolver<R, false> solver(prefix, b);
+                        solver.set_oracle(false);
+                        run(solver);
+                    }
+                    return d;
+                },
+                game_named(name));
+        },
+        py::arg("game"), py::arg("horizon"), py::arg("observation"), py::arg("range0"), py::arg("range1"), py::arg("policy"),
+        py::arg("topology") = "procedural");
+
+    // window_correct (S7d prototype): PDCFR+ on the window of a boundary state's continuation above `inner` (a horizon,
+    // e.g. 'd4'), valued at the inner boundary by provider(queries) -> [(v0, v1)] (typed conditional values, native
+    // units), one call per seat update. Returns the window's average policy (local window rows x width), its global
+    // rows, the inner boundary states with their ranges under that policy, storage and work.
+    m.def(
+        "window_correct",
+        [](const std::string& name, const py::object& horizon, std::int32_t observation, const Array& range0,
+           const Array& range1, const py::object& inner, int iterations, py::object provider, const std::string& topology) {
+            return std::visit(
+                [&](const auto& g) -> py::dict {
+                    using R = typename std::decay_t<decltype(*g)>::Rules;
+                    auto prefix = Forest<R>::prefix(g->game, parse_horizon(g->game, horizon));
+                    const std::size_t b = boundary_index(prefix, observation, range0, range1);
+                    py::dict d;
+                    WindowProvider call = [&](std::span<WindowQuery> qs) {
+                        py::list items;
+                        for (const auto& q : qs) {
+                            py::dict x;
+                            x["observation"] = q.state->observation;
+                            x["channels0"] = q.state->channel_of_type[0];
+                            x["channels1"] = q.state->channel_of_type[1];
+                            for (int s = 0; s < 2; ++s) {
+                                py::array_t<double> r(static_cast<py::ssize_t>(q.state->types[s]));
+                                std::copy_n(q.range[s], q.state->types[s], r.mutable_data());
+                                x[s == 0 ? "range0" : "range1"] = r;
+                            }
+                            items.append(x);
+                        }
+                        py::list res = provider(items);
+                        if (res.size() != qs.size()) throw std::invalid_argument("one result per window query");
+                        for (std::size_t i = 0; i < qs.size(); ++i) {
+                            py::tuple t = res[i].cast<py::tuple>();
+                            for (int s = 0; s < 2; ++s) {
+                                auto v = t[s].cast<Array>();
+                                if (v.size() != qs[i].state->types[s]) throw std::invalid_argument("values shape");
+                                std::copy_n(v.data(), qs[i].state->types[s], qs[i].values[s]);
+                            }
+                        }
+                    };
+                    auto run = [&](auto& solver) {
+                        Work work;
+                        solver.solve(range0.data(), range1.data(), iterations, call, work);
+                        const std::size_t w = static_cast<std::size_t>(g->game.width());
+                        const std::size_t rows = solver.forest().rows();
+                        d["policy"] = numpy(solver.policy().data(), {static_cast<py::ssize_t>(rows), static_cast<py::ssize_t>(w)});
+                        d["rows"] = solver.forest().global_of();
+                        py::list innerl;
+                        for (const auto& q : solver.inner()) {
+                            py::dict x;
+                            x["observation"] = q.state->observation;
+                            x["channels0"] = q.state->channel_of_type[0];
+                            x["channels1"] = q.state->channel_of_type[1];
+                            for (int s = 0; s < 2; ++s)
+                                x[s == 0 ? "range0" : "range1"] = numpy(q.range[s], {static_cast<py::ssize_t>(q.state->types[s])});
+                            innerl.append(x);
+                        }
+                        d["inner"] = innerl;
+                        d["topology_bytes"] = solver.topology_bytes();
+                        d["strategic_bytes"] = solver.strategic_bytes();
+                        d["scratch_bytes"] = solver.scratch_bytes();
+                        d["provider_calls"] = solver.provider_calls();
+                        d["work"] = work_dict(work);
+                    };
+                    if (topology == "materialized") {
+                        WindowSolver<R, true> solver(prefix, b, parse_horizon(g->game, inner));
+                        run(solver);
+                    } else {
+                        WindowSolver<R, false> solver(prefix, b, parse_horizon(g->game, inner));
+                        run(solver);
+                    }
+                    return d;
+                },
+                game_named(name));
+        },
+        py::arg("game"), py::arg("horizon"), py::arg("observation"), py::arg("range0"), py::arg("range1"), py::arg("inner"),
+        py::arg("iterations"), py::arg("provider"), py::arg("topology") = "procedural");
 }

@@ -233,6 +233,17 @@ struct SearchConfig {
     bool neural_init = false;
     bool neural_values = false;
     bool forget = false;
+    // S7e optimizer-compatible warm start (with neural_init): regrets proportional to the reconstructed policy at this
+    // scale (0: zero regrets, the S6 policy-only warm start) and the iteration clock offset of the corrective solve.
+    double neural_regret_scale = 0.;
+    int neural_clock = 0;
+};
+
+// Initial state of a fresh nested solve (S6/S7e): PDCFR+ itself is unchanged.
+struct WarmStart {
+    const double* policy = nullptr;  // initial current policy, local rows x width (null: uniform)
+    double regret_scale = 0.;        // > 0: regrets = scale * G(I) * policy (G: L1 instantaneous regret under policy)
+    std::int64_t clock = 0;          // iteration clock offset: the first iteration runs at t = clock + 1
 };
 
 // S6: one reconstruction query of the neural provider (one boundary state of a seat update batch).
@@ -461,6 +472,25 @@ public:
         return provisional(x0, x1, work);
     }
 
+    // S7: typed on-policy conditional values of policy_ (both seats follow it below the root), seat-s units, at the
+    // ranges of the last evaluation (mass_ and entry_); zero where the counterfactual mass is zero.
+    void onpolicy_values(double* out0, double* out1) {
+        const BoundaryState& b = *state_;
+        std::vector<double> rv(b.histories());
+        backup_.root_values(policy_.data(), nullptr, rv.data());
+        double* out[2] = {out0, out1};
+        for (int s = 0; s < 2; ++s) {
+            std::fill_n(out[s], b.types[s], 0.);
+            for (std::size_t h = 0; h < b.histories(); ++h)
+                out[s][b.history_type[s][h]] += b.chance[h] * entry_[2 * h + static_cast<std::size_t>(1 - s)] *
+                                                 static_cast<double>(1 - 2 * s) * rv[h];
+            for (std::int32_t t = 0; t < b.types[s]; ++t) {
+                const double m = mass_[s][static_cast<std::size_t>(t)];
+                out[s][t] = m > 0. ? out[s][t] / m : 0.;
+            }
+        }
+    }
+
     // S6: drop the solution (no persistent continuation). The policy becomes uniform; nothing can be reused.
     void forget() {
         std::vector<double> zero(policy_.size(), 0.);
@@ -482,7 +512,7 @@ public:
     // at the first accepted check. Continuing a solve is identical to solving with more iterations from the start.
     template <class Accept>
     double solve_adaptive(const double* x0, const double* x1, int max_iterations, int first, int check, Accept&& accept,
-                          Work& work, bool refinish = false, const double* init = nullptr) {
+                          Work& work, bool refinish = false, const WarmStart* warm = nullptr) {
         set_ranges(x0, x1);
         const auto view = table_.view();
         const std::size_t n = forest_.rows() * w();
@@ -491,9 +521,28 @@ public:
         std::fill(view.innovation, view.innovation + n, 0.);
         std::fill(view.current, view.current + n, 0.);
         normalize_policy(view.regret, view.current, forest_.counts().data(), forest_.rows(), w());
-        // S6 warm start: only the initial current policy differs from a fresh solve (uniform rows reproduce it bitwise)
-        if (init) normalize_policy(init, view.current, forest_.counts().data(), forest_.rows(), w());
         const std::uint64_t before = backup_.visits();
+        // S6 warm start: only the initial current policy differs from a fresh solve (uniform rows reproduce it bitwise)
+        if (warm && warm->policy) normalize_policy(warm->policy, view.current, forest_.counts().data(), forest_.rows(), w());
+        // S7e compatible regrets: r(I, a) = scale * G(I) * p(I, a), G(I) the L1 instantaneous regret of row I under the
+        // initial policy (one extra pass per seat), so the unchanged PDCFR+ map keeps the policy while the gains are small
+        // relative to the regrets; the clock offset makes the first discount nonzero (t = clock + 1).
+        if (warm && warm->regret_scale > 0.) {
+            for (int seat = 0; seat < 2; ++seat) {
+                backup_.seat_values(view.current, seat, nullptr, entry_.data(), q_.data());
+                for (std::size_t i = 0; i < forest_.rows(); ++i) {
+                    if (forest_.seats()[i] != seat) continue;
+                    const auto c = static_cast<std::size_t>(forest_.counts()[i]);
+                    const double* p = view.current + i * w();
+                    const double* q = q_.data() + i * w();
+                    double base = 0., g = 0.;
+                    for (std::size_t a = 0; a < c; ++a) base += p[a] * q[a];
+                    for (std::size_t a = 0; a < c; ++a) g += std::abs(q[a] - base);
+                    for (std::size_t a = 0; a < c; ++a) view.regret[i * w() + a] = warm->regret_scale * g * p[a];
+                }
+            }
+        }
+        const std::int64_t t0 = warm ? warm->clock : 0;
         int it = 0;
         gap_ = std::numeric_limits<double>::quiet_NaN();
         accepted_early_ = false;
@@ -503,7 +552,8 @@ public:
                 backup_.seat_values(view.current, seat, nullptr, entry_.data(), q_.data());
                 own_reach(forest_.parents(), view.current, w(), own_.data());
                 realization_weights(view.current, own_.data(), forest_.rows(), w(), weighted_.data());
-                apply_seat(view, q_.data(), weighted_.data(), forest_.counts(), forest_.seats(), seat, schedule_, it, it);
+                apply_seat(view, q_.data(), weighted_.data(), forest_.counts(), forest_.seats(), seat, schedule_, t0 + it,
+                           t0 + it);
                 work.nested_rows_updated += rows_[static_cast<std::size_t>(seat)];
             }
             if (it >= first && (it - first) % check == 0 && it < max_iterations) {
@@ -741,11 +791,21 @@ public:
 
     // S6: the network provider (called once per seat-update batch when cfg.neural).
     void set_neural(NeuralProvider provider) { provider_ = std::move(provider); }
+    // S7a: an observer of every search batch (state, ranges; outputs unused), for context collection. It sees exactly
+    // the requests of every seat update and changes nothing.
+    void set_observer(NeuralProvider observer) { observer_ = std::move(observer); }
     // Global rows of boundary state k's continuation forest, in local order (the provider's policy layout).
     const std::vector<std::int32_t>& continuation_rows(std::size_t k) const { return solvers_[k]->forest().global_of(); }
 
     void evaluate(std::span<const BoundaryRequest> batch, std::span<BoundaryResponse> out, Work& work) {
         record_batch(batch, work);
+        if (observer_ && allow_provisional_) {
+            std::vector<NeuralQuery> seen;
+            for (const auto& r : batch)
+                seen.push_back(NeuralQuery{static_cast<std::int32_t>(r.state - base_), {r.range[0], r.range[1]}, nullptr,
+                                           {nullptr, nullptr}});
+            observer_(seen);
+        }
         reconstruct(batch, work);
         for (std::size_t k = 0; k < batch.size(); ++k) {
             auto& solver = solve(batch[k], work);
@@ -1293,9 +1353,10 @@ private:
             work.provisional_wasted += solver.last_provisional();
         }
         const int first = tau > 0. ? std::min(initial, cfg_.nested_iterations) : std::numeric_limits<int>::max();
+        const WarmStart warm{n.ready ? n.policy.data() : nullptr, cfg_.neural_regret_scale, cfg_.neural_clock};
         solver.solve_adaptive(request.range[0], request.range[1], cfg_.nested_iterations, first,
                               std::max(1, cfg_.budget_check), [&] { return acceptable(solver, tau, work, r); }, work,
-                              false, n.ready && cfg_.neural_init ? n.policy.data() : nullptr);
+                              false, n.ready && cfg_.neural_init ? &warm : nullptr);
         work.adaptive_checks += solver.take_checks();
         logged_solve(k, request);
         const double e = std::isnan(solver.gap()) ? 0. : solver.gap() * joint;
@@ -1365,7 +1426,7 @@ private:
     std::vector<Commitment> commitments_;
     std::vector<double> commit_scratch_;
     std::vector<Neural> neural_;
-    NeuralProvider provider_;
+    NeuralProvider provider_, observer_;
     std::size_t neural_peak_bytes_ = 0;
     std::vector<NeuralEntry> neural_log_;
     double accepted_error_ = 0.;
