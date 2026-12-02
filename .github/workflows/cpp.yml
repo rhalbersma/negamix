@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: BSL-1.0
+name: cpp
+
+on:
+  push:
+    paths: ['cpp/**', '.github/workflows/cpp.yml']
+  pull_request:
+    paths: ['cpp/**', '.github/workflows/cpp.yml']
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [gcc-release, clang-release, gcc-sanitize, clang-sanitize]
+    defaults:
+      run:
+        working-directory: cpp
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          python3 -m pip install --user pybind11 numpy
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DPython_EXECUTABLE=$(which python3)
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} -j2
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
+      - name: Install and consume the package
+        if: matrix.preset == 'gcc-release'
+        run: |
+          cmake --install build/${{ matrix.preset }} --prefix "$RUNNER_TEMP/negamix"
+          cmake -S tests/package -B build/consumer -G Ninja -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/negamix"
+          cmake --build build/consumer
+          ctest --test-dir build/consumer --output-on-failure
+
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: cpp
+    steps:
+      # The repository holds result paths that are reserved names on Windows (e.g. an 'aux' directory). git rejects
+      # them while reading the tree into the index even under sparse checkout, so the Windows job fetches the commit
+      # with that NTFS path check disabled and writes only the C++ sources (no reserved path is ever created).
+      - name: Checkout C++ sources
+        shell: bash
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git config core.protectNTFS false
+          git config core.sparseCheckout true
+          git sparse-checkout set --no-cone cpp .github
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch -q --depth=1 "https://github.com/${{ github.repository }}" "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - name: Configure
+        run: cmake --preset msvc-release
+      - name: Build
+        run: cmake --build --preset msvc-release
+      - name: Test
+        run: ctest --preset msvc-release
