@@ -102,6 +102,7 @@ def controls(ns):
 
 def trajectory(ns, horizon, label, kwargs, rounds, every, oracles):
     search = ns.Search('leduc', 'materialized', horizon, 'nested', **kwargs)
+    tables = {b['observation']: b for b in search.info()['boundary']}
     out = []
     for t in range(1, rounds + 1):
         search.advance(1)
@@ -110,8 +111,13 @@ def trajectory(ns, horizon, label, kwargs, rounds, every, oracles):
         items = search.last_evaluations()
         sample = dict(config=label, horizon=horizon, round=t, states=[])
         for item in items:
-            if not item.get('joint', 0.) or item['joint'] <= 0.:
+            b = tables[item['observation']]
+            joint = float(np.sum(b['chance'] * item['range0'][b['type0']] * item['range1'][b['type1']]))
+            if item.get('mode', -1) < 0:  # non-adaptive evaluator: the stored solution is the one used
+                item['gap'] = item['solution_gap']
+            if joint <= 0.:
                 continue
+            item['joint'] = joint
             request = dict(observation=item['observation'], range0=item['range0'], range1=item['range1'])
             witnesses, failures = lp_typed(oracles, request)
             sample['states'].append(dict(observation=item['observation'], mode=item['mode'], gap=item['gap'],
