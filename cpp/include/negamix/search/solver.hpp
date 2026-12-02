@@ -1,0 +1,339 @@
+// SPDX-License-Identifier: BSL-1.0
+// Balanced (or any-horizon) depth-limited recursive PDCFR+ over a prefix forest with a boundary evaluator.
+//
+// Optimizer: the #73 `apply_seat` with PDCFR+ (alpha 2.3, beta 0, gamma 5, damping 1), alternating seat
+// updates within a round exactly as #67 RecursiveCFR.step and #73 Procedural::round: seat 0 is backed up
+// and updated under the current profile, then seat 1 under the profile with seat 0's update applied. The
+// boundary is evaluated inside each seat update with the profile frozen at that moment (the half-round's
+// frozen profile): both seats' boundary ranges are read from it. Initial state: current = blueprint on the
+// active (prefix) rows, zero regrets, averages and innovations. Each row carries its own optimizer clock
+// (rt = at = clock); a fresh problem has one clock equal to the round count; rows carried across a horizon
+// change keep theirs (#67 provenance rule), so rows are updated in groups of equal clock.
+//
+// Deployment (`stitch`): the prefix rows take the normalized realization average (or the current policy),
+// rows below the horizon keep the blueprint, and a deploying evaluator (the equilibrium boundary) replaces
+// the continuation rows by a solve at the ranges induced by the deployed prefix policy.
+#pragma once
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include "evaluators.hpp"
+
+namespace negamix::search {
+
+enum class Reuse { cold, policy, compatible };
+
+template <GameRules R, bool M, RangeEvaluator E>
+class Solver {
+public:
+    using Game = ImplicitGame<R>;
+    using Evaluator = E;
+    static constexpr bool materialized = M;
+
+    Solver(const Game& game, Horizon horizon, std::vector<double> blueprint, SearchConfig cfg = {})
+        : game_(&game), blueprint_(std::move(blueprint)), cfg_(cfg), forest_(Forest<R>::prefix(game, std::move(horizon))),
+          backup_(forest_), evaluator_(forest_, blueprint_.data(), cfg_), table_(forest_.rows(), w()) {
+        if (blueprint_.size() != game.rows() * w()) throw std::invalid_argument("blueprint must have shape (rows, width)");
+        const auto view = table_.view();
+        for (std::size_t i = 0; i < forest_.rows(); ++i)
+            std::copy_n(blueprint_.data() + global(i) * w(), w(), view.current + i * w());
+        clock_.assign(forest_.rows(), 0);
+        filtered_.resize(forest_.rows());
+        distinct_.reserve(forest_.rows());
+        q_.resize(forest_.rows() * w());
+        weighted_.resize(forest_.rows() * w());
+        policy_.resize(forest_.rows() * w());
+        own_.resize(forest_.rows());
+        leaf_.resize(forest_.leaves());
+        history_.resize(forest_.leaves());
+        const auto& boundary = forest_.boundary();
+        std::size_t types[2] = {0, 0};
+        for (const auto& b : boundary)
+            for (int s = 0; s < 2; ++s) {
+                offset_[s].push_back(types[s]);
+                types[s] += static_cast<std::size_t>(b.types[s]);
+            }
+        for (int s = 0; s < 2; ++s) {
+            range_[s].resize(types[s]);
+            mass_[s].resize(types[s]);
+            values_[s].resize(types[s]);
+        }
+        requests_.resize(boundary.size());
+        responses_.resize(boundary.size());
+        for (std::size_t b = 0; b < boundary.size(); ++b) {
+            for (int s = 0; s < 2; ++s) {
+                requests_[b].range[s] = range_[s].data() + offset_[s][b];
+                requests_[b].mass[s] = mass_[s].data() + offset_[s][b];
+                responses_[b].values[s] = values_[s].data() + offset_[s][b];
+            }
+            requests_[b].state = &boundary[b];
+            responses_[b].history = history_.data() + boundary[b].offset;
+        }
+        for (const auto s : forest_.seats()) rows_[static_cast<std::size_t>(s)] += 1;
+        work_.setup_histories = forest_.setup_visits();
+        if constexpr (M) work_.setup_histories += backup_.histories();
+        work_.absorb(evaluator_.setup());
+    }
+    Solver(const Solver&) = delete;
+    Solver& operator=(const Solver&) = delete;
+
+    // ---------------------------------------------------------------- rounds
+    void begin_round() noexcept {
+        ++rounds_;
+        for (auto& c : clock_) ++c;
+    }
+
+    // Compute own reach, both seats' boundary ranges and masses under local policy p; returns the batch.
+    std::span<const BoundaryRequest> prepare(const double* p, int seat) noexcept {
+        own_reach(forest_.parents(), p, w(), own_.data());
+        const auto& boundary = forest_.boundary();
+        for (std::size_t b = 0; b < boundary.size(); ++b) {
+            const BoundaryState& st = boundary[b];
+            for (int s = 0; s < 2; ++s) {
+                double* r = range_[s].data() + offset_[s][b];
+                for (std::int32_t t = 0; t < st.types[s]; ++t) {
+                    const Sequence q = st.sequence[s][static_cast<std::size_t>(t)];
+                    r[t] = q.info < 0 ? 1. : own_[static_cast<std::size_t>(q.info)] *
+                                                 p[static_cast<std::size_t>(q.info) * w() + static_cast<std::size_t>(q.action)];
+                }
+            }
+            for (int s = 0; s < 2; ++s) {
+                double* m = mass_[s].data() + offset_[s][b];
+                const double* other = range_[1 - s].data() + offset_[1 - s][b];
+                std::fill_n(m, st.types[s], 0.);
+                for (std::size_t h = 0; h < st.histories(); ++h)
+                    m[st.history_type[s][h]] += st.chance[h] * other[st.history_type[1 - s][h]];
+            }
+            requests_[b].seat = seat;
+        }
+        return requests_;
+    }
+
+    std::span<BoundaryResponse> responses() noexcept { return responses_; }
+
+    // Leaf values for seat's traversal from the evaluator's responses.
+    void leaves(int seat) noexcept {
+        if constexpr (E::history_resolved) {
+            std::copy(history_.begin(), history_.end(), leaf_.begin());
+        } else {
+            const auto& boundary = forest_.boundary();
+            for (std::size_t b = 0; b < boundary.size(); ++b) {
+                const BoundaryState& st = boundary[b];
+                const double* v = values_[seat].data() + offset_[seat][b];
+                const double* m = mass_[seat].data() + offset_[seat][b];
+                for (std::size_t h = 0; h < st.histories(); ++h) {
+                    const auto t = static_cast<std::size_t>(st.history_type[seat][h]);
+                    leaf_[st.offset + h] = static_cast<double>(1 - 2 * seat) * (m[t] > 0. ? v[t] : 0.);
+                }
+            }
+        }
+    }
+
+    // Seat update after the evaluator filled the responses (prepare was called with the current policy).
+    double finish(int seat) noexcept {
+        const auto view = table_.view();
+        leaves(seat);
+        const std::uint64_t before = backup_.visits();
+        const double root = backup_.seat_values(view.current, seat, leaf_.data(), nullptr, q_.data());
+        work_.histories += backup_.visits() - before;
+        realization_weights(view.current, own_.data(), forest_.rows(), w(), weighted_.data());
+        update(seat);
+        ++work_.seat_updates;
+        work_.rows_updated += rows_[static_cast<std::size_t>(seat)];
+        return root;
+    }
+
+    double seat_update(int seat) {
+        const auto batch = prepare(table_.view().current, seat);
+        if (!batch.empty()) evaluator_.evaluate(batch, responses_, work_);
+        return finish(seat);
+    }
+
+    void round() {
+        begin_round();
+        seat_update(0);
+        seat_update(1);
+    }
+
+    void advance(std::int64_t n) {
+        for (std::int64_t k = 0; k < n; ++k) round();
+    }
+
+    // Seat-i counterfactual values under local policy p with the boundary evaluated at p (no update).
+    double seat_backup(const double* p, int seat, double* q) {
+        const auto batch = prepare(p, seat);
+        if (!batch.empty()) evaluator_.evaluate(batch, responses_, work_);
+        leaves(seat);
+        return backup_.seat_values(p, seat, leaf_.data(), nullptr, q);
+    }
+
+    // ---------------------------------------------------------------- deployment
+    // Complete global profile: prefix average (normalized, uniform where unobserved) or current policy,
+    // blueprint below the horizon, and the evaluator's continuation where it deploys one.
+    void stitch(bool average, double* out) {
+        std::copy(blueprint_.begin(), blueprint_.end(), out);
+        const auto view = table_.view();
+        if (average) normalize_policy(view.average, policy_.data(), forest_.counts().data(), forest_.rows(), w());
+        else std::copy_n(view.current, forest_.rows() * w(), policy_.data());
+        for (std::size_t i = 0; i < forest_.rows(); ++i) std::copy_n(policy_.data() + i * w(), w(), out + global(i) * w());
+        if constexpr (DeployingEvaluator<E>) {
+            const auto batch = prepare(policy_.data(), -1);
+            if (!batch.empty()) evaluator_.deploy(batch, out, deploy_);
+        }
+    }
+
+    // ---------------------------------------------------------------- state and provenance
+    // Global layout: inactive rows hold the blueprint policy, zero regrets/averages/innovations, clock 0.
+    void export_state(double* current, double* regret, double* average, double* innovation, std::int64_t* clock) const {
+        const std::size_t n = game_->rows() * w();
+        std::copy(blueprint_.begin(), blueprint_.end(), current);
+        std::fill(regret, regret + n, 0.);
+        std::fill(average, average + n, 0.);
+        std::fill(innovation, innovation + n, 0.);
+        std::fill(clock, clock + game_->rows(), 0);
+        auto view = const_cast<StrategicTable&>(table_).view();
+        for (std::size_t i = 0; i < forest_.rows(); ++i) {
+            const std::size_t g = global(i) * w(), l = i * w();
+            std::copy_n(view.current + l, w(), current + g);
+            std::copy_n(view.regret + l, w(), regret + g);
+            std::copy_n(view.average + l, w(), average + g);
+            std::copy_n(view.innovation + l, w(), innovation + g);
+            clock[global(i)] = clock_[i];
+        }
+    }
+
+    // Exact continuation of the same optimization problem (resume): all four arrays, clocks and rounds.
+    void import_state(const double* current, const double* regret, const double* average, const double* innovation,
+                      const std::int64_t* clock, std::int64_t rounds) {
+        const auto view = table_.view();
+        for (std::size_t i = 0; i < forest_.rows(); ++i) {
+            const std::size_t g = global(i) * w(), l = i * w();
+            std::copy_n(current + g, w(), view.current + l);
+            std::copy_n(regret + g, w(), view.regret + l);
+            std::copy_n(average + g, w(), view.average + l);
+            std::copy_n(innovation + g, w(), view.innovation + l);
+            clock_[i] = clock[global(i)];
+        }
+        rounds_ = rounds;
+    }
+
+    // Horizon change (#67 RecursiveCFR.deepen): `cold` keeps the blueprint; `policy` copies the previous
+    // current policy of every previously active row; `compatible` additionally carries regret, average,
+    // innovation and clock of rows whose continuation lay entirely inside the previous horizon for every
+    // occurrence (the previous problem's active & ~changed rows). Rows exposed to changed payoffs start
+    // from zero memory. Returns the carried rows (global indices).
+    template <class Old>
+    std::vector<std::int32_t> transfer_from(const Old& old, Reuse mode) {
+        const auto& og = old.forest().global_of();
+        for (const auto g : og)
+            if (forest_.local_of()[static_cast<std::size_t>(g)] < 0)
+                throw std::invalid_argument("new horizon does not extend the previous prefix");
+        if (&old.game() != game_) throw std::invalid_argument("transfer between different games");
+        std::vector<std::int32_t> carried;
+        if (mode == Reuse::cold) return carried;
+        const auto ov = const_cast<StrategicTable&>(old.table()).view();
+        const auto nv = table_.view();
+        for (std::size_t j = 0; j < og.size(); ++j) {
+            const auto i = static_cast<std::size_t>(forest_.local_of()[static_cast<std::size_t>(og[j])]);
+            std::copy_n(ov.current + j * w(), w(), nv.current + i * w());
+            if (mode == Reuse::compatible && !old.forest().changed()[j]) {
+                std::copy_n(ov.regret + j * w(), w(), nv.regret + i * w());
+                std::copy_n(ov.average + j * w(), w(), nv.average + i * w());
+                std::copy_n(ov.innovation + j * w(), w(), nv.innovation + i * w());
+                clock_[i] = old.clocks()[j];
+                carried.push_back(og[j]);
+            }
+        }
+        return carried;
+    }
+
+    // ---------------------------------------------------------------- accessors
+    const Game& game() const noexcept { return *game_; }
+    const Forest<R>& forest() const noexcept { return forest_; }
+    const StrategicTable& table() const noexcept { return table_; }
+    StrategicTable& table() noexcept { return table_; }
+    const std::vector<std::int64_t>& clocks() const noexcept { return clock_; }
+    std::int64_t rounds() const noexcept { return rounds_; }
+    E& evaluator() noexcept { return evaluator_; }
+    const Work& work() const noexcept { return work_; }
+    const Work& deploy_work() const noexcept { return deploy_; }
+    const std::vector<double>& blueprint() const noexcept { return blueprint_; }
+    std::span<const double> ranges(int s) const noexcept { return range_[s]; }
+    std::span<const double> masses(int s) const noexcept { return mass_[s]; }
+    std::span<const double> values(int s) const noexcept { return values_[s]; }
+    std::span<const double> leaf_values() const noexcept { return leaf_; }
+    std::size_t type_offset(int s, std::size_t b) const noexcept { return offset_[s][b]; }
+
+    struct Memory {
+        std::size_t topology, strategic, working, evaluator_topology, evaluator_strategic, evaluator_working;
+    };
+    // Bytes: topology = implicit game representation + prefix forest tables (+ prefix history arrays when
+    // materialized); strategic = the prefix optimizer state and clocks (+ blueprint); working = traversal
+    // and boundary buffers. Evaluator bytes are split the same way.
+    Memory memory() const noexcept {
+        Memory m{};
+        m.topology = game_->representation_bytes() + forest_.bytes() + backup_.topology_bytes();
+        m.strategic = table_.bytes() + clock_.size() * sizeof(std::int64_t) + blueprint_.size() * sizeof(double);
+        m.working = backup_.scratch_bytes() +
+                    (q_.capacity() + weighted_.capacity() + policy_.capacity() + own_.capacity() + leaf_.capacity() +
+                     history_.capacity()) * sizeof(double) +
+                    filtered_.capacity() * sizeof(std::int64_t) + distinct_.capacity() * sizeof(std::int64_t);
+        for (int s = 0; s < 2; ++s) m.working += (range_[s].capacity() + mass_[s].capacity() + values_[s].capacity()) * sizeof(double);
+        if constexpr (requires { evaluator_.topology_bytes(); }) {
+            m.evaluator_topology = evaluator_.topology_bytes();
+            m.evaluator_strategic = evaluator_.strategic_bytes();
+            m.evaluator_working = evaluator_.scratch_bytes();
+        } else {
+            m.evaluator_topology = evaluator_.bytes();
+        }
+        return m;
+    }
+
+private:
+    std::size_t w() const noexcept { return static_cast<std::size_t>(game_->width()); }
+    std::size_t global(std::size_t i) const noexcept { return static_cast<std::size_t>(forest_.global_of()[i]); }
+
+    void update(int seat) noexcept {
+        const auto view = table_.view();
+        const auto& seats = forest_.seats();
+        distinct_.clear();
+        for (std::size_t i = 0; i < clock_.size(); ++i)
+            if (seats[i] == seat && std::find(distinct_.begin(), distinct_.end(), clock_[i]) == distinct_.end())
+                distinct_.push_back(clock_[i]);
+        std::sort(distinct_.begin(), distinct_.end());
+        if (distinct_.size() == 1) {
+            apply_seat(view, q_.data(), weighted_.data(), forest_.counts(), seats, seat, schedule_, distinct_[0], distinct_[0]);
+            return;
+        }
+        for (const auto t : distinct_) {
+            for (std::size_t i = 0; i < clock_.size(); ++i) filtered_[i] = clock_[i] == t ? seats[i] : -1;
+            apply_seat(view, q_.data(), weighted_.data(), forest_.counts(), filtered_, seat, schedule_, t, t);
+        }
+    }
+
+    const Game* game_;
+    std::vector<double> blueprint_;
+    SearchConfig cfg_;
+    Forest<R> forest_;
+    Backup<R, M> backup_;
+    E evaluator_;
+    StrategicTable table_;
+    PredictiveDcfrPlus schedule_{2.3, 0., 5};
+    std::vector<std::int64_t> clock_, filtered_, distinct_;
+    std::vector<double> q_, weighted_, policy_, own_, leaf_, history_;
+    std::vector<double> range_[2], mass_[2], values_[2];
+    std::vector<std::size_t> offset_[2];
+    std::vector<BoundaryRequest> requests_;
+    std::vector<BoundaryResponse> responses_;
+    std::uint64_t rows_[2] = {0, 0};
+    std::int64_t rounds_ = 0;
+    Work work_, deploy_;
+};
+
+}  // namespace negamix::search
