@@ -479,3 +479,147 @@ selective safeguard would have to target the actual collapse costs. The data
 point to own-reach jumps after predictive steps (Leduc), but they are already
 negligible. This does **not** follow automatically from the monotone safeguard
 of ledger §10.
+
+---
+
+# Phase C: provably convergent, minimally invasive prediction safeguards
+
+Status labels: **T** theorem (proof checked), **C** proof candidate, **E** empirical
+observation. Phase B is fixed at revision a94b0cb. Research harness only: no production
+optimizer change. Scripts are in `research/pdcfr_audit/phaseC/`.
+
+## C0. Exact definitions
+
+Notation follows ledger §1:
+* b_t = d_{t−1}R_{t−1}, R_t = [b_t + g_t]_+, and k_t = [−b_t − g_t]_+ is the strict
+  clipping debt.
+* Ẑ_t is the **proof vector** of the played prediction; the behavioural policy is
+  p_t = Ẑ_t/‖Ẑ_t‖_1.
+* E_t = ‖Ẑ_t − b_t‖_2, with E_1 = 0.
+* The accumulator update is identical in every variant. Only the prediction changes.
+
+Row rules, with b = d_tR_t after the update:
+* **raw (PDCFR+):** Ẑ_{t+1} = [b + g_t]_+.
+* **H (half, discount-consistent):** Ẑ_{t+1} = [b + ½d_t g_t]_+.
+* **M (monotone):** Ẑ_{t+1} = [b + λ* g_t]_+, with λ* = min{λ ≥ 1 : ⟨g_t, [b + λg_t]_+⟩ ≥ 0}.
+  If the corrected vector is 0, keep the previous behavioural policy and set the proof
+  vector Ẑ_{t+1} := 0.
+
+Seat-level variants. **Only seat 0 is safeguarded**; seat 1 runs unmodified PDCFR+.
+* **J_t := Σ_I r_{t+1}(I)⟨p_{t+1}(I), g^x_t(I)⟩** = u(x_{t+1}, y_t) − u(x_t, y_t). This is
+  the perfect-recall PD identity, computed exactly inside seat 0's half-round.
+* **M-PDCFR+:** M at every seat-0 row, every round.
+* **B-PDCFR+:**
+  1. Compute the raw candidate for all seat-0 rows and its J_t.
+  2. Accept it if B_{t−1} + w_tJ_t ≥ 0.
+  3. Otherwise try H at all rows with the same test.
+  4. Otherwise apply M at every row.
+
+  Then B_t = Σ_{τ≤t} w_τJ_τ ≥ 0.
+* **DB-PDCFR+ (debt-financed).** For each seat i, keep the coordinatewise cumulative debt
+
+  D^i_T = Σ_{t≤T} w_t k^i_t + Σ_{t<T}(w_{t+1}d_t − w_t)R^i_t,
+
+  so that the exact ledger is Σ_{t≤T} w_t g^i_t = w_T R^i_T − D^i_T. Let
+  m^i_T = min_{z∈X_i}⟨z, D^i_T⟩, computed by bottom-up own-sequence dynamic programming.
+  * Account: B^DB_T = Σ_{t≤T} w_tJ_t + m^x_T + m^y_T, required to stay ≥ 0.
+  * Inside seat 0's half-round at round t, m^x_t is known (the accumulator update does
+    not depend on the prediction) but m^y_t is not.
+  * Test raw, then H, then M with B^DB_{t−1} + w_tJ_t + (m^x_t − m^x_{t−1}) ≥ 0. That is
+    Σ_{τ≤t} w_τJ_τ + m^x_t + m^y_{t−1} ≥ 0.
+* **RB-PDCFR+ (relaxed deterministic budget; not DB):** require
+  Σ_{τ≤t} w_τJ_τ ≥ −c_R·U·w_t√t, testing raw, then H, then M.
+
+## C1. Audit
+
+1. **Projection and multiplier — T.**
+   * f(λ) = ⟨g, [b+λg]_+⟩ is continuous, piecewise linear and nondecreasing
+     (f′ = Σ_active g² ≥ 0).
+   * For large λ only coordinates with g ≥ 0 stay active, so f ≥ 0. Hence λ* exists. It
+     is *not* bounded; values of 2.4·10³ were observed.
+   * If f(1) < 0, then f(μ) < 0 for every μ ≤ 1. So the KKT multipliers of P_{K_t}(b) and
+     of P_{K_t}(b + g) are both λ* > 1. The corrected vector equals both projections onto
+     K_t = {z ≥ 0 : ⟨z, g_t⟩ ≥ 0}, and it is unique.
+   * Verified to 3e‑14 on 1581 corrected steps (`c1_user_mproof.py`).
+
+2. **Predictive-error invariant under arbitrary switching — T.** This is the argument as
+   proposed, audited.
+   * Comparator q_t = d_t[Ẑ_t + g_t]_+ ∈ K_t. Coordinatewise, [Ẑ + g]_+ − Ẑ has the sign
+     of g, so ⟨g, q_t⟩ ≥ d_t⟨g, Ẑ_t⟩ = 0. This needs only ⟨Ẑ_t, g_t⟩ = 0: it holds by
+     centering, and trivially for the proof vector Ẑ_t = 0.
+   * Projection gives ‖Ẑ^M_{t+1} − d_tR_t‖ ≤ ‖q_t − d_tR_t‖. Nonexpansiveness of [·]_+
+     gives ‖q_t − d_tR_t‖ = d_t‖[Ẑ_t+g_t]_+ − [b_t+g_t]_+‖ ≤ d_tE_t.
+   * Raw steps: E_{t+1} ≤ ‖g_t‖. H steps: E_{t+1} ≤ ½d_t‖g_t‖.
+   * Hence sup_t E_t ≤ G under any adaptive switching, independently of λ*.
+   * Adversarial check: 2000 runs with heavy-tailed, mostly negative and sparse
+     feedback, with switching drawn at random every step. Worst slack 2e‑14, no violation.
+   * (A second comparator, d_tẐ_t restricted to unclipped coordinates, gives the strict
+     bound E_{t+1} < d_tE_t on corrected steps.)
+
+3. **Zero-vector case — T.** Zero corrected vectors **cannot occur after activation**.
+   * Every rule has the form Ẑ_{t+1} = [d_tR_t + λg_t]_+ with λ > 0.
+   * If Ẑ_t(a) > 0, then R_{t−1}(a) > 0, because R = 0 would force g ≤ 0. So
+     b_t(a) > 0 for t ≥ 2.
+   * Then ⟨Ẑ_t, Ẑ_{t+1}⟩ ≥ d_t⟨Ẑ_t, R_t⟩ ≥ d_t⟨Ẑ_t, b_t⟩ > 0.
+   * Before activation g ≡ 0, by centering against the uniform policy, so no correction
+     fires.
+   * The convention (keep behaviour, proof vector 0) is consistent: centering, the
+     comparator and the regret step use only ⟨Ẑ, g⟩ = 0. It is vacuous in exact
+     arithmetic. None occurred in the adversarial runs.
+   * Note: the *code's* uniform fallback would break j ≥ 0 if it ever fired. Keeping the
+     previous behaviour is the correct convention.
+
+4. **Weighted external regret under the actual schedule — T.**
+   ‖R_t‖² ≤ ‖R_{t−1}‖² + ‖g_t‖² + 2E_t‖g_t‖ ≤ ‖R_{t−1}‖² + 3G² for every variant, so
+   ‖R_t‖ ≤ G√(3t). The §1 signed ledger is unchanged, because the accumulator update is
+   unchanged. So R^ext_i = O(T^{γ+1/2}).
+
+5. **EFG PD identity — T.** J_t = Σ_I r_{t+1}⟨p_{t+1}, g_t⟩ holds for any policies. M at
+   every row gives j_t(I) ≥ 0 at every row, so J_t ≥ 0.
+
+6. **One-sided safeguarding — T.**
+   * §2 gives W_T·NC(X⁺, Ȳ) = R_x + R_y − Σ w_tJ_t.
+   * Seat 1 is unmodified, so its regret bound is the §1 bound.
+   * Seat 0's regret bound follows from items 2 and 4.
+   * Safeguarding seat 1 instead also works: Σ w(J^x − J^y) = Σ w_t(f_{t+1} − f_t)
+     = O(U w_T).
+
+7. **Global budget acceptance (B) — T.**
+   * B_{t−1} ≥ 0 and the M fallback has J_t ≥ 0, so the test always passes at the last
+     stage. Inductively B_t ≥ 0.
+   * Therefore NC(X⁺, Ȳ) ≤ (R_x + R_y)/W_T = O(T^{−1/2}), and the code's pre-update
+     average differs by O(1/T).
+   * Cost: one extra forward (reach) pass per seat-0 half-round to evaluate J_t, and up to
+     two re-evaluations if raw and H are rejected.
+
+8. **Debt-financed budget and timing (DB) — T.**
+   * D^i increases by w_Tk^i_T + (w_Td_{T−1} − w_{T−1})R^i_{T−1} ≥ 0, using
+     w_{t+1}d_t ≥ w_t, which holds for α ≥ 1, γ ≥ 1 (§1). So D^i is nonnegative and
+     nondecreasing, and so is m^i.
+   * Note that D includes the *discount* debt, not only clipping debt.
+   * R^ext_i = max_z⟨z, w_TR_T − D_T⟩ ≤ w_T max_z⟨z, R^i_T⟩ − m^i_T. Hence
+
+     W_T·NC(X⁺, Ȳ) ≤ w_T max_x⟨x, R^x_T⟩ + w_T max_y⟨y, R^y_T⟩ − B^DB_T.
+   * Timing: the test uses m^y_{t−1} ≤ m^y_t, so it is conservative. After seat 1
+     updates, B^DB_t can only increase.
+   * The M fallback passes: B^DB_{t−1} ≥ 0, J_t ≥ 0 and m^x_t ≥ m^x_{t−1}.
+   * So B^DB_T ≥ 0 for all T, and NC = O(T^{−1/2}).
+   * Extra memory: one cumulative-debt array per seat (same shape as R), plus a bottom-up
+     minimisation per seat-0 half-round, in addition to B's costs.
+
+9. **H — C (no unconditional proof).**
+   * Its invariant holds (item 2).
+   * No monotonicity or alternating RVU is proved for discounted EFG H. The Nguyen et al.
+     theorems are for undiscounted normal-form HPRM+ (B0).
+   * In the 3a energy framework the unclipped one-step energy for H tolerates a reach ×
+     mass jump of about 9× instead of 4×. This is a candidate; the clipped cases have not
+     been audited.
+   * Within B and DB, H is only a tentative intermediate step. The guarantees rest on M.
+
+**Errors found in the earlier wording:**
+* Ledger §10's route, "distance to b bounded by G via contraction of distance to the
+  halfspace", is incomplete: the relevant set is the cone K_t, not the halfspace. The
+  comparator argument (item 2) closes it.
+* My Phase C opening note suggested the invariant might fail because λ* is unbounded.
+  That is withdrawn: λ* is unbounded, but E is not.
+* My initial "DB" (a deterministic deficit O(w_t√t)) is renamed RB.
