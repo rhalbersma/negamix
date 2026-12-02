@@ -50,7 +50,7 @@ autonomous policy.
 
 from argparse import ArgumentParser
 import copy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import gzip
 import json
 from math import cos, pi
@@ -288,6 +288,10 @@ class NNUELoop(ClosedLoop):
     def __init__(self, cfg, setup, chart=None):
         super().__init__(cfg, chart)
         self.setup = setup
+        if cfg.topology != 'materialized':
+            # Q4: exact belief/value targets from the rules engine, bitwise equal to the materialized ones
+            from procedural_benchmark import ProceduralBenchmark
+            self.game = ProceduralBenchmark(cfg.game, chart)
         game = self.game
         self.average_net = None                    # the playing network replaces the deployed policy-only net
         self.playing = NegamixNNUE(len(game.features.vocabulary), game.channels, game.width).double()
@@ -360,12 +364,15 @@ class NNUELoop(ClosedLoop):
                             schedule_rounds=self.schedule_rounds), s)
         temp.replace(path)
 
-    def restore(self, path, fork=False):
+    def restore(self, path, fork=False, switch_topology=False):
         """Resume (identical configuration) or fork (same Experiment, changed Setup; the fork keeps everything
         the checkpoint holds that the new Setup uses)."""
         with gzip.open(path, 'rb') as s:
             data = torch.load(s, weights_only=False)
-        if Experiment(**data['cfg']) != self.cfg or (not fork and Setup(**data['setup']) != self.setup):
+        saved = Experiment(**data['cfg'])
+        if switch_topology:                        # Q3 <-> Q4: identical state, other topology backend
+            saved = replace(saved, topology=self.cfg.topology)
+        if saved != self.cfg or (not fork and Setup(**data['setup']) != self.setup):
             raise ValueError('resume configuration differs')
         self.state = data['state']
         if self.current_net is not None and data['current'] is not None:
@@ -526,6 +533,8 @@ def main():
     parser.add_argument('--playing-steps', type=int, default=128)
     parser.add_argument('--freeze-teacher', action='store_true')
     parser.add_argument('--fork', type=Path, help='checkpoint to fork (bitwise state, changed Setup)')
+    parser.add_argument('--topology', choices=('materialized', 'procedural'), default='materialized')
+    parser.add_argument('--chart', type=Path, help='procedural topology: public chart of the game')
     parser.add_argument('--target', choices=('', 'average', 'current'), default='')
     parser.add_argument('--proposal', choices=('', 'exact', 'net', 'playing'), default='')
     parser.add_argument('--fits', type=int, default=128)
@@ -541,8 +550,8 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     if args.phase == 'A':
         return phase_a(args.game, args.seed, setup, args.teacher, args.fits, args.output)
-    cfg = Experiment(args.game, args.seed, 'sparse', 128, adam='persistent')
-    run = NNUELoop(cfg, setup)
+    cfg = Experiment(args.game, args.seed, 'sparse', 128, topology=args.topology, adam='persistent')
+    run = NNUELoop(cfg, setup, args.chart)
     checkpoint, log = args.output/'checkpoint.pt.gz', args.output/'trace.jsonl'
     if checkpoint.exists():
         run.restore(checkpoint)
