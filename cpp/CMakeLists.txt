@@ -61,6 +61,9 @@ if(NEGAMIX_BUILD_PYTHON)
   pybind11_add_module(negamix_cpp python/module.cpp)
   target_link_libraries(negamix_cpp PRIVATE negamix::negamix)
   install(TARGETS negamix_cpp LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/python)
+  pybind11_add_module(negamix_search python/search_module.cpp)
+  target_link_libraries(negamix_search PRIVATE negamix::negamix)
+  install(TARGETS negamix_search LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/python)
 endif()
 
 # Installation with exported targets and a package configuration (find_package(negamix)).

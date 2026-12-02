@@ -230,24 +230,40 @@ public:
     // from zero memory. Returns the carried rows (global indices).
     template <class Old>
     std::vector<std::int32_t> transfer_from(const Old& old, Reuse mode) {
-        const auto& og = old.forest().global_of();
-        for (const auto g : og)
-            if (forest_.local_of()[static_cast<std::size_t>(g)] < 0)
-                throw std::invalid_argument("new horizon does not extend the previous prefix");
         if (&old.game() != game_) throw std::invalid_argument("transfer between different games");
+        const std::size_t n = game_->rows() * w();
+        std::vector<double> x(n), y(n), z(n), u(n);
+        std::vector<std::int64_t> clock(game_->rows());
+        old.export_state(x.data(), y.data(), z.data(), u.data(), clock.data());
+        std::vector<std::uint8_t> active(game_->rows(), 0), compatible(game_->rows(), 0);
+        for (std::size_t j = 0; j < old.forest().rows(); ++j) {
+            const auto g = static_cast<std::size_t>(old.forest().global_of()[j]);
+            active[g] = 1;
+            compatible[g] = old.forest().changed()[j] == 0;
+        }
+        return transfer_global(x.data(), y.data(), z.data(), u.data(), clock.data(), active.data(), compatible.data(), mode);
+    }
+
+    // The same from a previous problem's exported global state and its active and compatible row masks.
+    std::vector<std::int32_t> transfer_global(const double* current, const double* regret, const double* average,
+                                              const double* innovation, const std::int64_t* clock,
+                                              const std::uint8_t* active, const std::uint8_t* compatible, Reuse mode) {
+        for (std::size_t g = 0; g < game_->rows(); ++g)
+            if (active[g] && forest_.local_of()[g] < 0)
+                throw std::invalid_argument("new horizon does not extend the previous prefix");
         std::vector<std::int32_t> carried;
         if (mode == Reuse::cold) return carried;
-        const auto ov = const_cast<StrategicTable&>(old.table()).view();
         const auto nv = table_.view();
-        for (std::size_t j = 0; j < og.size(); ++j) {
-            const auto i = static_cast<std::size_t>(forest_.local_of()[static_cast<std::size_t>(og[j])]);
-            std::copy_n(ov.current + j * w(), w(), nv.current + i * w());
-            if (mode == Reuse::compatible && !old.forest().changed()[j]) {
-                std::copy_n(ov.regret + j * w(), w(), nv.regret + i * w());
-                std::copy_n(ov.average + j * w(), w(), nv.average + i * w());
-                std::copy_n(ov.innovation + j * w(), w(), nv.innovation + i * w());
-                clock_[i] = old.clocks()[j];
-                carried.push_back(og[j]);
+        for (std::size_t g = 0; g < game_->rows(); ++g) {
+            if (!active[g]) continue;
+            const auto i = static_cast<std::size_t>(forest_.local_of()[g]);
+            std::copy_n(current + g * w(), w(), nv.current + i * w());
+            if (mode == Reuse::compatible && compatible[g]) {
+                std::copy_n(regret + g * w(), w(), nv.regret + i * w());
+                std::copy_n(average + g * w(), w(), nv.average + i * w());
+                std::copy_n(innovation + g * w(), w(), nv.innovation + i * w());
+                clock_[i] = clock[g];
+                carried.push_back(static_cast<std::int32_t>(g));
             }
         }
         return carried;
@@ -262,6 +278,7 @@ public:
     std::int64_t rounds() const noexcept { return rounds_; }
     E& evaluator() noexcept { return evaluator_; }
     const Work& work() const noexcept { return work_; }
+    Work& mutable_work() noexcept { return work_; }
     const Work& deploy_work() const noexcept { return deploy_; }
     const std::vector<double>& blueprint() const noexcept { return blueprint_; }
     std::span<const double> ranges(int s) const noexcept { return range_[s]; }
