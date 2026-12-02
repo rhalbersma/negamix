@@ -13,18 +13,18 @@ The local gap is the sum of both unilateral improvements against the actual boun
 
 ## Matched work at 8,192 local rounds per key
 
-| Schedule | Continuations | Current exploitability | Average exploitability | Opening boundary error | Update time (s) |
+| Schedule | Continuations | Current (mBB/hand) | Average (mBB/hand) | Opening boundary error (mBB) | Update time (s) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| B | Pinned | 7.08e-4 | 1.29e-6 | 0 | 3.52 |
-| B | Bottom-up | 6.22e-4 | 1.21e-6 | 3.46e-8 | 3.52 |
-| B | Simultaneous | 9.50e-4 | 1.19e-6 | 2.90e-8 | 4.37 |
-| B | Depth-first | 6.79e-4 | 1.26e-6 | 3.42e-8 | 4.36 |
-| BH | Pinned | 4.37e-4 | 4.17e-7 | 0 | 3.61 |
-| BH | Bottom-up | 2.67e-4 | 3.85e-7 | 5.32e-9 | 3.57 |
-| BH | Simultaneous | 1.13e-4 | 3.48e-7 | 3.24e-9 | 4.30 |
-| BH | Depth-first | 5.02e-4 | 4.47e-7 | 6.32e-9 | 4.51 |
+| B | Pinned | 1.41600 | 0.00258000 | 0 | 3.52 |
+| B | Bottom-up | 1.24400 | 0.00242000 | 0.0000692000 | 3.52 |
+| B | Simultaneous | 1.90000 | 0.00238000 | 0.0000580000 | 4.37 |
+| B | Depth-first | 1.35800 | 0.00252000 | 0.0000684000 | 4.36 |
+| BH | Pinned | 0.874000 | 0.000834000 | 0 | 3.61 |
+| BH | Bottom-up | 0.534000 | 0.000770000 | 0.0000106400 | 3.57 |
+| BH | Simultaneous | 0.226000 | 0.000696000 | 0.00000648000 | 4.30 |
+| BH | Depth-first | 1.00400 | 0.000894000 | 0.0000126400 | 4.51 |
 
-All payoffs are cash units per hand. The trace includes CFR+, DCFR+, PDCFR+ and H. B and BH always selected their first candidates, so their strategic results match PDCFR+ and H respectively on this initialization. BH improved the realization average substantially at this horizon. Bottom-up gave nearly the same accuracy as the repeated shared-DAG schedules with fewer continuation backups. There is no measured speed benefit from recursive scheduling on this graph.
+Tables report mBB/hand. The raw traces retain cash units. See the [Mia units convention](mia-cash-game.md#reporting-units). The trace includes CFR+, DCFR+, PDCFR+ and H. B and BH always selected their first candidates, so their strategic results match PDCFR+ and H respectively on this initialization. BH improved the realization average substantially at this horizon. Bottom-up gave nearly the same accuracy as the repeated shared-DAG schedules with fewer continuation backups. There is no measured speed benefit from recursive scheduling on this graph.
 
 Timing covers optimizer/continuation updates after shape warmup and excludes LP evaluation, profile diagnostics and process setup. Raw records count local optimization calls, continuation backups, reused recursive keys and baseline roller/receiver row backups. These row counts exclude extra candidate checks. The persistent numeric payload is 916,144 bytes, alongside the 1,200 dependency entries and Python object overhead. The comparison is one deterministic start and one timing sample per configuration.
 
@@ -34,7 +34,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python training/mia_autonomous.py \
 python -m unittest discover -s training -p 'test_mia*.py'
 ```
 
-## G2b. Frozen-teacher neural representation
+## G2c. Frozen-teacher neural representation
 
 The existing FP64 three-headed W64 NNUE uses two 256-wide perspective accumulators with 139 shared feature tokens. There are 123 post-throw public rows and 1,323 claim-response rows. Tokens encode previous rank, budget, throw index, claim, active role and perspective. Current dice rank indexes shared output channels. Only the roller has a dice type. The receiver has one dummy type and observes only the claim and throws used. Last-throw rerolls and acceptance of Mia are masked exactly.
 
@@ -42,12 +42,12 @@ The factorized posterior is formed from the teacher's occupation flow after a cl
 
 Two seeds fit the same LP profile from random initialization for 2,048 stratified full-head Adam steps. At evaluation, teacher-conditioned uses the exact equilibrium ranges, own-strategy uses the posterior induced by the network's roller policy from the known dice prior, and learned uses predicted beliefs directly. Value RMSE and belief TV below use teacher targets as the common reference. Global results use independent rational best responses to the complete policy at the final checkpoint.
 
-| Seed | Teacher-context exploitability | Own-strategy exploitability | Learned-belief exploitability | Policy TV | Value RMSE | Belief TV |
+| Seed | Teacher context (mBB/hand) | Own strategy (mBB/hand) | Learned belief (mBB/hand) | Policy TV | Value RMSE (BB) | Belief TV |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 0.03623 | 0.03823 | 0.03782 | 0.1804 | 0.1075 | 0.2116 |
-| 42 | 0.05282 | 0.05170 | 0.05024 | 0.1851 | 0.1142 | 0.2101 |
+| 0 | 72.4600 | 76.4600 | 75.6400 | 0.1804 | 0.2150 | 0.2116 |
+| 42 | 105.640 | 103.400 | 100.480 | 0.1851 | 0.2284 | 0.2101 |
 
-Both seeds start around 0.49 exploitability. The residual fitting gap remains large relative to the exact teacher and G2a. Neither exact nor learned belief inputs remove it. An early wiring trial erroneously sent the exact override through the belief loss. The archived results use the corrected loss, with a gradient regression test.
+Both seeds start around 980 mBB/hand. The residual fitting gap remains large relative to the exact teacher and G2a. Neither exact nor learned belief inputs remove it. An early wiring trial erroneously sent the exact override through the belief loss. The archived results use the corrected loss, with a gradient regression test.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python training/mia_nnue.py \
@@ -55,18 +55,18 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python training/mia_nnue.py \
 python -m unittest discover -s training -p 'test_mia_nnue.py'
 ```
 
-## G2c. Policy versus continuation errors
+## G2d. Policy versus continuation errors
 
 Each arm begins with either the frozen LP policy or the frozen network's policy under its own coherent beliefs. The matched offline probe starts each local BH update from that behavioral policy with zero regret and average accumulators. It uses either the LP's entry values or neural entry values obtained by integrating the roller's first-throw conditional outputs against the known dice distribution. Both continuation vectors stay fixed throughout the probe. Exact global evaluation uses the original game. A direct policy readout at zero iterations is independent of the boundary source. The raw grid includes rounds 0, 1, 16 and 128.
 
-| Initial policy | Boundary | Final exploitability, seed 0 | Final exploitability, seed 42 |
+| Initial policy | Boundary | Seed 0 (mBB/hand) | Seed 42 (mBB/hand) |
 | --- | --- | ---: | ---: |
-| LP | LP | 0.001657 | 0.001657 |
-| LP | Neural | 0.095804 | 0.163939 |
-| Neural | LP | 0.001565 | 0.001518 |
-| Neural | Neural | 0.088844 | 0.166297 |
+| LP | LP | 3.31400 | 3.31400 |
+| LP | Neural | 191.608 | 327.878 |
+| Neural | LP | 3.13000 | 3.03600 |
+| Neural | Neural | 177.688 | 332.594 |
 
-The learned entry value error dominates this equal-round refinement test. It even damages the LP policy, which begins below 1e-15 exploitability. The exact-boundary refinement also moves the LP policy away from equilibrium. Finite, unprotected updates with newly initialized accumulators carry no fixed-point or safety certificate. The exact-boundary arms quantify this separately. The study is a complete-policy diagnostic over all 61 DAG keys.
+The learned entry value error dominates this equal-round refinement test. It even damages the LP policy, which begins below 2e-12 mBB/hand. The exact-boundary refinement also moves the LP policy away from equilibrium. Finite, unprotected updates with newly initialized accumulators carry no fixed-point or safety certificate. The exact-boundary arms quantify this separately. The study is a complete-policy diagnostic over all 61 DAG keys.
 
 For future native integration, S7 at aaa6496 measures typed boundary quality and certification cost separately. The Mia adapter can expose one exact chance distribution per new throw, one private-type mask, and a negative scalar accepting continuation. Identical accepting children share the claim and throws used. Cached numerical values also require a continuation source/checkpoint and version. Retained optimizer state belongs to its local objective and clock. This interface is recorded here for S8 coordination. The selective/window solver remains on its original branch.
 

@@ -7,6 +7,8 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from mia_units import MBB_PER_CASH_UNIT
+
 
 def rows(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
@@ -24,16 +26,16 @@ def main():
             selection = [r for r in data if r['method'] == method and
                          r['schedule'] == schedule and r['rounds'] > 0]
             axes[0].loglog([r['rounds'] for r in selection],
-                           [r['average_exploit'] for r in selection], marker='.',
+                           [MBB_PER_CASH_UNIT*r['average_exploit'] for r in selection], marker='.',
                            linestyle=style, color=f'C{idx}', label=f'{method}, {schedule.upper()}')
-    axes[0].set(xlabel='Strategic rounds per key', ylabel='Exploitability (cash units/hand)',
+    axes[0].set(xlabel='Strategic rounds per key', ylabel='Exploitability (mBB/hand)',
                 title='Tabular realization average')
     axes[0].legend(fontsize=7)
     fits = [r for r in rows(base/'frozen-nnue.jsonl') if r['kind'] == 'fit']
     for seed in (0, 42):
         selection = [r for r in fits if r['seed'] == seed]
         axes[1].semilogy([r['adam_steps'] for r in selection],
-                        [r['contexts']['learned']['exploitability'] for r in selection],
+                        [MBB_PER_CASH_UNIT*r['contexts']['learned']['exploitability'] for r in selection],
                         marker='.', label=f'Seed {seed}')
     axes[1].set(xlabel='Adam steps', title='Frozen-teacher NNUE, learned beliefs')
     axes[1].legend()
