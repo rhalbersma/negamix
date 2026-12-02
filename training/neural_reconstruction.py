@@ -41,6 +41,8 @@ MODES = {
     'init': dict(neural=True, neural_init=True, forget=True),
     'values': dict(neural=True, neural_init=True, neural_values=True, forget=True),
     'cold-cache': dict(reuse=False),   # diagnostic: cold, but the bitwise range cache kept (a stored continuation)
+    'compat4': dict(neural=True, neural_init=True, forget=True, regret_scale=4., clock=4),     # S7e
+    'compat16': dict(neural=True, neural_init=True, forget=True, regret_scale=16., clock=16),  # S7e
 }
 KINDS = ('reuse_accepted', 'early_accepted', 'max_satisfied', 'max_exhausted', 'max_untested', 'unreached', 'cache',
          'neural_accepted')

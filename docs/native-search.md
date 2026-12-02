@@ -1636,6 +1636,57 @@ The dataset, target semantics, checkpoint format and evaluator interface are spe
 - Checkpoints: state dicts only, float64, gzip. 0.80 MB (Leduc) and 2.6 MB (LD6) each; 21 checkpoints, 32 MB.
 - The first recipe's checkpoints were deleted; their logs and evaluations are kept.
 
+### S7c. S6b benchmarks with the S7 networks (`s7_repeat.py`, `s7c/`)
+
+**Setting.**
+- The same S6b configurations (uniform start), fixed rule and τ = 1e-2. Exact checks and tolerances are unchanged.
+- The stored, cold and always-solve references are S6b's, which are network-independent.
+- Only the frozen network changes.
+- With the original networks the runs reproduce S6b exactly: e.g. Leduc d2 check 4.626 milli, recovered +0.72, as in S6b.
+
+**Leduc, check mode** (histories ÷ cold; "recovered" = the share of the stored-continuation saving recovered without any stored continuation):
+
+| Network | round | d2 | d4 | d5 |
+| --- | --- | --- | --- | --- |
+| original, seed 0 | 0.97 (+0.15) | 0.83 (+0.72) | 0.94 (+0.21) | 0.78 (+0.63) |
+| original, seed 42 | 0.97 (+0.17) | 0.93 (+0.31) | 0.93 (+0.24) | 0.78 (+0.63) |
+| eq, seed 0 | 0.97 (+0.17) | 0.88 (+0.51) | 0.95 (+0.18) | 0.77 (+0.64) |
+| mixed, seed 0 / 42 | 1.02 (−0.08) · 1.02 (−0.08) | 1.01 (−0.06) · 1.01 (−0.06) | 1.01 (−0.02) · 1.02 (−0.09) | 1.02 (−0.07) · 0.99 (+0.03) |
+| weighted, seed 0 | 1.02 (−0.08) | 1.01 (−0.06) | 1.01 (−0.04) | 1.02 (−0.05) |
+| mixed, BR values, seed 0 | 1.02 (−0.08) | 1.01 (−0.06) | 1.01 (−0.05) | 1.00 (−0.01) |
+
+**Leduc observations.**
+- **The search-trained networks accept almost nothing.** Their acceptance is 0–4% in the last half of the run, against 9–44% for the original networks, so they recover none of the stored-continuation advantage.
+- **Exhaustion and value mode.** Exhausted continuations stay rare: at most 14 of 55,296, with residual ≤ 0.015. Value mode is never usable with any network.
+- **Compact deployment (S6c checks).** Every deployment is post-checked: neural + LP excess ≤ 4e-14 and below the certificate. The uncorrected neural continuation of the search-trained networks is more exploitable than the original's at the deployed ranges: Leduc d2 44–53 mBB against 11.
+
+**LD6** (histories ÷ S6 cold, with recovered shares; S6 stored is 0.06 (d2) and 0.09 (d4) of cold):
+
+| Network | d2 check | d2 values (with warm start) | d4 check | d4 values |
+| --- | --- | --- | --- | --- |
+| original, seed 0 | 0.91 (+0.09) | 1.11 (−0.12) | 1.00 (+0.00) | 1.08 (−0.09) |
+| original, seed 42 | 0.90 (+0.11) | 1.13 (−0.14) | 1.01 (−0.02) | 1.03 (−0.03) |
+| eq, seed 0 | 1.02 (−0.02) | 0.90 (+0.10) | 1.04 (−0.04) | 1.00 (−0.00) |
+| mixed, seed 0 | 0.94 (+0.06) | **0.80 (+0.21)** | 1.03 (−0.04) | 1.09 (−0.10) |
+| weighted, seed 0 | 0.94 (+0.06) | 0.91 (+0.10) | 1.04 (−0.04) | 1.09 (−0.10) |
+| mixed, BR values, seed 0 | 0.95 (+0.05) | 0.82 (+0.19) | 1.03 (−0.04) | 1.09 (−0.10) |
+| search, seed 0 | 0.90 (+0.11) | 1.09 (−0.10; 57 exhausted) | 1.02 (−0.02) | **0.81 (+0.21)** |
+
+**LD6 observations.**
+- **Check mode never recovers more than +0.11 with any network**, because obs 2 and obs 4 are never accepted.
+- **The gains come from the warm start, not from acceptance.** Value mode also warm-starts the corrective solve from the network's policy (S6 "init"), and almost no value is ever accepted (0–2 of 320–640). With the search-trained networks this warm start does recover work:
+  - +0.21 with mixed at d2, and +0.21 with search at d4;
+  - the original network's warm start costs work instead (−0.09 to −0.14).
+
+  The search-trained policies are closer to the corrective solution even when they are not accepted. S7e separates this effect.
+- **Exhaustion.** A few corrective solves exhaust their budget (up to 57 at LD6 d2 with the search network, residual ≤ 0.015). They are recorded and used, as under the S4 rule.
+- **Compact deployment** (neural + LP, running commitments) stays exactly safe: excess ≤ 2e-12 and below the certificate in every run. The uncorrected neural continuation at LD6 d4 improves from 6.05 to 4.85–4.90 milli with the trained networks, against an oracle of 4.69–4.75.
+
+**S7c finding.**
+- **The primary target is not met.** No S7 network recovers the stored-continuation work advantage without full continuation tables.
+- **Exact acceptance at the expensive LD6 states stays at zero.**
+- **The only positive effect is indirect:** policies trained on search contexts are better warm starts for the corrective solve (LD6 +0.21; Leduc k = 4 compatible start, S7e). That is 21% of the reuse advantage at best, against S4's stored continuation.
+
 ## Reproduce
 
 ```bash
@@ -1671,6 +1722,7 @@ for c in d2 d4; do python training/search_contexts.py --game ld6 --cut $c --outp
 for s in 0 42; do for a in eq search mixed weighted mixed-br; do python training/search_training.py --game leduc --seed $s --arm $a --output "$out/s7/s7b/leduc-$s-$a.pt.gz"; done; done   # S7b (LD6 likewise)
 for s in 0 42; do for a in original eq search mixed weighted mixed-br; do python training/search_evaluation.py --game leduc --seed $s --arm $a; done; done
 python training/selection_diagnostic.py; python training/selection_diagnostic.py --memorize
+for a in original eq mixed weighted mixed-br; do python training/s7_repeat.py --game leduc --seed 0 --arm $a --deploy; done   # S7c (LD6 likewise)
 python training/report_native_search_s7.py "$out"        # s7/report.md
 (cd training && python -m unittest test_s7)
 ```
