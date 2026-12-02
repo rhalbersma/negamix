@@ -1500,7 +1500,7 @@ The implementation keeps every solver allocated (34 KiB Leduc, 755–759 KiB LD6
 
 ## S7: search-conditioned NNUE learning
 
-S7 is on branch `claude/native-search-s7`, created from S6 (8329b13). Results are in `results/native-search/s7/` (`report.md`, `s7a/`, `s7b/`, `s7c/`, `s7d/`, `s7e/`, `s7f/`).
+S7 is on branch `claude/native-search-s7`, created from S6 (8329b13). Results are in `results/native-search/s7/` (`report.md`, `s7a/`, `s7b/`, `s7c/`, `s7d/`, `s7e/`; S7f's evaluations are in `s7b/eval-*.json`).
 
 **Fixed constraints.** PDCFR+ (α 2.3, β 0, γ 5, alternating) is unchanged and is the optimizer control. There is no D2-guided deepening, no native inference and no architecture change.
 
@@ -1801,6 +1801,66 @@ Every row is exact under the same rule: each evaluation is accepted at τ or, at
   - τ bounds each local conditional gap. It does not bound the outer trajectory, which changes with the selected ε-equilibria.
   - A single seed is measured, so this is recorded and not explained away.
 - **Compat-k is outside the convergence analysis** (discount-clock consistency fails). Its use rests on the exact acceptance check alone.
+
+### S7f. Typed best-response value learning (`search_training.py` arm `mixed-br`, `search_evaluation.py`, `s7b/eval-*.json`)
+
+**Target semantics** (details in `docs/search-conditioned-nnue.md`). All values are per type t of seat s, conditional (counterfactual value ÷ counterfactual mass M_s(t)), in rule units, at the context's raw ranges rescaled per seat:
+- **Equilibrium (on-policy) values** `onpolicy`, the existing value semantics: both seats follow the target continuation.
+- **Typed best-response values** `br`: seat s best-responds, type by type, to the other seat's target continuation.
+  - This is S5's commitment semantics; S5 stores the counterfactual (mass-weighted) form.
+  - `br` ≥ `onpolicy` holds for every type with M_s(t) > 0, exactly and not only at equilibrium. It is tested on all S7a files: smallest difference −3e-15.
+  - Where M_s(t) = 0 both are undefined, stored as 0 and masked.
+- **How far apart the targets are.** At the targets' residual gaps (median ≤ 1e-5), BR − on-policy averages 2e-5 BB in Leduc and 1e-6 in LD6. The largest differences are 0.055 BB (Leduc d2) and 2e-4 (LD6 d2), at zero own-range types: an off-support type's value depends on which ε-equilibrium is selected.
+
+**Comparison.**
+- **As targets.** The `mixed-br` arm is the mixed arm with BR boundary value targets for the search rows; the equilibrium rows keep their on-policy targets. Compute and seeds are the same.
+- **As outputs.** Every network's value head is scored per type against both exact targets, by own-range class:
+  - regular;
+  - tiny (≤ 1e-6 × the seat's maximum: the rare-type control);
+  - zero, with M_s(t) > 0 (the zero-range control).
+- **Upper-bound violations.** A prediction below the exact BR value counts as an upper-bound violation. The rate and the mean shortfall over the violations are reported.
+
+**Results** (mean absolute error per type in rule units, Leduc BB and LD6 ±1; held-out split; seed 0 · seed 42):
+
+| Game | Network (value targets) | Error vs on-policy, regular | Error vs BR: regular | tiny | zero | Violation rate: regular | zero | Mean shortfall: regular | zero |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leduc | original (S6) | 0.81 · 0.80 | 0.81 · 0.80 | 1.07 · 1.07 | 1.52 · 1.56 | 0.55 · 0.58 | 0.71 · 0.71 | 0.50 · 0.54 | 1.22 · 1.27 |
+| Leduc | eq | 0.80 · 0.82 | 0.80 · 0.82 | 1.13 · 1.14 | 1.51 · 1.58 | 0.56 · 0.57 | 0.72 · 0.75 | 0.50 · 0.53 | 1.21 · 1.31 |
+| Leduc | mixed (on-policy) | 0.665 · 0.676 | 0.665 · 0.676 | 0.887 · 0.864 | 1.218 · 1.234 | 0.48 · 0.49 | 0.60 · 0.59 | 0.36 · 0.37 | 0.81 · 0.83 |
+| Leduc | **mixed-br (BR)** | 0.664 · 0.675 | 0.664 · 0.675 | 0.886 · 0.874 | 1.212 · 1.233 | 0.49 · 0.49 | 0.60 · 0.60 | 0.36 · 0.37 | 0.81 · 0.83 |
+| LD6 | original (S6) | 0.157 · 0.118 | 0.157 · 0.118 | 0.134 · 0.147 | 0.160 · 0.121 | 0.48 · 0.44 | 0.60 · 0.46 | 0.089 · 0.048 | 0.133 · 0.077 |
+| LD6 | eq | 0.300 · 0.252 | 0.300 · 0.252 | 0.168 · 0.199 | 0.341 · 0.298 | 0.55 · 0.52 | 0.70 · 0.62 | 0.19 · 0.15 | 0.31 · 0.23 |
+| LD6 | mixed (on-policy) | 0.070 · 0.072 | 0.070 · 0.072 | 0.125 · 0.127 | 0.072 · 0.079 | 0.38 · 0.42 | 0.52 · 0.48 | 0.021 · 0.027 | 0.042 · 0.045 |
+| LD6 | **mixed-br (BR)** | 0.070 · 0.072 | 0.070 · 0.072 | 0.125 · 0.127 | 0.072 · 0.079 | 0.38 · 0.41 | 0.52 · 0.48 | 0.021 · 0.027 | 0.042 · 0.045 |
+
+The benchmark split (S6's acceptance-test contexts, never trained on) gives the same picture: Leduc mixed-br 0.643 / 0.76 / 1.17 against mixed 0.643 / 0.76 / 1.18; LD6 0.069 / 0.124 / 0.055 for both. In search (S7c, values mode), mixed-br and mixed differ by at most 0.02 in work ÷ cold (Leduc 1.06–1.13 against 1.08–1.14; LD6 0.82 / 1.09 against 0.80 / 1.09). No value-head value passes the exact check in either: values used 0.
+
+**S7f findings.**
+- **BR and on-policy targets are interchangeable at these residuals.** They differ by 2e-5 on average, while the value heads err by 0.07 (LD6) to 0.66 BB (Leduc). The `mixed-br` networks differ from `mixed` in weight space but match it to within 0.01 in every class, both seeds, both games. Neither semantics is easier to learn.
+- **No upper-bound property, as either target or output.**
+  - Trained on BR targets, the network still falls below the exact BR value at 38–49% of regular types and 48–60% of zero-range types.
+  - The mean shortfall is 0.021–0.027 (LD6) and 0.36–0.37 BB (Leduc) at regular types, and twice that at zero-range types.
+  - A regression head is an unbiased estimate, not a bound. A margin that covered these shortfalls would be an empirical calibration, not a rigorous bound.
+- **Rare and zero-range types remain the weakest classes.**
+  - In Leduc, zero-range errors are 1.8–1.9× the regular error for every network, and tiny-range errors 1.3×.
+  - In LD6, the search-trained networks err 1.8× more at tiny types (mixed 0.125 against 0.070); the original does not (0.134 against 0.157).
+  - Search-context training reduces the zero-range error (Leduc 1.52 → 1.22, LD6 0.160 → 0.072) but leaves the tiny class almost unchanged in LD6 (0.134 → 0.125).
+- **Deployment rule.** No network value is used as a commitment or an accepted value anywhere in S7 (value-head values used: 0 in every S7c run).
+  - Any later use of typed BR outputs, e.g. as S5 commitments, must be post-checked exactly.
+  - The exact check that accepts a continuation (`Local.check`, `Search`'s acceptance) already returns its exact typed BR values (`values0/1`) at no extra cost. Those, not the network's, are what S5's commitments store.
+
+### S7 conclusion
+
+- **Data (S7a).** 34,780 contexts (26,529 Leduc, 8,251 LD6) with exact local targets (median residual ≤ 1e-5), split by trajectory, with the S6 acceptance-test trajectory held out. The S6 networks' candidates fail the exact check at 88–94% of the Leduc search contexts (65% at d5) and 24–43% of the LD6 ones; LD6 obs 4 always fails.
+- **Search-conditioned training (S7b) improves imitation, not acceptance.**
+  - Policy KL falls 1.42 → 0.29 at the boundary rows, and the LD6 value error halves (0.157 → 0.070).
+  - Held-out acceptance at τ = 1e-2 falls (Leduc 0.169 → 0.016–0.024; LD6 0.506 → 0.234–0.415), and play degrades.
+  - Even memorizing 40 contexts (KL 0.007) leaves the gap at 0.20, with 7.5% accepted. The exact conditional gap at τ demands a local accuracy that imitation of a selected ε-equilibrium does not deliver.
+  - This is a negative result for "train on the search distribution" as an acceptance lever.
+- **Benchmarks (S7c).** Without warm starts, the S7 networks recover at most 21% of S6's stored-continuation advantage (LD6 values mode), and none in Leduc. Deployment stays exact.
+- **Recursive correction (S7d).** A window corrector cuts allocated solver storage 1.7–30× but is never accepted on LD6, because the network's inner values are the binding error. Total memory does not support a bounded-memory claim. The interfaces (`WindowSolver`, per-type `root_type`) are ready for S8.
+- **Warm starts (S7e) are the one positive lever.** They combine a search-trained policy with optimizer-compatible regrets: the mixed LD6 network with compat warm starts recovers 70% (d4) and 44% (d2) of the stored-continuation advantage at unchanged τ. This lies outside the convergence analysis, and one run deploys a worse outer policy (7.86 against about 4.7 milli). Policy-only warm starts never help.
+- **BR values (S7f).** Typed best-response targets equal the on-policy targets to 2e-5 and train identical heads, with no upper-bound property (38–60% violations). Network values are never deployed without the exact check.
 
 ## Reproduce
 

@@ -54,6 +54,15 @@ class Dataset(unittest.TestCase):
             ok = ~np.isfinite(g) | (g <= TARGET_TOLERANCE) | (it == TARGET_MAX)
             self.assertTrue(np.all(ok), path.name)
 
+    def test_typed_best_response_targets_bound_on_policy_targets(self):
+        # S7f semantics: per type with positive counterfactual mass, the typed BR value against the other seat's
+        # continuation is at least the on-policy value (exactly, not only at equilibrium); undefined values are 0
+        for path in FILES:
+            d = contexts(path)
+            defined = d['mass'] > 0
+            self.assertGreaterEqual((d['br'] - d['onpolicy'])[defined].min(), -1e-12, path.name)
+            self.assertTrue(np.all(d['br'][~defined] == 0) and np.all(d['onpolicy'][~defined] == 0), path.name)
+
     def test_stored_targets_check_exactly(self):
         path = DATA/'leduc-d2.npz'
         d = contexts(path)

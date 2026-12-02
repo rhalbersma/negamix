@@ -93,6 +93,7 @@ For a context (cut, boundary state b, ranges x_0, x_1):
   - The network reads the ranges per channel and normalizes them on compatible types.
   - Output per request: `(v0, v1)`, typed conditional values in rule units (v = scale × value head), seat perspective.
   - Batching: one forward over all requests.
+  - The values are regression estimates, not bounds: trained on on-policy or typed best-response targets alike (S7f), they fall below the exact BR value at 38–60% of types. Any use as a commitment or an accepted value must be replaced by the exact values the acceptance check returns.
 - **Reconstruction:** `FrozenNetwork.reconstruct(boundary, queries, rows_of)`.
   - Per query, the continuation policy over the boundary state's local forest rows (`Search.continuation_rows()[state]`) and its typed values.
   - Own reaches are propagated from the query's ranges through the public subtree with the network's own (untrembled) policy head.
