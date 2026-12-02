@@ -1149,6 +1149,74 @@ Here d's own reach is excluded, while chance and r's complete-profile realizatio
 - **Naive re-solve remains unsafe** (S2): it violates the commitments by up to 0.2 per type and is 1.9–24× more exploitable in KP and Leduc. In LD6 it is within 2.5% of the oracle.
 - **The trunk-conditioned global LP is the best witness in exploitability,** but it is not decomposed by boundary state and is not per-type safe.
 
+### S5c. Scaling assessment: does any reconstruction change asymptotic memory? (`scaling_assessment.py`, `s5c/scaling.json`)
+
+**Notation.**
+- **Row counts:** N rows in total, P prefix rows, B = N − P rows below the horizon, S boundary states, T = Σ_b (types₀ + types₁), max_b = the rows below the largest boundary state, w the width, R outer rounds.
+- **Byte counts are native and in doubles.** The PDCFR+ state is 4 tables. A fresh nested solve cold-starts its tables (S4 code), so the nested iteration count changes time, never memory.
+
+**Stored bytes as functions of rows and rounds.** Measured where marked; the minimal variants are accounted from measured counts.
+
+| Option | Persistent bytes | Grows with R? | Deployment cost | Label vs full depth 4Nw |
+| --- | --- | --- | --- | --- |
+| Full depth (reference) | 4Nw | no | none | – |
+| S2–S4 as implemented (oracle, reuse; measured) | 4Pw + 4Bw (solver tables) + Bw (last policies) + Bw (oracle) | no | read | **worse** (×1.08–1.44) |
+| Minimal with oracle and reuse | 4Pw + Bw (last policy, needed by reuse) + Bw (oracle) | no | read | constant factor (≈ 2× at most: 4N / (4P + 2B)) |
+| Drop the oracle: R1 log replay (S5a) | 4Pw + Bw + ≈ 8·R·(T/2)·(2 + f) | **linearly** | re-run the logged solves | **not a saving**: Θ(N + R·T); exceeds the oracle after 16–29 rounds |
+| Drop the oracle: R2 re-run (S5a) | 4Pw + Bw | no | the whole search, per deployment | constant factor (one table) |
+| Query-time deployment (S5a) | unchanged | no | re-run; accumulator Θ(rows of the queried state) | asymptotic in the **output** only |
+| One boundary solver at a time (accounted) | 4·max_b·w transient instead of 4Bw | no | – | constant factor in these games (max_b/B = 0.07–1.0) |
+| Exact-value commitment (S5b) | stored artifact 8(T + 2S) | no | one LP per state, transient Θ(max_b) | **asymptotic in the stored artifact**, but needs the oracle once (Θ(N) during the run) |
+| Running commitment + always-solve + one state at a time (S5b) | 4Pw + 8(T + 2S); transient 5·max_b·w | no | LP per state | **the only option with asymptotically smaller search memory**: Θ(P + T + max_b) vs Θ(N) |
+
+**Measured per game** (bytes; full table in `s5/report.md`):
+
+| Game, cut | N / P / B | S / T / max_b | Full depth | As implemented | Minimal with oracle and reuse | Always-solve + commitment: persistent + transient | Full ÷ peak |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| KP3 d1 | 12 / 3 / 9 | 2 / 12 / 6 | 864 | 1.1 KiB | 504 | 344 + 480 | 1.05 |
+| KP13 d1 | 52 / 13 / 39 | 2 / 52 / 26 | 3.7 KiB | 4.6 KiB | 2.1 KiB | 1.4 + 2.0 KiB | 1.08 |
+| KP13 d2 | 52 / 39 / 13 | 1 / 26 / 13 | 3.7 KiB | 4.0 KiB | 3.1 KiB | 3.0 + 1.0 KiB | 0.92 |
+| Leduc d2 | 288 / 9 / 279 | 8 / 48 / 114 | 29.2 KiB | 40.1 KiB | 14.0 KiB | 1.4 + 13.4 KiB | 1.98 |
+| Leduc round | 288 / 18 / 270 | 15 / 90 / 18 | 29.2 KiB | 39.8 KiB | 14.5 KiB | 2.8 + 2.1 KiB | **6.0** |
+| Leduc d4 | 288 / 90 / 198 | 27 / 162 / 18 | 29.2 KiB | 37.0 KiB | 18.4 KiB | 10.8 + 2.1 KiB | 2.26 |
+| Leduc d5 | 288 / 171 / 117 | 24 / 144 / 9 | 29.2 KiB | 33.8 KiB | 22.9 KiB | 18.9 + 1.1 KiB | 1.47 |
+| LD6 d1 | 3,240 / 6 / 3,234 | 6 / 42 / 2,293 | 633 KiB | 911 KiB | 304 KiB | 1.6 + 537 KiB | 1.17 |
+| LD6 d2 | 3,240 / 12 / 3,228 | 5 / 60 / 2,292 | 633 KiB | 910 KiB | 305 KiB | 2.9 + 537 KiB | 1.17 |
+| LD6 d4 | 3,240 / 132 / 3,108 | 10 / 420 / 1,608 | 633 KiB | 900 KiB | 317 KiB | 29.2 + 377 KiB | 1.56 |
+
+**Topology is separate (a representation choice, not averaging).** The evaluator's topology is Θ(histories below) when materialized (LD6 24.8 MiB) and Θ(rows) when procedural (183–383 KiB).
+
+**Cost and guarantee of the asymptotic option** (always-solve with the running commitment vs the fixed reference rule; exploitability in milli-units; single core, one run at a time, load 0.2–0.7):
+
+| Game, cut | Always ÷ fixed histories | Seconds always / fixed | Fixed: oracle / gadget-run / certificate | Always: oracle / gadget-run / certificate |
+| --- | ---: | ---: | --- | --- |
+| KP3 d1 (1,024 rounds) | 36.9 | 0.17 / 0.005 | 3.56 / 2.02 / 4.81 | 2.39 / 2.39 / 2.92 |
+| KP13 d1 | 32.1 | 2.51 / 0.08 | 1.16 / 1.13 / 2.78 | 2.00 / 2.00 / 2.42 |
+| Leduc d2 | 4.8 | 14.0 / 2.78 | 4.91 / 3.61 / 5.87 | 5.68 / 5.20 / 6.05 |
+| Leduc round | 4.9 | 12.9 / 2.50 | 6.01 / 5.42 / 7.23 | 6.31 / 5.85 / 6.80 |
+| Leduc d4 | 7.2 | 11.6 / 1.86 | 20.3 / 16.8 / 21.6 | 23.7 / 18.8 / 25.4 |
+| LD6 d4 (32 rounds) | 14.6 | 10.3 / 0.73 | 4.683 / 4.682 / 4.683 | 5.155 / 5.155 / 5.155 |
+
+**S5c findings.**
+- **Every reconstruction that keeps the reuse rule stays Θ(N).** Reuse must hold the last continuation per boundary state (Bw), which is exactly the oracle's size. Dropping the oracle (R1 or R2) is therefore at best a constant factor (≤ 2× on the minimal state). The R1 log shifts memory into Θ(R·T), which grows without bound; R2 shifts it into time, a full search per deployment.
+- **The one asymptotic change** is the running commitment with always-solve, one boundary solver at a time and gadget LPs at deployment: persistent Θ(P + T), peak Θ(P + T + max_b).
+  - **Measured, it is only a constant factor in these games.** Full ÷ peak is 0.92–1.08 (KP), 1.47–6.0 (Leduc) and 1.17–1.56 (LD6), because one boundary subtree holds 50–71% of LD6's rows (max_b ≈ 0.7·B at d1 and d2) and T ≈ B in KP. It would become asymptotic only in game families where max_b/N → 0 and T/N → 0, such as many balanced public subtrees, the Leduc round cut being the closest case here (6×).
+  - **It costs 4.8–37× the search work** of the fixed rule.
+  - **Its guarantee is relative to its own certificate** (2.42–25.4 milli-units), not to any oracle.
+  - **Its gadget deployment is mixed against the fixed rule's oracle:** better in KP3, Leduc round and d4, and worse in KP13 d1 (+72%), Leduc d2 (+6%) and LD6 d4 (+10%).
+- **The exact-value commitment shrinks the stored deployment artifact asymptotically,** to Θ(T): 1.8–13× smaller than the oracle in Leduc and 42–277× in LD6. It does not shrink the search, which needs the oracle at the end.
+- **Bytes do not depend on the nested iteration count.** Only the R1 log depends on R.
+
+### S5 conclusion
+
+- **Instrumentation (S5-0).** The fixed reference rule uses an exhausted continuation in only 6 of 55,296 evaluations. The S3c continuation rule uses one in 9–32% of evaluations.
+- **Replay (S5a).** Exact replay is bitwise but does not reduce memory. The log grows Θ(R·T), and the re-run trades memory for a full search per deployment.
+- **Commitments (S5b).** One scalar per opponent type and boundary state is enough to reconstruct, by exact LP at the deployed prefix, a continuation that is per-type no worse than the oracle and here less exploitable.
+  - The fixed-trunk guarantee needs the oracle's values.
+  - The oracle-free running bound is certified only by itself.
+  - Interior deterrence becomes indifference.
+- **Scaling (S5c).** Any rule that reuses continuations keeps Θ(rows below) per-state policies, so every saving is constant-factor except the running commitment with always-solve. That option has persistent Θ(P + T) and peak Θ(P + T + max_b), costs 4.8–37× the work, and in KP, Leduc and LD6 is still only a 0.9–6× constant factor, because single boundary subtrees are large.
+
 ## Reproduce
 
 ```bash
@@ -1170,6 +1238,7 @@ python training/report_native_search_s4.py "$out/s4"
 bash training/run_native_search.sh "$out" s5-0    # S5-0 instrumentation re-run of the S4 reference rows
 bash training/run_native_search.sh "$out" s5a     # S5a replay parity, storage and time scaling (~2 min)
 bash training/run_native_search.sh "$out" s5b     # S5b compact commitments, LP witnesses, deterrence controls (~5 min)
+bash training/run_native_search.sh "$out" s5c     # S5c memory accounting, always-solve + commitment option (~2 min)
 python training/report_native_search_s5.py "$out"        # s5/report.md
 (cd training && python -m unittest test_s5)
 ```

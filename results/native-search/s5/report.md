@@ -115,3 +115,31 @@ Exploitability in milli-units (Leduc: mBB). Gadget witnesses: max-margin LP per 
 | ld6 d4 | gadget-run | -0.0271 / -0.0271 / 0.00 |
 | ld6 d4 | trunk-LP | -0.0257 / -0.0257 / 0.00 |
 
+## S5c: asymptotic memory
+
+| Game | Cut | N rows | P prefix | B below | States | T types | max_b rows | Full depth 4Nw | As implemented (oracle, reuse) | Minimal with oracle and reuse 4Pw + 2Bw | Always-solve + commitment: persistent 4Pw + 8(T + 2 states) | transient 5 max_b w | Full ÷ peak | Evaluator topology procedural / materialized |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kuhn | d1 | 12 | 3 | 9 | 2 | 12 | 6 | 864 B | 1.1 KiB | 504 B | 344 B | 480 B | 1.05 | 1.2 KiB / 3.9 KiB |
+| kuhn | full | 12 | 12 | 0 | 0 | 0 | 0 | 864 B | - | - | - | - | - | - |
+| kuhn13 | d1 | 52 | 13 | 39 | 2 | 52 | 26 | 3.7 KiB | 4.6 KiB | 2.1 KiB | 1.4 KiB | 2.0 KiB | 1.08 | 21.3 KiB / 91.9 KiB |
+| kuhn13 | d2 | 52 | 39 | 13 | 1 | 26 | 13 | 3.7 KiB | 4.0 KiB | 3.1 KiB | 3.0 KiB | 1.0 KiB | 0.92 | 10.4 KiB / 37.1 KiB |
+| kuhn13 | full | 52 | 52 | 0 | 0 | 0 | 0 | 3.7 KiB | - | - | - | - | - | - |
+| leduc | d2 | 288 | 9 | 279 | 8 | 48 | 114 | 29.2 KiB | 40.1 KiB | 14.0 KiB | 1.4 KiB | 13.4 KiB | 1.98 | 32.0 KiB / 144.3 KiB |
+| leduc | round | 288 | 18 | 270 | 15 | 90 | 18 | 29.2 KiB | 39.8 KiB | 14.5 KiB | 2.8 KiB | 2.1 KiB | 6.00 | 51.6 KiB / 159.3 KiB |
+| leduc | d4 | 288 | 90 | 198 | 27 | 162 | 18 | 29.2 KiB | 37.0 KiB | 18.4 KiB | 10.8 KiB | 2.1 KiB | 2.26 | 83.6 KiB / 171.1 KiB |
+| leduc | d5 | 288 | 171 | 117 | 24 | 144 | 9 | 29.2 KiB | 33.8 KiB | 22.9 KiB | 18.9 KiB | 1.1 KiB | 1.47 | 72.4 KiB / 126.3 KiB |
+| leduc | full | 288 | 288 | 0 | 0 | 0 | 0 | 29.2 KiB | - | - | - | - | - | - |
+| ld6 | d1 | 3240 | 6 | 3234 | 6 | 42 | 2293 | 632.8 KiB | 910.7 KiB | 304.4 KiB | 1.6 KiB | 537.4 KiB | 1.17 | 185.5 KiB / 24.8 MiB |
+| ld6 | d2 | 3240 | 12 | 3228 | 5 | 60 | 2292 | 632.8 KiB | 910.2 KiB | 305.0 KiB | 2.9 KiB | 537.2 KiB | 1.17 | 182.3 KiB / 24.7 MiB |
+| ld6 | d4 | 3240 | 132 | 3108 | 10 | 420 | 1608 | 632.8 KiB | 899.9 KiB | 317.2 KiB | 29.2 KiB | 376.9 KiB | 1.56 | 383.2 KiB / 24.8 MiB |
+| ld6 | full | 3240 | 3240 | 0 | 0 | 0 | 0 | 632.8 KiB | - | - | - | - | - | - |
+
+| Game, cut | Rounds | Always-solve ÷ fixed-rule histories | Seconds always / fixed | Fixed: oracle | Fixed: gadget (running) | Fixed: certificate | Always: oracle | Always: gadget (running) | Always: certificate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kuhn d1 | 1024 | 36.9 | 0.17 / 0.00 | 3.555 | 2.016 | 4.807 | 2.39 | 2.39 | 2.922 |
+| kuhn13 d1 | 1024 | 32.1 | 2.51 / 0.08 | 1.162 | 1.128 | 2.779 | 2.003 | 2.003 | 2.418 |
+| leduc d2 | 1024 | 4.8 | 14.04 / 2.78 | 4.906 | 3.608 | 5.874 | 5.68 | 5.197 | 6.048 |
+| leduc round | 1024 | 4.9 | 12.93 / 2.50 | 6.014 | 5.424 | 7.234 | 6.31 | 5.846 | 6.802 |
+| leduc d4 | 1024 | 7.2 | 11.62 / 1.86 | 20.26 | 16.82 | 21.63 | 23.71 | 18.84 | 25.36 |
+| ld6 d4 | 32 | 14.6 | 10.32 / 0.73 | 4.683 | 4.682 | 4.683 | 5.155 | 5.155 | 5.155 |
+

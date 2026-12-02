@@ -111,6 +111,44 @@ def s5b(root):
             table(['Game, cut', 'Witness', 'obs 50 (or 2): margin BR-cont / forced / gain mBB', 'obs 53'], deter), '']
 
 
+def s5c(root):
+    p = root / 's5' / 's5c' / 'scaling.json'
+    if not p.exists():
+        return []
+    data = json.loads(p.read_text())
+    full = {r['game']: r['full_strategic'] for r in data['memory'] if r['horizon'] == 'full'}
+    body = []
+    for r in data['memory']:
+        if r['horizon'] == 'full':
+            body.append([r['game'], 'full', r['rows'], r['rows'], 0, 0, 0, 0, size(r['full_strategic']), '-', '-', '-', '-', '-', '-'])
+            continue
+        w8 = r['width'] * 8
+        implemented = r['prefix_strategic'] + r['solver_tables'] + r['rows_below'] * w8 + r['oracle']
+        minimal = r['prefix_strategic'] + 2 * r['rows_below'] * w8
+        persistent = r['prefix_strategic'] + r['commitments']
+        transient = 5 * r['max_state_rows'] * w8
+        f = full[r['game']]
+        body.append([r['game'], r['horizon'], r['rows'], r['prefix_rows'], r['rows_below'], r['boundary_states'], r['types'],
+                     r['max_state_rows'], size(f), size(implemented), size(minimal), size(persistent), size(transient),
+                     f"{f / (persistent + transient):.2f}",
+                     f"{size(r['evaluator_topology_procedural'])} / {size(r['evaluator_topology_materialized'])}"])
+    work = []
+    for a in data['always']:
+        x, y = a['always'], a['fixed']
+        work.append([f"{a['game']} {a['horizon']}", a['rounds'], f"{x['total_histories'] / y['total_histories']:.1f}",
+                     f"{x['seconds']:.2f} / {y['seconds']:.2f}", fmt(milli(y['exploit_oracle'])),
+                     fmt(milli(y['exploit_gadget_running'])), fmt(milli(y['certificate'])), fmt(milli(x['exploit_oracle'])),
+                     fmt(milli(x['exploit_gadget_running'])), fmt(milli(x['certificate']))])
+    return ['## S5c: asymptotic memory', '',
+            table(['Game', 'Cut', 'N rows', 'P prefix', 'B below', 'States', 'T types', 'max_b rows', 'Full depth 4Nw',
+                   'As implemented (oracle, reuse)', 'Minimal with oracle and reuse 4Pw + 2Bw',
+                   'Always-solve + commitment: persistent 4Pw + 8(T + 2 states)', 'transient 5 max_b w', 'Full ÷ peak',
+                   'Evaluator topology procedural / materialized'], body), '',
+            table(['Game, cut', 'Rounds', 'Always-solve ÷ fixed-rule histories', 'Seconds always / fixed',
+                   'Fixed: oracle', 'Fixed: gadget (running)', 'Fixed: certificate', 'Always: oracle',
+                   'Always: gadget (running)', 'Always: certificate'], work), '']
+
+
 def report(root):
     root = Path(root)
     lines = ['# S5 results', '']
@@ -118,6 +156,7 @@ def report(root):
         lines += s5_0(root)
     lines += s5a(root)
     lines += s5b(root)
+    lines += s5c(root)
     for extra in ('s5a.md', 's5b.md', 's5c.md'):
         p = root / 's5' / extra
         if p.exists():

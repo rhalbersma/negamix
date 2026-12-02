@@ -181,6 +181,12 @@ s5b() {
     [ -f "$out/s5/s5b/witnesses.json" ] || "$python" training/commitment_witnesses.py --output "$out/s5/s5b/witnesses.json"
 }
 
+s5c() {
+    # S5c: asymptotic memory accounting and the always-solve + commitment option.
+    mkdir -p "$out/s5/s5c"
+    [ -f "$out/s5/s5c/scaling.json" ] || "$python" training/scaling_assessment.py --output "$out/s5/s5c/scaling.json"
+}
+
 s4() {
     # S4: adaptive continuation budgets and acceptance (docs/native-search.md S4). Output under s4/.
     local base=$out
@@ -278,6 +284,7 @@ s4) s4 ;;
 s5-0) s5_0 ;;
 s5a) s5a ;;
 s5b) s5b ;;
+s5c) s5c ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;
