@@ -1,0 +1,481 @@
+<!-- SPDX-License-Identifier: BSL-1.0 -->
+# Audit of `docs/pdcfr-proof-ledger.md` (PR #88, head 31072a8)
+
+Scope: Phase A. Every claim in §1–9 was checked by hand against `optimizer.hpp` /
+`cfr_optimizer.py` (`apply_seat`, Kind 3, `pdcfr+` = α 2.3, γ 5, damping 1). Each
+identity and inequality was also checked numerically on the exact recurrence. The
+scripts are in `audit/`. Status labels: **T** theorem (proof checked), **C**
+conditional theorem, **O** obstruction to a proof technique (not a counterexample),
+**F** framework/sketch, **✗** error.
+
+Bottom line: no error that changes a conclusion. The ledger's labelling is honest.
+Unrestricted convergence remains **open**. No counterexample was found: random and
+structured matrix games up to 60×63, plus Kuhn poker, all have NashConv decaying
+much faster than T^{-1/2}.
+
+## §1 Recurrence and ordinary regret — T
+
+* The code matches the ledger. Seat 0 updates against frozen `y_t`, then seat 1
+  against `x_{t+1}`. `previous_positive = d_{rt-1}` and `predicted_fade = d_{rt}`.
+  The baseline uses the pre-update `p_t`. The average fade `((t-1)/t)^γ` gives
+  weight ∝ t^γ on the *pre-update* realization plans x_t and y_t. Zero mass falls
+  back to `1/counts[i]`.
+* Initialization is irrelevant at `rt = 1` because `d_0 = 0`. The Python
+  `state_from(regret_mass=.1)` default is therefore harmless. It matters only with
+  a nonzero `regret_clock` offset (resume), which the ledger excludes.
+* Checked:
+  * `Z_{t+1} = [d b + (1+d)g]_+ = [(1+d)R_t − b_t]_+`.
+  * `‖Z_t − b_t‖ ≤ ‖g_{t−1}‖` (projection is nonexpansive and b ≥ 0).
+  * `<Z_t, g_t> = 0`, including at zero mass.
+  * `‖R_t‖ ≤ G√(3t)`.
+  * The signed ledger.
+  * `w_{t+1} d_t ≥ w_t`, since (1+1/t)^γ ≥ 1+1/t ≥ 1+t^{−α} for α, γ ≥ 1.
+  * The PD identities. They hold for every realization plan, with no division,
+    because Σ_a z(I,a) = z(σ_I).
+  * The upper bound on external regret. The recursive maximization is not needed:
+    `<z, L> ≤ w_T Σ_I ‖R_T(I)‖_1` directly.
+
+## §2 Alternating identity — T
+
+`W·NC(X⁺, Ȳ) = R_x + R_y − Σ w J^x` is exact. Numerically it holds to 1e‑16·W.
+`J^x − J^y` telescopes, and the shift from X⁺ to the code's X̄ is O(1/T).
+
+**Addition.** §7 gives `avg_w J^x = −Σ_i C_i(z̄_i) + O(T^{−1/2})`, with C_i ≥ 0.
+So avg J^x is asymptotically **non-positive**. The sufficient condition
+"liminf avg J ≥ 0" is therefore *equivalent* to the averaged clipping exposure
+Σ_i C_i(z̄_i) → 0. This is worth stating in §2.
+
+## §3 Local potential and the nine-action theorem — T (matrix games; EFGs with unit own reach)
+
+Every step checks, both by hand and numerically (40 random games, every step,
+violations at most 1e‑14):
+* The projection inequality, using w = d Z_t in the variational inequality and
+  then polarization.
+* The coordinatewise bound `|Z_{t+1} − d b| ≥ (1+d)|V_{t+1}|`. There are three
+  cases; the unclipped case is an equality.
+* `b_t ≥ κ_t Z_t`.
+* `<Z_t, Z_{t+1}> ≥ dκ‖Z_t‖²`.
+* The constant 2/(1+√n). The Cauchy minimizer is S = √n − 1.
+* The limit (1+√n)/4.
+* The bounded-Ψ unrolling. b_t ≤ (b_{t−1}+Z_t)/2 because d/(1+d) ≤ ½. Growth 2^k
+  is balanced against decay 2^{−k}, which gives the log factor.
+* Positive mass never collapses.
+* The activation step. Before activation g ≡ 0, since centering against uniform
+  together with g ≤ 0 forces g = 0.
+
+Corrections and precisions:
+1. **Telescoping error.** The O(w_T) remainder comes mainly from the weight ratio
+   w_{t−1}/w_t = 1 − γ/t, not from "summable discount error":
+   Σ γ w_t Ψ_t / t = O(T^γ) = O(w_T). The result is unchanged, because bounded Ψ
+   is needed.
+2. In the ratio bound, n should be the support size of Z_t. That is sharper, and
+   it is what the proof uses.
+3. **Activation endpoint.** The inequality divides by s_t = 0 there. Handle this
+   step directly: `j_t = ‖R_t‖²/‖R_t‖_1 ≥ (1+d)/2·Ψ_{t+1}`, and Ψ_{t+1} ≤ G.
+4. **Feedback-variation corollary.** This one is dimension-free. All norms used
+   are 2-norms, and s_{t+1} ≥ ‖Z_{t+1}‖_2 ≥ dκ‖Z_t‖_2.
+
+## §4 EFG activation debt — identities T; convergence C / open
+
+Checked:
+* J = Σ r_new j (numerically on Kuhn poker, to 4e‑16).
+* The product-difference factorization.
+* `Δp·D = h·D̃/s_new`, which uses p_old·D̃ = 0.
+* The completed square c‖D̃‖²/(2 s_new).
+* The non-witness (cε against ε²).
+
+Correction: `‖Z_new − Z‖ ≤ 3G + (1−d_t)‖b_t‖`. So the bound is
+`‖Δp‖_1 ≤ 6√n G/s_new + o(1)`, not exactly 6√n G/s_new. The extra term is at most
+t^{−α}G√(3t) → 0.
+
+The square-index block switching argument is unproved, as the ledger says.
+
+## §5 Periodic local obstructions — O (correct)
+
+**State the classified object explicitly:** nonconstant scalar cycles with
+cyclic energy E = Σ v_t z_t ≥ 0. Some action must have one, because
+Σ_actions E = Σ z·k ≥ 0. The claim is:
+* none for P = 2–4;
+* only (0,a,2a,2a,a) for P = 5, with E = 0;
+* E > 0 first appears at P = 6.
+
+An exhaustive integer-grid search confirms it (entries up to 40/40/30/24/12 for
+P = 2..6).
+
+A case-free proof that also covers real values:
+* E = −½Σv² + Σ v_t h_{t−1}, where h has the sign of v_{t−1} and no larger
+  magnitude. Hence `v_t h_{t−1} ≤ [v_t v_{t−1}]_+`.
+* Within a sign run of length L, the lag‑1 sum is at most cos(π/(L+1))‖run‖²
+  (the top eigenvalue of the path graph). So
+  `E ≤ Σ_runs (cos(π/(L+1)) − ½)‖run‖² − (losses at direct +→− steps)`.
+* Length‑1 runs cost ½. Length 2 is neutral. A sign that occurs as a single step
+  costs ½S² ≥ ½‖other sign‖², which no gain cos − ½ < ½ can repay.
+* For P ≤ 4 every run pattern fails. For P = 5 equality forces two equal
+  length‑2 runs, a zero step at +→−, and a clip to zero at −→+. That is exactly
+  (a,a,0,−a,−a).
+* The one remaining pattern, (3,2), has a bound whose supremum is 0, attained
+  only on the degenerate boundary (checked numerically).
+* Without clipping, the same bound is the Fourier identity
+  E = ½Σ_k (1 − 4 sin²(πk/P))|v̂_k|²/P.
+
+Other checks:
+* **Five-cycle.** v, z, the five rotated copies, centering and mass 7a are all
+  correct. The debt K at phase 4 is admissible: r_5 = 0, z_4 = z_5 = 0, so
+  centering and j are unaffected.
+* **Six-phase witness.** Re-verified independently with 60-digit arithmetic:
+  * The accumulator recurrence holds with no clipping.
+  * Per-phase centering holds (residual < 1e‑50).
+  * The numerators (−47, 861, 1704, 347, 1746, 2619) match.
+  * h_0 = −20.81.
+  * The companion script's N = 10^10 bound is a valid rigorous certificate
+    (integer square-root bounds, exact h).
+  * **Minimal replication N = 26,277,324**, which gives about 5.3·10^7 actions.
+    J is monotone in N.
+  * So "in all dimensions" should read "**not dimension-free**". By the
+    undiscounted §3 chain, any negative local cycle needs support ≥ 10 at some
+    phase. Whether the gap between 10 and ~5·10^7 can be narrowed is open.
+
+## §6 Temporal embedding — T
+
+All of the following hold:
+* C_st = U_{s,s−1} − U_tt.
+* The construction of F and H, and X^T F = H^T Y.
+* M = F Y^† + (X^†)^T H^T (I − Y Y^†) reproduces both feedback sequences
+  (numerically to 2e‑15). It needs full column rank, so P ≤ min(n_x, n_y).
+* A_h + B_{1−h} = J.
+* Every permutation sums to J.
+* Ĉ ≥ C gives an upper bound on J.
+
+Precision: the script computes only rotation 0. The "all relative rotations"
+claim is still right because B_h is rotation-invariant, so
+`Σ_t Ĉ_{t+4,t} = A_4 + A_3` for every rotation. The margin is
+A_4 + A_3 − J = −3.04 at the minimal N, and the assignment margin is −28.9.
+
+## §7 Global clipping ledger — T
+
+`G_T = −c_T + O(T^{−1/2})` is **two-sided**. Both remainders have the right order,
+and the discount part is O(T^{1/2−α}).
+
+The NC identity, the formula for avg J, and the reduced-cost form
+`C(z) − min C = Σ z λ` (the root terms telescope) are exact. They were checked
+numerically on matrix games and on Kuhn poker.
+
+## §8 Support turnover — T
+
+`J_B ≥ −w_b M_B − K_B` is correct. Wording fix: the discount corrections are not
+"discarded". They enter with a positive coefficient and a minus sign, and are
+absorbed through Σ(w_{t+1}d_t − w_t) ≤ w_b − w_a.
+
+The rates and the lag-exposure bound are correct. k ≤ G is bounded. Note that
+E_T(0) need not vanish on the y side, because z^y_t = y_t.
+
+## §9 Stationary measures — F
+
+The algebra is correct:
+* the Λ decomposition (Λ ≥ 0 by concavity of min);
+* covariance cancellation;
+* "both players active";
+* the undiscounted energy 4<g, Z_new> ≥ 4‖V_new‖² − ‖V‖² + ‖ΔZ‖².
+
+Remaining formal gaps:
+* Constancy of frozen p within an ergodic component (shift-invariant, hence
+  constant a.s.).
+* Integrability of s_new·j when Z is unbounded.
+* Undiscounted limit dynamics: (1−d_t)R_t ≤ t^{−α}G√(3t) → 0 is fine.
+
+## §10
+
+Not audited. The literature citations were not checked.
+
+## Status summary
+
+* **T:** §1, §2, §6, §7, §8, the §3 nine-action theorem, and the §4 identities.
+* **O:** §5. Correct, with the minimal-N and dimension precision above.
+* **C:** feedback-variation convergence, support turnover, and fixed-lag exposure.
+* **Open:** unrestricted EFG and matrix games with ≥ 10 actions per player.
+
+---
+
+# Phase B: unrestricted problem
+
+Scripts are in `research/pdcfr_audit/`; the commands are in its README.
+
+## B0. Literature transfer: Nguyen, Anagnostides, Zhang, Sandholm (arXiv:2611.02521)
+
+Their setting:
+* Finite two-player zero-sum **normal-form** games, with undiscounted PRM+-type
+  clipping.
+* Prediction multiplier λ: 0 is RM+, ½ is HPRM+, 1 is PRM+.
+* Strategies are taken from the prediction, and averages are uniform.
+* Alternation is row-first: x^{(t)} from A y^{(t−1)}, y^{(t)} from x^{(t)}. This is
+  the same order as Negamix (seat 0 updates against frozen y_t, seat 1 sees
+  x_{t+1}).
+
+Their results:
+* O(1/T) average-iterate convergence via an alternating RVU property, for
+  IR‑PRM+ and HPRM+ (Props. 5.3, 5.9, 5.13).
+* O(T^{−1/2}) best-iterate convergence and convergence of the iterates
+  themselves (Thm 7.5).
+* A separation between simultaneous and alternating HPRM+ (Thm 8.1).
+* Prop. 6.1: for every fixed λ > ½, including PRM+, there is a bounded 2‑D
+  sequence that breaks Alt‑RVU. Regrets shrink geometrically while the
+  strategies cycle.
+* They state explicitly that no average-, best- or last-iterate guarantee is
+  known for Alt‑PRM+. Their CFR experiments come with no CFR-level proof.
+  DCFR and PDCFR+ appear only as baselines.
+
+| Item | Transfers to Negamix (α 2.3, γ 5, EFG, λ = 1)? |
+|---|---|
+| Alternating-regret decomposition | Yes, but the ledger's §2 identity is the exact discounted, weighted EFG version; use ours. |
+| Alt‑RVU ⇒ O(1/T), Thms 5.x/7.5 | **No.** They are proved only for λ = ½ or IR, in undiscounted normal form with uniform weights. λ = 1 fails Alt‑RVU (Prop. 6.1). |
+| Prop. 6.1 (PRM+ fails Alt‑RVU) | Yes, as an obstruction to *that proof technique*. It is not a non-convergence result. It sits in 2‑D, where our nine-action theorem already gives average convergence. |
+| HPRM+ as a modification | Only as a lead (ledger §10). With discounting the half coefficient is not preserved in scaled coordinates, so a separate proof is needed. |
+| CFR / EFG guarantees | None are proved in the paper. |
+
+## B1. Collapse-cost theorem (principal unrestricted conditional result) — T
+
+**Setting.** Ledger §1: exact arithmetic, fixed finite perfect-recall
+zero-sum EFG, schedule `pdcfr+`, regret clock = average clock = t, no restarts.
+
+**Notation, per row I of player i:**
+* Ẑ_t is the *played* prediction: p_t = Ẑ_t/s_t with s_t = ‖Ẑ_t‖_1, and the
+  uniform fallback when s_t = 0.
+* Ẑ_1 := 0, and b_t = d_{t−1}R_{t−1}.
+* V_t := Ẑ_t − b_t. Then **V_1 = 0 for every R_0**, because d_0 = 0.
+* e_t := ⟨g_t, Ẑ_{t+1}⟩.
+* a_t := (1+d_t)/2 and β_t := d_t²/(2(1+d_t)).
+* r_t(I) is the own reach of I under x_t (for player 1, under y_t).
+
+**Lemma 1 (one-step energy).** For every t ≥ 1, and *any* played history Ẑ_t ≥ 0
+(centering gives ⟨g_t, Ẑ_t⟩ = 0, also at zero mass), the predictive step
+Ẑ_{t+1} = [d_tR_t + g_t]_+ satisfies
+
+e_t ≥ a_t‖V_{t+1}‖² − β_t‖V_t‖² + ‖Ẑ_{t+1} − d_tẐ_t‖²/(2(1+d_t)).
+
+*Proof.* Use the variational inequality of the projection onto the orthant at
+d_tẐ_t. Polarize. Then use the three-case coordinatewise bound
+|Ẑ_{t+1} − d_tb_t| ≥ (1+d_t)|V_{t+1}|. No mass, dimension or reach assumption is
+needed. (Verified to 1e‑14, with arbitrary switching histories:
+`safeguard_lemma.py`.)
+
+**Lemma 2 (zero mass).** s_{t+1}(I) = 0 can occur only before the row's first
+activation, and there g_t(I) ≡ 0, so e_t = j_t = 0. After activation, s_t > 0
+forever.
+
+*Proof.*
+* For t ≥ 2, Ẑ_t ≤ (1+d_{t−1})R_{t−1} because g_{t−1} ≤ R_{t−1}. So
+  b_t ≥ κ_tẐ_t with κ_t = d_{t−1}/(1+d_{t−1}) > 0.
+* Hence ⟨Ẑ_t, Ẑ_{t+1}⟩ ≥ ⟨Ẑ_t, d_tb_t + (1+d_t)g_t⟩ ≥ d_tκ_t‖Ẑ_t‖² > 0
+  whenever Ẑ_t ≠ 0.
+* If Ẑ_t = 0, induction gives R_{t−1} = 0, so b_t = 0 and
+  Ẑ_{t+1} = (1+d_t)[g_t]_+.
+* If that is 0, then g_t ≤ 0. Centering against the uniform policy then forces
+  g_t = 0. ∎
+
+**Theorem (collapse cost).** Define ω_t(I) = w_t r_{t+1}(I)/s_{t+1}(I) when
+s_{t+1}(I) > 0, and 0 otherwise (this includes r_{t+1}(I) = 0). Then
+
+  Σ_{t≤T} w_t J^i_t ≥ −Γ^i_T,  Γ^i_T = Σ_{t=2}^{T} Σ_I [β_t ω_t(I) − a_{t−1} ω_{t−1}(I)]_+ ‖V_t(I)‖².
+
+*Proof.*
+* Perfect-recall PD gives J^i_t = Σ_I r_{t+1}(I) j_t(I), with no division.
+* By Lemma 2, w_t r_{t+1} j_t = ω_t e_t in all cases.
+* Multiply Lemma 1 by ω_t ≥ 0 and telescope.
+* The t = 1 term vanishes because V_1 = 0. Drop the nonnegative movement terms
+  and a_Tω_T‖V_{T+1}‖². ∎
+
+**Threshold.** A term is positive iff
+
+  (w_t/w_{t−1}) · (r_{t+1}/r_t) · (s_t/s_{t+1}) > θ_t := (1+d_{t−1})(1+d_t)/d_t².
+
+* θ_t → 4, but it is not monotone: θ_2 = 3.976, θ_3 = 4.113, θ_10 = 4.017.
+* The effective bound on reach × mass is θ_t (w_{t−1}/w_t)
+  = 4(1 − γ/t + O(t^{−2} + t^{−α})). Its values are 0.12, 2.37, 3.80 and 3.98
+  at t = 2, 10, 100 and 1000.
+* So "fourfold collapse" is exact only asymptotically. Early steps can cost at
+  milder ratios, but with weight O(w_{t_0}).
+
+**Corollary (convergence).**
+* By ledger §2, W_T·NC(X⁺, Ȳ) = R_x + R_y − Σ w_t J^x_t, exactly.
+* Σ w(J^x − J^y) = O(U w_T).
+* By §1, R_i = O(T^{γ+1/2}).
+* Hence NC(X⁺, Ȳ) ≤ O(T^{−1/2}) + min_i Γ^i_T / W_T. The code's average X̄
+  differs by O(1/T).
+* **Convergence holds whenever either player's collapse cost is o(W_T).** There
+  is no dimension, branching, stable-support or bounded-regret assumption.
+
+**Consequences:**
+* *Normalization collapses need small mass.* s_{t+1} ≥ d_tκ_t s_t − (1+d_t)‖g_t^−‖_1.
+  A mass-only collapse needs s_t ≲ 8‖g_t^−‖_1 asymptotically.
+* *Nine-action theorem as a corollary.* For n ≤ 8 actions with unit reach,
+  s_t/s_{t+1} ≤ (1+√n)/(2d_tκ_t) stays strictly below 4(1 − γ/t) eventually, so
+  Γ = O(w_{t_0}). At n = 9 the margin is O(1/t) and the §3 bounded-Ψ lemma is
+  needed. So n = 9 is the exact boundary of the pure-ratio argument.
+* *§4 activation debt* is the reach part of Γ.
+
+**Audit of edge cases:**
+* Zero mass: Lemma 2.
+* Zero own reach: ω = 0, and no division anywhere.
+* Discount factors: exact a_t and β_t; no limit is taken.
+* Initialization: R_0 is irrelevant because d_0 = 0, so V_1 = 0. With a nonzero
+  clock offset (resume) V_1 ≠ 0 and the stored scale of Ẑ is lost. That is out
+  of scope, as in the ledger.
+* Lemma 1 needs only ⟨g_t, Ẑ_t⟩ = 0. That holds for any played Ẑ, which is
+  what B5 uses.
+
+## B2. Cloned actions: a finite-budget stress test, not evidence either way
+
+Kept as originally reported (`clones.py`, `clones2.py`): random 2–5-action games
+with clone multiplicities up to 10^7.
+* NC ≈ 1 persists to T = 10^5.
+* At full multiplicity NC is falling by 10^6 (0.98 → 0.23; 0.69 → 0.012;
+  0.50 → 9e‑4).
+* With multiplicities shrunk to mult^{1/2} or mult^{1/4} it reaches about 1e‑15.
+
+This is consistent with the √n constant of the ordinary bound. It proves neither
+convergence nor non-convergence.
+
+## B3. Collapse instrumentation on Negamix games
+
+`collapse_efg.py` re-implements `apply_seat` (Kind 3). In every run below,
+**parity with the repository's own `advance` was exactly 0.0**, except Leduc at
+T = 6000, which ran without the parity check. Cause attribution:
+* **norm**: the mass ratio alone (times the weight ratio) exceeds θ_t;
+* **reach**: the reach ratio alone does;
+* **comb**: only their product does.
+
+Units are as in the repository (NC = sum of both best-response values).
+
+| Game | T | NC(X⁺,Ȳ) | NC(code avg) | (R_x+R_y)/W | avg J^x | Γ^x/W | Γ^y/W | events x (t>10) | dominant cause |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| KP3 (Kuhn) | 5000 | 1.5e‑16 | 1.1e‑16 | 5.3e‑17 | 4.3e‑17 | 2.0e‑20 | 1.2e‑20 | 9 (0) | norm |
+| KP13 | 2000 | 2.3e‑15 | 2.5e‑15 | 4.7e‑15 | 2.5e‑15 | 4.7e‑18 | 2.5e‑18 | 46 (0) | norm; reach 12% |
+| Leduc | 1000 | 9.2e‑4 | 9.0e‑4 | 1.9e‑3 | 9.6e‑4 | 1.7e‑7 | 2.6e‑11 | 1846 (1658) | **reach** (>99.9%) |
+| Leduc | 6000 | 2.8e‑5 | 2.9e‑5 | 6.3e‑5 | 3.6e‑5 | 4.1e‑12 | 5.7e‑16 | 2047 (1859) | **reach** |
+| LD6 | 300 | 1.8e‑8 | 1.9e‑8 | 1.8e‑8 | 6.2e‑10 | 5.6e‑13 | 7.3e‑13 | 288 (18) | norm 81%, reach 19% |
+
+Checks:
+* `W·NC(X⁺,Ȳ) = R_x + R_y − ΣwJ^x` held to ≤ 2e‑16 in every run.
+* Σ w J ≥ −Γ held in every run.
+* avg J is positive throughout, so the certificate (R_x+R_y)/W − avg J^x is
+  tight.
+* Leduc is the only game with persistent late collapses, and they are
+  **own-reach activations**, not normalization collapses. Their cost is
+  negligible: Γ/W falls from 1.7e‑7 to 4e‑12 while NC falls from 9e‑4 to 3e‑5.
+  Only 201 new events occurred between T = 1000 and 6000.
+
+## B4. Coupled periodic-orbit search (undiscounted limit dynamics) — no orbit found
+
+**Corrected identity.** For a periodic orbit, NC(cycle average) =
+−J/P − m_x − m_y, where m_i = min_a c̄_i(a).
+* The fixed x witness has m_x = 0: it carries no debts.
+* y always has a **debt-free pad action** (constant accumulator, g = 0), so
+  m_y = 0.
+* A feasible match would therefore have NC = −J/6 = 0.01135 > 0 (witness units).
+
+**Necessary condition for exact orbits.** In the undiscounted limit,
+‖Ẑ_{t+1}‖_2 ≥ ½‖Ẑ_t‖_2. So:
+* min_t ‖Ẑ_t‖_2 ≥ max_t ‖Ẑ_t‖_2 / 32 over a period-6 orbit;
+* zero mass at some but not all phases is impossible;
+* zero mass at all phases gives the trivial orbit.
+
+Mixed zero-mass phases are not modelled. The **L2** profile is used as a
+rejection test. **L1** can collapse through replication while L2 does not.
+
+**First LP: discarded as vacuous.** It fixed both players' mass profiles. It
+returned exposure 0, but it admits only non-cycling solutions.
+
+**Column-generation LP** (`colgen.py`):
+* x is fixed to the six-phase witness (N = 10^8, J = −0.0681).
+* §6 realizability gives the target D^y_{tu} = T_tu(b).
+* y lives in the replication cone:
+  * energy columns λ, with mass ≥ ελ (copy constraint; exact after rescaling x);
+  * mass-only columns;
+  * debt columns, with per-copy debt ≤ κ × the carried mass;
+  * the debt-free pad.
+* The phase‑1 objective is the L1 residual. Pricing **enumerates all integer
+  cycles with entries ≤ 6 (117,648)** every iteration.
+
+Results, all retained:
+* **b = 0:** the optimal residual is **3.6515·10⁻³ for every ε ∈ [10⁻⁶, 10⁻¹]
+  and every κ ≥ 10²** (8.26·10⁻² at κ = 10).
+  * With exhaustive pricing, the restricted master's dual certifies this floor
+    over the whole library.
+  * The best near-solution uses 10 energy columns, 2 mass-only columns and
+    8 debt columns.
+  * Its L1 mass sits on one phase, carried by dust coordinates. Its L2 profile
+    is [0.50, 0.026, 0.024, 0.027, 1, 0.50]: min/max ≈ 0.02–0.04 depending on
+    the parameters, which mostly *fails* the 1/32 test.
+* **Random b** (20 samples, scale 0.1–2× the witness entries): residuals from
+  0.10 to 39.8.
+* **Descent:** finite-difference descent from the best samples did **not**
+  finish within the time box (more than 60 min on the first candidate). There
+  is no result, and the log is kept as `research/pdcfr_audit/scan_K6_log.txt`.
+* **Nelder–Mead** with full column generation was abandoned: too slow.
+
+**Scope of exclusion.** This is numerical and conditional on all of the
+following:
+* x equal to this particular witness;
+* period 6;
+* y cycles with entries ≤ 6 in the replication cone;
+* the sampled b and local descent.
+
+It certifies infeasibility at b = 0 only, up to LP tolerances. It is **not**
+evidence of unconditional convergence. Orbits with other x cycles, longer
+periods, non-integer y cycles, or b outside the explored region are not excluded.
+
+## B5. Selective safeguard — proved sketch; practically restrictive
+
+**Fallback lemma** (verified, `safeguard_lemma.py`). Playing the non-predictive
+Ẑ_{t+1} = d_tR_t at a step gives e_t ≥ −(d_t/4)‖V_t‖² and V̂_{t+1} = 0. This
+holds for any played history.
+
+*Proof.*
+* Clipped coordinates have R_t = 0, so they contribute nothing to ⟨g, R⟩.
+* Centering against the played Ẑ_t gives Σ_unclipped g Ẑ_t ≥ 0.
+* Complete the square: g² − gV ≥ −V²/4.
+
+Since d_t/4 ≥ β_t, Lemma 1 and the fallback lemma chain together under arbitrary
+switching. The §1 regret bound is unaffected, because ‖Ẑ_t − b_t‖ ≤ G still holds.
+
+**Mass-gated safeguard.** At row I, use the PDCFR+ prediction iff the candidate
+mass ‖[d_tR_t + g_t]_+‖_1 ≥ M_t(I); otherwise play d_tR_t. Everywhere else the
+updates are unchanged.
+
+**Claim (sketch, needs audit).** Take M_t(I) ≥ C·Ḡ_I, where Ḡ_I is an *a priori*
+bound on ‖g^−(I)‖_1, with C large enough that the mass lemma gives
+s_{t+1} ≥ 3s_t/8. Then:
+* A positive cost at step t needs V_t ≠ 0. That means step t−1 was predictive,
+  so s_t ≥ M_{t−1}.
+* Mass-only collapses are then excluded for t ≥ t_0.
+* The remaining reach-driven terms are each ≤ c·w_t Ḡ_I²/M_{t−1}(I).
+* Hence NC ≤ O(T^{−1/2}) + c Σ_I Ḡ_I² (Σ_t w_t/M_t(I))/W_T + O(w_{t_0}/W_T).
+
+So:
+* M_t ∝ √t gives **unconditional O(T^{−1/2})**;
+* any M_t → ∞ gives convergence;
+* a constant M gives only a bias floor of order Ḡ²/M.
+
+Open audit items: the early-t constants, the exact mass-lemma margin for the
+fallback branch, and replacing the running max of ‖g^−‖_1 used in the
+experiments by an a priori Ḡ_I.
+
+**Measured cost (KP13, T = 2000), with M = c·max‖g^−‖_1·t^κ.** For comparison,
+unmodified PDCFR+ reaches NC 3.9e‑15.
+
+| c, κ | share of row-steps (reach-weighted) using fallback | NC(code avg) |
+|---|---:|---:|
+| 1, 0 | 42% | 3.9e‑15 |
+| 8, 0 | 98% | 3.1e‑5 |
+| 8, ¼ | 99.9% | 4.0e‑5 |
+
+Prediction mass in converging PDCFR+ stays comparable to the feedback scale. So
+theorem-grade thresholds disable prediction almost everywhere and fall back to
+DCFR+-like speed.
+
+**Conclusion.** The mass-gated safeguard gives a provable unconditional variant
+(subject to the audit items) but is not a practical replacement. A practical
+selective safeguard would have to target the actual collapse costs. The data
+point to own-reach jumps after predictive steps (Leduc), but they are already
+negligible. This does **not** follow automatically from the monotone safeguard
+of ledger §10.

@@ -2,6 +2,8 @@
 # Alternating PDCFR+: proof ledger, December 2026
 
 Research draft for adversarial proof audit. Unrestricted convergence is OPEN.
+Principal unrestricted conditional result: the collapse-cost theorem (section 3a).
+Independent audit, instrumentation and searches: [pdcfr-proof-audit.md](pdcfr-proof-audit.md).
 Exact arithmetic, finite two-player zero-sum perfect-recall EFG, fixed game,
 no neural overwrites, horizon changes, restarts or pruning. The reference
 implementation is [optimizer.hpp at eb16c512](https://github.com/rhalbersma/negamix/blob/eb16c5123238ee3ee5fafce8930131a4a6b25758/cpp/include/negamix/optimizer.hpp).
@@ -138,6 +140,31 @@ g_t(a)>-d_tb_t(a)/(1+d_t), so [-j_t]_+<=||b_t||_infty/2.
 Together these imply convergence if mean weighted feedback variation
 vanishes at all rows of either player (small mass, intermediate mass,
 large mass split). No dimension restriction.
+
+## 3a. Collapse-cost theorem (principal unrestricted conditional result)
+
+Audited in pdcfr-proof-audit.md B1. Per row I: Zhat_t is the played prediction,
+Zhat_1:=0, s_t=||Zhat_t||_1, V_t=Zhat_t-b_t (V_1=0 for every R_0, since d_0=0),
+e_t=<g_t,Zhat_{t+1}>, a_t=(1+d_t)/2, beta_t=d_t^2/(2(1+d_t)), r_t own reach.
+Lemma 1: for ANY played history with <g_t,Zhat_t>=0,
+e_t >= a_t||V_{t+1}||^2 - beta_t||V_t||^2 (+ movement term). No mass,
+dimension or reach assumption. Lemma 2: s_{t+1}=0 only before first activation,
+where g_t=0; afterwards mass stays positive.
+With om_t(I)=w_t r_{t+1}(I)/s_{t+1}(I) (0 if s_{t+1}=0 or r_{t+1}=0):
+
+$$
+\sum_t w_tJ_t^i\ge-\Gamma_T^i,\quad
+\Gamma_T^i=\sum_{t\ge2}\sum_I[\beta_t\omega_t(I)-a_{t-1}\omega_{t-1}(I)]_+\|V_t(I)\|^2,
+$$
+
+hence NC(Xplus,Ybar) <= O(T^-1/2) + min_i Gamma_T^i/W_T. A term is positive iff
+(w_t/w_{t-1})(r_{t+1}/r_t)(s_t/s_{t+1}) > theta_t=(1+d_{t-1})(1+d_t)/d_t^2.
+theta_t -> 4 but is not monotone (theta_2=3.976); the effective reach x mass
+threshold is 4(1-gamma/t+O(t^-2+t^-alpha)), only asymptotically fourfold.
+Normalization collapse needs s_t <~ 8||g_t^-||_1 (s_{t+1}>=d kappa s_t-(1+d)||g^-||_1).
+Sections 3 (n<=8 strictly; n=9 needs bounded Psi) and 4 (reach part) are corollaries.
+Measured Gamma/W is negligible on KP3, KP13, Leduc, LD6 (audit B3).
+Unrestricted convergence <=> showing Gamma=o(W_T) via game coupling: OPEN.
 
 ## 4. Extensive-form activation debt
 
