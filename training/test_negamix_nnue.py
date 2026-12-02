@@ -159,5 +159,36 @@ class RelativeLogitAndPerturbation(unittest.TestCase):
         np.testing.assert_allclose((sigma*q).sum(1)[defined], state[defined], rtol=1e-10, atol=1e-12)
 
 
+class FactorizedBelief(unittest.TestCase):
+    def test_factorized_joint_and_loss_equal_dense_under_independent_chance(self):
+        from negamix_nnue import playing_loss
+        torch.manual_seed(0)
+        g = Benchmark('leduc')                  # features only; an independent compatibility is built by hand
+        n, T, A = len(g.seat), g.channels, g.width
+        c0, c1 = torch.rand(n, T, dtype=torch.float64), torch.rand(n, T, dtype=torch.float64)
+        C = c0[:, :, None]*c1[:, None, :]
+        mask = torch.ones(n, 2, T, dtype=torch.bool)
+        legal = torch.from_numpy(g.legal)
+        dense = NegamixNNUE(len(g.features.vocabulary), T, A).double().initialize(3)
+        indep = NegamixNNUE(len(g.features.vocabulary), T, A, independent_chance=True).double().initialize(3)
+        a, b = dense(g.features, C, mask, legal), indep(g.features, C, mask, legal)
+        torch.testing.assert_close(a['joint'], b['joint'], rtol=1e-12, atol=1e-15)
+        torch.testing.assert_close(a['policy'], b['policy'], rtol=1e-12, atol=1e-15)   # same dense input
+        target = torch.rand(n, T, dtype=torch.float64)[:, :, None]*torch.rand(n, T, dtype=torch.float64)[:, None, :]
+        target = target/target.sum(dim=(1, 2), keepdim=True)
+        w = torch.ones(n, dtype=torch.float64)
+        zv, zp, zw = torch.zeros(n, 2, T, dtype=torch.float64), torch.zeros(n, 2, T, A, dtype=torch.float64), torch.zeros(n, 2, T, dtype=torch.float64)
+        _, ta = playing_loss(a, target, zv, zp, w, zw, zw, lambdas=(1., 0., 0.))
+        factors_only = NegamixNNUE(len(g.features.vocabulary), T, A, joint_input=False,
+                                   independent_chance=True).double().initialize(3)
+        nb = factors_only(g.features, C, mask, legal, need_joint=False)
+        self.assertIsNone(nb['joint'])
+        _, tb = playing_loss(nb, target, zv, zp, w, zw, zw, lambdas=(1., 0., 0.))
+        torch.testing.assert_close(ta['belief'], tb['belief'], rtol=1e-10, atol=1e-14)
+        dense_count = sum(p.numel() for p in dense.strategic.parameters())
+        factor_count = sum(p.numel() for p in factors_only.strategic.parameters())
+        self.assertEqual(dense_count - factor_count, T*T*64)
+
+
 if __name__ == '__main__':
     unittest.main()

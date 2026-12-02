@@ -48,12 +48,20 @@ def log_inputs(game, logp):
     Reaches are accumulated additively along the public path (root reach = 1, log 0)."""
     reach = np.zeros((len(game.seat), 2, game.channels))
     dense = log_dense(game, logp)
+    prefix = getattr(game, 'type_prefix', None)      # games whose private types grow at chance events (LD6)
     for group in game.levels:
         for obs in group:
             previous, action = game.parent[obs]
-            if previous >= 0:
+            if previous < 0:
+                continue
+            actor = game.seat[previous]
+            if prefix is None:
                 reach[obs] = reach[previous]
-                reach[obs, game.seat[previous]] += dense[previous, :, action]
+                reach[obs, actor] += dense[previous, :, action]
+            else:
+                for s in (0, 1):
+                    reach[obs, s] = reach[previous, s, prefix[obs, s]]
+                reach[obs, actor] += dense[previous, prefix[obs, actor], action]
     return reach
 
 

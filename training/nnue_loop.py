@@ -96,6 +96,9 @@ class Setup:
     q_source: str = 'self'      # quantal action values for the autonomous contexts: 'self' (exact evaluation of
                                 # the network's own learned-belief policy) or 'oracle' (frozen teacher; labelled)
 
+    belief_input: str = 'joint'  # strategic-layer belief input: 'joint' ([h, r0, r1, vec B]; the frozen #64
+                                # reference) or 'factors' ([h, r0, r1]); B stays the exact joint for supervision
+
     def perturbation_(self):
         return Perturbation(self.perturbation, self.tremble, self.tau)
 
@@ -145,7 +148,19 @@ class Targets:
     def __init__(self, game, sigma, log_sigma=None, logspace=False):
         C = game.channels
         self.type_mask = np.stack((game.chance.sum(2) > 0, game.chance.sum(1) > 0), axis=1)     # [N, 2, T]
-        if logspace:
+        self._joint, self.factors = None, None
+        if getattr(game, 'independent_chance', False) and not logspace:
+            # product posterior: exact factors b_s = normalize(c_s * reach_s); no T^2 tensor (joint is lazy)
+            reach = game.inputs(sigma)
+            b0, b1, self.possible = game.posterior_factors(reach)
+            self.factors = (b0, b1)
+            t = game.targets(sigma, reach)
+            own = reach*self.type_mask
+            own_total = own.sum(-1, keepdims=True)
+            self.ranges = np.divide(own, own_total, out=np.zeros_like(own), where=own_total > 0)
+            self.range_defined = (own_total[..., 0] > 0)
+            self.log_reach = safe_log(reach)
+        elif logspace:
             log_sigma = safe_log(sigma) if log_sigma is None else log_sigma
             self.log_reach = log_inputs(game, log_sigma)
             reach = np.exp(self.log_reach)
@@ -153,7 +168,7 @@ class Targets:
             lr, self.range_defined = log_ranges(game, self.log_reach)
             self.ranges = np.exp(lr)
             self.possible = np.isfinite(log_z)
-            self.joint = joint
+            self._joint = joint
             t = game.targets(sigma, reach)
         else:
             reach = game.inputs(sigma)
@@ -164,7 +179,7 @@ class Targets:
             self.ranges = np.divide(own, own_total, out=np.zeros_like(own), where=own_total > 0)
             self.range_defined = (own_total[..., 0] > 0)                                      # [N, 2]
             self.possible = total > 0
-            self.joint = np.where(self.possible[:, None], joint, 0.).reshape(-1, C, C)
+            self._joint = np.where(self.possible[:, None], joint, 0.).reshape(-1, C, C)
             self.log_reach = safe_log(reach)
         self.values = t.conditional[..., 0]                                                   # [N, 2, T]
         self.cf_mass = t.opponent_mass                                                        # [N, 2, T]
@@ -177,6 +192,14 @@ class Targets:
         self.sigma = sigma
         self.policy_target = sigma
 
+    @property
+    def joint(self):
+        """Exact joint public belief [N, T, T]; built lazily (diagnostics) for product posteriors."""
+        if self._joint is None and self.factors is not None:
+            b0, b1 = self.factors
+            self._joint = b0[:, :, None]*b1[:, None, :]
+        return self._joint
+
     def tensors(self, game):
         C, A = game.channels, game.width
         N = len(game.seat)
@@ -186,9 +209,14 @@ class Targets:
         policy_weight[game.row_obs, game.seat[game.row_obs], game.row_rank] = 1.      # every row, even zero reach
         policy_log = np.full((N, 2, C, A), -np.inf)                 # exact zeros and illegal actions: -inf, masked
         policy_log[game.row_obs, game.seat[game.row_obs], game.row_rank] = safe_log(self.policy_target)
-        return dict(compatibility=torch.from_numpy(game.chance), type_mask=torch.from_numpy(self.type_mask),
+        if self.factors is not None:            # training tensors of a product posterior: no T^2 storage
+            compatibility = tuple(torch.from_numpy(x) for x in game.chance_factors)
+            belief, factors = None, torch.from_numpy(np.stack(self.factors, axis=1))     # [N, 2, T]
+        else:
+            compatibility, belief, factors = torch.from_numpy(game.chance), torch.from_numpy(self.joint), None
+        return dict(compatibility=compatibility, type_mask=torch.from_numpy(self.type_mask),
                     legal=torch.from_numpy(game.legal), ranges=torch.from_numpy(self.ranges),
-                    joint=torch.from_numpy(self.joint), belief_weight=torch.from_numpy(self.possible.astype(float)),
+                    joint=belief, belief_factors=factors, belief_weight=torch.from_numpy(self.possible.astype(float)),
                     values=torch.from_numpy(self.values), value_weight=torch.from_numpy(self.value_mask.astype(float)),
                     policy=torch.from_numpy(policy_target), policy_weight=torch.from_numpy(policy_weight),
                     policy_log=torch.from_numpy(policy_log),
@@ -209,7 +237,8 @@ class PlayingFitter:
 
     def forward(self, tensors):
         ranges = None if self.setup.phase in ('D', 'E') else tensors['ranges']
-        out = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'], ranges)
+        out = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'], ranges,
+                       need_joint=False)
         if self.setup.stop_belief_gradient and ranges is None:
             out = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'],
                            out['learned_ranges'].detach())
@@ -221,11 +250,12 @@ class PlayingFitter:
         out = self.forward(tensors)
         if self.setup.phase not in ('D', 'E'):
             # belief head supervised through its own (learned) joint even when the exact override is consumed
-            learned = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'])
-            out = dict(out, joint=learned['joint'], learned_ranges=learned['learned_ranges'])
+            learned = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'],
+                               need_joint=False)
+            out = dict(out, joint=learned['joint'], factors=learned['factors'], learned_ranges=learned['learned_ranges'])
         total, terms = playing_loss(out, tensors['joint'], tensors['values'], tensors['policy'],
                                     tensors['belief_weight'], tensors['value_weight'], tensors['policy_weight'],
-                                    lambdas=RECIPES[self.setup.recipe])
+                                    lambdas=RECIPES[self.setup.recipe], target_factors=tensors.get('belief_factors'))
         if self.setup.relative_logit:
             rel = relative_logit_loss(out['policy_logits'], tensors['policy_log'], tensors['policy_weight'])
             total = total + self.setup.relative_logit*rel
@@ -384,13 +414,20 @@ class NNUELoop(ClosedLoop):
     def __init__(self, cfg, setup, chart=None):
         super().__init__(cfg, chart)
         self.setup = setup
-        if cfg.topology != 'materialized':
+        if cfg.game == 'ld6':
+            if cfg.topology != 'materialized':
+                raise NotImplementedError('three-headed LD6 is materialized (Q3) only for now')
+            from ld6_benchmark import LD6Benchmark
+            self.game = LD6Benchmark()
+        elif cfg.topology != 'materialized':
             # Q4: exact belief/value targets from the rules engine, bitwise equal to the materialized ones
             from procedural_benchmark import ProceduralBenchmark
             self.game = ProceduralBenchmark(cfg.game, chart)
         game = self.game
         self.average_net = None                    # the playing network replaces the deployed policy-only net
-        self.playing = NegamixNNUE(len(game.features.vocabulary), game.channels, game.width).double()
+        self.playing = NegamixNNUE(len(game.features.vocabulary), game.channels, game.width,
+                                   joint_input=setup.belief_input == 'joint',
+                                   independent_chance=getattr(game, 'independent_chance', False)).double()
         self.playing.initialize(30_000 + cfg.seed)
         self.fitter = PlayingFitter(game, self.playing, setup)
         self.last_update = {}
@@ -690,8 +727,13 @@ def phase_a(game_name, seed, setup, teacher, fits, output):
     """Stationary supervised learning on a frozen exact teacher."""
     cfg = Experiment(game_name, seed, 'sparse', 128, adam='persistent')
     run = NNUELoop(cfg, setup)
-    with gzip.open(teacher, 'rb') as s:
-        data = torch.load(s, weights_only=False)
+    if str(teacher).endswith('.npz'):                  # exact tabular (Q1) checkpoint of four_quadrant_cfr
+        with np.load(teacher) as z:
+            data = dict(state=tuple(np.array(z[k]) for k in ('current', 'regret', 'average', 'innovation')),
+                        progress=dict(rounds=int(z['iteration'])))
+    else:
+        with gzip.open(teacher, 'rb') as s:
+            data = torch.load(s, weights_only=False)
     run.state = data['state']
     run.snapshot = snapshot_targets(run.game, policy(run.state[2], run.game.game.counts), setup.tremble, setup)
     tensors = run.snapshot.tensors(run.game)
@@ -721,6 +763,7 @@ def main():
     parser.add_argument('--logspace', action='store_true')
     parser.add_argument('--relative-logit', type=float, default=0.)
     parser.add_argument('--q-source', choices=('self', 'oracle'), default='self')
+    parser.add_argument('--belief-input', choices=('joint', 'factors'), default='joint')
     parser.add_argument('--playing-steps', type=int, default=128)
     parser.add_argument('--freeze-teacher', action='store_true')
     parser.add_argument('--fork', type=Path, help='checkpoint to fork (bitwise state, changed Setup)')
@@ -738,7 +781,7 @@ def main():
     torch.use_deterministic_algorithms(True)
     setup = Setup(args.phase, args.recipe, args.stop_belief_gradient, args.tremble, args.playing_steps,
                   args.freeze_teacher, args.target, args.proposal, args.perturbation, args.tau, args.logspace,
-                  args.relative_logit, args.q_source)
+                  args.relative_logit, args.q_source, args.belief_input)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.phase == 'A':
         return phase_a(args.game, args.seed, setup, args.teacher, args.fits, args.output)
