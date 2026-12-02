@@ -84,3 +84,20 @@ More search recovers much of the initial deterioration but remains 10.9× more e
 ```sh
 python training/benchmark_sog_native.py --frozen-extension --output /tmp/sog-nnue-frozen-extension.jsonl
 ```
+
+## CFV handoff control
+
+The profile-handoff arm from the original SoG ablation forms the next cap from the final realization-average profile's continuation values, with the same absolute chance and hero reach normalization. It changes only the outgoing cap construction. The main four head arms retain per-iterate handoff.
+
+| Frozen predictor | Per-iterate, 17 | Profile, 17 | Per-iterate, 64 | Profile, 64 |
+| --- | ---: | ---: | ---: | ---: |
+| CVPN | 130.828 | 124.390 | 44.922 | 40.170 |
+| NNUE | 215.324 | 242.861 | 171.095 | 149.514 |
+
+Values are exact seed-mixture exploitability in mBB/hand. The profile control changes the NNUE result by 22–28 mBB in these tests and the frozen NNUE remains worse under either handoff. This distinguishes sensitivity to outgoing cap construction from the larger value-head gap measured within the unchanged per-iterate protocol. These are two-seed frozen controls.
+
+```sh
+python training/ablate_sog_nnue_heads.py --profile-control --output /tmp/sog-nnue-profile-control.jsonl
+```
+
+[Profile handoff raw results](../results/sog-native-nnue/profile-control.jsonl)
