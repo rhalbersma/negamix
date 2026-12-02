@@ -43,13 +43,24 @@ CHECKPOINTS = {
               'results/negamix-nnue/q3/A-equal-t1e-4/leduc-0/checkpoint.pt.gz'),
     'ld6': ('results/ld6-nnue/E-uniform/ld6-0/checkpoint.pt.gz', 'results/ld6-nnue/E-quantal/ld6-0/checkpoint.pt.gz'),
 }
+# S7: the frozen bases retrained per seed (phase E, Leduc configuration 4 quantal, LD6 uniform tremble)
+BASES = {('leduc', 0): 'results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz',
+         ('leduc', 42): 'results/quantal-logspace/E-quantal-log-1024/leduc-42/checkpoint.pt.gz',
+         ('ld6', 0): 'results/ld6-nnue/E-uniform/ld6-0/checkpoint.pt.gz',
+         ('ld6', 42): 'results/ld6-nnue/E-uniform/ld6-42/checkpoint.pt.gz'}
 
 
 class FrozenNetwork:
-    def __init__(self, path):
+    def __init__(self, path, playing=None):
+        """path: a #64/#71 training checkpoint (game, setup, teacher state, network). playing: optionally an S7 state
+        dict (gzip torch file) that replaces the network weights; the architecture and setup stay the checkpoint's."""
         torch.set_num_threads(1)
         with gzip.open(path, 'rb') as s:
             data = torch.load(s, weights_only=False)
+        if playing is not None:
+            with gzip.open(playing, 'rb') as s:
+                data['playing'] = torch.load(s, weights_only=False)
+        self.playing_path = None if playing is None else str(playing)
         self.path = str(path)
         self.cfg, self.setup_dict = data['cfg'], data['setup']
         run = NNUELoop(Experiment(**data['cfg']), Setup(**data['setup']))
@@ -156,8 +167,11 @@ class FrozenNetwork:
             self.subtrees[obs] = levels
         return self.subtrees[obs]
 
-    def reconstruct(self, boundary, queries, rows_of):
-        """Continuation policy (local forest rows x width) and typed values per query, from the ranges alone."""
+    def reconstruct(self, boundary, queries, rows_of, threshold=0.):
+        """Continuation policy (local forest rows x width) and typed values per query, from the ranges alone.
+        threshold > 0 (S7): action probabilities below it count as zero when own reaches are propagated (the returned
+        policy is unchanged), so a public state the network's policy reaches only through softmax leakage gets the
+        zero ranges a pure target would give it, as in the training rows."""
         g = self.game
         T, A = self.T, self.A
         reach, levels = {}, []
@@ -180,7 +194,8 @@ class FrozenNetwork:
                     r[s] = reach[prev][s, self.prefix[o, s]] if self.prefix is not None else reach[prev][s]
                 actor = g.seat[prev]
                 parent_type = self.prefix[o, actor] if self.prefix is not None else np.arange(T)
-                r[actor] = r[actor]*policy[prev][parent_type, action]
+                step = policy[prev][parent_type, action]
+                r[actor] = r[actor]*(np.where(step < threshold, 0., step) if threshold > 0. else step)
                 reach[o] = r
             ranges = np.stack([reach[o]*self.type_mask[o] for o in level])
             out = self.forward(level, ranges)

@@ -1,0 +1,106 @@
+{
+ "game": "ld6",
+ "cut": "d4",
+ "types": 216,
+ "width": 6,
+ "kinds": [
+  "equilibrium",
+  "search",
+  "rare-tiny",
+  "rare-zero",
+  "forced",
+  "perturbed",
+  "dirichlet"
+ ],
+ "splits": [
+  "train",
+  "heldout",
+  "test",
+  "benchmark"
+ ],
+ "modes": [
+  "stored",
+  "check"
+ ],
+ "contexts": 5310,
+ "trajectories": [
+  [
+   0,
+   "stored",
+   "benchmark"
+  ],
+  [
+   0,
+   "check",
+   "benchmark"
+  ],
+  [
+   1,
+   "stored",
+   "train"
+  ],
+  [
+   2,
+   "check",
+   "train"
+  ],
+  [
+   3,
+   "stored",
+   "heldout"
+  ],
+  [
+   4,
+   "check",
+   "heldout"
+  ]
+ ],
+ "settings": {
+  "rounds": 32,
+  "iterations": 32,
+  "low": 4
+ },
+ "sample_rounds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32
+ ],
+ "target": {
+  "solver": "native nested PDCFR+ (2.3, 0, 5, alternating), procedural, fresh state",
+  "tolerance": 1e-05,
+  "check": 32,
+  "max_iterations": 8192
+ },
+ "check_network": "results/ld6-nnue/E-uniform/ld6-0/checkpoint.pt.gz",
+ "optimizer": "PDCFR+ (2.3, 0, 5, alternating), fixed S4 rule tau 1e-2",
+ "seconds": 4692.396811392
+}

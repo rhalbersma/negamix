@@ -9,3 +9,4 @@
 #include "forest.hpp"
 #include "horizon.hpp"
 #include "solver.hpp"
+#include "window.hpp"

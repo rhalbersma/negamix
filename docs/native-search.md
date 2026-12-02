@@ -1498,6 +1498,68 @@ The implementation keeps every solver allocated (34 KiB Leduc, 755–759 KiB LD6
 - **For deployment the network adds nothing over the commitment LP.** Uncorrected it is unsafe: up to 5.8× the oracle's exploitability, with broken deterrence at Leduc obs 53 (d5) and LD6 obs 2 (d2).
 - **Memory.** Persistent search state falls to Θ(P + T) (an asymptotic change, 53× below the stored continuation on LD6 d2). Peak memory is still Θ(max_b) for one solver, and the network itself (0.35–2.6 MiB, growing with vocabulary, types and actions) exceeds the full-depth tables of every game studied. **No end-to-end memory saving is realized at these sizes.**
 
+## S7: search-conditioned NNUE learning
+
+S7 is on branch `claude/native-search-s7`, created from S6 (8329b13). Results are in `results/native-search/s7/` (`report.md`, `s7a/`, `s7b/`, `s7c/`, `s7d/`, `s7e/`, `s7f/`).
+
+**Fixed constraints.** PDCFR+ (α 2.3, β 0, γ 5, alternating) is unchanged and is the optimizer control. There is no D2-guided deepening, no native inference and no architecture change.
+
+**Motivation (S6).** The equilibrium-trained networks are accurate at their teacher's contexts but are queried by the search at the moving outer iterate's ranges. S7 changes only the data distribution and measures what that buys.
+
+The dataset, target semantics, checkpoint format and evaluator interface are specified for reuse by other optimizers in [`docs/search-conditioned-nnue.md`](search-conditioned-nnue.md). That page also says which parts are PDCFR+-specific (the trajectories) and which are optimizer-agnostic (formats, targets, training and evaluator code).
+
+### S7a. Search-context dataset (`search_contexts.py`, `s7a/<game>-<cut>.npz`)
+
+**Contexts.** A context is (cut, boundary state, raw entry ranges of both seats). Cuts are Leduc round/d2/d4/d5 and LD6 d2/d4, with S6b's fixed rule (τ = 1e-2) and budgets.
+
+| Source | What | Split |
+| --- | --- | --- |
+| search | outer-iterate ranges at every boundary state and seat update (Leduc: 22 rounds on a fixed grid of 1–1,024; LD6: all 32) | by trajectory seed |
+| rejected | the subset from neural-check trajectories (S6 frozen network) where the candidate failed the exact check, with its gap | by seed |
+| rare-tiny / rare-zero | one positive type of one seat set to 1e-6 × max, or 0 (every 4th context) | as source |
+| forced | the deviator's range set to 1 for every type at Leduc obs 50/53 (d5), LD6 obs 2 (d2) and its descendant obs 4 (d4) | as source |
+| equilibrium | ranges of the full-depth reference equilibrium at every boundary state | train |
+| perturbed / dirichlet | held-out ranges × exp(N(0, 1)) per type; Dirichlet(1) ranges | test |
+
+**Trajectories.**
+- Seed 0 is S6's uniform-start benchmark trajectory, in both stored and check modes. It is never trained on, and it is reported as `benchmark` (S6's acceptance-test contexts).
+- Seeds 1–4 start PDCFR+ from a random current policy (Dirichlet(1) rows): train is seeds 1 (stored) and 2 (check); held-out is seeds 3 (stored) and 4 (check).
+- **Coinciding inputs.** Some inputs coincide exactly across splits: 17 of 26,529 Leduc contexts, and 28 (LD6 d4) and 271 (LD6 d2) of the LD6 contexts. They are excluded from every evaluation (tested).
+  - In Leduc these are degenerate ranges reached by different trajectories.
+  - In LD6 d2, 248 of the 271 are forced obs-2 copies whose ranges equal the prior (every type 1 for both seats).
+  - As a result, held-out forced entry at LD6 obs 2 is mostly not evaluable.
+
+**Targets.**
+- Fresh nested PDCFR+ at the context's ranges, run until the exact conditional saddle gap is ≤ 1e-5 (every 32 iterations, at most 8,192).
+- Stored per context:
+  - the residual gap and iteration count;
+  - the target continuation (float32);
+  - typed best-response and on-policy conditional values (rule units);
+  - masses.
+- Semantics are in `docs/search-conditioned-nnue.md`.
+
+**Dataset** (per-cut and per-kind tables in `s7/report.md`):
+
+| Game, cut | Contexts | train / held-out / test / benchmark | Rejected by the S6 network (of checked) | Target residual gap q50 / max | Unreached (gap undefined; run to the cap) | Reached, at the iteration cap | LD6 obs 2/4 | File | Generation |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Leduc round | 5,287 | 1,647 / 1,648 / 330 / 1,662 | 1,853 / 1,980 | 7.8e-6 / 3.5e-4 | 108 | 367 | – | 1.4 MB | 68 s |
+| Leduc d2 | 2,824 | 880 / 880 / 176 / 888 | 935 / 1,056 | 8.0e-6 / 1.9e-4 | 31 | 194 | – | 1.0 MB | 93 s |
+| Leduc d4 | 9,457 | 2,942 / 2,950 / 594 / 2,971 | 2,959 / 3,564 | 9.4e-7 / 5.3e-4 | 1,085 | 191 | – | 1.5 MB | 50 s |
+| Leduc d5 | 8,961 | 2,804 / 2,799 / 528 / 2,830 | 2,052 / 3,168 | 2.8e-8 / 1.1e-4 | 890 | 89 | – | 1.1 MB | 25 s |
+| LD6 d2 | 2,941 | 924 / 926 / 160 / 931 | 228 / 960 | 2.9e-6 / 1.6e-5 | 67 | 1 | 896 | 1.8 MB | 6,309 s |
+| LD6 d4 | 5,310 | 1,657 / 1,660 / 320 / 1,673 | 831 / 1,920 | 3.5e-9 / 1.0e-5 | 1,503 | 0 | 833 | 1.6 MB | 4,692 s |
+
+**Notes on the targets.**
+- **Residual gaps.** Targets reach the stated 1e-5 residual except where they stop at the cap. Those are recorded and are at most 5.3e-4, 19× below τ.
+- **Unreached contexts** (zero joint mass) have an undefined gap, so their solve always runs to the cap. Their continuations still price zero-range types. They dominate LD6's generation time: 1,503 LD6 d4 contexts at 8,192 iterations.
+- **Size.** The dataset is 8.1 MB compressed in total, with policies in float32.
+- **Rejection rate of the S6 network.** It rejects 88–94% of the checked Leduc search contexts at the round, d2 and d4 cuts, and 65% at d5. On LD6 it rejects 24% (d2) and 43% (d4), including every checked obs-4 context.
+
+**S7a findings.**
+- **The search contexts exist in quantity and are cheap to label** in Leduc, but cost 1.3–1.8 hours per LD6 cut.
+- **The S6 network fails at most of them.**
+- **Ranges are seldom degenerate,** except forced entry at LD6 obs 2, which often equals the prior.
+
 ## Reproduce
 
 ```bash
@@ -1528,6 +1590,10 @@ python training/neural_deployment.py --input "$out/s6/s6b" --output "$out/s6/s6c
 python training/neural_scaling.py --input "$out/s6/s6b" --output "$out/s6/s6d/scaling.json"   # S6d (~3 min)
 python training/report_native_search_s6.py "$out"        # s6/report.md
 (cd training && python -m unittest test_s6)
+for c in round d2 d4 d5; do python training/search_contexts.py --game leduc --cut $c --output "$out/s7/s7a/leduc-$c.npz"; done   # S7a (~4 min)
+for c in d2 d4; do python training/search_contexts.py --game ld6 --cut $c --output "$out/s7/s7a/ld6-$c.npz"; done     # S7a LD6 (~3 h)
+python training/report_native_search_s7.py "$out"        # s7/report.md
+(cd training && python -m unittest test_s7)
 ```
 
 **Single runs.** For example: `python training/run_native_search.py --game leduc --horizon d4 --boundary nested --nested-iterations 256 --rounds 1024 --output /tmp/x.jsonl`. Deepening ladders use `--horizon d2,d4,full --reuse compatible --rounds 128`.
