@@ -26,7 +26,8 @@ from search_diagnostics import Diagnostics
 
 WORK_SUM = ('histories', 'setup_histories', 'rows_updated', 'seat_updates', 'boundary_calls', 'boundary_requests',
             'boundary_histories', 'cache_hits', 'continuation_histories', 'nested_solves', 'nested_iterations',
-            'nested_histories', 'nested_rows_updated', 'nested_unreached')
+            'nested_histories', 'nested_rows_updated', 'nested_unreached', 'provisional_evaluations',
+            'provisional_accepted', 'provisional_histories', 'provisional_wasted')
 
 
 def loadavg():
@@ -119,7 +120,7 @@ def run(args):
             t0 = perf_counter()
             fresh = ns.Search(name, args.topology, horizon, args.boundary, blueprint=blueprint,
                               nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
-                              nested_check=args.nested_check)
+                              nested_check=args.nested_check, provisional_tolerance=args.provisional_tolerance)
             carried = []
             if search is not None:
                 if args.reuse == 'cold':
@@ -175,12 +176,13 @@ def run(args):
                 w['nested_gap_mean_stage'] = work['nested_gap_mean']
                 dw['nested_gap_max'] = max(gap_max, deploy['nested_gap_max'])
                 w['total_histories'] = (w['histories'] + w['setup_histories'] + w['continuation_histories']
-                                        + w['nested_histories'])
+                                        + w['nested_histories'] + w['provisional_histories'])
                 dw['total_histories'] = dw['histories'] + dw['nested_histories']
                 memory = search.memory()
                 for k, v in memory.items():
                     memory_peak[k] = max(memory_peak.get(k, 0), v)
                 row = dict(schema=2, game=name, boundary=args.boundary, topology=args.topology,
+                           provisional_tolerance=args.provisional_tolerance,
                            nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
                            horizons=args.horizon, horizon=horizon, stage=stage, stage_round=mark, rounds=cumulative,
                            reuse=args.reuse, carried_rows=carried if mark == 0 else None,
@@ -204,7 +206,7 @@ def run(args):
                     state = search.state()
                     resumed = ns.Search(name, args.topology, horizon, args.boundary, blueprint=blueprint,
                                         nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
-                                        nested_check=args.nested_check)
+                                        nested_check=args.nested_check, provisional_tolerance=args.provisional_tolerance)
                     resumed.set_state(state['current'], state['regret'], state['average'], state['innovation'],
                                       state['clock'], state['rounds'], evaluator=state['evaluator'], work=state['work'])
                     search = resumed
@@ -223,6 +225,9 @@ def main():
     parser.add_argument('--nested-iterations', type=int, default=256)
     parser.add_argument('--nested-tolerance', type=float, default=0.)
     parser.add_argument('--nested-check', type=int, default=0)
+    parser.add_argument('--provisional-tolerance', type=float, default=0.,
+                        help='provisional evaluation before commit: re-evaluate the previous continuation, accept if '
+                             'its conditional gap <= tolerance, else re-solve (S3c)')
     parser.add_argument('--reuse', choices=('cold', 'policy', 'compatible', 'all', 'average'), default='cold')
     parser.add_argument('--resume-at', type=int, default=0, help='checkpoint and resume in a fresh object at this round')
     parser.add_argument('--rounds', type=int, default=256, help='rounds per stage')

@@ -333,6 +333,37 @@ void unbalanced() {
                 fresh.forest().boundary().size(), old.forest().boundary().size(), fresh.forest().rows(), old.forest().rows());
 }
 
+// Provisional evaluation before commit: with a tolerance no gap can meet, every provisional evaluation is rejected and
+// the committed trajectory equals the always-solve trajectory bitwise (the provisional pass is pure wasted work); a
+// loose tolerance accepts re-evaluated continuations and saves solves; checkpoints still resume bitwise.
+void provisional() {
+    using games::Leduc;
+    ImplicitGame<Leduc> game{Leduc()};
+    const auto bp = uniform(game);
+    const auto round = predicate_horizon(game, [](const Leduc::State& s, int) { return s.round == 1; }, "round");
+    SearchConfig base{32, 0., 0, true};
+    SearchConfig never = base, loose = base;
+    never.provisional_tolerance = 1e-300;
+    loose.provisional_tolerance = 1e-3;
+    Solver<Leduc, false, NestedEquilibrium<Leduc, false>> a(game, round, bp, base), b(game, round, bp, never),
+        c(game, round, bp, loose);
+    a.advance(8);
+    b.advance(8);
+    c.advance(8);
+    CHECK(same_state(a, b));
+    CHECK(b.work().provisional_evaluations > 0 && b.work().provisional_accepted == 0);
+    CHECK(b.work().provisional_wasted == b.work().provisional_histories);
+    CHECK(b.work().nested_solves == a.work().nested_solves);
+    CHECK(c.work().provisional_accepted > 0 && c.work().nested_solves < a.work().nested_solves);
+    const bool resumed = resume_parity<Solver<Leduc, false, NestedEquilibrium<Leduc, false>>>(game, round, bp, loose, 8);
+    CHECK(resumed);
+    std::printf("leduc   round  provisional evaluation: never-accept = always-solve (bitwise); tolerance 1e-3 accepts "
+                "%llu of %llu, solves %llu vs %llu; checkpoint resume bitwise\n",
+                static_cast<unsigned long long>(c.work().provisional_accepted),
+                static_cast<unsigned long long>(c.work().provisional_evaluations),
+                static_cast<unsigned long long>(c.work().nested_solves), static_cast<unsigned long long>(a.work().nested_solves));
+}
+
 // Three-type control: the zero-range deviation value is a selection, the one-sided limits are -1 and +1.
 void zero_range() {
     ThreeType rules;
@@ -403,6 +434,7 @@ int main() {
     }
     provenance();
     unbalanced();
+    provisional();
     zero_range();
     return 0;
 }

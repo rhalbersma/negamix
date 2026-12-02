@@ -5,7 +5,7 @@
 set -euo pipefail
 
 out=${1:?pass an output directory}
-track=${2:?pass b, c, deepen, d, timing, zero, all, s2 or s3}
+track=${2:?pass b, c, deepen, d, timing, zero, all, s2, s3 or s3c}
 python=${PYTHON:-python}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 mkdir -p "$out/raw"
@@ -127,6 +127,28 @@ s2() {
     out=$base
 }
 
+s3c() {
+    # S3c, provisional evaluation before commit: the previous continuation re-evaluated at the new ranges, accepted
+    # when its exact conditional gap <= tolerance, otherwise corrected by a fresh solve; then the update commits.
+    local base=$out
+    out=$base/s2s3/s3c
+    mkdir -p "$out/raw"
+    for d in round d2 d4; do
+        run "leduc-nested256-$d-always" --game leduc --horizon "$d" --boundary nested --rounds 1024
+        for tol in 1e-2 1e-3 1e-4; do
+            run "leduc-nested256-$d-provisional$tol" --game leduc --horizon "$d" --boundary nested --rounds 1024 \
+                --provisional-tolerance "$tol"
+        done
+        # cheaper first evaluation by iterations: 16-iteration solve continued up to 256 while the gap exceeds 1e-3
+        run "leduc-nested256-$d-continue1e-3" --game leduc --horizon "$d" --boundary nested --rounds 1024 \
+            --nested-tolerance 1e-3 --nested-check 16
+    done
+    run ld6-nested32-d4-always --game ld6 --horizon d4 --boundary nested --nested-iterations 32 --rounds 32
+    run ld6-nested32-d4-provisional1e-3 --game ld6 --horizon d4 --boundary nested --nested-iterations 32 --rounds 32 \
+        --provisional-tolerance 1e-3
+    out=$base
+}
+
 s3() {
     # S3: oracle-guided unbalanced trees (S3a) and corrective re-search with explicit state handling (S3c).
     local dir=$out/s2s3/s3
@@ -181,6 +203,7 @@ d) stage_d ;;
 timing) timing ;;
 s2) s2 ;;
 s3) s3 ;;
+s3c) s3c ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;

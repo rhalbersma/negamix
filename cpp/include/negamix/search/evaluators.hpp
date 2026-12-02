@@ -73,6 +73,10 @@ struct Work {
     std::uint64_t nested_histories = 0;       // nested backups and typed best responses
     std::uint64_t nested_rows_updated = 0;
     std::uint64_t nested_unreached = 0;       // solves at a public state of zero joint mass
+    std::uint64_t provisional_evaluations = 0;  // previous continuation re-evaluated at new ranges (one BR pass)
+    std::uint64_t provisional_accepted = 0;     // ... and used because its conditional gap was <= tolerance
+    std::uint64_t provisional_histories = 0;    // history visits of all provisional evaluations
+    std::uint64_t provisional_wasted = 0;       // ... of the rejected ones (followed by a corrective re-solve)
     double nested_gap_max = 0.;               // max conditional saddle gap of reached solves
     double nested_gap_sum = 0.;
     double nested_gap_last = 0.;
@@ -93,6 +97,10 @@ struct Work {
         nested_histories += o.nested_histories;
         nested_rows_updated += o.nested_rows_updated;
         nested_unreached += o.nested_unreached;
+        provisional_evaluations += o.provisional_evaluations;
+        provisional_accepted += o.provisional_accepted;
+        provisional_histories += o.provisional_histories;
+        provisional_wasted += o.provisional_wasted;
         nested_gap_max = std::max(nested_gap_max, o.nested_gap_max);
         nested_gap_sum += o.nested_gap_sum;
         nested_gap_last = o.nested_gap_last;
@@ -107,7 +115,9 @@ inline std::vector<double> save_work(const Work& w) {
             static_cast<double>(w.continuation_histories), static_cast<double>(w.nested_solves),
             static_cast<double>(w.nested_iterations), static_cast<double>(w.nested_histories),
             static_cast<double>(w.nested_rows_updated), static_cast<double>(w.nested_unreached), w.nested_gap_max,
-            w.nested_gap_sum, w.nested_gap_last};
+            w.nested_gap_sum, w.nested_gap_last, static_cast<double>(w.provisional_evaluations),
+            static_cast<double>(w.provisional_accepted), static_cast<double>(w.provisional_histories),
+            static_cast<double>(w.provisional_wasted)};
 }
 inline Work load_work(const double* v) {
     Work w;
@@ -118,15 +128,22 @@ inline Work load_work(const double* v) {
     w.nested_solves = u(v[10]); w.nested_iterations = u(v[11]); w.nested_histories = u(v[12]);
     w.nested_rows_updated = u(v[13]); w.nested_unreached = u(v[14]); w.nested_gap_max = v[15];
     w.nested_gap_sum = v[16]; w.nested_gap_last = v[17];
+    w.provisional_evaluations = u(v[18]); w.provisional_accepted = u(v[19]); w.provisional_histories = u(v[20]);
+    w.provisional_wasted = u(v[21]);
     return w;
 }
-inline constexpr std::size_t work_size = 18;
+inline constexpr std::size_t work_size = 22;
 
 struct SearchConfig {
     int nested_iterations = 256;   // nested PDCFR+ iterations per solve (maximum with a tolerance)
     double nested_tolerance = 0.;  // stop when the conditional saddle gap <= tolerance (0: fixed budget)
     int nested_check = 0;          // gap check period for the tolerance (0: every 16 iterations)
     bool nested_cache = true;      // reuse a solve when both ranges are bitwise unchanged (as #67)
+    // Provisional evaluation before commit (S3c): when > 0, a boundary state is first evaluated by re-evaluating the
+    // previous continuation solution at the new ranges (typed best responses, one pass); its exact conditional saddle
+    // gap is the criterion: <= tolerance accepts it, otherwise a corrective fresh solve replaces it. The seat update
+    // then commits with whichever evaluation was used (exact for the committed trajectory given that evaluation).
+    double provisional_tolerance = 0.;
 };
 
 // A boundary evaluator: one batched call per seat update.
@@ -273,18 +290,36 @@ public:
 
     // Solve at ranges x_0, x_1 (per type of this boundary state). Returns the conditional gap (NaN if the
     // public state has zero joint mass).
-    double solve(const double* x0, const double* x1, const SearchConfig& cfg, Work& work) {
+    void set_ranges(const double* x0, const double* x1) {
         const BoundaryState& b = *state_;
         const double* x[2] = {x0, x1};
-        double scale[2];
         for (int s = 0; s < 2; ++s) {
             double top = 0.;
             for (std::int32_t t = 0; t < b.types[s]; ++t) top = std::max(top, x[s][t]);
-            scale[s] = top > 0. ? 1. / top : 0.;
-            for (std::int32_t t = 0; t < b.types[s]; ++t) range_[s][static_cast<std::size_t>(t)] = x[s][t] * scale[s];
+            const double scale = top > 0. ? 1. / top : 0.;
+            for (std::int32_t t = 0; t < b.types[s]; ++t) range_[s][static_cast<std::size_t>(t)] = x[s][t] * scale;
             for (std::size_t h = 0; h < b.histories(); ++h)
-                entry_[2 * h + static_cast<std::size_t>(s)] = x[s][b.history_type[s][h]] * scale[s];
+                entry_[2 * h + static_cast<std::size_t>(s)] = x[s][b.history_type[s][h]] * scale;
         }
+    }
+
+    bool has_solution() const noexcept { return iterations_ > 0; }
+
+    // Provisional evaluation: the previous continuation policy, typed best responses and gap at new ranges.
+    double provisional(const double* x0, const double* x1, Work& work) {
+        set_ranges(x0, x1);
+        const std::uint64_t before = backup_.visits();
+        evaluate_policy();
+        const std::uint64_t used = backup_.visits() - before;
+        ++work.provisional_evaluations;
+        work.provisional_histories += used;
+        last_provisional_ = used;
+        return gap_;
+    }
+    std::uint64_t last_provisional() const noexcept { return last_provisional_; }
+
+    double solve(const double* x0, const double* x1, const SearchConfig& cfg, Work& work) {
+        set_ranges(x0, x1);
         const auto view = table_.view();
         const std::size_t n = forest_.rows() * w();
         std::fill(view.regret, view.regret + n, 0.);
@@ -435,9 +470,14 @@ private:
     std::size_t w() const noexcept { return static_cast<std::size_t>(forest_.width()); }
 
     void finish() {
-        const BoundaryState& b = *state_;
         const auto view = table_.view();
         normalize_policy(view.average, policy_.data(), forest_.counts().data(), forest_.rows(), w());
+        evaluate_policy();
+    }
+
+    // Typed best responses of both seats against policy_ at the current ranges, masses, values and the gap.
+    void evaluate_policy() {
+        const BoundaryState& b = *state_;
         double total = 0., joint = 0.;
         for (int s = 0; s < 2; ++s) {
             backup_.typed_best_response(policy_.data(), s, entry_.data(), best_[s].data(), best_[s].size());
@@ -464,6 +504,7 @@ private:
     std::uint64_t rows_[2] = {0, 0};
     double gap_ = 0.;
     int iterations_ = 0;
+    std::uint64_t last_provisional_ = 0;
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -496,7 +537,9 @@ public:
     void deploy(std::span<const BoundaryRequest> batch, double* global, Work& work) {
         record_batch(batch, work);
         const auto snapshot = save();
+        allow_provisional_ = false;  // deployments always solve, in every arm
         for (const auto& request : batch) solve(request, work).deploy(global);
+        allow_provisional_ = true;
         load(snapshot.data(), snapshot.size());
     }
 
@@ -595,6 +638,16 @@ private:
             ++work.cache_hits;
             return *solvers_[k];
         }
+        if (cfg_.provisional_tolerance > 0. && allow_provisional_ && solvers_[k]->has_solution()) {
+            const double gap = solvers_[k]->provisional(request.range[0], request.range[1], work);
+            if (gap <= cfg_.provisional_tolerance) {  // NaN (unreached public state) is rejected
+                ++work.provisional_accepted;
+                for (int s = 0; s < 2; ++s) c.range[s].assign(request.range[s], request.range[s] + b.types[s]);
+                c.valid = true;
+                return *solvers_[k];
+            }
+            work.provisional_wasted += solvers_[k]->last_provisional();
+        }
         solvers_[k]->solve(request.range[0], request.range[1], cfg_, work);
         for (int s = 0; s < 2; ++s) c.range[s].assign(request.range[s], request.range[s] + b.types[s]);
         c.valid = true;
@@ -602,6 +655,7 @@ private:
     }
 
     SearchConfig cfg_;
+    bool allow_provisional_ = true;
     const BoundaryState* base_;
     std::vector<std::unique_ptr<ContinuationSolver<R, M>>> solvers_;
     std::vector<Cache> cache_;

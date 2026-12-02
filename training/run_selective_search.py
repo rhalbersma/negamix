@@ -151,7 +151,7 @@ def main():
             persistent = memory['strategic'] + memory['continuation_average']
             work = dict(totals)
             work['total_histories'] = (work['histories'] + work['setup_histories'] + work['continuation_histories']
-                                       + work['nested_histories'])
+                                       + work['nested_histories'] + work['provisional_histories'])
             row = dict(schema=3, game=name, start=args.start, boundary_kind=args.boundary, rule=args.rule, seed=args.seed,
                        transfer=args.transfer, rounds_per_stage=args.rounds, nested_iterations=args.nested_iterations,
                        stage=stage, rounds=(stage + 1) * args.rounds,

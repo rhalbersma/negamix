@@ -106,6 +106,10 @@ py::dict work_dict(const Work& w) {
     d["nested_histories"] = w.nested_histories;
     d["nested_rows_updated"] = w.nested_rows_updated;
     d["nested_unreached"] = w.nested_unreached;
+    d["provisional_evaluations"] = w.provisional_evaluations;
+    d["provisional_accepted"] = w.provisional_accepted;
+    d["provisional_histories"] = w.provisional_histories;
+    d["provisional_wasted"] = w.provisional_wasted;
     d["nested_gap_max"] = w.nested_gap_max;
     d["nested_gap_mean"] = w.nested_solves > w.nested_unreached
                                ? w.nested_gap_sum / static_cast<double>(w.nested_solves - w.nested_unreached)
@@ -406,10 +410,10 @@ class Search {
 public:
     Search(const std::string& name, const std::string& topology, const py::object& horizon, const std::string& boundary,
            const std::optional<Array>& blueprint, int nested_iterations, double nested_tolerance, int nested_check,
-           bool nested_cache) {
+           bool nested_cache, double provisional_tolerance) {
         if (topology != "procedural" && topology != "materialized")
             throw std::invalid_argument("topology must be procedural or materialized");
-        SearchConfig cfg{nested_iterations, nested_tolerance, nested_check, nested_cache};
+        SearchConfig cfg{nested_iterations, nested_tolerance, nested_check, nested_cache, provisional_tolerance};
         impl_ = std::visit(
             [&](const auto& g) {
                 using R = typename std::decay_t<decltype(*g)>::Rules;
@@ -437,10 +441,11 @@ PYBIND11_MODULE(negamix_search, m) {
 
     py::class_<Search>(m, "Search")
         .def(py::init<const std::string&, const std::string&, const py::object&, const std::string&,
-                      const std::optional<Array>&, int, double, int, bool>(),
+                      const std::optional<Array>&, int, double, int, bool, double>(),
              py::arg("game"), py::arg("topology") = "procedural", py::arg("horizon") = "full",
              py::arg("boundary") = "profile", py::arg("blueprint") = py::none(), py::arg("nested_iterations") = 256,
-             py::arg("nested_tolerance") = 0., py::arg("nested_check") = 0, py::arg("nested_cache") = true)
+             py::arg("nested_tolerance") = 0., py::arg("nested_check") = 0, py::arg("nested_cache") = true,
+             py::arg("provisional_tolerance") = 0.)
         .def("advance", [](Search& s, std::int64_t n) { s.impl().advance(n); })
         .def("begin_round", [](Search& s) { s.impl().begin_round(); })
         .def("prepare", [](Search& s, int seat) { return s.impl().prepare(seat); })
