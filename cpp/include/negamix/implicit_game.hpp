@@ -14,6 +14,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "rules.hpp"
@@ -92,6 +93,8 @@ public:
     const std::vector<std::int64_t>& occurrences() const noexcept { return occurrences_; }
     const std::vector<std::array<std::int64_t, 2>>& groups() const noexcept { return groups_; }
     const std::vector<std::vector<int>>& public_paths() const noexcept { return paths_; }
+    // Path identity of each row's first-visited history (negamix_implicit path encoding).
+    const std::vector<std::uint64_t>& first_paths() const noexcept { return first_paths_; }
     std::size_t public_nodes() const noexcept { return pobs_.size(); }
 
     // Discovery statistics (one full depth-first pass at construction).
@@ -191,6 +194,7 @@ private:
                     counts_.push_back(static_cast<std::int64_t>(out.size()));
                     seats_.push_back(actor);
                     occurrences_.push_back(0);
+                    first_paths_.push_back(ctx.path);
                 }
                 row = slot;
                 const auto r = static_cast<std::size_t>(row);
@@ -228,6 +232,7 @@ private:
     std::vector<std::array<std::int64_t, 2>> groups_;
     std::vector<Sequence> parents_;
     std::vector<std::int64_t> counts_, seats_, occurrences_;
+    std::vector<std::uint64_t> first_paths_;
     int width_ = 0;
     std::uint64_t histories_ = 0, edges_ = 0, decisions_ = 0, terminals_ = 0;
     int max_depth_ = 0;

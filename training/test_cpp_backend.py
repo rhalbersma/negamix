@@ -82,6 +82,27 @@ class Structure(unittest.TestCase):
                     self.assertEqual(tuple(info['paths']), implicit.paths)
                     self.assertEqual(info['width'], implicit.width)
 
+    def test_path_identities(self):
+        """Path identity (radix encoding of slot sequences) of each row's first-visited history."""
+        for name in EXACT_GAMES:
+            implicit = procedural(name)
+            first = {}
+
+            def walk(ctx):
+                if ctx.state.actor == -1:
+                    return
+                if ctx.state.actor >= 0:
+                    first.setdefault(implicit.info(ctx), ctx.path)
+                for a, edge in enumerate(implicit.edges(ctx)):
+                    walk(implicit.child(ctx, a, edge))
+
+            walk(implicit.root)
+            expected = np.array([first[i] for i in range(len(first))], dtype=np.uint64)
+            with self.subTest(game=name):
+                self.assertTrue(np.array_equal(native(name, 'procedural').info()['first_paths'], expected))
+                ctx = implicit.decode(int(expected[-1]))
+                self.assertEqual(implicit.info(ctx), len(expected) - 1)
+
     def test_history_arrays_match_compile_tree(self):
         for name in EXACT_GAMES:
             with self.subTest(game=name):

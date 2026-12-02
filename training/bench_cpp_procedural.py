@@ -10,6 +10,7 @@ Backends (identical algorithm: PDCFR+, float64, identical workloads):
 Each measurement runs in its own process (peak RSS per configuration) and appends one JSON line:
   python bench_cpp_procedural.py exact --game ld6 --backend cpp-procedural --output results/cpp-procedural/exact.jsonl
   python bench_cpp_procedural.py fit --game ld6 --topology cpp-procedural --loop closed --output ...
+  python bench_cpp_procedural.py paired --game ld6 --samples 200 --output ...  # interleaved, same process
   python bench_cpp_procedural.py all --output-dir results/cpp-procedural      # the full sweep, sequentially
 The native C++ driver (cpp/build/<preset>/negamix_bench) is swept by `all` as well. Every record carries
 os.getloadavg() before and after: the host is shared, so timings are noisy and reported as medians.
@@ -188,6 +189,53 @@ def fit(name, topology, loop, fits):
     return record
 
 
+def paired(name, iterations):
+    """Interleaved rounds of numba, C++ materialized and C++ procedural in one process: each iteration times one
+    PDCFR+ round and one exploitability evaluation of every backend back to back, so slow host phases hit all
+    backends alike. Reports medians of times and of per-iteration ratios."""
+    from cfr_optimizer import SCHEDULES, advance
+    from cpp_backend import load
+    from four_quadrant_cfr import exploit, initial, materialized
+    from generic_neural_tree import policy
+    schedule = SCHEDULES['pdcfr+']
+    g = materialized(name)
+    tree = g.data
+    module = load()
+    backends = {'numba': None, 'cpp-materialized': module.Game(name, 'materialized'),
+                'cpp-procedural': module.Game(name, 'procedural')}
+    states = {b: initial(g.counts, tree[-1]) for b in backends}
+    advance(states['numba'], tree, schedule, 0, 0)        # JIT
+    exploit(states['numba'][0], tree)
+    times = {b: dict(round=[], exploit=[]) for b in backends}
+    load_before = os.getloadavg()
+    for t in range(1, iterations + 1):
+        for b, game in backends.items():
+            state = states[b]
+            start = perf_counter()
+            if game is None:
+                advance(state, tree, schedule, t - 1, t)
+            else:
+                game.advance(*state, t - 1, t)
+            times[b]['round'].append(perf_counter() - start)
+            p = policy(state[2], g.counts)
+            start = perf_counter()
+            exploit(p, tree) if game is None else game.exploit(p)
+            times[b]['exploit'].append(perf_counter() - start)
+    for b in backends:     # identical trajectories (bitwise parity) make the workloads identical
+        assert all(np.array_equal(x, y) for x, y in zip(states[b], states['numba']))
+    record = dict(game=name, iterations=iterations, load_before=load_before, load_after=os.getloadavg())
+    for b in backends:
+        for kind in ('round', 'exploit'):
+            record[f'{b}/{kind}_seconds'] = float(np.median(times[b][kind]))
+    for kind in ('round', 'exploit'):
+        base = np.asarray(times['numba'][kind])
+        for b in ('cpp-materialized', 'cpp-procedural'):
+            record[f'{b}/{kind}_ratio_to_numba'] = float(np.median(np.asarray(times[b][kind]) / base))
+        record[f'procedural_over_materialized/{kind}'] = float(np.median(
+            np.asarray(times['cpp-procedural'][kind]) / np.asarray(times['cpp-materialized'][kind])))
+    return record
+
+
 def native(game, topology, rounds, samples, preset='gcc-release'):
     binary = ROOT / 'cpp' / 'build' / preset / 'negamix_bench'
     load_before = os.getloadavg()
@@ -217,6 +265,9 @@ def sweep(output, repeats, fits):
                 samples = 3 if (backend == 'python-procedural' and game == 'ld6') else 15
                 subprocess.run(me + ['exact', '--game', game, '--backend', backend, '--samples', str(samples),
                                      '--output', str(output / 'exact.jsonl')], check=True)
+    for game in GAMES:
+        subprocess.run(me + ['paired', '--game', game, '--samples', '200' if game == 'ld6' else '2000',
+                             '--output', str(output / 'paired.jsonl')], check=True)
     for game in ('ld6', 'leduc'):
         for topology in ('materialized', 'procedural', 'cpp-materialized', 'cpp-procedural'):
             n = 2 if (topology == 'procedural' and game == 'ld6') else fits
@@ -229,7 +280,7 @@ def sweep(output, repeats, fits):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('task', choices=('exact', 'fit', 'native', 'all'))
+    parser.add_argument('task', choices=('exact', 'fit', 'native', 'paired', 'all'))
     parser.add_argument('--game', choices=GAMES + ('pennies', 'rps', 'perturbed', 'kuhn'), default='ld6')
     parser.add_argument('--backend', choices=BACKENDS, default='cpp-procedural')
     parser.add_argument('--topology', default='cpp-procedural')
@@ -244,6 +295,8 @@ def main():
         append(args.output, exact(args.game, args.backend, args.samples))
     elif args.task == 'fit':
         append(args.output, fit(args.game, args.topology, args.loop, args.fits))
+    elif args.task == 'paired':
+        append(args.output, paired(args.game, args.samples))
     elif args.task == 'native':
         append(args.output, native(args.game, args.topology.removeprefix('cpp-'), 4, args.samples))
     else:

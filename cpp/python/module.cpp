@@ -190,6 +190,7 @@ public:
             d["counts"] = to_numpy(g.counts(), {static_cast<py::ssize_t>(n)});
             d["seats"] = to_numpy(g.seats(), {static_cast<py::ssize_t>(n)});
             d["occurrences"] = to_numpy(g.occurrences(), {static_cast<py::ssize_t>(n)});
+            d["first_paths"] = to_numpy(g.first_paths(), {static_cast<py::ssize_t>(n)});
             d["width"] = g.width();
             d["channels"] = g.channels();
             d["observations"] = g.observations();

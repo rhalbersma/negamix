@@ -44,8 +44,8 @@ def fmt_bytes(b):
 
 
 def summarize(directory):
-    exact, native, fits = (rows(directory / f'{n}.jsonl') for n in ('exact', 'native', 'fit'))
-    summary = dict(exact={}, native={}, fit={})
+    exact, native, fits, pairs = (rows(directory / f'{n}.jsonl') for n in ('exact', 'native', 'fit', 'paired'))
+    summary = dict(exact={}, native={}, fit={}, paired={r['game']: r for r in pairs})
     groups = defaultdict(list)
     for r in exact:
         groups[(r['game'], r['backend'])].append(r)
@@ -133,6 +133,23 @@ def tables(summary):
                      lambda x: f'{x:.0f}'),
                     ('Peak RSS (process)', 'peak_rss_bytes', fmt_bytes)):
                 out.append(f'| {label} | {f(n["materialized"][key])} | {f(n["procedural"][key])} |')
+    if summary['paired']:
+        out.append('\n### Paired, interleaved measurement (one process, backends alternate every round)\n')
+        out.append('| Game | Iterations | numba round | C++ materialized round | C++ procedural round | '
+                   'C++ mat. / numba | C++ proc. / numba | C++ proc. / C++ mat. | numba BR | C++ mat. BR | '
+                   'C++ proc. BR | proc. / mat. BR | Load |')
+        out.append('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|')
+        for game in ('ld6', 'leduc', 'kuhn13'):
+            r = summary['paired'].get(game)
+            if r is None:
+                continue
+            out.append(f"| {game} | {r['iterations']} | {fmt_time(r['numba/round_seconds'])} | "
+                       f"{fmt_time(r['cpp-materialized/round_seconds'])} | {fmt_time(r['cpp-procedural/round_seconds'])} | "
+                       f"{r['cpp-materialized/round_ratio_to_numba']:.3g} | {r['cpp-procedural/round_ratio_to_numba']:.3g} | "
+                       f"{r['procedural_over_materialized/round']:.3g} | {fmt_time(r['numba/exploit_seconds'])} | "
+                       f"{fmt_time(r['cpp-materialized/exploit_seconds'])} | {fmt_time(r['cpp-procedural/exploit_seconds'])} | "
+                       f"{r['procedural_over_materialized/exploit']:.3g} | "
+                       f"{r['load_before'][0]:.2f}–{r['load_after'][0]:.2f} |")
     if summary['fit']:
         out.append('\n### End-to-end neural batches\n')
         out.append('| Game | Loop | Topology | Construction | Batch (update + evaluation) | Strategic rounds | '
