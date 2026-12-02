@@ -350,6 +350,9 @@ class ProceduralSoG:
                 pending[child] = (roots, np.asarray(entry))
         return result, work
 
+    def _handoff_terms(self, result, children, hero):
+        return [result.cap_terms[ctx.path] for ctx in children]
+
     def evaluate(self, budget, seed):
         if budget == 0:
             return self.direct()
@@ -379,6 +382,6 @@ class ProceduralSoG:
                 for child, items in children.items():
                     roots, reach = zip(*items, strict=True)
                     cap = np.bincount([r.state.cards[foe] for r in roots],
-                                      weights=[out.cap_terms[r.path] for r in roots], minlength=3)
+                                      weights=self._handoff_terms(out, roots, hero), minlength=3)
                     pending[child] = (roots, np.asarray(reach), cap)
         return final, work

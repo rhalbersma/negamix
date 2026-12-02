@@ -68,3 +68,19 @@ python training/ablate_sog_nnue_heads.py --output /tmp/sog-nnue-head-controls.js
 ```
 
 [Raw deployment data](../results/sog-native-nnue/deployment.jsonl) · [Head substitutions](../results/sog-native-nnue/head-controls.jsonl) · [Matched wall ceilings](../results/sog-native-nnue/matched-wall.csv) · [Wall-clock plot](../results/sog-native-nnue/wall-exploitability.png)
+
+## Frozen search-budget extension
+
+| Simulations per resolve | Exact mixture (mBB/hand) |
+| --- | ---: |
+| 0 | 1.883 |
+| 33 | 157.837 |
+| 100 | 116.395 |
+| 300 | 31.897 |
+| 1,000 | 20.484 |
+
+More search recovers much of the initial deterioration but remains 10.9× more exploitable than the direct frozen policy at 1,000 simulations. Evaluation used the same two resolver seeds and per-iterate handoff. [Raw extension](../results/sog-native-nnue/frozen-extension.jsonl)
+
+```sh
+python training/benchmark_sog_native.py --frozen-extension --output /tmp/sog-nnue-frozen-extension.jsonl
+```
