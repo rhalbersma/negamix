@@ -24,6 +24,8 @@ inline py::dict sog_work(const SoGWork& w) {
     work["action_updates"] = w.action_updates;
     work["backup_passes"] = w.backup_passes;
     work["inference_queries"] = w.inference_queries;
+    work["root_belief_queries"] = w.root_belief_queries;
+    work["extra_belief_bytes"] = w.extra_belief_bytes;
     return work;
 }
 
@@ -32,13 +34,20 @@ inline void bind_sog_deploy(py::module_& module) {
         .def(py::init<>())
         .def_property_readonly("observations", &LeducSoG::observations)
         .def("evaluate", [](const LeducSoG& solver, LeducNNUE& network, int budget,
-                            const LeducSoG::Seeds& seeds, bool record) {
-            auto out = solver.evaluate(network, budget, seeds, record);
+                            const LeducSoG::Seeds& seeds, bool record, bool learned, const std::string& context) {
+            using Input = LeducSoG::Input;
+            Input source = learned ? Input::learned_both : Input::exact;
+            if (context == "A") source = Input::exact;
+            else if (context == "B") source = Input::propagated_root;
+            else if (context == "C") source = Input::learned_inner;
+            else if (context == "D") source = Input::learned_both;
+            else if (!context.empty()) throw py::value_error("expected belief context A, B, C or D");
+            auto out = solver.evaluate(network, budget, seeds, record, source);
             py::list trace;
             for (const auto& t : out.trace)
                 trace.append(py::make_tuple(t.hero, t.observation, t.paths, t.reach, t.cap, t.expansions));
             return py::make_tuple(sog_policy(solver, out.policy), sog_work(out.work), trace);
-        }, py::arg("network"), py::arg("simulations"), py::arg("seeds"), py::arg("record") = false)
+        }, py::arg("network"), py::arg("simulations"), py::arg("seeds"), py::arg("record") = false, py::arg("learned") = false, py::arg("context") = "")
         .def("resolve", [](const LeducSoG& solver, LeducNNUE& network, const std::vector<std::uint64_t>& paths,
                             const std::vector<SeatPair>& entry, std::optional<std::array<double, 3>> cap,
                             int hero, int budget, std::uint32_t seed, bool record) {

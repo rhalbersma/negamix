@@ -5,16 +5,19 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 #include <vector>
 
 namespace negamix {
 
-// Frozen FP64 three-head W64 Leduc network with the belief head overridden.
+// Frozen FP64 three-head W64 Leduc network.
 // Public feature deltas never depend on private ranks or realization reach.
 class LeducNNUE {
 public:
+    enum class Belief { exact, learned };
+
     using Ranges = std::array<double, 6>;
     using Policy = std::array<double, 9>;
     struct Output { Ranges values; Policy policy; };
@@ -34,6 +37,8 @@ public:
         Ranges value_bias;
         std::array<double, 18 * hidden_width> policy;
         std::array<double, 18> policy_bias;
+        std::array<double, 6 * hidden_width> belief;
+        Ranges belief_bias;
     };
 
     struct PublicInput {
@@ -73,25 +78,13 @@ public:
         }
     }
 
-    Output infer(std::size_t obs, const Ranges& raw) {
+    Output infer(std::size_t obs, const Ranges& raw, Belief source = Belief::exact) {
         const auto& pub = observations_.at(obs);
         const auto& h = latent(obs).hidden;
         std::array<double, strategic_width> input;
         std::copy(h.begin(), h.end(), input.begin());
-        std::array<bool, 6> possible{};
-        for (int x = 0; x < 3; ++x)
-            for (int y = 0; y < 3; ++y)
-                if (pub.chance[x * 3 + y] > 0.) possible[x] = possible[3 + y] = true;
-        for (int seat = 0; seat < 2; ++seat) {
-            auto* r = input.data() + hidden_width + 3 * seat;
-            double sum = 0.;
-            for (int k = 0; k < 3; ++k) {
-                const int i = 3 * seat + k;
-                r[k] = possible[i] ? raw[i] : 0.;
-                sum += r[k];
-            }
-            if (sum > 0.) for (int k = 0; k < 3; ++k) r[k] /= sum;
-        }
+        const auto factors = range_factors(pub, h, raw, source);
+        std::copy(factors.begin(), factors.end(), input.begin() + hidden_width);
         auto* r = input.data() + hidden_width;
         auto* joint = r + 6;
         double total = 0.;
@@ -126,6 +119,10 @@ public:
         return out;
     }
 
+    Ranges belief_factors(std::size_t obs) {
+        return range_factors(observations_.at(obs), latent(obs).hidden, {}, Belief::learned);
+    }
+
     std::size_t cache_fills() const noexcept { return cache_fills_; }
 
 private:
@@ -134,6 +131,39 @@ private:
         std::array<double, 2 * accumulator_width> acc{};
         std::array<double, hidden_width> hidden;
     };
+
+    Ranges range_factors(const PublicInput& pub, const std::array<double, hidden_width>& h,
+                         const Ranges& raw, Belief source) const {
+        Ranges out;
+        std::array<bool, 6> possible{};
+        for (int x = 0; x < 3; ++x)
+            for (int y = 0; y < 3; ++y)
+                if (pub.chance[x * 3 + y] > 0.) possible[x] = possible[3 + y] = true;
+        for (int seat = 0; seat < 2; ++seat) {
+            auto* factor = out.data() + 3 * seat;
+            if (source == Belief::learned) {
+                double high = -std::numeric_limits<double>::infinity();
+                for (int k = 0; k < 3; ++k) {
+                    const int i = 3*seat+k;
+                    factor[k] = possible[i] ? linear(h, weights_.belief.data() + i*hidden_width,
+                                                     weights_.belief_bias[i])
+                                            : -std::numeric_limits<double>::infinity();
+                    high = std::max(high, factor[k]);
+                }
+                for (int k = 0; k < 3; ++k)
+                    factor[k] = possible[3*seat+k] ? std::exp(factor[k]-high) : 0.;
+            } else {
+                for (int k = 0; k < 3; ++k) {
+                    const int i = 3*seat+k;
+                    factor[k] = possible[i] ? raw[i] : 0.;
+                }
+            }
+            double sum = 0.;
+            for (int k = 0; k < 3; ++k) sum += factor[k];
+            if (sum > 0.) for (int k = 0; k < 3; ++k) factor[k] /= sum;
+        }
+        return out;
+    }
 
     static double clip(double x) { return std::clamp(x, 0., 1.); }
 

@@ -31,6 +31,8 @@ inline std::unique_ptr<LeducNNUE> load_nnue(const py::dict& state, const py::lis
     read("value.bias", weights->value_bias);
     read("policy.weight", weights->policy);
     read("policy.bias", weights->policy_bias);
+    read("belief.weight", weights->belief);
+    read("belief.bias", weights->belief_bias);
     std::vector<LeducNNUE::PublicInput> inputs;
     inputs.reserve(observations.size());
     for (const auto& item : observations) {
@@ -46,10 +48,11 @@ inline std::unique_ptr<LeducNNUE> load_nnue(const py::dict& state, const py::lis
 inline void bind_sog_nnue(py::module_& module) {
     py::class_<LeducNNUE>(module, "LeducNNUE")
         .def(py::init(&load_nnue))
+        .def("belief_factors", &LeducNNUE::belief_factors)
         .def_property_readonly("cache_fills", &LeducNNUE::cache_fills)
         .def("infer_batch", [](LeducNNUE& network,
                               const py::array_t<std::int64_t, py::array::c_style>& obs,
-                              const py::array_t<double, py::array::c_style>& ranges) {
+                              const py::array_t<double, py::array::c_style>& ranges, bool learned) {
             const auto n = obs.size();
             if (obs.ndim() != 1 || ranges.ndim() != 3 || ranges.shape(0) != n ||
                 ranges.shape(1) != 2 || ranges.shape(2) != 3)
@@ -63,11 +66,12 @@ inline void bind_sog_nnue(py::module_& module) {
             for (dim i = 0; i < n; ++i) {
                 LeducNNUE::Ranges r;
                 std::copy_n(factors + i * 6, 6, r.data());
-                const auto out = network.infer(static_cast<std::size_t>(ids[i]), r);
+                const auto out = network.infer(static_cast<std::size_t>(ids[i]), r, learned ?
+                    LeducNNUE::Belief::learned : LeducNNUE::Belief::exact);
                 std::copy(out.values.begin(), out.values.end(), val + i * 6);
                 std::copy(out.policy.begin(), out.policy.end(), pol + i * 9);
             }
             return py::make_tuple(values, policy);
-        });
+        }, py::arg("observations"), py::arg("ranges"), py::arg("learned") = false);
 }
 }  // namespace negamix::python

@@ -16,6 +16,7 @@ namespace negamix {
 struct SoGWork {
     std::uint64_t history_visits = 0, boundary_queries = 0, expansion_visits = 0;
     std::uint64_t resolves = 0, action_updates = 0, backup_passes = 0, inference_queries = 0;
+    std::uint64_t root_belief_queries = 0, extra_belief_bytes = 0;
 };
 
 class LeducSoG {
@@ -53,6 +54,8 @@ class LeducSoG {
     };
 
 public:
+    enum class Input { exact, propagated_root, learned_inner, learned_both };
+
     using Seeds = std::array<std::vector<std::uint32_t>, 2>;
 
     struct ResolveTrace {
@@ -118,17 +121,22 @@ public:
     std::size_t rows() const { return game_.rows(); }
     std::size_t observations() const { return rows_.size(); }
 
-    Deployment evaluate(LeducNNUE& network, int budget, const Seeds& seeds, bool record = false) const {
+    Deployment evaluate(LeducNNUE& network, int budget, const Seeds& seeds, bool record = false,
+                        Input source = Input::exact) const {
         if (budget < 0) throw std::invalid_argument("simulation budget must be nonnegative");
         if (budget > 0)
             for (const auto& stream : seeds)
                 if (stream.size() < observations()) throw std::invalid_argument("insufficient resolve seeds");
         Deployment out{uniform_, {}, {}};
         if (budget == 0) {
-            direct(network, out);
+            direct(network, out, source);
             return out;
         }
         Scratch scratch(game_.rows(), observations());
+        if (source == Input::propagated_root) {
+            scratch.propagated.resize(observations());
+            out.work.extra_belief_bytes = scratch.propagated.capacity()*sizeof(Factors)+sizeof(Factors);
+        }
         for (int hero = 0; hero < 2; ++hero) {
             std::vector<Forest> pending(observations());
             pending[first_] = initial_forest();
@@ -144,7 +152,7 @@ public:
                     for (const auto& ctx : forest.roots) trace->paths.push_back(ctx.path);
                 }
                 solve<false>(network, scratch, forest, pending, o, hero, budget, seeds[hero][draw++], out.work,
-                             trace, nullptr, false);
+                             trace, nullptr, false, source);
                 if (seats_[o] == hero) copy_rows(o, scratch.average_policy, out.policy);
             }
         }
@@ -166,7 +174,7 @@ public:
         LocalResult out;
         Scratch scratch(game_.rows(), observations());
         std::vector<Forest> pending(observations());
-        solve<true>(network, scratch, forest, pending, o, hero, budget, seed, out.work, nullptr, &out, record_query);
+        solve<true>(network, scratch, forest, pending, o, hero, budget, seed, out.work, nullptr, &out, record_query, Input::exact);
         out.policy = std::move(scratch.average_policy);
         return out;
     }
@@ -177,6 +185,7 @@ private:
 
     struct Scratch {
         std::vector<double> p, prior, regret, average, average_policy, visits, q, pooled_q, mass, pooled_mass, own;
+        std::vector<Factors> propagated;
         Flags active, queried;
         std::vector<Factors> factors, messages;
         std::vector<std::array<double, 9>> cap_terms;
@@ -219,9 +228,9 @@ private:
         return factors;
     }
 
-    static LeducNNUE::Output query(LeducNNUE& net, int o, const Factors& factors, SoGWork& work) {
+    static LeducNNUE::Output query(LeducNNUE& net, int o, const Factors& factors, SoGWork& work, LeducNNUE::Belief source) {
         ++work.inference_queries;
-        return net.infer(static_cast<std::size_t>(o), factors);
+        return net.infer(static_cast<std::size_t>(o), factors, source);
     }
 
     void set_prior(int o, const LeducNNUE::Policy& p, std::vector<double>& policy) const {
@@ -229,7 +238,19 @@ private:
             std::copy_n(p.data() + rank*width, width, policy.data() + rows_[o][rank]*width);
     }
 
-    void direct(LeducNNUE& network, Deployment& out) const {
+    static bool learned_root(Input s) {
+        return s == Input::propagated_root || s == Input::learned_both;
+    }
+
+    static bool learned_inner(Input s) {
+        return s == Input::learned_inner || s == Input::learned_both;
+    }
+
+    static LeducNNUE::Belief belief_source(bool learned) {
+        return learned ? LeducNNUE::Belief::learned : LeducNNUE::Belief::exact;
+    }
+
+    void direct(LeducNNUE& network, Deployment& out, Input source) const {
         std::vector<Forest> pending(observations());
         pending[first_] = initial_forest();
         Flags active(observations());
@@ -239,7 +260,7 @@ private:
             Factors factors{};
             for (std::size_t k = 0; k < forest.roots.size(); ++k)
                 set_factors(factors, forest.roots[k], forest.entry[k]);
-            set_prior(o, query(network, o, normalize_factors(factors), out.work).policy, out.policy);
+            set_prior(o, query(network, o, normalize_factors(factors), out.work, belief_source(learned_root(source))).policy, out.policy);
             ++out.work.boundary_queries;
             active[o] = true;
             Boundary boundary{active, unused};
@@ -296,7 +317,8 @@ private:
     template<bool Actor, class ObserveQuery>
     void pass(LeducNNUE& network, Scratch& s, const Forest& forest, const SeatPair* entry, int o, int hero,
               const std::vector<double>& policy, double cap_weight, double total_weight,
-              std::vector<Forest>* pending, SeatPair* values, SoGWork& work, ObserveQuery observe_query) const {
+              std::vector<Forest>* pending, SeatPair* values, SoGWork& work, Input source,
+              const Factors& root_belief, ObserveQuery observe_query) const {
         clear(s.queried);
         clear(s.factors);
         clear(s.q);
@@ -321,12 +343,29 @@ private:
                 f.entry.push_back(reach);
             }
         };
-        for (std::size_t k = 0; k < forest.roots.size(); ++k) walk.forward(forest.roots[k], entry[k], enter);
+        if (source == Input::propagated_root) {
+            clear(s.propagated);
+            auto collect = [&](const Ctx& ctx, SeatPair reach, SeatPair belief, int actor, int info, bool stop) {
+                enter(ctx, reach, actor, info, stop);
+                if (actor >= 0 && stop) set_factors(s.propagated[game_.observation(ctx)], ctx, belief);
+            };
+            for (std::size_t k = 0; k < forest.roots.size(); ++k) {
+                const auto& ctx = forest.roots[k];
+                walk.forward_belief(ctx, entry[k], {root_belief[ctx.state.cards[0]],
+                                                  root_belief[3+ctx.state.cards[1]]}, collect);
+            }
+        } else {
+            for (std::size_t k = 0; k < forest.roots.size(); ++k) walk.forward(forest.roots[k], entry[k], enter);
+        }
         for (std::size_t obs = 0; obs < observations(); ++obs) if (s.queried[obs]) {
             const auto& f = s.factors[obs];
             const auto normalized = normalize_factors(f);
             if constexpr (Actor) if (static_cast<int>(obs) != o) observe_query(static_cast<int>(obs), normalized);
-            auto prediction = query(network, static_cast<int>(obs), normalized, work);
+            const bool at_root = static_cast<int>(obs) == o;
+            const auto belief = (source == Input::propagated_root && !at_root)
+                ? normalize_factors(s.propagated[obs]) : normalized;
+            auto prediction = query(network, static_cast<int>(obs), belief, work,
+                                    belief_source(at_root ? learned_root(source) : learned_inner(source)));
             set_prior(static_cast<int>(obs), prediction.policy, s.prior);
             if (static_cast<int>(obs) != o) {
                 ++work.boundary_queries;
@@ -349,7 +388,7 @@ private:
     template<bool Actor>
     void solve(LeducNNUE& network, Scratch& s, const Forest& forest, std::vector<Forest>& pending,
                int o, int hero, int budget, std::uint32_t seed, SoGWork& work, ResolveTrace* trace,
-               LocalResult* local, bool record_query) const {
+               LocalResult* local, bool record_query, Input source) const {
         s.p = s.prior = uniform_;
         clear(s.active);
         clear(s.average);
@@ -371,6 +410,11 @@ private:
         };
         std::array<SeatPair, Rules::max_edges> entry{}, expansion_entry{}, values{};
         double total_weight = 0.;
+        Factors root_belief{};
+        if (source == Input::propagated_root) {
+            root_belief = network.belief_factors(static_cast<std::size_t>(o));
+            ++work.root_belief_queries;
+        }
         ++work.resolves;
         for (int t = 1; t <= budget; ++t) {
             const double w = std::pow(static_cast<double>(t), 5.);
@@ -381,7 +425,7 @@ private:
                     entry[k] = follow_reach(forest, k, hero, follow);
                 if (seat == 0) expansion_entry = entry;
                 pass<Actor>(network, s, forest, entry.data(), o, hero, s.p, seat == 1-hero ? w : 0.,
-                     total_weight, nullptr, values.data(), work, observe_query);
+                     total_weight, nullptr, values.data(), work, source, root_belief, observe_query);
                 ++work.backup_passes;
                 if (seat == 1-hero && forest.cap) {
                     work.action_updates += 6;
@@ -413,7 +457,7 @@ private:
         for (std::size_t k = 0; k < forest.roots.size(); ++k)
             entry[k] = follow_reach(forest, k, hero, follow);
         pass<false>(network, s, forest, entry.data(), o, hero, s.average_policy, 0., total_weight,
-                    &pending, values.data(), work, [](int, const Factors&) {});
+                    &pending, values.data(), work, source, root_belief, [](int, const Factors&) {});
         if constexpr (Actor) {
             auto add = [&](const Ctx& ctx, SeatPair reach) {
                 const int obs = game_.observation(ctx);
