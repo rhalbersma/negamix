@@ -19,7 +19,7 @@
 
 #include "boundary.hpp"
 #include "implicit_game.hpp"
-#include "optimizer.hpp"
+#include "safeguarded_optimizer.hpp"
 
 namespace negamix {
 
@@ -63,16 +63,20 @@ public:
 
     // Own realization weights p[i] * own reach(i) via parent sequences (into work.weighted).
     void realization(const double* p) {
-        const auto w = static_cast<std::size_t>(game_->width());
-        const auto& parents = game_->parents();
-        for (std::size_t i = 0; i < game_->rows(); ++i) {
-            const Sequence s = parents[i];
-            work_.own[i] = s.info >= 0 ? work_.own[static_cast<std::size_t>(s.info)] *
-                                             p[static_cast<std::size_t>(s.info) * w + static_cast<std::size_t>(s.action)]
-                                       : 1.;
-        }
-        for (std::size_t i = 0; i < game_->rows(); ++i)
-            for (std::size_t a = 0; a < w; ++a) work_.weighted[i * w + a] = p[i * w + a] * work_.own[i];
+        realization_from_sequences(*game_, p, work_);
+    }
+
+    void prepare_safeguard(const double* p) {
+        seat_values(p, 0);
+        realization(p);
+    }
+
+    void evaluate_candidate(const double* p) {
+        std::fill(work_.q.begin(), work_.q.end(), 0.);
+        p_ = p;
+        q_ = work_.q.data();
+        seat_ = 1;
+        visit<true>(game_->root(), 1., 1.);
     }
 
     // One full round t: per seat, traverse, realize and update (cfr_optimizer.step order).
@@ -123,6 +127,7 @@ public:
     }
 
 private:
+    template <bool ReuseCandidate = false>
     double visit(const Ctx& ctx, double r0, double r1) {
         if (boundary_.stops(*game_, ctx)) return boundary_.value(*game_, ctx);
         const int actor = R::actor(ctx.state);
@@ -137,13 +142,14 @@ private:
             double probability, value;
             if (actor == chance_actor) {
                 probability = child.chance / ctx.chance;
-                value = visit(child, r0, r1);
+                value = visit<ReuseCandidate>(child, r0, r1);
             } else {
                 probability = p_[static_cast<std::size_t>(info) * w + a];
-                if (actor == 0) value = visit(child, r0 * probability, r1);
-                else value = visit(child, r0, r1 * probability);
+                if (actor == 0) value = visit<ReuseCandidate>(child, ReuseCandidate ? r0 : r0 * probability, r1);
+                else value = visit<ReuseCandidate>(child, r0, r1 * probability);
                 if (actor == seat_) {
-                    const double other = seat_ == 0 ? r1 : r0;
+                    const double other = ReuseCandidate ? sequence_weight(ctx.seq[0], work_.weighted.data(), w)
+                                                       : (seat_ == 0 ? r1 : r0);
                     q_[static_cast<std::size_t>(info) * w + a] +=
                         static_cast<double>(1 - 2 * seat_) * ctx.chance * other * value;
                 }

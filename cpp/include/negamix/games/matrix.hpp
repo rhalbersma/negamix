@@ -23,10 +23,10 @@ public:
     static constexpr BeliefModel belief = BeliefModel::matrix;
 
     explicit Matrix(std::string_view name) {
-        if (name == "pennies") {
+        if (name == "pennies" || name == "pennies-biased") {
             size_ = 2;
             set({{{1., -1., 0.}, {-1., 1., 0.}, {0., 0., 0.}}});
-        } else if (name == "rps") {
+        } else if (name == "rps" || name == "rps-biased") {
             size_ = 3;
             set({{{0., -1., 1.}, {1., 0., -1.}, {-1., 1., 0.}}});
         } else if (name == "perturbed") {
@@ -37,6 +37,12 @@ public:
                 for (int b = 0; b < 3; ++b) payoff_[a][b] = static_cast<double>(table[a][b] + 3) / 6.;
         } else {
             throw std::invalid_argument("unknown matrix game");
+        }
+        // Interior mixed equilibria with a non-stationary uniform zero-regret start.
+        if (name == "pennies-biased" || name == "rps-biased") {
+            for (int a = 0; a < size_; ++a)
+                for (int b = 0; b < size_; ++b)
+                    payoff_[a][b] += 0.125 * (a == 0) - 0.25 * (b == 0);
         }
     }
 
