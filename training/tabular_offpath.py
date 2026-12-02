@@ -56,16 +56,30 @@ def leduc_label(path):
     return ''.join(x for x in out if x != 'end0')
 
 
+def ld6_label(path):
+    """LD6 public path: claims as digits, accept as 'a' (obs 2 = '1a': opening claim 1, accepted)."""
+    return ''.join('a' if sym == 0 else str(sym) for sym in path)
+
+
+LD6_CHART = 'results/cpp-procedural/charts/ld6.npz'
+
+
 class Analysis:
     def __init__(self, name='leduc'):
         self.name = name
         self.g = Game(name)
-        self.b = Benchmark(name)
+        if name == 'ld6':          # factored public beliefs (product posterior) from the native tables
+            from cpp_backend import CppBenchmark
+            self.b = CppBenchmark('ld6', LD6_CHART, topology='cpp-procedural')
+        else:
+            self.b = Benchmark(name)
         b = self.b
+        self.factored = bool(getattr(b, 'independent_chance', False))
         self.nobs = len(b.seat)
         self.rows_at = [np.flatnonzero(b.row_obs == o) for o in range(self.nobs)]
         paths = self.g.info['paths']
-        self.labels = [leduc_label(p) if name == 'leduc' else str(tuple(p)) for p in paths]
+        label = {'leduc': leduc_label, 'ld6': ld6_label}.get(name, lambda p: str(tuple(p)))
+        self.labels = [label(p) for p in paths]
         self.children = [[] for _ in range(self.nobs)]
         for o in range(self.nobs):
             if b.parent[o, 0] >= 0:
@@ -93,7 +107,20 @@ class Analysis:
 
     def public_reach(self, p):
         reach = self.b.inputs(p)
+        if self.factored:      # chance compatibility C = c0 (x) c1 exactly
+            c0, c1 = self.b.chance_factors
+            return (c0*reach[:, 0]).sum(1)*(c1*reach[:, 1]).sum(1)
         return np.einsum('oxy,ox,oy->o', self.b.chance, reach[:, 0], reach[:, 1])
+
+    def deviator_posterior(self, reach, s, d):
+        """(deviator's marginal posterior at s, joint posterior at s), from the product factors if factored."""
+        if self.factored:
+            b0, b1, _ = self.b.posterior_factors(reach)
+            joint = np.outer(b0[s], b1[s]).ravel()
+            return (b0 if d == 0 else b1)[s], joint
+        j, _ = self.b.posterior(reach)
+        C = self.b.channels
+        return j[s].reshape(C, C).sum(1 - d), j[s]
 
     # ---------------------------------------------------------------- best responses and decomposition
     def best_response(self, p, seat, restrict=None):
@@ -206,11 +233,8 @@ class Analysis:
         types = np.flatnonzero(mask[s, d])
         rc, rr = reach_c[s, d, types], reach_r[s, d, types]
         ok = (rc > 0) & (rr > 0)
-        jc, _ = b.posterior(reach_c)
-        jr, _ = b.posterior(reach_r)
-        C = b.channels
-        marg = lambda j: j.reshape(C, C).sum(1 - d)
-        mc, mr = marg(jc[s]), marg(jr[s])
+        mc, jcs = self.deviator_posterior(reach_c, s, d)
+        mr, jrs = self.deviator_posterior(reach_r, s, d)
         cond_c, mass_c = self.conditional_values(cand)
         cond_r, mass_r = self.conditional_values(ref)
         # d's best-response continuation values (conditional) against each profile
@@ -243,8 +267,8 @@ class Analysis:
             deviator_reach_candidate=rc.tolist(), deviator_reach_reference=rr.tolist(),
             log_reach_error=np.log(rc[ok]/rr[ok]).tolist(),
             max_abs_log_reach_error=float(np.abs(np.log(rc[ok]/rr[ok])).max()) if ok.any() else None,
-            posterior_deviator_candidate=mc.tolist(), posterior_deviator_reference=mr.tolist(),
-            posterior_tv_deviator=tv(mc, mr), posterior_tv_joint=tv(jc[s], jr[s]),
+            posterior_deviator_candidate=mc[types].tolist(), posterior_deviator_reference=mr[types].tolist(),
+            posterior_tv_deviator=tv(mc, mr), posterior_tv_joint=tv(jcs, jrs),
             public_reach_candidate=float(self.public_reach(cand)[s]), public_reach_reference=float(self.public_reach(ref)[s]),
             responder_rows_candidate=cand[resp_rows].tolist(), responder_rows_reference=ref[resp_rows].tolist(),
             responder_types=[int(b.row_rank[i]) for i in resp_rows],
@@ -368,6 +392,8 @@ def load_policy(path, key):
 
 def reference_policy(kind='q1'):
     from mmd import teacher_policy
+    if kind == 'ld6':         # LD6 Q1 PDCFR+ realization average at 1e-6 (exploitability 9.9e-7)
+        return np.load('results/ld6-four-quadrant/q1-pdcfr+/1e-6.npz')['deployed']
     if kind == 'q1':
         import gzip
         import torch

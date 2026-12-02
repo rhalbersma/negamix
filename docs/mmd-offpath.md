@@ -6,7 +6,7 @@ This work adds native magnetic mirror descent (MMD) to the C++ backend (#73) and
 - the posterior shifts at an off-path public state;
 - the continuation response becomes exploitable.
 
-All quantities are exact: no sampling, float64. Exploitability is half-NashConv in native units. In Leduc, 1 unit is one big blind of 2 chips, so 1e-3 = 1 mBB/hand. Scope: stages 1–5 on the small-game controls and Leduc. LD6 was not run.
+All quantities are exact: no sampling, float64. Exploitability is half-NashConv in native units. In Leduc, 1 unit is one big blind of 2 chips, so 1e-3 = 1 mBB/hand. Scope: stages 1–5 on the small-game controls and Leduc, plus an H2-only replication on LD6 (native units, win/loss = ±1).
 
 ## Verdict
 
@@ -27,7 +27,10 @@ All quantities are exact: no sampling, float64. Exploitability is half-NashConv 
    - **Uniform and quantal perturbations:** they leave original- and perturbed-game exploitability unchanged or worse (3e-4 to 7e-3).
    - **Entropy MMD:** the off-path component disappears, consistent with H2, because the tremble feeds the starved signal. The on-path error remains.
    - **Euclidean MMD:** its own leakage on the deviation (4e-3, far above ε) keeps the off-path failure.
-5. **LD6 replication is not warranted as a test of H1.** A cheap H2 check is optional; the plan is at the end.
+5. **LD6 (H2-only replication).**
+   - **H2 replicates only in its weak form.** Unnormalized dilated MMD carries a localized obs-2 response error during the transient: 27–43% of the exploitability at 381–5,340 iterations, with the deterrence of the two thin types lost. Conditional normalization removes it by 197–381 iterations.
+   - **No persistent failure.** The deterrent is learned before the signal starves, so the 20k iterates have no obs-2 component. Dilated entropy MMD reaches 4.5e-11.
+   - **No posterior dependence (H1 absent).**
 
 ## Implemented algorithms (`cpp/include/negamix/mmd.hpp`)
 
@@ -333,28 +336,155 @@ MMD runs 200,000 iterations from two starts: uniform and seeded random (`random1
 5. **Copying the magnet too often cycles.**
 6. **Euclidean MMD is unstable at step sizes that suit entropy MMD.**
 
-## Recommendation for LD6 (stage 6)
+## LD6 replication (stage 6, H2 only)
 
-**Not warranted as a test of H1.** Leduc refutes H1 for MMD:
-- the tabular responder does not compute its response from the posterior;
-- MMD's entropy iterates under-weight rare actions rather than leaking.
+**Setup.**
+- **Game and reference.** LD6 is exact, in native units. The reference is the Q1 PDCFR+ realization average at 1e-6 (9.9e-7).
+- **Beliefs.** They come from the native product factors (`CppBenchmark`); public reach and the posterior factors agree with the dense tables to 5e-15 and 3e-17.
+- **Settings.** The Leduc best settings are reused without a new grid, for 20,000 iterations from the uniform strategy:
+  - dil-ent copy (α = .01, η = 3, K = 167);
+  - dil-euc copy (α = .1, η = .3);
+  - local-cond copy (α = .1, η = .03, K = 1,667);
+  - dil-ent with counterfactual-mass dilated weights (α = .1, η = .3);
+  - PDCFR+ as the reference algorithm.
+- **Suspect state.** Obs 2 (`1a`): seat 0 opens with the dominated claim 1, and seat 1 accepts and claims. The deviating types are die 1 and die 2. Their reference advantage of claiming 1, under the best-response continuation, is −0.024; for the other four types it is −0.69 to −1.36.
+- **Files.** `results/mmd-offpath/ld6/`: `mechanisms.jsonl.gz` (trajectories), `transient.json`, `diagnostics.json`, `finals.npz`.
 
-LD6 would only re-test a mechanism that does not operate.
+**Final iterates (20k).**
 
-**Optional cheap H2 check.** Its value: LD6's neural pathology sits at obs 2, after a dominated opening claim of 1 followed by an accept, with deviation probabilities of 1e-11 to 1e-13. That state would starve MMD's responder in the same way, and a replication would show whether MMD's off-path component lands at the same state as the neural failure. Compute is modest:
-- one dilated MMD iteration is one materialized sequence-gradient pass, about 3–5 ms on LD6;
-- 20,000 iterations take about 2 minutes per run.
+| Method | E | Obs 2 downstream gain | Off-path rows replaced | On-path rows replaced | Responder cf mass at obs 2 | Thin types' advantage (BR cont.) |
+| --- | --- | --- | --- | --- | --- | --- |
+| dil-ent copy | **4.5e-11** | 0 | 4.1e-11 | 1.3e-6 (= reference) | 5.5e-15 | −0.013 |
+| dil-euc copy | 1.15e-3 | 0 | 1.15e-3 | 1.2e-6 | 0 (exact zeros) | −0.004 |
+| local-cond copy | 3.5e-4 | 0 | 3.6e-4 | 9.7e-7 | 2.9e-4 | −0.033 |
+| cf-weighted dilated | 3.0e-4 | 0 | 3.0e-4 | 9.7e-7 | 3.0e-5 | −0.034 |
+| PDCFR+ current / average | 8.3e-17 / 2.1e-14 | 0 | – | – | 0 / 5e-20 | −0.024 |
 
-The plan, all at `nice -n 15` and single-threaded, after phase E frees the cores:
-1. **Extend `tabular_offpath.Analysis`.** Use `CppBenchmark('ld6', 'results/cpp-procedural/charts/ld6.npz')` for reach and the product posterior factors, with the type-prefix map as in `nnue_mechanism.py`. Use the LD6 LP/PDCFR+ reference `results/ld6-four-quadrant/q1-pdcfr+/1e-6.npz`.
-2. **Main runs.** Run `mmd_experiments.py long --iterations 20000` on LD6 with:
-   - dil-ent copy (α = .01, η = 3), dil-euc copy (α = .1, η = .3);
-   - local-cond copy;
-   - the cf-weighted dilated variant;
-   - plus PDCFR+.
-3. **Measurements.** Run `mmd_mechanisms.py` with `--suspect` at LD6 obs 2: the off-path/on-path split, the responder's counterfactual mass, posterior TV, the advantage of the opening claim of 1 under the BR continuation, and the upstream/downstream substitutions with matched controls.
-4. **Perturbations, only if step 3 shows an off-path component.** Add the uniform (ε = 2.28e-4) and quantal (τ = 0.0692, ε = 1.6865e-3) runs.
-5. **Expected outcome under H2 and H3.** Slow on-path convergence, plus a starvation component at obs 2 that cf weighting removes, and no posterior dependence. A posterior-dependent failure there would be new evidence for H1.
+None of the final residuals involves obs 2. Their σ-reach decompositions sit on-path:
+- dil-ent and dil-euc: obs 50 `2a` (41–52%) and the root;
+- the normalized variants: the root, obs 73 `3` and obs 85 `4`.
+
+**(a, c) Transient concentration and substitutions at obs 2.** E and the obs-2 downstream-only reduction (share):
+
+| t | dil-ent copy | dil-euc copy | local-cond | cf-weighted |
+| --- | --- | --- | --- | --- |
+| 197 | 6.9e-2, 2.2e-2 (32%) | 1.5e-1, 2.3e-2 (15%) | 1.2e-1, **0** | 1.9e-1, 1.0e-2 (5%) |
+| 381 | 3.6e-2, 1.2e-2 (33%) | 1.1e-1, 3.0e-2 (27%) | 5.4e-2, **0** | 9.8e-2, **0** |
+| 737 | 2.5e-2, 9.1e-3 (36%) | 5.3e-2, 2.2e-2 (42%) | 2.8e-2, 0 | 4.8e-2, 0 |
+| 2,759 | 1.5e-2, 1.0e-3 (7%) | 2.5e-2, 7.2e-3 (29%) | 9.1e-3, 0 | 3.2e-2, 0 |
+| 5,340 | 2.1e-3, 0 | 1.8e-2, 7.9e-3 (43%) | 1.2e-2, 0 | 6.2e-3, 0 |
+| 10,335 | 3.2e-6, 0 | 7.4e-3, 1.3e-3 (18%) | 2.0e-3, 0 | 8.3e-3, 0 |
+| 20,000 | 4.5e-11, 0 | 1.2e-3, 0 | 3.5e-4, 0 | 3.0e-4, 0 |
+
+At t = 737 (from `transient.json`):
+
+| Substitution | dil-ent | dil-euc |
+| --- | --- | --- |
+| Downstream only | 9.1e-3 | 2.2e-2 |
+| Upstream only (seat 0's opening rows) | 1.5e-3 | 1.4e-3 |
+| Both | 1.06e-2 | 2.35e-2 |
+| Subtree | 9.7e-3 | 2.35e-2 |
+| Matched seat-1 on-path controls (obs 73, 74, 85) | −1.3e-2, 0, −6.4e-3 | −1.7e-2, 0, −1.0e-2 |
+
+In LD6 the upstream rows are the on-path opening claims. Their substitution therefore also measures on-path error, which is the whole residual of the normalized runs (local-cond at 381: upstream 3.7e-2 of 5.4e-2).
+
+**(b) Responder counterfactual mass at obs 2.** Maximum over types:
+
+| t | dil-ent | dil-euc | local-cond | cf-weighted |
+| --- | --- | --- | --- | --- |
+| 27 | 1.2e-2 | 2.5e-2 | 3.4e-2 | 3.3e-2 |
+| 381 | 3.5e-3 | 6.6e-3 | 1.4e-2 | 2.1e-2 |
+| 2,759 | 3.9e-3 | 5.5e-3 | 2.7e-3 | 5.0e-4 |
+| 5,340 | 1.5e-3 | 2.7e-3 | 2.1e-3 | 2.4e-3 |
+| 10,335 | 9.6e-8 | 5.7e-3 | 1.6e-3 | 6.0e-4 |
+| 20,000 | 5.5e-15 | 0 | 2.9e-4 | 3.0e-5 |
+
+- **While obs 2 carries error, the responder is not starved.** Its mass is 1e-3 to 1e-2, because the thin types still claim 1 with probability 0.06–0.10.
+- **Starvation comes later.** The mass falls to 1e-7 to 1e-15 only after deterrence is learned. Unlike Leduc obs 53, the starved rows are then already correct.
+
+**(d) Conditional normalization removes the localized obs-2 error.**
+- **Normalized variants.** Local-cond and the cf-weighted sequence-form variant have zero obs-2 downstream gain from t = 197–381 on, with the thin types deterred by −0.10 to −0.30.
+- **Unnormalized variants.** They carry the obs-2 error until about 5,000 (entropy) and about 20,000 (Euclidean) iterations.
+- **Overall speed.** As on Leduc, normalization does not speed up overall convergence: dil-ent ends at 4.5e-11, against 3e-4 for both normalized variants.
+
+**(e) Deterrence of the thin types (strict advantage of claiming 1, best-response continuation; reference −0.024).**
+
+| Method | t = 53–737 | t = 2,759 | t = 5,340 | t = 10,335 | t = 20,000 |
+| --- | --- | --- | --- | --- | --- |
+| dil-ent | +0.05 to +0.12 | +0.006 | −0.009 | −0.013 | −0.013 |
+| dil-euc | +0.08 to +0.19 | +0.043 | +0.047 | +0.008 | −0.004 |
+| local-cond | negative from t = 197 (−0.10 to −0.21) | | | | −0.033 |
+| cf-weighted | negative from t = 381 (−0.15 to −0.30) | | | | −0.034 |
+
+**H1 on LD6: no posterior dependence.**
+- **The posterior shift does not track the failure.** During the transient, the deviator's posterior TV at obs 2 is 0.11–0.30 for every method. The Euclidean run, with the smallest shift (0.11–0.18), has the largest obs-2 share. The normalized runs, with the largest shift (0.24–0.30), have none.
+- **Large errors, no failure.** Log-reach errors of 8–318 nats occur in passing and failing runs alike. At 20k, the posterior TV is 0.20–0.50 with zero obs-2 gain.
+
+**Verdict on LD6.**
+- **H2 in its weak form replicates.** A reach-weighted step learns the obs-2 deterrent slowly, a localized response error results, and stepping in conditional units removes it.
+- **H2 in its strong form does not.** There is no persistent failure from frozen rows once the signal vanishes.
+- **H1 does not appear.**
+- **Dilated entropy MMD succeeds on LD6.** It reaches 4.5e-11 at 20k, so MMD's Leduc failure is game-dependent.
+
+## Common mechanism: deterrence fragility at rarely reached states
+
+This statement is independent of the algorithm. Let s be a public state that equilibrium play rarely or never reaches, because a deviating seat d avoids the action that leads there. The equilibrium response of the other seat at s is then a **deterrent**: it must keep every type of d from gaining by entering s, with the best-response continuation included.
+
+**Thin margins at the studied states.** For some types the deterrence margin is thin:
+
+| State | Thin type(s) | Margin |
+| --- | --- | --- |
+| Neural Leduc, obs 50 (#64) | J, Q, K | −0.005 to −0.025 pot units |
+| Leduc obs 53 `krrc|K|k` (this study) | Q | −0.027 |
+| LD6 obs 2 `1a` (#71 and this study) | die 1, die 2 | −0.024 |
+
+**The deterrent is not a best response to beliefs at s.** Replacing the responder's subtree rows by its exact best response to its own posterior makes the strategy grossly exploitable:
+
+| Starting strategy | Exploitability after the replacement |
+| --- | --- |
+| LD6 PDCFR+ equilibrium (8e-17) | 0.111 |
+| LD6 dil-ent final (4.5e-11) | 0.065 |
+| LD6 dil-euc final (1.2e-3) | 0.112 |
+| Leduc dil-ent 200k (1.8e-3) | 0.199 |
+| Leduc dil-euc 200k (2.8e-4) | 0.475 |
+
+The beliefs at s describe who is there under the current play. The deterrent must hold against who would come if it weakened.
+
+**Failure condition.** A failure arises whenever some process moves the response at s by more than the thinnest margin. Since s is rarely reached, almost nothing in on-path play corrects such a move; the exploiting best response enters s, while self-play does not.
+
+**Two algorithm-specific routes perturb the deterrent:**
+
+| | H1: Bayesian amplification (neural, #64/#66/#71) | H2: counterfactual reach starvation (MMD, this study) |
+| --- | --- | --- |
+| Process | Policy-head leakage (1e-5) on actions whose target probability is 1e-10 to 1e-13, then 10–15 nat log-reach errors, then a posterior shift at s, then a response shift, because the network conditions its response on the belief input | The responder's step at s is weighted by the deviator's current counterfactual reach, so the deterrent is learned slowly and, once entry stops, not at all; beliefs play no role |
+| Leduc evidence | Neural phase E: obs 50/53/87, posterior shift → response TV 0.05, margins lost (#64); quantal and uniform perturbations at matched cost remove it (#66) | Obs 53: the same failure with posterior TV 0.002 and 0.998. Downstream-only substitution removes it (65%); upstream (belief-restoring) substitution removes nothing; conditional normalization and scale-free CFR+ have no such component; the #66 perturbations do not help |
+| LD6 evidence | Obs 2 carries more than 99% of own-strategy exploitability, with 11.6–14.8 nat log-reach errors, posterior TV 0.34–0.48 and response TV 0.07–0.16; matched-cost remedies remove it (#71) | Obs 2 carries 27–43% transiently in unnormalized MMD, removed early by conditional normalization; no posterior dependence; no persistent failure |
+| Remedy that works | Make off-path beliefs strategically benign: perturbations, quantal best | Step in conditional units, or use scale-free regret matching |
+| Remedy that does not transfer | Normalization (not tested for the network) | Matched-cost perturbations (stage 5) |
+
+**The shared element is the fragility of thin deterrence at rarely reached states, not the route.** Each route is identified by its own causal test:
+- **H1:** the failure follows the posterior, and restoring upstream beliefs fixes it;
+- **H2:** the failure follows the responder's counterfactual reach, and fixing only the downstream rows, or normalizing the step, fixes it.
+
+## MMD investigation: closed (negative control)
+
+The MMD investigation is closed. MMD is retained as a **documented negative control** for the off-path Bayesian-amplification hypothesis.
+
+**Established.**
+- **Implementation.** Native, validated sequence-form MMD (dilated entropy and Euclidean) and its local variants, perturbed-game MMD, the regularized gap, and tabular off-path diagnostics for Leduc and LD6.
+- **Leduc failure.** MMD's Leduc last-iterate failure reproduces: 1e-2 at 20k, 2.8e-4 at best after 200k, against 1e-7 for PDCFR+. It is mostly slow on-path convergence of the magnet trajectory (H3), plus an off-path deterrence failure at obs 53 caused by counterfactual reach starvation (H2), with causal substitution and normalization evidence.
+- **H1 refuted for MMD,** on Leduc and on LD6.
+- **The #66 perturbations do not help MMD.**
+- **LD6:** dilated entropy MMD converges (4.5e-11). The obs-2 deterrent is learned late without normalization (weak H2) and early with it.
+- **Common mechanism.** Neural H1 and MMD H2 are distinct routes to one algorithm-independent fragility: thin deterrence at rarely reached states.
+
+**Open (not pursued).**
+- A theoretical rate for MMD's outer magnet loop on Leduc. Why Leduc is slow while LD6 converges fast.
+- Whether an adaptive magnet schedule closes Leduc's on-path gap.
+- Why normalized variants do not accelerate overall, and why one cf-weighted Leduc setting diverged.
+- The instability of local-cond in perturbed games.
+- The paper's "weighted MMD" variant, and the cited submission's exact variants and units.
+- Whether H2-style normalization would also help neural learners, and whether perturbations would help H2 when an algorithm's own leakage is below ε.
 
 ## Reproduction
 
@@ -383,6 +513,8 @@ python training/mmd_experiments.py perturbed --iterations 200000 --reference-ite
   'dil-euc copy a.1 e.3:{"mirror":"euclidean","eta":0.3,"alpha":0.1,"magnet":"copy","magnet_every":167}' \
   'local-cond copy a.1 e.03:{"feedback":"local-cond","eta":0.03,"alpha":0.1,"magnet":"copy","magnet_every":1667}'
 python training/mmd_mechanisms.py --perturbed-analysis
+python training/mmd_mechanisms.py --game ld6 --iterations 20000          # LD6 H2 replication (results/mmd-offpath/ld6)
+python training/mmd_mechanisms.py --game ld6 --transient 381 737 2759     # obs-2 substitutions at transient iterates
 ```
 
 ## Files
