@@ -81,6 +81,7 @@ class Leduc:
                 if self.parent[child] not in (-1, i):
                     raise ValueError('observation has multiple public decision parents')
                 self.parent[child] = i
+        self.local_rows = [np.unique(info[subset[actors[subset] >= 0]]) for subset in self.descendants]
         self.breadth_first = [self.first]
         for o in self.breadth_first:
             self.breadth_first.extend(self.following[o])
@@ -93,10 +94,8 @@ class Leduc:
         self.second_round = np.zeros(len(self.nodes), dtype=bool)
         for o in self.breadth_first[1:]:
             a = self.parent[o]
-            parent = self.roots[a][0]
-            is_board = any(actors[c] == -2 and o in self.following[a] and
-                           any(obs[d] == o for d in children[c] if d >= 0)
-                           for c in children[parent] if c >= 0)
+            is_board = any(actors[c] == -2 and any(obs[d] == o for d in children[c] if d >= 0)
+                           for h in self.roots[a] for c in children[h] if c >= 0)
             self.second_round[o] = is_board or self.second_round[a]
 
     def score(self, p):

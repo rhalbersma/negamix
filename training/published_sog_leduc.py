@@ -6,7 +6,7 @@ import numpy as np
 from numba import njit
 
 from generic_neural_tree import policy
-from sog_value_inference import frontier_queries
+from sog_value_inference import decode, frontier_queries, normalized_factors
 from published_poker_tree import average_rows, prefix_backup, profile_values, reach_prefix
 
 
@@ -89,7 +89,7 @@ def grow(p, prior, roots, entry, q, mass, obs, flags, counts, tree, exploration)
 @njit
 def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags,
              prior, uniform, leaves, root_is_gadget, hero, cap, mix, iterations,
-             grow_tree, exploration, seed, predictive, public_counts, model, use_model, record, public_rows):
+             grow_tree, exploration, seed, predictive, public_counts, model, use_model, record, public_rows, local_rows):
     np.random.seed(seed)
     children, actors, info, chance = tree[:4]
     n_actions, seats = tree[-3], tree[-2]
@@ -104,6 +104,8 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
     follow = np.full((3, 2), .5)
     average_follow = np.zeros_like(follow)
     cap_sum = np.zeros(len(actors))
+    avg = p.copy()
+    local_counts = n_actions[local_rows]
     counts = np.zeros_like(p)
     boundary_queries = 0
     visits = 0
@@ -130,17 +132,19 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
         if not predictive:
             # One frozen profile for both seats. Encode the linearly weighted
             # realization average of the profiles used in these updates.
-            for i, h in enumerate(representative):
+            for i in local_rows:
+                h = representative[i]
                 if not reached[h] or not flags[observation[h]]:
                     continue
                 n = n_actions[i]
                 baseline = (p[i, :n]*q[i, :n]).sum()
                 average[i, :n] += t*reach[h, seats[i]]*p[i, :n]
                 regret[i, :n] = np.maximum(0., regret[i, :n]+q[i, :n]-baseline)
-            proposed = policy(regret, n_actions)
-            for i, h in enumerate(representative):
+            proposed = policy(regret[local_rows], local_counts)
+            for k, i in enumerate(local_rows):
+                h = representative[i]
                 if reached[h] and flags[observation[h]]:
-                    p[i] = proposed[i]
+                    p[i] = proposed[k]
         else:
             # Optional ablation. The published baseline is simultaneous RM+.
             for seat in (0, 1):
@@ -156,7 +160,8 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
                     scans += 2*len(nodes)
                 positive = ((t-1.)**2.3)/(1.+(t-1.)**2.3)
                 prediction = (t**2.3)/(1.+t**2.3)
-                for i, h in enumerate(representative):
+                for i in local_rows:
+                    h = representative[i]
                     if seats[i] != seat or not reached[h] or not flags[observation[h]]:
                         continue
                     n = n_actions[i]
@@ -170,7 +175,7 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
                         p[i, :n] = scores/total
                     else:
                         p[i, :n] = 1./n
-        avg = average_rows(average, p, n_actions)
+        avg[local_rows] = average_rows(average[local_rows], p[local_rows], local_counts)
         if t == iterations:
             readout_flags = flags.copy()
         if grow_tree:
@@ -232,7 +237,7 @@ class StudentOfGames:
                         c.roots[observation], c.descendants[observation], base, public, self.prior,
                         c.uniform, self.leaves, cap is not None, hero,
                         np.zeros(3) if cap is None else cap, self.mix, simulations, growing,
-                        self.exploration, seed, predictive, self.public_counts, self.model, self.use_model, record, c.nodes)
+                        self.exploration, seed, predictive, self.public_counts, self.model, self.use_model, record, c.nodes, c.local_rows[observation])
 
     def handoff(self, out, child, hero):
         chart, foe = self.chart, 1-hero
@@ -246,7 +251,35 @@ class StudentOfGames:
         cap = np.bincount(chart.types[roots, foe], weights=terms, minlength=3)
         return reach[roots], cap
 
+    def direct(self):
+        c = self.chart
+        result = self.prior.copy()
+        work = Work()
+        if not self.use_model:
+            return result, work
+        pending = {c.first: np.ones((len(c.roots[c.first]), 2))}
+        for o in c.breadth_first:
+            entry = pending.pop(o)
+            roots = c.roots[o]
+            factors = np.zeros((2, 3))
+            for s in (0, 1):
+                factors[s, c.types[roots, s]] = entry[:, s]
+            _, prior = decode(self.model, o, normalized_factors(factors), self.public_counts[o])
+            result[c.nodes[o]] = prior
+            work.queries += 1
+            flags = np.zeros(len(c.nodes), dtype=bool)
+            flags[o] = True
+            reach, seen = reach_prefix(result, roots, c.descendants[o], entry, flags,
+                                       c.layout.observation, c.game.data)
+            work.visits += int(seen.sum())
+            work.scanned += len(c.descendants[o])
+            for child in c.following[o]:
+                pending[child] = reach[c.roots[child]]
+        return result, work
+
     def evaluate(self, simulations, seed, *, growing=True, predictive=False, gadget=True):
+        if simulations == 0:
+            return self.direct()
         c = self.chart
         work = Work()
         result = self.prior.copy()

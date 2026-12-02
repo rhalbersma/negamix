@@ -133,7 +133,8 @@ class ReBeL:
         for t in range(1, rounds+1):
             # One public seed samples the complete profile before its next
             # update. Each continuation is conditional on that same profile.
-            iterates.append(p.copy())
+            at_sample = average_rows(average, p, c.game.counts) if self.leaf == 'average' else p
+            iterates.append((p.copy(), at_sample.copy()))
             for seat in (0, 1):
                 reach, reached = reach_prefix(p, roots, nodes, entry, flags, obs, tree)
                 belief_p = average_rows(average, p, c.game.counts) if self.leaf == 'average' else p
@@ -171,12 +172,11 @@ class ReBeL:
 
     def evaluate(self, rounds):
         c = self.chart
-        flags, avg, iterates, target = self.search(rounds)
+        _, avg, iterates, target = self.search(rounds)
         stitched = self.continue_profile(avg, avg, rounds)
         plan = np.zeros_like(avg)
         branch = []
-        for t, prefix in enumerate(iterates, 1):
-            beliefs = avg if self.leaf == 'average' else prefix
+        for t, (prefix, beliefs) in enumerate(iterates, 1):
             complete = self.continue_profile(prefix, beliefs, rounds)
             w = 1 if self.variant == 0 else t
             plan += w*realization(complete, forward(complete, c.game.data), c.game.data)

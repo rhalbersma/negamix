@@ -19,6 +19,8 @@ def evaluate(agent, stages, seeds, simulations, stream, training_seconds, *, pre
              growing=True, gadget=True):
     chart = agent.chart
     for budget in simulations:
+        if budget < 0:
+            raise ValueError('search simulations must be nonnegative')
         scores, measures = [], []
         plans = np.zeros_like(chart.uniform)
         started = perf_counter()
@@ -31,6 +33,7 @@ def evaluate(agent, stages, seeds, simulations, stream, training_seconds, *, pre
         mixture = average_rows(plans, chart.uniform, chart.game.counts)
         row = dict(**stages, simulations=budget, scores=scores, mean=float(np.mean(scores)),
                    minimum=min(scores), maximum=max(scores), mixture=chart.score(mixture),
+                   seed_ids=list(range(seeds)), sd=float(np.std(scores, ddof=1)) if seeds > 1 else 0.,
                    training_seconds=training_seconds, evaluation_seconds=perf_counter()-started,
                    topology_bytes=chart.structure_bytes, peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
                    predictive=predictive, growing=growing, gadget=gadget, caps=agent.caps, work=values)
@@ -43,7 +46,7 @@ def main():
     parser.add_argument('mode', choices=('tabular', 'neural', 'neural-eval', 'rebel'))
     parser.add_argument('--checkpoints', type=int, nargs='+', default=(0,))
     parser.add_argument('--weights', type=Path, nargs='+')
-    parser.add_argument('--simulations', type=int, nargs='+', default=(33, 100, 300, 1000))
+    parser.add_argument('--simulations', type=int, nargs='+', default=(0, 33, 100, 300, 1000))
     parser.add_argument('--seeds', type=int, default=50)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--teacher-rounds', type=int, default=128, help='0 uses independent continuation LP targets')
