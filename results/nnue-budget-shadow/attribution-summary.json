@@ -1,0 +1,1476 @@
+{
+  "override": {
+    "kuhn": {
+      "windows": 4,
+      "updates": 544,
+      "weighted_signed": [
+        -2.426917471902217e-08,
+        -2.429881039098801e-08
+      ],
+      "weighted_absolute": [
+        2.4340490031626773e-08,
+        2.437027593713007e-08
+      ],
+      "final_budget_bias": [
+        -2.4269174719022218e-08,
+        -2.4298810390988017e-08
+      ],
+      "peak_budget_error": [
+        9.604290242464273e-08,
+        9.616052911665423e-08
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        42,
+        336,
+        166,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          1.5753669199698943e-14,
+          1.5749289152087483e-14
+        ],
+        [
+          5.3658645371709213e-11,
+          5.375006626559993e-11
+        ],
+        [
+          7.966473680898772e-08,
+          7.976217187348988e-08
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 0,
+          "private_type": 2,
+          "weighted_absolute_share": [
+            0.8515631441650577,
+            0.8518197587169553
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.14843684822241618,
+            0.1481802338970579
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            7.612526000950025e-09,
+            7.385986891991503e-09
+          ]
+        },
+        {
+          "observation": 3,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "observation": 3,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "kuhn13": {
+      "windows": 4,
+      "updates": 544,
+      "weighted_signed": [
+        -7.37840038992168e-16,
+        -7.098503899278254e-16
+      ],
+      "weighted_absolute": [
+        1.2578081056816417e-15,
+        1.2627936402379038e-15
+      ],
+      "final_budget_bias": [
+        -7.378400395541573e-16,
+        -7.098503902557939e-16
+      ],
+      "peak_budget_error": [
+        1.2094018568203533e-14,
+        1.1721338368401348e-14
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        472,
+        72,
+        0,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          2.66701171985025e-16,
+          2.726219503752802e-16
+        ],
+        [
+          7.786463174689523e-15,
+          7.785288037586689e-15
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 0,
+          "private_type": 12,
+          "weighted_absolute_share": [
+            0.23924047038951363,
+            0.23910836327014814
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 8,
+          "weighted_absolute_share": [
+            0.15137937264162063,
+            0.15163216310367392
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 10,
+          "weighted_absolute_share": [
+            0.1474204036455368,
+            0.1472870992336427
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 7,
+          "weighted_absolute_share": [
+            0.09104023724492534,
+            0.09077610474191183
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 2,
+          "weighted_absolute_share": [
+            0.08938361403451218,
+            0.08925432901730752
+          ]
+        }
+      ]
+    },
+    "ld6": {
+      "windows": 4,
+      "updates": 544,
+      "weighted_signed": [
+        2.1661717837459865e-08,
+        -1.5416807225100413e-10
+      ],
+      "weighted_absolute": [
+        2.189361471501011e-08,
+        3.532375573602514e-10
+      ],
+      "final_budget_bias": [
+        2.1661717837459984e-08,
+        -1.541680722511261e-10
+      ],
+      "peak_budget_error": [
+        4.6563992960103905e-07,
+        2.350490644049067e-09
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        0,
+        521,
+        23,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          6.706916142901829e-09,
+          2.405193798442242e-10
+        ],
+        [
+          3.6480136630977796e-07,
+          2.8983553545139106e-09
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 0,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.4145964575989739,
+            0.4770202199360332
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.39570820354768094,
+            0.44425188641822416
+          ]
+        },
+        {
+          "observation": 75,
+          "private_type": 2,
+          "weighted_absolute_share": [
+            0.05707194424766789,
+            0.02933717304047477
+          ]
+        },
+        {
+          "observation": 75,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.02198976600220337,
+            0.015024421482020283
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 3,
+          "weighted_absolute_share": [
+            0.018341152537721575,
+            0.01137854850360628
+          ]
+        }
+      ]
+    },
+    "leduc": {
+      "windows": 8,
+      "updates": 1088,
+      "weighted_signed": [
+        -6.953434175517164e-07,
+        -4.7210254438245636e-07
+      ],
+      "weighted_absolute": [
+        1.8713269933914607e-06,
+        1.8207599458350464e-06
+      ],
+      "final_budget_bias": [
+        -6.953434175517113e-07,
+        -4.721025443824573e-07
+      ],
+      "peak_budget_error": [
+        1.6235916986221916e-05,
+        1.81876471540849e-05
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          80
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          80
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            5.744635583388382e-06,
+            3.915813123074722e-07
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            3.676812382613096e-05,
+            1.5390659022050737e-06
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        0,
+        471,
+        617,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          3.88131103725761e-08,
+          3.852762425173209e-08
+        ],
+        [
+          3.2728368088759383e-06,
+          3.1838143353918657e-06
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          6.086621317189921e-08,
+          9.150267767268812e-09
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 20,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.26860841460293367,
+            0.26793981387132687
+          ]
+        },
+        {
+          "observation": 40,
+          "private_type": 2,
+          "weighted_absolute_share": [
+            0.15999040094813852,
+            0.16829212784262867
+          ]
+        },
+        {
+          "observation": 21,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.11222867381884644,
+            0.11253688700298677
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.1044866022173353,
+            0.10698033833067881
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.05972207734516206,
+            0.06134667386056573
+          ]
+        }
+      ]
+    },
+    "pennies": {
+      "windows": 4,
+      "updates": 544,
+      "weighted_signed": [
+        0.0,
+        0.0
+      ],
+      "weighted_absolute": [
+        0.0,
+        0.0
+      ],
+      "final_budget_bias": [
+        1.633258234467165e-26,
+        1.633258234467165e-26
+      ],
+      "peak_budget_error": [
+        5.792889616963769e-24,
+        5.792889616963769e-24
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        281,
+        263,
+        0,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "perturbed": {
+      "windows": 4,
+      "updates": 544,
+      "weighted_signed": [
+        0.0,
+        0.0
+      ],
+      "weighted_absolute": [
+        0.0,
+        0.0
+      ],
+      "final_budget_bias": [
+        -6.686373862259619e-26,
+        -6.686373862259619e-26
+      ],
+      "peak_budget_error": [
+        9.910011479297406e-24,
+        9.910011479297406e-24
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        493,
+        51,
+        0,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "rps": {
+      "windows": 4,
+      "updates": 544,
+      "weighted_signed": [
+        0.0,
+        0.0
+      ],
+      "weighted_absolute": [
+        0.0,
+        0.0
+      ],
+      "final_budget_bias": [
+        2.206377146208224e-27,
+        2.206377146208224e-27
+      ],
+      "peak_budget_error": [
+        3.5820280439913616e-24,
+        3.5820280439913616e-24
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        443,
+        101,
+        0,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "no_override": {
+    "ld6": {
+      "windows": 4,
+      "updates": 544,
+      "weighted_signed": [
+        3.1224044620495674e-13,
+        3.176374532710556e-13
+      ],
+      "weighted_absolute": [
+        4.181393105021014e-12,
+        4.23902587006013e-12
+      ],
+      "final_budget_bias": [
+        3.1224044613092715e-13,
+        3.1763745327839565e-13
+      ],
+      "peak_budget_error": [
+        1.7743770274614546e-10,
+        1.8014657257156115e-10
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          248
+        ],
+        [
+          0,
+          248
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          245
+        ],
+        [
+          0,
+          244
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.52662939332902e-15,
+            4.797692900100676e-13
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.52662939332902e-15,
+            4.59899030698851e-13
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4.478635012775582e-14,
+            1.3135070525662467e-12
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4.4706218945981366e-14,
+            1.2501039557286256e-12
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        490,
+        54,
+        0,
+        0
+      ],
+      "movement_bin_absolute_error": [
+        [
+          2.4657949854994356e-13,
+          2.4574113934465005e-13
+        ],
+        [
+          4.049077285975363e-11,
+          4.108796110751873e-11
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.6781387068915973,
+            0.6802356234367917
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.32186129310840267,
+            0.31976437656320833
+          ]
+        },
+        {
+          "observation": 3,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "observation": 4,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "observation": 7,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "leduc": {
+      "windows": 8,
+      "updates": 1088,
+      "weighted_signed": [
+        -1.8282166111888078e-05,
+        -1.4202210067112623e-05
+      ],
+      "weighted_absolute": [
+        1.8291556814420443e-05,
+        1.4207901658613873e-05
+      ],
+      "final_budget_bias": [
+        -1.8282166111888085e-05,
+        -1.420221006711262e-05
+      ],
+      "peak_budget_error": [
+        0.0001459084684207359,
+        9.607820581680353e-05
+      ],
+      "strict_decision_counts": [
+        [
+          0,
+          591
+        ],
+        [
+          0,
+          175
+        ]
+      ],
+      "material_decision_counts": [
+        [
+          0,
+          591
+        ],
+        [
+          0,
+          175
+        ]
+      ],
+      "peak_normalized_flip_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            8.445404081868779e-05,
+            6.153213024875542e-05
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            8.437633817198046e-05,
+            1.1701867644823047e-05
+          ]
+        ]
+      ],
+      "mean_weighted_material_margins": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.001004488628568653,
+            0.0002569500079771449
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1.1008861953121002e-05,
+            5.136212963348246e-07
+          ]
+        ]
+      ],
+      "movement_bin_counts": [
+        0,
+        651,
+        163,
+        274
+      ],
+      "movement_bin_absolute_error": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          9.572990728515921e-09,
+          5.1682104842519374e-09
+        ],
+        [
+          1.8496727912351842e-07,
+          1.1262092228419599e-07
+        ],
+        [
+          7.254012674389715e-05,
+          5.6368970986519575e-05
+        ]
+      ],
+      "rarity_labels": [
+        "rare_private",
+        "zero_private",
+        "rare_public",
+        "zero_public"
+      ],
+      "rarity_absolute_share": [
+        [
+          7.163369452136123e-22,
+          9.572666763991325e-22
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "largest_information_rows": [
+        {
+          "observation": 59,
+          "private_type": 2,
+          "weighted_absolute_share": [
+            0.361127049852466,
+            0.11479972570387226
+          ]
+        },
+        {
+          "observation": 59,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.14610223849715442,
+            0.2545482883392159
+          ]
+        },
+        {
+          "observation": 23,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.12578273178318472,
+            0.22601443292831278
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 0,
+          "weighted_absolute_share": [
+            0.08154132890935427,
+            0.16009982073012832
+          ]
+        },
+        {
+          "observation": 0,
+          "private_type": 1,
+          "weighted_absolute_share": [
+            0.037215173915426045,
+            0.06017064040105341
+          ]
+        }
+      ]
+    }
+  }
+}

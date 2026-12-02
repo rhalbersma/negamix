@@ -21,16 +21,18 @@ struct PredictionBudget {
     std::int64_t average_clock = 0;
     std::array<std::uint64_t, 3> accepted{};
     int mode = 0;
+    std::uint64_t clamps = 0;
+    double worst_deficit = 0.;
 
     std::uint64_t rounds() const noexcept { return accepted[0] + accepted[1] + accepted[2]; }
 };
 
 struct PredictionScratch {
-    std::vector<double> previous;
+    std::vector<double> candidate, old_own;
     std::vector<long double> exits;
 
     std::size_t bytes() const noexcept {
-        return previous.capacity() * sizeof(double) + exits.capacity() * sizeof(long double);
+        return (candidate.capacity() + old_own.capacity()) * sizeof(double) + exits.capacity() * sizeof(long double);
     }
 };
 
@@ -107,6 +109,7 @@ inline void predict_row(double* p, const double* previous, const double* r, cons
 struct Improvement {
     long double signed_value = 0.L;
     long double magnitude = 0.L;
+    long double centering_scale = 0.L;
 
     void add(double reach, double gain) noexcept {
         const long double term = static_cast<long double>(reach) * gain;
@@ -129,9 +132,12 @@ Prediction select_prediction(PredictionBudget& budget, bool half_first, double f
         } else if (rule == Prediction::monotone) {
             // The analytic fallback is monotone. Permit only cancellation at
             // the scale of the computed prediction dot products.
-            const long double tolerance = 64.L * std::numeric_limits<double>::epsilon() * change.magnitude;
+            const long double tolerance = 64.L * std::numeric_limits<double>::epsilon() *
+                                          (change.magnitude + change.centering_scale);
             if (next < -tolerance) throw std::runtime_error("negative monotone improvement account");
             budget.account = 0.;
+            ++budget.clamps;
+            budget.worst_deficit = std::max(budget.worst_deficit, static_cast<double>(-next));
         } else {
             continue;
         }
@@ -158,6 +164,28 @@ void realization_from_sequences(const Game& game, const double* p, Workspace& wo
     }
 }
 
+template <class Game, class Workspace>
+void clear_candidate_values(const Game& game, Workspace& work) {
+    const auto width = static_cast<std::size_t>(game.width());
+    for (std::size_t i = 0; i < game.rows(); ++i)
+        if (game.seats()[i] == 1) std::fill_n(work.q.data() + i * width, width, 0.);
+}
+
+template <class Backend, int Kind>
+void advance_reusing(Backend& backend, const StrategyView& s, const Schedule<Kind>& schedule,
+                     std::int64_t start, std::int64_t end, std::int64_t rc, std::int64_t ac) {
+    static_assert(Kind == 3 || Kind == 4);
+    const auto& game = backend.game();
+    auto& work = backend.workspace();
+    for (auto k = start + 1; k <= end; ++k) {
+        backend.prepare_safeguard(s.current);
+        apply_seat(s, work.q.data(), work.weighted.data(), game.counts(), game.seats(), 0, schedule, rc + k, ac + k);
+        realization_from_sequences(game, s.current, work);
+        backend.evaluate_candidate(s.current);
+        apply_seat(s, work.q.data(), work.weighted.data(), game.counts(), game.seats(), 1, schedule, rc + k, ac + k);
+    }
+}
+
 template <class Backend>
 void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t rounds,
                          bool half_first, PredictionBudget& budget, PredictionScratch& scratch) {
@@ -166,55 +194,81 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
         rounds > std::numeric_limits<std::int64_t>::max() - std::max(budget.regret_clock, budget.average_clock))
         throw std::invalid_argument("invalid safeguard duration or optimizer switch");
     if (rounds == 0) return;
-    budget.mode = mode;
     const auto& game = backend.game();
     const auto& counts = game.counts();
     const auto& seats = game.seats();
     auto& work = backend.workspace();
-    scratch.previous.resize(s.rows * s.width);
+    scratch.candidate.resize(s.rows * s.width);
+    scratch.old_own.resize(s.rows);
     scratch.exits.reserve(s.width + 1);
     const auto full = PredictiveDcfrPlus{2.3, 0., 5};
     const auto half = HalfPredictiveDcfrPlus{2.3, 0., 5};
-    const Prediction first = half_first ? Prediction::half : Prediction::full;
-    auto apply = [&](int seat, std::int64_t rt, std::int64_t at) {
-        if (half_first)
-            apply_seat(s, work.q.data(), work.weighted.data(), counts, seats, seat, half, rt, at);
-        else
-            apply_seat(s, work.q.data(), work.weighted.data(), counts, seats, seat, full, rt, at);
-    };
     for (std::int64_t k = 0; k < rounds; ++k) {
-        const auto rt = budget.regret_clock + 1;
-        const auto at = budget.average_clock + 1;
+        PredictionBudget next = budget;
+        next.mode = mode;
+        const auto rt = ++next.regret_clock;
+        const auto at = ++next.average_clock;
         const double fade = int_power((static_cast<double>(at) - 1.) / static_cast<double>(at), 5);
+        const double previous_discount = discount(rt - 1, full.alpha, full.damping);
         const double discounted = discount(rt, full.alpha, full.damping);
         backend.prepare_safeguard(s.current);
-        std::copy_n(s.current, scratch.previous.size(), scratch.previous.data());
-        apply(0, rt, at);
-        select_prediction(budget, half_first, fade, [&](Prediction rule) {
-            if (rule != first) {
-                for (std::size_t i = 0; i < s.rows; ++i) {
-                    if (seats[i] != 0) continue;
-                    const auto j = i * s.width;
-                    predict_row(s.current + j, scratch.previous.data() + j, s.regret + j,
-                                s.innovation + j, static_cast<std::size_t>(counts[i]), discounted,
-                                rule, scratch.exits);
-                }
+        std::copy_n(s.current, scratch.candidate.size(), scratch.candidate.data());
+        std::copy_n(work.own.data(), s.rows, scratch.old_own.data());
+        long double centering_scale = 0.L;
+        // Stage seat 0's innovations and accumulators in existing traversal
+        // buffers. The caller's strategy and checkpoint remain unchanged.
+        for (std::size_t i = 0; i < s.rows; ++i) {
+            if (seats[i] != 0) continue;
+            const auto j = i * s.width;
+            double baseline = 0.;
+            for (std::int64_t a = 0; a < counts[i]; ++a) {
+                baseline += s.current[j + a] * work.q[j + a];
+                centering_scale += std::abs(work.q[j + a]);
             }
-            realization_from_sequences(game, s.current, work);
+            for (std::int64_t a = 0; a < counts[i]; ++a) {
+                work.q[j + a] -= baseline;
+                work.rewards[j + a] = numba_max(0., previous_discount * s.regret[j + a] + work.q[j + a]);
+            }
+        }
+        select_prediction(next, half_first, fade, [&](Prediction rule) {
+            for (std::size_t i = 0; i < s.rows; ++i) {
+                if (seats[i] != 0) continue;
+                const auto j = i * s.width;
+                predict_row(scratch.candidate.data() + j, s.current + j, work.rewards.data() + j,
+                            work.q.data() + j, static_cast<std::size_t>(counts[i]), discounted,
+                            rule, scratch.exits);
+            }
+            realization_from_sequences(game, scratch.candidate.data(), work);
             Improvement result;
+            result.centering_scale = centering_scale;
             for (std::size_t i = 0; i < s.rows; ++i) {
                 if (seats[i] != 0) continue;
                 for (std::int64_t a = 0; a < counts[i]; ++a) {
                     const auto j = i * s.width + static_cast<std::size_t>(a);
-                    result.add(work.weighted[j], s.innovation[j]);
+                    result.add(work.weighted[j], work.q[j]);
                 }
             }
             return result;
         });
-        backend.evaluate_candidate(s.current);
-        apply(1, rt, at);
-        budget.regret_clock = rt;
-        budget.average_clock = at;
+        // This backup only writes seat 1 action values, retaining seat 0's
+        // staged gains. It can throw before any part of the round commits.
+        backend.evaluate_candidate(scratch.candidate.data());
+        for (std::size_t i = 0; i < s.rows; ++i) {
+            if (seats[i] != 0) continue;
+            for (std::int64_t a = 0; a < counts[i]; ++a) {
+                const auto j = i * s.width + static_cast<std::size_t>(a);
+                const double weighted = s.current[j] * scratch.old_own[i];
+                s.average[j] = fade * s.average[j] + weighted;
+                s.current[j] = scratch.candidate[j];
+                s.regret[j] = work.rewards[j];
+                s.innovation[j] = work.q[j];
+            }
+        }
+        if (half_first)
+            apply_seat(s, work.q.data(), work.weighted.data(), counts, seats, 1, half, rt, at);
+        else
+            apply_seat(s, work.q.data(), work.weighted.data(), counts, seats, 1, full, rt, at);
+        budget = next;
     }
 }
 

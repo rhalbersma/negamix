@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSL-1.0
-#include "negamix/safeguarded_optimizer.hpp"
+#include "negamix/negamix.hpp"
 
 #include <stdexcept>
 #include <iostream>
@@ -10,7 +10,70 @@ void check(bool condition) {
     if (!condition) throw std::runtime_error("prediction budget check failed");
 }
 
+class ThrowingBackup : public Procedural<games::Matrix> {
+public:
+    using Procedural::Procedural;
+
+    void evaluate_candidate(const double* p) {
+        Procedural::evaluate_candidate(p);
+        throw std::runtime_error("test backup failure");
+    }
+};
+
+void test_failed_round() {
+    ImplicitGame<games::Matrix> game(games::Matrix("pennies-biased"));
+    Procedural<games::Matrix> normal(game);
+    ThrowingBackup failing(game);
+    auto table = StrategicTable::uniform(game.counts(), static_cast<std::size_t>(game.width()));
+    auto initial = table;
+    PredictionBudget budget;
+    PredictionScratch scratch;
+    advance_safeguarded(normal, table.view(), 3, true, budget, scratch);
+    initial = table;
+    const auto prior = budget;
+    bool caught = false;
+    try {
+        advance_safeguarded(failing, table.view(), 1, true, budget, scratch);
+    } catch (const std::runtime_error& error) {
+        caught = std::string_view(error.what()) == "test backup failure";
+    }
+    check(caught);
+    auto a = initial.view();
+    auto b = table.view();
+    check(std::equal(a.current, a.current + table.bytes()/sizeof(double), b.current));
+    check(budget.account == prior.account && budget.accepted == prior.accepted);
+    check(budget.regret_clock == prior.regret_clock && budget.average_clock == prior.average_clock);
+    check(budget.clamps == prior.clamps && budget.worst_deficit == prior.worst_deficit);
+}
+
+void test_precision_clamp() {
+    PredictionBudget budget;
+    constexpr double eps = std::numeric_limits<double>::epsilon();
+    auto proposal = [](Prediction rule) {
+        Improvement j;
+        j.add(1., 1.);
+        j.add(1., -1.);
+        j.add(1., rule == Prediction::monotone ? -eps : -1.);
+        return j;
+    };
+    check(select_prediction(budget, false, 1., proposal) == Prediction::monotone);
+    check(budget.account == 0. && budget.clamps == 1 && budget.worst_deficit == eps);
+    bool caught = false;
+    try {
+        select_prediction(budget, false, 1., [](Prediction) {
+            Improvement change;
+            change.add(1., -1.);
+            return change;
+        });
+    } catch (const std::runtime_error&) {
+        caught = true;
+    }
+    check(caught && budget.clamps == 1 && budget.rounds() == 1);
+}
+
 int main() {
+    test_failed_round();
+    test_precision_clamp();
     // At zero prediction mass M retains the old policy. Raw and H use
     // regret matching's uniform fallback, including at a fresh clock.
     std::array<double, 2> played{}, zero{};

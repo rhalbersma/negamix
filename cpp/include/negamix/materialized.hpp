@@ -133,7 +133,8 @@ public:
     double evaluate(const double* p, int seat, const double* candidate_reach = nullptr) noexcept {
         const auto w = static_cast<std::size_t>(game_->width());
         const std::size_t d = t_.degree;
-        std::fill(work_.q.begin(), work_.q.end(), 0.);
+        if (candidate_reach) clear_candidate_values(*game_, work_);
+        else std::fill(work_.q.begin(), work_.q.end(), 0.);
         double* q = work_.q.data();
         for (std::size_t h = t_.histories(); h-- > 0;) {
             const int actor = t_.owners[h];
@@ -193,6 +194,7 @@ public:
         const auto& seats = game_->seats();
         for (std::size_t i = 0; i < game_->rows(); ++i) {
             const double own = reach_[2 * static_cast<std::size_t>(t_.reps[i]) + static_cast<std::size_t>(seats[i])];
+            work_.own[i] = own;
             for (std::size_t a = 0; a < w; ++a) work_.weighted[i * w + a] = p[i * w + a] * own;
         }
     }

@@ -1,0 +1,182 @@
+[
+  {
+    "game": "leduc",
+    "variant": "pdcfr+",
+    "mode": "ordinary",
+    "rounds": 30000,
+    "seconds": 1.387207619000037,
+    "history_visits": 232320000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "leduc",
+    "variant": "pdcfr+",
+    "mode": "reuse",
+    "rounds": 30000,
+    "seconds": 0.7407860469993466,
+    "history_visits": 174240000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "leduc",
+    "variant": "pdcfr+",
+    "mode": "guarded",
+    "rounds": 30000,
+    "seconds": 0.9759764789996552,
+    "history_visits": 174240000,
+    "scratch_bytes": 9280,
+    "budget_bytes": 72,
+    "budget_checkpoint": [
+      2.9231909802123638e-05,
+      30000,
+      30000,
+      [
+        30000,
+        0,
+        0
+      ],
+      1,
+      0,
+      0.0
+    ]
+  },
+  {
+    "game": "leduc",
+    "variant": "h-pdcfr+",
+    "mode": "ordinary",
+    "rounds": 30000,
+    "seconds": 1.34459600000082,
+    "history_visits": 232320000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "leduc",
+    "variant": "h-pdcfr+",
+    "mode": "reuse",
+    "rounds": 30000,
+    "seconds": 0.8819801879999432,
+    "history_visits": 174240000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "leduc",
+    "variant": "h-pdcfr+",
+    "mode": "guarded",
+    "rounds": 30000,
+    "seconds": 0.9576127579985041,
+    "history_visits": 174240000,
+    "scratch_bytes": 9280,
+    "budget_bytes": 72,
+    "budget_checkpoint": [
+      2.5487072195580968e-06,
+      30000,
+      30000,
+      [
+        0,
+        30000,
+        0
+      ],
+      2,
+      0,
+      0.0
+    ]
+  },
+  {
+    "game": "ld6",
+    "variant": "pdcfr+",
+    "mode": "ordinary",
+    "rounds": 3000,
+    "seconds": 28.187128101999406,
+    "history_visits": 4235340000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "ld6",
+    "variant": "pdcfr+",
+    "mode": "reuse",
+    "rounds": 3000,
+    "seconds": 26.368918943999233,
+    "history_visits": 3176505000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "ld6",
+    "variant": "pdcfr+",
+    "mode": "guarded",
+    "rounds": 3000,
+    "seconds": 23.622560662999604,
+    "history_visits": 3176505000,
+    "scratch_bytes": 181552,
+    "budget_bytes": 72,
+    "budget_checkpoint": [
+      3.150445699142153e-13,
+      3000,
+      3000,
+      [
+        3000,
+        0,
+        0
+      ],
+      1,
+      0,
+      0.0
+    ]
+  },
+  {
+    "game": "ld6",
+    "variant": "h-pdcfr+",
+    "mode": "ordinary",
+    "rounds": 3000,
+    "seconds": 12.346803670001464,
+    "history_visits": 4235340000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "ld6",
+    "variant": "h-pdcfr+",
+    "mode": "reuse",
+    "rounds": 3000,
+    "seconds": 9.463806878999094,
+    "history_visits": 3176505000,
+    "scratch_bytes": 0,
+    "budget_bytes": 0,
+    "budget_checkpoint": null
+  },
+  {
+    "game": "ld6",
+    "variant": "h-pdcfr+",
+    "mode": "guarded",
+    "rounds": 3000,
+    "seconds": 10.056072094999763,
+    "history_visits": 3176505000,
+    "scratch_bytes": 181552,
+    "budget_bytes": 72,
+    "budget_checkpoint": [
+      2.80870175623831e-13,
+      3000,
+      3000,
+      [
+        0,
+        3000,
+        0
+      ],
+      2,
+      0,
+      0.0
+    ]
+  }
+]
