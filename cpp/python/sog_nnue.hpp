@@ -48,6 +48,7 @@ inline std::unique_ptr<LeducNNUE> load_nnue(const py::dict& state, const py::lis
 inline void bind_sog_nnue(py::module_& module) {
     py::class_<LeducNNUE>(module, "LeducNNUE")
         .def(py::init(&load_nnue))
+        .def("belief_factors", &LeducNNUE::belief_factors)
         .def_property_readonly("cache_fills", &LeducNNUE::cache_fills)
         .def("infer_batch", [](LeducNNUE& network,
                               const py::array_t<std::int64_t, py::array::c_style>& obs,

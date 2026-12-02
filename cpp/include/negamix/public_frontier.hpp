@@ -44,6 +44,22 @@ public:
     }
 
     template <class Observe>
+    void forward_belief(const Ctx& ctx, SeatPair reach, SeatPair belief, Observe& observe) const {
+        const int actor = R::actor(ctx.state);
+        const auto info = actor >= 0 ? game_.info(ctx) : -1;
+        const bool stop = boundary_.stops(game_, ctx);
+        observe(ctx, reach, belief, actor, info, stop);
+        if (stop) return;
+        EdgeBuffer<R> edges;
+        game_.expand(ctx, edges);
+        for (std::size_t a = 0; a < edges.size(); ++a) {
+            const auto child = game_.child(ctx, static_cast<int>(a), edges[a], actor, info);
+            forward_belief(child, next_reach(reach, actor, info, a),
+                           next_reach(belief, actor, info, a), observe);
+        }
+    }
+
+    template <class Observe>
     SeatPair backward(const Ctx& ctx, SeatPair reach, std::span<double> q,
                       std::span<double> mass, Observe& observe) const {
         SeatPair result{};
