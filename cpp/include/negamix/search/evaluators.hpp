@@ -82,6 +82,10 @@ struct Work {
     std::uint64_t early_accepted = 0;           // S4 fresh solves accepted before the iteration maximum
     std::uint64_t tremble_checks = 0;           // S4 typed (trembled-range) checks
     std::uint64_t tremble_rejections = 0;       // ... that rejected a ranged-acceptable evaluation
+    std::uint64_t max_satisfied = 0;            // S5-0 fresh solves that ran to the maximum and whose final gap <= tau
+    std::uint64_t max_exhausted = 0;            // S5-0 ... whose final gap > tau (budget exhausted, used anyway)
+    std::uint64_t max_untested = 0;             // S5-0 ... without a tolerance test (always-solve, S3c reuse fresh solves)
+    double exhausted_gap_max = 0.;              // S5-0 largest residual conditional gap of an exhausted evaluation
     double accepted_error = 0.;                 // S4 sum of gap x joint mass over accepted (reused or early) evaluations
     double residual_error = 0.;                 // S4 sum of gap x joint mass over evaluations run to the maximum
     double nested_gap_max = 0.;               // max conditional saddle gap of reached solves
@@ -112,6 +116,10 @@ struct Work {
         early_accepted += o.early_accepted;
         tremble_checks += o.tremble_checks;
         tremble_rejections += o.tremble_rejections;
+        max_satisfied += o.max_satisfied;
+        max_exhausted += o.max_exhausted;
+        max_untested += o.max_untested;
+        exhausted_gap_max = std::max(exhausted_gap_max, o.exhausted_gap_max);
         accepted_error += o.accepted_error;
         residual_error += o.residual_error;
         nested_gap_max = std::max(nested_gap_max, o.nested_gap_max);
@@ -132,7 +140,9 @@ inline std::vector<double> save_work(const Work& w) {
             static_cast<double>(w.provisional_accepted), static_cast<double>(w.provisional_histories),
             static_cast<double>(w.provisional_wasted), static_cast<double>(w.adaptive_checks),
             static_cast<double>(w.early_accepted), static_cast<double>(w.tremble_checks),
-            static_cast<double>(w.tremble_rejections), w.accepted_error, w.residual_error};
+            static_cast<double>(w.tremble_rejections), w.accepted_error, w.residual_error,
+            static_cast<double>(w.max_satisfied), static_cast<double>(w.max_exhausted), static_cast<double>(w.max_untested),
+            w.exhausted_gap_max};
 }
 inline Work load_work(const double* v) {
     Work w;
@@ -147,9 +157,10 @@ inline Work load_work(const double* v) {
     w.provisional_wasted = u(v[21]);
     w.adaptive_checks = u(v[22]); w.early_accepted = u(v[23]); w.tremble_checks = u(v[24]);
     w.tremble_rejections = u(v[25]); w.accepted_error = v[26]; w.residual_error = v[27];
+    w.max_satisfied = u(v[28]); w.max_exhausted = u(v[29]); w.max_untested = u(v[30]); w.exhausted_gap_max = v[31];
     return w;
 }
-inline constexpr std::size_t work_size = 28;
+inline constexpr std::size_t work_size = 32;
 
 struct SearchConfig {
     int nested_iterations = 256;   // nested PDCFR+ iterations per solve (maximum with a tolerance)
@@ -180,6 +191,14 @@ struct SearchConfig {
     double error_budget = 0.;      // 0: none
     double tremble = 0.;           // typed criterion: floor e > 0 for positive ranges (e < 0: uniform tremble; 0: off)
     double tremble_tolerance = 0.;
+
+    // S5a historical replay. replay_log: record every fresh solve (state, raw ranges, iterations) and every
+    // accumulation event (round, seat, state, index of the solve whose continuation was used, the seat's range), so the
+    // complete-strategy continuation average can be recomputed at deployment. oracle: keep the materialized
+    // continuation average (false: replay only).
+    bool replay_log = false;
+    bool oracle = true;
+    bool commitments = false;      // S5b: running bound on the opponent's typed counterfactual values (Theta(types))
 };
 
 // A boundary evaluator: one batched call per seat update.
@@ -485,6 +504,19 @@ public:
         }
     }
 
+    // S5b: the opponent's typed counterfactual best-response values against `seat`'s current continuation policy, with
+    // `seat`'s raw (unscaled) range at the root and the opponent's own reach excluded (out[types of 1 - seat]). These
+    // are linear in `seat`'s realization below the root, so their realization-weighted running average bounds the
+    // opponent's typed values against the averaged continuation from above (convexity of the max). Scratch only.
+    void opponent_values(int seat, const double* range, double* out) {
+        const BoundaryState& b = *state_;
+        commit_entry_.assign(2 * b.histories(), 1.);
+        for (std::size_t h = 0; h < b.histories(); ++h)
+            commit_entry_[2 * h + static_cast<std::size_t>(seat)] = range[b.history_type[seat][h]];
+        backup_.typed_best_response(policy_.data(), 1 - seat, commit_entry_.data(), out,
+                                    static_cast<std::size_t>(b.types[1 - seat]));
+    }
+
     // Accumulated numerators into a global array (rows of this forest), marking those rows.
     void accumulated_global(double* global, std::uint8_t* mask) const {
         for (std::size_t i = 0; i < forest_.rows(); ++i) {
@@ -527,6 +559,7 @@ public:
         return in;
     }
     std::size_t continuation_average_bytes() const noexcept { return forest_.rows() * w() * sizeof(double); }
+    std::size_t accumulated_allocated_bytes() const noexcept { return accumulated_.capacity() * sizeof(double); }
 
     // Write the normalized accumulated (CFR-D) continuation into a global profile.
     void deploy_accumulated(double* global) {
@@ -544,7 +577,8 @@ public:
     }
 
     std::size_t topology_bytes() const noexcept { return forest_.bytes() + backup_.topology_bytes(); }
-    std::size_t strategic_bytes() const noexcept { return table_.bytes() + continuation_average_bytes(); }
+    std::size_t strategic_bytes() const noexcept { return table_.bytes() + (oracle_ ? continuation_average_bytes() : 0); }
+    void set_oracle(bool oracle) noexcept { oracle_ = oracle; }
     std::size_t scratch_bytes() const noexcept {
         std::size_t b = (q_.capacity() + weighted_.capacity() + policy_.capacity() + own_.capacity() + entry_.capacity()) *
                         sizeof(double) + backup_.scratch_bytes();
@@ -607,7 +641,7 @@ private:
     Backup<R, M> backup_;
     StrategicTable table_;
     PredictiveDcfrPlus schedule_{2.3, 0., 5};
-    std::vector<double> q_, weighted_, policy_, own_, entry_, accumulated_;
+    std::vector<double> q_, weighted_, policy_, own_, entry_, accumulated_, commit_entry_;
     std::vector<double> best_[2], mass_[2], values_[2], range_[2];
     std::uint64_t rows_[2] = {0, 0};
     double gap_ = 0.;
@@ -615,6 +649,7 @@ private:
     std::uint64_t last_provisional_ = 0;
     std::uint64_t checks_ = 0;
     bool accepted_early_ = false;
+    bool oracle_ = true;
     double value_ = std::numeric_limits<double>::quiet_NaN();
     double suspense_ = 0.;
 };
@@ -627,14 +662,18 @@ public:
     static constexpr bool history_resolved = false;
 
     NestedEquilibrium(const Forest<R>& prefix, const double*, const SearchConfig& cfg)
-        : cfg_(cfg), base_(prefix.boundary().data()) {
+        : cfg_(cfg), prefix_(&prefix), base_(prefix.boundary().data()) {
         solvers_.reserve(prefix.boundary().size());
         for (std::size_t b = 0; b < prefix.boundary().size(); ++b) {
             solvers_.push_back(std::make_unique<ContinuationSolver<R, M>>(prefix, b));
+            solvers_.back()->set_oracle(cfg.oracle);
             setup_.setup_histories += solvers_.back()->forest().setup_visits();
         }
         cache_.resize(prefix.boundary().size());
         records_.resize(prefix.boundary().size());
+        commitments_.resize(prefix.boundary().size());
+        current_solve_.assign(prefix.boundary().size(), -1);
+        accumulate_.assign(prefix.boundary().size(), 1);
     }
 
     void evaluate(std::span<const BoundaryRequest> batch, std::span<BoundaryResponse> out, Work& work) {
@@ -659,6 +698,17 @@ public:
     // Outer round of the coming seat updates (S4 tolerance schedules).
     void set_round(std::int64_t t) noexcept { round_ = t; }
 
+    // S5-0 evaluation log (instrumentation only; not part of the checkpoint): one entry per evaluation used by a seat
+    // update. kind: 0 reuse accepted (gap <= tau), 1 fresh solve accepted early (gap <= tau at a check), 2 fresh solve
+    // run to the maximum with final gap <= tau (satisfied), 3 ... with final gap > tau (budget exhausted: used anyway),
+    // 4 ... without a tolerance test, 5 unreached public state (gap undefined), 6 cache hit (identical ranges).
+    struct LogEntry {
+        std::int32_t round, observation, iterations;
+        std::int8_t kind;
+        double gap, tolerance;
+    };
+    const std::vector<LogEntry>& log() const noexcept { return log_; }
+
     // Per boundary state: how the last evaluation was obtained (S4 inspection; part of the checkpoint).
     struct Record {
         int mode = -1;          // -1 none, 0 fresh solve to the maximum, 1 fresh solve accepted early, 2 reuse, 3 cache
@@ -681,8 +731,85 @@ public:
         const double fade = int_power((static_cast<double>(at) - 1.) / static_cast<double>(at), 5);
         for (const auto& request : batch) {
             const auto k = static_cast<std::size_t>(request.state - base_);
-            solvers_[k]->accumulate(seat, fade, request.range[seat]);
+            if (cfg_.replay_log)
+                updates_.push_back(ReplayUpdate{static_cast<std::int32_t>(at), static_cast<std::int8_t>(seat),
+                                                static_cast<std::int32_t>(k), current_solve_[k],
+                                                std::vector<double>(request.range[seat], request.range[seat] + request.state->types[seat])});
+            if (cfg_.oracle && accumulate_[k]) solvers_[k]->accumulate(seat, fade, request.range[seat]);
+            if (cfg_.commitments) {
+                auto& c = commitments_[k];
+                auto& bound = c.bound[seat];
+                bound.resize(static_cast<std::size_t>(request.state->types[1 - seat]), 0.);
+                commit_scratch_.resize(bound.size());
+                solvers_[k]->opponent_values(seat, request.range[seat], commit_scratch_.data());
+                for (std::size_t t = 0; t < bound.size(); ++t) bound[t] = fade * bound[t] + commit_scratch_[t];
+                c.weight[seat] = fade * c.weight[seat] + 1.;
+            }
         }
+    }
+
+    // S5b compact commitment of boundary state k for `seat`'s continuation: the running bound (numerator) on the
+    // opponent's typed counterfactual values and its weight; bound / weight >= the values against the deployed average.
+    struct Commitment {
+        std::vector<double> bound[2];  // [seat][types of 1 - seat]
+        double weight[2] = {0., 0.};
+    };
+    const Commitment& commitment(std::size_t k) const { return commitments_[k]; }
+    std::size_t commitment_bytes() const noexcept {
+        std::size_t b = 0;
+        for (const auto& c : commitments_) b += (c.bound[0].size() + c.bound[1].size() + 2) * sizeof(double);
+        return b;
+    }
+
+    // S5 restriction of the materialized accumulation to some boundary states (query-time deployment).
+    void set_accumulation(const std::vector<std::uint8_t>& mask) {
+        if (mask.size() != accumulate_.size()) throw std::invalid_argument("one flag per boundary state");
+        accumulate_ = mask;
+    }
+
+    // S5a: recompute the continuation average from the replay log into a global profile (bitwise equal to the
+    // materialized oracle). Scratch solvers are separate from the search's; every logged solve is re-run once.
+    void replay_deploy(double* global, Work& work) {
+        if (!cfg_.replay_log) throw std::logic_error("replay needs replay_log");
+        std::vector<std::unique_ptr<ContinuationSolver<R, M>>> scratch(solvers_.size());
+        std::vector<std::int32_t> at_solve(solvers_.size(), -1);
+        auto get = [&](std::size_t k) -> ContinuationSolver<R, M>& {
+            if (!scratch[k]) scratch[k] = std::make_unique<ContinuationSolver<R, M>>(*prefix_, k);
+            return *scratch[k];
+        };
+        for (const auto& u : updates_) {
+            const auto k = static_cast<std::size_t>(u.state);
+            auto& solver = get(k);
+            if (u.solve < 0) throw std::logic_error("replay update without a solve");
+            if (at_solve[k] != u.solve) {
+                const auto& sv = solves_[static_cast<std::size_t>(u.solve)];
+                SearchConfig c{sv.iterations, 0., 0, false};
+                solver.solve(sv.range[0].data(), sv.range[1].data(), c, work);
+                at_solve[k] = u.solve;
+            }
+            const double fade = int_power((static_cast<double>(u.round) - 1.) / static_cast<double>(u.round), 5);
+            solver.accumulate(u.seat, fade, u.range.data());
+        }
+        for (std::size_t k = 0; k < solvers_.size(); ++k) get(k).deploy_accumulated(global);
+        replay_scratch_bytes_ = 0;
+        for (const auto& sv : scratch)
+            if (sv) replay_scratch_bytes_ += sv->topology_bytes() + sv->strategic_bytes() + sv->scratch_bytes();
+    }
+
+    // Stored bytes of the replay log (solves, updates) and of the allocated materialized accumulators.
+    std::size_t replay_log_bytes() const noexcept {
+        std::size_t b = 0;
+        for (const auto& s : solves_) b += 2 * sizeof(std::int32_t) + (s.range[0].size() + s.range[1].size()) * sizeof(double);
+        for (const auto& u : updates_) b += 3 * sizeof(std::int32_t) + 1 + u.range.size() * sizeof(double);
+        return b;
+    }
+    std::size_t replay_solves() const noexcept { return solves_.size(); }
+    std::size_t replay_updates() const noexcept { return updates_.size(); }
+    std::size_t replay_scratch_bytes() const noexcept { return replay_scratch_bytes_; }
+    std::size_t accumulated_allocated_bytes() const noexcept {
+        std::size_t b = 0;
+        for (const auto& s : solvers_) b += s->accumulated_allocated_bytes();
+        return b;
     }
 
     void deploy_accumulated(double* global) {
@@ -696,6 +823,7 @@ public:
     // ORACLE storage: a fully materialized continuation average, one [rows x width] table per boundary
     // state, i.e. every row below the horizon. It is not a bounded-memory construction.
     std::size_t continuation_average_bytes() const noexcept {
+        if (!cfg_.oracle) return 0;
         std::size_t b = 0;
         for (const auto& s : solvers_) b += s->continuation_average_bytes();
         return b;
@@ -724,6 +852,29 @@ public:
         }
         out.push_back(accepted_error_);
         out.push_back(static_cast<double>(round_));
+        // replay log (S5a): part of the checkpoint when enabled
+        for (const auto c : current_solve_) out.push_back(static_cast<double>(c));
+        out.push_back(static_cast<double>(solves_.size()));
+        for (const auto& sv : solves_) {
+            out.push_back(static_cast<double>(sv.state));
+            out.push_back(static_cast<double>(sv.iterations));
+            for (int s = 0; s < 2; ++s) out.insert(out.end(), sv.range[s].begin(), sv.range[s].end());
+        }
+        out.push_back(static_cast<double>(updates_.size()));
+        for (const auto& u : updates_) {
+            for (double x : {static_cast<double>(u.round), static_cast<double>(u.seat), static_cast<double>(u.state),
+                             static_cast<double>(u.solve)})
+                out.push_back(x);
+            out.insert(out.end(), u.range.begin(), u.range.end());
+        }
+        // S5b commitments: part of the checkpoint when enabled
+        if (cfg_.commitments)
+            for (const auto& c : commitments_)
+                for (int s = 0; s < 2; ++s) {
+                    out.push_back(static_cast<double>(c.bound[s].size()));
+                    out.insert(out.end(), c.bound[s].begin(), c.bound[s].end());
+                    out.push_back(c.weight[s]);
+                }
         return out;
     }
     void load(const double* in, std::size_t size) {
@@ -758,6 +909,35 @@ public:
         }
         accepted_error_ = *in++;
         round_ = static_cast<std::int64_t>(*in++);
+        for (auto& c : current_solve_) c = static_cast<std::int32_t>(*in++);
+        solves_.resize(static_cast<std::size_t>(*in++));
+        for (auto& sv : solves_) {
+            sv.state = static_cast<std::int32_t>(*in++);
+            sv.iterations = static_cast<std::int32_t>(*in++);
+            for (int s = 0; s < 2; ++s) {
+                const auto t = static_cast<std::size_t>(solvers_[static_cast<std::size_t>(sv.state)]->state().types[s]);
+                sv.range[s].assign(in, in + t);
+                in += t;
+            }
+        }
+        updates_.resize(static_cast<std::size_t>(*in++));
+        for (auto& u : updates_) {
+            u.round = static_cast<std::int32_t>(*in++);
+            u.seat = static_cast<std::int8_t>(*in++);
+            u.state = static_cast<std::int32_t>(*in++);
+            u.solve = static_cast<std::int32_t>(*in++);
+            const auto t = static_cast<std::size_t>(solvers_[static_cast<std::size_t>(u.state)]->state().types[u.seat]);
+            u.range.assign(in, in + t);
+            in += t;
+        }
+        if (cfg_.commitments)
+            for (auto& c : commitments_)
+                for (int s = 0; s < 2; ++s) {
+                    const auto t = static_cast<std::size_t>(*in++);
+                    c.bound[s].assign(in, in + t);
+                    in += t;
+                    c.weight[s] = *in++;
+                }
         if (static_cast<std::size_t>(in - begin) != size) throw std::invalid_argument("evaluator checkpoint has the wrong size");
     }
 
@@ -803,6 +983,7 @@ private:
         if (hit) {
             ++work.cache_hits;
             if (cfg_.budget_rule >= 0) records_[k].mode = 3;
+            note(b, 6, solvers_[k]->gap(), 0., 0, work);
             return *solvers_[k];
         }
         if (cfg_.budget_rule >= 0) return adaptive(request, k, work);
@@ -810,6 +991,7 @@ private:
             const double gap = solvers_[k]->provisional(request.range[0], request.range[1], work);
             if (gap <= cfg_.provisional_tolerance) {  // NaN (unreached public state) is rejected
                 ++work.provisional_accepted;
+                note(b, 0, gap, cfg_.provisional_tolerance, 0, work);
                 for (int s = 0; s < 2; ++s) c.range[s].assign(request.range[s], request.range[s] + b.types[s]);
                 c.valid = true;
                 return *solvers_[k];
@@ -817,6 +999,12 @@ private:
             work.provisional_wasted += solvers_[k]->last_provisional();
         }
         solvers_[k]->solve(request.range[0], request.range[1], cfg_, work);
+        logged_solve(k, request);
+        {
+            const auto& sv = *solvers_[k];
+            const double tol = cfg_.nested_tolerance;
+            note(b, sv.accepted_early() ? 1 : at_maximum(sv.gap(), tol), sv.gap(), tol, sv.iterations(), work);
+        }
         for (int s = 0; s < 2; ++s) c.range[s].assign(request.range[s], request.range[s] + b.types[s]);
         c.valid = true;
         return *solvers_[k];
@@ -928,6 +1116,7 @@ private:
                 work.accepted_error += e;
                 accepted_error_ += e;
                 keep(2);
+                note(b, 0, solver.gap(), tau, 0, work);
                 return solver;
             }
             work.provisional_wasted += solver.last_provisional();
@@ -936,6 +1125,7 @@ private:
         solver.solve_adaptive(request.range[0], request.range[1], cfg_.nested_iterations, first,
                               std::max(1, cfg_.budget_check), [&] { return acceptable(solver, tau, work, r); }, work);
         work.adaptive_checks += solver.take_checks();
+        logged_solve(k, request);
         const double e = std::isnan(solver.gap()) ? 0. : solver.gap() * joint;
         if (solver.accepted_early()) {
             ++work.early_accepted;
@@ -953,11 +1143,55 @@ private:
             for (std::int32_t t = 0; t < b.types[s]; ++t) r.last[s][static_cast<std::size_t>(t)] = total > 0. ? request.range[s][t] / total : 0.;
         }
         keep(solver.accepted_early() ? 1 : 0);
+        note(b, solver.accepted_early() ? 1 : at_maximum(solver.gap(), tau), solver.gap(), tau, solver.iterations(), work);
         return solver;
     }
 
+    void logged_solve(std::size_t k, const BoundaryRequest& request) {
+        if (!cfg_.replay_log || !allow_provisional_) return;
+        const BoundaryState& b = *request.state;
+        current_solve_[k] = static_cast<std::int32_t>(solves_.size());
+        solves_.push_back(ReplaySolve{static_cast<std::int32_t>(k), solvers_[k]->iterations(),
+                                      {std::vector<double>(request.range[0], request.range[0] + b.types[0]),
+                                       std::vector<double>(request.range[1], request.range[1] + b.types[1])}});
+    }
+
+    void note(const BoundaryState& b, std::int8_t kind, double gap, double tau, int iterations, Work& work) {
+        if (!allow_provisional_) return;  // deployment solves are not logged
+        if (kind >= 2 && kind <= 4 && std::isnan(gap)) kind = 5;
+        if (kind == 2) ++work.max_satisfied;
+        if (kind == 3) {
+            ++work.max_exhausted;
+            work.exhausted_gap_max = std::max(work.exhausted_gap_max, gap);
+        }
+        if (kind == 4) ++work.max_untested;
+        log_.push_back(LogEntry{static_cast<std::int32_t>(round_), b.observation, iterations, kind, gap, tau});
+    }
+    // Classification of a fresh solve that was not accepted at a check.
+    static std::int8_t at_maximum(double gap, double tau) noexcept { return tau > 0. ? (gap <= tau ? 2 : 3) : 4; }
+
+    struct ReplaySolve {
+        std::int32_t state, iterations;
+        std::vector<double> range[2];
+    };
+    struct ReplayUpdate {
+        std::int32_t round;
+        std::int8_t seat;
+        std::int32_t state, solve;
+        std::vector<double> range;
+    };
+
     SearchConfig cfg_;
+    const Forest<R>* prefix_;
+    std::vector<ReplaySolve> solves_;
+    std::vector<ReplayUpdate> updates_;
+    std::vector<std::int32_t> current_solve_;
+    std::vector<std::uint8_t> accumulate_;
+    std::size_t replay_scratch_bytes_ = 0;
+    std::vector<LogEntry> log_;
     std::vector<Record> records_;
+    std::vector<Commitment> commitments_;
+    std::vector<double> commit_scratch_;
     double accepted_error_ = 0.;
     std::int64_t round_ = 0;
     bool allow_provisional_ = true;

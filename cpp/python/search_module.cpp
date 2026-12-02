@@ -114,6 +114,10 @@ py::dict work_dict(const Work& w) {
     d["early_accepted"] = w.early_accepted;
     d["tremble_checks"] = w.tremble_checks;
     d["tremble_rejections"] = w.tremble_rejections;
+    d["max_satisfied"] = w.max_satisfied;
+    d["max_exhausted"] = w.max_exhausted;
+    d["max_untested"] = w.max_untested;
+    d["exhausted_gap_max"] = w.exhausted_gap_max;
     d["accepted_error"] = w.accepted_error;
     d["residual_error"] = w.residual_error;
     d["nested_gap_max"] = w.nested_gap_max;
@@ -146,6 +150,11 @@ struct AnySearch {
     virtual const void* game_id() = 0;
     virtual py::list boundary_values(const Array& p, int seat) = 0;
     virtual py::list last_evaluations() = 0;
+    virtual py::dict evaluation_log() = 0;
+    virtual py::object stitch_replay() = 0;
+    virtual py::dict replay_info() = 0;
+    virtual void set_accumulation(const std::vector<std::uint8_t>& mask) = 0;
+    virtual py::list commitments() = 0;
 };
 
 template <GameRules R, bool M, class E>
@@ -317,6 +326,7 @@ struct SearchImpl final : AnySearch {
         d["evaluator_working"] = m.evaluator_working;
         d["continuation_average"] = m.continuation_average;
         d["blueprint"] = m.blueprint;
+        d["replay_log"] = m.replay_log;
         d["game_representation"] = data->game.representation_bytes();
         return d;
     }
@@ -393,6 +403,86 @@ struct SearchImpl final : AnySearch {
         return out;
     }
 
+    py::object stitch_replay() override {
+        Array out({n(), w()});
+        bool ok;
+        {
+            py::gil_scoped_release release;
+            ok = solver.stitch_replay(out.mutable_data());
+        }
+        return ok ? py::object(out) : py::object(py::none());
+    }
+
+    // S5b: per boundary state, the running bound on the opponent's typed counterfactual values for each seat's
+    // continuation (numerator and weight; empty before the first update).
+    py::list commitments() override {
+        py::list out;
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            auto& e = solver.evaluator();
+            for (std::size_t k = 0; k < e.size(); ++k) {
+                const auto& c = e.commitment(k);
+                py::dict d;
+                for (int s = 0; s < 2; ++s) {
+                    py::array_t<double> b(static_cast<py::ssize_t>(c.bound[s].size()));
+                    std::copy(c.bound[s].begin(), c.bound[s].end(), b.mutable_data());
+                    d[s == 0 ? "bound0" : "bound1"] = b;
+                    d[s == 0 ? "weight0" : "weight1"] = c.weight[s];
+                }
+                out.append(d);
+            }
+        }
+        return out;
+    }
+
+    py::dict replay_info() override {
+        py::dict d;
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            auto& e = solver.evaluator();
+            d["log_bytes"] = e.replay_log_bytes();
+            d["solves"] = e.replay_solves();
+            d["updates"] = e.replay_updates();
+            d["scratch_bytes"] = e.replay_scratch_bytes();
+            d["accumulated_allocated_bytes"] = e.accumulated_allocated_bytes();
+            d["oracle_bytes"] = e.continuation_average_bytes();
+            d["commitment_bytes"] = e.commitment_bytes();
+            d["work"] = work_dict(solver.replay_work());
+        }
+        return d;
+    }
+
+    void set_accumulation(const std::vector<std::uint8_t>& mask) override {
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) solver.evaluator().set_accumulation(mask);
+        else throw std::logic_error("accumulation masks need a nested boundary");
+    }
+
+    // S5-0: per evaluation used by a seat update, its round, observation, kind, gap, tolerance and iterations.
+    py::dict evaluation_log() override {
+        py::dict d;
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            const auto& log = solver.evaluator().log();
+            const auto n = static_cast<py::ssize_t>(log.size());
+            py::array_t<std::int32_t> round(n), observation(n), iterations(n);
+            py::array_t<std::int8_t> kind(n);
+            Array gap(n), tolerance(n);
+            for (py::ssize_t i = 0; i < n; ++i) {
+                const auto& e = log[static_cast<std::size_t>(i)];
+                round.mutable_data()[i] = e.round;
+                observation.mutable_data()[i] = e.observation;
+                iterations.mutable_data()[i] = e.iterations;
+                kind.mutable_data()[i] = e.kind;
+                gap.mutable_data()[i] = e.gap;
+                tolerance.mutable_data()[i] = e.tolerance;
+            }
+            d["round"] = round;
+            d["observation"] = observation;
+            d["iterations"] = iterations;
+            d["kind"] = kind;
+            d["gap"] = gap;
+            d["tolerance"] = tolerance;
+        }
+        return d;
+    }
+
     // Evaluator output at local policy p for seat's request (both seats' typed values, or history values).
     py::list boundary_values(const Array& p, int seat) override {
         const auto pl = local(checked(data->game, p, "policy"));
@@ -441,6 +531,9 @@ void apply_adaptive(SearchConfig& cfg, const py::dict& d) {
         else if (key == "budget") cfg.error_budget = v.cast<double>();
         else if (key == "tremble") cfg.tremble = v.cast<double>();
         else if (key == "tremble_tolerance") cfg.tremble_tolerance = v.cast<double>();
+        else if (key == "replay_log") cfg.replay_log = v.cast<bool>();
+        else if (key == "oracle") cfg.oracle = v.cast<bool>();
+        else if (key == "commitments") cfg.commitments = v.cast<bool>();
         else throw std::invalid_argument("unknown adaptive setting " + key);
     }
 }
@@ -527,6 +620,11 @@ PYBIND11_MODULE(negamix_search, m) {
         .def("info", [](Search& s) { return s.impl().info(); })
         .def("boundary_values", [](Search& s, const Array& p, int seat) { return s.impl().boundary_values(p, seat); })
         .def("last_evaluations", [](Search& s) { return s.impl().last_evaluations(); })
+        .def("evaluation_log", [](Search& s) { return s.impl().evaluation_log(); })
+        .def("stitch_replay", [](Search& s) { return s.impl().stitch_replay(); })
+        .def("replay_info", [](Search& s) { return s.impl().replay_info(); })
+        .def("set_accumulation", [](Search& s, const std::vector<std::uint8_t>& mask) { s.impl().set_accumulation(mask); })
+        .def("commitments", [](Search& s) { return s.impl().commitments(); })
         .def_property_readonly("rounds", [](Search& s) { return s.impl().rounds(); });
 
     m.def("game_info", [](const std::string& name) {

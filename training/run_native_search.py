@@ -38,6 +38,24 @@ def loadavg():
         return None
 
 
+KINDS = ('reuse_accepted', 'early_accepted', 'max_satisfied', 'max_exhausted', 'max_untested', 'unreached', 'cache')
+
+
+def log_summary(search):
+    """S5-0: counts of evaluations by outcome and residual-gap statistics (exhausted: maximum reached, gap > tau)."""
+    log = search.evaluation_log()
+    if not log:
+        return None
+    kind, gap = np.asarray(log['kind']), np.asarray(log['gap'])
+    out = dict(counts={k: int(np.sum(kind == i)) for i, k in enumerate(KINDS)}, evaluations=int(len(kind)))
+    for name, sel in (('exhausted', kind == 3), ('untested', kind == 4), ('accepted', (kind == 0) | (kind == 1)),
+                      ('satisfied_at_max', kind == 2)):
+        g = gap[sel & np.isfinite(gap)]
+        out[name] = (dict(max=float(g.max()), q50=float(np.quantile(g, .5)), q90=float(np.quantile(g, .9)),
+                          q99=float(np.quantile(g, .99)), mean=float(g.mean())) if len(g) else None)
+    return out
+
+
 def reference_policy(name, path):
     """High-accuracy full-depth native PDCFR+ realization average (cached)."""
     path = Path(path)
@@ -185,6 +203,7 @@ def run(args):
                 for k, v in memory.items():
                     memory_peak[k] = max(memory_peak.get(k, 0), v)
                 row = dict(schema=2, game=name, boundary=args.boundary, topology=args.topology,
+                           evaluation_outcomes=log_summary(search) if args.boundary == 'nested' else None,
                            provisional_tolerance=args.provisional_tolerance,
                            nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
                            horizons=args.horizon, horizon=horizon, stage=stage, stage_round=mark, rounds=cumulative,

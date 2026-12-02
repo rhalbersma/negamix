@@ -938,6 +938,285 @@ S4 is on branch `claude/native-search-s4`; S1–S3 are frozen on `claude/native-
   - The floored typed criterion detects low-range typed errors but is costly without a consistent gain.
   - The obs 50 deterrent at Leduc d4 is broken under every budget rule.
 
+## S5: bounded-memory deployment of the complete-strategy average
+
+S5 is on branch `claude/native-search-s5` (S4 frozen at 7b8b7a7). Results are in `results/native-search/s5/`: `report.md`, `s5-0/`, `s5a/`, `s5b/`, `s5c/`. Everything stays tabular with exact beliefs and PDCFR+ is unchanged.
+- **Reference rule.** The adaptive-search reference is the fixed rule from S4: provisional reuse, plus iteration continuation (16 → maximum) at τ = 1e-2.
+- **Objective.** Bounded-memory strategic deployment that keeps the S2 consistency: deploying the exact realization-weighted average of the continuations actually used.
+
+### S5-0. Tolerance satisfied vs budget exhausted (instrumentation only)
+
+**Outcome classes.** Every evaluation used by a seat update is logged (`evaluation_log()`: round, observation, kind, residual gap, tolerance, iterations) and counted in `Work`:
+- **reuse accepted.** The previous continuation re-evaluated at the new ranges, with gap ≤ τ.
+- **early accepted.** A fresh solve with gap ≤ τ at a check before the maximum.
+- **maximum, gap ≤ τ (satisfied).** Run to the iteration maximum, with the final gap meeting τ.
+- **maximum, gap > τ (exhausted).** Run to the maximum with the final gap still above τ. **This continuation is used anyway**, and its residual gap is recorded.
+- **maximum, no τ.** Always-solve, and the fresh solves of S3c reuse.
+- **unreached (gap undefined)** and **cache hit (identical ranges).**
+
+Deployment solves are not logged.
+
+**Trajectories unchanged.**
+- **Traces.** All 16 re-run S4 reference rows (Leduc round/d2/d4 × always, S3c reuse, S3c continuation and the fixed rule; LD6 d4 × the same four) are identical to the archived S4 traces: deployed, re-solved and current exploitability, certificates, work and diagnostics.
+- **Tests** (`test_s5.py`): the first 64 rounds match the S4 trace; the classification invariants hold (accepted and satisfied gaps ≤ τ, exhausted gaps > τ, maxima at the iteration limit); the counters match the log.
+
+**Outcomes over the whole run:**
+
+| Run | Evaluations | Reuse / early accepted | Max, gap ≤ τ | Max, exhausted | Exhausted residual gap q50 / q90 / q99 / max | Max, no τ: gap q50 / q90 / max |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Leduc round, fixed rule (τ 1e-2) | 30,720 | 8,280 / 22,416 | 0 | **0** | – | – |
+| Leduc d2, fixed rule | 16,384 | 4,951 / 11,425 | 0 | **0** | – | – |
+| Leduc d4, fixed rule | 55,296 | 26,272 / 25,006 | 8 | **6** | 0.011 (all 6) | – |
+| LD6 d4, fixed rule (4 → 32) | 640 | 408 / 19 | 0 | **0** | – | – |
+| Leduc round / d2 / d4, S3c continuation (τ 1e-3) | 30,720 / 16,384 / 55,296 | 0 / 22,069 · 10,720 · 46,065 | 781 / 438 / 519 | **7,846 / 5,218 / 5,030** (26% / 32% / 9%) | 0.0020 / 0.0039 / 0.0055 / 0.011 · 0.0019 / 0.0032 / 0.0082 / 0.010 · 0.0020 / 0.0045 / 0.010 / 0.027 | – |
+| LD6 d4, S3c continuation | 640 | 0 / 361 | 0 | 64 (10%) | 0.0013 | – |
+| Leduc round / d2 / d4, always solve (256) | 30,720 / 16,384 / 55,296 | – | – | – | – | 3.0e-4 / 2.4e-3 / 0.015 · 5.5e-4 / 2.3e-3 / 0.010 · 1.3e-10 / 1.0e-3 / 0.032 |
+
+The remaining evaluations are unreached public states or cache hits.
+
+**S5-0 findings.**
+- **Fixed rule.** With τ = 1e-2 the reference rule almost never uses an exhausted continuation: 6 of 55,296 at Leduc d4, with residual gap 0.011, just above τ.
+- **S3c continuation with τ = 1e-3.** It uses exhausted continuations in 9–32% of evaluations, with residual gaps up to 0.027. Its "tolerance" is often not met, and its work saving comes partly from early acceptance and partly from simply stopping at the maximum.
+- **Always-solve.** Gaps reach 0.010–0.032, the same order as τ = 1e-2. The reference rule's acceptance is therefore no looser than the fixed 256-iteration budget.
+
+### S5a. Exact historical replay (`replay_scaling.py`, `s5a/replay.json`)
+
+**Question.** Can the deployed continuation average be reconstructed exactly from range summaries plus deterministic solver provenance, without storing the S2 oracle (the materialized realization-weighted continuation average, Θ(rows below the horizon))? The fixed reference rule is used throughout (`adaptive=dict(rule=0, low=16, check=16, tolerance=1e-2)`; LD6 4 → 32), on materialized topology. Tests cover both topologies.
+
+**Mechanisms** (`SearchConfig::replay_log`, `SearchConfig::oracle`):
+- **R1, log replay.**
+  - What is logged:
+    - every fresh nested solve, as (state, iterations, both raw ranges);
+    - every accumulation event, as (round, seat, state, index of the solve whose continuation was used, seat range).
+  - A reused continuation (provisional accept, cache hit) points to its originating solve, so the dependency chain is explicit.
+  - **Deployment** (`stitch_replay()`) re-runs each referenced solve, plain PDCFR+ at the logged iteration count with no checks, then accumulates in the original order with the original fade.
+  - The oracle can be switched off (`oracle=False`); the trajectory does not depend on it.
+- **R2, re-run.** Nothing extra is stored. Deployment re-runs the whole deterministic search with the accumulator on.
+- **R2, query-time.** The same re-run, but with `set_accumulation(mask)` so that only the queried boundary states accumulate.
+
+**Parity.** Log replay equals the oracle **bitwise** in every measured case:
+- all 28 rows below;
+- in `test_s5.py`, on KP3 d1, KP13 d2, Leduc round/d4 and LD6 d4 × {fixed rule, S3c reuse, S3c continuation, always-solve} × {procedural, materialized};
+- after a mid-run checkpoint and resume (the log travels in the evaluator checkpoint);
+- with the oracle off.
+
+The deterministic re-run is also bitwise. Query-time re-run reproduces the queried states' rows bitwise and allocates the accumulator only for them.
+
+The replay redoes exactly the logged nested work: at KP3 r256 it makes the same 301 solves over 4,816 iterations and 230,316 histories as the search. It skips the prefix and the provisional checks.
+
+**Stored bytes against rounds R** (selected rows; full table in `s5/report.md`):
+
+| Game, cut | Rows below / all | Oracle | Last continuation per state (needed for reuse) | Replay log at R = 16 / 64 / 256 / 1024 | Log ÷ oracle at the last R | Evaluator checkpoint at the last R | Replay ÷ search time | Query re-run of one state |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | --- |
+| KP3 d1 | 9 / 12 | 144 B | 144 B | 4.1 / 15 / 54 / 193 KiB | 1,372× | 277 KiB | 0.7–3.2 | 4.5 ms, 96 B |
+| KP13 d1 | 39 / 52 | 624 B | 624 B | 14 / 49 / 177 / 689 KiB | 1,130× | 777 KiB | 0.9–1.1 | 69 ms, 416 B |
+| KP13 d2 | 13 / 52 | 208 B | 208 B | 7.0 / 28 / 113 / 450 KiB | 2,215× | 498 KiB | 0.8–1.2 | 65 ms, 208 B |
+| Leduc d2 | 279 / 288 | 6.5 KiB | 6.5 KiB | 21 / 81 / 321 / 1,246 KiB | 186× | 1.6 MiB | 0.9–1.0 | 2.28 s (search 2.80 s), 432 B |
+| Leduc round | 270 / 288 | 6.3 KiB | 6.3 KiB | 39 / 157 / 623 / 2,393 KiB | 369× | 3.0 MiB | 1.0–1.2 | 2.44 s (2.33 s), 432 B |
+| Leduc d4 | 198 / 288 | 4.6 KiB | 4.6 KiB | 64 / 249 / 939 / 3,657 KiB | 770× | 4.7 MiB | 0.7–1.0 | 1.20 s (1.54 s), 144 B |
+| LD6 d4 (R = 4 / 8 / 16 / 32) | 3,108 / 3,240 | 146 KiB | 146 KiB | 26 / 44 / 81 / 162 KiB | 0.18× at R 4, **1.11×** at R 32 | 488 KiB | 0.6–1.0 | 0.65 s (0.63 s), 75 KiB |
+
+Columns:
+- Full-depth strategic tables are 864 B (KP3), 3.7 KiB (KP13), 29 KiB (Leduc) and 633 KiB (LD6).
+- The prefix's own strategic state is 216 B to 26 KiB.
+- Timings: single core, one at a time, load average 0.2–0.7.
+
+**Transient memory.**
+- A log replay keeps one scratch continuation solver per boundary state: the same footprint as the search's own evaluator.
+  - Leduc d4: 263 KB materialized, 139 KB procedural.
+  - LD6 d4: 35.8 MB materialized, 1.8 MB procedural.
+- The accumulators of different boundary states are independent, so a state-by-state replay would hold one solver at a time (not implemented). That would be a constant-factor change.
+- The deployed output itself is still Θ(rows below) unless deployment is query-time.
+
+**Accounting of all state the reference rule keeps (fixed game):**
+- **Last continuation per boundary state, Θ(rows below).** The reuse rule must keep the last continuation policy of every boundary state in order to re-evaluate it at the next ranges. This is exactly the oracle's size, independent of whether the oracle is kept.
+  - The implementation keeps all four PDCFR+ tables per state (current, regret, average and innovation) plus the oracle: 5× the oracle, 746 KB vs 149 KB in LD6. Only the last policy (one table) is needed for reuse.
+  - **Dropping the oracle (R1 or R2) therefore saves at best one of two tables (last continuation plus oracle): a factor ≤ 2, constant.**
+- **Replay log, Θ(R × Σ boundary types × (1 + fresh-solve share)) × 8 B.** It grows linearly and without bound in R: 0.2–6.5 KB per round here.
+  - It is smaller than the oracle only while R < rows below × width ÷ (2 × boundary types × (1 + f)). That holds below ≈ 29 rounds in LD6 d4 and never beyond R = 16 in KP or Leduc.
+  - At 1,024 rounds the log is 186–2,215× the oracle and 42–229× the **full-depth** strategic tables.
+  - **This is not a saving. Memory is moved from Θ(rows below) into Θ(R × boundary types).**
+- **Evaluator checkpoint.** It contains the log, so a resumable R1 search carries the log as well (2.3–2,451× the oracle).
+- **R2, re-run.** It adds zero stored bytes beyond the search's own state, which already contains the Θ(rows below) last continuations. Deployment costs a full search: 0.65–2.4 s here, against 0 for reading the oracle.
+  - Query-time cuts the transient accumulator to the queried states (96 B to 75 KiB) but still costs a full search per query.
+  - Checkpointing every K rounds trades time for memory (R/K checkpoints, each Θ(rows below)). It does not beat the oracle.
+
+**S5a findings.**
+- **Exact historical replay is feasible and bitwise.** The dependency chain of reused continuations is the only non-obvious provenance; it needs one solve index per accumulation event.
+- **It is not a memory reduction for this search.**
+  - The log grows linearly in rounds and exceeds the oracle after 16–29 rounds in every game measured.
+  - The deterministic re-run stores nothing, but it pays the whole search per deployment or query.
+  - In both cases the search itself must already hold Θ(rows below) last continuations for its reuse rule.
+- **Constant-factor savings only:** dropping the oracle table (≤ 2× on the minimal per-state state), and a state-by-state replay of the transient solvers. **No asymptotic saving.**
+
+### S5b. Compact strategic commitments (`compact_commitments.py`, `commitment_witnesses.py`, `s5b/witnesses.json`)
+
+**Question.** Can the continuation below each boundary state be reconstructed from compact constraints, one scalar per opponent type, instead of from the Θ(rows below) oracle? We use exact LP witnesses at the deployed prefix. The fixed reference rule is used throughout: 1,024 rounds for KP and Leduc, 32 for LD6.
+
+**Commitment.** At boundary state b, for defender r and opponent d = 1 − r, the commitment is the opponent's typed counterfactual best-response value:
+
+CFV_b(c) = Σ BR_d(j) over d's entry information sets j at or below b of private type c, plus the terminals below b that d reaches with its last own sequence above b.
+
+Here d's own reach is excluded, while chance and r's complete-profile realization are included.
+- **Monotonicity.** d's global best response is a maximum over d's trunk strategies of a function that is non-decreasing in every CFV_b(c). Any continuation with CFV_b(c) ≤ U_b(c) for all (b, c) therefore yields d a best response no larger than the trunk best response with U in place of the values.
+- **Checked exactly.** `trunk_best_response` with the exact values reproduces `best_responses` to 1e-13 on KP3 d1, Leduc d2 and Leduc d4 (test).
+
+**Theory: whose trunk is fixed.**
+- **Burch, Johanson and Bowling (CFR-D re-solving).** They store the opponent's counterfactual values against a strategy σ and re-solve the subgame under a gadget. The guarantee is relative to σ with σ's trunk held fixed.
+- **Moravčík et al. (DeepStack, continual re-solving).** The trunk is the history actually played. The opponent values are those of the previous re-solve, enforced by the gadget, and the error is the sum of the value and re-solve errors.
+- **Brown and Sandholm (safe and nested subgame solving).** They use reach and max-margin gadgets. Safety is per opponent type at the subgame root, relative to a blueprint whose trunk and values are fixed.
+- **Our alternating trajectory.** The trunk moves every round, and every nested solve is an equilibrium for that round's ranges only. The deployed object is the realization-weighted average over rounds, so the fixed-trunk guarantee applies only after the run, to the deployed trunk with the oracle's values. Two commitments follow:
+  - **Exact (fixed trunk).** U = CFV of the oracle, computed once from the oracle after the run and then stored as Θ(boundary types). Guarantee: BR_d(reconstruction) ≤ BR_d(oracle) for each seat.
+  - **Running bound (moving trunk, `SearchConfig::commitments`).** At each accumulation event, d's typed values against the continuation used, with r's raw range, are averaged with exactly the oracle's fade. The values are linear in r's realization, so this average is ≥ the values against the averaged continuation (convexity of the max), with equality after one round (tested).
+    - It is Θ(boundary types) online and **never needs the oracle**.
+    - Its guarantee is relative to the bound only: BR_d(reconstruction) ≤ `cert`_d, the exact trunk best response with U in place of the values. `cert` is ≥ the oracle's best response.
+
+**Witnesses** (both seats, every boundary state, trunk = deployed prefix):
+- **Max-margin LP.** Minimize ε subject to CFV_b(c) − U_b(c) ≤ ε. Variables: r's sequence form below b anchored at the trunk, and d's best-response values. The constraint rows are normalized by r's entry mass, which leaves r's rows uniform when the mass is zero.
+- **Control 1: S2 re-solve** at the deployed ranges.
+- **Control 2: the trunk-conditioned global LP.** For each seat, the exact minimum of d's global best response over all of the seat's rows below the horizon. It uses D2 minimax and needs no commitment, but it is one LP over the whole game below the horizon.
+
+**Exploitability** (milli-units; Leduc in mBB; exact):
+
+| Game, cut | Rows below | Oracle bytes | Commitment bytes | Oracle | Re-solve (S2) | Gadget, exact CFVs | Gadget, running bound | Running certificate | Trunk-conditioned LP | LP time, all states |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| KP3 d1 | 9 | 144 B | 128 B | 3.56 | 84.6 | 2.02 | 2.02 | 4.81 | 1.22 | 0.01 s |
+| KP13 d1 | 39 | 624 B | 448 B | 1.16 | 19.9 | 1.13 | 1.13 | 2.78 | 0.66 | 0.01 s |
+| KP13 d2 | 13 | 208 B | 224 B | 0.79 | 7.01 | 0.79 | 0.79 | 1.99 | 0.79 | 0.003 s |
+| Leduc d2 | 279 | 6.5 KiB | 512 B | 4.91 | 9.39 | 3.24 | 3.61 | 5.87 | 1.08 | 0.06 s |
+| Leduc round | 270 | 6.3 KiB | 960 B | 6.01 | 19.4 | 5.06 | 5.42 | 7.23 | 2.06 | 0.08 s |
+| Leduc d4 | 198 | 4.6 KiB | 1.7 KiB | 20.3 | 294 | 17.0 | 16.8 | 21.6 | 11.1 | 0.13 s |
+| Leduc d5 | 117 | 2.7 KiB | 1.5 KiB | 14.9 | 276 | 13.9 | 13.9 | 15.2 | 8.32 | 0.11 s |
+| LD6 d2 | 3,228 | 151 KiB | 560 B | 4.743 | 4.629 | 4.738 | 4.738 | 4.743 | 4.594 | 0.98 s |
+| LD6 d4 | 3,108 | 146 KiB | 3.4 KiB | 4.683 | 4.682 | 4.682 | 4.682 | 4.683 | 4.682 | 0.86 s |
+
+**Per-type checks** (exact typed values recomputed from each assembled profile):
+- **Gadget with exact values.**
+  - The excess over the commitment is ≤ 2.2e-16 absolute and ≤ 3.2e-16 relative to the entry mass in every row.
+  - Each seat's best response is ≤ the oracle's.
+  - Exploitability is lower than the oracle in all 9 rows: by 1.1e-8 (KP13 d2) to 34% (Leduc d2, 4.91 → 3.24 mBB).
+- **Gadget with the running bound.**
+  - The excess over its bound is ≤ 2.3e-15.
+  - Exploitability is ≤ the certificate in all rows.
+  - Here it is also ≤ the oracle in all 9 rows. **This is not guaranteed:** the certificate exceeds the oracle by 0.3–1.6 milli-units in KP and Leduc.
+- **Running-bound looseness** (bound − exact value against the oracle):
+  - minimum ≥ −2.3e-15, as an upper bound should be;
+  - maximum 6.5e-4 to 2.5e-3 (KP), 6.7e-4 to 8.9e-3 (Leduc), 1.4e-4 (LD6 d2), and 2.6e-18 on LD6 d4 (tight at 32 rounds).
+- **Re-solve (S2) is not safe per type.** Its typed values exceed the oracle's by up to 0.17 (KP3), 0.20 (Leduc d5) and 1.5e-3 (LD6 d4).
+- **The trunk-conditioned LP is not per-type safe either.** It exceeds the oracle's typed values by 1.5e-3 to 7.7e-2 and redistributes value across types, yet it has the lowest exploitability everywhere because it optimizes the global best response directly.
+
+**Controls.**
+- **Zero range.** (state, seat) pairs where the defender never enters: 1 of 4 (KP3), 1 of 4 (KP13 d1), 1 of 2 (KP13 d2), 6 of 54 (Leduc d4), 12 of 48 (Leduc d5).
+  - There all typed values are zero for any continuation, so the LP is skipped and the rows are uniform; the exact check covers them.
+  - LD6 d4 has one tiny-mass pair (< 1e-6).
+- **Tiny-range probe.** The same LP is solved at the range × 1e-9.
+  - Normalized by the entry mass, the excess is ≤ 8.9e-11 relative.
+  - Unnormalized, HiGHS's absolute tolerances let the per-type excess reach 1.5e-2 to 0.47 of the mass (KP13 to Leduc d5; KP3 is unaffected).
+  - **A per-type statement at tiny ranges therefore needs normalization or an exact post-check;** every number above is post-checked.
+- **Forced-entry deterrence.** Margins below are best-response-continuation / deviator-forced, in BB:
+
+  | Leduc d5 (obs 50 and 53 are boundary states) | obs 50 | obs 53 |
+  | --- | ---: | ---: |
+  | Oracle | +0.018 | −0.034 |
+  | Re-solve | **+0.564 / +0.564, gain 12.5 mBB** | **+0.240** |
+  | Gadget, exact | **−0.015** | −0.078 |
+  | Gadget, running | **−0.042** | −0.116 |
+
+  - **Leduc d5.** The re-solve reproduces the S2 failure, while both gadgets deter both deviations.
+  - **Leduc d2, round and d4** (obs 50 and 53 lie inside a continuation). The gadgets turn every margin into indifference (|margin| ≤ 1e-13). This loses the oracle's strict deterrence where it had it (d2: −0.023 and −0.125), and **repairs** the oracle's broken obs 50 at d4 (+0.043 → 0). The root constraints do not control interior margins.
+  - **LD6 obs 2** is deterred by every witness: −0.027 (oracle) and −0.033 (gadgets, at d2).
+  - **The trunk LP** makes every Leduc margin exactly indifferent.
+
+**Instrumentation and cost.**
+- Trajectories are bitwise unchanged with the running bound on (all 9 runs and a test); it travels in the checkpoint (resume test), and replay stays bitwise.
+- Cost: one typed best-response pass per accumulation event. Repeated single-core minima: +8% (Leduc round, 2.18 → 2.37 s) and +38% (LD6 d4, 0.48 → 0.66 s). Load average 0.3–0.5.
+- The LPs at deployment take ≤ 1 s for all LD6 states and both seats; the largest LP has 2,893 variables (LD6 d2).
+
+**Storage, labelled.**
+- **The commitment is Θ(Σ_b boundary types).** It is 128 B to 3.4 KiB here, against the oracle's Θ(rows below): 13× smaller (Leduc d2), 42× (LD6 d4) and 277× (LD6 d2), but the same size in KP, where boundary types ≈ rows below.
+- **This is an asymptotic saving in the stored deployment artifact** when subgames are large compared with their roots.
+  - The gadget re-solve at deployment is transient Θ(rows below one state) plus LP time.
+  - The exact-value commitment still needs the oracle once, at the end of the run.
+  - The running bound needs no oracle at any time.
+- **It is not by itself a saving in search memory.** The reuse rule still holds the last continuation per state (S5a); see S5c.
+
+**S5b findings.**
+- **Yes, at the deployed prefix.** With the trunk held fixed, max-margin LPs under one scalar per opponent type reconstruct continuations that meet the commitment per type, to ≤ 1e-15 after an exact check. They are never more exploitable than the oracle (exact values, by monotonicity), and in these runs they are less exploitable.
+- **The running bound removes the oracle entirely.** Its guarantee is relative to the bound, which is loose by up to 1.6 milli-units of certificate in Leduc and tight in LD6. The fixed-trunk safety of Burch et al. or Brown and Sandholm does not transfer to the moving trunk; convexity gives only an upper bound.
+- **Per-type root constraints do not preserve interior deterrence.**
+  - Strict margins collapse to indifference.
+  - At boundary states the gadgets deter where the re-solve fails (Leduc d5).
+- **Naive re-solve remains unsafe** (S2): it violates the commitments by up to 0.2 per type and is 1.9–24× more exploitable in KP and Leduc. In LD6 it is within 2.5% of the oracle.
+- **The trunk-conditioned global LP is the best witness in exploitability,** but it is not decomposed by boundary state and is not per-type safe.
+
+### S5c. Scaling assessment: does any reconstruction change asymptotic memory? (`scaling_assessment.py`, `s5c/scaling.json`)
+
+**Notation.**
+- **Row counts:** N rows in total, P prefix rows, B = N − P rows below the horizon, S boundary states, T = Σ_b (types₀ + types₁), max_b = the rows below the largest boundary state, w the width, R outer rounds.
+- **Byte counts are native and in doubles.** The PDCFR+ state is 4 tables. A fresh nested solve cold-starts its tables (S4 code), so the nested iteration count changes time, never memory.
+
+**Stored bytes as functions of rows and rounds.** Measured where marked; the minimal variants are accounted from measured counts.
+
+| Option | Persistent bytes | Grows with R? | Deployment cost | Label vs full depth 4Nw |
+| --- | --- | --- | --- | --- |
+| Full depth (reference) | 4Nw | no | none | – |
+| S2–S4 as implemented (oracle, reuse; measured) | 4Pw + 4Bw (solver tables) + Bw (last policies) + Bw (oracle) | no | read | **worse** (×1.08–1.44) |
+| Minimal with oracle and reuse | 4Pw + Bw (last policy, needed by reuse) + Bw (oracle) | no | read | constant factor (≈ 2× at most: 4N / (4P + 2B)) |
+| Drop the oracle: R1 log replay (S5a) | 4Pw + Bw + ≈ 8·R·(T/2)·(2 + f) | **linearly** | re-run the logged solves | **not a saving**: Θ(N + R·T); exceeds the oracle after 16–29 rounds |
+| Drop the oracle: R2 re-run (S5a) | 4Pw + Bw | no | the whole search, per deployment | constant factor (one table) |
+| Query-time deployment (S5a) | unchanged | no | re-run; accumulator Θ(rows of the queried state) | asymptotic in the **output** only |
+| One boundary solver at a time (accounted) | 4·max_b·w transient instead of 4Bw | no | – | constant factor in these games (max_b/B = 0.07–1.0) |
+| Exact-value commitment (S5b) | stored artifact 8(T + 2S) | no | one LP per state, transient Θ(max_b) | **asymptotic in the stored artifact**, but needs the oracle once (Θ(N) during the run) |
+| Running commitment + always-solve + one state at a time (S5b) | 4Pw + 8(T + 2S); transient 5·max_b·w | no | LP per state | **the only option with asymptotically smaller search memory**: Θ(P + T + max_b) vs Θ(N) |
+
+**Measured per game** (bytes; full table in `s5/report.md`):
+
+| Game, cut | N / P / B | S / T / max_b | Full depth | As implemented | Minimal with oracle and reuse | Always-solve + commitment: persistent + transient | Full ÷ peak |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| KP3 d1 | 12 / 3 / 9 | 2 / 12 / 6 | 864 | 1.1 KiB | 504 | 344 + 480 | 1.05 |
+| KP13 d1 | 52 / 13 / 39 | 2 / 52 / 26 | 3.7 KiB | 4.6 KiB | 2.1 KiB | 1.4 + 2.0 KiB | 1.08 |
+| KP13 d2 | 52 / 39 / 13 | 1 / 26 / 13 | 3.7 KiB | 4.0 KiB | 3.1 KiB | 3.0 + 1.0 KiB | 0.92 |
+| Leduc d2 | 288 / 9 / 279 | 8 / 48 / 114 | 29.2 KiB | 40.1 KiB | 14.0 KiB | 1.4 + 13.4 KiB | 1.98 |
+| Leduc round | 288 / 18 / 270 | 15 / 90 / 18 | 29.2 KiB | 39.8 KiB | 14.5 KiB | 2.8 + 2.1 KiB | **6.0** |
+| Leduc d4 | 288 / 90 / 198 | 27 / 162 / 18 | 29.2 KiB | 37.0 KiB | 18.4 KiB | 10.8 + 2.1 KiB | 2.26 |
+| Leduc d5 | 288 / 171 / 117 | 24 / 144 / 9 | 29.2 KiB | 33.8 KiB | 22.9 KiB | 18.9 + 1.1 KiB | 1.47 |
+| LD6 d1 | 3,240 / 6 / 3,234 | 6 / 42 / 2,293 | 633 KiB | 911 KiB | 304 KiB | 1.6 + 537 KiB | 1.17 |
+| LD6 d2 | 3,240 / 12 / 3,228 | 5 / 60 / 2,292 | 633 KiB | 910 KiB | 305 KiB | 2.9 + 537 KiB | 1.17 |
+| LD6 d4 | 3,240 / 132 / 3,108 | 10 / 420 / 1,608 | 633 KiB | 900 KiB | 317 KiB | 29.2 + 377 KiB | 1.56 |
+
+**Topology is separate (a representation choice, not averaging).** The evaluator's topology is Θ(histories below) when materialized (LD6 24.8 MiB) and Θ(rows) when procedural (183–383 KiB).
+
+**Cost and guarantee of the asymptotic option** (always-solve with the running commitment vs the fixed reference rule; exploitability in milli-units; single core, one run at a time, load 0.2–0.7):
+
+| Game, cut | Always ÷ fixed histories | Seconds always / fixed | Fixed: oracle / gadget-run / certificate | Always: oracle / gadget-run / certificate |
+| --- | ---: | ---: | --- | --- |
+| KP3 d1 (1,024 rounds) | 36.9 | 0.17 / 0.005 | 3.56 / 2.02 / 4.81 | 2.39 / 2.39 / 2.92 |
+| KP13 d1 | 32.1 | 2.51 / 0.08 | 1.16 / 1.13 / 2.78 | 2.00 / 2.00 / 2.42 |
+| Leduc d2 | 4.8 | 14.0 / 2.78 | 4.91 / 3.61 / 5.87 | 5.68 / 5.20 / 6.05 |
+| Leduc round | 4.9 | 12.9 / 2.50 | 6.01 / 5.42 / 7.23 | 6.31 / 5.85 / 6.80 |
+| Leduc d4 | 7.2 | 11.6 / 1.86 | 20.3 / 16.8 / 21.6 | 23.7 / 18.8 / 25.4 |
+| LD6 d4 (32 rounds) | 14.6 | 10.3 / 0.73 | 4.683 / 4.682 / 4.683 | 5.155 / 5.155 / 5.155 |
+
+**S5c findings.**
+- **Every reconstruction that keeps the reuse rule stays Θ(N).** Reuse must hold the last continuation per boundary state (Bw), which is exactly the oracle's size. Dropping the oracle (R1 or R2) is therefore at best a constant factor (≤ 2× on the minimal state). The R1 log shifts memory into Θ(R·T), which grows without bound; R2 shifts it into time, a full search per deployment.
+- **The one asymptotic change** is the running commitment with always-solve, one boundary solver at a time and gadget LPs at deployment: persistent Θ(P + T), peak Θ(P + T + max_b).
+  - **Measured, it is only a constant factor in these games.** Full ÷ peak is 0.92–1.08 (KP), 1.47–6.0 (Leduc) and 1.17–1.56 (LD6), because one boundary subtree holds 50–71% of LD6's rows (max_b ≈ 0.7·B at d1 and d2) and T ≈ B in KP. It would become asymptotic only in game families where max_b/N → 0 and T/N → 0, such as many balanced public subtrees, the Leduc round cut being the closest case here (6×).
+  - **It costs 4.8–37× the search work** of the fixed rule.
+  - **Its guarantee is relative to its own certificate** (2.42–25.4 milli-units), not to any oracle.
+  - **Its gadget deployment is mixed against the fixed rule's oracle:** better in KP3, Leduc round and d4, and worse in KP13 d1 (+72%), Leduc d2 (+6%) and LD6 d4 (+10%).
+- **The exact-value commitment shrinks the stored deployment artifact asymptotically,** to Θ(T): 1.8–13× smaller than the oracle in Leduc and 42–277× in LD6. It does not shrink the search, which needs the oracle at the end.
+- **Bytes do not depend on the nested iteration count.** Only the R1 log depends on R.
+
+### S5 conclusion
+
+- **Instrumentation (S5-0).** The fixed reference rule uses an exhausted continuation in only 6 of 55,296 evaluations. The S3c continuation rule uses one in 9–32% of evaluations.
+- **Replay (S5a).** Exact replay is bitwise but does not reduce memory. The log grows Θ(R·T), and the re-run trades memory for a full search per deployment.
+- **Commitments (S5b).** One scalar per opponent type and boundary state is enough to reconstruct, by exact LP at the deployed prefix, a continuation that is per-type no worse than the oracle and here less exploitable.
+  - The fixed-trunk guarantee needs the oracle's values.
+  - The oracle-free running bound is certified only by itself.
+  - Interior deterrence becomes indifference.
+- **Scaling (S5c).** Any rule that reuses continuations keeps Θ(rows below) per-state policies, so every saving is constant-factor except the running commitment with always-solve. That option has persistent Θ(P + T) and peak Θ(P + T + max_b), costs 4.8–37× the work, and in KP, Leduc and LD6 is still only a 0.9–6× constant factor, because single boundary subtrees are large.
+
 ## Reproduce
 
 ```bash
@@ -956,6 +1235,12 @@ python training/report_selective_search.py "$out/s2s3"   # s3-report.md
 bash training/run_native_search.sh "$out" s4      # S4: adaptive budgets, LD6 d4, typed-error audit (~30 min)
 python training/report_native_search_s4.py "$out/s4"
 (cd training && python -m unittest test_adaptive_budget)
+bash training/run_native_search.sh "$out" s5-0    # S5-0 instrumentation re-run of the S4 reference rows
+bash training/run_native_search.sh "$out" s5a     # S5a replay parity, storage and time scaling (~2 min)
+bash training/run_native_search.sh "$out" s5b     # S5b compact commitments, LP witnesses, deterrence controls (~5 min)
+bash training/run_native_search.sh "$out" s5c     # S5c memory accounting, always-solve + commitment option (~2 min)
+python training/report_native_search_s5.py "$out"        # s5/report.md
+(cd training && python -m unittest test_s5)
 ```
 
 **Single runs.** For example: `python training/run_native_search.py --game leduc --horizon d4 --boundary nested --nested-iterations 256 --rounds 1024 --output /tmp/x.jsonl`. Deepening ladders use `--horizon d2,d4,full --reuse compatible --rounds 128`.

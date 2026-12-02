@@ -216,6 +216,17 @@ public:
         }
     }
 
+    // S5a: the complete-strategy average with the continuation recomputed from the replay log.
+    bool stitch_replay(double* out) {
+        if constexpr (requires { evaluator_.replay_deploy(out, deploy_); }) {
+            stitch_prefix(true, out);
+            evaluator_.replay_deploy(out, replay_);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     // ---------------------------------------------------------------- state and provenance
     // Global layout: inactive rows hold the blueprint policy, zero regrets/averages/innovations, clock 0.
     void export_state(double* current, double* regret, double* average, double* innovation, std::int64_t* clock) const {
@@ -364,6 +375,7 @@ public:
     const Work& work() const noexcept { return work_; }
     Work& mutable_work() noexcept { return work_; }
     const Work& deploy_work() const noexcept { return deploy_; }
+    const Work& replay_work() const noexcept { return replay_; }
     const std::vector<double>& blueprint() const noexcept { return blueprint_; }
     std::span<const double> ranges(int s) const noexcept { return range_[s]; }
     std::span<const double> masses(int s) const noexcept { return mass_[s]; }
@@ -375,6 +387,7 @@ public:
         std::size_t topology, strategic, working, evaluator_topology, evaluator_strategic, evaluator_working;
         std::size_t continuation_average;  // ORACLE: materialized continuation average (part of evaluator_strategic)
         std::size_t blueprint;             // blueprint array (rows x width); implicit, i.e. 0, when uniform
+        std::size_t replay_log;            // S5a replay log (persistent when replay deployment is used)
     };
     // Bytes: topology = implicit game representation + prefix forest tables (+ prefix history arrays when
     // materialized); strategic = the prefix optimizer state (four arrays) and clocks; blueprint = the stored
@@ -395,6 +408,7 @@ public:
             m.evaluator_strategic = evaluator_.strategic_bytes();
             m.evaluator_working = evaluator_.scratch_bytes();
             m.continuation_average = evaluator_.continuation_average_bytes();
+            if constexpr (requires { evaluator_.replay_log_bytes(); }) m.replay_log = evaluator_.replay_log_bytes();
         } else {
             m.evaluator_topology = evaluator_.bytes();
         }
@@ -439,7 +453,7 @@ private:
     std::vector<BoundaryResponse> responses_;
     std::uint64_t rows_[2] = {0, 0};
     std::int64_t rounds_ = 0;
-    Work work_, deploy_;
+    Work work_, deploy_, replay_;
 };
 
 }  // namespace negamix::search
