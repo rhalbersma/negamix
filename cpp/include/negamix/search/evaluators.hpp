@@ -99,6 +99,29 @@ struct Work {
     }
 };
 
+// Work counters as a flat vector (checkpoints).
+inline std::vector<double> save_work(const Work& w) {
+    return {static_cast<double>(w.histories), static_cast<double>(w.setup_histories), static_cast<double>(w.rows_updated),
+            static_cast<double>(w.seat_updates), static_cast<double>(w.boundary_calls), static_cast<double>(w.boundary_requests),
+            static_cast<double>(w.boundary_histories), static_cast<double>(w.boundary_max_batch), static_cast<double>(w.cache_hits),
+            static_cast<double>(w.continuation_histories), static_cast<double>(w.nested_solves),
+            static_cast<double>(w.nested_iterations), static_cast<double>(w.nested_histories),
+            static_cast<double>(w.nested_rows_updated), static_cast<double>(w.nested_unreached), w.nested_gap_max,
+            w.nested_gap_sum, w.nested_gap_last};
+}
+inline Work load_work(const double* v) {
+    Work w;
+    auto u = [](double x) { return static_cast<std::uint64_t>(x); };
+    w.histories = u(v[0]); w.setup_histories = u(v[1]); w.rows_updated = u(v[2]); w.seat_updates = u(v[3]);
+    w.boundary_calls = u(v[4]); w.boundary_requests = u(v[5]); w.boundary_histories = u(v[6]);
+    w.boundary_max_batch = u(v[7]); w.cache_hits = u(v[8]); w.continuation_histories = u(v[9]);
+    w.nested_solves = u(v[10]); w.nested_iterations = u(v[11]); w.nested_histories = u(v[12]);
+    w.nested_rows_updated = u(v[13]); w.nested_unreached = u(v[14]); w.nested_gap_max = v[15];
+    w.nested_gap_sum = v[16]; w.nested_gap_last = v[17];
+    return w;
+}
+inline constexpr std::size_t work_size = 18;
+
 struct SearchConfig {
     int nested_iterations = 256;   // nested PDCFR+ iterations per solve (maximum with a tolerance)
     double nested_tolerance = 0.;  // stop when the conditional saddle gap <= tolerance (0: fixed budget)
@@ -311,20 +334,69 @@ public:
     double gap() const noexcept { return gap_; }
     int iterations() const noexcept { return iterations_; }
 
-    // CFR-D style accumulation: add this solve's policy for `seat`'s rows with realization weights
-    // x_seat[entry type] * (continuation own reach) and the PDCFR+ average fade of the outer round.
+    // Complete-strategy averaging (CFR-D style, the primary deployment): add this solve's policy for
+    // `seat`'s rows with realization weights x_seat(I) = own reach of I under the complete profile of the
+    // update (the type's entry reach `range[entry type]`, then the solve's continuation policy along the own
+    // sequence), with the PDCFR+ average fade of the outer round:
+    //     A(I, a) <- fade * A(I, a) + sigma_sub(a | I) * x_seat(I).
+    // The product is formed along the global parent chain in the same order as a brute-force complete-profile
+    // average, so the two agree bitwise. Zero weight contributes exactly zero; rows whose total weight stays
+    // zero deploy uniformly (normalize_policy, the convention of #67/#73 for unobserved rows) and have zero
+    // own reach under the averaged profile, so their behaviour cannot affect any payoff.
     void accumulate(int seat, double fade, const double* range) {
         if (accumulated_.empty()) accumulated_.assign(forest_.rows() * w(), 0.);
-        own_reach(forest_.parents(), policy_.data(), w(), own_.data());
         const auto& seats = forest_.seats();
+        const auto& parents = forest_.parents();
         const auto& entry = forest_.entry_type();
         for (std::size_t i = 0; i < forest_.rows(); ++i) {
             if (seats[i] != seat) continue;
-            const double x = range[entry[i]] * own_[i];
+            const Sequence s = parents[i];
+            own_[i] = s.info >= 0 ? own_[static_cast<std::size_t>(s.info)] *
+                                        policy_[static_cast<std::size_t>(s.info) * w() + static_cast<std::size_t>(s.action)]
+                                  : range[entry[i]];
             for (std::size_t a = 0; a < w(); ++a)
-                accumulated_[i * w() + a] = fade * accumulated_[i * w() + a] + policy_[i * w() + a] * x;
+                accumulated_[i * w() + a] = fade * accumulated_[i * w() + a] + policy_[i * w() + a] * own_[i];
         }
     }
+
+    // Accumulated numerators into a global array (rows of this forest), marking those rows.
+    void accumulated_global(double* global, std::uint8_t* mask) const {
+        for (std::size_t i = 0; i < forest_.rows(); ++i) {
+            const auto g = static_cast<std::size_t>(forest_.global_of()[i]);
+            mask[g] = 1;
+            for (std::size_t a = 0; a < w(); ++a) global[g * w() + a] = accumulated_.empty() ? 0. : accumulated_[i * w() + a];
+        }
+    }
+
+    // Checkpoint: everything that determines later results (accumulator, last solve's outputs).
+    void save(std::vector<double>& out) const {
+        const std::size_t n = forest_.rows() * w();
+        out.push_back(static_cast<double>(iterations_));
+        out.push_back(gap_);
+        out.push_back(accumulated_.empty() ? 0. : 1.);
+        for (std::size_t k = 0; k < n; ++k) out.push_back(accumulated_.empty() ? 0. : accumulated_[k]);
+        out.insert(out.end(), policy_.begin(), policy_.end());
+        for (int s = 0; s < 2; ++s)
+            for (const auto* v : {&values_[s], &best_[s], &mass_[s], &range_[s]}) out.insert(out.end(), v->begin(), v->end());
+    }
+    const double* load(const double* in) {
+        const std::size_t n = forest_.rows() * w();
+        iterations_ = static_cast<int>(*in++);
+        gap_ = *in++;
+        const bool present = *in++ != 0.;
+        if (present) accumulated_.assign(in, in + n);
+        else accumulated_.clear();
+        in += n;
+        std::copy_n(in, n, policy_.begin());
+        in += n;
+        for (int s = 0; s < 2; ++s)
+            for (auto* v : {&values_[s], &best_[s], &mass_[s], &range_[s]}) {
+                std::copy_n(in, v->size(), v->begin());
+                in += v->size();
+            }
+        return in;
+    }
+    std::size_t continuation_average_bytes() const noexcept { return forest_.rows() * w() * sizeof(double); }
 
     // Write the normalized accumulated (CFR-D) continuation into a global profile.
     void deploy_accumulated(double* global) {
@@ -342,7 +414,7 @@ public:
     }
 
     std::size_t topology_bytes() const noexcept { return forest_.bytes() + backup_.topology_bytes(); }
-    std::size_t strategic_bytes() const noexcept { return table_.bytes() + accumulated_.capacity() * sizeof(double); }
+    std::size_t strategic_bytes() const noexcept { return table_.bytes() + continuation_average_bytes(); }
     std::size_t scratch_bytes() const noexcept {
         std::size_t b = (q_.capacity() + weighted_.capacity() + policy_.capacity() + own_.capacity() + entry_.capacity()) *
                         sizeof(double) + backup_.scratch_bytes();
@@ -435,6 +507,45 @@ public:
 
     void deploy_accumulated(double* global) {
         for (auto& s : solvers_) s->deploy_accumulated(global);
+    }
+
+    void accumulated_global(double* global, std::uint8_t* mask) const {
+        for (const auto& s : solvers_) s->accumulated_global(global, mask);
+    }
+
+    // ORACLE storage: a fully materialized continuation average, one [rows x width] table per boundary
+    // state, i.e. every row below the horizon. It is not a bounded-memory construction.
+    std::size_t continuation_average_bytes() const noexcept {
+        std::size_t b = 0;
+        for (const auto& s : solvers_) b += s->continuation_average_bytes();
+        return b;
+    }
+
+    // Checkpoint: accumulators, last solves and the reuse cache (bitwise resume, identical work counts).
+    std::vector<double> save() const {
+        std::vector<double> out;
+        for (std::size_t k = 0; k < solvers_.size(); ++k) {
+            solvers_[k]->save(out);
+            out.push_back(cache_[k].valid ? 1. : 0.);
+            for (int s = 0; s < 2; ++s) {
+                const auto t = static_cast<std::size_t>(solvers_[k]->state().types[s]);
+                for (std::size_t j = 0; j < t; ++j) out.push_back(cache_[k].valid ? cache_[k].range[s][j] : 0.);
+            }
+        }
+        return out;
+    }
+    void load(const double* in, std::size_t size) {
+        const double* begin = in;
+        for (std::size_t k = 0; k < solvers_.size(); ++k) {
+            in = solvers_[k]->load(in);
+            cache_[k].valid = *in++ != 0.;
+            for (int s = 0; s < 2; ++s) {
+                const auto t = static_cast<std::size_t>(solvers_[k]->state().types[s]);
+                cache_[k].range[s].assign(in, in + t);
+                in += t;
+            }
+        }
+        if (static_cast<std::size_t>(in - begin) != size) throw std::invalid_argument("evaluator checkpoint has the wrong size");
     }
 
     const ContinuationSolver<R, M>& solver(std::size_t b) const { return *solvers_[b]; }

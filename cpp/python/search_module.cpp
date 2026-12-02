@@ -125,7 +125,8 @@ struct AnySearch {
     virtual Array stitch(bool average) = 0;
     virtual py::object stitch_accumulated() = 0;
     virtual py::dict state() = 0;
-    virtual void set_state(const Array&, const Array&, const Array&, const Array&, const Int64&, std::int64_t) = 0;
+    virtual void set_state(const Array&, const Array&, const Array&, const Array&, const Int64&, std::int64_t,
+                           const std::optional<Array>&, const std::optional<Array>&) = 0;
     virtual py::array_t<std::int32_t> transfer(AnySearch& old, const std::string& mode) = 0;
     virtual py::dict work() = 0;
     virtual py::dict deploy_work() = 0;
@@ -239,15 +240,29 @@ struct SearchImpl final : AnySearch {
         out["innovation"] = d;
         out["clock"] = clock;
         out["rounds"] = solver.rounds();
+        const auto ev = solver.evaluator_state();
+        const auto wk = solver.work_state();
+        out["evaluator"] = numpy(ev.data(), {static_cast<py::ssize_t>(ev.size())});
+        out["work"] = numpy(wk.data(), {static_cast<py::ssize_t>(wk.size())});
+        Array cont({n(), w()});
+        std::fill_n(cont.mutable_data(), n() * w(), 0.);
+        std::vector<std::uint8_t> mask(n(), 0);
+        solver.continuation_average(cont.mutable_data(), mask.data());
+        py::array_t<bool> cm(static_cast<py::ssize_t>(n()));
+        for (std::size_t g = 0; g < n(); ++g) cm.mutable_data()[g] = mask[g] != 0;
+        out["continuation_average"] = cont;
+        out["continuation_mask"] = cm;
         return out;
     }
 
     void set_state(const Array& a, const Array& b, const Array& c, const Array& d, const Int64& clock,
-                   std::int64_t rounds) override {
+                   std::int64_t rounds, const std::optional<Array>& evaluator, const std::optional<Array>& work) override {
         const auto& g = data->game;
         if (static_cast<std::size_t>(clock.size()) != n()) throw std::invalid_argument("clock must have one entry per row");
         solver.import_state(checked(g, a, "current"), checked(g, b, "regret"), checked(g, c, "average"),
                             checked(g, d, "innovation"), clock.data(), rounds);
+        if (evaluator) solver.set_evaluator_state(evaluator->data(), static_cast<std::size_t>(evaluator->size()));
+        if (work) solver.set_work_state(work->data(), static_cast<std::size_t>(work->size()));
     }
 
     py::array_t<std::int32_t> transfer(AnySearch& old, const std::string& mode) override {
@@ -257,19 +272,23 @@ struct SearchImpl final : AnySearch {
         else if (mode == "policy") reuse = Reuse::policy;
         else if (mode == "compatible") reuse = Reuse::compatible;
         else if (mode == "all") reuse = Reuse::all;
-        else throw std::invalid_argument("reuse must be cold, policy, compatible or all");
+        else if (mode == "average") reuse = Reuse::average;
+        else throw std::invalid_argument("reuse must be cold, policy, compatible, all or average");
         py::dict st = old.state();
         py::dict inf = old.info();
         auto active = inf["active"].cast<py::array_t<bool>>();
         auto compatible = inf["compatible"].cast<py::array_t<bool>>();
-        std::vector<std::uint8_t> am(n()), cm(n());
+        auto cmask = st["continuation_mask"].cast<py::array_t<bool>>();
+        std::vector<std::uint8_t> am(n()), cm(n()), km(n());
         for (std::size_t g = 0; g < n(); ++g) {
             am[g] = active.data()[g];
             cm[g] = compatible.data()[g];
+            km[g] = cmask.data()[g];
         }
         const auto carried = solver.transfer_global(
             st["current"].cast<Array>().data(), st["regret"].cast<Array>().data(), st["average"].cast<Array>().data(),
-            st["innovation"].cast<Array>().data(), st["clock"].cast<Int64>().data(), am.data(), cm.data(), reuse);
+            st["innovation"].cast<Array>().data(), st["clock"].cast<Int64>().data(), am.data(), cm.data(), reuse,
+            st["continuation_average"].cast<Array>().data(), km.data(), st["rounds"].cast<std::int64_t>());
         return numpy(carried.data(), {static_cast<py::ssize_t>(carried.size())});
     }
 
@@ -285,6 +304,7 @@ struct SearchImpl final : AnySearch {
         d["evaluator_topology"] = m.evaluator_topology;
         d["evaluator_strategic"] = m.evaluator_strategic;
         d["evaluator_working"] = m.evaluator_working;
+        d["continuation_average"] = m.continuation_average;
         d["game_representation"] = data->game.representation_bytes();
         return d;
     }
@@ -428,8 +448,13 @@ PYBIND11_MODULE(negamix_search, m) {
         .def("stitch", [](Search& s, bool average) { return s.impl().stitch(average); }, py::arg("average") = true)
         .def("stitch_accumulated", [](Search& s) { return s.impl().stitch_accumulated(); })
         .def("state", [](Search& s) { return s.impl().state(); })
-        .def("set_state", [](Search& s, const Array& a, const Array& b, const Array& c, const Array& d, const Int64& clock,
-                             std::int64_t rounds) { s.impl().set_state(a, b, c, d, clock, rounds); })
+        .def("set_state",
+             [](Search& s, const Array& a, const Array& b, const Array& c, const Array& d, const Int64& clock,
+                std::int64_t rounds, const std::optional<Array>& evaluator, const std::optional<Array>& work) {
+                 s.impl().set_state(a, b, c, d, clock, rounds, evaluator, work);
+             },
+             py::arg("current"), py::arg("regret"), py::arg("average"), py::arg("innovation"), py::arg("clock"),
+             py::arg("rounds"), py::arg("evaluator") = py::none(), py::arg("work") = py::none())
         .def("transfer", [](Search& s, Search& old, const std::string& mode) { return s.impl().transfer(old.impl(), mode); })
         .def("work", [](Search& s) { return s.impl().work(); })
         .def("deploy_work", [](Search& s) { return s.impl().deploy_work(); })

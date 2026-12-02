@@ -27,10 +27,14 @@
 
 namespace negamix::search {
 
-// cold / policy / compatible: #67's rules. `all` is a heuristic transfer to a changed problem: it carries
-// regret, average, innovation and clock of every previously active row, including rows whose continuation
-// payoffs changed; it is reported as such and has no convergence guarantee.
-enum class Reuse { cold, policy, compatible, all };
+// cold / policy / compatible: #67's rules. `all` and `average` are heuristic transfers to a changed problem:
+// `all` carries regret, average, innovation and clock of every previously active row, including rows whose
+// continuation payoffs changed. `average` keeps the previous deployed complete-strategy average instead: every
+// newly active row gets the previous average numerator (prefix average, or the continuation accumulator for
+// rows that were below the previous horizon) with its clock (the previous round count for continuation rows),
+// its current policy from the previous current (prefix) or deployed continuation (below the horizon), and zero
+// regret and innovation. Neither has a convergence guarantee; both are reported as heuristic.
+enum class Reuse { cold, policy, compatible, all, average };
 
 template <GameRules R, bool M, RangeEvaluator E>
 class Solver {
@@ -264,19 +268,75 @@ public:
             active[g] = 1;
             compatible[g] = old.forest().changed()[j] == 0;
         }
-        return transfer_global(x.data(), y.data(), z.data(), u.data(), clock.data(), active.data(), compatible.data(), mode);
+        std::vector<double> cont(n, 0.);
+        std::vector<std::uint8_t> mask(game_->rows(), 0);
+        old.continuation_average(cont.data(), mask.data());
+        return transfer_global(x.data(), y.data(), z.data(), u.data(), clock.data(), active.data(), compatible.data(), mode,
+                               cont.data(), mask.data(), old.rounds());
+    }
+
+    // Continuation-average numerators below the horizon (global layout) and their row mask; none for
+    // evaluators without an accumulator.
+    void continuation_average(double* global, std::uint8_t* mask) const {
+        if constexpr (requires { evaluator_.accumulated_global(global, mask); }) evaluator_.accumulated_global(global, mask);
+    }
+
+    // ---------------------------------------------------------------- checkpoints
+    // Evaluator state (continuation accumulators, last solves, reuse cache) and work counters. Together with
+    // export_state / import_state this is the complete state: resuming is bitwise identical to an
+    // uninterrupted run, including stitched profiles and work counts.
+    std::vector<double> evaluator_state() const {
+        if constexpr (requires { evaluator_.save(); }) return evaluator_.save();
+        else return {};
+    }
+    void set_evaluator_state(const double* data, std::size_t size) {
+        if constexpr (requires { evaluator_.load(data, size); }) evaluator_.load(data, size);
+        else if (size != 0) throw std::invalid_argument("this evaluator has no checkpoint state");
+    }
+    std::vector<double> work_state() const {
+        auto a = save_work(work_), b = save_work(deploy_);
+        a.insert(a.end(), b.begin(), b.end());
+        return a;
+    }
+    void set_work_state(const double* data, std::size_t size) {
+        if (size != 2 * work_size) throw std::invalid_argument("work checkpoint has the wrong size");
+        work_ = load_work(data);
+        deploy_ = load_work(data + work_size);
     }
 
     // The same from a previous problem's exported global state and its active and compatible row masks.
     std::vector<std::int32_t> transfer_global(const double* current, const double* regret, const double* average,
                                               const double* innovation, const std::int64_t* clock,
-                                              const std::uint8_t* active, const std::uint8_t* compatible, Reuse mode) {
+                                              const std::uint8_t* active, const std::uint8_t* compatible, Reuse mode,
+                                              const double* continuation = nullptr,
+                                              const std::uint8_t* continuation_mask = nullptr,
+                                              std::int64_t previous_rounds = 0) {
         for (std::size_t g = 0; g < game_->rows(); ++g)
             if (active[g] && forest_.local_of()[g] < 0)
                 throw std::invalid_argument("new horizon does not extend the previous prefix");
         std::vector<std::int32_t> carried;
         if (mode == Reuse::cold) return carried;
         const auto nv = table_.view();
+        if (mode == Reuse::average) {
+            std::vector<double> deployed(w());
+            for (std::size_t i = 0; i < forest_.rows(); ++i) {
+                const auto g = global(i);
+                if (active[g]) {
+                    std::copy_n(current + g * w(), w(), nv.current + i * w());
+                    std::copy_n(average + g * w(), w(), nv.average + i * w());
+                    clock_[i] = clock[g];
+                } else if (continuation_mask && continuation_mask[g]) {
+                    normalize_policy(continuation + g * w(), deployed.data(), forest_.counts().data() + i, 1, w());
+                    std::copy_n(deployed.data(), w(), nv.current + i * w());
+                    std::copy_n(continuation + g * w(), w(), nv.average + i * w());
+                    clock_[i] = previous_rounds;
+                } else {
+                    continue;
+                }
+                carried.push_back(static_cast<std::int32_t>(g));
+            }
+            return carried;
+        }
         for (std::size_t g = 0; g < game_->rows(); ++g) {
             if (!active[g]) continue;
             const auto i = static_cast<std::size_t>(forest_.local_of()[g]);
@@ -312,6 +372,7 @@ public:
 
     struct Memory {
         std::size_t topology, strategic, working, evaluator_topology, evaluator_strategic, evaluator_working;
+        std::size_t continuation_average;  // ORACLE: materialized continuation average (part of evaluator_strategic)
     };
     // Bytes: topology = implicit game representation + prefix forest tables (+ prefix history arrays when
     // materialized); strategic = the prefix optimizer state and clocks (+ blueprint); working = traversal
@@ -329,6 +390,7 @@ public:
             m.evaluator_topology = evaluator_.topology_bytes();
             m.evaluator_strategic = evaluator_.strategic_bytes();
             m.evaluator_working = evaluator_.scratch_bytes();
+            m.continuation_average = evaluator_.continuation_average_bytes();
         } else {
             m.evaluator_topology = evaluator_.bytes();
         }

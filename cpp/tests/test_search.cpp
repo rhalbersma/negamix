@@ -37,6 +37,100 @@ bool same_state(const S1& a, const S2& b) {
     return true;
 }
 
+
+template <class S>
+bool same_work(const S& a, const S& b) {
+    const auto x = a.work_state(), y = b.work_state();
+    return bitwise_equal(x, y);
+}
+
+// Exact continuation of the same problem: uninterrupted 2N rounds = N rounds, full checkpoint (strategic arrays,
+// clocks, rounds, evaluator accumulators and last solves, work counters), fresh object, N rounds. Bitwise in
+// strategic state, both stitched deployments and work counts.
+template <class S, class R>
+bool resume_parity(const ImplicitGame<R>& game, const Horizon& horizon, const std::vector<double>& bp, SearchConfig cfg,
+                   int rounds) {
+    const std::size_t n = game.rows() * static_cast<std::size_t>(game.width());
+    S a(game, horizon, bp, cfg);
+    a.advance(rounds);
+    S half(game, horizon, bp, cfg);
+    half.advance(rounds / 2);
+    std::vector<double> x(n), y(n), z(n), u(n);
+    std::vector<std::int64_t> clock(game.rows());
+    half.export_state(x.data(), y.data(), z.data(), u.data(), clock.data());
+    const auto ev = half.evaluator_state();
+    const auto wk = half.work_state();
+    S c(game, horizon, bp, cfg);
+    c.import_state(x.data(), y.data(), z.data(), u.data(), clock.data(), half.rounds());
+    c.set_evaluator_state(ev.data(), ev.size());
+    c.set_work_state(wk.data(), wk.size());
+    c.advance(rounds - rounds / 2);
+    if (!same_state(a, c) || !same_work(a, c)) return false;
+    std::vector<double> sa(n), sc(n);
+    a.stitch(true, sa.data());
+    c.stitch(true, sc.data());
+    if (!bitwise_equal(sa, sc)) return false;
+    if (a.stitch_accumulated(sa.data())) {
+        c.stitch_accumulated(sc.data());
+        if (!bitwise_equal(sa, sc)) return false;
+    }
+    return same_work(a, c);
+}
+
+// Complete-strategy averaging = brute-force average of the complete profiles used by the updates: per seat
+// update, the prefix current policy plus each boundary state's continuation solve, own realization reach along
+// the global parent chain, PDCFR+ fade. Bitwise, including zero-range types (random blueprints with exact zeros).
+template <class R>
+void averaging_parity(const R& rules, std::string_view name, Horizon horizon, int rounds, std::uint64_t seed) {
+    ImplicitGame<R> game(rules);
+    const auto w = static_cast<std::size_t>(game.width());
+    const auto bp = seed ? random_policy(game.counts(), w, seed) : uniform(game);
+    SearchConfig cfg;
+    cfg.nested_iterations = 24;
+    Solver<R, false, NestedEquilibrium<R, false>> s(game, horizon, bp, cfg);
+    const auto& f = s.forest();
+    std::vector<double> brute(game.rows() * w, 0.), sigma(game.rows() * w), own(game.rows());
+    Work scratch;
+    std::size_t zero_types = 0;
+    for (int t = 1; t <= rounds; ++t) {
+        s.begin_round();
+        for (int seat = 0; seat < 2; ++seat) {
+            const double* current = s.table().view().current;
+            const auto batch = s.prepare(current, seat);
+            for (const auto& r : batch)
+                for (std::int32_t k = 0; k < r.state->types[seat]; ++k) zero_types += r.range[seat][k] == 0.;
+            s.evaluator().evaluate(batch, s.responses(), scratch);
+            s.evaluator().accumulate(batch, seat, s.rounds());
+            std::copy(bp.begin(), bp.end(), sigma.begin());
+            for (std::size_t i = 0; i < f.rows(); ++i)
+                std::copy_n(current + i * w, w, sigma.data() + static_cast<std::size_t>(f.global_of()[i]) * w);
+            for (std::size_t b = 0; b < s.evaluator().size(); ++b) s.evaluator().solver(b).deploy(sigma.data());
+            const auto& parents = game.parents();
+            for (std::size_t i = 0; i < game.rows(); ++i) {
+                const Sequence q = parents[i];
+                own[i] = q.info >= 0 ? own[static_cast<std::size_t>(q.info)] *
+                                           sigma[static_cast<std::size_t>(q.info) * w + static_cast<std::size_t>(q.action)]
+                                     : 1.;
+            }
+            const double fade = int_power((static_cast<double>(t) - 1.) / static_cast<double>(t), 5);
+            for (std::size_t i = 0; i < game.rows(); ++i) {
+                if (game.seats()[i] != seat) continue;
+                for (std::size_t a = 0; a < w; ++a) brute[i * w + a] = fade * brute[i * w + a] + sigma[i * w + a] * own[i];
+            }
+            s.finish(seat);
+        }
+    }
+    std::vector<double> expect(game.rows() * w), got(game.rows() * w);
+    normalize_policy(brute.data(), expect.data(), game.counts().data(), game.rows(), w);
+    CHECK(s.stitch_accumulated(got.data()));
+    CHECK(bitwise_equal(expect, got));
+    Procedural<R> exact(game);
+    std::printf("%-7s %-6s complete-strategy average = brute force (bitwise), %d rounds, blueprint %s, zero-range "
+                "type entries %zu, exploit %.6g\n",
+                name.data(), horizon.label.c_str(), rounds, seed ? "random with zeros" : "uniform", zero_types,
+                exact.exploit(got.data()));
+}
+
 // Full depth degenerates exactly to the #73 procedural backend at rounds 1, 2, 17 and 64.
 template <class R>
 void full_depth_parity(const R& rules, std::string_view name, std::vector<int> marks) {
@@ -145,20 +239,16 @@ void topology_and_state(const R& rules, std::string_view name, Horizon horizon, 
     }
     Procedural<R> exact(game);
     const double e = exact.exploit(sa.data());
-    // Resume: an exported state continues bitwise (exact continuation of the same problem).
-    Solver<R, false, NestedEquilibrium<R, false>> c(game, horizon, bp, cfg);
     {
-        const std::size_t n = game.rows() * w;
-        std::vector<double> x(n), y(n), z(n), u(n);
-        std::vector<std::int64_t> clock(game.rows());
-        Solver<R, false, NestedEquilibrium<R, false>> half(game, horizon, bp, cfg);
-        half.advance(rounds / 2);
-        half.export_state(x.data(), y.data(), z.data(), u.data(), clock.data());
-        c.import_state(x.data(), y.data(), z.data(), u.data(), clock.data(), half.rounds());
-        c.advance(rounds - rounds / 2);
-        CHECK(same_state(a, c));
+        using ProcNested = Solver<R, false, NestedEquilibrium<R, false>>;
+        using MatNested = Solver<R, true, NestedEquilibrium<R, true>>;
+        using ProcProfile = Solver<R, false, FixedProfile<R, false>>;
+        const bool r1 = resume_parity<ProcNested>(game, horizon, bp, cfg, rounds);
+        const bool r2 = resume_parity<MatNested>(game, horizon, bp, cfg, rounds);
+        const bool r3 = resume_parity<ProcProfile>(game, horizon, bp, cfg, rounds);
+        CHECK(r1 && r2 && r3);
     }
-    std::printf("%-7s %-6s procedural = materialized (profile and nested, %d rounds, nested %d), resume bitwise; "
+    std::printf("%-7s %-6s procedural = materialized (profile and nested, %d rounds, nested %d), checkpoint resume bitwise; "
                 "stitched exploit %.6g, nested gap max %.3g, solves %llu, cache hits %llu\n",
                 name.data(), horizon.label.c_str(), rounds, nested, e, a.work().nested_gap_max,
                 static_cast<unsigned long long>(a.work().nested_solves), static_cast<unsigned long long>(a.work().cache_hits));
@@ -206,6 +296,28 @@ void unbalanced() {
     const auto carried = fresh.transfer_from(old, Reuse::policy);
     CHECK(carried.empty());
     fresh.advance(2);
+    {
+        // Heuristic `average` transfer: every newly active row takes the previous complete-strategy average.
+        Solver<games::Leduc, false, NestedEquilibrium<games::Leduc, false>> shallow(game, base, bp, SearchConfig{16, 0., 0, true});
+        shallow.advance(3);
+        Solver<games::Leduc, false, NestedEquilibrium<games::Leduc, false>> deep(game, balanced_horizon(game, 4), bp,
+                                                                                SearchConfig{16, 0., 0, true});
+        const auto moved = deep.transfer_from(shallow, Reuse::average);
+        CHECK(moved.size() == deep.forest().rows());
+        const auto w = static_cast<std::size_t>(game.width());
+        std::vector<double> cont(game.rows() * w, 0.);
+        std::vector<std::uint8_t> mask(game.rows(), 0);
+        shallow.continuation_average(cont.data(), mask.data());
+        const auto avg = exported(deep, 2), old_avg = exported(shallow, 2);
+        for (std::size_t i = 0; i < deep.forest().rows(); ++i) {
+            const auto g = static_cast<std::size_t>(deep.forest().global_of()[i]);
+            const bool was_prefix = shallow.forest().local_of()[g] >= 0;
+            CHECK(mask[g] || was_prefix);
+            CHECK(bitwise_equal(avg.data() + g * w, (was_prefix ? old_avg.data() : cont.data()) + g * w, w));
+            CHECK(deep.clocks()[i] == (was_prefix ? 3 : shallow.rounds()));
+        }
+        for (std::size_t k = 0; k < game.rows() * w; ++k) CHECK(exported(deep, 1)[k] == 0.);
+    }
     std::printf("leduc   d2 deepened at obs %d: %zu boundary states (was %zu), %zu prefix rows (was %zu)\n", obs,
                 fresh.forest().boundary().size(), old.forest().boundary().size(), fresh.forest().rows(), old.forest().rows());
 }
@@ -264,6 +376,19 @@ int main() {
         topology_and_state(Leduc(), "leduc", round, 8, 32);
         topology_and_state(Leduc(), "leduc", balanced_horizon(leduc, 3), 6, 16);
         topology_and_state(LD6(), "ld6", balanced_horizon(ld6, 6), 2, 2);
+    }
+    {
+        ImplicitGame<Kuhn> k3(Kuhn(3)), k13(Kuhn(13));
+        ImplicitGame<Leduc> leduc{Leduc()};
+        ImplicitGame<LD6> ld6{LD6()};
+        const auto round = predicate_horizon(leduc, [](const Leduc::State& s, int) { return s.round == 1; }, "round");
+        for (std::uint64_t seed : {0ULL, 11ULL}) {
+            averaging_parity(Kuhn(3), "kuhn", balanced_horizon(k3, 1), 9, seed);
+            averaging_parity(Kuhn(13), "kuhn13", balanced_horizon(k13, 2), 9, seed);
+            averaging_parity(Leduc(), "leduc", round, 7, seed);
+            averaging_parity(Leduc(), "leduc", balanced_horizon(leduc, 3), 7, seed);
+        }
+        averaging_parity(LD6(), "ld6", balanced_horizon(ld6, 4), 2, 5);
     }
     provenance();
     unbalanced();
