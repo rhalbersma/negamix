@@ -428,5 +428,26 @@ class Numerics(unittest.TestCase):
         self.assertGreater(trace[-1]['exploit_average'], 1e-4)    # the perturbed equilibrium pays the perturbation
 
 
+class TabularDiagnostics(unittest.TestCase):
+    def test_decompositions_and_substitution(self):
+        from tabular_offpath import Analysis
+        for name in ('kuhn', 'leduc'):
+            an = Analysis(name)
+            cand, ref = interior(an.g, 100), interior(an.g, 101)
+            br = an.g.best_responses(cand)
+            for form in ('sigma-reach', 'br-reach'):
+                dev = an.deviation_decomposition(cand, form)
+                for seat in (0, 1):
+                    root, _ = an.g.native.counterfactual_values(cand, seat)
+                    self.assertAlmostEqual(dev[an.g.seats == seat].sum(), br[seat] - (1 - 2*seat)*root, places=12)
+            self.assertGreaterEqual(an.deviation_decomposition(cand, 'sigma-reach').min(), -1e-15)
+            everything = an.patch(cand, ref, an.rows(range(an.nobs)))
+            self.assertEqual(an.exploit(everything), an.exploit(ref))
+            # a restricted best response over all of a seat's rows is the full best response
+            prof, _, _ = an.best_response(cand, 0)
+            np.testing.assert_allclose(an.g.best_responses(cand)[0],
+                                       (an.g.native.counterfactual_values(prof, 0)[0]), atol=1e-12)
+
+
 if __name__ == '__main__':
     unittest.main()
