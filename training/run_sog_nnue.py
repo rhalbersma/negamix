@@ -43,8 +43,10 @@ def train(chart, args):
                      rng=agent.rng.bit_generator.state, training=vars(agent.training), search=vars(agent.search),
                      value_replay=list(agent.values), policy_replay=list(agent.policies))
         path = args.output/f'nnue-{episode}.pt.gz'
-        with gzip.open(path, 'wb', compresslevel=3) as f:
+        temporary = path.with_suffix('.tmp')
+        with gzip.open(temporary, 'wb', compresslevel=3) as f:
             torch.save(state, f)
+        temporary.replace(path)
         print(episode, round(seconds, 3), vars(agent.training), flush=True)
 
 
@@ -79,6 +81,8 @@ def main():
     parser.add_argument('--simulations', type=int, nargs='+', default=(0, 33, 100, 300, 1000))
     parser.add_argument('--eval-seeds', type=int, nargs='+', default=(0, 42))
     args = parser.parse_args()
+    if args.mode == 'evaluate' and not args.weights:
+        parser.error('evaluation requires --weights')
     torch.set_num_threads(1)
     chart = Leduc()
     (train if args.mode == 'train' else evaluate)(chart, args)
