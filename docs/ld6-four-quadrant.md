@@ -11,6 +11,16 @@ Step 1 of adding perfect-recall six-sided Liar Die (LD6, [rules and reference](l
 - **Q1 and Q2 are bitwise identical**, using the PR #63 arithmetic order without changes. The four strategic arrays and both best-response seat values match at rounds 1, 2, 17, 64 and 132 for predictive DCFR+, and at rounds 1, 2, 17 and 64 for CFR+. Round 132 is the 1e-6 crossing.
 - **LD6 is about 180 times larger than Leduc in histories**, and an exact Q1 round takes about 100 times longer.
 
+## Milestone: exact LD6 (Q1/Q2) passed
+
+- **Verification is exact.** All counts match the reference: histories, node types, information sets and sequences. The independent LP value is 11/30 to 1e-16, and the independent and repository best responses agree to 1.1e-16.
+- **Q1 predictive DCFR+ reaches 1e-6 in 132 rounds.**
+- **Q1 and Q2 are bitwise identical** in all four strategic arrays and in the evaluator outputs, for 132 rounds of predictive DCFR+ and 64 rounds of CFR+.
+- **The CFR+ control is censored at 1e-6.** It stopped at the 65,536-round cap with half-NashConv 3.978109e-6.
+- **Predictive DCFR+ needs about 130 times fewer rounds than CFR+ at 1e-5** (81 vs 10,606).
+
+The full per-round Q1 curves for both optimizers are in `results/ld6-four-quadrant/q1-*/curve.npz` and are plotted in `q1-convergence.png`.
+
 ## Encoding (`training/ld6.py`)
 
 - **Public state.** The public state is the tuple of public actions: claims are 1..6 and an accept is 0. For example, `(3, 0, 5)` means claim 3, accept, claim 5. Its length parity is the decision phase: even is claim, odd is respond. Its even positions form the claim tuple. Doubts lead only to terminals, so they never appear in a decision state.
@@ -35,6 +45,39 @@ Step 1 of adding perfect-recall six-sided Liar Die (LD6, [rules and reference](l
   - `tabular_run` gains an optional wall-clock cap.
   - It reports training and evaluation seconds and history visits separately.
   - `parity` reports bitwise equality alongside the maximum errors.
+
+## Reusable API
+
+All modules live under `training/`. Run with `PYTHONPATH=training`.
+
+```python
+from ld6 import ld6, LD6Rules, LD6Procedural, PUBLIC, OBSERVATION, actions, channel, seat, phase, features
+tree = ld6()                 # generic_neural_tree.Tree: materialized histories (352,945)
+tree.data                    # (children, owners, info, chance, payoff, seq, reps, parents, counts, seats, width)
+tree.groups                  # (observation, channel) per information set; tree.counts, tree.seats
+proc = LD6Procedural()       # negamix_implicit.ImplicitGame over LD6Rules (depth-first, no stored histories)
+proc.indices[(obs, ch)]      # procedural row; same order as tree.groups
+PUBLIC[obs]                  # public action tuple; claims 1..6 and accept 0
+OBSERVATION[public]          # its observation index
+actions(public)              # slot labels; claim values, or ('doubt', 'accept') / ('doubt',)
+channel(rolls)               # base-6 index of an own roll tuple (values 1..6)
+
+from ld6_public import LD6Public    # public-only adapter for the policy-only closed loop
+game = LD6Public()           # .tree .game .features .tokens .legal .seat .channels(216) .width(6)
+game.dense(p); game.rows(d)  # (infosets x 6) <-> (95 x 216 x 6) policy rows
+
+import ld6_reference as ref         # independent of all of the above
+g, A, x, y, summary = ref.reference()   # enumeration, sparse A, LP realization plans, summary dict
+ref.security(g, A, x, y)     # (BR0, BR1, half-NashConv) for realization plans x, y
+ref.behavioural(g.seats[s], x); ref.realization(g.seats[s], rows)
+from ld6_verify import reference_rows, to_generic, from_generic   # key <-> generic-row bridges
+from four_quadrant_cfr import materialized, procedural, exploit   # 'ld6' accepted
+```
+
+- **Sequence keys.** In the reference, `g.seats[s].keys` maps (seat, 'claim' | 'respond', claims, own rolls) to an information-set index. Its sequences are `first[i] + slot`, and sequence 0 is the empty sequence.
+- **Bridging the reference.** `reference_rows(tree, g)` returns the generic row of each reference information set. It also asserts that slot labels agree.
+- **Policy profiles.** A behavioural profile is a `(3240, 6)` array in `tree.groups` order. `generic_neural_tree.best_responses(p, tree.data)` returns the per-seat best-response values, and `exploit` returns half-NashConv in native units.
+- **Q2 traversal.** `four_quadrant_cfr.procedural_round` is the Q2 traversal. `closed_loop_graph.ProceduralBackend('ld6', chart).best_responses(p)` is the matched procedural evaluator.
 
 ## Verification
 

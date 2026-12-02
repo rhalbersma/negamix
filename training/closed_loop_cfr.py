@@ -16,7 +16,7 @@ import torch
 from belief_bootstrap_net import policy_targets, public_policy
 from cfr_optimizer import state_from
 from closed_loop_graph import MaterializedBackend, ProceduralBackend
-from four_quadrant_cfr import GAMES
+from four_quadrant_cfr import EXACT_GAMES
 from generic_neural_tree import policy
 from gradient_selfplay import Config, make_net
 
@@ -210,7 +210,7 @@ class ClosedLoop:
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--game', choices=GAMES, required=True)
+    parser.add_argument('--game', choices=EXACT_GAMES, required=True)
     parser.add_argument('--seed', choices=(0, 42), type=int, required=True)
     parser.add_argument('--mode', choices=('teacher', 'joint', 'sparse'), required=True)
     parser.add_argument('--steps', type=int, default=128)
@@ -223,6 +223,8 @@ def main():
     parser.add_argument('--chart', type=Path)
     parser.add_argument('--switch-topology', action='store_true')
     parser.add_argument('--adam', choices=('fresh', 'persistent'), default='fresh')
+    parser.add_argument('--keep-at', type=int, nargs='*', default=(),
+                        help='also keep a copy of the boundary checkpoint after these fits')
     args = parser.parse_args()
     if args.steps < 2 or args.steps % 2 or args.fits < 1 or args.snapshot_every < 1:
         parser.error('steps must be positive and even, and fits and snapshots must be positive')
@@ -252,6 +254,8 @@ def main():
             print(json.dumps(row), file=stream)
             if fit % args.snapshot_every == 0 or fit == args.fits:
                 run.save(checkpoint, row)
+            if fit in args.keep_at:
+                run.save(args.output / f'checkpoint-{fit}.pt.gz', row)
 
 
 if __name__ == '__main__':

@@ -85,6 +85,7 @@ def tabular_run(name, method, max_iterations, output, max_seconds=None):
     milestones = []
     remaining = list(thresholds(name))
     trace = [dict(iteration=0, average=initial_exploit)]
+    curve = [initial_exploit]       # every round's deployed exploitability
     training_seconds = evaluation_seconds = 0.
     for iteration in range(1, max_iterations + 1):
         clock = perf_counter()
@@ -93,6 +94,7 @@ def tabular_run(name, method, max_iterations, output, max_seconds=None):
         clock = perf_counter()
         score = exploit(policy(state[2], game.counts), tree)
         evaluation_seconds += perf_counter() - clock
+        curve.append(score)
         if (iteration & (iteration - 1)) == 0:
             trace.append(dict(iteration=iteration, average=score))
         while remaining and score < remaining[0][1]:
@@ -114,6 +116,7 @@ def tabular_run(name, method, max_iterations, output, max_seconds=None):
     if trace[-1]['iteration'] != iteration:
         trace.append(dict(iteration=iteration, average=score))
     save(output / 'final.npz', game, state, iteration, method)
+    np.savez_compressed(output / 'curve.npz', average=np.asarray(curve))
     result = dict(game=name, optimizer=method, max_iterations=max_iterations,
                   history_nodes=len(tree[1]), history_edges=int(np.count_nonzero(tree[0] >= 0)),
                   infosets=len(game.counts), topology_bytes=topology_bytes-game.observations.nbytes,
