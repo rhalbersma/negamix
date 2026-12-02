@@ -56,7 +56,7 @@ def tensors(run):
     snap = getattr(run, 'snapshot', None)
     if snap is not None:
         t = snap.tensors(run.game)
-        out.update({f'target.{k}': v for k, v in t.items()})
+        out.update({f'target.{k}': v for k, v in t.items() if v is not None})   # None: absent for this belief model
         out['target.log_reach'] = torch.as_tensor(snap.log_reach) if hasattr(snap, 'log_reach') else torch.as_tensor(
             run.game.inputs(snap.sigma))
         out['target.perturbed_policy'] = torch.as_tensor(snap.sigma)          # perturbation probabilities applied
