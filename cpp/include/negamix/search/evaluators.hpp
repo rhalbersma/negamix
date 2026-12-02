@@ -308,6 +308,30 @@ public:
     double gap() const noexcept { return gap_; }
     int iterations() const noexcept { return iterations_; }
 
+    // CFR-D style accumulation: add this solve's policy for `seat`'s rows with realization weights
+    // x_seat[entry type] * (continuation own reach) and the PDCFR+ average fade of the outer round.
+    void accumulate(int seat, double fade, const double* range) {
+        if (accumulated_.empty()) accumulated_.assign(forest_.rows() * w(), 0.);
+        own_reach(forest_.parents(), policy_.data(), w(), own_.data());
+        const auto& seats = forest_.seats();
+        const auto& entry = forest_.entry_type();
+        for (std::size_t i = 0; i < forest_.rows(); ++i) {
+            if (seats[i] != seat) continue;
+            const double x = range[entry[i]] * own_[i];
+            for (std::size_t a = 0; a < w(); ++a)
+                accumulated_[i * w() + a] = fade * accumulated_[i * w() + a] + policy_[i * w() + a] * x;
+        }
+    }
+
+    // Write the normalized accumulated (CFR-D) continuation into a global profile.
+    void deploy_accumulated(double* global) {
+        if (accumulated_.empty()) accumulated_.assign(forest_.rows() * w(), 0.);
+        std::vector<double> p(forest_.rows() * w());
+        normalize_policy(accumulated_.data(), p.data(), forest_.counts().data(), forest_.rows(), w());
+        for (std::size_t i = 0; i < forest_.rows(); ++i)
+            std::copy_n(p.data() + i * w(), w(), global + static_cast<std::size_t>(forest_.global_of()[i]) * w());
+    }
+
     // Write the average continuation policy into a global profile.
     void deploy(double* global) const noexcept {
         for (std::size_t i = 0; i < forest_.rows(); ++i)
@@ -315,7 +339,7 @@ public:
     }
 
     std::size_t topology_bytes() const noexcept { return forest_.bytes() + backup_.topology_bytes(); }
-    std::size_t strategic_bytes() const noexcept { return table_.bytes(); }
+    std::size_t strategic_bytes() const noexcept { return table_.bytes() + accumulated_.capacity() * sizeof(double); }
     std::size_t scratch_bytes() const noexcept {
         std::size_t b = (q_.capacity() + weighted_.capacity() + policy_.capacity() + own_.capacity() + entry_.capacity()) *
                         sizeof(double) + backup_.scratch_bytes();
@@ -360,7 +384,7 @@ private:
     Backup<R, M> backup_;
     StrategicTable table_;
     PredictiveDcfrPlus schedule_{2.3, 0., 5};
-    std::vector<double> q_, weighted_, policy_, own_, entry_;
+    std::vector<double> q_, weighted_, policy_, own_, entry_, accumulated_;
     std::vector<double> best_[2], mass_[2], values_[2], range_[2];
     std::uint64_t rows_[2] = {0, 0};
     double gap_ = 0.;
@@ -395,6 +419,19 @@ public:
     void deploy(std::span<const BoundaryRequest> batch, double* global, Work& work) {
         record_batch(batch, work);
         for (const auto& request : batch) solve(request, work).deploy(global);
+    }
+
+    // After seat `seat`'s update in outer round `at`: accumulate the solves used by that update (CFR-D).
+    void accumulate(std::span<const BoundaryRequest> batch, int seat, std::int64_t at) {
+        const double fade = int_power((static_cast<double>(at) - 1.) / static_cast<double>(at), 5);
+        for (const auto& request : batch) {
+            const auto k = static_cast<std::size_t>(request.state - base_);
+            solvers_[k]->accumulate(seat, fade, request.range[seat]);
+        }
+    }
+
+    void deploy_accumulated(double* global) {
+        for (auto& s : solvers_) s->deploy_accumulated(global);
     }
 
     const ContinuationSolver<R, M>& solver(std::size_t b) const { return *solvers_[b]; }

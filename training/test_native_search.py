@@ -211,6 +211,18 @@ class Provenance(unittest.TestCase):
             for a, b in zip(deep.state, arrays(new)):
                 self.assertEqual(a.tobytes(), b.tobytes())
             np.testing.assert_array_equal(deep.clock, new.state()['clock'])
+        # S3 hook: deepening one boundary state yields an explicit unbalanced horizon extending the prefix.
+        old = ns.Search('leduc', 'procedural', 'd2', 'nested', nested_iterations=8)
+        old.advance(2)
+        first = old.info()['boundary'][0]['observation']
+        cut = ns.deepen_at('leduc', 'd2', first)
+        self.assertNotIn(first, cut)
+        new = ns.Search('leduc', 'materialized', cut, 'nested', nested_iterations=8)
+        self.assertEqual(len(new.transfer(old, 'policy')), 0)
+        self.assertTrue(np.all(new.info()['active'][old.info()['active']]))
+        new.advance(2)
+        self.assertIsNotNone(new.stitch_accumulated())
+        self.assertIsNone(ns.Search('leduc', 'procedural', 'd2', 'profile').stitch_accumulated())
         # Exact continuation of the same problem: resume = uninterrupted run, bitwise.
         a = ns.Search('leduc', 'procedural', 'd3', 'nested', nested_iterations=16)
         a.advance(6)

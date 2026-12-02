@@ -154,7 +154,10 @@ public:
 
     double seat_update(int seat) {
         const auto batch = prepare(table_.view().current, seat);
-        if (!batch.empty()) evaluator_.evaluate(batch, responses_, work_);
+        if (!batch.empty()) {
+            evaluator_.evaluate(batch, responses_, work_);
+            if constexpr (requires { evaluator_.accumulate(batch, seat, rounds_); }) evaluator_.accumulate(batch, seat, rounds_);
+        }
         return finish(seat);
     }
 
@@ -180,14 +183,31 @@ public:
     // Complete global profile: prefix average (normalized, uniform where unobserved) or current policy,
     // blueprint below the horizon, and the evaluator's continuation where it deploys one.
     void stitch(bool average, double* out) {
+        stitch_prefix(average, out);
+        if constexpr (DeployingEvaluator<E>) {
+            const auto batch = prepare(policy_.data(), -1);
+            if (!batch.empty()) evaluator_.deploy(batch, out, deploy_);
+        }
+    }
+
+    // Prefix policy (average or current) with the blueprint below the horizon; leaves it in policy_.
+    void stitch_prefix(bool average, double* out) {
         std::copy(blueprint_.begin(), blueprint_.end(), out);
         const auto view = table_.view();
         if (average) normalize_policy(view.average, policy_.data(), forest_.counts().data(), forest_.rows(), w());
         else std::copy_n(view.current, forest_.rows() * w(), policy_.data());
         for (std::size_t i = 0; i < forest_.rows(); ++i) std::copy_n(policy_.data() + i * w(), w(), out + global(i) * w());
-        if constexpr (DeployingEvaluator<E>) {
-            const auto batch = prepare(policy_.data(), -1);
-            if (!batch.empty()) evaluator_.deploy(batch, out, deploy_);
+    }
+
+    // CFR-D deployment: prefix realization average with the realization-weighted average of the continuation
+    // solutions used in each seat's own updates (instead of a re-solve at the deployed prefix ranges).
+    bool stitch_accumulated(double* out) {
+        if constexpr (requires { evaluator_.deploy_accumulated(out); }) {
+            stitch_prefix(true, out);
+            evaluator_.deploy_accumulated(out);
+            return true;
+        } else {
+            return false;
         }
     }
 

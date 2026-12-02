@@ -123,6 +123,7 @@ struct AnySearch {
     virtual double finish(int seat, const py::list& values) = 0;
     virtual py::tuple seat_backup(const Array& p, int seat) = 0;
     virtual Array stitch(bool average) = 0;
+    virtual py::object stitch_accumulated() = 0;
     virtual py::dict state() = 0;
     virtual void set_state(const Array&, const Array&, const Array&, const Array&, const Int64&, std::int64_t) = 0;
     virtual py::array_t<std::int32_t> transfer(AnySearch& old, const std::string& mode) = 0;
@@ -215,6 +216,16 @@ struct SearchImpl final : AnySearch {
         py::gil_scoped_release release;
         solver.stitch(average, out.mutable_data());
         return out;
+    }
+
+    py::object stitch_accumulated() override {
+        Array out({n(), w()});
+        bool ok;
+        {
+            py::gil_scoped_release release;
+            ok = solver.stitch_accumulated(out.mutable_data());
+        }
+        return ok ? py::object(out) : py::object(py::none());
     }
 
     py::dict state() override {
@@ -415,6 +426,7 @@ PYBIND11_MODULE(negamix_search, m) {
         .def("finish", [](Search& s, int seat, const py::list& v) { return s.impl().finish(seat, v); })
         .def("seat_backup", [](Search& s, const Array& p, int seat) { return s.impl().seat_backup(p, seat); })
         .def("stitch", [](Search& s, bool average) { return s.impl().stitch(average); }, py::arg("average") = true)
+        .def("stitch_accumulated", [](Search& s) { return s.impl().stitch_accumulated(); })
         .def("state", [](Search& s) { return s.impl().state(); })
         .def("set_state", [](Search& s, const Array& a, const Array& b, const Array& c, const Array& d, const Int64& clock,
                              std::int64_t rounds) { s.impl().set_state(a, b, c, d, clock, rounds); })
@@ -473,6 +485,18 @@ PYBIND11_MODULE(negamix_search, m) {
                 walk(walk, game.root());
                 d["symbols"] = symbols;
                 return d;
+            },
+            game_named(name));
+    });
+    // S3 hook: the explicit cut set obtained by deepening one boundary public state by one decision level.
+    m.def("deepen_at", [](const std::string& name, const py::object& horizon, std::int32_t observation) {
+        return std::visit(
+            [&](const auto& g) {
+                const auto h = deepen_at(g->game, parse_horizon(g->game, horizon), observation);
+                std::vector<std::int32_t> cut;
+                for (std::size_t o = 0; o < h.cut.size(); ++o)
+                    if (h.cut[o]) cut.push_back(static_cast<std::int32_t>(o));
+                return cut;
             },
             game_named(name));
     });

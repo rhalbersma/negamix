@@ -133,6 +133,11 @@ void topology_and_state(const R& rules, std::string_view name, Horizon horizon, 
     a.stitch(true, sa.data());
     b.stitch(true, sb.data());
     CHECK(bitwise_equal(sa, sb));
+    {
+        std::vector<double> ca(game.rows() * w), cb(game.rows() * w);
+        CHECK(a.stitch_accumulated(ca.data()) && b.stitch_accumulated(cb.data()));
+        CHECK(bitwise_equal(ca, cb));
+    }
     for (std::size_t i = 0; i < game.rows(); ++i) {
         double total = 0.;
         for (std::int64_t k = 0; k < game.counts()[i]; ++k) total += sa[i * w + static_cast<std::size_t>(k)];
@@ -183,6 +188,26 @@ void provenance() {
     }
     std::printf("kuhn13  d2->full compatible transfer carries %zu of %zu prefix rows (regret, average, innovation, clock)\n",
                 carried.size(), f.rows());
+}
+
+// S3 hook: deepening one boundary state gives an unbalanced horizon that extends the prefix.
+void unbalanced() {
+    games::Leduc rules;
+    ImplicitGame<games::Leduc> game(rules);
+    const auto bp = uniform(game);
+    const auto base = balanced_horizon(game, 2);
+    Solver<games::Leduc, false, FixedProfile<games::Leduc, false>> old(game, base, bp);
+    old.advance(4);
+    const auto obs = old.forest().boundary()[0].observation;
+    const auto h = deepen_at(game, base, obs);
+    Solver<games::Leduc, true, NestedEquilibrium<games::Leduc, true>> fresh(game, h, bp, SearchConfig{16, 0., 0, true});
+    CHECK(fresh.forest().rows() > old.forest().rows());
+    for (const auto& b : fresh.forest().boundary()) CHECK(b.observation != obs);
+    const auto carried = fresh.transfer_from(old, Reuse::policy);
+    CHECK(carried.empty());
+    fresh.advance(2);
+    std::printf("leduc   d2 deepened at obs %d: %zu boundary states (was %zu), %zu prefix rows (was %zu)\n", obs,
+                fresh.forest().boundary().size(), old.forest().boundary().size(), fresh.forest().rows(), old.forest().rows());
 }
 
 // Three-type control: the zero-range deviation value is a selection, the one-sided limits are -1 and +1.
@@ -241,6 +266,7 @@ int main() {
         topology_and_state(LD6(), "ld6", balanced_horizon(ld6, 6), 2, 2);
     }
     provenance();
+    unbalanced();
     zero_range();
     return 0;
 }

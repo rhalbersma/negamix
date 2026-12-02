@@ -144,10 +144,12 @@ def run(args):
                 t0 = perf_counter()
                 average = search.stitch(True)
                 current = search.stitch(False)
+                accumulated = search.stitch_accumulated() if hasattr(search, 'stitch_accumulated') else None
                 clock['stitch'] += perf_counter() - t0
                 t0 = perf_counter()
                 br_avg = ns.best_responses(name, average)
                 br_cur = ns.best_responses(name, current)
+                e_acc = None if accumulated is None else max(0., sum(ns.best_responses(name, accumulated)) / 2)
                 clock['exploit'] += perf_counter() - t0
                 e_avg, e_cur = max(0., sum(br_avg) / 2), max(0., sum(br_cur) / 2)
                 cert = None
@@ -159,6 +161,8 @@ def run(args):
                 if mark in (0, args.rounds) or (mark & (mark - 1)) == 0:
                     t0 = perf_counter()
                     diag = dict(average=diagnostics.report(average, e_avg), current=diagnostics.report(current, e_cur))
+                    if accumulated is not None:
+                        diag['accumulated'] = diagnostics.report(accumulated, e_acc)
                     clock['diagnostics'] += perf_counter() - t0
                 work, deploy = search.work(), search.deploy_work()
                 w = {k: totals[k] + work[k] for k in WORK_SUM}
@@ -178,7 +182,7 @@ def run(args):
                            reuse=args.reuse, carried_rows=carried if mark == 0 else None,
                            carried_count=len(carried), active_rows=int(info['rows']),
                            boundary_states=len(info['boundary']), boundary_histories=int(info['leaves']),
-                           exploit_average=e_avg, exploit_current=e_cur, best_responses_average=list(br_avg),
+                           exploit_average=e_avg, exploit_current=e_cur, exploit_accumulated=e_acc, best_responses_average=list(br_avg),
                            best_responses_current=list(br_cur), certificate=cert, diagnostics=diag,
                            work=w, deploy_work=dw, seconds=dict(clock), memory=memory, memory_peak=dict(memory_peak),
                            peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
