@@ -9,6 +9,7 @@
 
 #include "negamix/games/leduc.hpp"
 #include "negamix/public_frontier.hpp"
+#include "negamix/sog_steps.hpp"
 
 namespace negamix::python {
 namespace py = pybind11;
@@ -41,10 +42,11 @@ public:
     LeducFrontier() : game_(LeducRules{}) {}
 
     void set_roots(const std::vector<std::uint64_t>& paths) {
+        if (paths.size() > LeducRules::max_edges) throw py::value_error("too many public entry histories");
         visited_ = 0;
         root_obs_ = -1;
         roots_.clear();
-        for (auto path : paths) roots_.push_back(context(path));
+        for (auto path : paths) roots_.push_back(sog_context(game_, path));
         if (roots_.empty()) throw py::value_error("a public forest requires entry histories");
         root_obs_ = game_.observation(roots_.front());
         if (root_obs_ < 0 || std::any_of(roots_.begin(), roots_.end(), [&](const Ctx& root) {
@@ -120,6 +122,44 @@ public:
         return py::make_tuple(q, mass, representatives_, root_values, terms, visited_);
     }
 
+    // Keep the SoG weighted-average recurrence (rather than the exhaustive
+    // optimizer's normalized accumulator). Only rows present on this pass update.
+    int advance(int seat, double retain, double forecast, double weight, Array<double> q,
+                Array<double> policy, Array<double> regret, Array<double> average) const {
+        const auto rows = static_cast<py::ssize_t>(game_.rows());
+        const auto width = static_cast<py::ssize_t>(game_.width());
+        for (const auto& a : {q, policy, regret, average}) shape(a, {rows, width});
+        if (visited_ == 0 || seat < 0 || seat > 1) throw py::value_error("invalid public optimizer phase");
+        auto* p = policy.mutable_data();
+        auto* r = regret.mutable_data();
+        auto* av = average.mutable_data();
+        const auto* value = q.data();
+        return sog_advance(game_, representatives_, seat, retain, forecast, weight, value, p, r, av);
+    }
+
+    std::pair<int, int> grow(const py::function& random, Array<double> entry, Array<bool> active,
+                             Array<double> policy, Array<double> prior, Array<double> q,
+                             Array<double> mass, Array<double> visits, double exploration) const {
+        const auto rows = static_cast<py::ssize_t>(game_.rows());
+        const auto width = static_cast<py::ssize_t>(game_.width());
+        shape(entry, {static_cast<py::ssize_t>(roots_.size()), 2});
+        shape(active, {game_.observations()});
+        shape(mass, {rows});
+        for (const auto& a : {policy, prior, q, visits}) shape(a, {rows, width});
+        if (roots_.empty()) throw py::value_error("prepare public roots before growing");
+        auto* flags = active.mutable_data();
+        auto* counts = visits.mutable_data();
+        const auto* p = policy.data();
+        const auto* u = prior.data();
+        const auto* values = q.data();
+        const auto* m = mass.data();
+        auto draw = [&]() { return random().cast<double>(); };
+        return sog_grow(game_, std::span<const Ctx>(roots_),
+                        [&](std::size_t k, int seat) { return entry.data()[2*k + seat]; },
+                        flags, p, u, values, m, counts, exploration, draw);
+    }
+
+
 private:
     template<class T> static void shape(const Array<T>& array, std::initializer_list<py::ssize_t> dimensions) {
         if (array.ndim() != static_cast<py::ssize_t>(dimensions.size()) ||
@@ -129,25 +169,6 @@ private:
 
     SeatPair reach(std::size_t k) const {
         return {entry_.data()[k * 2], entry_.data()[k * 2 + 1]};
-    }
-
-    Ctx context(std::uint64_t path) const {
-        const auto radix = game_.rules().path_radix();
-        std::vector<int> slots;
-        for (; path != 0; path /= radix) {
-            const int a = static_cast<int>(path % radix) - 1;
-            if (a < 0) throw py::value_error("invalid history coordinate");
-            slots.push_back(a);
-        }
-        auto ctx = game_.root();
-        for (auto it = slots.rbegin(); it != slots.rend(); ++it) {
-            EdgeBuffer<LeducRules> edges;
-            game_.expand(ctx, edges);
-            if (static_cast<std::size_t>(*it) >= edges.size()) throw py::value_error("invalid history coordinate");
-            const int actor = LeducRules::actor(ctx.state);
-            ctx = game_.child(ctx, *it, edges[*it], actor, actor >= 0 ? game_.info(ctx) : -1);
-        }
-        return ctx;
     }
 
     Game game_;
@@ -164,6 +185,8 @@ inline void bind_sog_frontier(py::module_& module) {
         .def(py::init<>())
         .def("set_roots", &LeducFrontier::set_roots)
         .def("forward", &LeducFrontier::forward)
-        .def("backward", &LeducFrontier::backward);
+        .def("backward", &LeducFrontier::backward)
+        .def("advance", &LeducFrontier::advance)
+        .def("grow", &LeducFrontier::grow);
 }
 }  // namespace negamix::python

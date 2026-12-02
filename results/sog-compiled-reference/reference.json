@@ -1,0 +1,10 @@
+{
+  "implementation_commit": "1f550cae0653aac9a4550304a915f61f9ddc2cc3",
+  "model_sha256": {
+    "results/sog-trained-nnue/seed-0/nnue-512.pt.gz": "d67d6e538eaba0a424e70c3f1f323852d8249b9bf151e675e8fff3a6caa3f8f0",
+    "results/sog-strategic-optimizer/checkpoints/0/cvpn-512.pt.gz": "51e55eac063093c2296963d5f7496c2e40d389e0784359be45a11ad70027abc0"
+  },
+  "baseline": "materialized CVPN from #70",
+  "native": "SoG-trained exact-belief PDCFR+ NNUE from #76",
+  "compiler": "GCC 14.2 -O3 -ffp-contract=off -fno-fast-math"
+}
