@@ -1,0 +1,2589 @@
+{
+ "checkpoint": "results/mmd-offpath/checkpoints/leduc/dil-ent_copy_a0.01_e3.npz",
+ "reference": "q1 checkpoint",
+ "results": {
+  "best_played": {
+   "exploit": 0.004832785744367178,
+   "nashconv_parts": [
+    -0.03981010785142565,
+    0.049475679340160006
+   ],
+   "reference_exploit": 9.995532175149924e-07,
+   "top_states": [
+    {
+     "observation": 90,
+     "label": "rrc|K|",
+     "seat": 0,
+     "gain": 0.0002877786325974352,
+     "share": 0.05954715309546956,
+     "deviation_mass": 6.29640067514236e-05,
+     "public_reach_self": 0.04133958088325159,
+     "public_reach_reference": 0.04032111266613066,
+     "public_reach_br0": 0.014422640061658686,
+     "public_reach_br1": 0.1605144206206885
+    },
+    {
+     "observation": 54,
+     "label": "krrc|K|kr",
+     "seat": 0,
+     "gain": 0.00010890600549130422,
+     "share": 0.022534830065297,
+     "deviation_mass": 2.5262814685955797e-17,
+     "public_reach_self": 2.7361819377732135e-05,
+     "public_reach_reference": 7.168524981736631e-15,
+     "public_reach_br0": 0.0,
+     "public_reach_br1": 9.235972363376166e-05
+    },
+    {
+     "observation": 48,
+     "label": "krrc|Q|kr",
+     "seat": 0,
+     "gain": 9.426352663110746e-05,
+     "share": 0.01950500841900051,
+     "deviation_mass": 3.7781305611388402e-06,
+     "public_reach_self": 0.010080371564792343,
+     "public_reach_reference": 0.010422169351123218,
+     "public_reach_br0": 0.06797918215674377,
+     "public_reach_br1": 0.027048017891082902
+    },
+    {
+     "observation": 89,
+     "label": "rrc|Q|rr",
+     "seat": 0,
+     "gain": 8.508043242819174e-05,
+     "share": 0.017604842616364007,
+     "deviation_mass": 1.4993603797198312e-07,
+     "public_reach_self": 0.010694437826167573,
+     "public_reach_reference": 0.010438678971352677,
+     "public_reach_br0": 0.0,
+     "public_reach_br1": 0.08024850291754597
+    },
+    {
+     "observation": 82,
+     "label": "rrc|J|r",
+     "seat": 1,
+     "gain": 8.279901847259297e-05,
+     "share": 0.017132772453051292,
+     "deviation_mass": 4.5491004455860304e-05,
+     "public_reach_self": 0.005507015592832676,
+     "public_reach_reference": 0.004963077793506194,
+     "public_reach_br0": 0.04663737883711065,
+     "public_reach_br1": 0.013838784763346523
+    },
+    {
+     "observation": 46,
+     "label": "krrc|Q|",
+     "seat": 0,
+     "gain": 7.276361906991685e-05,
+     "share": 0.015056247663105283,
+     "deviation_mass": 4.436399684081675e-06,
+     "public_reach_self": 0.017086338289448912,
+     "public_reach_reference": 0.017263869076952276,
+     "public_reach_br0": 0.10485948840105816,
+     "public_reach_br1": 0.027215003676936855
+    }
+   ],
+   "greedy": {
+    "exploit": 0.004832785744367178,
+    "trail": [
+     {
+      "observation": 90,
+      "label": "rrc|K|",
+      "exploit": 0.004545007111769743,
+      "covered": 0.05954715309546954
+     },
+     {
+      "observation": 0,
+      "label": "",
+      "exploit": 0.004185730829586471,
+      "covered": 0.1338885994552682
+     },
+     {
+      "observation": 35,
+      "label": "krc|K|kr",
+      "exploit": 0.0040263663422589815,
+      "covered": 0.16686429830830252
+     },
+     {
+      "observation": 33,
+      "label": "krc|K|",
+      "exploit": 0.003892538972332077,
+      "covered": 0.19455585696738154
+     },
+     {
+      "observation": 65,
+      "label": "rc|Q|",
+      "exploit": 0.0037915737416788636,
+      "covered": 0.21544758194627034
+     },
+     {
+      "observation": 78,
+      "label": "rrc|J|",
+      "exploit": 0.0036399661370813824,
+      "covered": 0.246818226666903
+     },
+     {
+      "observation": 82,
+      "label": "rrc|J|r",
+      "exploit": 0.0035571671186087894,
+      "covered": 0.26395099911995434
+     },
+     {
+      "observation": 37,
+      "label": "krc|K|r",
+      "exploit": 0.0033434593759130715,
+      "covered": 0.3081714040788962
+     },
+     {
+      "observation": 63,
+      "label": "rc|J|r",
+      "exploit": 0.0028196076482381455,
+      "covered": 0.41656680072678154
+     },
+     {
+      "observation": 91,
+      "label": "rrc|K|k",
+      "exploit": 0.0027589809352509403,
+      "covered": 0.42911167984911136
+     },
+     {
+      "observation": 67,
+      "label": "rc|Q|kr",
+      "exploit": 0.002732375253890862,
+      "covered": 0.4346169272917667
+     },
+     {
+      "observation": 64,
+      "label": "rc|J|rr",
+      "exploit": 0.0026965274048654786,
+      "covered": 0.44203456401757546
+     },
+     {
+      "observation": 84,
+      "label": "rrc|Q|",
+      "exploit": 0.002663358017922987,
+      "covered": 0.4488979733837266
+     },
+     {
+      "observation": 59,
+      "label": "rc|J|",
+      "exploit": 0.0026107480439625796,
+      "covered": 0.45978402891013326
+     },
+     {
+      "observation": 15,
+      "label": "kk|K|k",
+      "exploit": 0.00259677378800445,
+      "covered": 0.46267558187716007
+     },
+     {
+      "observation": 21,
+      "label": "krc|J|",
+      "exploit": 0.002584524083063297,
+      "covered": 0.46521029075711207
+     },
+     {
+      "observation": 52,
+      "label": "krrc|K|",
+      "exploit": 0.002576310631330729,
+      "covered": 0.46690981814504584
+     },
+     {
+      "observation": 46,
+      "label": "krrc|Q|",
+      "exploit": 0.0025655892324698837,
+      "covered": 0.4691282899391538
+     },
+     {
+      "observation": 89,
+      "label": "rrc|Q|rr",
+      "exploit": 0.002559931779595112,
+      "covered": 0.47029893005730206
+     },
+     {
+      "observation": 57,
+      "label": "krrc|K|rr",
+      "exploit": 0.0025599288705125817,
+      "covered": 0.4702995320046435
+     },
+     {
+      "observation": 54,
+      "label": "krrc|K|kr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 2,
+      "label": "kk|J|",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 3,
+      "label": "kk|J|k",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 4,
+      "label": "kk|J|kr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 5,
+      "label": "kk|J|krr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 6,
+      "label": "kk|J|r",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 7,
+      "label": "kk|J|rr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 11,
+      "label": "kk|Q|krr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 16,
+      "label": "kk|K|kr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 19,
+      "label": "kk|K|rr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 23,
+      "label": "krc|J|kr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 24,
+      "label": "krc|J|krr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 26,
+      "label": "krc|J|rr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 30,
+      "label": "krc|Q|krr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 32,
+      "label": "krc|Q|rr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 36,
+      "label": "krc|K|krr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 38,
+      "label": "krc|K|rr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 39,
+      "label": "krr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 41,
+      "label": "krrc|J|k",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     },
+     {
+      "observation": 42,
+      "label": "krrc|J|kr",
+      "exploit": 0.002559928870511194,
+      "covered": 0.4702995320049307
+     }
+    ],
+    "sets": {}
+   },
+   "deviation": {
+    "sigma-reach": {
+     "total": 0.009665571488734344,
+     "sets": {
+      "0.5": [
+       58,
+       44,
+       12,
+       59,
+       91
+      ],
+      "0.9": [
+       58,
+       44,
+       12,
+       59,
+       91,
+       28,
+       20,
+       78,
+       0,
+       93,
+       1,
+       22,
+       8,
+       47,
+       34,
+       33,
+       56,
+       83,
+       31
+      ],
+      "0.99": [
+       58,
+       44,
+       12,
+       59,
+       91,
+       28,
+       20,
+       78,
+       0,
+       93,
+       1,
+       22,
+       8,
+       47,
+       34,
+       33,
+       56,
+       83,
+       31,
+       53,
+       21,
+       72,
+       90,
+       14,
+       84,
+       82,
+       37,
+       75,
+       88,
+       18,
+       27,
+       94,
+       65,
+       35,
+       64,
+       92,
+       50,
+       71,
+       9,
+       67
+      ]
+     },
+     "states": [
+      {
+       "observation": 58,
+       "label": "r",
+       "mass": 0.001953627829111279,
+       "share": 0.20212232989930493
+      },
+      {
+       "observation": 44,
+       "label": "krrc|J|r",
+       "mass": 0.0009828415830396683,
+       "share": 0.10168478751465593
+      },
+      {
+       "observation": 12,
+       "label": "kk|Q|r",
+       "mass": 0.000941039979169213,
+       "share": 0.09735999369163398
+      },
+      {
+       "observation": 59,
+       "label": "rc|J|",
+       "mass": 0.0007479657366922446,
+       "share": 0.07738453308881241
+      },
+      {
+       "observation": 91,
+       "label": "rrc|K|k",
+       "mass": 0.0005048258160016887,
+       "share": 0.052229277553850366
+      },
+      {
+       "observation": 28,
+       "label": "krc|Q|k",
+       "mass": 0.0005042029416196729,
+       "share": 0.05216483497197698
+      }
+     ]
+    },
+    "br-reach": {
+     "total": 0.009665571488734304,
+     "sets": {
+      "0.5": [
+       93,
+       83,
+       44,
+       28
+      ],
+      "0.9": [
+       93,
+       83,
+       44,
+       28,
+       64,
+       47,
+       59,
+       21,
+       56,
+       88,
+       94,
+       22,
+       34
+      ],
+      "0.99": [
+       93,
+       83,
+       44,
+       28,
+       64,
+       47,
+       59,
+       21,
+       56,
+       88,
+       94,
+       22,
+       34,
+       31,
+       14,
+       53,
+       8
+      ]
+     },
+     "states": [
+      {
+       "observation": 93,
+       "label": "rrc|K|krr",
+       "mass": 0.0022467573432777277,
+       "share": 0.23244950863965294
+      },
+      {
+       "observation": 83,
+       "label": "rrc|J|rr",
+       "mass": 0.001562538038967845,
+       "share": 0.16166018127216372
+      },
+      {
+       "observation": 44,
+       "label": "krrc|J|r",
+       "mass": 0.0009828602918998382,
+       "share": 0.10168672313327876
+      },
+      {
+       "observation": 28,
+       "label": "krc|Q|k",
+       "mass": 0.0007314368021732654,
+       "share": 0.07567444956832514
+      },
+      {
+       "observation": 64,
+       "label": "rc|J|rr",
+       "mass": 0.0006016714283501208,
+       "share": 0.062248924344659624
+      },
+      {
+       "observation": 47,
+       "label": "krrc|Q|k",
+       "mass": 0.00045867202887099677,
+       "share": 0.047454206862532794
+      }
+     ]
+    }
+   },
+   "mechanism": [
+    {
+     "observation": 90,
+     "label": "rrc|K|",
+     "acting_seat": 0,
+     "deviator": 1,
+     "parent": 58,
+     "parent_label": "r",
+     "action": 2,
+     "deviation_probability_candidate": [
+      0.05482710568764186,
+      0.37785209616211873,
+      0.5885900671014402
+     ],
+     "deviation_probability_reference": [
+      0.055127607789516656,
+      0.3708750148790963,
+      0.583082867289472
+     ],
+     "deviation_types": [
+      0,
+      1,
+      2
+     ],
+     "abs_probability_error": 0.006977081283022435,
+     "deviator_reach_candidate": [
+      0.05482710568764186,
+      0.37785209616211873,
+      0.5885900671014402
+     ],
+     "deviator_reach_reference": [
+      0.055127607789516656,
+      0.3708750148790963,
+      0.583082867289472
+     ],
+     "log_reach_error": [
+      -0.005465938485647944,
+      0.018637720325318515,
+      0.009400644509519818
+     ],
+     "max_abs_log_reach_error": 0.018637720325318515,
+     "posterior_deviator_candidate": [
+      0.10313000809386619,
+      0.5045179506776843,
+      0.3923520412284496
+     ],
+     "posterior_deviator_reference": [
+      0.10518178576149023,
+      0.5023517796176817,
+      0.3924664346208279
+     ],
+     "posterior_tv_deviator": 0.0021661710600024975,
+     "posterior_tv_joint": 0.0035820058236084853,
+     "public_reach_candidate": 0.04133958088325159,
+     "public_reach_reference": 0.04032111266613066,
+     "responder_rows_candidate": [
+      [
+       0.4406801496507317,
+       0.5593198503492683,
+       0.0
+      ],
+      [
+       0.8693191680266286,
+       0.13068083197337144,
+       0.0
+      ],
+      [
+       0.4502910547227883,
+       0.5497089452772117,
+       0.0
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       0.4393600880703279,
+       0.5606399119296722,
+       0.0
+      ],
+      [
+       0.8724176212110555,
+       0.12758237878894452,
+       0.0
+      ],
+      [
+       0.465038388990768,
+       0.534961611009232,
+       0.0
+      ]
+     ],
+     "responder_types": [
+      0,
+      1,
+      2
+     ],
+     "response_tv": [
+      0.0013200615804038474,
+      0.003098453184426919,
+      0.014747334267979695
+     ],
+     "responder_cf_mass_candidate": [
+      0.04663737883711065,
+      0.03586987915462809,
+      0.014422640061658686
+     ],
+     "responder_cf_mass_reference": [
+      0.04599868349457271,
+      0.03547376992492005,
+      0.014200087422287098
+     ],
+     "deterrence_margin_current_candidate": [
+      -0.00023256403671134684,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_current_reference": [
+      -6.399170116022646e-08,
+      -5.246573122064113e-06,
+      -4.7202964921222446e-06
+     ],
+     "deterrence_margin_brcont_candidate": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_brcont_reference": [
+      0.0,
+      -4.870934802225779e-06,
+      -5.850471734514251e-06
+     ]
+    },
+    {
+     "observation": 54,
+     "label": "krrc|K|kr",
+     "acting_seat": 0,
+     "deviator": 1,
+     "parent": 53,
+     "parent_label": "krrc|K|k",
+     "action": 1,
+     "deviation_probability_candidate": [
+      0.29237001274068486,
+      0.18318866621263982,
+      0.8592199255431388
+     ],
+     "deviation_probability_reference": [
+      0.4721303922136918,
+      0.10641744023912468,
+      1.0
+     ],
+     "deviation_types": [
+      0,
+      1,
+      2
+     ],
+     "abs_probability_error": 0.17976037947300694,
+     "deviator_reach_candidate": [
+      0.08594708865529786,
+      0.15604336890544787,
+      0.8592199255431388
+     ],
+     "deviator_reach_reference": [
+      0.14123121603409236,
+      0.09043510895409647,
+      0.9999999999999782
+     ],
+     "log_reach_error": [
+      -0.4966665186375216,
+      0.5455014090305059,
+      -0.15173036468736428
+     ],
+     "max_abs_log_reach_error": 0.5455014090305059,
+     "posterior_deviator_candidate": [
+      0.14505704547172668,
+      0.13208294174878785,
+      0.7228600127794854
+     ],
+     "posterior_deviator_reference": [
+      0.2060586097906351,
+      0.06612632201568244,
+      0.7278150681936825
+     ],
+     "posterior_tv_deviator": 0.06595661973310543,
+     "posterior_tv_joint": 0.0659567020372199,
+     "public_reach_candidate": 2.7361819377732135e-05,
+     "public_reach_reference": 7.168524981736631e-15,
+     "responder_rows_candidate": [
+      [
+       1.0,
+       7.345326268415126e-192,
+       1.3359368347800025e-132
+      ],
+      [
+       0.9999999999912266,
+       8.773476688603415e-12,
+       4.47066898950249e-54
+      ],
+      [
+       5.195004156931597e-171,
+       1.508940461608521e-16,
+       0.9999999999999999
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       0.9005964450708157,
+       1.0511593285767293e-06,
+       0.09940250376985582
+      ],
+      [
+       0.00016846166139912886,
+       0.9998314717247299,
+       6.661387090391001e-08
+      ],
+      [
+       1.4125045477079773e-10,
+       1.4125045477079773e-10,
+       0.9999999997174991
+      ]
+     ],
+     "responder_types": [
+      0,
+      1,
+      2
+     ],
+     "response_tv": [
+      0.09940355492918435,
+      0.9998315383298273,
+      2.8250077958891064e-10
+     ],
+     "responder_cf_mass_candidate": [
+      0.04190845840031108,
+      0.03957191572530608,
+      0.008066348585358192
+     ],
+     "responder_cf_mass_reference": [
+      0.04407004779807545,
+      0.04576325136740864,
+      0.007722210832939627
+     ],
+     "deterrence_margin_current_candidate": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_current_reference": [
+      -1.9988223192530832,
+      -0.012240845257496722,
+      0.0
+     ],
+     "deterrence_margin_brcont_candidate": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_brcont_reference": [
+      -1.998822319253085,
+      -0.008844411167961249,
+      0.0
+     ]
+    },
+    {
+     "observation": 48,
+     "label": "krrc|Q|kr",
+     "acting_seat": 0,
+     "deviator": 1,
+     "parent": 47,
+     "parent_label": "krrc|Q|k",
+     "action": 1,
+     "deviation_probability_candidate": [
+      0.05862948144010461,
+      1.0,
+      0.5851612644780475
+     ],
+     "deviation_probability_reference": [
+      0.03412496888987498,
+      1.0,
+      0.6226869608903377
+     ],
+     "deviation_types": [
+      0,
+      1,
+      2
+     ],
+     "abs_probability_error": 0.0375256964122902,
+     "deviator_reach_candidate": [
+      0.017235123369564374,
+      0.8518178123766538,
+      0.5851612644780475
+     ],
+     "deviator_reach_reference": [
+      0.010208008069222637,
+      0.8498147366717785,
+      0.6226869608903242
+     ],
+     "log_reach_error": [
+      0.5237768409440385,
+      0.00235429985304862,
+      -0.06215644700836872
+     ],
+     "max_abs_log_reach_error": 0.5237768409440385,
+     "posterior_deviator_candidate": [
+      0.022199553507676474,
+      0.5155392646763983,
+      0.46226118181592524
+     ],
+     "posterior_deviator_reference": [
+      0.012861618293177314,
+      0.5045513239546425,
+      0.48258705775218014
+     ],
+     "posterior_tv_deviator": 0.020325875936254928,
+     "posterior_tv_joint": 0.020906753664303515,
+     "public_reach_candidate": 0.010080371564792343,
+     "public_reach_reference": 0.010422169351123218,
+     "responder_rows_candidate": [
+      [
+       0.7855749348320853,
+       0.0,
+       0.21442506516791476
+      ],
+      [
+       0.0,
+       2.672563375816676e-42,
+       1.0
+      ],
+      [
+       0.31855689016617067,
+       0.6785047697341888,
+       0.0029383400996405187
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       0.7985836663121045,
+       6.049283649863152e-24,
+       0.20141633368789555
+      ],
+      [
+       2.592548031657624e-24,
+       2.592548031657624e-24,
+       1.0
+      ],
+      [
+       0.3114759560902667,
+       0.6832465180593809,
+       0.005277525850352527
+      ]
+     ],
+     "responder_types": [
+      0,
+      1,
+      2
+     ],
+     "response_tv": [
+      0.013008731480019228,
+      2.592548031657624e-24,
+      0.007080934075904014
+     ],
+     "responder_cf_mass_candidate": [
+      0.06797918215674377,
+      0.020079879594920396,
+      0.049048310786461
+     ],
+     "responder_cf_mass_reference": [
+      0.07017988888405498,
+      0.021096498965318226,
+      0.04976392379001826
+     ],
+     "deterrence_margin_current_candidate": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_current_reference": [
+      -1.5859947577467892e-07,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_brcont_candidate": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_brcont_reference": [
+      -1.5859947577467892e-07,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "observation": 89,
+     "label": "rrc|Q|rr",
+     "acting_seat": 0,
+     "deviator": 1,
+     "parent": 88,
+     "parent_label": "rrc|Q|r",
+     "action": 2,
+     "deviation_probability_candidate": [
+      0.4379630393141852,
+      1.0,
+      0.08587312686573888
+     ],
+     "deviation_probability_reference": [
+      0.42636734511015884,
+      1.0,
+      0.08561719367707059
+     ],
+     "deviation_types": [
+      0,
+      1,
+      2
+     ],
+     "abs_probability_error": 0.011595694204026341,
+     "deviator_reach_candidate": [
+      0.024012245843759678,
+      0.37785209616211873,
+      0.05054406950411574
+     ],
+     "deviator_reach_reference": [
+      0.02350461177549033,
+      0.3708750148790963,
+      0.049921918778504375
+     ],
+     "log_reach_error": [
+      0.02136729604600813,
+      0.018637720325318515,
+      0.012385458787896628
+     ],
+     "max_abs_log_reach_error": 0.02136729604600813,
+     "posterior_deviator_candidate": [
+      0.13862417770354413,
+      0.6539482538688085,
+      0.20742756842764734
+     ],
+     "posterior_deviator_reference": [
+      0.13794509789701803,
+      0.6543023285015118,
+      0.20775257360147026
+     ],
+     "posterior_tv_deviator": 0.0006790798065261644,
+     "posterior_tv_joint": 0.002156693676581126,
+     "public_reach_candidate": 0.010694437826167573,
+     "public_reach_reference": 0.010438678971352677,
+     "responder_rows_candidate": [
+      [
+       1.0,
+       8.916718706914832e-79,
+       0.0
+      ],
+      [
+       1.6901851583304924e-78,
+       1.0,
+       0.0
+      ],
+      [
+       0.6096076539621514,
+       0.3903923460378486,
+       0.0
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       1.0,
+       2.5973408339819264e-23,
+       0.0
+      ],
+      [
+       3.119940204987491e-25,
+       1.0,
+       0.0
+      ],
+      [
+       0.6065574731668892,
+       0.39344252683311065,
+       0.0
+      ]
+     ],
+     "responder_types": [
+      0,
+      1,
+      2
+     ],
+     "response_tv": [
+      1.2986704169909632e-23,
+      1.5599701024937455e-25,
+      0.0030501807952621196
+     ],
+     "responder_cf_mass_candidate": [
+      0.016765082700470328,
+      0.002485210511595847,
+      0.01588068857845846
+     ],
+     "responder_cf_mass_reference": [
+      0.016474115473719846,
+      0.00244755101846649,
+      0.015593538573619378
+     ],
+     "deterrence_margin_current_candidate": [
+      0.0,
+      0.0,
+      -0.006297925383013325
+     ],
+     "deterrence_margin_current_reference": [
+      0.0,
+      0.0,
+      -1.5531077712793717e-07
+     ],
+     "deterrence_margin_brcont_candidate": [
+      0.0,
+      0.0,
+      -0.006297925383013325
+     ],
+     "deterrence_margin_brcont_reference": [
+      0.0,
+      0.0,
+      -1.5531077712793717e-07
+     ]
+    }
+   ],
+   "substitutions": [
+    {
+     "observation": 90,
+     "label": "rrc|K|",
+     "exploit": 0.004832785744367178,
+     "subtree_states": 6,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.00517215558292481,
+      "reduction": -0.00033936983855763214,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.004545007111769743,
+      "reduction": 0.0002877786325974352,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.004884376950327375,
+      "reduction": -5.159120596019695e-05,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.0056662748650804715,
+      "reduction": -0.0008334891207132933,
+      "rows": 18
+     },
+     "responder subtree rows only": {
+      "exploit": 0.005687343874028979,
+      "reduction": -0.0008545581296618004,
+      "rows": 9
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.08397224673277079,
+      "reduction": -0.0791394609884036
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.061559022764832695,
+      "reduction": -0.05672623702046552
+     },
+     "negative_controls": [
+      {
+       "observation": 20,
+       "label": "kr",
+       "public_reach": 0.3573744673454459,
+       "downstream_reduction": -0.0002028338099912541,
+       "subtree_reduction": 0.0005703550991407146,
+       "subtree_rows": 114
+      },
+      {
+       "observation": 59,
+       "label": "rc|J|",
+       "public_reach": 0.08667454260138621,
+       "downstream_reduction": -0.0004490010110932696,
+       "subtree_reduction": -2.5117914402336683e-05,
+       "subtree_rows": 18
+      },
+      {
+       "observation": 78,
+       "label": "rrc|J|",
+       "public_reach": 0.07793471362282305,
+       "downstream_reduction": 6.262080366442602e-05,
+       "subtree_reduction": 0.00014541982213701898,
+       "subtree_rows": 18
+      }
+     ]
+    },
+    {
+     "observation": 54,
+     "label": "krrc|K|kr",
+     "exploit": 0.004832785744367178,
+     "subtree_states": 2,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.004832785744367178,
+      "reduction": 0.0,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.004723879738875874,
+      "reduction": 0.00010890600549130422,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.004723879738875874,
+      "reduction": 0.00010890600549130422,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.004723879738875874,
+      "reduction": 0.00010890600549130422,
+      "rows": 6
+     },
+     "responder subtree rows only": {
+      "exploit": 0.004723879738875874,
+      "reduction": 0.00010890600549130422,
+      "rows": 3
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.004832785744368649,
+      "reduction": -1.4710455076283324e-15
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.004723883615236273,
+      "reduction": 0.00010890212913090488
+     },
+     "negative_controls": [
+      {
+       "observation": 77,
+       "label": "rr",
+       "public_reach": 0.16647522202611229,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.00024042396787607445,
+       "subtree_rows": 57
+      },
+      {
+       "observation": 59,
+       "label": "rc|J|",
+       "public_reach": 0.08667454260138621,
+       "downstream_reduction": -0.0004490010110932696,
+       "subtree_reduction": -2.5117914402336683e-05,
+       "subtree_rows": 18
+      },
+      {
+       "observation": 78,
+       "label": "rrc|J|",
+       "public_reach": 0.07793471362282305,
+       "downstream_reduction": 6.262080366442602e-05,
+       "subtree_reduction": 0.00014541982213701898,
+       "subtree_rows": 18
+      }
+     ]
+    },
+    {
+     "observation": 48,
+     "label": "krrc|Q|kr",
+     "exploit": 0.004832785744367178,
+     "subtree_states": 2,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.009177067319964913,
+      "reduction": -0.004344281575597735,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.004738522217736071,
+      "reduction": 9.426352663110746e-05,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.009082803793333805,
+      "reduction": -0.004250018048966627,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.004803793473154006,
+      "reduction": 2.8992271213171966e-05,
+      "rows": 6
+     },
+     "responder subtree rows only": {
+      "exploit": 0.004738522217736071,
+      "reduction": 9.426352663110746e-05,
+      "rows": 3
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.0072885092199487765,
+      "reduction": -0.0024557234755815983
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.006208364390342457,
+      "reduction": -0.001375578645975279
+     },
+     "negative_controls": [
+      {
+       "observation": 77,
+       "label": "rr",
+       "public_reach": 0.16647522202611229,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.00024042396787607445,
+       "subtree_rows": 57
+      },
+      {
+       "observation": 59,
+       "label": "rc|J|",
+       "public_reach": 0.08667454260138621,
+       "downstream_reduction": -0.0004490010110932696,
+       "subtree_reduction": -2.5117914402336683e-05,
+       "subtree_rows": 18
+      },
+      {
+       "observation": 78,
+       "label": "rrc|J|",
+       "public_reach": 0.07793471362282305,
+       "downstream_reduction": 6.262080366442602e-05,
+       "subtree_reduction": 0.00014541982213701898,
+       "subtree_rows": 18
+      }
+     ]
+    },
+    {
+     "observation": 89,
+     "label": "rrc|Q|rr",
+     "exploit": 0.004832785744367178,
+     "subtree_states": 1,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.0049144836961967295,
+      "reduction": -8.169795182955131e-05,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.004747705311938986,
+      "reduction": 8.508043242819174e-05,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.004829403263768538,
+      "reduction": 3.382480598640436e-06,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.004747705311938986,
+      "reduction": 8.508043242819174e-05,
+      "rows": 3
+     },
+     "responder subtree rows only": {
+      "exploit": 0.004747705311938986,
+      "reduction": 8.508043242819174e-05,
+      "rows": 3
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.015774814016581325,
+      "reduction": -0.010942028272214147
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.015774814016581325,
+      "reduction": -0.010942028272214147
+     },
+     "negative_controls": [
+      {
+       "observation": 20,
+       "label": "kr",
+       "public_reach": 0.3573744673454459,
+       "downstream_reduction": -0.0002028338099912541,
+       "subtree_reduction": 0.0005703550991407146,
+       "subtree_rows": 114
+      },
+      {
+       "observation": 59,
+       "label": "rc|J|",
+       "public_reach": 0.08667454260138621,
+       "downstream_reduction": -0.0004490010110932696,
+       "subtree_reduction": -2.5117914402336683e-05,
+       "subtree_rows": 18
+      },
+      {
+       "observation": 78,
+       "label": "rrc|J|",
+       "public_reach": 0.07793471362282305,
+       "downstream_reduction": 6.262080366442602e-05,
+       "subtree_reduction": 0.00014541982213701898,
+       "subtree_rows": 18
+      }
+     ]
+    }
+   ]
+  },
+  "final_played": {
+   "exploit": 0.013658343466338048,
+   "nashconv_parts": [
+    -0.021639912485928794,
+    0.04895659941860489
+   ],
+   "reference_exploit": 9.995532175149924e-07,
+   "top_states": [
+    {
+     "observation": 44,
+     "label": "krrc|J|r",
+     "seat": 1,
+     "gain": 0.0033475765408054192,
+     "share": 0.24509389070905693,
+     "deviation_mass": 0.0002335787486002223,
+     "public_reach_self": 0.0018288952961744407,
+     "public_reach_reference": 0.002315438362534809,
+     "public_reach_br0": 0.16105613681726222,
+     "public_reach_br1": 0.0021794759339851147
+    },
+    {
+     "observation": 83,
+     "label": "rrc|J|rr",
+     "seat": 0,
+     "gain": 0.00136381491353961,
+     "share": 0.09985214655795031,
+     "deviation_mass": 2.8893996442462992e-05,
+     "public_reach_self": 0.0002112586852176237,
+     "public_reach_reference": 0.00021272123214195624,
+     "public_reach_br0": 0.0,
+     "public_reach_br1": 0.007380610184362324
+    },
+    {
+     "observation": 30,
+     "label": "krc|Q|krr",
+     "seat": 1,
+     "gain": 0.00041623112180221716,
+     "share": 0.030474495155876566,
+     "deviation_mass": 1.324877312922846e-10,
+     "public_reach_self": 1.6468426803650413e-10,
+     "public_reach_reference": 4.519815187582455e-05,
+     "public_reach_br0": 0.015014464147751368,
+     "public_reach_br1": 3.656124885441837e-10
+    },
+    {
+     "observation": 24,
+     "label": "krc|J|krr",
+     "seat": 1,
+     "gain": 0.00041623112180221716,
+     "share": 0.030474495155876566,
+     "deviation_mass": 1.7885784513800966e-07,
+     "public_reach_self": 3.6921272977698185e-07,
+     "public_reach_reference": 3.824045555949977e-09,
+     "public_reach_br0": 0.03459020088024505,
+     "public_reach_br1": 1.7294595255279342e-78
+    },
+    {
+     "observation": 49,
+     "label": "krrc|Q|krr",
+     "seat": 1,
+     "gain": 0.0002272099771799263,
+     "share": 0.016635251393399306,
+     "deviation_mass": 4.1443418447217865e-05,
+     "public_reach_self": 0.0010814875924552395,
+     "public_reach_reference": 0.0011217180528815692,
+     "public_reach_br0": 0.066588755981582,
+     "public_reach_br1": 0.00012124700440373534
+    },
+    {
+     "observation": 59,
+     "label": "rc|J|",
+     "seat": 0,
+     "gain": 0.000191850041782321,
+     "share": 0.01404636237587296,
+     "deviation_mass": 0.007938482509373113,
+     "public_reach_self": 0.08977327028194047,
+     "public_reach_reference": 0.08694981380132144,
+     "public_reach_br0": 0.0,
+     "public_reach_br1": 0.0770653963696451
+    }
+   ],
+   "greedy": {
+    "exploit": 0.013658343466338048,
+    "trail": [
+     {
+      "observation": 44,
+      "label": "krrc|J|r",
+      "exploit": 0.010310766925532629,
+      "covered": 0.24509389070905696
+     },
+     {
+      "observation": 83,
+      "label": "rrc|J|rr",
+      "exploit": 0.008946952011993019,
+      "covered": 0.34494603726700723
+     },
+     {
+      "observation": 24,
+      "label": "krc|J|krr",
+      "exploit": 0.008530720890190802,
+      "covered": 0.37542053242288376
+     },
+     {
+      "observation": 63,
+      "label": "rc|J|r",
+      "exploit": 0.007546414784656126,
+      "covered": 0.44748681981421845
+     },
+     {
+      "observation": 30,
+      "label": "krc|Q|krr",
+      "exploit": 0.003880780623007271,
+      "covered": 0.7158674013015027
+     },
+     {
+      "observation": 72,
+      "label": "rc|K|k",
+      "exploit": 0.003498606079082922,
+      "covered": 0.7438484331789221
+     },
+     {
+      "observation": 59,
+      "label": "rc|J|",
+      "exploit": 0.0032774070650949116,
+      "covered": 0.7600435899732414
+     },
+     {
+      "observation": 56,
+      "label": "krrc|K|r",
+      "exploit": 0.0031350130096969853,
+      "covered": 0.7704690164350131
+     },
+     {
+      "observation": 49,
+      "label": "krrc|Q|krr",
+      "exploit": 0.002984634009928336,
+      "covered": 0.7814790631613433
+     },
+     {
+      "observation": 27,
+      "label": "krc|Q|",
+      "exploit": 0.002843409369730574,
+      "covered": 0.7918188705139567
+     },
+     {
+      "observation": 45,
+      "label": "krrc|J|rr",
+      "exploit": 0.002715361327616822,
+      "covered": 0.8011939490093347
+     },
+     {
+      "observation": 92,
+      "label": "rrc|K|kr",
+      "exploit": 0.0025877867325435483,
+      "covered": 0.8105343639277097
+     },
+     {
+      "observation": 89,
+      "label": "rrc|Q|rr",
+      "exploit": 0.002516573042862222,
+      "covered": 0.8157482970709813
+     },
+     {
+      "observation": 58,
+      "label": "r",
+      "exploit": 0.002484536084865499,
+      "covered": 0.8180938932317221
+     },
+     {
+      "observation": 37,
+      "label": "krc|K|r",
+      "exploit": 0.002293349626571614,
+      "covered": 0.8320916711295381
+     },
+     {
+      "observation": 22,
+      "label": "krc|J|k",
+      "exploit": 0.002195495749306761,
+      "covered": 0.8392560741558656
+     },
+     {
+      "observation": 15,
+      "label": "kk|K|k",
+      "exploit": 0.0021646093513594394,
+      "covered": 0.8415174316933622
+     },
+     {
+      "observation": 88,
+      "label": "rrc|Q|r",
+      "exploit": 0.0020633504319734625,
+      "covered": 0.8489311359713032
+     },
+     {
+      "observation": 29,
+      "label": "krc|Q|kr",
+      "exploit": 0.002036740164356815,
+      "covered": 0.8508794152543824
+     },
+     {
+      "observation": 33,
+      "label": "krc|K|",
+      "exploit": 0.0020138420178036492,
+      "covered": 0.8525559104025385
+     },
+     {
+      "observation": 21,
+      "label": "krc|J|",
+      "exploit": 0.0020113277058263074,
+      "covered": 0.8527399965608299
+     },
+     {
+      "observation": 35,
+      "label": "krc|K|kr",
+      "exploit": 0.002010458216574293,
+      "covered": 0.8528036564954448
+     },
+     {
+      "observation": 46,
+      "label": "krrc|Q|",
+      "exploit": 0.002010457986598449,
+      "covered": 0.8528036733332
+     },
+     {
+      "observation": 52,
+      "label": "krrc|K|",
+      "exploit": 0.002010457985030606,
+      "covered": 0.8528036734479901
+     },
+     {
+      "observation": 54,
+      "label": "krrc|K|kr",
+      "exploit": 0.0020104579850292043,
+      "covered": 0.8528036734480927
+     },
+     {
+      "observation": 95,
+      "label": "rrc|K|rr",
+      "exploit": 0.002010457985029135,
+      "covered": 0.8528036734480978
+     },
+     {
+      "observation": 3,
+      "label": "kk|J|k",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 2,
+      "label": "kk|J|",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 4,
+      "label": "kk|J|kr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 5,
+      "label": "kk|J|krr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 6,
+      "label": "kk|J|r",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 7,
+      "label": "kk|J|rr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 10,
+      "label": "kk|Q|kr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 11,
+      "label": "kk|Q|krr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 12,
+      "label": "kk|Q|r",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 13,
+      "label": "kk|Q|rr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 16,
+      "label": "kk|K|kr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 17,
+      "label": "kk|K|krr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 19,
+      "label": "kk|K|rr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     },
+     {
+      "observation": 26,
+      "label": "krc|J|rr",
+      "exploit": 0.002010457985029128,
+      "covered": 0.8528036734480984
+     }
+    ],
+    "sets": {
+     "0.5": [
+      44,
+      83,
+      24,
+      63,
+      30
+     ]
+    }
+   },
+   "deviation": {
+    "sigma-reach": {
+     "total": 0.027316686932676096,
+     "sets": {
+      "0.5": [
+       59,
+       0,
+       58
+      ],
+      "0.9": [
+       59,
+       0,
+       58,
+       27,
+       20,
+       82,
+       40,
+       23,
+       78,
+       71,
+       63
+      ],
+      "0.99": [
+       59,
+       0,
+       58,
+       27,
+       20,
+       82,
+       40,
+       23,
+       78,
+       71,
+       63,
+       1,
+       73,
+       56,
+       44,
+       12,
+       14,
+       28,
+       31,
+       48,
+       8,
+       34,
+       49,
+       65,
+       90,
+       94,
+       21,
+       83
+      ]
+     },
+     "states": [
+      {
+       "observation": 59,
+       "label": "rc|J|",
+       "mass": 0.007938482509373113,
+       "share": 0.2906092722348821
+      },
+      {
+       "observation": 0,
+       "label": "",
+       "mass": 0.005554306058851363,
+       "share": 0.20333015026823503
+      },
+      {
+       "observation": 58,
+       "label": "r",
+       "mass": 0.0027656702089064733,
+       "share": 0.10124471593947915
+      },
+      {
+       "observation": 27,
+       "label": "krc|Q|",
+       "mass": 0.0019011453323439145,
+       "share": 0.06959648280296295
+      },
+      {
+       "observation": 20,
+       "label": "kr",
+       "mass": 0.001886406646182932,
+       "share": 0.06905693398442185
+      },
+      {
+       "observation": 82,
+       "label": "rrc|J|r",
+       "mass": 0.0014351347514396386,
+       "share": 0.052536925688559145
+      }
+     ]
+    },
+    "br-reach": {
+     "total": 0.027316686932676033,
+     "sets": {
+      "0.5": [
+       27,
+       40
+      ],
+      "0.9": [
+       27,
+       40,
+       23,
+       82,
+       48,
+       63
+      ],
+      "0.99": [
+       27,
+       40,
+       23,
+       82,
+       48,
+       63,
+       56,
+       94,
+       44,
+       14,
+       31,
+       8
+      ]
+     },
+     "states": [
+      {
+       "observation": 27,
+       "label": "krc|Q|",
+       "mass": 0.008591123174889095,
+       "share": 0.31450092011752906
+      },
+      {
+       "observation": 40,
+       "label": "krrc|J|",
+       "mass": 0.006963644474945269,
+       "share": 0.2549227324714625
+      },
+      {
+       "observation": 23,
+       "label": "krc|J|kr",
+       "mass": 0.0034940271330118414,
+       "share": 0.12790815890752513
+      },
+      {
+       "observation": 82,
+       "label": "rrc|J|r",
+       "mass": 0.003239876417771726,
+       "share": 0.11860429581949809
+      },
+      {
+       "observation": 48,
+       "label": "krrc|Q|kr",
+       "mass": 0.0018728316516677945,
+       "share": 0.06855998519452687
+      },
+      {
+       "observation": 63,
+       "label": "rc|J|r",
+       "mass": 0.0009306071908295388,
+       "share": 0.03406735205931408
+      }
+     ]
+    }
+   },
+   "mechanism": [
+    {
+     "observation": 44,
+     "label": "krrc|J|r",
+     "acting_seat": 1,
+     "deviator": 0,
+     "parent": 40,
+     "parent_label": "krrc|J|",
+     "action": 1,
+     "deviation_probability_candidate": [
+      1.0,
+      0.040643586332230995,
+      0.03665879306455587
+     ],
+     "deviation_probability_reference": [
+      0.9999999995123894,
+      0.005148482617199954,
+      0.07388863257254163
+     ],
+     "deviation_types": [
+      0,
+      1,
+      2
+     ],
+     "abs_probability_error": 0.037229839507985765,
+     "deviator_reach_candidate": [
+      0.016451066760734552,
+      0.001745908363643804,
+      0.00637462776087728
+     ],
+     "deviator_reach_reference": [
+      0.017004745721430185,
+      0.0002042803206505131,
+      0.012459878174103226
+     ],
+     "log_reach_error": [
+      -0.033102141396749656,
+      2.1455370799876072,
+      -0.6701880370631383
+     ],
+     "max_abs_log_reach_error": 2.1455370799876072,
+     "posterior_deviator_candidate": [
+      0.5527672938666084,
+      0.10006230810718338,
+      0.34717039802620836
+     ],
+     "posterior_deviator_reference": [
+      0.4528390784487959,
+      0.009260574366706112,
+      0.5379003471844981
+     ],
+     "posterior_tv_deviator": 0.19072994915828972,
+     "posterior_tv_joint": 0.19072994915828972,
+     "public_reach_candidate": 0.0018288952961744407,
+     "public_reach_reference": 0.002315438362534809,
+     "responder_rows_candidate": [
+      [
+       0.9522920689595609,
+       4.0145148294354785e-12,
+       0.04770793103642454
+      ],
+      [
+       0.18318559224205974,
+       0.7809084092344565,
+       0.03590599852348375
+      ],
+      [
+       6.627993634918262e-14,
+       0.06477602368378588,
+       0.9352239763161478
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       0.9800867244747966,
+       1.1116540355345406e-19,
+       0.019913275525203392
+      ],
+      [
+       0.18515650813444684,
+       0.76462691714431,
+       0.05021657472124319
+      ],
+      [
+       1.0316362770089096e-24,
+       1.7843962084858695e-14,
+       0.9999999999999821
+      ]
+     ],
+     "responder_types": [
+      1,
+      2,
+      0
+     ],
+     "response_tv": [
+      0.027794655515235703,
+      0.016281492090146524,
+      0.0647760236838343
+     ],
+     "responder_cf_mass_candidate": [
+      0.001031541021537764,
+      0.0008772503749633146,
+      0.00027068453748403616
+     ],
+     "responder_cf_mass_reference": [
+      0.0014042927463429047,
+      0.0009957728178944811,
+      0.0004221386164917913
+     ],
+     "deterrence_margin_current_candidate": [
+      0.0,
+      -0.06684045513913128,
+      0.0
+     ],
+     "deterrence_margin_current_reference": [
+      0.0,
+      -7.272339186403798e-07,
+      0.0
+     ],
+     "deterrence_margin_brcont_candidate": [
+      0.0,
+      -0.06684045513913128,
+      0.0
+     ],
+     "deterrence_margin_brcont_reference": [
+      0.0,
+      -7.272339188624244e-07,
+      0.0
+     ]
+    },
+    {
+     "observation": 83,
+     "label": "rrc|J|rr",
+     "acting_seat": 0,
+     "deviator": 1,
+     "parent": 82,
+     "parent_label": "rrc|J|r",
+     "action": 2,
+     "deviation_probability_candidate": [
+      2.6814594514439272e-17,
+      0.05223788730613243,
+      0.9999999999611645
+     ],
+     "deviation_probability_reference": [
+      2.468599927406703e-09,
+      0.04201996133654343,
+      1.0
+     ],
+     "deviation_types": [
+      1,
+      2,
+      0
+     ],
+     "abs_probability_error": 0.010217925969589002,
+     "deviator_reach_candidate": [
+      0.05464159335162927,
+      9.418973587789762e-18,
+      0.029702954571097975
+     ],
+     "deviator_reach_reference": [
+      0.055127607789516656,
+      9.15542034807497e-10,
+      0.024501119539504495
+     ],
+     "log_reach_error": [
+      -0.008855263749042488,
+      -18.392300713920086,
+      0.192527709372492
+     ],
+     "max_abs_log_reach_error": 18.392300713920086,
+     "posterior_deviator_candidate": [
+      0.4325301134037206,
+      2.5450628459456143e-16,
+      0.5674698865962792
+     ],
+     "posterior_deviator_reference": [
+      0.5000017324139427,
+      2.698748390480843e-08,
+      0.4999982405985731
+     ],
+     "posterior_tv_deviator": 0.06747164599770591,
+     "posterior_tv_joint": 0.067471645997706,
+     "public_reach_candidate": 0.0002112586852176237,
+     "public_reach_reference": 0.00021272123214195624,
+     "responder_rows_candidate": [
+      [
+       5.349155724152165e-46,
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       4.213370717593344e-36,
+       0.0
+      ],
+      [
+       0.7087032226460754,
+       0.29129677735392456,
+       0.0
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       3.1990154647880714e-24,
+       1.0,
+       0.0
+      ],
+      [
+       0.9999999611271568,
+       3.887284313366682e-08,
+       0.0
+      ],
+      [
+       0.555544578127966,
+       0.444455421872034,
+       0.0
+      ]
+     ],
+     "responder_types": [
+      0,
+      1,
+      2
+     ],
+     "response_tv": [
+      1.5995077323940357e-24,
+      3.8872843150141017e-08,
+      0.15315864451810945
+     ],
+     "responder_cf_mass_candidate": [
+      0.000990098485703266,
+      0.0038015834164608405,
+      0.0028114849307575756
+     ],
+     "responder_cf_mass_reference": [
+      0.0008167040151682176,
+      0.0034709949261355895,
+      0.0026542909720035073
+     ],
+     "deterrence_margin_current_candidate": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_current_reference": [
+      -0.23937656111834338,
+      -1.1210231208647059e-05,
+      0.0
+     ],
+     "deterrence_margin_brcont_candidate": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "deterrence_margin_brcont_reference": [
+      -0.23937656111834293,
+      -1.1210231208647059e-05,
+      0.0
+     ]
+    },
+    {
+     "observation": 30,
+     "label": "krc|Q|krr",
+     "acting_seat": 1,
+     "deviator": 0,
+     "parent": 29,
+     "parent_label": "krc|Q|kr",
+     "action": 2,
+     "deviation_probability_candidate": [
+      0.0,
+      1.0,
+      2.154461447120153e-117
+     ],
+     "deviation_probability_reference": [
+      0.9999999999997454,
+      1.0,
+      6.695429397079273e-18
+     ],
+     "deviation_types": [
+      0,
+      1,
+      2
+     ],
+     "abs_probability_error": 0.9999999999997454,
+     "deviator_reach_candidate": [
+      0.0,
+      1.0968374656325512e-08,
+      1.6212172122336837e-119
+     ],
+     "deviator_reach_reference": [
+      0.0002240247473450982,
+      0.002016424444725746,
+      6.194377069932047e-20
+     ],
+     "log_reach_error": [
+      -12.121820323357467,
+      -229.29638893006563
+     ],
+     "max_abs_log_reach_error": 229.29638893006563,
+     "posterior_deviator_candidate": [
+      0.0,
+      1.0,
+      4.552703641388004e-111
+     ],
+     "posterior_deviator_reference": [
+      0.2811819134929486,
+      0.7188180865070514,
+      6.614183613722101e-17
+     ],
+     "posterior_tv_deviator": 0.2811819134929487,
+     "posterior_tv_joint": 0.28118191349294863,
+     "public_reach_candidate": 1.6468426803650413e-10,
+     "public_reach_reference": 4.519815187582455e-05,
+     "responder_rows_candidate": [
+      [
+       0.9146852914249541,
+       0.08531470857504597,
+       0.0
+      ],
+      [
+       0.062490643597808954,
+       0.937509356402191,
+       0.0
+      ],
+      [
+       0.4935740884509084,
+       0.5064259115490917,
+       0.0
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       0.9999999972085943,
+       2.7914057605614428e-09,
+       0.0
+      ],
+      [
+       5.447062358801769e-25,
+       1.0,
+       0.0
+      ],
+      [
+       0.9456175817317984,
+       0.054382418268201574,
+       0.0
+      ]
+     ],
+     "responder_types": [
+      0,
+      1,
+      2
+     ],
+     "response_tv": [
+      0.0853147057836402,
+      0.06249064359780897,
+      0.4520434932808901
+     ],
+     "responder_cf_mass_candidate": [
+      3.656124885441837e-10,
+      5.404057374112279e-121,
+      3.656124885441837e-10
+     ],
+     "responder_cf_mass_reference": [
+      7.46816397356948e-05,
+      7.467491578169942e-06,
+      8.214913131386475e-05
+     ],
+     "deterrence_margin_current_candidate": [
+      -1.2471831149566595,
+      0.0,
+      -0.42623530957537725
+     ],
+     "deterrence_margin_current_reference": [
+      0.0,
+      0.0,
+      -0.3310541800384419
+     ],
+     "deterrence_margin_brcont_candidate": [
+      -1.247183114956659,
+      0.0,
+      -0.4262353095753768
+     ],
+     "deterrence_margin_brcont_reference": [
+      0.0,
+      0.0,
+      -0.3310541800384421
+     ]
+    },
+    {
+     "observation": 24,
+     "label": "krc|J|krr",
+     "acting_seat": 1,
+     "deviator": 0,
+     "parent": 23,
+     "parent_label": "krc|J|kr",
+     "action": 2,
+     "deviation_probability_candidate": [
+      1.0,
+      2.534908707492485e-76,
+      2.945949707603304e-81
+     ],
+     "deviation_probability_reference": [
+      1.0,
+      2.4510274469900324e-07,
+      2.4059694084542925e-16
+     ],
+     "deviation_types": [
+      0,
+      1,
+      2
+     ],
+     "abs_probability_error": 2.4510274469900324e-07,
+     "deviator_reach_candidate": [
+      1.863927927875479e-05,
+      5.188355905789078e-77,
+      2.2670794724910224e-82
+     ],
+     "deviator_reach_reference": [
+      1.018843900319796e-07,
+      5.193354852487855e-08,
+      1.911703405551266e-17
+     ],
+     "log_reach_error": [
+      5.209187682782714,
+      -158.87933444613245,
+      -149.4975332974411
+     ],
+     "max_abs_log_reach_error": 158.87933444613245,
+     "posterior_deviator_candidate": [
+      1.0,
+      4.860782376811717e-72,
+      2.7570442843612654e-77
+     ],
+     "posterior_deviator_reference": [
+      0.5312383368036567,
+      0.4687616629701655,
+      2.2617756474116267e-10
+     ],
+     "posterior_tv_deviator": 0.46876166319634316,
+     "posterior_tv_joint": 0.4687616631963432,
+     "public_reach_candidate": 3.6921272977698185e-07,
+     "public_reach_reference": 3.824045555949977e-09,
+     "responder_rows_candidate": [
+      [
+       0.9676128957843904,
+       0.03238710421560953,
+       0.0
+      ],
+      [
+       0.09238743613563007,
+       0.90761256386437,
+       0.0
+      ],
+      [
+       0.0014364174512389758,
+       0.9985635825487611,
+       0.0
+      ]
+     ],
+     "responder_rows_reference": [
+      [
+       0.999700974373835,
+       0.0002990256261650601,
+       0.0
+      ],
+      [
+       1.1807461942755335e-06,
+       0.9999988192538057,
+       0.0
+      ],
+      [
+       1.547454415513386e-24,
+       1.0,
+       0.0
+      ]
+     ],
+     "responder_types": [
+      1,
+      2,
+      0
+     ],
+     "response_tv": [
+      0.03208807858944455,
+      0.09238625538943579,
+      0.0014364174512389392
+     ],
+     "responder_cf_mass_candidate": [
+      6.213093092918263e-07,
+      6.213093092918263e-07,
+      1.7294595255279342e-78
+     ],
+     "responder_cf_mass_reference": [
+      5.127264619836407e-09,
+      6.858382903361791e-09,
+      1.731118284799853e-09
+     ],
+     "deterrence_margin_current_candidate": [
+      0.0,
+      0.0,
+      -0.3663591094320984
+     ],
+     "deterrence_margin_current_reference": [
+      0.0,
+      -0.002516246065501715,
+      -0.44037780850770436
+     ],
+     "deterrence_margin_brcont_candidate": [
+      0.0,
+      0.0,
+      -0.3663591094320977
+     ],
+     "deterrence_margin_brcont_reference": [
+      0.0,
+      -0.002516246065501493,
+      -0.4403778085077046
+     ]
+    }
+   ],
+   "substitutions": [
+    {
+     "observation": 44,
+     "label": "krrc|J|r",
+     "exploit": 0.013658343466338048,
+     "subtree_states": 2,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.013785163472957912,
+      "reduction": -0.0001268200066198641,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.010310766925532629,
+      "reduction": 0.0033475765408054192,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.010437586932152493,
+      "reduction": 0.003220756534185555,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.010181914578540875,
+      "reduction": 0.0034764288877971727,
+      "rows": 6
+     },
+     "responder subtree rows only": {
+      "exploit": 0.010310766925532629,
+      "reduction": 0.0033475765408054192,
+      "rows": 3
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.012764315088434043,
+      "reduction": 0.0008940283779040048
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.012764315088434043,
+      "reduction": 0.0008940283779040048
+     },
+     "negative_controls": [
+      {
+       "observation": 58,
+       "label": "r",
+       "public_reach": 0.5220048094381743,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.001471909333923653,
+       "subtree_rows": 114
+      },
+      {
+       "observation": 60,
+       "label": "rc|J|k",
+       "public_reach": 0.08206608913579763,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 9.549459834001794e-09,
+       "subtree_rows": 9
+      },
+      {
+       "observation": 79,
+       "label": "rrc|J|k",
+       "public_reach": 0.06925957706779982,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.0,
+       "subtree_rows": 9
+      }
+     ]
+    },
+    {
+     "observation": 83,
+     "label": "rrc|J|rr",
+     "exploit": 0.013658343466338048,
+     "subtree_states": 1,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.013658343466338048,
+      "reduction": 0.0,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.012294528552798438,
+      "reduction": 0.00136381491353961,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.012294528552798438,
+      "reduction": 0.00136381491353961,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.012294528552798438,
+      "reduction": 0.00136381491353961,
+      "rows": 3
+     },
+     "responder subtree rows only": {
+      "exploit": 0.012294528552798438,
+      "reduction": 0.00136381491353961,
+      "rows": 3
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.013223551583127956,
+      "reduction": 0.0004347918832100922
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.01972932393983197,
+      "reduction": -0.006070980473493921
+     },
+     "negative_controls": [
+      {
+       "observation": 20,
+       "label": "kr",
+       "public_reach": 0.36038127107087337,
+       "downstream_reduction": -0.00039048302590735315,
+       "subtree_reduction": 0.003586463627908997,
+       "subtree_rows": 114
+      },
+      {
+       "observation": 59,
+       "label": "rc|J|",
+       "public_reach": 0.08977327028194047,
+       "downstream_reduction": 0.000191850041782321,
+       "subtree_reduction": 7.25836797932089e-05,
+       "subtree_rows": 18
+      },
+      {
+       "observation": 71,
+       "label": "rc|K|",
+       "public_reach": 0.0571389247173724,
+       "downstream_reduction": -6.723576182979252e-05,
+       "subtree_reduction": -0.00015372285886303821,
+       "subtree_rows": 18
+      }
+     ]
+    },
+    {
+     "observation": 30,
+     "label": "krc|Q|krr",
+     "exploit": 0.013658343466338048,
+     "subtree_states": 1,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.013719373371536038,
+      "reduction": -6.102990519799012e-05,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.01324211234453583,
+      "reduction": 0.00041623112180221716,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.013303142249733821,
+      "reduction": 0.00035520121660422704,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.01324211234453583,
+      "reduction": 0.00041623112180221716,
+      "rows": 3
+     },
+     "responder subtree rows only": {
+      "exploit": 0.01324211234453583,
+      "reduction": 0.00041623112180221716,
+      "rows": 3
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.015574095925814893,
+      "reduction": -0.0019157524594768452
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.015574095925814893,
+      "reduction": -0.0019157524594768452
+     },
+     "negative_controls": [
+      {
+       "observation": 58,
+       "label": "r",
+       "public_reach": 0.5220048094381743,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.001471909333923653,
+       "subtree_rows": 114
+      },
+      {
+       "observation": 60,
+       "label": "rc|J|k",
+       "public_reach": 0.08206608913579763,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 9.549459834001794e-09,
+       "subtree_rows": 9
+      },
+      {
+       "observation": 79,
+       "label": "rrc|J|k",
+       "public_reach": 0.06925957706779982,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.0,
+       "subtree_rows": 9
+      }
+     ]
+    },
+    {
+     "observation": 24,
+     "label": "krc|J|krr",
+     "exploit": 0.013658343466338048,
+     "subtree_states": 1,
+     "upstream (deviator rows at p)": {
+      "exploit": 0.013658346810785309,
+      "reduction": -3.3444472608001874e-09,
+      "rows": 3
+     },
+     "downstream (responder rows at s)": {
+      "exploit": 0.01324211234453583,
+      "reduction": 0.00041623112180221716,
+      "rows": 3
+     },
+     "both": {
+      "exploit": 0.013242115688983092,
+      "reduction": 0.00041622777735495636,
+      "rows": 6
+     },
+     "subtree (all rows at s and below)": {
+      "exploit": 0.01324211234453583,
+      "reduction": 0.00041623112180221716,
+      "rows": 3
+     },
+     "responder subtree rows only": {
+      "exploit": 0.01324211234453583,
+      "reduction": 0.00041623112180221716,
+      "rows": 3
+     },
+     "responder subtree BR vs candidate (own posterior)": {
+      "exploit": 0.05323830821351268,
+      "reduction": -0.03957996474717463
+     },
+     "responder subtree BR vs reference (reference posterior)": {
+      "exploit": 0.01324211234453583,
+      "reduction": 0.00041623112180221716
+     },
+     "negative_controls": [
+      {
+       "observation": 58,
+       "label": "r",
+       "public_reach": 0.5220048094381743,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.001471909333923653,
+       "subtree_rows": 114
+      },
+      {
+       "observation": 60,
+       "label": "rc|J|k",
+       "public_reach": 0.08206608913579763,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 9.549459834001794e-09,
+       "subtree_rows": 9
+      },
+      {
+       "observation": 79,
+       "label": "rrc|J|k",
+       "public_reach": 0.06925957706779982,
+       "downstream_reduction": 0.0,
+       "subtree_reduction": 0.0,
+       "subtree_rows": 9
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

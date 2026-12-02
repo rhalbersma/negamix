@@ -5,6 +5,7 @@ checkpoints as compressed npz.
 
     python training/mmd_experiments.py controls  --output results/mmd-offpath
     python training/mmd_experiments.py leduc     --output results/mmd-offpath
+    python training/mmd_experiments.py long --iterations 200000 --configs 'label:{json}' ...
     python training/mmd_experiments.py perturbed --output results/mmd-offpath
 """
 
@@ -220,6 +221,25 @@ def perturbed(args):
     write_jsonl(args.output / 'perturbed.jsonl.gz', rows)
 
 
+def long_runs(args):
+    """Selected Leduc configurations to --iterations (default for this stage: 200,000), with checkpoints."""
+    g = Game('leduc')
+    rows = []
+    ckdir = args.output / 'checkpoints' / 'leduc-long'
+    ckdir.mkdir(parents=True, exist_ok=True)
+    for label, cfg in perturbed_configs(args).items():
+        _, trace, states = mmd_run(g, cfg, args.iterations, per_decade=8)
+        slug = label.replace(' ', '_').replace('=', '')
+        write_jsonl(args.output / 'traces' / 'leduc-long' / f'{slug}.jsonl.gz', trace)
+        save_states(ckdir / f'{slug}.npz', states, dict(label=label, config=asdict(cfg)))
+        rows.append(dict(game='leduc', **summary(label, cfg, trace)))
+        r = rows[-1]
+        print('%-40s cur %.2e avg %.2e best %.2e@%d %.1fs' % (label, r['exploit_current'], r['exploit_average'],
+                                                           r['best_current'], r['best_current_t'], r['seconds']),
+              flush=True)
+    write_jsonl(args.output / 'leduc-long.jsonl.gz', rows)
+
+
 def perturbed_configs(args):
     cfgs = {}
     for spec in args.configs:
@@ -231,13 +251,13 @@ def perturbed_configs(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('controls', 'leduc', 'perturbed'))
+    parser.add_argument('stage', choices=('controls', 'leduc', 'long', 'perturbed'))
     parser.add_argument('--output', type=Path, default=Path('results/mmd-offpath'))
     parser.add_argument('--iterations', type=int, default=20000)
     parser.add_argument('--reference-iterations', type=int, default=100000)
     parser.add_argument('--configs', nargs='*', default=[], help='perturbed: label:{json Config kwargs}')
     args = parser.parse_args()
-    {'controls': controls, 'leduc': leduc, 'perturbed': perturbed}[args.stage](args)
+    {'controls': controls, 'leduc': leduc, 'long': long_runs, 'perturbed': perturbed}[args.stage](args)
 
 
 if __name__ == '__main__':
