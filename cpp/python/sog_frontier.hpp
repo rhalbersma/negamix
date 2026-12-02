@@ -42,6 +42,7 @@ public:
     LeducFrontier() : game_(LeducRules{}) {}
 
     void set_roots(const std::vector<std::uint64_t>& paths) {
+        if (paths.size() > LeducRules::max_edges) throw py::value_error("too many public entry histories");
         visited_ = 0;
         root_obs_ = -1;
         roots_.clear();

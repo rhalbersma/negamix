@@ -79,6 +79,25 @@ def run(chart, solvers, budgets, seeds, repeats, save):
                       scores=scores, times=records))
 
 
+def refinement(solvers, path):
+    raw = [json.loads(line) for line in path.read_text().splitlines()]
+    targets = {}
+    for name in solvers:
+        rows = sorted((r for r in raw if r.get('engine') == name), key=lambda r: r['budget'])
+        rounds = np.array([r['budget'] for r in rows])
+        times = np.array([r['slowest_seed_median'] for r in rows])
+        if len(rows) < 2 or not (np.diff(times) > 0.).all():
+            raise ValueError(f'need monotone timing grid for {name}')
+        for ceiling in CEILINGS:
+            target = .98*ceiling
+            n = int(np.interp(target, times, rounds))
+            if target > times[-1]:
+                n = int(rounds[-1]+(target-times[-1])*np.diff(rounds)[-1]/np.diff(times)[-1])
+            if n not in rounds and n > 0:
+                targets.setdefault(n, {})[name] = solvers[name]
+    return targets
+
+
 def report(directory):
     raw = [json.loads(line) for line in (directory/'trace.jsonl').read_text().splitlines()]
     names = sorted({row['engine'] for row in raw if 'engine' in row})
@@ -101,6 +120,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--budgets', type=int, nargs='+', default=(0, 17, 33, 64, 100, 200, 300, 450, 640, 1000, 1500))
+    parser.add_argument('--refine-from', type=Path, help='add schedules from a frozen timing grid')
     parser.add_argument('--seeds', type=int, nargs='+', default=(0, 42))
     parser.add_argument('--repeats', type=int, default=2)
     opt = parser.parse_args()
@@ -125,7 +145,13 @@ def main():
                   platform=platform.platform(), seeds=opt.seeds, repeats=opt.repeats,
                   chart_seconds=chart_seconds, setup_seconds=setup, warm_seconds=warm_seconds,
                   model_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (NNUE, CVPN_CHECKPOINT)}))
-        run(chart, solvers, opt.budgets, opt.seeds, opt.repeats, save)
+        if opt.refine_from:
+            for line in opt.refine_from.read_text().splitlines():
+                save(json.loads(line))
+            for n, subset in sorted(refinement(solvers, opt.refine_from).items()):
+                run(chart, subset, (n,), opt.seeds, opt.repeats, save)
+        else:
+            run(chart, solvers, opt.budgets, opt.seeds, opt.repeats, save)
     report(opt.output)
 
 
