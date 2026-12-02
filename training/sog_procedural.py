@@ -223,6 +223,18 @@ class ProceduralSoG:
                 representatives[c.game.info(state)] = reach[seat]
         return q, mass, representatives, np.column_stack([values[root.path] for root in roots]), terms
 
+    def _advance(self, seat, retain, prediction, w, q, p, regret, average, representatives):
+        c = self.chart
+        for row, x in representatives.items():
+            n = c.counts[row]
+            baseline = np.sum(p[row, :n]*q[row, :n])
+            average[row, :n] += w*x*p[row, :n]
+            gain = q[row, :n]-baseline
+            regret[row, :n] = np.maximum(0., retain*regret[row, :n]+gain)
+            scores = np.maximum(0., prediction*regret[row, :n]+gain)
+            total = scores.sum()
+            p[row, :n] = scores/total if total > 0. else 1./n
+
     def solve(self, roots, base, cap, hero, budget, seed):
         c = self.chart
         p = c.uniform.copy()
@@ -262,15 +274,7 @@ class ProceduralSoG:
                                                v, hero, cap, True, retain, prediction)
                     for key, term in terms:
                         cap_terms[key] = cap_terms.get(key, 0.)+term
-                for row, x in representatives.items():
-                    n = c.counts[row]
-                    baseline = np.sum(p[row, :n]*q[row, :n])
-                    average[row, :n] += w*x*p[row, :n]
-                    gain = q[row, :n]-baseline
-                    regret[row, :n] = np.maximum(0., retain*regret[row, :n]+gain)
-                    scores = np.maximum(0., prediction*regret[row, :n]+gain)
-                    total = scores.sum()
-                    p[row, :n] = scores/total if total > 0. else 1./n
+                self._advance(seat, retain, prediction, w, q, p, regret, average, representatives)
             avg = average_rows(average, p, c.counts)
             if t == budget:
                 readout = active.copy()
