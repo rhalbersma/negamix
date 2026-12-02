@@ -15,8 +15,7 @@ from published_rebel_leduc import ReBeL
 from published_sog_leduc import StudentOfGames
 
 
-def evaluate(agent, stages, seeds, simulations, stream, training_seconds, *, predictive=False,
-             growing=True, gadget=True):
+def evaluate(agent, stages, seeds, simulations, stream, training_seconds):
     chart = agent.chart
     for budget in simulations:
         if budget < 0:
@@ -25,7 +24,7 @@ def evaluate(agent, stages, seeds, simulations, stream, training_seconds, *, pre
         plans = np.zeros_like(chart.uniform)
         started = perf_counter()
         for seed in range(seeds):
-            p, work = agent.evaluate(budget, seed, predictive=predictive, growing=growing, gadget=gadget)
+            p, work = agent.evaluate(budget, seed)
             scores.append(chart.score(p))
             measures.append(vars(work))
             plans += realization(p, forward(p, chart.game.data), chart.game.data)
@@ -36,7 +35,7 @@ def evaluate(agent, stages, seeds, simulations, stream, training_seconds, *, pre
                    seed_ids=list(range(seeds)), sd=float(np.std(scores, ddof=1)) if seeds > 1 else 0.,
                    training_seconds=training_seconds, evaluation_seconds=perf_counter()-started,
                    topology_bytes=chart.structure_bytes, peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
-                   predictive=predictive, growing=growing, gadget=gadget, caps=agent.caps, work=values)
+                   caps=agent.caps, work=values)
         print(json.dumps(row), file=stream, flush=True)
         print(row['mode'], row['checkpoint'], budget, row['mean'], flush=True)
 
@@ -56,9 +55,6 @@ def main():
     parser.add_argument('--width', type=int, default=64)
     parser.add_argument('--lr', type=float, default=.001)
     parser.add_argument('--caps', choices=('iterate', 'profile'), default='iterate')
-    parser.add_argument('--predictive', action='store_true')
-    parser.add_argument('--fixed', action='store_true')
-    parser.add_argument('--no-gadget', action='store_true')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -95,8 +91,7 @@ def main():
                 agent = StudentOfGames(chart, chart.uniform, model=net.frozen(), caps=args.caps)
                 evaluate(agent, dict(mode='neural', checkpoint=checkpoint['checkpoint'],
                                      training=checkpoint['training']), args.seeds, args.simulations,
-                         stream, checkpoint.get('training_seconds', 0.), predictive=args.predictive,
-                         growing=not args.fixed, gadget=not args.no_gadget)
+                         stream, checkpoint.get('training_seconds', 0.))
             return
         if args.mode == 'neural':
             import torch
@@ -126,8 +121,7 @@ def main():
             start = checkpoint
             training_seconds += perf_counter()-t
             evaluate(agent, dict(mode=args.mode, checkpoint=checkpoint, **extra), args.seeds,
-                     args.simulations, stream, training_seconds, predictive=args.predictive,
-                     growing=not args.fixed, gadget=not args.no_gadget)
+                     args.simulations, stream, training_seconds)
 
 
 if __name__ == '__main__':

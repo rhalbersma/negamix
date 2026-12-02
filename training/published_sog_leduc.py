@@ -89,7 +89,7 @@ def grow(p, prior, roots, entry, q, mass, obs, flags, counts, tree, exploration)
 @njit
 def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags,
              prior, uniform, leaves, root_is_gadget, hero, cap, mix, iterations,
-             grow_tree, exploration, seed, predictive, public_counts, model, use_model, record, public_rows, local_rows):
+             grow_tree, exploration, seed, public_counts, model, use_model, record, public_rows, local_rows):
     np.random.seed(seed)
     children, actors, info, chance = tree[:4]
     n_actions, seats = tree[-3], tree[-2]
@@ -129,52 +129,21 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
                 if actors[h] >= 0:
                     cap_sum[h] += t*chance[h]*reach[h, hero]*vals[1-hero, h]
         scans += 2*len(nodes)
-        if not predictive:
-            # One frozen profile for both seats. Encode the linearly weighted
-            # realization average of the profiles used in these updates.
-            for i in local_rows:
-                h = representative[i]
-                if not reached[h] or not flags[observation[h]]:
-                    continue
-                n = n_actions[i]
-                baseline = (p[i, :n]*q[i, :n]).sum()
-                average[i, :n] += t*reach[h, seats[i]]*p[i, :n]
-                regret[i, :n] = np.maximum(0., regret[i, :n]+q[i, :n]-baseline)
-            proposed = policy(regret[local_rows], local_counts)
-            for k, i in enumerate(local_rows):
-                h = representative[i]
-                if reached[h] and flags[observation[h]]:
-                    p[i] = proposed[k]
-        else:
-            # Optional ablation. The published baseline is simultaneous RM+.
-            for seat in (0, 1):
-                if seat == 1:
-                    reach, reached = reach_prefix(p, roots, nodes, entry, flags, observation, tree)
-                    evaluated, queries, query_clock, query_chosen, query_ranges = frontier_queries(
-                        p, prior, leaves, model, use_model, nodes, reached, reach, flags, tree,
-                        observation, hands, root, public_counts, query_clock, query_chosen, query_ranges,
-                        record, public_rows)
-                    boundary_queries += queries
-                    vals, q, mass = prefix_backup(p, nodes, reach, reached, flags, observation, tree, evaluated)
-                    visits += 2*reached.sum()
-                    scans += 2*len(nodes)
-                positive = ((t-1.)**2.3)/(1.+(t-1.)**2.3)
-                prediction = (t**2.3)/(1.+t**2.3)
-                for i in local_rows:
-                    h = representative[i]
-                    if seats[i] != seat or not reached[h] or not flags[observation[h]]:
-                        continue
-                    n = n_actions[i]
-                    gain = q[i, :n]-(p[i, :n]*q[i, :n]).sum()
-                    average[i, :n] *= ((t-1.)/t)**5
-                    average[i, :n] += reach[h, seat]*p[i, :n]
-                    regret[i, :n] = np.maximum(0., positive*regret[i, :n]+gain)
-                    scores = np.maximum(0., prediction*regret[i, :n]+gain)
-                    total = scores.sum()
-                    if total > 0.:
-                        p[i, :n] = scores/total
-                    else:
-                        p[i, :n] = 1./n
+        # One frozen profile for both seats. Encode the linearly weighted
+        # realization average of the profiles used in these updates.
+        for i in local_rows:
+            h = representative[i]
+            if not reached[h] or not flags[observation[h]]:
+                continue
+            n = n_actions[i]
+            baseline = (p[i, :n]*q[i, :n]).sum()
+            average[i, :n] += t*reach[h, seats[i]]*p[i, :n]
+            regret[i, :n] = np.maximum(0., regret[i, :n]+q[i, :n]-baseline)
+        proposed = policy(regret[local_rows], local_counts)
+        for k, i in enumerate(local_rows):
+            h = representative[i]
+            if reached[h] and flags[observation[h]]:
+                p[i] = proposed[k]
         avg[local_rows] = average_rows(average[local_rows], p[local_rows], local_counts)
         if t == iterations:
             readout_flags = flags.copy()
@@ -227,7 +196,7 @@ class StudentOfGames:
         self.mix = mix
         self.exploration = exploration
 
-    def solve(self, observation, base, cap, hero, simulations, seed, *, growing=True, predictive=False, record=False):
+    def solve(self, observation, base, cap, hero, simulations, seed, *, growing=True, record=False):
         c = self.chart
         public = np.zeros(len(c.nodes), dtype=bool)
         public[observation] = True
@@ -237,7 +206,7 @@ class StudentOfGames:
                         c.roots[observation], c.descendants[observation], base, public, self.prior,
                         c.uniform, self.leaves, cap is not None, hero,
                         np.zeros(3) if cap is None else cap, self.mix, simulations, growing,
-                        self.exploration, seed, predictive, self.public_counts, self.model, self.use_model, record, c.nodes, c.local_rows[observation])
+                        self.exploration, seed, self.public_counts, self.model, self.use_model, record, c.nodes, c.local_rows[observation])
 
     def handoff(self, out, child, hero):
         chart, foe = self.chart, 1-hero
@@ -277,7 +246,7 @@ class StudentOfGames:
                 pending[child] = reach[c.roots[child]]
         return result, work
 
-    def evaluate(self, simulations, seed, *, growing=True, predictive=False, gadget=True):
+    def evaluate(self, simulations, seed):
         if simulations == 0:
             return self.direct()
         c = self.chart
@@ -293,8 +262,7 @@ class StudentOfGames:
                 if np.all(base[:, hero] == 0.):
                     work.unreachable += 1
                     continue
-                out = self.solve(o, base, cap if gadget else None, hero, simulations,
-                                 int(rng.integers(2**30)), growing=growing, predictive=predictive)
+                out = self.solve(o, base, cap, hero, simulations, int(rng.integers(2**30)))
                 work.add(out)
                 if c.public_seats[o] == hero:
                     result[c.nodes[o]] = out[0][c.nodes[o]]

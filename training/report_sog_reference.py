@@ -110,6 +110,35 @@ def match(rows, old58, old67):
     return selected
 
 
+def table(data, destination):
+    rows = sorted(data['iterate'], key=lambda r: (r['checkpoint'], r['simulations']))
+    paired_rows = paired(data)
+    other = {(r['checkpoint'], r['simulations']): r for r in paired_rows}
+    lines = [
+        '# Student of Games Leduc measurements', '',
+        'All scores are milli-chips per hand. The deployed column scores the agent that draws '
+        'uniformly from the fixed seed list. Mean and range describe individually scored seeds.',
+        '',
+        '| Episodes | Adam steps | Simulations | Mean | Seed range | Deployed | Average-profile cap mean |',
+        '| ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    ]
+    for row in rows:
+        key = row['checkpoint'], row['simulations']
+        count, budget = key
+        cap = other.get(key)
+        control = f"{cap['profile_mean']:.2f}" if cap else 'pending'
+        x = row['training']['steps']
+        lines.append(f"| {count} | {x} | {budget} | {row['mean']:.2f} | "
+                     f"{row['minimum']:.2f}–{row['maximum']:.2f} | {row['mixture']:.2f} | {control} |")
+    lines += [
+        '', '[Figure 3 analogue](figure-3-analogue.png) · [Paired cap uncertainty](paired-caps.json) · '
+        '[Matched-work comparisons](matched-work.json) · [Raw traces](raw/) · '
+        '[Method and limitations](../../docs/sog-leduc-reference.md)', '',
+    ]
+    (destination/'README.md').write_text('\n'.join(lines))
+
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
@@ -137,7 +166,16 @@ def main():
     old58 = {p.name: read(p) for p in sorted(args.pr58.glob('old-*.jsonl.gz'))}
     old67 = {name: read(Path('results/depth-limited-recursive-reference/raw')/(name+'.jsonl.gz'))
              for name in ('leduc-full', 'leduc-equilibrium-round', 'leduc-caps-round')}
+    for cap, runs in data.items():
+        by_key = {}
+        for row in runs:
+            key = row['checkpoint'], row['simulations']
+            if key in by_key and by_key[key]['scores'] != row['scores']:
+                raise ValueError(f'nondeterministic duplicate curve entry: {cap}, {key}')
+            by_key[key] = row
+        data[cap] = list(by_key.values())
     main_figure(data, args.destination)
+    table(data, args.destination)
     for name, entries in [('paired-caps', paired(data)),
                           ('matched-work', match(data['iterate'], old58, old67))]:
         (args.destination/(name+'.json')).write_text(json.dumps(entries, indent=2)+'\n')
