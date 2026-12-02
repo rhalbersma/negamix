@@ -125,6 +125,13 @@ py::dict work_dict(const Work& w) {
                                ? w.nested_gap_sum / static_cast<double>(w.nested_solves - w.nested_unreached)
                                : 0.;
     d["nested_gap_last"] = w.nested_gap_last;
+    d["neural_calls"] = w.neural_calls;
+    d["neural_queries"] = w.neural_queries;
+    d["neural_batch_max"] = w.neural_batch_max;
+    d["neural_candidates"] = w.neural_candidates;
+    d["neural_accepted"] = w.neural_accepted;
+    d["neural_value_rejections"] = w.neural_value_rejections;
+    d["neural_values_used"] = w.neural_values_used;
     return d;
 }
 
@@ -155,6 +162,10 @@ struct AnySearch {
     virtual py::dict replay_info() = 0;
     virtual void set_accumulation(const std::vector<std::uint8_t>& mask) = 0;
     virtual py::list commitments() = 0;
+    virtual void set_neural(py::object fn) = 0;
+    virtual py::list continuation_rows() = 0;
+    virtual std::size_t neural_peak_bytes() = 0;
+    virtual py::dict neural_log() = 0;
 };
 
 template <GameRules R, bool M, class E>
@@ -434,6 +445,99 @@ struct SearchImpl final : AnySearch {
         return out;
     }
 
+    // S6: the network provider. fn(queries) gets a list of dicts {state, observation, range0, range1} (one per boundary
+    // state of the seat update) and returns, per query, (policy [local rows, width], values0 [types0], values1 [types1]).
+    void set_neural(py::object fn) override {
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            auto& e = solver.evaluator();
+            if (fn.is_none()) {
+                e.set_neural({});
+                return;
+            }
+            const std::size_t width = w();
+            e.set_neural([fn, &e, width](std::span<NeuralQuery> queries) {
+                py::gil_scoped_acquire gil;
+                py::list items;
+                for (const auto& q : queries) {
+                    const auto& st = e.solver(static_cast<std::size_t>(q.state)).state();
+                    py::dict d;
+                    d["state"] = q.state;
+                    d["observation"] = st.observation;
+                    for (int s = 0; s < 2; ++s) {
+                        py::array_t<double> r(static_cast<py::ssize_t>(st.types[s]));
+                        std::copy_n(q.range[s], st.types[s], r.mutable_data());
+                        d[s == 0 ? "range0" : "range1"] = r;
+                    }
+                    items.append(d);
+                }
+                py::list results = fn(items);
+                if (results.size() != queries.size()) throw std::invalid_argument("one result per neural query");
+                for (std::size_t i = 0; i < queries.size(); ++i) {
+                    auto& q = queries[i];
+                    const auto& st = e.solver(static_cast<std::size_t>(q.state)).state();
+                    const std::size_t rows = e.continuation_rows(static_cast<std::size_t>(q.state)).size();
+                    py::tuple t = results[i].cast<py::tuple>();
+                    auto policy = t[0].cast<py::array_t<double, py::array::c_style | py::array::forcecast>>();
+                    if (static_cast<std::size_t>(policy.size()) != rows * width) throw std::invalid_argument("policy shape");
+                    std::copy_n(policy.data(), rows * width, q.policy);
+                    for (int s = 0; s < 2; ++s) {
+                        auto v = t[1 + s].cast<py::array_t<double, py::array::c_style | py::array::forcecast>>();
+                        if (v.size() != st.types[s]) throw std::invalid_argument("values shape");
+                        std::copy_n(v.data(), st.types[s], q.values[s]);
+                    }
+                }
+            });
+        } else {
+            throw std::logic_error("neural providers need the nested boundary");
+        }
+    }
+
+    py::list continuation_rows() override {
+        py::list out;
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            auto& e = solver.evaluator();
+            for (std::size_t k = 0; k < e.size(); ++k) {
+                const auto& g = e.continuation_rows(k);
+                py::array_t<std::int32_t> a(static_cast<py::ssize_t>(g.size()));
+                std::copy(g.begin(), g.end(), a.mutable_data());
+                out.append(a);
+            }
+        }
+        return out;
+    }
+
+    py::dict neural_log() override {
+        py::dict d;
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+            const auto& log = solver.evaluator().neural_log();
+            const auto n = static_cast<py::ssize_t>(log.size());
+            py::array_t<std::int32_t> round(n), obs(n);
+            py::array_t<double> gap(n), disc(n), joint(n);
+            py::array_t<std::int8_t> ok(n);
+            for (py::ssize_t i = 0; i < n; ++i) {
+                const auto& e = log[static_cast<std::size_t>(i)];
+                round.mutable_data()[i] = e.round;
+                obs.mutable_data()[i] = e.observation;
+                gap.mutable_data()[i] = e.gap;
+                disc.mutable_data()[i] = e.discrepancy;
+                joint.mutable_data()[i] = e.joint;
+                ok.mutable_data()[i] = e.accepted;
+            }
+            d["round"] = round;
+            d["observation"] = obs;
+            d["gap"] = gap;
+            d["discrepancy"] = disc;
+            d["joint"] = joint;
+            d["accepted"] = ok;
+        }
+        return d;
+    }
+
+    std::size_t neural_peak_bytes() override {
+        if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) return solver.evaluator().neural_peak_bytes();
+        return 0;
+    }
+
     py::dict replay_info() override {
         py::dict d;
         if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
@@ -534,6 +638,10 @@ void apply_adaptive(SearchConfig& cfg, const py::dict& d) {
         else if (key == "replay_log") cfg.replay_log = v.cast<bool>();
         else if (key == "oracle") cfg.oracle = v.cast<bool>();
         else if (key == "commitments") cfg.commitments = v.cast<bool>();
+        else if (key == "neural") cfg.neural = v.cast<bool>();
+        else if (key == "neural_init") cfg.neural_init = v.cast<bool>();
+        else if (key == "neural_values") cfg.neural_values = v.cast<bool>();
+        else if (key == "forget") cfg.forget = v.cast<bool>();
         else throw std::invalid_argument("unknown adaptive setting " + key);
     }
 }
@@ -625,6 +733,10 @@ PYBIND11_MODULE(negamix_search, m) {
         .def("replay_info", [](Search& s) { return s.impl().replay_info(); })
         .def("set_accumulation", [](Search& s, const std::vector<std::uint8_t>& mask) { s.impl().set_accumulation(mask); })
         .def("commitments", [](Search& s) { return s.impl().commitments(); })
+        .def("set_neural", [](Search& s, py::object fn) { s.impl().set_neural(std::move(fn)); })
+        .def("continuation_rows", [](Search& s) { return s.impl().continuation_rows(); })
+        .def("neural_peak_bytes", [](Search& s) { return s.impl().neural_peak_bytes(); })
+        .def("neural_log", [](Search& s) { return s.impl().neural_log(); })
         .def_property_readonly("rounds", [](Search& s) { return s.impl().rounds(); });
 
     m.def("game_info", [](const std::string& name) {

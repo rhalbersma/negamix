@@ -28,6 +28,7 @@
 #pragma once
 
 #include <algorithm>
+#include <functional>
 #include <bit>
 #include <cmath>
 #include <concepts>
@@ -91,6 +92,13 @@ struct Work {
     double nested_gap_max = 0.;               // max conditional saddle gap of reached solves
     double nested_gap_sum = 0.;
     double nested_gap_last = 0.;
+    std::uint64_t neural_calls = 0;             // S6 network provider calls (one per seat update batch)
+    std::uint64_t neural_queries = 0;           // boundary states reconstructed in those calls
+    std::uint64_t neural_batch_max = 0;
+    std::uint64_t neural_candidates = 0;        // reconstructed continuations checked exactly (one BR pass each)
+    std::uint64_t neural_accepted = 0;          // ... and used (gap <= tau, and value discrepancy <= tau in value mode)
+    std::uint64_t neural_value_rejections = 0;  // value mode: gap passed, value-head discrepancy failed
+    std::uint64_t neural_values_used = 0;       // value mode: boundary values taken from the value head
 
     void absorb(const Work& o) {
         histories += o.histories;
@@ -125,6 +133,13 @@ struct Work {
         nested_gap_max = std::max(nested_gap_max, o.nested_gap_max);
         nested_gap_sum += o.nested_gap_sum;
         nested_gap_last = o.nested_gap_last;
+        neural_calls += o.neural_calls;
+        neural_queries += o.neural_queries;
+        neural_batch_max = std::max(neural_batch_max, o.neural_batch_max);
+        neural_candidates += o.neural_candidates;
+        neural_accepted += o.neural_accepted;
+        neural_value_rejections += o.neural_value_rejections;
+        neural_values_used += o.neural_values_used;
     }
 };
 
@@ -142,7 +157,10 @@ inline std::vector<double> save_work(const Work& w) {
             static_cast<double>(w.early_accepted), static_cast<double>(w.tremble_checks),
             static_cast<double>(w.tremble_rejections), w.accepted_error, w.residual_error,
             static_cast<double>(w.max_satisfied), static_cast<double>(w.max_exhausted), static_cast<double>(w.max_untested),
-            w.exhausted_gap_max};
+            w.exhausted_gap_max, static_cast<double>(w.neural_calls), static_cast<double>(w.neural_queries),
+            static_cast<double>(w.neural_batch_max), static_cast<double>(w.neural_candidates),
+            static_cast<double>(w.neural_accepted), static_cast<double>(w.neural_value_rejections),
+            static_cast<double>(w.neural_values_used)};
 }
 inline Work load_work(const double* v) {
     Work w;
@@ -158,9 +176,11 @@ inline Work load_work(const double* v) {
     w.adaptive_checks = u(v[22]); w.early_accepted = u(v[23]); w.tremble_checks = u(v[24]);
     w.tremble_rejections = u(v[25]); w.accepted_error = v[26]; w.residual_error = v[27];
     w.max_satisfied = u(v[28]); w.max_exhausted = u(v[29]); w.max_untested = u(v[30]); w.exhausted_gap_max = v[31];
+    w.neural_calls = u(v[32]); w.neural_queries = u(v[33]); w.neural_batch_max = u(v[34]); w.neural_candidates = u(v[35]);
+    w.neural_accepted = u(v[36]); w.neural_value_rejections = u(v[37]); w.neural_values_used = u(v[38]);
     return w;
 }
-inline constexpr std::size_t work_size = 32;
+inline constexpr std::size_t work_size = 39;
 
 struct SearchConfig {
     int nested_iterations = 256;   // nested PDCFR+ iterations per solve (maximum with a tolerance)
@@ -199,7 +219,30 @@ struct SearchConfig {
     bool replay_log = false;
     bool oracle = true;
     bool commitments = false;      // S5b: running bound on the opponent's typed counterfactual values (Theta(types))
+
+    // S6 neural continuation reconstruction (needs a provider, `NestedEquilibrium::set_neural`; adaptive rules only).
+    // neural: before any solve, the provider reconstructs every requested state's continuation policy (and typed
+    // values) at the current ranges; the reconstructed continuation is checked exactly (ranged conditional saddle gap
+    // <= tau, one typed best-response pass) and used if it passes. neural_init: a corrective solve starts from the
+    // reconstructed policy as its initial current policy, with the zero regrets, zero average, zero innovation and
+    // iteration clock of a fresh solve. neural_values: on acceptance the boundary values are the value head's, which
+    // additionally must lie within tau of the candidate's exact typed best-response values (ranged, as the gap).
+    // forget: every continuation solver drops its solution after the update commits (no persistent continuation;
+    // implies no range cache), so nothing but the network can carry a continuation across updates.
+    bool neural = false;
+    bool neural_init = false;
+    bool neural_values = false;
+    bool forget = false;
 };
+
+// S6: one reconstruction query of the neural provider (one boundary state of a seat update batch).
+struct NeuralQuery {
+    std::int32_t state;              // boundary state index
+    const double* range[2];          // raw ranges per type (as in the BoundaryRequest)
+    double* policy;                  // out: continuation policy, local forest rows x width
+    double* values[2];               // out: typed conditional values per seat (value head)
+};
+using NeuralProvider = std::function<void(std::span<NeuralQuery>)>;
 
 // A boundary evaluator: one batched call per seat update.
 template <class E>
@@ -412,6 +455,21 @@ public:
     }
     std::uint64_t last_provisional() const noexcept { return last_provisional_; }
 
+    // S6: a supplied continuation (local rows x width) checked exactly at new ranges, as `provisional`.
+    double candidate(const double* p, const double* x0, const double* x1, Work& work) {
+        normalize_policy(p, policy_.data(), forest_.counts().data(), forest_.rows(), w());
+        return provisional(x0, x1, work);
+    }
+
+    // S6: drop the solution (no persistent continuation). The policy becomes uniform; nothing can be reused.
+    void forget() {
+        std::vector<double> zero(policy_.size(), 0.);
+        normalize_policy(zero.data(), policy_.data(), forest_.counts().data(), forest_.rows(), w());
+        iterations_ = 0;
+        gap_ = std::numeric_limits<double>::quiet_NaN();
+        value_ = std::numeric_limits<double>::quiet_NaN();
+    }
+
     double solve(const double* x0, const double* x1, const SearchConfig& cfg, Work& work) {
         const int check = cfg.nested_check > 0 ? cfg.nested_check : 16;
         const double tol = cfg.nested_tolerance;
@@ -424,7 +482,7 @@ public:
     // at the first accepted check. Continuing a solve is identical to solving with more iterations from the start.
     template <class Accept>
     double solve_adaptive(const double* x0, const double* x1, int max_iterations, int first, int check, Accept&& accept,
-                          Work& work, bool refinish = false) {
+                          Work& work, bool refinish = false, const double* init = nullptr) {
         set_ranges(x0, x1);
         const auto view = table_.view();
         const std::size_t n = forest_.rows() * w();
@@ -433,6 +491,8 @@ public:
         std::fill(view.innovation, view.innovation + n, 0.);
         std::fill(view.current, view.current + n, 0.);
         normalize_policy(view.regret, view.current, forest_.counts().data(), forest_.rows(), w());
+        // S6 warm start: only the initial current policy differs from a fresh solve (uniform rows reproduce it bitwise)
+        if (init) normalize_policy(init, view.current, forest_.counts().data(), forest_.rows(), w());
         const std::uint64_t before = backup_.visits();
         int it = 0;
         gap_ = std::numeric_limits<double>::quiet_NaN();
@@ -674,14 +734,30 @@ public:
         commitments_.resize(prefix.boundary().size());
         current_solve_.assign(prefix.boundary().size(), -1);
         accumulate_.assign(prefix.boundary().size(), 1);
+        if (cfg_.forget || cfg_.neural) cfg_.nested_cache = false;  // a range cache is a stored continuation
+        if (cfg_.neural && cfg_.try_reuse) cfg_.try_reuse = false;   // the network replaces the stored continuation
+        neural_.resize(prefix.boundary().size());
     }
+
+    // S6: the network provider (called once per seat-update batch when cfg.neural).
+    void set_neural(NeuralProvider provider) { provider_ = std::move(provider); }
+    // Global rows of boundary state k's continuation forest, in local order (the provider's policy layout).
+    const std::vector<std::int32_t>& continuation_rows(std::size_t k) const { return solvers_[k]->forest().global_of(); }
 
     void evaluate(std::span<const BoundaryRequest> batch, std::span<BoundaryResponse> out, Work& work) {
         record_batch(batch, work);
+        reconstruct(batch, work);
         for (std::size_t k = 0; k < batch.size(); ++k) {
             auto& solver = solve(batch[k], work);
-            for (int s = 0; s < 2; ++s) std::copy(solver.values(s).begin(), solver.values(s).end(), out[k].values[s]);
+            const auto j = static_cast<std::size_t>(batch[k].state - base_);
+            if (neural_[j].use_values) {
+                ++work.neural_values_used;
+                for (int s = 0; s < 2; ++s) std::copy(neural_[j].values[s].begin(), neural_[j].values[s].end(), out[k].values[s]);
+            } else {
+                for (int s = 0; s < 2; ++s) std::copy(solver.values(s).begin(), solver.values(s).end(), out[k].values[s]);
+            }
         }
+        for (const auto& r : batch) neural_[static_cast<std::size_t>(r.state - base_)].clear();  // transient
     }
 
     // Deployment solves leave the search state untouched: the last solves and the reuse cache are restored
@@ -701,7 +777,8 @@ public:
     // S5-0 evaluation log (instrumentation only; not part of the checkpoint): one entry per evaluation used by a seat
     // update. kind: 0 reuse accepted (gap <= tau), 1 fresh solve accepted early (gap <= tau at a check), 2 fresh solve
     // run to the maximum with final gap <= tau (satisfied), 3 ... with final gap > tau (budget exhausted: used anyway),
-    // 4 ... without a tolerance test, 5 unreached public state (gap undefined), 6 cache hit (identical ranges).
+    // 4 ... without a tolerance test, 5 unreached public state (gap undefined), 6 cache hit (identical ranges),
+    // 7 neural reconstruction accepted (S6).
     struct LogEntry {
         std::int32_t round, observation, iterations;
         std::int8_t kind;
@@ -711,7 +788,7 @@ public:
 
     // Per boundary state: how the last evaluation was obtained (S4 inspection; part of the checkpoint).
     struct Record {
-        int mode = -1;          // -1 none, 0 fresh solve to the maximum, 1 fresh solve accepted early, 2 reuse, 3 cache
+        int mode = -1;          // -1 none, 0 fresh solve to the maximum, 1 fresh solve accepted early, 2 reuse, 3 cache, 4 neural
         int iterations = 0;     // nested iterations of the last fresh solve
         int needed = 0;         // iterations the last fresh solve needed
         double gap = std::numeric_limits<double>::quiet_NaN();
@@ -745,8 +822,18 @@ public:
                 for (std::size_t t = 0; t < bound.size(); ++t) bound[t] = fade * bound[t] + commit_scratch_[t];
                 c.weight[seat] = fade * c.weight[seat] + 1.;
             }
+            if (cfg_.forget) solvers_[k]->forget();
         }
     }
+    // S6 candidate log (instrumentation, not checkpointed): every reconstructed continuation checked exactly.
+    struct NeuralEntry {
+        std::int32_t round, observation;
+        double gap, discrepancy, joint;
+        std::int8_t accepted;
+    };
+    const std::vector<NeuralEntry>& neural_log() const noexcept { return neural_log_; }
+    // S6: peak transient bytes of the reconstruction buffers of one batch.
+    std::size_t neural_peak_bytes() const noexcept { return neural_peak_bytes_; }
 
     // S5b compact commitment of boundary state k for `seat`'s continuation: the running bound (numerator) on the
     // opponent's typed counterfactual values and its weight; bound / weight >= the values against the deployed average.
@@ -1010,6 +1097,65 @@ private:
         return *solvers_[k];
     }
 
+    // S6 transient reconstruction buffers of one seat update (cleared after the batch commits).
+    struct Neural {
+        bool ready = false;
+        bool use_values = false;
+        std::vector<double> policy, values[2];
+        void clear() {
+            ready = use_values = false;
+            policy = {};
+            values[0] = {};
+            values[1] = {};
+        }
+        std::size_t bytes() const noexcept { return (policy.capacity() + values[0].capacity() + values[1].capacity()) * sizeof(double); }
+    };
+
+    void reconstruct(std::span<const BoundaryRequest> batch, Work& work) {
+        if (!cfg_.neural || !allow_provisional_ || cfg_.budget_rule < 0) return;
+        if (!provider_) throw std::logic_error("neural mode needs a provider (set_neural)");
+        std::vector<NeuralQuery> queries;
+        queries.reserve(batch.size());
+        std::size_t bytes = 0;
+        for (const auto& request : batch) {
+            const auto k = static_cast<std::size_t>(request.state - base_);
+            auto& n = neural_[k];
+            const auto& f = solvers_[k]->forest();
+            n.policy.assign(f.rows() * static_cast<std::size_t>(f.width()), 0.);
+            for (int s = 0; s < 2; ++s) n.values[s].assign(static_cast<std::size_t>(request.state->types[s]), 0.);
+            n.ready = true;
+            n.use_values = false;
+            queries.push_back(NeuralQuery{static_cast<std::int32_t>(k), {request.range[0], request.range[1]}, n.policy.data(),
+                                          {n.values[0].data(), n.values[1].data()}});
+            bytes += n.bytes();
+        }
+        provider_(queries);
+        ++work.neural_calls;
+        work.neural_queries += queries.size();
+        work.neural_batch_max = std::max<std::uint64_t>(work.neural_batch_max, queries.size());
+        neural_peak_bytes_ = std::max(neural_peak_bytes_, bytes);
+    }
+
+    // Value-head discrepancy against the candidate's exact typed best-response values, weighted like the gap:
+    // sum_s sum_t range_s(t) mass_s(t) |v_net - v_br| / joint (rescaled ranges, conditional values).
+    double value_discrepancy(const ContinuationSolver<R, M>& solver, const Neural& n, const BoundaryRequest& request) const {
+        const BoundaryState& b = *request.state;
+        double top[2] = {0., 0.};
+        for (int s = 0; s < 2; ++s)
+            for (std::int32_t t = 0; t < b.types[s]; ++t) top[s] = std::max(top[s], request.range[s][t]);
+        double joint = 0., d = 0.;
+        for (std::size_t h = 0; h < b.histories(); ++h)
+            joint += b.chance[h] * (top[0] > 0. ? request.range[0][b.history_type[0][h]] / top[0] : 0.) *
+                     (top[1] > 0. ? request.range[1][b.history_type[1][h]] / top[1] : 0.);
+        for (int s = 0; s < 2; ++s)
+            for (std::int32_t t = 0; t < b.types[s]; ++t) {
+                const auto u = static_cast<std::size_t>(t);
+                const double x = top[s] > 0. ? request.range[s][t] / top[s] : 0.;
+                if (solver.mass(s)[u] > 0.) d += x * solver.mass(s)[u] * std::abs(n.values[s][u] - solver.values(s)[u]);
+            }
+        return joint > 0. ? d / joint : std::numeric_limits<double>::quiet_NaN();
+    }
+
     double tolerance() const noexcept {
         if (cfg_.accept_tolerance <= 0.) return 0.;
         if (cfg_.error_budget > 0. && accepted_error_ >= cfg_.error_budget) return 0.;
@@ -1121,9 +1267,35 @@ private:
             }
             work.provisional_wasted += solver.last_provisional();
         }
+        Neural& n = neural_[k];
+        if (n.ready && tau > 0.) {  // S6: the reconstructed continuation, checked exactly before any solve
+            solver.candidate(n.policy.data(), request.range[0], request.range[1], work);
+            ++work.neural_candidates;
+            bool ok = acceptable(solver, tau, work, r);
+            const double gap = solver.gap();
+            const double d = value_discrepancy(solver, n, request);  // instrumentation in every neural mode
+            if (ok && cfg_.neural_values && !(d <= tau)) {
+                ok = false;
+                ++work.neural_value_rejections;
+            }
+            neural_log_.push_back(NeuralEntry{static_cast<std::int32_t>(round_), b.observation, gap, d, joint,
+                                              static_cast<std::int8_t>(ok)});
+            if (ok) {
+                ++work.neural_accepted;
+                const double e = solver.gap() * joint;
+                work.accepted_error += e;
+                accepted_error_ += e;
+                n.use_values = cfg_.neural_values;
+                keep(4);
+                note(b, 7, solver.gap(), tau, 0, work);
+                return solver;
+            }
+            work.provisional_wasted += solver.last_provisional();
+        }
         const int first = tau > 0. ? std::min(initial, cfg_.nested_iterations) : std::numeric_limits<int>::max();
         solver.solve_adaptive(request.range[0], request.range[1], cfg_.nested_iterations, first,
-                              std::max(1, cfg_.budget_check), [&] { return acceptable(solver, tau, work, r); }, work);
+                              std::max(1, cfg_.budget_check), [&] { return acceptable(solver, tau, work, r); }, work,
+                              false, n.ready && cfg_.neural_init ? n.policy.data() : nullptr);
         work.adaptive_checks += solver.take_checks();
         logged_solve(k, request);
         const double e = std::isnan(solver.gap()) ? 0. : solver.gap() * joint;
@@ -1192,6 +1364,10 @@ private:
     std::vector<Record> records_;
     std::vector<Commitment> commitments_;
     std::vector<double> commit_scratch_;
+    std::vector<Neural> neural_;
+    NeuralProvider provider_;
+    std::size_t neural_peak_bytes_ = 0;
+    std::vector<NeuralEntry> neural_log_;
     double accepted_error_ = 0.;
     std::int64_t round_ = 0;
     bool allow_provisional_ = true;

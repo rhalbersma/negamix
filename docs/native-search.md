@@ -1217,6 +1217,67 @@ Here d's own reach is excluded, while chance and r's complete-profile realizatio
   - Interior deterrence becomes indifference.
 - **Scaling (S5c).** Any rule that reuses continuations keeps Θ(rows below) per-state policies, so every saving is constant-factor except the running commitment with always-solve. That option has persistent Θ(P + T) and peak Θ(P + T + max_b), costs 4.8–37× the work, and in KP, Leduc and LD6 is still only a 0.9–6× constant factor, because single boundary subtrees are large.
 
+## S6: frozen NNUE integration into native recursive search
+
+S6 is on branch `claude/native-search-s6`, created from S5 (70fc715) with #71 (LD6 three-headed NNUE) merged in (66b5908). Results are in `results/native-search/s6/` (`report.md`, `s6a/`, `s6b/`, `s6c/`, `s6d/`).
+
+**What is frozen and what is not.**
+- No network is trained. PDCFR+ (α 2.3, β 0, γ 5, alternating) is unchanged and remains the parity reference. There are no optimizer variants and no D2-guided deepening.
+- The networks are #64/#66/#71's three-headed NegamixNNUE checkpoints, loaded through their own training code (`nnue_loop.NNUELoop`). Features, chance compatibility, type masks, legal actions and scales are therefore exactly those of training.
+- **Objective.** Replace the persistent continuation store of S3–S5 (the last continuation per boundary state, Θ(rows below)) with on-demand reconstruction from the network, keeping:
+  - provisional evaluation and correction before commit;
+  - exact best-response acceptance;
+  - the S5 running and exact commitments.
+
+### S6a. Frozen-network parity (`neural_boundary.py`, `neural_parity.py`, `s6a/parity.json`)
+
+**Checkpoints.** Every native-search game has a trained three-headed checkpoint; no game lacks one.
+
+| Game | Checkpoints (seed 0; seed 42 also archived) | Use here |
+| --- | --- | --- |
+| KP3 | `negamix-nnue/q3/R-E/kuhn` (phase E) | primary |
+| KP13 | `q3/A-equal/kuhn13` (phase A), `q3/E/kuhn13` (phase E) | E primary |
+| Leduc | `quantal-logspace/E-quantal-log-1024` (configuration 4, the adopted reference), `negamix-nnue/q3/A-equal-t1e-4` (phase A, ε = 1e-4) | E-quantal primary, A for comparison |
+| LD6 | `ld6-nnue/E-uniform` (primary control), `ld6-nnue/E-quantal` | both |
+
+Further Leduc phases (A–D, q4, quantal A2–A5) and LD6 phases A and D are archived but not used.
+
+**Integration** (S1 contract, External-compatible; `FrozenNetwork`, `Provider`):
+- **Rows, observations, types.**
+  - Native information-set rows are in exactly the training chart's row order, and native observation labels are the chart's public-state indices.
+  - A native type t of seat s at a boundary state is chart channel `channels_s[t]`: a card, or LD6's base-6 own-roll index.
+  - The chance compatibility rebuilt from the native boundary histories equals the chart's (tests, all four games).
+- **Ranges.** Raw search ranges are passed per channel. The network normalizes them on the compatible types, exactly like its training contexts.
+- **Values.** The value head returns u_s(k) in pot units (conditional value / scale, seat-s perspective). The contract wants v_s[t] = B_s[t] / M_s[t] in rule units, so v_s[t] = scale · u_s(channels_s[t]), with scale 2 (KP), 6.5 (Leduc) and 1 (LD6).
+- **Policy.** The untrembled policy head is used. Quantal or uniform perturbations were part of training deployment and are not applied here.
+- **Batching.** The boundary evaluator makes one forward per call over all requested states. Reconstruction makes one forward per depth level over all requested subtrees. Calls, queries and batch sizes are counted in `Work`.
+- **Native route.** For S6b–S6d the provider is a Python callback called from the native evaluator, once per seat-update batch (`Search.set_neural`). `External` (S1) also works for the value-only contract.
+
+**Parity** (exact numbers in `s6/report.md`):
+
+| Check | Result |
+| --- | --- |
+| Search-path forward (per-state and per-level subsets) vs the training path (one forward over every public state), same ranges | max \|Δ\| ≤ 1.8e-15 on all 7 checkpoints. Not bitwise: batch shape changes the BLAS summation order. |
+| Native typed fixed-profile boundary values (blueprint = prefix = the checkpoint's strategy snapshot) vs the procedural training targets (`game.targets`, conditional / scale) × scale | ≤ 4.4e-16 (Leduc round cut), 0 elsewhere: units and scale conventions match |
+| Network value error in native units at the boundary states, teacher contexts, types with counterfactual mass | KP 8.9e-7 – 2.2e-6 mean; Leduc 4.5e-4 – 6.1e-4 BB mean (max 2.6e-3); LD6 3.9e-4 – 4.3e-4 mean (max 2.2e-3) |
+| ... at **zero-own-range** types | KP ≤ 3.4e-6; Leduc 8.0e-4 mean (max 1.3e-3); **LD6 0.053 mean, max 0.66 (E-uniform) and 0.024 mean, max 0.13 (E-quantal)** |
+| Exact ranged gap of the reconstructed continuation (policy head propagated from the boundary ranges) at the teacher contexts | KP ≤ 1.5e-6; Leduc E-quantal: all 30 ≤ τ = 1e-2, median 1.5e-4, max 9.7e-3; Leduc A: 28/30 ≤ τ, max 0.065; LD6: all 8 reached ≤ τ, max 1.7e-4 |
+| The snapshot's own continuation at the same contexts (perfect imitation) | ≤ 8.4e-5 everywhere |
+
+**Inference cost.**
+- Full-game forward: 0.3 ms (KP3), 1.4 ms (Leduc, 96 states) and 9–10 ms (LD6, 95 states), single core, float64.
+- Parameters: 44,888 (KP3), 61,608 (KP13), 105,182 (Leduc) and 342,784 (LD6), i.e. 0.35–2.6 MiB.
+
+**A native forward pass is warranted for wall time but not for correctness, and is not implemented here.**
+- In S6b the Python provider costs 3–4 ms per seat update on Leduc (S6d). Neural search wall time is therefore dominated by the callback, while the history work is native.
+- The network is tiny (Leduc: two 256-wide sparse accumulators, then 512 → 64 → 64 dense), so a C++ forward would cost microseconds per state.
+- Every S6 conclusion below is in history visits, network evaluations and exact exploitability, which a native forward would not change. Its parity target would be ≤ 1e-15 against the training path, the tolerance used here.
+
+**S6a findings.**
+- **The frozen networks integrate with the native contract without unit or indexing changes.** Forward parity holds to 1e-15, and native exact typed values equal the training targets × scale to 4e-16.
+- **At the teacher's contexts the policy head reconstructs continuations that pass τ = 1e-2 almost everywhere,** and the value head is accurate to about 1e-3 BB in Leduc.
+- **Value error at zero-range types is large in LD6 (up to 0.66)**, the S1 zero-range selection problem seen from the network side.
+
 ## Reproduce
 
 ```bash
@@ -1241,6 +1302,9 @@ bash training/run_native_search.sh "$out" s5b     # S5b compact commitments, LP 
 bash training/run_native_search.sh "$out" s5c     # S5c memory accounting, always-solve + commitment option (~2 min)
 python training/report_native_search_s5.py "$out"        # s5/report.md
 (cd training && python -m unittest test_s5)
+python training/neural_parity.py --output "$out/s6/s6a/parity.json"   # S6a frozen-network parity (~3 min)
+python training/report_native_search_s6.py "$out"        # s6/report.md
+(cd training && python -m unittest test_s6)
 ```
 
 **Single runs.** For example: `python training/run_native_search.py --game leduc --horizon d4 --boundary nested --nested-iterations 256 --rounds 1024 --output /tmp/x.jsonl`. Deepening ladders use `--horizon d2,d4,full --reuse compatible --rounds 128`.
