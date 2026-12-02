@@ -56,9 +56,10 @@ class TrainingWork:
 
 
 class Learner:
-    def __init__(self, chart, seed, *, lr, batch, steps, width, teacher_rounds, caps):
+    def __init__(self, chart, seed, *, lr, batch, steps, width, teacher_rounds, caps, optimizer='simultaneous-rm+'):
         self.chart = chart
         self.caps = caps
+        self.strategic_optimizer = optimizer
         self.rng = np.random.default_rng(seed)
         torch.manual_seed(seed)
         self.net = CVPN(len(chart.nodes), width)
@@ -117,7 +118,7 @@ class Learner:
         roots = c.roots[pbs]
         h = int(self.rng.choice(roots, p=chance[roots]/chance[roots].sum()))
         summaries = [(np.ones((len(roots), 2)), None) for _ in range(2)]
-        agent = StudentOfGames(c, c.uniform, model=self.net.frozen(), caps=self.caps)
+        agent = StudentOfGames(c, c.uniform, model=self.net.frozen(), caps=self.caps, optimizer=self.strategic_optimizer)
         value_queries = []
         while actors[h] >= 0:
             o = c.layout.observation[h]

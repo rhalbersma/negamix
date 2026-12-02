@@ -5,9 +5,14 @@ from dataclasses import dataclass
 import numpy as np
 from numba import njit
 
+from cfr_optimizer import SCHEDULES, discount
 from generic_neural_tree import policy
 from sog_value_inference import decode, frontier_queries, normalized_factors
 from published_poker_tree import average_rows, prefix_backup, profile_values, reach_prefix
+
+
+OPTIMIZERS = {'simultaneous-rm+': 0, 'alternating-rm+': 1, 'pdcfr+': 2}
+PREDICTIVE = SCHEDULES['pdcfr+']
 
 
 @njit
@@ -21,11 +26,21 @@ def follow_reach(base, roots, hands, hero, follow, mix):
 
 
 @njit
-def update_gadget(gadget, follow, roots, hands, base, chance, values, hero, cap):
+def update_gadget(gadget, follow, roots, hands, base, chance, values, hero, cap,
+                  predictive=False, retain=1., forecast=1.):
     foe = 1-hero
     scores = np.zeros(3)
     for k, h in enumerate(roots):
         scores[hands[h, foe]] += chance[h]*base[k, hero]*values[foe, h]
+    if predictive:
+        scores_predict = np.empty_like(gadget)
+        for rank in range(len(cap)):
+            diff = scores[rank]-cap[rank]
+            for a in range(2):
+                gain = follow[rank, 1]*diff if a == 0 else -follow[rank, 0]*diff
+                gadget[rank, a] = max(0., retain*gadget[rank, a]+gain)
+                scores_predict[rank, a] = max(0., forecast*gadget[rank, a]+gain)
+        return policy(scores_predict, np.full(len(cap), 2))
     for rank in range(len(cap)):
         gain = scores[rank]-cap[rank]
         gadget[rank, 0] = max(0., gadget[rank, 0]+follow[rank, 1]*gain)
@@ -89,7 +104,8 @@ def grow(p, prior, roots, entry, q, mass, obs, flags, counts, tree, exploration)
 @njit
 def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags,
              prior, uniform, leaves, root_is_gadget, hero, cap, mix, iterations,
-             grow_tree, exploration, seed, public_counts, model, use_model, record, public_rows, local_rows):
+             grow_tree, exploration, seed, public_counts, model, use_model, record, public_rows, local_rows,
+             optimizer, average_exponent, regret_exponent):
     np.random.seed(seed)
     children, actors, info, chance = tree[:4]
     n_actions, seats = tree[-3], tree[-2]
@@ -112,44 +128,78 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
     scans = 0
     expansion_visits = 0
     readout_flags = flags.copy()
+    total_weight = 0.
+    action_updates = 0
+    backup_passes = 0
+    predictive = optimizer == 2
+    phases = 1 if optimizer == 0 else 2
     for t in range(1, iterations+1):
-        entry = follow_reach(base, roots, hands, hero if root_is_gadget else -1, follow, mix)
-        reach, reached = reach_prefix(p, roots, nodes, entry, flags, observation, tree)
-        evaluated, n_queries, query_clock, query_chosen, query_ranges = frontier_queries(
-            p, prior, leaves, model, use_model, nodes, reached, reach, flags, tree,
-            observation, hands, root, public_counts, query_clock, query_chosen, query_ranges, record, public_rows)
-        boundary_queries += n_queries
-        vals, q, mass = prefix_backup(p, nodes, reach, reached, flags, observation, tree, evaluated)
-        if root_is_gadget:
-            average_follow += t*follow
-            follow = update_gadget(gadget, follow, roots, hands, base, chance, vals, hero, cap)
-        for h in nodes:
-            if reached[h]:
-                visits += 2
-                if actors[h] >= 0:
-                    cap_sum[h] += t*chance[h]*reach[h, hero]*vals[1-hero, h]
-        scans += 2*len(nodes)
-        # One frozen profile for both seats. Encode the linearly weighted
-        # realization average of the profiles used in these updates.
-        for i in local_rows:
-            h = representative[i]
-            if not reached[h] or not flags[observation[h]]:
-                continue
-            n = n_actions[i]
-            baseline = (p[i, :n]*q[i, :n]).sum()
-            average[i, :n] += t*reach[h, seats[i]]*p[i, :n]
-            regret[i, :n] = np.maximum(0., regret[i, :n]+q[i, :n]-baseline)
-        proposed = policy(regret[local_rows], local_counts)
-        for k, i in enumerate(local_rows):
-            h = representative[i]
-            if reached[h] and flags[observation[h]]:
-                p[i] = proposed[k]
+        weight = float(t)**average_exponent
+        total_weight += weight
+        retain = discount(t-1, regret_exponent, 1.) if predictive else 1.
+        forecast = discount(t, regret_exponent, 1.) if predictive else 1.
+        for phase in range(phases):
+            entry = follow_reach(base, roots, hands, hero if root_is_gadget else -1, follow, mix)
+            if phase == 0:
+                expansion_entry = entry
+            reach, reached = reach_prefix(p, roots, nodes, entry, flags, observation, tree)
+            evaluated, n_queries, query_clock, query_chosen, query_ranges = frontier_queries(
+                p, prior, leaves, model, use_model, nodes, reached, reach, flags, tree,
+                observation, hands, root, public_counts, query_clock, query_chosen, query_ranges, record, public_rows)
+            boundary_queries += n_queries
+            vals, q, mass = prefix_backup(p, nodes, reach, reached, flags, observation, tree, evaluated)
+            backup_passes += 1
+            if phase == 0:
+                expansion_q, expansion_mass = q, mass
+            else:
+                for i in local_rows:
+                    if seats[i] == 1:
+                        expansion_q[i] = q[i]
+                        expansion_mass[i] = mass[i]
+
+            foe_snapshot = phases == 1 or phase == 1-hero
+            if root_is_gadget and foe_snapshot:
+                average_follow += weight*follow
+                follow = update_gadget(gadget, follow, roots, hands, base, chance, vals, hero, cap,
+                                       predictive, retain, forecast)
+                action_updates += 2*len(cap)
+            for h in nodes:
+                if reached[h]:
+                    visits += 2
+                    if foe_snapshot and actors[h] >= 0:
+                        cap_sum[h] += weight*chance[h]*reach[h, hero]*vals[1-hero, h]
+            scans += 2*len(nodes)
+            for i in local_rows:
+                h = representative[i]
+                if not reached[h] or not flags[observation[h]] or (phases == 2 and seats[i] != phase):
+                    continue
+                n = n_actions[i]
+                baseline = (p[i, :n]*q[i, :n]).sum()
+                average[i, :n] += weight*reach[h, seats[i]]*p[i, :n]
+                action_updates += n
+                if predictive:
+                    gain = q[i, :n]-baseline
+                    regret[i, :n] = np.maximum(0., retain*regret[i, :n]+gain)
+                    scores = np.maximum(0., forecast*regret[i, :n]+gain)
+                    total = scores.sum()
+                    if total > 0.:
+                        p[i, :n] = scores/total
+                    else:
+                        p[i, :n] = 1./n
+                else:
+                    regret[i, :n] = np.maximum(0., regret[i, :n]+q[i, :n]-baseline)
+            if not predictive:
+                proposed = policy(regret[local_rows], local_counts)
+                for k, i in enumerate(local_rows):
+                    h = representative[i]
+                    if reached[h] and flags[observation[h]] and (phases == 1 or seats[i] == phase):
+                        p[i] = proposed[k]
         avg[local_rows] = average_rows(average[local_rows], p[local_rows], local_counts)
         if t == iterations:
             readout_flags = flags.copy()
         if grow_tree:
-            expansion_visits += grow(avg, prior, roots, entry, q, mass, observation, flags,
-                                     counts, tree, exploration)
+            expansion_visits += grow(avg, prior, roots, expansion_entry, expansion_q,
+                                     expansion_mass, observation, flags, counts, tree, exploration)
     if root_is_gadget:
         follow = average_rows(average_follow, follow, np.full(3, 2))
     entry = follow_reach(base, roots, hands, hero if root_is_gadget else -1, follow, mix)
@@ -160,7 +210,7 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
     final, _, _ = prefix_backup(avg, nodes, reach, reached, readout_flags, observation, tree, final_leaves)
     return (avg, final, reach, reached, visits+2*reached.sum(), scans+2*len(nodes),
             expansion_visits, boundary_queries+readout_queries, query_chosen, query_ranges,
-            cap_sum/(iterations*(iterations+1)/2.))
+            cap_sum/total_weight, action_updates, backup_passes)
 
 
 @dataclass
@@ -171,6 +221,8 @@ class Work:
     queries: int = 0
     resolves: int = 0
     unreachable: int = 0
+    action_updates: int = 0
+    backup_passes: int = 0
 
     def add(self, output):
         self.visits += output[4]
@@ -178,12 +230,15 @@ class Work:
         self.expansion += output[6]
         self.queries += output[7]
         self.resolves += 1
+        self.action_updates += output[11]
+        self.backup_passes += output[12]
 
 
 class StudentOfGames:
     """Published search/evaluation skeleton with a replaceable fixed leaf proxy."""
 
-    def __init__(self, chart, prior, *, mix=.5, exploration=1.25, model=None, caps='iterate'):
+    def __init__(self, chart, prior, *, mix=.5, exploration=1.25, model=None, caps='iterate',
+                 optimizer='simultaneous-rm+'):
         self.chart = chart
         self.prior = prior
         self.leaves = profile_values(prior, chart.game.data) if model is None else np.zeros((2, len(chart.types)))
@@ -195,6 +250,8 @@ class StudentOfGames:
         self.caps = caps
         self.mix = mix
         self.exploration = exploration
+        self.optimizer = OPTIMIZERS[optimizer]
+        self.average_exponent = PREDICTIVE.gamma if self.optimizer == 2 else 1
 
     def solve(self, observation, base, cap, hero, simulations, seed, *, growing=True, record=False):
         c = self.chart
@@ -206,7 +263,8 @@ class StudentOfGames:
                         c.roots[observation], c.descendants[observation], base, public, self.prior,
                         c.uniform, self.leaves, cap is not None, hero,
                         np.zeros(3) if cap is None else cap, self.mix, simulations, growing,
-                        self.exploration, seed, self.public_counts, self.model, self.use_model, record, c.nodes, c.local_rows[observation])
+                        self.exploration, seed, self.public_counts, self.model, self.use_model, record, c.nodes, c.local_rows[observation],
+                        self.optimizer, self.average_exponent, PREDICTIVE.alpha)
 
     def handoff(self, out, child, hero):
         chart, foe = self.chart, 1-hero

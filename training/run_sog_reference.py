@@ -13,7 +13,7 @@ from cfr_optimizer import SCHEDULES, advance, state_from
 from generic_neural_tree import forward, realization
 from published_poker_tree import Leduc, average_rows
 from published_rebel_leduc import ReBeL
-from published_sog_leduc import StudentOfGames
+from published_sog_leduc import OPTIMIZERS, StudentOfGames
 
 
 def evaluate(agent, stages, seeds, simulations, stream, training_seconds):
@@ -21,11 +21,13 @@ def evaluate(agent, stages, seeds, simulations, stream, training_seconds):
     for budget in simulations:
         if budget < 0:
             raise ValueError('search simulations must be nonnegative')
-        scores, measures = [], []
+        scores, measures, times = [], [], []
         plans = np.zeros_like(chart.uniform)
         started = perf_counter()
         for seed in range(seeds):
+            start = perf_counter()
             p, work = agent.evaluate(budget, seed)
+            times.append(perf_counter()-start)
             scores.append(chart.score(p))
             measures.append(vars(work))
             plans += realization(p, forward(p, chart.game.data), chart.game.data)
@@ -36,7 +38,9 @@ def evaluate(agent, stages, seeds, simulations, stream, training_seconds):
                    seed_ids=list(range(seeds)), sd=float(np.std(scores, ddof=1)) if seeds > 1 else 0.,
                    training_seconds=training_seconds, evaluation_seconds=perf_counter()-started,
                    topology_bytes=chart.structure_bytes, peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
-                   caps=agent.caps, work=values)
+                   caps=agent.caps, work=values, per_seed_work=measures, construction_seconds=times,
+                   optimizer=next(k for k, v in OPTIMIZERS.items() if v == agent.optimizer),
+                   average_exponent=agent.average_exponent)
         print(json.dumps(row), file=stream, flush=True)
         print(row['mode'], row['checkpoint'], budget, row['mean'], flush=True)
 
@@ -55,6 +59,7 @@ def main():
     parser.add_argument('--batch', type=int, default=64)
     parser.add_argument('--width', type=int, default=64)
     parser.add_argument('--lr', type=float, default=.001)
+    parser.add_argument('--optimizer', choices=OPTIMIZERS, default='simultaneous-rm+')
     parser.add_argument('--caps', choices=('iterate', 'profile'), default='iterate')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
@@ -90,7 +95,7 @@ def main():
                 width = checkpoint['net']['head.weight'].shape[1]
                 net = CVPN(len(chart.nodes), width)
                 net.load_state_dict(checkpoint['net'])
-                agent = StudentOfGames(chart, chart.uniform, model=net.frozen(), caps=args.caps)
+                agent = StudentOfGames(chart, chart.uniform, model=net.frozen(), caps=args.caps, optimizer=args.optimizer)
                 evaluate(agent, dict(mode='neural', checkpoint=checkpoint['checkpoint'],
                                      training=checkpoint['training']), args.seeds, args.simulations,
                          stream, checkpoint.get('training_seconds', 0.))
@@ -99,7 +104,7 @@ def main():
             import torch
             from sog_selfplay_leduc import Learner
             torch.set_num_threads(1)
-            learner = Learner(chart, args.seed, lr=args.lr, batch=args.batch, steps=args.steps, width=args.width, teacher_rounds=args.teacher_rounds, caps=args.caps)
+            learner = Learner(chart, args.seed, lr=args.lr, batch=args.batch, steps=args.steps, width=args.width, teacher_rounds=args.teacher_rounds, caps=args.caps, optimizer=args.optimizer)
         else:
             state = state_from(chart.uniform, regret_mass=0.)
         for checkpoint in args.checkpoints:
@@ -107,7 +112,7 @@ def main():
             if args.mode == 'neural':
                 for _ in range(start, checkpoint):
                     learner.episode(args.actor_simulations)
-                agent = StudentOfGames(chart, chart.uniform, model=learner.net.frozen(), caps=args.caps)
+                agent = StudentOfGames(chart, chart.uniform, model=learner.net.frozen(), caps=args.caps, optimizer=args.optimizer)
                 torch.save(dict(net=learner.net.state_dict(), adam=learner.optimizer.state_dict(),
                                 rng=learner.rng.bit_generator.state, checkpoint=checkpoint, training_seconds=training_seconds+perf_counter()-t,
                                 training=vars(learner.training), search=vars(learner.search), config=vars(args),
@@ -118,7 +123,7 @@ def main():
             else:
                 advance(state, chart.game.data, SCHEDULES['cfr+'], start, checkpoint)
                 base = average_rows(state[2], chart.uniform, chart.game.counts)
-                agent = StudentOfGames(chart, base, caps=args.caps)
+                agent = StudentOfGames(chart, base, caps=args.caps, optimizer=args.optimizer)
                 extra = dict(blueprint_score=chart.score(base))
             start = checkpoint
             training_seconds += perf_counter()-t
