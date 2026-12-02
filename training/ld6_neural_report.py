@@ -55,13 +55,40 @@ def summarize(path, game):
                     network_parameter_bytes=last['network_bytes'], peak_rss_bytes=last['peak_rss_bytes']))
 
 
+def windows(root, q3):
+    """Q4 parity windows, plus agreement of each window's Q3 side with the long Q3 trace."""
+    fields = ('rounds', 'adam_steps', 'current', 'deployed', 'exact_proposal', 'exact_average',
+              'current_mean_tv', 'current_max_tv', 'average_mean_tv', 'average_max_tv')
+    out = {}
+    for path in sorted(root.glob('ld6-*.json')):
+        w = json.loads(path.read_text())
+        trace = {r['rounds']: r for r in read_trace(q3 / f"ld6-{w['seed']}" / 'trace.jsonl.gz')}
+        matched = [r for r in w['rows'] if r['rounds'] in trace]
+        out[path.stem] = dict(
+            {k: w[k] for k in ('seed', 'start', 'fits', 'end_rounds', 'compared_events', 'mismatches',
+                               'evaluator_rows_differing', 'final', 'bitwise', 'q3_seconds', 'q4_seconds')},
+            q4_seconds_per_fit=w['q4_seconds'] / w['fits'], q3_seconds_per_fit=w['q3_seconds'] / w['fits'],
+            rows_in_long_q3_trace=len(matched),
+            long_q3_trace_identical=all(r[f] == trace[r['rounds']][f] for r in matched for f in fields),
+            deployed_range=[min(r['deployed'] for r in w['rows']), max(r['deployed'] for r in w['rows'])])
+    return out
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--ld6', type=Path, default=Path('results/ld6-four-quadrant/q3'))
     parser.add_argument('--archive', type=Path,
                         default=Path('results/four-quadrant-completion/q3-persistent'))
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--windows', type=Path, help='Q4 window directory; writes <output>.windows.json')
     args = parser.parse_args()
+    if args.windows is not None:
+        result = windows(args.windows, args.ld6)
+        args.output.write_text(json.dumps(result, indent=1) + '\n')
+        for name, w in result.items():
+            print(name, w['bitwise'], w['compared_events'], w['long_q3_trace_identical'],
+                  w['rows_in_long_q3_trace'], round(w['q4_seconds_per_fit'], 1), flush=True)
+        return
     runs = {}
     for seed in (0, 42):
         runs[f'ld6-{seed}'] = summarize(args.ld6 / f'ld6-{seed}' / 'trace.jsonl', 'ld6')

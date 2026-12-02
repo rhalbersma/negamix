@@ -26,8 +26,8 @@ def main():
             ax.plot(m['iteration'], m['average'], 'o', color=color, ms=3)
         if run['unreached']:
             ax.annotate(f"censored at {run['final_iteration']:,}\n{run['final_average']:.2e}",
-                        (run['final_iteration'], run['final_average']), xytext=(-110, 18),
-                        textcoords='offset points', fontsize=8, color=color,
+                        (run['final_iteration'], run['final_average']), xytext=(1.5e3, 1.3e-6),
+                        textcoords='data', fontsize=8, color=color,
                         arrowprops=dict(arrowstyle='-', color=color, lw=.6))
     for level in (1e-2, 1e-3, 1e-4, 1e-5, 1e-6):
         ax.axhline(level, color='#999999', lw=.5, ls=':')
