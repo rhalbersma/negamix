@@ -81,3 +81,20 @@ class PredictionBudgetTests(unittest.TestCase):
         game.advance_guarded(*state, 1, budget, 'b-pdcfr+')
         with self.assertRaises(ValueError):
             game.advance_guarded(*state, 1, budget, 'bh-pdcfr+')
+
+    def test_exact_reach_reuse_controls(self):
+        for topology in ('materialized', 'procedural'):
+            for name in ('pennies-biased', 'rps-biased', 'perturbed', 'kuhn', 'kuhn13', 'leduc', 'ld6'):
+                for schedule in ('pdcfr+', 'h-pdcfr+'):
+                    with self.subTest(topology=topology, name=name, schedule=schedule):
+                        ordinary, expected = make(name, topology)
+                        reused, actual = make(name, topology)
+                        ordinary.advance(*expected, 0, 24, schedule, 17, 41)
+                        reused.advance_reuse(*actual, 0, 24, schedule, 17, 41)
+                        self.assert_state_equal(expected, actual)
+
+    def test_precision_checkpoint_backward_compatibility(self):
+        old = native.PredictionBudget.restore(0., 2, 2, [1, 0, 1], 1)
+        self.assertEqual(tuple(old.checkpoint()[-2:]), (0, 0.))
+        new = native.PredictionBudget.restore(0., 2, 2, [1, 0, 1], 1, 1, 1e-18)
+        self.assertEqual(native.PredictionBudget.restore(*new.checkpoint()).checkpoint(), new.checkpoint())

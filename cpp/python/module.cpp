@@ -111,6 +111,28 @@ public:
         });
     }
 
+    void advance_reuse(Array current, Array regret, Array average, Array innovation,
+                       std::int64_t start, std::int64_t end, const std::string& schedule,
+                       std::int64_t regret_clock, std::int64_t average_clock) {
+        if (schedule != "pdcfr+" && schedule != "h-pdcfr+")
+            throw std::invalid_argument("reach reuse control requires pdcfr+ or h-pdcfr+");
+        const auto n = rows(), w = width();
+        const StrategyView view{mutable_data(current, n, w, "current"), mutable_data(regret, n, w, "regret"),
+                                mutable_data(average, n, w, "average"), mutable_data(innovation, n, w, "innovation"),
+                                n, w};
+        py::gil_scoped_release release;
+        with([&](auto& e) {
+            auto optimize = [&](auto& backend) {
+                if (schedule == "pdcfr+")
+                    advance_reusing(backend, view, PredictiveDcfrPlus{2.3, 0., 5}, start, end, regret_clock, average_clock);
+                else
+                    advance_reusing(backend, view, HalfPredictiveDcfrPlus{2.3, 0., 5}, start, end, regret_clock, average_clock);
+            };
+            if (e.arrays) optimize(*e.arrays);
+            else optimize(e.procedural);
+        });
+    }
+
     std::size_t advance_guarded(Array current, Array regret, Array average, Array innovation,
                                 std::int64_t rounds, PredictionBudget& budget, const std::string& schedule) {
         if (schedule != "b-pdcfr+" && schedule != "bh-pdcfr+")
@@ -370,8 +392,13 @@ PYBIND11_MODULE(negamix_cpp, m) {
         .def("snapshot", [](const PredictionBudget& b) {
             return py::make_tuple(b.account, b.regret_clock, b.average_clock, b.accepted, b.mode);
         })
+        .def("checkpoint", [](const PredictionBudget& b) {
+            return py::make_tuple(b.account, b.regret_clock, b.average_clock, b.accepted, b.mode,
+                                  b.clamps, b.worst_deficit);
+        })
         .def_static("restore", [](double account, std::int64_t rt, std::int64_t at,
-                                  std::array<std::uint64_t, 3> accepted, int mode) {
+                                  std::array<std::uint64_t, 3> accepted, int mode,
+                                  std::uint64_t clamps, double worst_deficit) {
             if (!(account >= 0.) || !std::isfinite(account) || rt < 0 || at < 0 || mode < 0 || mode > 2)
                 throw std::invalid_argument("invalid prediction budget checkpoint");
             std::uint64_t remaining = static_cast<std::uint64_t>(std::min(rt, at));
@@ -382,8 +409,11 @@ PYBIND11_MODULE(negamix_cpp, m) {
             if (mode == 0 && (account != 0. || std::any_of(accepted.begin(), accepted.end(),
                                                             [](auto count) { return count != 0; })))
                 throw std::invalid_argument("unset prediction budget has an account or counters");
-            return PredictionBudget{account, rt, at, accepted, mode};
-        });
+            if (clamps > accepted[2] || !(worst_deficit >= 0.) || !std::isfinite(worst_deficit))
+                throw std::invalid_argument("invalid budget precision telemetry");
+            return PredictionBudget{account, rt, at, accepted, mode, clamps, worst_deficit};
+        }, py::arg("account"), py::arg("rt"), py::arg("at"), py::arg("accepted"), py::arg("mode"),
+           py::arg("clamps") = 0, py::arg("worst_deficit") = 0.);
     py::class_<Game>(m, "Game")
         .def(py::init<const std::string&, const std::string&>(), py::arg("name"), py::arg("topology") = "procedural")
         .def_property_readonly("name", &Game::name)
@@ -391,6 +421,9 @@ PYBIND11_MODULE(negamix_cpp, m) {
         .def("info", &Game::info)
         .def("history_arrays", &Game::history_arrays)
         .def("advance", &Game::advance, py::arg("current").noconvert(), py::arg("regret").noconvert(),
+             py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("start"), py::arg("end"),
+             py::arg("schedule") = "pdcfr+", py::arg("regret_clock") = 0, py::arg("average_clock") = 0)
+        .def("advance_reuse", &Game::advance_reuse, py::arg("current").noconvert(), py::arg("regret").noconvert(),
              py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("start"), py::arg("end"),
              py::arg("schedule") = "pdcfr+", py::arg("regret_clock") = 0, py::arg("average_clock") = 0)
         .def("advance_guarded", &Game::advance_guarded, py::arg("current").noconvert(), py::arg("regret").noconvert(),

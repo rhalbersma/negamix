@@ -72,7 +72,7 @@ public:
     }
 
     void evaluate_candidate(const double* p) {
-        std::fill(work_.q.begin(), work_.q.end(), 0.);
+        clear_candidate_values(*game_, work_);
         p_ = p;
         q_ = work_.q.data();
         seat_ = 1;
