@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: BSL-1.0
+"""Frozen Mia Phase A value ablations and independent deployment measurements."""
+
+import argparse
+import json
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+import torch
+
+from mia import PROBABILITIES, best_response_interval, equilibrium, profile_values, states
+from mia_nnue import ACTIONS, TYPES, Encoder, deployment_outputs, loss_for, read_profile
+from mia_units import BB_PER_CASH_UNIT, MBB_PER_CASH_UNIT
+from negamix_nnue import NegamixNNUE, distribution_kl
+
+
+def network(encoder, width, seed, objective='joint'):
+    model = NegamixNNUE(encoder.num_features, TYPES, ACTIONS, width=width, joint_input=False,
+                       independent_chance=True).double().initialize(30000+seed)
+    if objective in ('scalar', 'consistent'):
+        model.entry = torch.nn.Linear(width, 1).double()
+        rng = torch.Generator().manual_seed(40000+seed)
+        with torch.no_grad():
+            model.entry.weight.normal_(0., .025, generator=rng)
+            model.entry.bias.zero_()
+    return model
+
+
+def entry_indices(encoder):
+    return torch.tensor([encoder.roller[key, 0] for key in states()])
+
+
+def scalar_boundaries(encoder, model, ranges):
+    ids = entry_indices(encoder)
+    with torch.no_grad():
+        out = encoder.forward(model, ids, None if ranges is None else ranges[ids])
+        return {key: float(v) for key, v in zip(states(), model.entry(out['strategic_latent']).flatten(), strict=True)}
+
+
+def entry_values(encoder, values):
+    return {key: float(PROBABILITIES @ values[encoder.roller[key, 0], 0].numpy())
+            for key in states()}
+
+
+def entry_error(values, reference):
+    error = [abs(values[key]-reference[key]) for key in reference]
+    return dict(mean_entry_error_mbb=MBB_PER_CASH_UNIT*float(np.mean(error)),
+                max_entry_error_mbb=MBB_PER_CASH_UNIT*max(error))
+
+
+@torch.no_grad()
+def metrics(encoder, model, target, reference):
+    result = {}
+    deployments = deployment_outputs(encoder, model, target)
+    own = encoder.beliefs(encoder.decode(deployments['teacher']['policy'])) if hasattr(model, 'entry') else None
+    for context, out in deployments.items():
+        policy = out['policy']
+        lo, hi = best_response_interval(encoder.decode(policy))
+        value_mse = ((out['values']-target.value).square()*target.vw).sum()/target.vw.sum()
+        tv = 0.5*(policy-target.policy).abs().sum(-1)
+        kl = distribution_kl(target.policy, policy)
+        belief_tv = 0.5*(out['learned_ranges'][:, 0]-target.belief[:, 0]).abs().sum(-1)
+        result[context] = dict(exploitability_mbb_per_hand=MBB_PER_CASH_UNIT*float((hi-lo)/2),
+                               typed_value_rmse_mbb=MBB_PER_CASH_UNIT*float(value_mse.sqrt()),
+                               policy_tv=float((tv*target.pw).sum()/target.pw.sum()),
+                               policy_kl=float((kl*target.pw).sum()/target.pw.sum()),
+                               belief_tv=float((belief_tv*target.bw).sum()/target.bw.sum()),
+                               **entry_error(entry_values(encoder, out['values']), reference))
+        if hasattr(model, 'entry'):
+            ranges = {'teacher': target.belief, 'own': own, 'learned': None}[context]
+            result[context]['scalar'] = entry_error(scalar_boundaries(encoder, model, ranges), reference)
+    return result
+
+
+def train(encoder, target, reference, seed, args):
+    model = network(encoder, args.width, seed, args.objective)
+    chance = torch.from_numpy(PROBABILITIES)
+    first = torch.zeros(len(encoder.rows), dtype=torch.bool)
+    first[entry_indices(encoder)] = True
+    scalar_target = target.value[:, 0] @ chance
+    rng = torch.Generator().manual_seed(seed)
+    adam = torch.optim.Adam(model.parameters(), lr=.002)
+    checkpoints = {0, 128, 512, 1024, 2048, 8192, args.steps}
+    elapsed = 0.
+    started = perf_counter()
+    for step in range(args.steps+1):
+        if step in checkpoints:
+            elapsed += perf_counter()-started
+            row = dict(seed=seed, adam_steps=step, objective=args.objective, width=args.width,
+                       parameter_count=sum(p.numel() for p in model.parameters()), training_seconds=elapsed,
+                       value_weight=args.value_weight,
+                       contexts=metrics(encoder, model, target, reference))
+            print(json.dumps(row, allow_nan=False), flush=True)
+            started = perf_counter()
+        if step == args.steps:
+            break
+
+        def sample(rows):
+            return rows[torch.randint(len(rows), (96,), generator=rng)]
+
+        ids = torch.cat((sample(encoder.roller_indices), sample(encoder.receiver_indices)))
+        out = encoder.forward(model, ids, target.belief[ids])
+        loss, terms = loss_for(encoder, model, ids, target, out=out)
+        adam.param_groups[0]['lr'] = .002/(1+3*step/args.steps)
+        adam.zero_grad()
+        if args.objective == 'value':
+            loss = terms['value']
+        elif args.value_weight != 1.:
+            loss = terms['belief'] + args.value_weight*terms['value'] + terms['policy']
+        if args.objective in ('scalar', 'consistent'):
+            selected = first[ids].to(torch.float64)
+            scalar = model.entry(out['strategic_latent']).flatten()
+            scalar_loss = (torch.nn.functional.huber_loss(scalar, scalar_target[ids], reduction='none')
+                           * selected).sum()/selected.sum().clamp_min(1.)
+            if args.objective == 'scalar':
+                loss = scalar_loss
+            else:
+                typed = out['values'][:, 0] @ chance
+                consistency = (.5*(typed-scalar).square()*selected).sum()/selected.sum().clamp_min(1.)
+                loss = loss + scalar_loss + consistency
+        loss.backward()
+        adam.step()
+    if args.save:
+        torch.save(dict(model=model.state_dict(), adam=adam.state_dict(), seed=seed, step=args.steps,
+                        rng=rng.get_state(), teacher=args.teacher, objective=args.objective, width=args.width,
+                        value_weight=args.value_weight),
+                   args.save/f'{args.teacher}-{args.objective}-{args.width}-{seed}-{args.steps}.pt')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', type=Path)
+    parser.add_argument('--objective', choices=('value', 'joint', 'scalar', 'consistent'), default='value')
+    parser.add_argument('--value-weight', type=float, default=1.)
+    parser.add_argument('--width', type=int, default=64)
+    parser.add_argument('--steps', type=int, default=2048)
+    parser.add_argument('--save', type=Path)
+    parser.add_argument('--checkpoints', nargs='+', type=Path)
+    args = parser.parse_args()
+    if args.steps < 1 or args.width < 1:
+        parser.error('steps and width must be positive')
+    if not np.isfinite(args.value_weight) or args.value_weight <= 0:
+        parser.error('value weight must be finite and positive')
+    if args.objective != 'joint' and args.value_weight != 1.:
+        parser.error('value weight applies only to joint training')
+    torch.set_num_threads(1)
+    encoder = Encoder()
+    if args.profile is None:
+        reference, teacher, _ = equilibrium()
+        args.teacher = 'lp'
+    else:
+        teacher = read_profile(args.profile)
+        reference = profile_values(teacher)
+        args.teacher = 'autonomous'
+    target = encoder.targets(teacher, reference)
+    if args.checkpoints:
+        for path in args.checkpoints:
+            saved = torch.load(path, weights_only=True)
+            if saved.get('teacher', 'lp') != args.teacher:
+                raise ValueError(f'checkpoint uses a different teacher: {path}')
+            width = saved.get('width', 64)
+            model = network(encoder, width, saved['seed'], saved.get('objective', 'joint'))
+            model.load_state_dict(saved['model'])
+            print(json.dumps(dict(seed=saved['seed'], objective=saved.get('objective', 'joint'),
+                                  width=width, parameter_count=sum(p.numel() for p in model.parameters()),
+                                  adam_steps=saved['step'], contexts=metrics(encoder, model, target, reference)),
+                             allow_nan=False), flush=True)
+        return
+    if args.save:
+        args.save.mkdir(parents=True, exist_ok=True)
+    for seed in (0, 42):
+        train(encoder, target, reference, seed, args)
+
+
+if __name__ == '__main__':
+    main()

@@ -10,6 +10,7 @@ import numpy as np
 
 from mia import START, Turn, best_response_interval, equilibrium, profile_value, states
 from mia_cfr import MODES, advance, initial, readout
+from mia_units import MBB_PER_CASH_UNIT
 
 
 def enclosure(lower, upper, places=18):
@@ -111,7 +112,7 @@ def main():
         for schedule in MODES:
             for row in benchmark(schedule, sorted(set(args.checkpoints))):
                 print(json.dumps(row, allow_nan=False), file=stream)
-                print(schedule, row['rounds'], row['average_exploit'], flush=True)
+                print(schedule, row['rounds'], MBB_PER_CASH_UNIT*row['average_exploit'], 'mBB/hand', flush=True)
 
 
 if __name__ == '__main__':
