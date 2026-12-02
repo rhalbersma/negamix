@@ -63,16 +63,26 @@ class NegamixNNUE(nn.Module):
     No learned strategic optimizer state.
     """
 
-    def __init__(self, num_features, num_types, num_actions, accumulator=256, width=64):
+    def __init__(self, num_features, num_types, num_actions, accumulator=256, width=64, joint_input=True,
+                 independent_chance=False):
         super().__init__()
         T, A = num_types, num_actions
         self.T, self.A = T, A
+        # Belief representation (configurable, not game-specific):
+        # joint_input       - True: the strategic layer reads [h, r0, r1, vec B] (the #64 reference); False: [h, r0, r1].
+        #                     B = C * r0 r1^T / sum is reconstructible from C and the factors in every game, so the
+        #                     dense joint input is an inductive bias, not additional information.
+        # independent_chance - the compatibility factorizes, C = c0 (x) c1 (no card removal, e.g. LD6): the exact
+        #                     joint is then b0 (x) b1 and is formed only when requested; the belief loss uses the
+        #                     exact KL decomposition over the factors (no T^2 tensor in training).
+        self.joint_input = joint_input
+        self.independent_chance = independent_chance
         self.transform = nn.EmbeddingBag(num_features, accumulator, mode='sum',
                                          include_last_offset=True)              # incremental accumulators (NegamixB)
         self.transform_bias = nn.Parameter(torch.zeros(accumulator))
         self.shared = nn.Linear(2*accumulator, width)
         self.belief = nn.Linear(width, 2*T)
-        self.strategic = nn.Linear(width + 2*T + T*T, width)
+        self.strategic = nn.Linear(width + 2*T + (T*T if joint_input else 0), width)
         self.value = nn.Linear(width, 2*T)
         self.policy = nn.Linear(width, 2*T*A)
 
@@ -93,7 +103,7 @@ class NegamixNNUE(nn.Module):
         acc = self.transform(features.indices, features.offsets) + self.transform_bias
         return crelu(acc.reshape(-1, 2*acc.shape[-1]))
 
-    def forward(self, features, compatibility, type_mask, legal, ranges=None):
+    def forward(self, features, compatibility, type_mask, legal, ranges=None, need_joint=True):
         """
         features:      public sparse features (two perspective bags per public state)
         compatibility: [N, T, T] chance compatibility C_h (absolute chance mass of each deal)
@@ -105,15 +115,32 @@ class NegamixNNUE(nn.Module):
         logits = self.belief(h).reshape(-1, 2, self.T)
         learned = masked_softmax(logits, type_mask)
         r = learned if ranges is None else normalize(ranges*type_mask)
-        mass = compatibility*r[:, 0, :, None]*r[:, 1, None, :]
-        total = mass.sum(dim=(1, 2), keepdim=True)
-        impossible = (total <= 0).reshape(-1)
-        joint = mass/torch.where(total > 0, total, torch.ones_like(total))
-        z = crelu(self.strategic(torch.cat((h, r.flatten(1), joint.flatten(1)), dim=1)))
+        factors = None
+        if not self.independent_chance:
+            mass = compatibility*r[:, 0, :, None]*r[:, 1, None, :]
+            total = mass.sum(dim=(1, 2), keepdim=True)
+            impossible = (total <= 0).reshape(-1)
+            joint = mass/torch.where(total > 0, total, torch.ones_like(total))
+        else:
+            # independent private chance: C = c0 (x) c1 / sum C, so B = b0 (x) b1 with b_s = normalize(c_s * r_s);
+            # the joint is formed only when requested (evaluation), the belief loss uses the factors exactly
+            c0, c1 = compatibility if isinstance(compatibility, tuple) else (compatibility.sum(dim=2),
+                                                                            compatibility.sum(dim=1))
+            m0, m1 = c0*r[:, 0], c1*r[:, 1]
+            t0, t1 = m0.sum(dim=1, keepdim=True), m1.sum(dim=1, keepdim=True)
+            impossible = ((t0 <= 0) | (t1 <= 0)).reshape(-1)
+            b0 = m0/torch.where(t0 > 0, t0, torch.ones_like(t0))
+            b1 = m1/torch.where(t1 > 0, t1, torch.ones_like(t1))
+            b0 = torch.where(impossible[:, None], torch.zeros_like(b0), b0)
+            b1 = torch.where(impossible[:, None], torch.zeros_like(b1), b1)
+            factors = (b0, b1)
+            joint = b0[:, :, None]*b1[:, None, :] if (need_joint or self.joint_input) else None
+        parts = (h, r.flatten(1), joint.flatten(1)) if self.joint_input else (h, r.flatten(1))
+        z = crelu(self.strategic(torch.cat(parts, dim=1)))
         values = self.value(z).reshape(-1, 2, self.T)
         policy_logits = self.policy(z).reshape(-1, 2, self.T, self.A)
         action_mask = legal[:, None, None, :].expand_as(policy_logits)
-        return dict(ranges=r, learned_ranges=learned, joint=joint, impossible=impossible, values=values,
+        return dict(ranges=r, learned_ranges=learned, joint=joint, factors=factors, impossible=impossible, values=values,
                     policy=masked_softmax(policy_logits, action_mask), policy_logits=policy_logits, latent=h,
                     strategic_latent=z)
 
@@ -143,8 +170,34 @@ def weighted_mean(x, weight):
     return (x*weight).sum()/safe_z
 
 
+def relative_logit_loss(policy_logits, target_log, row_weight, delta=1.0):
+    """Shift-invariant supervision of relative log-probabilities.
+
+    For each supervised row (state, acting player, type) let S be the legal actions whose target probability is
+    strictly positive (finite log target). Exact zeros (-inf) and illegal actions are masked: no finite target is
+    invented for them. With c(x) = x - mean_S x the loss compares centered logits with centered target
+    log-probabilities, which equals comparing log-probability ratios and is invariant to additive logit shifts
+    (logits and log-softmax give the same value). Rows with |S| < 2 carry no relative information.
+
+    Normalization: Huber (delta = 1 nat, the value-loss convention), averaged over valid (row, action) pairs, so a
+    single nat of relative log-probability error costs about as much as one unit of the other losses, and the
+    gradient of a far-off rare-action logit is bounded instead of growing with the error (log ratios of 40 nats
+    occur in Leduc's teacher)."""
+    valid = torch.isfinite(target_log) & (row_weight[..., None] > 0)
+    count = valid.sum(dim=-1, keepdim=True)
+    usable = valid & (count >= 2)
+    n = count.clamp_min(1)
+    z = torch.where(usable, policy_logits, torch.zeros_like(policy_logits))
+    t = torch.where(usable, target_log, torch.zeros_like(policy_logits))
+    cz = z - z.sum(dim=-1, keepdim=True)/n
+    ct = t - t.sum(dim=-1, keepdim=True)/n
+    err = F.huber_loss(cz, ct, reduction='none', delta=delta)
+    pairs = usable.sum()
+    return torch.where(usable, err, torch.zeros_like(err)).sum()/pairs.clamp_min(1)
+
+
 def playing_loss(out, target_belief, target_values, target_policy, belief_weight, value_weight, policy_weight,
-                 lambdas=(1.0, 1.0, 1.0), huber_delta=1.0):
+                 lambdas=(1.0, 1.0, 1.0), huber_delta=1.0, target_factors=None):
     """Three primary losses, each normalized over its valid targets.
 
     belief:  KL(exact joint || predicted joint) per public state; belief_weight masks impossible/undefined
@@ -153,7 +206,17 @@ def playing_loss(out, target_belief, target_values, target_policy, belief_weight
     policy:  KL(target strategy || policy) per (public state, acting player, type); policy_weight selects the
              acting player's valid rows, including types of zero own reach.
     """
-    belief_kl = distribution_kl(target_belief.flatten(1), out['joint'].flatten(1))
+    if out.get('factors') is not None and (target_factors is not None or out.get('joint') is None):
+        # product posterior (independent private chance): KL(b0 x b1 || p0 x p1) = KL(b0 || p0) + KL(b1 || p1);
+        # exact, without forming the joint. Summed, not averaged, so the belief-loss weight is unchanged.
+        b0, b1 = out['factors']
+        if target_factors is not None:
+            t0, t1 = target_factors[:, 0], target_factors[:, 1]
+        else:
+            t0, t1 = target_belief.sum(dim=2), target_belief.sum(dim=1)
+        belief_kl = distribution_kl(t0, b0) + distribution_kl(t1, b1)
+    else:
+        belief_kl = distribution_kl(target_belief.flatten(1), out['joint'].flatten(1))
     belief = weighted_mean(belief_kl, belief_weight)
     value_error = F.huber_loss(out['values'], target_values, reduction='none', delta=huber_delta)
     value = weighted_mean(value_error, value_weight)

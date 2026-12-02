@@ -1,0 +1,223 @@
+{
+ "checkpoint": "/tmp/claude-0/-home-user-negamix/7565aad5-fc53-573d-b49d-592aeea46d0f/scratchpad/ld6nnue/E-quantal/ld6-0/checkpoint.pt.gz",
+ "game": "ld6",
+ "setup": {
+  "phase": "E",
+  "recipe": "equal",
+  "stop_belief_gradient": false,
+  "tremble": 0.0016865,
+  "playing_steps": 128,
+  "freeze_teacher": false,
+  "target": "",
+  "proposal": "",
+  "perturbation": "quantal",
+  "tau": 0.0692,
+  "logspace": true,
+  "relative_logit": 0.0,
+  "q_source": "self",
+  "belief_input": "factors"
+ },
+ "exploit": {
+  "target": 0.00026087594666324154,
+  "own": 0.00018634326062033635,
+  "learned": 0.00018592632657915553
+ },
+ "states": [
+  {
+   "observation": 2,
+   "parent": 0,
+   "action": 0,
+   "deviator": 0,
+   "deviator_types": 6,
+   "target_deviation_probability": {
+    "min": 0.0,
+    "max": 0.0,
+    "exact_zero_rows": 6
+   },
+   "head_deviation_probability_learned": {
+    "min": 3.044886773035124e-08,
+    "max": 1.6739631465084778e-05
+   },
+   "head_deviation_probability_own": {
+    "min": 3.044888585161868e-08,
+    "max": 1.6739634339973656e-05
+   },
+   "deployed_deviation_probability_target": {
+    "min": 3.882071628490253e-12,
+    "max": 0.00022618939142184173
+   },
+   "target_reach": {
+    "min": 3.882071628490253e-12,
+    "max": 0.00022618939142184173
+   },
+   "own_reach": {
+    "min": 3.040141951064833e-08,
+    "max": 0.00024303254612906606
+   },
+   "log_reach_error": {
+    "min": 0.011048739914816119,
+    "max": 9.304947041969246,
+    "max_abs": 9.304947041969246
+   },
+   "posterior_shift_tv": 0.02023410020337454,
+   "response_shift_max_row_tv": 0.007345353323510379,
+   "deterrence_margin_target": {
+    "max": -0.03136952109139185,
+    "min": -1.3644187326846464
+   },
+   "deterrence_margin_own": {
+    "max": -0.03625374377831775,
+    "min": -1.3692571784060024
+   },
+   "deterrence_lost_types": 0,
+   "deterrence_types": 6
+  },
+  {
+   "observation": 50,
+   "parent": 0,
+   "action": 1,
+   "deviator": 0,
+   "deviator_types": 6,
+   "target_deviation_probability": {
+    "min": 0.0,
+    "max": 0.29999860789704236,
+    "exact_zero_rows": 5
+   },
+   "head_deviation_probability_learned": {
+    "min": 3.390504385385723e-08,
+    "max": 0.29997528954536895
+   },
+   "head_deviation_probability_own": {
+    "min": 3.390502722142222e-08,
+    "max": 0.2999752358661666
+   },
+   "deployed_deviation_probability_target": {
+    "min": 6.265525140295051e-12,
+    "max": 0.2998577217321938
+   },
+   "target_reach": {
+    "min": 6.265525140295051e-12,
+    "max": 0.2998577217321938
+   },
+   "own_reach": {
+    "min": 3.3854116403651484e-08,
+    "max": 0.29983452168140834
+   },
+   "log_reach_error": {
+    "min": -7.737318950465514e-05,
+    "max": 10.212196557780036,
+    "max_abs": 10.212196557780036
+   },
+   "posterior_shift_tv": 4.347523573256247e-05,
+   "response_shift_max_row_tv": 6.345222658136402e-05,
+   "deterrence_margin_target": {
+    "max": -0.0002837158040028265,
+    "min": -1.333332729983543
+   },
+   "deterrence_margin_own": {
+    "max": -0.0002827261113131363,
+    "min": -1.3332847804395946
+   },
+   "deterrence_lost_types": 0,
+   "deterrence_types": 6
+  },
+  {
+   "observation": 73,
+   "parent": 0,
+   "action": 2,
+   "deviator": 0,
+   "deviator_types": 6,
+   "target_deviation_probability": {
+    "min": 0.0,
+    "max": 1.0,
+    "exact_zero_rows": 3
+   },
+   "head_deviation_probability_learned": {
+    "min": 7.384116073586744e-09,
+    "max": 0.9999952284725491
+   },
+   "head_deviation_probability_own": {
+    "min": 7.384114262381838e-09,
+    "max": 0.9999952284732236
+   },
+   "deployed_deviation_probability_target": {
+    "min": 9.569514241419373e-08,
+    "max": 0.9999996004011246
+   },
+   "target_reach": {
+    "min": 9.569514241419373e-08,
+    "max": 0.9999996004011246
+   },
+   "own_reach": {
+    "min": 5.842706206613991e-07,
+    "max": 0.9999948367810229
+   },
+   "log_reach_error": {
+    "min": -2.3751779459594017e-05,
+    "max": 1.8091967283407353,
+    "max_abs": 1.8091967283407353
+   },
+   "posterior_shift_tv": 4.06692731953242e-06,
+   "response_shift_max_row_tv": 4.631041754493692e-06,
+   "deterrence_margin_target": {
+    "max": 0.0,
+    "min": -0.6663893206834159
+   },
+   "deterrence_margin_own": {
+    "max": 0.0,
+    "min": -0.6663799437761391
+   },
+   "deterrence_lost_types": 0,
+   "deterrence_types": 6
+  },
+  {
+   "observation": 91,
+   "parent": 0,
+   "action": 4,
+   "deviator": 0,
+   "deviator_types": 6,
+   "target_deviation_probability": {
+    "min": 0.0,
+    "max": 1.0,
+    "exact_zero_rows": 3
+   },
+   "head_deviation_probability_learned": {
+    "min": 1.1094935843770006e-08,
+    "max": 0.9999983061914692
+   },
+   "head_deviation_probability_own": {
+    "min": 1.1094937162851698e-08,
+    "max": 0.9999983061916325
+   },
+   "deployed_deviation_probability_target": {
+    "min": 8.862937204916301e-10,
+    "max": 0.9999105396267837
+   },
+   "target_reach": {
+    "min": 8.862937204916301e-10,
+    "max": 0.9999105396267837
+   },
+   "own_reach": {
+    "min": 3.193912048441362e-08,
+    "max": 0.9999088141907364
+   },
+   "log_reach_error": {
+    "min": -7.664272596122365e-05,
+    "max": 3.5845384762598336,
+    "max_abs": 3.5845384762598336
+   },
+   "posterior_shift_tv": 2.3472701127383793e-06,
+   "response_shift_max_row_tv": 2.8157753432844768e-05,
+   "deterrence_margin_target": {
+    "max": 0.0,
+    "min": -0.9997152108553224
+   },
+   "deterrence_margin_own": {
+    "max": 0.0,
+    "min": -0.9996800773985361
+   },
+   "deterrence_lost_types": 0,
+   "deterrence_types": 6
+  }
+ ]
+}
