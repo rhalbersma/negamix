@@ -938,6 +938,47 @@ S4 is on branch `claude/native-search-s4`; S1–S3 are frozen on `claude/native-
   - The floored typed criterion detects low-range typed errors but is costly without a consistent gain.
   - The obs 50 deterrent at Leduc d4 is broken under every budget rule.
 
+## S5: bounded-memory deployment of the complete-strategy average
+
+S5 is on branch `claude/native-search-s5` (S4 frozen at 7b8b7a7). Results are in `results/native-search/s5/`: `report.md`, `s5-0/`, `s5a/`, `s5b/`, `s5c/`. Everything stays tabular with exact beliefs and PDCFR+ is unchanged.
+- **Reference rule.** The adaptive-search reference is the fixed rule from S4: provisional reuse, plus iteration continuation (16 → maximum) at τ = 1e-2.
+- **Objective.** Bounded-memory strategic deployment that keeps the S2 consistency: deploying the exact realization-weighted average of the continuations actually used.
+
+### S5-0. Tolerance satisfied vs budget exhausted (instrumentation only)
+
+**Outcome classes.** Every evaluation used by a seat update is logged (`evaluation_log()`: round, observation, kind, residual gap, tolerance, iterations) and counted in `Work`:
+- **reuse accepted.** The previous continuation re-evaluated at the new ranges, with gap ≤ τ.
+- **early accepted.** A fresh solve with gap ≤ τ at a check before the maximum.
+- **maximum, gap ≤ τ (satisfied).** Run to the iteration maximum, with the final gap meeting τ.
+- **maximum, gap > τ (exhausted).** Run to the maximum with the final gap still above τ. **This continuation is used anyway**, and its residual gap is recorded.
+- **maximum, no τ.** Always-solve, and the fresh solves of S3c reuse.
+- **unreached (gap undefined)** and **cache hit (identical ranges).**
+
+Deployment solves are not logged.
+
+**Trajectories unchanged.**
+- **Traces.** All 16 re-run S4 reference rows (Leduc round/d2/d4 × always, S3c reuse, S3c continuation and the fixed rule; LD6 d4 × the same four) are identical to the archived S4 traces: deployed, re-solved and current exploitability, certificates, work and diagnostics.
+- **Tests** (`test_s5.py`): the first 64 rounds match the S4 trace; the classification invariants hold (accepted and satisfied gaps ≤ τ, exhausted gaps > τ, maxima at the iteration limit); the counters match the log.
+
+**Outcomes over the whole run:**
+
+| Run | Evaluations | Reuse / early accepted | Max, gap ≤ τ | Max, exhausted | Exhausted residual gap q50 / q90 / q99 / max | Max, no τ: gap q50 / q90 / max |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Leduc round, fixed rule (τ 1e-2) | 30,720 | 8,280 / 22,416 | 0 | **0** | – | – |
+| Leduc d2, fixed rule | 16,384 | 4,951 / 11,425 | 0 | **0** | – | – |
+| Leduc d4, fixed rule | 55,296 | 26,272 / 25,006 | 8 | **6** | 0.011 (all 6) | – |
+| LD6 d4, fixed rule (4 → 32) | 640 | 408 / 19 | 0 | **0** | – | – |
+| Leduc round / d2 / d4, S3c continuation (τ 1e-3) | 30,720 / 16,384 / 55,296 | 0 / 22,069 · 10,720 · 46,065 | 781 / 438 / 519 | **7,846 / 5,218 / 5,030** (26% / 32% / 9%) | 0.0020 / 0.0039 / 0.0055 / 0.011 · 0.0019 / 0.0032 / 0.0082 / 0.010 · 0.0020 / 0.0045 / 0.010 / 0.027 | – |
+| LD6 d4, S3c continuation | 640 | 0 / 361 | 0 | 64 (10%) | 0.0013 | – |
+| Leduc round / d2 / d4, always solve (256) | 30,720 / 16,384 / 55,296 | – | – | – | – | 3.0e-4 / 2.4e-3 / 0.015 · 5.5e-4 / 2.3e-3 / 0.010 · 1.3e-10 / 1.0e-3 / 0.032 |
+
+The remaining evaluations are unreached public states or cache hits.
+
+**S5-0 findings.**
+- **Fixed rule.** With τ = 1e-2 the reference rule almost never uses an exhausted continuation: 6 of 55,296 at Leduc d4, with residual gap 0.011, just above τ.
+- **S3c continuation with τ = 1e-3.** It uses exhausted continuations in 9–32% of evaluations, with residual gaps up to 0.027. Its "tolerance" is often not met, and its work saving comes partly from early acceptance and partly from simply stopping at the maximum.
+- **Always-solve.** Gaps reach 0.010–0.032, the same order as τ = 1e-2. The reference rule's acceptance is therefore no looser than the fixed 256-iteration budget.
+
 ## Reproduce
 
 ```bash
@@ -956,6 +997,9 @@ python training/report_selective_search.py "$out/s2s3"   # s3-report.md
 bash training/run_native_search.sh "$out" s4      # S4: adaptive budgets, LD6 d4, typed-error audit (~30 min)
 python training/report_native_search_s4.py "$out/s4"
 (cd training && python -m unittest test_adaptive_budget)
+bash training/run_native_search.sh "$out" s5-0    # S5-0 instrumentation re-run of the S4 reference rows
+python training/report_native_search_s5.py "$out"        # s5/report.md
+(cd training && python -m unittest test_s5)
 ```
 
 **Single runs.** For example: `python training/run_native_search.py --game leduc --horizon d4 --boundary nested --nested-iterations 256 --rounds 1024 --output /tmp/x.jsonl`. Deepening ladders use `--horizon d2,d4,full --reuse compatible --rounds 128`.

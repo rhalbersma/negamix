@@ -5,7 +5,7 @@
 set -euo pipefail
 
 out=${1:?pass an output directory}
-track=${2:?pass b, c, deepen, d, timing, zero, all, s2, s3, s3c or s4}
+track=${2:?pass a track name}
 python=${PYTHON:-python}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 mkdir -p "$out/raw"
@@ -149,6 +149,26 @@ s3c() {
     out=$base
 }
 
+s5_0() {
+    # S5-0: re-run the S4 reference rows with outcome instrumentation (tolerance met vs budget exhausted).
+    local base=$out
+    out=$base/s5/s5-0
+    mkdir -p "$out/raw"
+    local leduc=(--game leduc --boundary nested --rounds 1024 --forced)
+    for d in round d2 d4; do
+        run "leduc-$d-always" --horizon "$d" "${leduc[@]}"
+        run "leduc-$d-s3c-reuse1e-2" --horizon "$d" "${leduc[@]}" --provisional-tolerance 1e-2
+        run "leduc-$d-s3c-continue1e-3" --horizon "$d" "${leduc[@]}" --nested-tolerance 1e-3 --nested-check 16
+        run "leduc-$d-fixed16-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "tolerance": 1e-2}'
+    done
+    local ld6=(--game ld6 --horizon d4 --boundary nested --nested-iterations 32 --rounds 32 --forced)
+    run ld6-d4-always "${ld6[@]}"
+    run ld6-d4-s3c-reuse1e-2 "${ld6[@]}" --provisional-tolerance 1e-2
+    run ld6-d4-s3c-continue1e-3 "${ld6[@]}" --nested-tolerance 1e-3 --nested-check 4
+    run ld6-d4-fixed4-t1e-2 "${ld6[@]}" --adaptive '{"rule": 0, "low": 4, "check": 4, "tolerance": 1e-2}'
+    out=$base
+}
+
 s4() {
     # S4: adaptive continuation budgets and acceptance (docs/native-search.md S4). Output under s4/.
     local base=$out
@@ -243,6 +263,7 @@ s2) s2 ;;
 s3) s3 ;;
 s3c) s3c ;;
 s4) s4 ;;
+s5-0) s5_0 ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;
