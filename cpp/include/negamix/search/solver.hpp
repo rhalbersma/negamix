@@ -27,7 +27,10 @@
 
 namespace negamix::search {
 
-enum class Reuse { cold, policy, compatible };
+// cold / policy / compatible: #67's rules. `all` is a heuristic transfer to a changed problem: it carries
+// regret, average, innovation and clock of every previously active row, including rows whose continuation
+// payoffs changed; it is reported as such and has no convergence guarantee.
+enum class Reuse { cold, policy, compatible, all };
 
 template <GameRules R, bool M, RangeEvaluator E>
 class Solver {
@@ -258,7 +261,7 @@ public:
             if (!active[g]) continue;
             const auto i = static_cast<std::size_t>(forest_.local_of()[g]);
             std::copy_n(current + g * w(), w(), nv.current + i * w());
-            if (mode == Reuse::compatible && compatible[g]) {
+            if ((mode == Reuse::compatible && compatible[g]) || mode == Reuse::all) {
                 std::copy_n(regret + g * w(), w(), nv.regret + i * w());
                 std::copy_n(average + g * w(), w(), nv.average + i * w());
                 std::copy_n(innovation + g * w(), w(), nv.innovation + i * w());

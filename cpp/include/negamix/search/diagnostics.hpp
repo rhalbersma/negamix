@@ -5,6 +5,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -89,6 +90,41 @@ std::vector<double> brute_counterfactual_values(const ImplicitGame<R>& game, con
     };
     walk(walk, game.root(), 1.);
     return q;
+}
+
+// Sequence-form utility gradient of both seats: out[(I, a)] = sum over terminals whose last own sequence of
+// seat(I) is (I, a) of (1 - 2 seat) c(z) x_{rival}(z) u(z); returns the terminals reached without an own
+// decision, per seat. Best responses with any continuation are reductions of this array.
+template <GameRules R>
+std::array<double, 2> sequence_values(const ImplicitGame<R>& game, const double* p, double* out) {
+    using Ctx = typename ImplicitGame<R>::Ctx;
+    const auto w = static_cast<std::size_t>(game.width());
+    std::fill(out, out + game.rows() * w, 0.);
+    std::array<double, 2> roots{0., 0.};
+    auto visit = [&](auto&& self, const Ctx& ctx, double r0, double r1) -> void {
+        const int actor = R::actor(ctx.state);
+        if (actor == terminal_actor) {
+            const double payoff = R::payoff(ctx.state) / game.rules().units();
+            for (int seat = 0; seat < 2; ++seat) {
+                const double c = static_cast<double>(1 - 2 * seat) * ctx.chance * (seat == 0 ? r1 : r0) * payoff;
+                const Sequence s = ctx.seq[seat];
+                if (s.info < 0) roots[static_cast<std::size_t>(seat)] += c;
+                else out[static_cast<std::size_t>(s.info) * w + static_cast<std::size_t>(s.action)] += c;
+            }
+            return;
+        }
+        const std::int32_t info = actor >= 0 ? game.info(ctx) : -1;
+        EdgeBuffer<R> edges;
+        game.expand(ctx, edges);
+        for (std::size_t a = 0; a < edges.size(); ++a) {
+            const Ctx child = game.child(ctx, static_cast<int>(a), edges[a], actor, info);
+            if (actor == 0) self(self, child, r0 * p[static_cast<std::size_t>(info) * w + a], r1);
+            else if (actor == 1) self(self, child, r0, r1 * p[static_cast<std::size_t>(info) * w + a]);
+            else self(self, child, r0, r1);
+        }
+    };
+    visit(visit, game.root(), 1., 1.);
+    return roots;
 }
 
 }  // namespace negamix::search

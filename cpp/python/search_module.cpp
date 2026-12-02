@@ -241,8 +241,12 @@ struct SearchImpl final : AnySearch {
 
     py::array_t<std::int32_t> transfer(AnySearch& old, const std::string& mode) override {
         if (old.game_id() != game_id()) throw std::invalid_argument("transfer between different games");
-        Reuse reuse = mode == "cold" ? Reuse::cold : mode == "policy" ? Reuse::policy : mode == "compatible" ? Reuse::compatible
-                                                                                                          : throw std::invalid_argument("reuse must be cold, policy or compatible");
+        Reuse reuse;
+        if (mode == "cold") reuse = Reuse::cold;
+        else if (mode == "policy") reuse = Reuse::policy;
+        else if (mode == "compatible") reuse = Reuse::compatible;
+        else if (mode == "all") reuse = Reuse::all;
+        else throw std::invalid_argument("reuse must be cold, policy, compatible or all");
         py::dict st = old.state();
         py::dict inf = old.info();
         auto active = inf["active"].cast<py::array_t<bool>>();
@@ -448,6 +452,26 @@ PYBIND11_MODULE(negamix_search, m) {
                 d["observations"] = game.observations();
                 d["representation_bytes"] = game.representation_bytes();
                 d["history_array_bytes"] = g->arrays.arrays().bytes();
+                // Public symbol of each action slot at every observation (-1: private edge).
+                std::vector<std::vector<int>> symbols(static_cast<std::size_t>(game.observations()));
+                using Ctx = typename std::decay_t<decltype(game)>::Ctx;
+                using Rules = typename std::decay_t<decltype(*g)>::Rules;
+                auto walk = [&](auto&& self, const Ctx& ctx) -> void {
+                    const int actor = Rules::actor(ctx.state);
+                    if (actor == terminal_actor) return;
+                    EdgeBuffer<Rules> edges;
+                    game.expand(ctx, edges);
+                    const std::int32_t info = actor >= 0 ? game.info(ctx) : -1;
+                    if (actor >= 0) {
+                        auto& s = symbols[static_cast<std::size_t>(game.observation(ctx))];
+                        if (s.empty())
+                            for (const auto& e : edges) s.push_back(e.symbol);
+                    }
+                    for (std::size_t a = 0; a < edges.size(); ++a)
+                        self(self, game.child(ctx, static_cast<int>(a), edges[a], actor, info));
+                };
+                walk(walk, game.root());
+                d["symbols"] = symbols;
                 return d;
             },
             game_named(name));
@@ -504,6 +528,17 @@ PYBIND11_MODULE(negamix_search, m) {
                 d["own"] = numpy(st.own.data(), {static_cast<py::ssize_t>(st.own.size())});
                 d["public_reach"] = numpy(st.public_reach.data(), {static_cast<py::ssize_t>(st.public_reach.size())});
                 return d;
+            },
+            game_named(name));
+    });
+    m.def("sequence_values", [](const std::string& name, const Array& p) {
+        return std::visit(
+            [&](const auto& g) {
+                const double* data = checked(g->game, p, "policy");
+                std::vector<double> out(g->game.rows() * static_cast<std::size_t>(g->game.width()));
+                const auto roots = sequence_values(g->game, data, out.data());
+                return py::make_tuple(numpy(out.data(), {static_cast<py::ssize_t>(g->game.rows()), static_cast<py::ssize_t>(g->game.width())}),
+                                      py::make_tuple(roots[0], roots[1]));
             },
             game_named(name));
     });

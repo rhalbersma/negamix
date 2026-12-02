@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: BSL-1.0
+# Native search experiments (docs/native-search.md). Every timed run is a separate single-threaded process,
+# run one at a time. Usage: bash training/run_native_search.sh OUT TRACK   (TRACK: b, c, deepen, d, all)
+set -euo pipefail
+
+out=${1:?pass an output directory}
+track=${2:?pass b, c, deepen, d or all}
+python=${PYTHON:-python}
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
+mkdir -p "$out/raw"
+run() {
+    local tag=$1
+    shift
+    [ -e "$out/raw/$tag.jsonl" ] && return 0
+    "$python" training/run_native_search.py "$@" --output "$out/raw/$tag.jsonl.part" && mv "$out/raw/$tag.jsonl.part" "$out/raw/$tag.jsonl"
+}
+
+stage_b() {
+    # Leduc search quality: full depth, fixed-profile boundary (diagnostic) and native nested equilibrium
+    # boundaries at #67's round cut, plus the nested inner-budget and tolerance sensitivity.
+    run leduc-full-materialized --game leduc --horizon full --rounds 1024
+    run leduc-profile-round-materialized --game leduc --horizon round --rounds 1024
+    for n in 32 128 256 512 2048; do
+        run "leduc-nested$n-round-materialized" --game leduc --horizon round --boundary nested --nested-iterations "$n" --rounds 1024
+    done
+    run leduc-nestedtol1e-4-round-materialized --game leduc --horizon round --boundary nested \
+        --nested-iterations 4096 --nested-tolerance 1e-4 --nested-check 16 --rounds 256
+}
+
+stage_c() {
+    # Depth x iteration matrix (iteration budgets are the power-of-two samples of each run), both topologies.
+    for topology in materialized procedural; do
+        run "leduc-full-$topology" --game leduc --horizon full --rounds 1024 --topology "$topology"
+        run "kuhn13-full-$topology" --game kuhn13 --horizon full --rounds 1024 --topology "$topology"
+        for d in d1 d2 d3 d4 d5 d6 round; do
+            run "leduc-profile-$d-$topology" --game leduc --horizon "$d" --rounds 1024 --topology "$topology"
+            run "leduc-nested256-$d-$topology" --game leduc --horizon "$d" --boundary nested --rounds 1024 --topology "$topology"
+        done
+        for d in d1 d2; do
+            run "kuhn13-profile-$d-$topology" --game kuhn13 --horizon "$d" --rounds 1024 --topology "$topology"
+            run "kuhn13-nested256-$d-$topology" --game kuhn13 --horizon "$d" --boundary nested --rounds 1024 --topology "$topology"
+        done
+    done
+}
+
+deepen() {
+    # Iterative deepening with explicit state provenance; controls: uninterrupted full depth (same problem).
+    for boundary in profile nested; do
+        for reuse in cold policy compatible all; do
+            for per in 32 128; do
+                run "leduc-$boundary-deepen-d2-d4-full-$reuse-$per" --game leduc --horizon d2,d4,full \
+                    --boundary "$boundary" --reuse "$reuse" --rounds "$per" --sample-every 8
+                run "leduc-$boundary-deepen-d2-round-full-$reuse-$per" --game leduc --horizon d2,round,full \
+                    --boundary "$boundary" --reuse "$reuse" --rounds "$per" --sample-every 8
+            done
+            run "kuhn13-$boundary-deepen-d1-d2-full-$reuse-32" --game kuhn13 --horizon d1,d2,full \
+                --boundary "$boundary" --reuse "$reuse" --rounds 32 --sample-every 8
+        done
+    done
+}
+
+stage_d() {
+    # LD6 smoke test: full depth against balanced exact boundaries; obs 2 deterrence regression.
+    run ld6-full-materialized --game ld6 --horizon full --rounds 256
+    for d in d2 d4 d6; do
+        run "ld6-profile-$d-materialized" --game ld6 --horizon "$d" --rounds 256
+    done
+    for d in d4 d6; do
+        run "ld6-nested32-$d-materialized" --game ld6 --horizon "$d" --boundary nested --nested-iterations 32 --rounds 32
+    done
+    run ld6-nested32-d2-materialized --game ld6 --horizon d2 --boundary nested --nested-iterations 32 --rounds 16
+    run ld6-nested128-d6-materialized --game ld6 --horizon d6 --boundary nested --nested-iterations 128 --rounds 16
+    run ld6-full-procedural --game ld6 --horizon full --rounds 64 --topology procedural
+    run ld6-profile-d4-procedural --game ld6 --horizon d4 --rounds 64 --topology procedural
+}
+
+case "$track" in
+b) stage_b ;;
+c) stage_c ;;
+deepen) deepen ;;
+d) stage_d ;;
+all) stage_b; stage_c; deepen; stage_d ;;
+*) echo "Unknown track: $track" >&2; exit 2 ;;
+esac
