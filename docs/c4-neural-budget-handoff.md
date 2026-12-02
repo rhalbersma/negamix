@@ -5,19 +5,20 @@ This handoff uses the frozen N3 replays, including 4,352 proposal-override and 1
 
 ## Error accounting
 
-Let (J_t) be the accepted candidate's exact seat-0 improvement, (hat J_t) its value-head estimate, and (epsilon_t=hat J_t-J_t). The warm replay starts a fresh account at the saved clock. Its cumulative quantities use (W=\sum_{kext{ in window}} w_k), with (w_t=t^5) and numerical recurrence (W_t/w_t=f_t(W_{t-1}/w_{t-1})+1). The raw traces also divide the same window numerators by the total weight of the entire clock, with no imputed pre-window numerator.
+Let $J_t$ be the accepted candidate's exact seat-0 improvement, $\hat J_t$ its value-head estimate, and $\epsilon_t=\hat J_t-J_t$. The warm replay starts a fresh account at the saved clock. Its cumulative quantities use $W=\sum_{\text{window}} w_k$, with $w_t=t^5$ and recurrence $W_t/w_t=f_t(W_{t-1}/w_{t-1})+1$. The raw traces also divide the same window numerators by the total weight of the entire clock, with no imputed pre-window numerator.
 
-For candidate own reach (r_t^+(I)), current row policy (p_t) and candidate (p_t^+), the row error is exactly
+For candidate own reach $r_t^+(I)$, current row policy $p_t$ and candidate $p_t^+$, the row error is exactly
 
-[
-epsilon_{t,I}=r_t^+(I),(p_t^+-p_t)\cdot(\hat Q_t-Q_t)_I.
-]
+$$
+\epsilon_{t,I}=r_t^+(I)(p_t^+-p_t)\cdot(\hat Q_t-Q_t)_I.
+$$
 
 It follows by centering both action-value rows against the same played policy. In exact arithmetic,
 
-[
-|epsilon_{t,I}|\le r_t^+(I)\operatorname{TV}(p_t^+,p_t)\operatorname{span}((\hat Q_t-Q_t)_I).
-]
+$$
+|\epsilon_{t,I}|\le r_t^+(I)\operatorname{TV}(p_t^+,p_t)\operatorname{span}((\hat Q_t-Q_t)_I).
+$$
+
 
 This suggests a prospective certificate for C4. Bound the **unseen** action-value error span for every information state reached by a candidate, then propagate a weighted error budget for past accepted candidates and the currently tested proposal. An estimated nonnegative balance certifies acceptance only if it clears that prospective error envelope and the numerical tolerance. The observed signed bias is not an envelope. Cancellations across updates and rows cannot certify future decisions. Changing which candidates are accepted also changes the sampled path.
 
@@ -49,6 +50,6 @@ Movement is the candidate-own-reach-weighted mean row TV. In Leduc override, lea
 
 A rare private type has a positive posterior below 1% at the played public state. Across the override Leduc cases, these types explain at most **6.1e-8 of row-wise absolute error** for either estimator. They account for zero observed LD6 error under this definition. The analysis logs zero-probability types and small or unreachable public states separately. High-reach types dominate these particular paths. Leduc observation 20, private channel 0 accounted for about 27% for either estimator. LD6 observation 0, private channels 0 and 1 accounted for about 81% under exact ranges and 92% under learned ranges. These are aggregate contributions, not bounds on tail sensitivity. The per-window attribution records contain signed and absolute values for each observation/type pair.
 
-The largest symmetry error in the original direct utility-difference check was below (6\times10^{-16}). C4 should use the exact admission decision as reference and target prospective, movement-weighted error bounds, including forced low-reach deviations. Learned-budget safeguarding remains disabled.
+The largest residual in the direct utility-difference check was below (6\times10^{-16}). C4 should use the exact admission decision as reference and target prospective, movement-weighted error bounds, including forced low-reach deviations. Learned-budget safeguarding remains disabled.
 
 [Aggregated decision and attribution data](../results/nnue-budget-shadow/attribution-summary.json) · [Experimental setup and full traces](nnue-budget-shadow.md)
