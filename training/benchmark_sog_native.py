@@ -56,6 +56,7 @@ def deployment(agent, chart, mapping, budget, seeds, clock=None):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--checkpoint', type=Path, default=CHECKPOINT)
+    parser.add_argument('--frozen-extension', action='store_true')
     parser.add_argument('--output', type=Path, required=True)
     opt = parser.parse_args()
     materialized, python, permutation, _ = agents()
@@ -75,6 +76,8 @@ def main():
         ('cpp_nnue', native, permutation, (0, 1, 5, 17, 33, 64, 128, 256)),
         ('torch_nnue', reference, permutation, (0, 1, 5, 17, 33, 64, 128)),
     ]
+    if opt.frozen_extension:
+        everything = [('cpp_nnue', native, permutation, (33, 100, 300, 1000))]
     seeds = (0, 42)
     with opt.output.open('x') as out:
         def save(row):
