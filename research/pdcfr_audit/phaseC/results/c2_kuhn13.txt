@@ -1,0 +1,11 @@
+game: kuhn13
+T: 4000
+rows: 52
+parity: 0.0
+NC_code: 6.106226635438361e-16
+U: 2.0
+debt_ledger_rel_err: 2.756987854500025e-18
+debt_monotone: True
+seconds: 6.9
+s0: {'iters_with_local_violation': 11, 'violating_row_steps': 76, 'late_iters_with_violation': 0, 'max_neg_mass': 0.00027122922076060495, 'iters_J_negative': 1855, 'B_rejections': 0, 'DB_rejections': 0, 'RB_rejections': 0, 'H_would_pass_B': 0, 'min_DB_acct_over_W': 0.0019342631067123307, 'final_m_over_W': 0.0008884132229976797, 'min_A_over_W': 4.202687179528291e-17, 'max_lambda_minus_1': 37.4406702831022, 'max_rel_dZ': 0.20907294308490182, 'max_dp_L1': 0.40364421441021153, 'Gamma_over_W': 7.331596117391263e-20}
+s1: {'iters_with_local_violation': 9, 'violating_row_steps': 26, 'late_iters_with_violation': 0, 'max_neg_mass': 0.0001882140433166772, 'iters_J_negative': 1659, 'B_rejections': 0, 'DB_rejections': 0, 'RB_rejections': 0, 'H_would_pass_B': 0, 'min_DB_acct_over_W': None, 'final_m_over_W': 0.0010471581716866912, 'min_A_over_W': 3.3964762490934546e-17, 'max_lambda_minus_1': 30.981205136438312, 'max_rel_dZ': 0.2114458926901354, 'max_dp_L1': 0.3302037687525231, 'Gamma_over_W': 3.831854513599833e-20}
