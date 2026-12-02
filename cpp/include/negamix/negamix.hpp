@@ -6,6 +6,7 @@
 #include "boundary.hpp"
 #include "implicit_game.hpp"
 #include "materialized.hpp"
+#include "mmd.hpp"
 #include "numeric.hpp"
 #include "optimizer.hpp"
 #include "procedural.hpp"

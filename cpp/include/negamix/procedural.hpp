@@ -95,11 +95,34 @@ public:
         for (std::int64_t k = start + 1; k <= end; ++k) round(s, schedule, regret_clock + k, average_clock + k);
     }
 
+    // Sequence-form utility gradient of both seats under profile p: out[(I, a)] is the sum over terminals
+    // whose last own sequence of seat(I) is (I, a) of (+-) chance * opponent reach * payoff ([rows x width],
+    // overwritten). Returns the contributions of terminals reached without an own decision (empty sequence).
+    std::array<double, 2> sequence_values(const double* p, double* out) {
+        std::fill(out, out + game_->rows() * static_cast<std::size_t>(game_->width()), 0.);
+        values_ = {0., 0.};
+        p_ = p;
+        pooled_ = out;
+        terminals(game_->root(), 1., 1.);
+        return values_;
+    }
+
+    // Counterfactual mass of the rows of `seat`: sum over the row's histories of chance * opponent reach
+    // (out[rows], entries of the other seat's rows left untouched after zeroing).
+    void counterfactual_mass(const double* p, int seat, double* out) {
+        std::fill(out, out + game_->rows(), 0.);
+        p_ = p;
+        mass_ = out;
+        seat_ = seat;
+        masses(game_->root(), 1., 1.);
+    }
+
     // Exact best-response seat values (generic_neural_tree.best_responses order).
     std::array<double, 2> best_responses(const double* p) {
         std::fill(work_.rewards.begin(), work_.rewards.end(), 0.);
         values_ = {0., 0.};
         p_ = p;
+        pooled_ = work_.rewards.data();
         terminals(game_->root(), 1., 1.);
         const auto w = static_cast<std::size_t>(game_->width());
         const auto& counts = game_->counts();
@@ -166,7 +189,7 @@ private:
                 const double contribution = static_cast<double>(1 - 2 * seat) * ctx.chance * other * payoff;
                 const Sequence s = ctx.seq[seat];
                 if (s.info < 0) values_[static_cast<std::size_t>(seat)] += contribution;
-                else work_.rewards[static_cast<std::size_t>(s.info) * w + static_cast<std::size_t>(s.action)] += contribution;
+                else pooled_[static_cast<std::size_t>(s.info) * w + static_cast<std::size_t>(s.action)] += contribution;
             }
             return;
         }
@@ -182,9 +205,27 @@ private:
         }
     }
 
+    void masses(const Ctx& ctx, double r0, double r1) {
+        const int actor = R::actor(ctx.state);
+        if (actor == terminal_actor) return;
+        const std::int32_t info = actor >= 0 ? game_->info(ctx) : -1;
+        if (actor == seat_) mass_[static_cast<std::size_t>(info)] += ctx.chance * (seat_ == 0 ? r1 : r0);
+        EdgeBuffer<R> edges;
+        game_->expand(ctx, edges);
+        const auto w = static_cast<std::size_t>(game_->width());
+        for (std::size_t a = 0; a < edges.size(); ++a) {
+            const Ctx child = game_->child(ctx, static_cast<int>(a), edges[a], actor, info);
+            if (actor == 0) masses(child, r0 * p_[static_cast<std::size_t>(info) * w + a], r1);
+            else if (actor == 1) masses(child, r0, r1 * p_[static_cast<std::size_t>(info) * w + a]);
+            else masses(child, r0, r1);
+        }
+    }
+
     const Game* game_;
     Boundary boundary_;
     Workspace work_;
+    double* pooled_ = nullptr;
+    double* mass_ = nullptr;
     const double* p_ = nullptr;
     double* q_ = nullptr;
     int seat_ = 0;

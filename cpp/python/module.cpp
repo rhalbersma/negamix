@@ -64,6 +64,47 @@ py::array_t<bool> to_bool(const std::vector<std::uint8_t>& v, std::vector<py::ss
     return out;
 }
 
+MmdConfig mmd_config(const py::dict& d) {
+    MmdConfig c;
+    auto get = [&](const char* k) { return d.contains(k) ? py::object(d[k]) : py::object(py::none()); };
+    if (auto v = get("mirror"); !v.is_none()) {
+        const auto m = v.cast<std::string>();
+        if (m == "entropy") c.mirror = Mirror::entropy;
+        else if (m == "euclidean") c.mirror = Mirror::euclidean;
+        else throw std::invalid_argument("mirror must be entropy or euclidean");
+    }
+    if (auto v = get("feedback"); !v.is_none()) {
+        const auto f = v.cast<std::string>();
+        if (f == "dilated") c.feedback = Feedback::dilated;
+        else if (f == "local-cf") c.feedback = Feedback::local_counterfactual;
+        else if (f == "local-cond") c.feedback = Feedback::local_conditional;
+        else throw std::invalid_argument("feedback must be dilated, local-cf or local-cond");
+    }
+    if (auto v = get("magnet"); !v.is_none()) {
+        const auto m = v.cast<std::string>();
+        if (m == "fixed") c.magnet = MagnetRule::fixed;
+        else if (m == "copy") c.magnet = MagnetRule::copy;
+        else if (m == "mix") c.magnet = MagnetRule::mix;
+        else throw std::invalid_argument("magnet must be fixed, copy or mix");
+    }
+    if (auto v = get("eta"); !v.is_none()) c.eta = v.cast<double>();
+    if (auto v = get("alpha"); !v.is_none()) c.alpha = v.cast<double>();
+    if (auto v = get("eta_power"); !v.is_none()) c.eta_power = v.cast<double>();
+    if (auto v = get("alpha_power"); !v.is_none()) c.alpha_power = v.cast<double>();
+    if (auto v = get("alternating"); !v.is_none()) c.alternating = v.cast<bool>();
+    if (auto v = get("magnet_every"); !v.is_none()) c.magnet_every = v.cast<std::int64_t>();
+    if (auto v = get("magnet_rate"); !v.is_none()) c.magnet_rate = v.cast<double>();
+    if (auto v = get("eps"); !v.is_none()) c.eps = v.cast<double>();
+    if (c.magnet_every < 1) throw std::invalid_argument("magnet_every must be positive");
+    return c;
+}
+
+Mirror mirror_named(const std::string& m) {
+    if (m == "entropy") return Mirror::entropy;
+    if (m == "euclidean") return Mirror::euclidean;
+    throw std::invalid_argument("mirror must be entropy or euclidean");
+}
+
 class Game {
 public:
     Game(const std::string& name, const std::string& topology) : name_(name), topology_(topology) {
@@ -331,6 +372,161 @@ public:
         });
     }
 
+    template <class F>
+    decltype(auto) with_mmd(F&& f) {
+        return with([&](auto& e) -> decltype(auto) {
+            if (e.arrays) {
+                Mmd<std::decay_t<decltype(*e.arrays)>> m(*e.arrays);
+                return f(e, m);
+            }
+            Mmd<std::decay_t<decltype(e.procedural)>> m(e.procedural);
+            return f(e, m);
+        });
+    }
+
+    const double* optional_rows(const std::optional<Array>& a, const char* what) {
+        if (!a) return nullptr;
+        return policy_data_named(*a, what);
+    }
+    const double* policy_data_named(const Array& p, const char* what) {
+        if (p.ndim() != 2 || static_cast<std::size_t>(p.shape(0)) != rows() ||
+            static_cast<std::size_t>(p.shape(1)) != width())
+            throw std::invalid_argument(std::string(what) + " must have shape (rows, width)");
+        return p.data();
+    }
+    const double* weights_data(const std::optional<Array>& w) {
+        if (!w) return nullptr;
+        if (w->ndim() != 1 || static_cast<std::size_t>(w->shape(0)) != rows())
+            throw std::invalid_argument("weights must have shape (rows,)");
+        return w->data();
+    }
+
+    std::uint64_t mmd_advance(Array policy, Array log_policy, Array magnet, Array log_magnet, Array average,
+                              std::int64_t start, std::int64_t end, const py::dict& config,
+                              std::optional<Array> tremble, std::optional<Array> weights) {
+        const std::size_t n = rows(), w = width();
+        const MmdConfig cfg = mmd_config(config);
+        const MmdView view{mutable_data(policy, n, w, "policy"), mutable_data(log_policy, n, w, "log_policy"),
+                           mutable_data(magnet, n, w, "magnet"), mutable_data(log_magnet, n, w, "log_magnet"),
+                           mutable_data(average, n, w, "average"), optional_rows(tremble, "tremble"),
+                           weights_data(weights), n, w};
+        py::gil_scoped_release release;
+        return with_mmd([&](auto&, auto& m) {
+            m.advance(view, cfg, start, end);
+            return m.traversals();
+        });
+    }
+
+    py::dict mmd_regularized(Array policy, Array log_policy, Array magnet, Array log_magnet, double alpha,
+                             const py::dict& config, std::optional<Array> tremble, std::optional<Array> weights) {
+        const std::size_t n = rows(), w = width();
+        const MmdConfig cfg = mmd_config(config);
+        const MmdView view{mutable_data(policy, n, w, "policy"), mutable_data(log_policy, n, w, "log_policy"),
+                           mutable_data(magnet, n, w, "magnet"), mutable_data(log_magnet, n, w, "log_magnet"),
+                           nullptr, optional_rows(tremble, "tremble"), weights_data(weights), n, w};
+        const Regularized r = with_mmd([&](auto&, auto& m) { return m.regularized(view, alpha, cfg); });
+        py::dict d;
+        d["best"] = py::make_tuple(r.best[0], r.best[1]);
+        d["best_dual"] = py::make_tuple(r.best_dual[0], r.best_dual[1]);
+        d["divergence"] = py::make_tuple(r.divergence[0], r.divergence[1]);
+        d["value"] = r.value;
+        d["gap"] = r.gap;
+        return d;
+    }
+
+    Array perturbed_best_responses(const Array& sigma, double eps, std::optional<Array> tremble) {
+        const double* s = policy_data_named(sigma, "sigma");
+        const double* q = optional_rows(tremble, "tremble");
+        if (eps != 0. && !q) throw std::invalid_argument("eps > 0 needs a tremble reference");
+        const auto v = with_mmd([&](auto&, auto& m) { return m.perturbed_best_responses(s, eps, q); });
+        Array out(2);
+        out.mutable_data()[0] = v[0];
+        out.mutable_data()[1] = v[1];
+        return out;
+    }
+
+    py::tuple sequence_values(const Array& p) {
+        const double* data = policy_data(p);
+        Array g({rows(), width()});
+        const auto roots = with([&](auto& e) {
+            return e.arrays ? e.arrays->sequence_values(data, g.mutable_data())
+                            : e.procedural.sequence_values(data, g.mutable_data());
+        });
+        return py::make_tuple(g, py::make_tuple(roots[0], roots[1]));
+    }
+
+    py::tuple counterfactual_values(const Array& p, int seat) {
+        const double* data = policy_data(p);
+        Array q({rows(), width()});
+        double root = 0.;
+        with([&](auto& e) {
+            Workspace* work;
+            if (e.arrays) {
+                root = e.arrays->seat_values(data, seat);
+                work = &e.arrays->workspace();
+            } else {
+                root = e.procedural.seat_values(data, seat);
+                work = &e.procedural.workspace();
+            }
+            std::copy(work->q.begin(), work->q.end(), q.mutable_data());
+        });
+        return py::make_tuple(root, q);
+    }
+
+    Array counterfactual_mass(const Array& p, int seat) {
+        const double* data = policy_data(p);
+        Array out(rows());
+        with([&](auto& e) {
+            if (e.arrays) e.arrays->counterfactual_mass(data, seat, out.mutable_data());
+            else e.procedural.counterfactual_mass(data, seat, out.mutable_data());
+        });
+        return out;
+    }
+
+    py::tuple mmd_prox(const Array& ell, double beta, int seat, const std::string& mirror, double eps,
+                       std::optional<Array> tremble, std::optional<Array> weights) {
+        const double* l = policy_data_named(ell, "ell");
+        const double* q = optional_rows(tremble, "tremble");
+        const double* wts = weights_data(weights);
+        Array pi({rows(), width()}), log_pi({rows(), width()});
+        std::fill(pi.mutable_data(), pi.mutable_data() + rows() * width(), 0.);
+        std::fill(log_pi.mutable_data(), log_pi.mutable_data() + rows() * width(), 0.);
+        const double root = with_mmd([&](auto&, auto& m) {
+            return m.prox(seat, l, beta, mirror_named(mirror), eps, q, wts, pi.mutable_data(), log_pi.mutable_data());
+        });
+        return py::make_tuple(pi, log_pi, root);
+    }
+
+    py::tuple mmd_psi(const Array& pi, const Array& log_pi, int seat, const std::string& mirror, double eps,
+                      std::optional<Array> tremble, std::optional<Array> weights) {
+        const double* p = policy_data_named(pi, "policy");
+        const double* lp = policy_data_named(log_pi, "log_policy");
+        const double* q = optional_rows(tremble, "tremble");
+        const double* wts = weights_data(weights);
+        Array grad({rows(), width()});
+        std::fill(grad.mutable_data(), grad.mutable_data() + rows() * width(), 0.);
+        const double value = with_mmd([&](auto&, auto& m) {
+            m.psi_gradient(seat, p, lp, mirror_named(mirror), eps, q, wts, grad.mutable_data());
+            return m.psi_value(seat, p, lp, mirror_named(mirror), eps, q, wts);
+        });
+        return py::make_tuple(value, grad);
+    }
+
+    std::uint64_t perturbed_advance(Array current, Array regret, Array average, Array innovation, const Array& tremble,
+                                    double eps, std::int64_t start, std::int64_t end, const std::string& schedule) {
+        const std::size_t n = rows(), w = width();
+        const StrategyView view{mutable_data(current, n, w, "current"), mutable_data(regret, n, w, "regret"),
+                                mutable_data(average, n, w, "average"), mutable_data(innovation, n, w, "innovation"),
+                                n, w};
+        const double* q = policy_data_named(tremble, "tremble");
+        const AnySchedule sched = schedule_named(schedule);
+        py::gil_scoped_release release;
+        return with_mmd([&](auto&, auto& m) {
+            std::visit([&](const auto& s) { m.perturbed_advance(view, s, q, eps, start, end); }, sched);
+            return m.traversals();
+        });
+    }
+
     const std::string& name() const { return name_; }
     const std::string& topology() const { return topology_; }
 
@@ -362,6 +558,25 @@ PYBIND11_MODULE(negamix_cpp, m) {
         .def("inputs", &Game::inputs, py::arg("policy"))
         .def("posterior", &Game::posterior, py::arg("reach"))
         .def("posterior_factors", &Game::posterior_factors, py::arg("reach"))
-        .def("targets", &Game::targets, py::arg("policy"), py::arg("reach") = py::none());
+        .def("targets", &Game::targets, py::arg("policy"), py::arg("reach") = py::none())
+        .def("mmd_advance", &Game::mmd_advance, py::arg("policy").noconvert(), py::arg("log_policy").noconvert(),
+             py::arg("magnet").noconvert(), py::arg("log_magnet").noconvert(), py::arg("average").noconvert(),
+             py::arg("start"), py::arg("end"), py::arg("config"), py::arg("tremble") = py::none(),
+             py::arg("weights") = py::none())
+        .def("mmd_regularized", &Game::mmd_regularized, py::arg("policy").noconvert(),
+             py::arg("log_policy").noconvert(), py::arg("magnet").noconvert(), py::arg("log_magnet").noconvert(),
+             py::arg("alpha"), py::arg("config"), py::arg("tremble") = py::none(), py::arg("weights") = py::none())
+        .def("perturbed_best_responses", &Game::perturbed_best_responses, py::arg("sigma"), py::arg("eps"),
+             py::arg("tremble") = py::none())
+        .def("sequence_values", &Game::sequence_values, py::arg("policy"))
+        .def("counterfactual_values", &Game::counterfactual_values, py::arg("policy"), py::arg("seat"))
+        .def("counterfactual_mass", &Game::counterfactual_mass, py::arg("policy"), py::arg("seat"))
+        .def("mmd_prox", &Game::mmd_prox, py::arg("ell"), py::arg("beta"), py::arg("seat"), py::arg("mirror"),
+             py::arg("eps") = 0., py::arg("tremble") = py::none(), py::arg("weights") = py::none())
+        .def("mmd_psi", &Game::mmd_psi, py::arg("policy"), py::arg("log_policy"), py::arg("seat"), py::arg("mirror"),
+             py::arg("eps") = 0., py::arg("tremble") = py::none(), py::arg("weights") = py::none())
+        .def("perturbed_advance", &Game::perturbed_advance, py::arg("current").noconvert(), py::arg("regret").noconvert(),
+             py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("tremble"), py::arg("eps"),
+             py::arg("start"), py::arg("end"), py::arg("schedule") = "pdcfr+");
     m.attr("games") = py::make_tuple("pennies", "rps", "perturbed", "kuhn", "kuhn13", "leduc", "ld6");
 }
