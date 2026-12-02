@@ -19,7 +19,7 @@ def main():
             if 'backend' in x:
                 groups.setdefault(x['backend'], []).append(x)
     with (opt.directory/'matched-wall.csv').open('w', newline='') as dest:
-        writer = csv.writer(dest)
+        writer = csv.writer(dest, lineterminator='\n')
         writer.writerow(['ceiling_s', 'backend', 'simulations', 'median_s', 'slowest_seed_s',
                          'exact_mixture_mbb', 'mean_seed_mbb'])
         for cap in (.25, 1.25, 4.5, 9., 20.):
