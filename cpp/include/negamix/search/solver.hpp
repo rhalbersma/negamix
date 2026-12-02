@@ -373,14 +373,17 @@ public:
     struct Memory {
         std::size_t topology, strategic, working, evaluator_topology, evaluator_strategic, evaluator_working;
         std::size_t continuation_average;  // ORACLE: materialized continuation average (part of evaluator_strategic)
+        std::size_t blueprint;             // blueprint array (rows x width); implicit, i.e. 0, when uniform
     };
     // Bytes: topology = implicit game representation + prefix forest tables (+ prefix history arrays when
-    // materialized); strategic = the prefix optimizer state and clocks (+ blueprint); working = traversal
-    // and boundary buffers. Evaluator bytes are split the same way.
+    // materialized); strategic = the prefix optimizer state (four arrays) and clocks; blueprint = the stored
+    // blueprint (needed only below the horizon of a fixed-profile boundary, and implicit when uniform); working =
+    // traversal and boundary buffers. Evaluator bytes are split the same way.
     Memory memory() const noexcept {
         Memory m{};
         m.topology = game_->representation_bytes() + forest_.bytes() + backup_.topology_bytes();
-        m.strategic = table_.bytes() + clock_.size() * sizeof(std::int64_t) + blueprint_.size() * sizeof(double);
+        m.strategic = table_.bytes() + clock_.size() * sizeof(std::int64_t);
+        m.blueprint = blueprint_.size() * sizeof(double);
         m.working = backup_.scratch_bytes() +
                     (q_.capacity() + weighted_.capacity() + policy_.capacity() + own_.capacity() + leaf_.capacity() +
                      history_.capacity()) * sizeof(double) +

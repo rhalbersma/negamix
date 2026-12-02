@@ -4,7 +4,8 @@
 For every configuration: prefix rows and their strategic bytes (four arrays + clocks), the materialized
 continuation average (ORACLE: one table entry per row below the horizon, i.e. the full continuation), the
 nested evaluator's strategic bytes (its continuation solver tables plus that average) and the full-depth strategic
-bytes for comparison. Storage is counted in bytes from the native accounting (no runs needed).
+bytes (four arrays + clocks) for comparison. The blueprint array is listed separately: a nested boundary never needs
+it, and a uniform blueprint is implicit. Storage is counted in bytes from the native accounting (no runs needed).
 """
 
 from argparse import ArgumentParser
@@ -29,7 +30,7 @@ def main():
         for horizon in horizons:
             s = ns.Search(game, 'procedural', horizon, 'nested', nested_iterations=1)
             m, i = s.memory(), s.info()
-            rows.append(dict(game=game, horizon=horizon, rows=len(info['counts']), width=info['width'],
+            rows.append(dict(game=game, horizon=horizon, rows=len(info['counts']), width=info['width'], blueprint=m['blueprint'],
                              histories=info['histories'], prefix_rows=i['rows'], boundary_states=len(i['boundary']),
                              boundary_histories=i['leaves'], prefix_strategic=m['strategic'],
                              continuation_average_oracle=m['continuation_average'],

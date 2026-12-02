@@ -5,7 +5,7 @@
 set -euo pipefail
 
 out=${1:?pass an output directory}
-track=${2:?pass b, c, deepen, d, timing, zero, all or s2}
+track=${2:?pass b, c, deepen, d, timing, zero, all, s2 or s3}
 python=${PYTHON:-python}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 mkdir -p "$out/raw"
@@ -127,6 +127,52 @@ s2() {
     out=$base
 }
 
+s3() {
+    # S3: oracle-guided unbalanced trees (S3a) and corrective re-search with explicit state handling (S3c).
+    local dir=$out/s2s3/s3
+    mkdir -p "$dir"
+    sel() {
+        local tag=$1
+        shift
+        if [ -e "$dir/$tag.jsonl.gz" ]; then return 0; fi
+        "$python" training/run_selective_search.py "$@" --output "$dir/$tag.jsonl.part"
+        mv "$dir/$tag.jsonl.part" "$dir/$tag.jsonl" && gzip -9 "$dir/$tag.jsonl"
+    }
+    # S3a, Leduc, fixed-profile (uniform, implicit) boundary: only the prefix is stored.
+    for rule in d2 reach uniform; do
+        sel "leduc-profile-$rule" --game leduc --start d2 --boundary profile --rule "$rule" --stages 120 --rounds 256
+    done
+    for seed in 0 1 2; do
+        sel "leduc-profile-random$seed" --game leduc --start d2 --boundary profile --rule random --seed "$seed" \
+            --stages 120 --rounds 256
+    done
+    # S3a, Leduc, nested equilibrium boundary (deployment: exact complete-strategy average, oracle storage).
+    for rule in d2 reach uniform; do
+        sel "leduc-nested-$rule" --game leduc --start d2 --boundary nested --rule "$rule" --stages 10 --rounds 256
+    done
+    for seed in 0 1 2; do
+        sel "leduc-nested-random$seed" --game leduc --start d2 --boundary nested --rule random --seed "$seed" \
+            --stages 10 --rounds 256
+    done
+    # S3a, LD6 smoke tests.
+    for rule in d2 reach uniform; do
+        sel "ld6-profile-$rule" --game ld6 --start d2 --boundary profile --rule "$rule" --stages 12 --rounds 64
+    done
+    sel ld6-profile-random0 --game ld6 --start d2 --boundary profile --rule random --seed 0 --stages 12 --rounds 64
+    for rule in d2 reach; do
+        sel "ld6-nested-$rule" --game ld6 --start d2 --boundary nested --nested-iterations 32 --rule "$rule" \
+            --stages 5 --rounds 32
+    done
+    # S3c, corrective re-search after a provisional reduction: transfer of state across the corrected horizon.
+    for transfer in cold policy all discount average; do
+        sel "leduc-profile-d2-correct-$transfer" --game leduc --start d2 --boundary profile --rule d2 \
+            --transfer "$transfer" --stages 120 --rounds 64
+        sel "leduc-nested-d2-correct-$transfer" --game leduc --start d2 --boundary nested --rule d2 \
+            --transfer "$transfer" --stages 10 --rounds 128
+    done
+    [ -e "$out/s2s3/interaction.json" ] || "$python" training/interaction_d2.py --output "$out/s2s3/interaction.json"
+}
+
 case "$track" in
 b) stage_b ;;
 c) stage_c ;;
@@ -134,6 +180,7 @@ deepen) deepen ;;
 d) stage_d ;;
 timing) timing ;;
 s2) s2 ;;
+s3) s3 ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;

@@ -400,7 +400,7 @@ Traces and tables are in `results/native-search/s2s3/`: `raw/`, `report.md`, `de
 - **Deployment.** The primary deployment is now the exact complete-strategy average. It equals a brute-force average of the complete profiles bitwise, including zero-range types.
 - **Hand-off.** Re-solving at the average prefix ranges (#67) loses 5–345 mBB against it in Leduc from 256 rounds on, and 6–41 milli-units in KP13. At 64 rounds the re-solve is occasionally better (d6: −4.1 mBB). This loss is not equilibrium selection: exact LP continuation equilibria at the same ranges lose the same.
 - **Boundary values.** Nested-256 values err by ≤ 1.3 mBB in total against exact continuation values. With 32 inner iterations the error is 4–34 mBB, and fixed-profile values err by 20–200 mBB.
-- **Storage.** The continuation average is an oracle: it stores every row below the horizon.
+- **Storage.** The continuation average is an oracle: it stores every row below the horizon. Prefix plus oracle is 24–88% of full-depth strategic state, a constant factor of at most ~4× rather than a scaling change (corrected in S3; see the storage section).
 - **Resume.** Resuming is bitwise identical to an uninterrupted run, including accumulators and work counts.
 - **Deepening.** No horizon ladder or state transfer beats the uninterrupted problem at its final horizon.
 
@@ -509,18 +509,21 @@ All rounds (64, 256, 1024) are in `s2s3/report.md`.
 
 ### S2a. Continuation storage (`storage.json`, bytes)
 
-| Game, horizon | Prefix rows / rows | Prefix strategic | Continuation average (ORACLE) | Nested evaluator strategic (solver tables + average) | Full-depth strategic |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Leduc d1 / d2 / d4 / d6 | 3 / 9 / 90 / 243 of 288 | 7.1 / 7.7 / 15.9 / 31.4 KiB | 6.7 / 6.5 / 4.6 / 1.1 KiB | 33.4 / 32.7 / 23.2 / 5.3 KiB | 36.0 KiB |
-| KP13 d1 / d2 | 13 / 39 of 52 | 1.7 / 3.6 KiB | 624 / 208 B | 3.0 / 1.0 KiB | 4.5 KiB |
-| LD6 d2 / d4 / d6 / d8 | 12 / 132 / 612 / 1512 of 3240 | 154 / 178 / 271 / 447 KiB | 151 / 146 / 123 / 81 KiB | 757 / 728 / 616 / 405 KiB | 785 KiB |
+> **Correction (S3).** The first S2 version of this table counted the stored blueprint array (rows × width) inside "prefix strategic" and "full-depth strategic". A nested boundary never needs it: its deployment overwrites every row below the horizon. A uniform blueprint is implicit. The blueprint is now reported separately (`memory()['blueprint']`), and the conclusion below is corrected. Earlier versions stated that depth limits buy no strategic-memory reduction.
+
+| Game, horizon | Prefix rows / rows | Prefix strategic (4 arrays + clocks) | Continuation average (ORACLE) | Prefix + oracle / full depth | Nested solver tables (transient in principle) | Full-depth strategic |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leduc d1 / d2 / d4 / d6 | 3 / 9 / 90 / 243 of 288 | 312 B / 936 B / 9.1 KiB / 24.7 KiB | 6.7 / 6.5 / 4.6 / 1.1 KiB | 24% / 25% / 47% / 88% | 26.7 / 26.2 / 18.6 / 4.2 KiB | 29.3 KiB |
+| KP13 d1 / d2 | 13 / 39 of 52 | 936 B / 2.7 KiB | 624 / 208 B | 42% / 81% | 2.4 KiB / 832 B | 3.7 KiB |
+| LD6 d2 / d4 / d6 / d8 | 12 / 132 / 612 / 1512 of 3240 | 2.3 / 25.8 / 120 / 295 KiB | 151 / 146 / 123 / 81 KiB | 24% / 27% / 38% / 59% | 605 / 583 / 493 / 324 KiB | 633 KiB |
 
 **Storage findings.**
-- **The average is an oracle.** The materialized continuation average stores one policy-sized table entry for every information set below the horizon. It is a full-continuation object, not a bounded-memory construction.
-- **Scaling.** It scales with the number of rows below the horizon, which for shallow cuts is nearly the whole game (LD6 d2: 3228 of 3240 rows). Its size is a quarter of the full-depth four-array strategic state for those rows.
-- **Nested solver tables.** Our implementation also keeps a four-array solver table per boundary state, which brings the evaluator total close to the full-depth state. A shared transient solver table would remove this part; the oracle average would remain.
-- **Total.** Prefix plus oracle average is 38–90% of the full-depth strategic bytes in Leduc and 39–67% in LD6.
-- **Consequence.** With exact deployment, depth limits buy no strategic-memory reduction in these games. The only deployment that does not store the continuation, the re-solve, is the one that fails above. A bounded-memory deployment with a correctness guarantee remains open.
+- **The average is an oracle.** The materialized continuation average stores one policy-sized entry for every information set below the horizon. It is a full-continuation object, not a bounded-memory construction.
+- **Scaling.** It scales with the number of rows below the horizon, which is nearly the whole game for shallow cuts (LD6 d2: 3228 of 3240 rows).
+- **What depth limits do save.** The persistent strategic state (prefix optimizer plus oracle average) is 24–88% of full depth: one average array instead of four optimizer arrays plus a clock for every continuation row.
+- **What they do not save.** This is a constant factor of at most about 4×, not a change in scaling. The oracle term still grows with the game.
+- **Solver tables.** The nested solver's four-array tables come on top. Our implementation keeps one per boundary state, which brings the evaluator above full depth. They are only needed during a solve, so a single shared transient table sized to the largest continuation would remove them from the persistent state.
+- **Consequence.** With exact deployment, depth limits reduce strategic memory by a bounded constant factor at most. The only deployment that does not store the continuation, the re-solve, is the one that fails above. A bounded-memory deployment with a correctness guarantee remains open.
 
 ### S2b. Resume and iterative deepening
 

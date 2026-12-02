@@ -116,5 +116,63 @@ class Diagnostics:
                     public_reach=float(stats['public_reach'][s]),
                     reference_public_reach=float(ref_stats['public_reach'][s]))
 
-    def report(self, cand, exploit=None):
-        return [self.state(cand, s, exploit) for s in FRAGILE.get(self.name, ())]
+    def forced_profile(self, cand, s, seats=(0, 1)):
+        """`seats` forced along the public path to s: their rows at every decision state strictly before s on the
+        path play the path action with probability 1. Rows at s and below, and all other rows, are unchanged."""
+        out = contiguous(cand).copy()
+        path = tuple(self.paths[s])
+        for k in range(len(path)):
+            o = self.index.get(path[:k])
+            if o is None or int(self.obs_seat[o]) not in seats:
+                continue
+            slot = list(self.info['symbols'][o]).index(path[k])
+            for i in self.rows_at[o]:
+                out[i] = 0.
+                out[i, slot] = 1.
+        return out
+
+    def forced(self, cand, s, mode='deviator'):
+        """Forced-entry diagnostics at s.
+
+        mode 'deviator': the deviator's rows on the path to s are forced (all deviator types enter the branch); the
+        responder keeps its strategy, so the responder's reach and the deviator's posterior about it are those of the
+        profile. The deviator's per-type conditional values at p (the deviation a, with its current and with its
+        best-response continuation, against its best alternative) and the responder's per-type conditional action
+        values at s, which are defined even when no deviator type enters under the profile. A deviation that is
+        unprofitable here is deterred; one that is merely unreached shows up with a positive margin.
+        mode 'path': both seats are forced along the path (prior posterior): a robustness diagnostic, not deterrence;
+        it can be positive at an exact equilibrium."""
+        d, p, a = self.deviation_of(s)
+        forced = self.forced_profile(cand, s, (d,) if mode == 'deviator' else (0, 1))
+        q, stats = self.conditional(forced)
+        _, qbr = self.best_response(forced, d)
+        mass = stats['mass']
+        types = []
+        for i in self.rows_at[p]:
+            n = self.counts[i]
+            others = [b for b in range(n) if b != a]
+            if mass[i] <= 0 or not others:
+                types.append(dict(type=int(self.groups[i, 1]), mass=float(mass[i])))
+                continue
+            types.append(dict(type=int(self.groups[i, 1]), mass=float(mass[i]),
+                              deviation_current=float(q[i, a] / mass[i]), alternative_current=float(q[i, others].max() / mass[i]),
+                              deviation_brcont=float(qbr[i, a] / mass[i]), alternative_brcont=float(qbr[i, others].max() / mass[i]),
+                              margin_current=float((q[i, a] - q[i, others].max()) / mass[i]),
+                              margin_brcont=float((qbr[i, a] - qbr[i, others].max()) / mass[i])))
+        responder = []
+        for i in self.rows_at[s]:
+            n = self.counts[i]
+            responder.append(dict(type=int(self.groups[i, 1]), mass=float(mass[i]),
+                                  conditional=(q[i, :n] / mass[i]).tolist() if mass[i] > 0 else None,
+                                  policy=forced[i, :n].tolist()))
+        margins = [t['margin_brcont'] for t in types if 'margin_brcont' in t]
+        return dict(observation=int(s), mode=mode, deviation_state=int(p), action=int(a), deviator=types,
+                    responder=responder, max_margin_brcont=max(margins) if margins else None)
+
+    def report(self, cand, exploit=None, forced=False):
+        out = [self.state(cand, s, exploit) for s in FRAGILE.get(self.name, ())]
+        if forced:
+            for row in out:
+                row['forced'] = self.forced(cand, row['observation'], 'deviator')
+                row['forced_path'] = self.forced(cand, row['observation'], 'path')
+        return out

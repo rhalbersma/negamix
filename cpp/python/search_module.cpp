@@ -305,6 +305,7 @@ struct SearchImpl final : AnySearch {
         d["evaluator_strategic"] = m.evaluator_strategic;
         d["evaluator_working"] = m.evaluator_working;
         d["continuation_average"] = m.continuation_average;
+        d["blueprint"] = m.blueprint;
         d["game_representation"] = data->game.representation_bytes();
         return d;
     }
@@ -588,6 +589,43 @@ PYBIND11_MODULE(negamix_search, m) {
                 const auto roots = sequence_values(g->game, data, out.data());
                 return py::make_tuple(numpy(out.data(), {static_cast<py::ssize_t>(g->game.rows()), static_cast<py::ssize_t>(g->game.width())}),
                                       py::make_tuple(roots[0], roots[1]));
+            },
+            game_named(name));
+    });
+    // Terminal histories in depth-first order: absolute chance, player-0 payoff (payoff / units) and each seat's
+    // last own sequence (row, action; -1 when the seat has not acted). Sequence-form oracles (D2) are built on these.
+    m.def("terminals", [](const std::string& name) {
+        return std::visit(
+            [&](const auto& g) {
+                using Rules = typename std::decay_t<decltype(*g)>::Rules;
+                using Ctx = typename std::decay_t<decltype(g->game)>::Ctx;
+                const auto& game = g->game;
+                std::vector<double> chance, payoff;
+                std::vector<std::int64_t> seq;
+                auto walk = [&](auto&& self, const Ctx& ctx) -> void {
+                    const int actor = Rules::actor(ctx.state);
+                    if (actor == terminal_actor) {
+                        chance.push_back(ctx.chance);
+                        payoff.push_back(Rules::payoff(ctx.state) / game.rules().units());
+                        for (int s = 0; s < 2; ++s) {
+                            seq.push_back(ctx.seq[s].info);
+                            seq.push_back(ctx.seq[s].action);
+                        }
+                        return;
+                    }
+                    EdgeBuffer<Rules> edges;
+                    game.expand(ctx, edges);
+                    const std::int32_t info = actor >= 0 ? game.info(ctx) : -1;
+                    for (std::size_t a = 0; a < edges.size(); ++a)
+                        self(self, game.child(ctx, static_cast<int>(a), edges[a], actor, info));
+                };
+                walk(walk, game.root());
+                const auto t = static_cast<py::ssize_t>(chance.size());
+                py::dict d;
+                d["chance"] = numpy(chance.data(), {t});
+                d["payoff"] = numpy(payoff.data(), {t});
+                d["seq"] = numpy(seq.data(), {t, py::ssize_t{2}, py::ssize_t{2}});
+                return d;
             },
             game_named(name));
     });
