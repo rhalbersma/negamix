@@ -40,10 +40,12 @@ The generic C++23 backend is complete as a native-backend milestone:
 | Configuration | Status |
 | --- | --- |
 | Linux, GCC 13 and Clang 18, release and ASan/UBSan, locally and in GitHub Actions | passes |
-| Windows / MSVC 2022 | outstanding |
+| Windows / MSVC 2022 release, in GitHub Actions | passes: CTest 5/5 (commits 26d1371, 529b4da) |
 | MSVC sanitizer preset | not run |
 
-On Windows, the first CI runs reached the build only after the checkout was changed: the repository holds a Windows-reserved result path (`aux`), so the job sparse-checks-out the C++ sources with `core.protectNTFS` disabled. MSVC then compiled the library, and 4 of 5 CTest executables passed. The fifth found a real sign-of-zero difference: MSVC lowered numba's `max` select to `maxsd`. That is fixed by a branch-free bit select (`numeric.hpp`). Windows is recorded as verified only once its CI job passes on the fixed commit.
+The first Windows runs needed two fixes:
+- **Checkout.** The repository holds a Windows-reserved result path (`aux`), so the job sparse-checks-out the C++ sources with `core.protectNTFS` disabled.
+- **A real parity difference.** MSVC lowered numba's `max` select to `maxsd`, giving `max(0., -0.) = -0.`. It is now a branch-free bit select (`numeric.hpp`); GCC/Clang behaviour and the Python bitwise parity suite are unchanged.
 
 ## Integration guide (for search code, e.g. the Negamix transformation of the SoG reference)
 
