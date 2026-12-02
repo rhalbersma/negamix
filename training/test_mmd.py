@@ -449,5 +449,89 @@ class TabularDiagnostics(unittest.TestCase):
                                        (an.g.native.counterfactual_values(prof, 0)[0]), atol=1e-12)
 
 
+class SelectiveNormalization(unittest.TestCase):
+    def test_weighted_step_against_numerical_minimization(self):
+        """Weighted dilated MMD step = argmin eta<-g,x> + alpha eta B_w(x; rho) + B_w(x; x_t) from definitions."""
+        g = game('kuhn')
+        w = np.random.default_rng(5).uniform(1e-3, 2., g.rows)
+        for mirror in ('entropy', 'euclidean'):
+            p0, m = interior(g, 132), interior(g, 133)
+            eta, alpha = .8, .4
+            solver = Mmd(g, Config(mirror=mirror, eta=eta, alpha=alpha), init=p0, magnet=m, weights=w)
+            solver.advance(1)
+            grad, _ = g.native.sequence_values(p0)
+            for seat in (0, 1):
+                rows = seat_rows(g, seat)
+                xt, xr = sequences(g, p0), sequences(g, m)
+                gt = psi_grad_fd(g, xt, seat, mirror, 0., None, w)
+                gr = psi_grad_fd(g, xr, seat, mirror, 0., None, w)
+
+                def objective(p):
+                    x = sequences(g, p)
+                    return (-eta*float(np.sum((grad*x)[rows])) + alpha*eta*bregman(g, x, xr, gr, seat, mirror, 0., None, w)
+                            + bregman(g, x, xt, gt, seat, mirror, 0., None, w))
+
+                ref, best = solve_behavioural(g, seat, objective, mirror == 'entropy', p0)
+                mine = objective(np.where(np.isin(np.arange(g.rows), rows)[:, None], solver.policy, p0))
+                self.assertLessEqual(mine, best + 1e-8)
+                np.testing.assert_allclose(solver.policy[rows], ref[rows], atol=5e-4)
+
+    def test_weights_change_metric_not_objective(self):
+        """An equilibrium with the magnet at it is a fixed point for any weights; weighted steps stay feasible."""
+        from mmd import cfr_run
+        for name, mirror in (('kuhn', 'euclidean'), ('perturbed', 'entropy'), ('perturbed', 'euclidean')):
+            g = game(name)
+            state, _ = cfr_run(g, 'pdcfr+', 3000)
+            eq = state[0].copy()
+            self.assertLess(g.exploit(eq), 1e-12)
+            for seed in (1, 2):
+                w = np.random.default_rng(seed).uniform(1e-6, 1., g.rows)
+                s = Mmd(g, Config(mirror=mirror, eta=.5, alpha=.1), init=eq, magnet=eq, weights=w)
+                s.advance(5)
+                self.assertLess(g.exploit(s.policy), 1e-10)
+                np.testing.assert_allclose(s.policy, eq, atol=1e-9)
+        g = game('leduc')
+        w = np.random.default_rng(3).uniform(1e-9, 1., g.rows)
+        s = Mmd(g, Config(eta=3., alpha=.01, magnet='copy', magnet_every=7), init=interior(g, 4), weights=w)
+        s.advance(40)
+        self.assertTrue(np.isfinite(s.policy).all())
+        np.testing.assert_allclose(s.policy.sum(1), 1., atol=1e-12)
+        x = sequences(g, s.policy)
+        for i in range(g.rows):
+            self.assertAlmostEqual(x[i].sum(), parent_mass(g, x, i), places=13)
+        r = s.regularized()
+        np.testing.assert_allclose(r['best'], r['best_dual'], atol=1e-11)
+        self.assertGreaterEqual(r['gap'], -1e-12)
+
+    def test_indicators_hand_checked(self):
+        """Kuhn (cards J, Q, K = 0, 1, 2): seat 0 bets only with K, seat 1 folds to a bet and bets after a check,
+        seat 0 folds to that bet. Seat 1's rows facing a bet: mass 1/6, 1/6, 0. Seat 0's best response bets with J
+        (+1 against -1) and Q (+1 against 0) and check-calls with K (+2 against +1), so m^BR = 1/6, 1/6, 1/3;
+        potential reach 1/3 everywhere."""
+        from mmd_selective import indicators, select
+        from tabular_offpath import Analysis
+        an = Analysis('kuhn')
+        g = an.g
+        p = np.zeros((g.rows, g.width))
+        for i, (obs, card) in enumerate(g.groups):
+            if obs == 0:
+                p[i, 1 if card == 2 else 0] = 1.
+            elif obs == 1:
+                p[i, 1] = 1.          # seat 1 bets after a check
+            elif obs == 2:
+                p[i, 0] = 1.          # seat 1 folds to a bet
+            else:
+                p[i, 0] = 1.          # seat 0 folds to a bet after checking
+        ind = indicators(an, p)
+        facing = {int(card): i for i, (obs, card) in enumerate(g.groups) if obs == 2}
+        np.testing.assert_allclose([ind['mass'][facing[c]] for c in range(3)], [1/6, 1/6, 0.], atol=1e-15)
+        np.testing.assert_allclose([ind['br_mass'][facing[c]] for c in range(3)], [1/6, 1/6, 1/3], atol=1e-15)
+        np.testing.assert_allclose(ind['potential'], 1/3, atol=1e-15)
+        starved = select('starved', ind)
+        self.assertEqual([bool(starved[facing[c]]) for c in range(3)], [False, False, True])
+        self.assertTrue(select('low-reach', ind)[facing[2]])
+        self.assertFalse(select('low-reach', ind)[facing[0]])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -121,10 +121,16 @@ class Mmd:
         self.policy = contiguous(p.copy())
         self.log_policy = contiguous(np.where(g.legal, safe_log(p, g.legal), 0.))
         if not np.isfinite(self.log_policy).all():
-            raise ValueError('entropy MMD needs an interior initial strategy')
+            if config.mirror == 'entropy':
+                raise ValueError('entropy MMD needs an interior initial strategy')
+            self.log_policy[~np.isfinite(self.log_policy)] = 0.     # unused by the Euclidean map
         m = uniform_policy(g.counts, g.width) if magnet is None else normalize(magnet, g.counts)
         self.magnet = contiguous(m.copy())
         self.log_magnet = contiguous(np.where(g.legal, safe_log(m, g.legal), 0.))
+        if not np.isfinite(self.log_magnet).all():
+            if config.mirror == 'entropy':
+                raise ValueError('entropy MMD needs an interior magnet')
+            self.log_magnet[~np.isfinite(self.log_magnet)] = 0.
         self.average = contiguous(np.zeros_like(p))
         self.tremble = None if tremble is None else contiguous(tremble)
         self.weights = None if weights is None else contiguous(weights)
