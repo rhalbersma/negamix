@@ -44,7 +44,13 @@ jobs:
       run:
         working-directory: cpp
     steps:
+      # The repository holds result paths that are reserved names on Windows (e.g. an 'aux' directory), so the
+      # Windows job checks out only the C++ sources.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            cpp
+            .github
       - name: Configure
         run: cmake --preset msvc-release
       - name: Build
