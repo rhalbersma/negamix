@@ -1,0 +1,33 @@
+{
+  "cash": {
+    "opening_lp_value": 0.2224503725673593,
+    "equilibrium_bracket": {
+      "lower": "222450372567359257",
+      "upper": "222450372567359411",
+      "denominator": "1000000000000000000",
+      "width": 1.525037490682548e-16
+    },
+    "max_local_primal_residual": 5.551115123125783e-17
+  },
+  "uniform": {
+    "opening_lp_value": 0.39585008608017813,
+    "equilibrium_bracket": {
+      "lower": "395850086080177965",
+      "upper": "395850086080178375",
+      "denominator": "1000000000000000000",
+      "width": 4.091274010791055e-16
+    },
+    "max_local_primal_residual": 5.551115123125783e-17,
+    "july_lp_reference": 0.39585008608,
+    "july_cfr_reference": 0.395829099997,
+    "july_win_probability_reference": 0.697925043,
+    "deviation_from_july_lp": 1.7813180879329594e-13,
+    "deviation_from_july_cfr": 2.098608317813181e-05,
+    "win_probability_bracket": {
+      "lower": "697925043040088982",
+      "upper": "697925043040089188",
+      "denominator": "1000000000000000000",
+      "width": 2.0456370053955275e-16
+    }
+  }
+}
