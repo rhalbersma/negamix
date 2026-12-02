@@ -1,0 +1,34 @@
+{
+ "all rows": [
+  {
+   "steps": 1000,
+   "rows": 420,
+   "policy_kl": 0.028497332951745984,
+   "gap_median": 0.4304604922690049,
+   "accepted": 0.05
+  },
+  {
+   "steps": 3000,
+   "rows": 420,
+   "policy_kl": 0.007127924460152958,
+   "gap_median": 0.19575918179818905,
+   "accepted": 0.075
+  }
+ ],
+ "boundary rows only": [
+  {
+   "steps": 1000,
+   "rows": 40,
+   "policy_kl": 0.05583347588933188,
+   "gap_median": 0.38004216733901064,
+   "accepted": 0.025
+  },
+  {
+   "steps": 3000,
+   "rows": 40,
+   "policy_kl": 0.001385219323871364,
+   "gap_median": 0.47386362057438536,
+   "accepted": 0.025
+  }
+ ]
+}

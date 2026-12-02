@@ -109,9 +109,32 @@ def s7e(root):
                            for v in ('cold', 'policy', 'compat-1', 'compat-4', 'compat-16')])
     if not rows:
         return []
-    return ['## S7e: warm starts of the corrective solve (work to acceptance relative to cold; accepted share)', '',
-            table(['Game', 'Seed', 'Network', 'Initial policy', 'Contexts', 'Initial gap q10 / q50 / q90', 'Cold', 'Policy only (S6)',
-                   'Compatible, k = 1', 'k = 4', 'k = 16'], rows), '']
+    search = []
+    for path in sorted((root/'s7'/'s7c').glob('*-warm.json')):
+        r = json.loads(path.read_text())
+        ref = root/'s6'/'s6b'/f"{r['game']}-{r['horizon']}-ck0.json"
+        s6 = {x['mode']: x for x in json.loads(ref.read_text())['runs']}
+        check = root/'s7'/'s7c'/f"{r['game']}-{r['horizon']}-{r['seed']}-{r['arm']}.json"
+        modes = {x['mode']: x for x in r['runs']}
+        if check.exists():
+            modes.update({x['mode']: x for x in json.loads(check.read_text())['runs'] if x['mode'] == 'check'})
+        w_cold = s6['cold']['total_histories']
+        for m in ('check', 'init', 'compat4', 'compat16'):
+            if m not in modes:
+                continue
+            x = modes[m]
+            o = x['outcomes']
+            search.append([r['game'], r['horizon'], r['seed'], r['arm'], m, f"{x['total_histories']/w_cold:.3f}",
+                           f"{x['work']['neural_accepted']}/{x['work']['neural_candidates']}", o['early_accepted'],
+                           o['max_satisfied'], o['max_exhausted'], f"{x['exploit']*1e3:.4g}"])
+    out = ['## S7e: warm starts of the corrective solve (work to acceptance relative to cold; accepted share)', '',
+           table(['Game', 'Seed', 'Network', 'Initial policy', 'Contexts', 'Initial gap q10 / q50 / q90', 'Cold', 'Policy only (S6)',
+                  'Compatible, k = 1', 'k = 4', 'k = 16'], rows), '']
+    if search:
+        out += ['In search (S6b configurations; histories relative to S6 cold):', '',
+                table(['Game', 'Cut', 'Seed', 'Network', 'Mode', 'Histories ÷ cold', 'Neural accepted / candidates',
+                       'Early accepted', 'Max, gap ≤ τ', 'Max, exhausted', 'Deployed (milli)'], search), '']
+    return out
 
 
 def s7d(root):
@@ -151,6 +174,8 @@ def s7d(root):
 def s7c(root):
     rows, deploy = [], []
     for path in sorted((root/'s7'/'s7c').glob('*.json')):
+        if path.stem.endswith('-warm'):
+            continue
         r = json.loads(path.read_text())
         ref = root/'s6'/'s6b'/f"{r['game']}-{r['horizon']}-ck0.json"
         if not ref.exists():

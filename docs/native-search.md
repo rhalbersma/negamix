@@ -1560,6 +1560,82 @@ The dataset, target semantics, checkpoint format and evaluator interface are spe
 - **The S6 network fails at most of them.**
 - **Ranges are seldom degenerate,** except forced entry at LD6 obs 2, which often equals the prior.
 
+### S7b. Controlled retraining (`search_training.py`, `search_evaluation.py`, `s7b/`)
+
+**Setup.**
+- **Architecture and recipe.** Unchanged three-headed NNUE: dense joint input for Leduc, factorized for LD6. The #64/#71 recipe: persistent Adam, fits of 64 full-network plus 64 sparse embedding steps, cosine schedule, lr = 1e-3 (1 + R/16)^−½.
+- **Bases.** Every arm starts from the frozen phase-E checkpoint of its seed: Leduc E-quantal configuration 4, LD6 E-uniform, seeds 0 and 42.
+- **Matched compute.** Every arm gets the same Adam steps × rows per step:
+  - Leduc: 128 fits × 128 steps × 512 rows = 8.4M row-steps.
+  - LD6: 48 fits × 128 steps × 256 rows = 1.6M row-steps.
+  - A fresh batch is drawn every step.
+- **Arms** (fixed in advance):
+  1. **eq**: the original distribution. The reference equilibrium's contexts at every public state, with each network's own perturbation and phase-E conventions.
+  2. **search**: rows of the S7a train-split contexts. Every public state of the context's subtree, at ranges propagated by the exact target; policy targets everywhere and on-policy value targets at the boundary.
+  3. **mixed**: half and half.
+  4. **weighted**: mixed, with search rows drawn with weight (1 + 3·[rare or forced]) (1 + [rejected]) (rows_below / mean)^½.
+
+**Measures** (held-out by trajectory; S6's benchmark contexts reported separately):
+- Exact conditional gap of the network's reconstructed continuation, and its acceptance at τ = 1e-2.
+- Work-weighted acceptance: the share of the cold fixed-rule corrective work that the accepted contexts would save.
+- Per-type value error by own-range class.
+- #64/#71's teacher-conditioned, own-strategy and learned-belief exploitability.
+
+**Leduc results** (seeds 0 / 42; acceptance = share of contexts whose reconstructed continuation passes; work = share of cold corrective work saved):
+
+| Arm | Equilibrium play, mBB: teacher / own / learned | Held-out acceptance (work-weighted) | S6 benchmark contexts | Held-out gap q50 (BB) | Value error vs exact, regular / zero-range types (BB, mean) |
+| --- | --- | --- | --- | --- | --- |
+| original (frozen) | 0.22 / 0.24 / 0.21 · 0.19 / 0.21 / 0.18 | 0.169 (0.027) · 0.176 (0.038) | 0.169 (0.062) · 0.173 (0.046) | 0.32 | 0.82 / 1.52 |
+| eq | 0.56 / 0.55 / 0.57 · 0.26 / 0.30 / 0.25 | 0.168 (0.030) · 0.170 (0.047) | 0.178 (0.067) · 0.178 (0.060) | 0.34 · 0.31 | 0.81 / 1.51 |
+| search | 188 / 197 / 348 · 206 / 170 / 344 | 0.016 (0.001) · 0.004 (0.000) | 0.012 · 0.004 | 0.25 | 0.59 / 1.10 |
+| mixed | 56 / 47 / 47 · 54 / 44 / 50 | 0.019 (0.002) · 0.014 (0.001) | 0.012 · 0.009 | 0.26 | 0.67 / 1.22 |
+| weighted | 62 / 54 / 54 · 73 / 78 / 68 | 0.024 (0.002) · 0.020 (0.002) | 0.017 · 0.015 | 0.26 | 0.67 / 1.24 |
+| mixed, consistent-selection targets | 44 / 45 / 39 · 48 / 45 / 43 | 0.020 (0.002) · 0.020 (0.002) | 0.015 · 0.017 | 0.26 | 0.65 / 1.23 |
+| mixed, BR value targets (S7f) | 55 / 47 / 45 · 55 / 46 / 51 | 0.019 (0.002) · 0.014 (0.001) | 0.014 · 0.009 | 0.26 · 0.27 | 0.66 / 1.21 |
+
+**Leduc findings.**
+- **Search-context training lowers acceptance by about 10×** (0.17 → 0.02) on training, held-out, test and S6 benchmark contexts alike. The work-weighted acceptance falls from 0.03–0.06 to 0.002.
+- **It degrades equilibrium play by two orders of magnitude**: 45–80 mBB mixed, 170–350 mBB search-only, against 0.2 mBB.
+- **The equilibrium-only arm keeps both** (0.26–0.57 mBB, acceptance 0.17). Rare-type weighting, consistent-selection targets and BR value targets change nothing.
+- **First recipe** (one batch per fit, lr 1e-4): the same collapse, archived in `s7b/recipe-v1/`.
+
+**Diagnosis** (`selection_diagnostic.py`, `s7b/selection-leduc.json`, `s7b/memorize-leduc.json`).
+- **Imitation improves but acceptance does not.** The imitation loss falls 5–8× and generalizes (train = held-out):
+  - boundary rows 1.42 → 0.29 nats;
+  - rows 1–3 levels deeper 0.7–1.0 → 0.12–0.14.
+
+  The held-out median gap even falls (0.32 → 0.26 BB), yet acceptance collapses. A smaller average KL to the solver's target buys no exact-gap acceptance: τ requires every reached row of the continuation to be accurate.
+- **Memorization.** 40 contexts fitted to KL 0.007 nats still give a median gap of 0.20 BB at those very contexts, and 7.5% acceptance. Fitting only their boundary rows (KL 0.0014) gives 0.47 BB.
+- **Not target discontinuity.** Nearby contexts (ranges within TV 0.02) have targets within TV 0.024 on average (q90 0.043). Consistent-selection targets, warm-started from the reference equilibrium, are equally continuous and train no better.
+- **Why the frozen network passes 17%.** It is accepted almost only in late, near-equilibrium contexts, where its own equilibrium family applies (S6). Imitation replaces that family by an average over the solver's per-context selections and loses those acceptances.
+
+**LD6 results** (seeds 0 / 42; units ±1 per game, milli-units for play):
+
+| Arm | Equilibrium play: teacher / own / learned | Held-out acceptance (work-weighted) | Benchmark | Held-out gap q50 | Value error, regular / tiny / zero types | Held-out obs 2 / obs 4 acceptance |
+| --- | --- | --- | --- | --- | --- | --- |
+| original | 0.144 / 0.144 / 0.146 · 0.144 / 0.144 / 0.143 | 0.506 (0.020) · 0.494 (0.021) | 0.467 · 0.455 | 0.0035 · 0.015 | 0.157 / 0.134 / 0.160 | 0 / 0 |
+| eq | 12.9 / 12.2 / 11.3 · 12.1 / 13.7 / 8.7 | 0.181 (0.000) · 0.322 (0.007) | 0.159 · 0.325 | 0.11 · 0.12 | 0.30 / 0.17 / 0.34 | 0 / 0 |
+| search (seed 0) | 167 / 177 / 173 | 0.415 (**0.036**) | 0.380 | 0.012 | **0.047** / 0.112 / 0.051 | 0 / 0 |
+| mixed | 14.2 / 14.3 / 12.9 · 17.9 / 15.6 / 11.9 | 0.234 (0.009) · 0.237 (0.001) | 0.212 · 0.194 | 0.022 · 0.038 | 0.070 / 0.125 / 0.072 | 0 / 0 |
+| weighted | 11.3 / 9.3 / 9.1 · 25.8 / 21.7 / 20.8 | 0.225 (0.004) · 0.325 (0.009) | 0.188 · 0.290 | 0.029 · 0.038 | 0.071 / 0.133 / 0.081 | 0 / 0 |
+| mixed, BR values | 14.4 / 14.5 / 13.1 · 17.9 / 15.6 / 11.9 | 0.231 (0.008) · 0.237 (0.001) | 0.214 · 0.203 | 0.022 · 0.038 | 0.070 / 0.125 / 0.072 | 0 / 0 |
+
+**LD6 findings.**
+- **The context-weighted acceptance falls** (0.50 → 0.18–0.42), but the search-only arm raises the work-weighted acceptance from 0.020 to 0.036. That is its only gain, and it costs 1,200× worse equilibrium play (0.14 → 170 milli).
+- **No network is ever accepted at obs 2 or obs 4**, the subtrees that carry LD6's corrective work. The work-weighted acceptance stays below 4% everywhere.
+- **The value head does improve on search contexts:** the regular-type error halves (0.157 → 0.070) and the zero-range error halves (0.160 → 0.072).
+- **Even the eq arm degrades LD6 play** (0.14 → 9–14 milli). It retrains on the reference equilibrium at lr 1e-3, its belief loss rises to 0.06–0.11, and play is measured at the checkpoint's own teacher contexts, which no longer match.
+
+**S7b conclusion.**
+- **Changing the data distribution alone does not make the frozen architecture's reconstructions acceptable at search contexts.** This holds within the fixed architecture, recipe family and matched compute.
+- **Search-context training trades equilibrium play** (two to three orders of magnitude worse) for better values and lower average imitation loss. It does not deliver exact-gap acceptance, the quantity that saves corrective work.
+- **This is a negative result for S7's premise as tested here.** It is retained, together with its diagnosis: average imitation is the wrong objective for exact acceptance.
+
+**Compute and storage.**
+- Training: about 200 s per Leduc arm and 270–390 s per LD6 arm, single-threaded, up to three in parallel.
+- Checkpoints: state dicts only, float64, gzip. 0.80 MB (Leduc) and 2.6 MB (LD6) each; 21 checkpoints, 32 MB.
+- The first recipe's checkpoints were deleted; their logs and evaluations are kept.
+
 ## Reproduce
 
 ```bash
@@ -1592,6 +1668,9 @@ python training/report_native_search_s6.py "$out"        # s6/report.md
 (cd training && python -m unittest test_s6)
 for c in round d2 d4 d5; do python training/search_contexts.py --game leduc --cut $c --output "$out/s7/s7a/leduc-$c.npz"; done   # S7a (~4 min)
 for c in d2 d4; do python training/search_contexts.py --game ld6 --cut $c --output "$out/s7/s7a/ld6-$c.npz"; done     # S7a LD6 (~3 h)
+for s in 0 42; do for a in eq search mixed weighted mixed-br; do python training/search_training.py --game leduc --seed $s --arm $a --output "$out/s7/s7b/leduc-$s-$a.pt.gz"; done; done   # S7b (LD6 likewise)
+for s in 0 42; do for a in original eq search mixed weighted mixed-br; do python training/search_evaluation.py --game leduc --seed $s --arm $a; done; done
+python training/selection_diagnostic.py; python training/selection_diagnostic.py --memorize
 python training/report_native_search_s7.py "$out"        # s7/report.md
 (cd training && python -m unittest test_s7)
 ```
