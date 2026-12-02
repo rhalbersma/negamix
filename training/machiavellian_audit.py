@@ -250,8 +250,8 @@ class Audit:
         f, ro = self.d1(p)
         rec = dict(exploit=e, d1_fixed=f.tolist(), d1_reopt=ro.tolist())
         if lp:
-            d2 = self.d2(p, states=lp_states)
-            rec['d2'] = d2.tolist()
+            rec['d2'] = self.d2(p, states=lp_states).tolist()
+            rec['d2sub'] = self.d2(p, states=lp_states, subtree=True).tolist()
         return rec
 
     def top(self, values, k=10):
@@ -426,7 +426,7 @@ def audit_row(audit, p, label, t, suspect, lp, average=None, states=None):
     row = dict(label=label, t=t, exploit=e, exploit_average=audit.exploit(average) if average is not None else None,
                audit_seconds=time.perf_counter() - start, lp_solves=audit.lp_solves - lp0,
                br_computations=audit.br_computations - br0)
-    for key in ('d1_fixed', 'd1_reopt', 'd2'):
+    for key in ('d1_fixed', 'd1_reopt', 'd2', 'd2sub'):
         if key not in rec:
             continue
         v = np.asarray(rec[key])
@@ -445,8 +445,9 @@ def show(row):
         o, lab, v = row[f'{k}_top'][0]
         return '%s top %d %s %.1e (%.0f%% of E) suspect #%d %.1e | ' % (
             k, o, lab, v, 100*(row[f'{k}_top_share'] or 0), row[f'{k}_suspect_rank'], row[f'{k}_suspect'])
-    print('%-18s t %6d E %.2e | %s%s%s%.1fs' % (row['label'], row['t'], row['exploit'], part('d1_fixed'),
-                                                part('d1_reopt'), part('d2'), row['audit_seconds']), flush=True)
+    print('%-18s t %6d E %.2e | %s%s%s%s%.1fs' % (row['label'], row['t'], row['exploit'], part('d1_fixed'),
+                                                  part('d1_reopt'), part('d2'), part('d2sub'), row['audit_seconds']),
+          flush=True)
 
 
 def write(path, rows):
