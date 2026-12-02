@@ -10,6 +10,7 @@
 #include "optimizer.hpp"
 #include "public_frontier.hpp"
 #include "sog_steps.hpp"
+#include "sog_mmd.hpp"
 
 namespace negamix {
 
@@ -118,7 +119,8 @@ public:
     std::size_t rows() const { return game_.rows(); }
     std::size_t observations() const { return rows_.size(); }
 
-    Deployment evaluate(LeducNNUE& network, int budget, const Seeds& seeds, bool record = false) const {
+    Deployment evaluate(LeducNNUE& network, int budget, const Seeds& seeds, bool record = false,
+                        std::optional<SoGMmd> mmd = std::nullopt) const {
         if (budget < 0) throw std::invalid_argument("simulation budget must be nonnegative");
         if (budget > 0)
             for (const auto& stream : seeds)
@@ -129,6 +131,7 @@ public:
             return out;
         }
         Scratch scratch(game_.rows(), observations());
+        if (mmd) scratch.mag.resize(uniform_.size());
         for (int hero = 0; hero < 2; ++hero) {
             std::vector<Forest> pending(observations());
             pending[first_] = initial_forest();
@@ -144,7 +147,7 @@ public:
                     for (const auto& ctx : forest.roots) trace->paths.push_back(ctx.path);
                 }
                 solve<false>(network, scratch, forest, pending, o, hero, budget, seeds[hero][draw++], out.work,
-                             trace, nullptr, false);
+                             trace, nullptr, false, mmd);
                 if (seats_[o] == hero) copy_rows(o, scratch.average_policy, out.policy);
             }
         }
@@ -166,7 +169,7 @@ public:
         LocalResult out;
         Scratch scratch(game_.rows(), observations());
         std::vector<Forest> pending(observations());
-        solve<true>(network, scratch, forest, pending, o, hero, budget, seed, out.work, nullptr, &out, record_query);
+        solve<true>(network, scratch, forest, pending, o, hero, budget, seed, out.work, nullptr, &out, record_query, std::nullopt);
         out.policy = std::move(scratch.average_policy);
         return out;
     }
@@ -177,6 +180,7 @@ private:
 
     struct Scratch {
         std::vector<double> p, prior, regret, average, average_policy, visits, q, pooled_q, mass, pooled_mass, own;
+        std::vector<double> mag;
         Flags active, queried;
         std::vector<Factors> factors, messages;
         std::vector<std::array<double, 9>> cap_terms;
@@ -349,11 +353,12 @@ private:
     template<bool Actor>
     void solve(LeducNNUE& network, Scratch& s, const Forest& forest, std::vector<Forest>& pending,
                int o, int hero, int budget, std::uint32_t seed, SoGWork& work, ResolveTrace* trace,
-               LocalResult* local, bool record_query) const {
+               LocalResult* local, bool record_query, std::optional<SoGMmd> mmd) const {
         s.p = s.prior = uniform_;
         clear(s.active);
         clear(s.average);
         clear(s.regret);
+        clear(s.mag);
         clear(s.visits);
         clear(s.cap_terms);
         s.active[o] = true;
@@ -388,7 +393,7 @@ private:
                     for (int k = 0; k < 6; ++k) average_follow[k] += w*follow[k];
                     update_gadget(forest, hero, {values.data(), forest.roots.size()}, retain, forecast, follow, gadget);
                 }
-                at_half_round(s, seat, retain, forecast, w, work);
+                at_half_round(s, seat, retain, forecast, w, work, mmd);
             }
             average_policy(s.average, s.p, game_.counts(), width, s.average_policy);
             // The final growth still consumes its recorded work and RNG, but its new
@@ -428,10 +433,23 @@ private:
         }
     }
 
-    void at_half_round(Scratch& s, int seat, double retain, double forecast, double weight, SoGWork& work) const {
+    void at_half_round(Scratch& s, int seat, double retain, double forecast, double weight, SoGWork& work, const std::optional<SoGMmd>& mmd) const {
         for (std::size_t i = 0; i < game_.rows(); ++i) if (game_.seats()[i] == seat) {
             s.pooled_mass[i] = s.mass[i];
             std::copy_n(s.q.data() + width*i, width, s.pooled_q.data() + width*i);
+        }
+        if (mmd) {
+            for (std::size_t i = 0; i < game_.rows(); ++i) if (game_.seats()[i] == seat && s.own[i] >= 0.) {
+                const auto n = static_cast<std::size_t>(game_.counts()[i]);
+                const auto offset = width*i;
+                const auto reach = weight*s.own[i];
+                for (std::size_t k = 0; k < n; ++k)
+                    s.average[offset+k] += reach*s.p[offset+k];
+                mmd_row(*mmd, {s.q.data()+offset, n}, s.mass[i], {s.regret.data()+offset, n},
+                        {s.mag.data()+offset, n}, {s.p.data()+offset, n});
+                work.action_updates += n;
+            }
+            return;
         }
         work.action_updates += sog_advance(game_, s.own, seat, retain, forecast, weight,
                                            s.q.data(), s.p.data(), s.regret.data(), s.average.data());
