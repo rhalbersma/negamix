@@ -31,3 +31,5 @@ At 8,192 rounds per local game, both implementations reported 1.004115675 mBB/ha
 | C++ kernels | 0.713 | 2.51 | 0.00288 |
 
 Warmup includes first-call compilation where applicable. Updates include Python DAG scheduling and numerical continuation backups. Timings are single measurements with one worker per run. [Raw timing records](../results/mia-autonomous/native-benchmark.jsonl)
+
+[Bitwise differential trace](../results/mia-autonomous/native-parity.jsonl)
