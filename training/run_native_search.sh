@@ -12,8 +12,10 @@ mkdir -p "$out/raw"
 run() {
     local tag=$1
     shift
-    [ -e "$out/raw/$tag.jsonl" ] && return 0
-    "$python" training/run_native_search.py "$@" --output "$out/raw/$tag.jsonl.part" && mv "$out/raw/$tag.jsonl.part" "$out/raw/$tag.jsonl"
+    if [ -e "$out/raw/$tag.jsonl" ] || [ -e "$out/raw/$tag.jsonl.gz" ]; then return 0; fi
+    "$python" training/run_native_search.py "$@" --output "$out/raw/$tag.jsonl.part"
+    mv "$out/raw/$tag.jsonl.part" "$out/raw/$tag.jsonl"
+    gzip -9 "$out/raw/$tag.jsonl"
 }
 
 stage_b() {

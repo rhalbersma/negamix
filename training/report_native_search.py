@@ -331,15 +331,20 @@ def plots(directory, runs):
         rows = [r for r in runs[k] if r['rounds'] > 0]
         y = [max(1e-6, milli(r['exploit_average'])) for r in rows]
         lab = k.replace('leduc-', '').replace('-materialized', '')
-        axes[0].loglog([r['rounds'] for r in rows], y, marker='.', label=lab)
-        axes[1].loglog([max(1, search_work(r)) for r in rows], y, marker='.', label=lab)
-        axes[2].loglog([max(1e-5, r['seconds']['search'] + r['seconds']['setup']) for r in rows], y, marker='.', label=lab)
+        xs = ([r['rounds'] for r in rows], [max(1, search_work(r)) for r in rows],
+              [max(1e-5, r['seconds']['search'] + r['seconds']['setup']) for r in rows])
+        lines = [ax.loglog(x, y, marker='.', label=lab)[0] for ax, x in zip(axes, xs)]
+        if rows[-1].get('exploit_accumulated') is not None:
+            ya = [max(1e-6, milli(r['exploit_accumulated'])) for r in rows]
+            for ax, x, line in zip(axes, xs, lines):
+                ax.loglog(x, ya, ls='--', color=line.get_color(), label=lab + ' (accumulated)')
     for ax, xl in zip(axes, ('PDCFR+ rounds', 'search histories visited', 'single-core seconds')):
         ax.set_xlabel(xl)
         ax.set_ylabel('stitched average exploitability (mBB/hand)')
         ax.grid(True, which='both', alpha=.3)
     axes[0].legend(fontsize=7)
-    fig.suptitle('Leduc: native depth-limited PDCFR+ (balanced depths, exact boundaries)')
+    fig.suptitle('Leduc: native depth-limited PDCFR+ (balanced depths, exact boundaries; dashed: accumulated '
+                 'continuation deployment)')
     fig.tight_layout()
     fig.savefig(directory / 'leduc-convergence.png', dpi=110)
     plt.close(fig)

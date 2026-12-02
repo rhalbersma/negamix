@@ -171,7 +171,10 @@ public:
         backup.root_values(local.data(), nullptr, u_.data());
         setup_.setup_histories = forest_->setup_visits();
         setup_.continuation_histories = backup.visits();
+        // Setup-peak bytes: continuation forest and, when materialized, its arrays (transient traversal
+        // scratch excluded). Only u(h) persists; the continuation forest is released after setup.
         bytes_ = forest_->bytes() + backup.topology_bytes() + u_.size() * sizeof(double);
+        forest_.reset();
     }
 
     void evaluate(std::span<const BoundaryRequest> batch, std::span<BoundaryResponse> out, Work& work) {
