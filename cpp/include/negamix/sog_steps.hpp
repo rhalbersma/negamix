@@ -10,6 +10,28 @@
 
 namespace negamix {
 
+template<GameRules R>
+typename ImplicitGame<R>::Ctx sog_context(const ImplicitGame<R>& game, std::uint64_t path) {
+    const auto radix = game.rules().path_radix();
+    std::vector<int> slots;
+    for (; path != 0; path /= radix) {
+        const int a = static_cast<int>(path % radix) - 1;
+        if (a < 0) throw std::invalid_argument("invalid history coordinate");
+        slots.push_back(a);
+    }
+    auto ctx = game.root();
+    for (auto it = slots.rbegin(); it != slots.rend(); ++it) {
+        EdgeBuffer<R> edges;
+        game.expand(ctx, edges);
+        if (static_cast<std::size_t>(*it) >= edges.size())
+            throw std::invalid_argument("invalid history coordinate");
+        const int actor = R::actor(ctx.state);
+        ctx = game.child(ctx, *it, edges[*it], actor, actor >= 0 ? game.info(ctx) : -1);
+    }
+    return ctx;
+}
+
+
 template<class Game>
 int sog_advance(const Game& game, std::span<const double> own, int seat,
                 double retain, double forecast, double weight, const double* value,

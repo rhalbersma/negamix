@@ -8,9 +8,10 @@ from time import perf_counter
 
 import torch
 
-from benchmark_sog_native import deployment, instrument
+from benchmark_sog_native import deployment
 from published_poker_tree import Leduc
 from sog_nnue_training import LeducNNUEInputs, SoGNNUE
+from sog_native_deploy import NativeSoG
 
 
 def train(chart, args):
@@ -58,10 +59,9 @@ def evaluate(chart, args):
                 saved = torch.load(f, weights_only=False)
             net = x.network()
             net.load_state_dict(saved['net'])
-            agent = x.solver(net)
-            clock = instrument(agent)
+            agent = NativeSoG(x.solver(net).predictor)
             for simulations in args.simulations:
-                scores = deployment(agent, chart, x.rows, simulations, tuple(args.eval_seeds), clock)
+                scores = deployment(agent, chart, x.rows, simulations, tuple(args.eval_seeds))
                 row = dict(training_seed=saved['seed'], checkpoint=saved['checkpoint'],
                            training_seconds=saved['training_seconds'], training=saved['training'],
                            selfplay_work=saved['search'], **scores)

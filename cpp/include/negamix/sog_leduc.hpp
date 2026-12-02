@@ -69,6 +69,18 @@ public:
         std::vector<ResolveTrace> trace;
     };
 
+    struct LocalResult {
+        std::vector<double> policy;
+        SoGWork work;
+        struct Reached {
+            std::uint64_t path;
+            SeatPair reach;
+            double cap_term;
+        };
+        std::vector<Reached> reached;
+        std::optional<std::pair<int, Factors>> query;
+    };
+
     LeducSoG() : game_(Rules{}), parent_(game_.observations(), -1), rows_(game_.observations()),
                  seats_(game_.observations()), uniform_(game_.rows() * width) {
         const auto& paths = game_.public_paths();
@@ -125,10 +137,31 @@ public:
                     trace = &out.trace.back();
                     for (const auto& ctx : forest.roots) trace->paths.push_back(ctx.path);
                 }
-                solve(network, scratch, forest, pending, o, hero, budget, seeds[hero][draw++], out.work, trace);
+                solve<false>(network, scratch, forest, pending, o, hero, budget, seeds[hero][draw++], out.work,
+                             trace, nullptr, false);
                 if (seats_[o] == hero) copy_rows(o, scratch.average_policy, out.policy);
             }
         }
+        return out;
+    }
+
+    LocalResult resolve(LeducNNUE& network, std::span<const std::uint64_t> paths,
+                        const std::vector<SeatPair>& entry, std::optional<Ranks> cap, int hero,
+                        int budget, std::uint32_t seed, bool record_query) const {
+        if (hero < 0 || hero > 1 || budget < 1 || paths.empty() ||
+            paths.size() > Rules::max_edges || paths.size() != entry.size())
+            throw std::invalid_argument("invalid local public resolve");
+        Forest forest{{}, entry, cap};
+        for (auto path : paths) forest.roots.push_back(sog_context(game_, path));
+        const int o = game_.observation(forest.roots.front());
+        if (o < 0 || std::any_of(forest.roots.begin(), forest.roots.end(), [&](const Ctx& ctx) {
+            return Rules::actor(ctx.state) < 0 || game_.observation(ctx) != o;
+        })) throw std::invalid_argument("invalid private contexts at the local root");
+        LocalResult out;
+        Scratch scratch(game_.rows(), observations());
+        std::vector<Forest> pending(observations());
+        solve<true>(network, scratch, forest, pending, o, hero, budget, seed, out.work, nullptr, &out, record_query);
+        out.policy = std::move(scratch.average_policy);
         return out;
     }
 
@@ -172,11 +205,15 @@ private:
         factors[3 + ctx.state.cards[1]] = reach[1];
     }
 
-    LeducNNUE::Output query(LeducNNUE& net, int o, Factors factors, SoGWork& work) const {
+    static Factors normalize_factors(Factors factors) {
         for (int s : {0, 3}) {
             const auto sum = pairwise_sum(factors.data() + s, 3);
             if (sum > 0.) for (int k = s; k < s + 3; ++k) factors[k] /= sum;
         }
+        return factors;
+    }
+
+    static LeducNNUE::Output query(LeducNNUE& net, int o, const Factors& factors, SoGWork& work) {
         ++work.inference_queries;
         return net.infer(static_cast<std::size_t>(o), factors);
     }
@@ -196,7 +233,7 @@ private:
             Factors factors{};
             for (std::size_t k = 0; k < forest.roots.size(); ++k)
                 set_factors(factors, forest.roots[k], forest.entry[k]);
-            set_prior(o, query(network, o, factors, out.work).policy, out.policy);
+            set_prior(o, query(network, o, normalize_factors(factors), out.work).policy, out.policy);
             ++out.work.boundary_queries;
             active[o] = true;
             Boundary boundary{active, unused};
@@ -250,9 +287,10 @@ private:
         }
     }
 
+    template<bool Actor, class ObserveQuery>
     void pass(LeducNNUE& network, Scratch& s, const Forest& forest, const SeatPair* entry, int o, int hero,
               const std::vector<double>& policy, double cap_weight, double total_weight,
-              std::vector<Forest>* pending, SeatPair* values, SoGWork& work) const {
+              std::vector<Forest>* pending, SeatPair* values, SoGWork& work, ObserveQuery observe_query) const {
         clear(s.queried);
         clear(s.factors);
         clear(s.q);
@@ -280,7 +318,9 @@ private:
         for (std::size_t k = 0; k < forest.roots.size(); ++k) walk.forward(forest.roots[k], entry[k], enter);
         for (std::size_t obs = 0; obs < observations(); ++obs) if (s.queried[obs]) {
             const auto& f = s.factors[obs];
-            auto prediction = query(network, static_cast<int>(obs), f, work);
+            const auto normalized = normalize_factors(f);
+            if constexpr (Actor) if (static_cast<int>(obs) != o) observe_query(static_cast<int>(obs), normalized);
+            auto prediction = query(network, static_cast<int>(obs), normalized, work);
             set_prior(static_cast<int>(obs), prediction.policy, s.prior);
             if (static_cast<int>(obs) != o) {
                 ++work.boundary_queries;
@@ -293,15 +333,17 @@ private:
         auto leave = [&](const Ctx& ctx, SeatPair reach, int actor, SeatPair value) {
             if (cap_weight == 0. || actor < 0) return;
             const int obs = game_.observation(ctx);
-            if (parent_[obs] == o)
+            if (parent_[obs] == o || (Actor && obs == o))
                 s.cap_terms[obs][deal(ctx)] += cap_weight * ctx.chance * reach[hero] * value[1-hero];
         };
         for (std::size_t k = forest.roots.size(); k-- > 0;)
             values[k] = walk.backward(forest.roots[k], entry[k], s.q, s.mass, leave);
     }
 
+    template<bool Actor>
     void solve(LeducNNUE& network, Scratch& s, const Forest& forest, std::vector<Forest>& pending,
-               int o, int hero, int budget, std::uint32_t seed, SoGWork& work, ResolveTrace* trace) const {
+               int o, int hero, int budget, std::uint32_t seed, SoGWork& work, ResolveTrace* trace,
+               LocalResult* local, bool record_query) const {
         s.p = s.prior = uniform_;
         clear(s.active);
         clear(s.average);
@@ -316,6 +358,11 @@ private:
             const auto a = rng() >> 5, b = rng() >> 6;
             return (static_cast<double>(a) * 67108864. + static_cast<double>(b)) / 9007199254740992.;
         };
+        std::uint64_t seen_queries = 0;
+        auto observe_query = [&](int observation, const Factors& factors) {
+            if (record_query && draw()*static_cast<double>(++seen_queries) < 1.)
+                local->query = std::pair{observation, factors};
+        };
         std::array<SeatPair, Rules::max_edges> entry{}, expansion_entry{}, values{};
         double total_weight = 0.;
         ++work.resolves;
@@ -327,8 +374,8 @@ private:
                 for (std::size_t k = 0; k < forest.roots.size(); ++k)
                     entry[k] = follow_reach(forest, k, hero, follow);
                 if (seat == 0) expansion_entry = entry;
-                pass(network, s, forest, entry.data(), o, hero, s.p, seat == 1-hero ? w : 0.,
-                     total_weight, nullptr, values.data(), work);
+                pass<Actor>(network, s, forest, entry.data(), o, hero, s.p, seat == 1-hero ? w : 0.,
+                     total_weight, nullptr, values.data(), work, observe_query);
                 ++work.backup_passes;
                 if (seat == 1-hero && forest.cap) {
                     work.action_updates += 6;
@@ -359,8 +406,17 @@ private:
         }
         for (std::size_t k = 0; k < forest.roots.size(); ++k)
             entry[k] = follow_reach(forest, k, hero, follow);
-        pass(network, s, forest, entry.data(), o, hero, s.average_policy, 0., total_weight,
-             &pending, values.data(), work);
+        pass<false>(network, s, forest, entry.data(), o, hero, s.average_policy, 0., total_weight,
+                    &pending, values.data(), work, [](int, const Factors&) {});
+        if constexpr (Actor) {
+            auto add = [&](const Ctx& ctx, SeatPair reach) {
+                const int obs = game_.observation(ctx);
+                local->reached.push_back({ctx.path, reach, s.cap_terms[obs][deal(ctx)]/total_weight});
+            };
+            for (std::size_t k = 0; k < forest.roots.size(); ++k) add(forest.roots[k], entry[k]);
+            for (const auto& next : pending)
+                for (std::size_t k = 0; k < next.roots.size(); ++k) add(next.roots[k], next.entry[k]);
+        }
     }
 
     void at_half_round(Scratch& s, int seat, double retain, double forecast, double weight, SoGWork& work) const {

@@ -9,6 +9,24 @@
 namespace negamix::python {
 namespace py = pybind11;
 
+inline py::array_t<double> sog_policy(const LeducSoG& solver, const std::vector<double>& values) {
+    py::array_t<double> policy({static_cast<py::ssize_t>(solver.rows()), py::ssize_t(3)});
+    std::copy(values.begin(), values.end(), policy.mutable_data());
+    return policy;
+}
+
+inline py::dict sog_work(const SoGWork& w) {
+    py::dict work;
+    work["history_visits"] = w.history_visits;
+    work["boundary_queries"] = w.boundary_queries;
+    work["expansion_visits"] = w.expansion_visits;
+    work["resolves"] = w.resolves;
+    work["action_updates"] = w.action_updates;
+    work["backup_passes"] = w.backup_passes;
+    work["inference_queries"] = w.inference_queries;
+    return work;
+}
+
 inline void bind_sog_deploy(py::module_& module) {
     py::class_<LeducSoG>(module, "LeducSoG")
         .def(py::init<>())
@@ -16,22 +34,20 @@ inline void bind_sog_deploy(py::module_& module) {
         .def("evaluate", [](const LeducSoG& solver, LeducNNUE& network, int budget,
                             const LeducSoG::Seeds& seeds, bool record) {
             auto out = solver.evaluate(network, budget, seeds, record);
-            py::array_t<double> policy({static_cast<py::ssize_t>(solver.rows()), py::ssize_t(3)});
-            std::copy(out.policy.begin(), out.policy.end(), policy.mutable_data());
-            const auto& w = out.work;
-            py::dict work;
-            work["history_visits"] = w.history_visits;
-            work["boundary_queries"] = w.boundary_queries;
-            work["expansion_visits"] = w.expansion_visits;
-            work["resolves"] = w.resolves;
-            work["action_updates"] = w.action_updates;
-            work["backup_passes"] = w.backup_passes;
-            work["inference_queries"] = w.inference_queries;
             py::list trace;
             for (const auto& t : out.trace)
                 trace.append(py::make_tuple(t.hero, t.observation, t.paths, t.reach, t.cap, t.expansions));
-            return py::make_tuple(policy, work, trace);
-        }, py::arg("network"), py::arg("simulations"), py::arg("seeds"), py::arg("record") = false);
+            return py::make_tuple(sog_policy(solver, out.policy), sog_work(out.work), trace);
+        }, py::arg("network"), py::arg("simulations"), py::arg("seeds"), py::arg("record") = false)
+        .def("resolve", [](const LeducSoG& solver, LeducNNUE& network, const std::vector<std::uint64_t>& paths,
+                            const std::vector<SeatPair>& entry, std::optional<std::array<double, 3>> cap,
+                            int hero, int budget, std::uint32_t seed, bool record) {
+            auto out = solver.resolve(network, paths, entry, cap, hero, budget, seed, record);
+            py::list reached;
+            for (const auto& x : out.reached) reached.append(py::make_tuple(x.path, x.reach, x.cap_term));
+            return py::make_tuple(sog_policy(solver, out.policy), sog_work(out.work), reached, out.query);
+        }, py::arg("network"), py::arg("paths"), py::arg("entry"), py::arg("cap"), py::arg("hero"),
+           py::arg("simulations"), py::arg("seed"), py::arg("record_query") = false);
 }
 
 } // namespace negamix::python

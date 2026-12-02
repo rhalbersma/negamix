@@ -7,6 +7,7 @@ import unittest
 import numpy as np
 import torch
 
+from sog_nnue_training import Actor, NativeActor
 from sog_native_controller import CompiledSoG
 from sog_native_deploy import NativeSoG
 
@@ -60,6 +61,31 @@ class NativeDeploymentParity(unittest.TestCase):
                 for budget in (0, 5, 33):
                     with self.subTest(path=path, seed=seed, budget=budget):
                         self.check_deploy(network, budget, seed)
+
+    def test_actor_query_and_handoff(self):
+        x = self.inputs
+        from published_poker_tree import Leduc
+        chart = Leduc()
+        network = self.network(TRAINED)
+        hybrid = Actor(chart, AuditedHybrid(x.procedural, network), x.forests, x.histories, x.rows)
+        native = NativeActor(chart, NativeSoG(network), x.forests, x.histories, x.rows)
+        for hero in (0, 1):
+            o = chart.first
+            reach = np.ones((len(chart.roots[o]), 2))
+            cap = None
+            for seed in (0, 42):
+                a = hybrid.solve(o, reach, cap, hero, 33, seed, record=True)
+                b = native.solve(o, reach, cap, hero, 33, seed, record=True)
+                for k in (0, 4, 6, 7, 8, 9, 11, 12):
+                    np.testing.assert_array_equal(a[k], b[k])
+                roots = chart.roots[o]
+                np.testing.assert_array_equal(a[2][roots], b[2][roots])
+                child = chart.following[o][0]
+                reach, cap = hybrid.handoff(a, child, hero)
+                other_reach, other_cap = native.handoff(b, child, hero)
+                np.testing.assert_array_equal(reach, other_reach)
+                np.testing.assert_array_equal(cap, other_cap)
+                o = child
 
     def test_budget_1000(self):
         self.check_deploy(self.network(TRAINED), 1000, 42)

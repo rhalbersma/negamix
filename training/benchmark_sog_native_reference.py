@@ -121,11 +121,17 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--budgets', type=int, nargs='+', default=(0, 17, 33, 64, 100, 200, 300, 450, 640, 1000, 1500))
     parser.add_argument('--refine-from', type=Path, help='add schedules from a frozen timing grid')
+    parser.add_argument('--native-budgets', type=int, nargs='+')
+    parser.add_argument('--cvpn-budgets', type=int, nargs='+')
     parser.add_argument('--seeds', type=int, nargs='+', default=(0, 42))
     parser.add_argument('--repeats', type=int, default=2)
     opt = parser.parse_args()
     if opt.repeats < 1:
         parser.error('at least one timing repeat is required')
+    if (opt.native_budgets is None) != (opt.cvpn_budgets is None):
+        parser.error('specify both backend-specific schedules')
+    if opt.refine_from and opt.native_budgets is not None:
+        parser.error('refinement and explicit schedules are separate timing modes')
     torch.set_num_threads(1)
     start = perf_counter()
     chart = Leduc()
@@ -149,6 +155,13 @@ def main():
             for line in opt.refine_from.read_text().splitlines():
                 save(json.loads(line))
             for n, subset in sorted(refinement(solvers, opt.refine_from).items()):
+                run(chart, subset, (n,), opt.seeds, opt.repeats, save)
+        elif opt.native_budgets is not None:
+            targets = {}
+            for name, budgets in [('native_nnue', opt.native_budgets), ('materialized_cvpn', opt.cvpn_budgets)]:
+                for n in budgets:
+                    targets.setdefault(n, {})[name] = solvers[name]
+            for n, subset in sorted(targets.items()):
                 run(chart, subset, (n,), opt.seeds, opt.repeats, save)
         else:
             run(chart, solvers, opt.budgets, opt.seeds, opt.repeats, save)

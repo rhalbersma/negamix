@@ -21,3 +21,8 @@ class NativeSoG:
         if record:
             return policy, SimpleNamespace(**work), trace
         return policy, SimpleNamespace(**work)
+
+    def resolve(self, roots, entry, cap, hero, budget, seed, *, record=False):
+        cap = None if cap is None else cap.tolist()
+        return self.solver.resolve(self.network, [root.path for root in roots], entry.tolist(),
+                                   cap, hero, budget, seed, record)

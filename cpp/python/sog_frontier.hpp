@@ -46,7 +46,7 @@ public:
         visited_ = 0;
         root_obs_ = -1;
         roots_.clear();
-        for (auto path : paths) roots_.push_back(context(path));
+        for (auto path : paths) roots_.push_back(sog_context(game_, path));
         if (roots_.empty()) throw py::value_error("a public forest requires entry histories");
         root_obs_ = game_.observation(roots_.front());
         if (root_obs_ < 0 || std::any_of(roots_.begin(), roots_.end(), [&](const Ctx& root) {
@@ -169,25 +169,6 @@ private:
 
     SeatPair reach(std::size_t k) const {
         return {entry_.data()[k * 2], entry_.data()[k * 2 + 1]};
-    }
-
-    Ctx context(std::uint64_t path) const {
-        const auto radix = game_.rules().path_radix();
-        std::vector<int> slots;
-        for (; path != 0; path /= radix) {
-            const int a = static_cast<int>(path % radix) - 1;
-            if (a < 0) throw py::value_error("invalid history coordinate");
-            slots.push_back(a);
-        }
-        auto ctx = game_.root();
-        for (auto it = slots.rbegin(); it != slots.rend(); ++it) {
-            EdgeBuffer<LeducRules> edges;
-            game_.expand(ctx, edges);
-            if (static_cast<std::size_t>(*it) >= edges.size()) throw py::value_error("invalid history coordinate");
-            const int actor = LeducRules::actor(ctx.state);
-            ctx = game_.child(ctx, *it, edges[*it], actor, actor >= 0 ? game_.info(ctx) : -1);
-        }
-        return ctx;
     }
 
     Game game_;

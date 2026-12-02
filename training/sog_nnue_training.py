@@ -8,6 +8,7 @@ from belief_bootstrap_game import Benchmark
 from negamix_nnue import NegamixNNUE
 from published_sog_leduc import StudentOfGames
 from sog_native_frontier import NativeFrontierSoG
+from sog_native_deploy import NativeSoG
 from sog_nnue_boundary import compile_nnue, public_inputs
 from sog_procedural import ProceduralLeduc
 from sog_selfplay_leduc import Learner
@@ -24,22 +25,33 @@ class Actor:
 
     def solve(self, o, reach, cap, hero, budget, seed, *, record=False):
         result = self.solver.solve(self.forests[o], reach, cap, hero, budget, seed, record=record)
+        readout = ((key, factors, result.cap_terms[key]) for key, (state, factors) in result.reached.items()
+                   if state.state.actor >= 0)
+        return self.episode_output(result.policy, vars(result.work), readout, result.query)
+
+    def episode_output(self, policy, work, readout, query):
         n = len(self.chart.types)
         entry = np.zeros((n, 2))
         seen = np.zeros(n, dtype=bool)
         terms = np.zeros(n)
-        for key, (state, factors) in result.reached.items():
-            if state.state.actor >= 0:
-                h = self.histories[key]
-                seen[h], entry[h] = True, factors
-                terms[h] = result.cap_terms[key]
-        o, factors = (-1, None) if result.query is None else result.query
-        w = result.work
-        return (result.policy[self.rows], None, entry, seen, w.history_visits, 0,
-                w.expansion_visits, w.boundary_queries, o, factors, terms, w.action_updates, w.backup_passes)
+        for key, factors, term in readout:
+            h = self.histories[key]
+            seen[h], entry[h], terms[h] = True, factors, term
+        o, factors = (-1, None) if query is None else query
+        if factors is not None:
+            factors = np.asarray(factors).reshape(2, 3)
+        return (policy[self.rows], None, entry, seen, work['history_visits'], 0,
+                work['expansion_visits'], work['boundary_queries'], o, factors, terms,
+                work['action_updates'], work['backup_passes'])
 
     def handoff(self, out, child, hero):
         return StudentOfGames.handoff(self, out, child, hero)
+
+
+class NativeActor(Actor):
+    def solve(self, o, reach, cap, hero, budget, seed, *, record=False):
+        return self.episode_output(*self.solver.resolve(
+            self.forests[o], reach, cap, hero, budget, seed, record=record))
 
 
 class LeducNNUEInputs:
@@ -79,7 +91,8 @@ class SoGNNUE(Learner):
 
     def make_actor(self):
         x = self.inputs
-        return Actor(self.chart, x.solver(self.net), x.forests, x.histories, x.rows)
+        network = compile_nnue(self.net, x.observations, x.game.scale)
+        return NativeActor(self.chart, NativeSoG(network), x.forests, x.histories, x.rows)
 
     def fit(self):
         if not self.values or not self.policies:
