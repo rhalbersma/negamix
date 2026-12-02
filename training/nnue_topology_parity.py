@@ -76,13 +76,21 @@ def compare(a, b):
     return len(keys), diff
 
 
+def saved_topology(checkpoint):
+    with gzip.open(checkpoint, 'rb') as s:
+        return torch.load(s, weights_only=False)['cfg'].get('topology', 'materialized')
+
+
 def window(checkpoint, game, seed, setup, chart, fits, from_random=False):
+    """Both copies restore the same checkpoint; the copy whose topology differs from the checkpoint's is a
+    cross-topology resume (materialized -> procedural or procedural -> materialized)."""
     runs = {}
+    source = None if from_random else saved_topology(checkpoint)
     for topology in ('materialized', 'procedural'):
         cfg = Experiment(game, seed, 'sparse', 128, topology=topology, adam='persistent')
         run = NNUELoop(cfg, setup, chart if topology == 'procedural' else None)
         if not from_random:
-            run.restore(checkpoint, switch_topology=topology == 'procedural')
+            run.restore(checkpoint, switch_topology=topology != source)
         runs[topology] = run
     report = []
     m, p = runs['materialized'], runs['procedural']
@@ -119,7 +127,9 @@ def main():
         setup = Setup(args.phase, tremble=args.tremble)
     report = window(args.checkpoint, args.game, args.seed, setup, args.chart, args.fits, args.checkpoint is None)
     bitwise = all(not r['tensor_mismatches'] and not r['row_mismatches'] for r in report) and len(report) == args.fits
-    out = dict(game=args.game, seed=args.seed, checkpoint=str(args.checkpoint), setup=setup.__dict__, fits=args.fits,
+    source = None if args.checkpoint is None else saved_topology(args.checkpoint)
+    out = dict(game=args.game, seed=args.seed, checkpoint=str(args.checkpoint), source_topology=source,
+               setup=setup.__dict__, fits=args.fits,
                bitwise=bitwise, compared_tensors=report[-1]['tensors'], compared_row_fields=report[-1]['row_fields'],
                windows=report)
     args.output.parent.mkdir(parents=True, exist_ok=True)
