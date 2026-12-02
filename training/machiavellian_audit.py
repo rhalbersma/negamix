@@ -534,7 +534,8 @@ def regenerate(audit, name, t, init=None):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('detect-leduc', 'detect-ld6', 'controls', 'remedy-leduc', 'remedy-ld6'))
+    parser.add_argument('stage', choices=('detect-leduc', 'detect-ld6', 'controls', 'remedy-leduc', 'remedy-ld6',
+                                          'neural-leduc', 'neural-ld6'))
     parser.add_argument('--iterations', type=int, default=20000)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -551,11 +552,44 @@ def main():
         for name, path in (('dil-ent', 'dil-ent_copy_a.01_e3'), ('dil-euc', 'dil-euc_copy_a.1_e.3')):
             state = leduc_state(f'results/mmd-offpath/checkpoints/leduc-long/{path}.npz')
             remedies(a, 'leduc', f'{name} uniform 200k', state, 53, args.iterations, OUT)
+    elif args.stage in ('neural-leduc', 'neural-ld6'):
+        neural([args.stage.split('-')[1]])
     elif args.stage == 'remedy-ld6':
         a = Audit('ld6')
         for name in ('dil-ent', 'dil-euc'):
             state = regenerate(a, name, 737)
             remedies(a, 'ld6', f'{name} uniform t737', state, 2, args.iterations, OUT, record_every=args.iterations//10)
+
+
+NEURAL = {   # archived own-strategy failures (#64 Leduc, #71 LD6): (game, checkpoint, documented failing state)
+    'leduc A seed 42 (#64)': ('leduc', 'results/negamix-nnue/q3/A-equal/leduc-42/checkpoint.pt.gz', 53),
+    'leduc E t1e-4 seed 0 (#64)': ('leduc', 'results/negamix-nnue/q3/E-t1e-4/leduc-0/checkpoint.pt.gz', 50),
+    'ld6 A seed 42 (#71)': ('ld6', 'results/ld6-nnue/A-factors/ld6-42/checkpoint.pt.gz', 2),
+    'ld6 D seed 0 (#71)': ('ld6', 'results/ld6-nnue/D-factors/ld6-0/checkpoint.pt.gz', 2),
+}
+
+
+def neural(games):
+    """Detection only, read-only: the deployed own-strategy policy of archived neural checkpoints."""
+    import torch
+    from nnue_mechanism import contexts, load
+    from nnue_loop import snapshot_targets
+    torch.set_num_threads(1)
+    rows = []
+    audits = {}
+    for label, (game, path, suspect) in NEURAL.items():
+        if game not in games or not Path(path).exists():
+            continue
+        run = load(Path(path))
+        snap = snapshot_targets(run.game, run.snapshot_policy(), run.setup.tremble, run.setup)
+        own, _, _, _ = contexts(run, snap)
+        del run
+        a = audits.setdefault(game, Audit(game))
+        row = audit_row(a, normalize(own, a.g.counts), label, 0, suspect, lp=True)
+        row['documented_state'] = suspect
+        show(row)
+        rows.append(row)
+    write(OUT / f'neural-{"-".join(games)}.jsonl.gz', rows)
 
 
 def negative_controls():
