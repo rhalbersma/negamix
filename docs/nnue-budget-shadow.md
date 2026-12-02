@@ -22,6 +22,8 @@ Sign comparisons exclude deltas within (10^{-13}) of zero. Leduc's exact-range e
 
 At the end of the override windows, median current versus realization-average row TV to frozen, target-conditioned predictions was **0.00461 vs 0.00293** in Leduc and **0.0233 vs 0.00543** in LD6. Median deployed exploitability when conditioned on the current versus average target ranges was **0.00727 vs 0.00183** in Leduc and **0.00803 vs 0.00221** in LD6, in each game's native utility units. These comparisons change the target/range context of a frozen network. They establish the case for evaluating average-policy targets separately from Phase E current targets. They do not measure an independently trained average-target head. No retraining was needed to identify the estimator's sign and false-rejection errors.
 
+The C4 follow-up distinguishes one-step sign errors from cumulative admission decisions, and attributes the weighted discrepancy to movement and private information states. [C4 handoff](c4-neural-budget-handoff.md)
+
 ## Reproduce
 
 Build the native Python module as in the #91 report. Use the same one-thread settings. The non-LD6 weights and the rewind state come from #91's ancestry. The LD6 D-factors weights are pinned at `dd4f3db85222bbaeaae1a630bd28390a93d2b20f`. Each trace row has the checkpoint SHA-256.
@@ -39,6 +41,7 @@ python training/nnue_shadow_budget.py "$src"/R-E-1024/*/checkpoint.pt.gz "$src"/
   "$src"/E-t1e-4/*/checkpoint.pt.gz "$src"/E-cont-t1e-4/*/checkpoint.pt.gz "$scratch"/*.pt.gz
 python training/nnue_shadow_budget.py --scaffold-only "$src"/D-equal-t1e-4/*/checkpoint.pt.gz \
   "$src"/E-t1e-4/*/checkpoint.pt.gz "$scratch"/*.pt.gz
+python training/report_nnue_budget_errors.py results/nnue-budget-shadow/shadow.jsonl.gz results/nnue-budget-shadow/scaffold.jsonl.gz
 python research/pdcfr_audit/phaseC/reuse_controls.py
 python -m unittest -v training/test_native_prediction_budget.py training/test_cpp_backend.py training/test_nnue_shadow_budget.py
 ```

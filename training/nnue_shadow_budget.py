@@ -14,6 +14,7 @@ import torch
 from numba import njit
 
 from belief_bootstrap_game import Benchmark
+from budget_error import BudgetErrors
 from generic_neural_tree import evaluate, forward
 from ld6_benchmark import LD6Benchmark
 from negamix_nnue import NegamixNNUE
@@ -52,6 +53,16 @@ def own_weights(policy, parent):
     for i, (row, slot) in enumerate(parent):
         reach = 1. if row < 0 else out[row, slot]
         out[i] = reach*policy[i]
+    return out
+
+
+@njit
+def joint_by_row(tree, reach):
+    _, owners, info, chance = tree[:4]
+    out = np.zeros(len(tree[-3]))
+    for h in range(len(owners)):
+        if owners[h] == 0:
+            out[info[h]] += chance[h]*reach[h, 0]*reach[h, 1]
     return out
 
 
@@ -112,12 +123,13 @@ class FrozenCheckpoint:
             predicted = [seat_zero_estimate(self.game.tree, self.game.histories, reach, v, self.game.scale)
                          for v in heads]
         rows = self.seat_zero
-        return [q[rows]-(q[rows]*old[rows]).sum(1, keepdims=True) for q in (exact, *predicted)], root
+        return [q[rows]-(q[rows]*old[rows]).sum(1, keepdims=True) for q in (exact, *predicted)], root, joint_by_row(self.game.tree, reach)[rows]
 
 def replay(checkpoint, model, schedule, batches, inject=True):
     state = tuple(np.ascontiguousarray(x).copy() for x in model.state)
     budget = negamix_cpp.PredictionBudget.restore(0., model.start, model.start, [0, 0, 0], 0)
     forecast = np.zeros(2)
+    observer = BudgetErrors(model.game.row_obs[model.seat_zero], model.game.row_rank[model.seat_zero], model.start)
     counts = dict(positive_deltas=0, estimated_sign_mismatch=[0, 0],
                   false_safe=[0, 0], false_reject=[0, 0])
     max_direct_error = 0.
@@ -139,7 +151,7 @@ def replay(checkpoint, model, schedule, batches, inject=True):
             for index in range(model.batch):
                 old = p.copy()
                 old_regrets = state[1][model.seat_zero].copy()
-                gains, old_value = model.gains(old, learned_values)
+                gains, old_value, joint = model.gains(old, learned_values)
                 previous = budget.snapshot()
                 model.native.advance_guarded(*state, 1, budget, schedule)
                 current = budget.checkpoint()
@@ -172,6 +184,10 @@ def replay(checkpoint, model, schedule, batches, inject=True):
                         j[0]*j[side+1] < 0 and min(abs(j[0]), abs(j[side+1])) > 1e-13)
                     counts['false_safe'][side] += int(predicted_balance[side] >= 1e-12 and exact_balance < -1e-12)
                     counts['false_reject'][side] += int(predicted_balance[side] < -1e-12 and exact_balance >= 0.)
+                errors = np.array([np.sum(weights*(estimated-gains[0]), axis=1)
+                                   for estimated in gains[1:]])
+                movement = observer.update(fade, errors, old[model.seat_zero], p[model.seat_zero],
+                                           weights, joint, exact_balance, predicted_balance)
                 if index == 0:
                     after = old.copy()
                     after[model.seat_zero] = p[model.seat_zero]
@@ -183,6 +199,11 @@ def replay(checkpoint, model, schedule, batches, inject=True):
                 yield dict(metrics, kind='iteration', iteration=t, batch=b, exact_j=float(j[0]),
                            estimated_j=j[1:].tolist(), exact_account=current[0],
                            estimated_account=forecast.tolist(), accepted=current[3],
+                           exact_budget_over_window_weight=current[0]/observer.window,
+                           estimated_budget_over_window_weight=(forecast/observer.window).tolist(),
+                           exact_budget_over_full_weight=current[0]/observer.full,
+                           estimated_budget_over_full_weight=(forecast/observer.full).tolist(),
+                           movement_tv=movement,
                            preferred_exact_balance=float(exact_balance),
                            preferred_estimated_balance=predicted_balance.tolist(),
                            clamp_events=current[5], max_roundoff_deficit=current[6])
@@ -190,7 +211,9 @@ def replay(checkpoint, model, schedule, batches, inject=True):
         yield dict(metrics, kind='targets', batch=b, iteration=budget.snapshot()[1],
                    seconds=perf_counter()-started, exact_account=budget.snapshot()[0],
                    estimated_account=forecast.tolist(), max_value_difference_residual=max_direct_error,
-                   **counts, **model.errors('current', p), **model.errors('average', target_average))
+                   **counts, **observer.summary(), **model.errors('current', p),
+                   **model.errors('average', target_average))
+    yield dict(metrics, kind='attribution', batch=batches, **observer.attribution())
 
 
 def main():
