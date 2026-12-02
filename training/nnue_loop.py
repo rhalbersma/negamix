@@ -15,7 +15,18 @@ Phases (`--phase`):
      realization-average snapshot and is deployed. The proposal network has its own parameters, so measured
      interference is among the playing heads only;
   D  as C, but the strategic layer reads the learned ranges instead of the exact override, in training and
-     deployment.
+     deployment;
+  E  as D, but without the separate proposal network: the behaviour that PDCFR+ receives at each batch boundary
+     is the playing network's own policy head under its learned beliefs (untrembled, as the proposal network's
+     was). The snapshot behind every phase-E target is therefore the post-batch PDCFR+ current iterate
+     (state[0], the proposal the separate network used to fit), not the realization average; the deployed policy
+     is the policy head itself (last iterate). The exact realization average and current iterate stay in the
+     external memory and are evaluated as references (`exact_average`, `exact_current`).
+
+Forks (`--fork CHECKPOINT`, D1-D3 of the fitting-lag isolation): continue a checkpoint bitwise (strategic arrays,
+both networks, all Adam moments) under a changed Setup: more fits (D1), `--freeze-teacher` (D2) or
+`--playing-steps 256` (D3). `fit` counts fits, `rounds` strategic rounds, `schedule_rounds` the round count that
+drives the learning-rate schedule, `adam_steps` the playing network's cumulative Adam steps (fitting work).
 
 Strategy snapshot behind every target: in all phases the belief, value and policy targets come from one
 snapshot, the exact realization-average policy sigma-bar after the batch (A: the frozen teacher's
@@ -39,7 +50,7 @@ autonomous policy.
 
 from argparse import ArgumentParser
 import copy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import gzip
 import json
 from math import cos, pi
@@ -52,7 +63,9 @@ import torch
 
 from closed_loop_cfr import ClosedLoop, Experiment, distance
 from generic_neural_tree import policy
-from negamix_nnue import NegamixNNUE, derived_values, distribution_kl, playing_loss
+from logspace import log_inputs, log_posterior, log_ranges, safe_log
+from negamix_nnue import NegamixNNUE, derived_values, distribution_kl, playing_loss, relative_logit_loss
+from perturbation import Perturbation, action_values
 
 RECIPES = {'equal': (1., 1., 1.), 'policy': (0., 0., 1.), 'sog': (1., 1., .01), 'policy10': (1., 1., 10.)}
 
@@ -65,6 +78,36 @@ class Setup:
     tremble: float = 0.         # controlled trembling hand: uniform tremble eps over legal actions, shared by the
                                 # belief/value targets and contexts (posterior of the trembled snapshot) and by
                                 # every deployment; policy targets stay the untrembled snapshot rows
+    playing_steps: int = 128    # Adam steps per fit of the playing network (D3 fork: 256)
+    freeze_teacher: bool = False   # D2 fork: the strategic state stops; the playing network keeps fitting the frozen
+                                   # snapshot with the continuing learning-rate schedule
+    target: str = ''            # strategy snapshot behind every target: 'average' (realization average sigma-bar)
+                                # or 'current' (post-batch PDCFR+ iterate p); '' = phase default (E current, else
+                                # average)
+    proposal: str = ''          # behaviour p supplied to PDCFR+ at each batch boundary: 'exact' (none supplied: the
+                                # optimizer keeps its own p), 'net' (separate policy-only proposal network fitted to
+                                # p), 'playing' (the playing network's policy head, learned beliefs, untrembled);
+                                # '' = phase default (B exact, C/D net, E playing)
+
+    perturbation: str = 'uniform'   # 'uniform' (eps tremble) or 'quantal' ((1-eps) sigma + eps softmax(Q/tau))
+    tau: float = 0.             # quantal temperature, in units of the game's maximum payoff
+    logspace: bool = False      # beliefs, ranges and own-strategy propagation computed in log space
+    relative_logit: float = 0.  # weight of the shift-invariant centered log-probability loss (0: off)
+    q_source: str = 'self'      # quantal action values for the autonomous contexts: 'self' (exact evaluation of
+                                # the network's own learned-belief policy) or 'oracle' (frozen teacher; labelled)
+
+    def perturbation_(self):
+        return Perturbation(self.perturbation, self.tremble, self.tau)
+
+    def classic(self):
+        """True when the PR #64 code path applies bitwise (uniform tremble in probability space)."""
+        return self.perturbation == 'uniform' and not self.logspace
+
+    def target_kind(self):
+        return self.target or ('current' if self.phase == 'E' else 'average')
+
+    def proposal_kind(self):
+        return self.proposal or {'B': 'exact', 'C': 'net', 'D': 'net', 'E': 'playing'}.get(self.phase, 'exact')
 
 
 def tremble(game, sigma, eps):
@@ -75,29 +118,54 @@ def tremble(game, sigma, eps):
     return (1. - eps)*sigma + eps*legal/legal.sum(1, keepdims=True)
 
 
-def snapshot_targets(game, sigma, eps=0.):
-    """Targets of the strategy snapshot sigma-bar: beliefs, contexts and values of the trembled snapshot,
-    policy targets the untrembled rows (the deployed policy is trembled explicitly)."""
-    targets = Targets(game, tremble(game, sigma, eps))
+def snapshot_targets(game, sigma, eps=0., setup=None):
+    """Targets of the strategy snapshot sigma-bar: beliefs, contexts and values of the perturbed snapshot,
+    policy targets the unperturbed rows (the network predicts sigma-bar; the perturbation is applied externally,
+    once, at deployment and in the belief/value targets).
+
+    Quantal perturbations use the snapshot's own exact action values (the teacher's), which are also the oracle
+    values for the teacher-conditioned context."""
+    if setup is None or setup.classic():
+        targets = Targets(game, tremble(game, sigma, eps))
+        targets.policy_target = sigma
+        targets.action_values = None
+        return targets
+    perturb = setup.perturbation_()
+    values = action_values(game, sigma) if perturb.kind == 'quantal' else None
+    log_sigma = perturb.log_apply(game, safe_log(sigma), values)
+    targets = Targets(game, np.exp(log_sigma), log_sigma=log_sigma, logspace=setup.logspace)
     targets.policy_target = sigma
+    targets.action_values = values
     return targets
 
 
 class Targets:
     """Exact quantities of one strategy snapshot (materialized game)."""
 
-    def __init__(self, game, sigma):
+    def __init__(self, game, sigma, log_sigma=None, logspace=False):
         C = game.channels
-        reach = game.inputs(sigma)
-        joint, total = game.posterior(reach)
-        t = game.targets(sigma, reach)
         self.type_mask = np.stack((game.chance.sum(2) > 0, game.chance.sum(1) > 0), axis=1)     # [N, 2, T]
-        own = reach*self.type_mask
-        own_total = own.sum(-1, keepdims=True)
-        self.ranges = np.divide(own, own_total, out=np.zeros_like(own), where=own_total > 0)
-        self.range_defined = (own_total[..., 0] > 0)                                          # [N, 2]
-        self.possible = total > 0
-        self.joint = np.where(self.possible[:, None], joint, 0.).reshape(-1, C, C)
+        if logspace:
+            log_sigma = safe_log(sigma) if log_sigma is None else log_sigma
+            self.log_reach = log_inputs(game, log_sigma)
+            reach = np.exp(self.log_reach)
+            joint, log_z, self.log_joint = log_posterior(game, self.log_reach)
+            lr, self.range_defined = log_ranges(game, self.log_reach)
+            self.ranges = np.exp(lr)
+            self.possible = np.isfinite(log_z)
+            self.joint = joint
+            t = game.targets(sigma, reach)
+        else:
+            reach = game.inputs(sigma)
+            joint, total = game.posterior(reach)
+            t = game.targets(sigma, reach)
+            own = reach*self.type_mask
+            own_total = own.sum(-1, keepdims=True)
+            self.ranges = np.divide(own, own_total, out=np.zeros_like(own), where=own_total > 0)
+            self.range_defined = (own_total[..., 0] > 0)                                      # [N, 2]
+            self.possible = total > 0
+            self.joint = np.where(self.possible[:, None], joint, 0.).reshape(-1, C, C)
+            self.log_reach = safe_log(reach)
         self.values = t.conditional[..., 0]                                                   # [N, 2, T]
         self.cf_mass = t.opponent_mass                                                        # [N, 2, T]
         self.cfv = t.cfv[..., 0]                                                              # [N, 2, T]
@@ -116,11 +184,14 @@ class Targets:
         policy_weight = np.zeros((N, 2, C))
         policy_target[game.row_obs, game.seat[game.row_obs], game.row_rank] = self.policy_target
         policy_weight[game.row_obs, game.seat[game.row_obs], game.row_rank] = 1.      # every row, even zero reach
+        policy_log = np.full((N, 2, C, A), -np.inf)                 # exact zeros and illegal actions: -inf, masked
+        policy_log[game.row_obs, game.seat[game.row_obs], game.row_rank] = safe_log(self.policy_target)
         return dict(compatibility=torch.from_numpy(game.chance), type_mask=torch.from_numpy(self.type_mask),
                     legal=torch.from_numpy(game.legal), ranges=torch.from_numpy(self.ranges),
                     joint=torch.from_numpy(self.joint), belief_weight=torch.from_numpy(self.possible.astype(float)),
                     values=torch.from_numpy(self.values), value_weight=torch.from_numpy(self.value_mask.astype(float)),
                     policy=torch.from_numpy(policy_target), policy_weight=torch.from_numpy(policy_weight),
+                    policy_log=torch.from_numpy(policy_log),
                     cf_mass=torch.from_numpy(self.cf_mass))
 
 
@@ -137,7 +208,7 @@ class PlayingFitter:
         self.seconds = 0.
 
     def forward(self, tensors):
-        ranges = None if self.setup.phase == 'D' else tensors['ranges']
+        ranges = None if self.setup.phase in ('D', 'E') else tensors['ranges']
         out = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'], ranges)
         if self.setup.stop_belief_gradient and ranges is None:
             out = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'],
@@ -148,13 +219,17 @@ class PlayingFitter:
 
     def losses(self, tensors):
         out = self.forward(tensors)
-        if self.setup.phase != 'D':
+        if self.setup.phase not in ('D', 'E'):
             # belief head supervised through its own (learned) joint even when the exact override is consumed
             learned = self.net(self.game.features, tensors['compatibility'], tensors['type_mask'], tensors['legal'])
             out = dict(out, joint=learned['joint'], learned_ranges=learned['learned_ranges'])
         total, terms = playing_loss(out, tensors['joint'], tensors['values'], tensors['policy'],
                                     tensors['belief_weight'], tensors['value_weight'], tensors['policy_weight'],
                                     lambdas=RECIPES[self.setup.recipe])
+        if self.setup.relative_logit:
+            rel = relative_logit_loss(out['policy_logits'], tensors['policy_log'], tensors['policy_weight'])
+            total = total + self.setup.relative_logit*rel
+            terms = dict(terms, relative=rel)
         return total, terms, out
 
     def fit(self, tensors, rounds, steps=128):
@@ -199,7 +274,7 @@ class PlayingFitter:
         net = self.net
         parts = dict(trunk=[net.transform.weight, net.transform_bias, net.shared.weight, net.shared.bias],
                      strategic=[net.strategic.weight, net.strategic.bias])
-        weights = dict(zip(('belief', 'value', 'policy'), RECIPES[self.setup.recipe]))
+        weights = dict(zip(('belief', 'value', 'policy'), RECIPES[self.setup.recipe]), relative=self.setup.relative_logit)
         result = dict(loss={k: float(v.detach()) for k, v in terms.items()})
         for part, params in parts.items():
             grads = {}
@@ -218,6 +293,54 @@ class PlayingFitter:
             result[part] = dict(cosine=cosine, grad_norm={k: float(v.norm()) for k, v in grads.items()},
                                 weighted_grad_norm={k: float(weights[k]*v.norm()) for k, v in grads.items()})
         return result
+
+
+def network_log_policy(game, out):
+    """Untrembled log-policy rows of the policy head (log-softmax of the masked logits; illegal -inf)."""
+    logits = out['policy_logits']
+    legal = torch.from_numpy(game.legal)[:, None, None, :].expand_as(logits)
+    logp = torch.log_softmax(logits.masked_fill(~legal, -torch.inf), dim=-1)
+    rows = (game.row_obs, game.seat[game.row_obs], game.row_rank)
+    return logp.numpy()[rows]
+
+
+@torch.no_grad()
+def deployed_policy_log(game, net, mode, setup, snapshot_ranges=None, values=None):
+    """`deployed_policy` for quantal perturbations and log-space inference: the perturbation is applied to the
+    policy head's log-policy with log-add-exp; in the 'own' context the exact log reach of the network's
+    perturbed policy is accumulated additively and normalized with log-sum-exp. Returns (perturbed policy rows,
+    out) with out['log_policy_rows'] (untrembled head) and out['log_perturbed_rows'] for the whole game.
+    `values`: quantal action values (rows) used for this context's perturbation."""
+    perturb = setup.perturbation_()
+    compat = torch.from_numpy(game.chance)
+    type_mask = torch.from_numpy(np.stack((game.chance.sum(2) > 0, game.chance.sum(1) > 0), axis=1))
+    legal = torch.from_numpy(game.legal)
+    if mode in ('learned', 'snapshot'):
+        out = net(game.features, compat, type_mask, legal, None if mode == 'learned' else snapshot_ranges)
+        logp = network_log_policy(game, out)
+        logq = perturb.log_apply(game, logp, values)
+        out = dict(out, log_policy_rows=logp, log_perturbed_rows=logq)
+        return np.exp(logq), out
+    A = game.width
+    legal_rows = game.legal[game.row_obs][:, :A]
+    logp = np.where(legal_rows, -np.log(legal_rows.sum(1, keepdims=True)), -np.inf)
+    logq = logp.copy()
+    out = None
+    for group in game.levels:
+        if setup.logspace:
+            lr, _ = log_ranges(game, log_inputs(game, logq))
+            ranges = np.exp(lr)
+        else:
+            reach = game.inputs(np.exp(logq))*type_mask.numpy()
+            tot = reach.sum(-1, keepdims=True)
+            ranges = np.divide(reach, tot, out=np.zeros_like(reach), where=tot > 0)
+        out = net(game.features, compat, type_mask, legal, torch.from_numpy(ranges))
+        head = network_log_policy(game, out)
+        perturbed = perturb.log_apply(game, head, values)
+        sel = np.isin(game.row_obs, group)
+        logp[sel], logq[sel] = head[sel], perturbed[sel]
+    out = dict(out, log_policy_rows=logp, log_perturbed_rows=logq)
+    return np.exp(logq), out
 
 
 @torch.no_grad()
@@ -261,29 +384,63 @@ class NNUELoop(ClosedLoop):
     def __init__(self, cfg, setup, chart=None):
         super().__init__(cfg, chart)
         self.setup = setup
+        if cfg.topology != 'materialized':
+            # Q4: exact belief/value targets from the rules engine, bitwise equal to the materialized ones
+            from procedural_benchmark import ProceduralBenchmark
+            self.game = ProceduralBenchmark(cfg.game, chart)
         game = self.game
         self.average_net = None                    # the playing network replaces the deployed policy-only net
         self.playing = NegamixNNUE(len(game.features.vocabulary), game.channels, game.width).double()
         self.playing.initialize(30_000 + cfg.seed)
         self.fitter = PlayingFitter(game, self.playing, setup)
         self.last_update = {}
-        if setup.phase == 'B':
-            self.current_net = None                # the exact teacher is independent of every network
+        if setup.proposal_kind() != 'net':
+            self.current_net = None                # exact: the teacher is independent of every network;
+                                                   # playing: the playing network's policy head is the proposal
+        self.fits_done = 0
+        self.schedule_rounds = 0
+
+    def snapshot_policy(self):
+        """Strategy snapshot behind every target: the realization average (A-D) or the post-batch current
+        iterate (E)."""
+        if self.setup.target_kind() == 'current':
+            return self.state[0].copy()
+        return policy(self.state[2], self.game.game.counts)
 
     def update(self):
-        if self.setup.phase in ('C', 'D'):
+        self.fits_done += 1
+        self.schedule_rounds += self.cfg.batch
+        if self.setup.freeze_teacher:
+            if getattr(self, 'snapshot', None) is None:
+                self.snapshot = snapshot_targets(self.game, self.snapshot_policy(), self.setup.tremble, self.setup)
+            self.last_update = self.fitter.fit(self.snapshot.tensors(self.game), self.schedule_rounds,
+                                               self.setup.playing_steps)
+            return
+        kind = self.setup.proposal_kind()
+        own_iterate = self.state[0].copy()             # the optimizer's own p = f(regrets, innovation)
+        if kind == 'net':
             self.state[0][:] = self.read(self.current_net)
             self.neural_batches += 1
+        elif kind == 'playing':
+            self.state[0][:] = deployed_policy(self.game, self.playing, 'learned')[0]
+            self.neural_batches += 1
+        tv = .5*np.abs(self.state[0] - own_iterate).sum(1)
+        self.proposal_error = dict(proposal_tv_mean=float(tv.mean()), proposal_tv_max=float(tv.max()))
         end = self.rounds + self.cfg.batch
         start = perf_counter()
         self.backend.advance(self.state, self.rounds, end)
         self.training_seconds += perf_counter() - start
         self.training_passes += self.backend.passes_per_round*self.cfg.batch
         self.rounds = end
-        if self.setup.phase in ('C', 'D'):
+        if kind == 'net':
             ClosedLoop.fit(self, self.current_net, self.state[0], 'current')
-        snapshot = snapshot_targets(self.game, policy(self.state[2], self.game.game.counts), self.setup.tremble)
-        self.last_update = self.fitter.fit(snapshot.tensors(self.game), self.rounds)
+        previous = getattr(self, 'snapshot', None)
+        snapshot = snapshot_targets(self.game, self.snapshot_policy(), self.setup.tremble, self.setup)
+        if previous is not None:
+            drift = .5*np.abs(snapshot.policy_target - previous.policy_target).sum(1)
+            self.proposal_error.update(target_drift_tv_mean=float(drift.mean()), target_drift_tv_max=float(drift.max()))
+        self.last_update = self.fitter.fit(snapshot.tensors(self.game), self.schedule_rounds,
+                                           self.setup.playing_steps)
         self.snapshot = snapshot
 
     def metrics(self, interference=False):
@@ -299,16 +456,22 @@ class NNUELoop(ClosedLoop):
                                         for label, pair in self.optimizers.items()},
                             playing_optimizers=None if self.fitter.full is None else
                             dict(full=self.fitter.full.state_dict(), sparse=self.fitter.sparse.state_dict()),
-                            progress=row, adam_playing=self.fitter.adam_steps), s)
+                            progress=row, adam_playing=self.fitter.adam_steps, fits_done=self.fits_done,
+                            schedule_rounds=self.schedule_rounds), s)
         temp.replace(path)
 
-    def restore(self, path):
+    def restore(self, path, fork=False, switch_topology=False):
+        """Resume (identical configuration) or fork (same Experiment, changed Setup; the fork keeps everything
+        the checkpoint holds that the new Setup uses)."""
         with gzip.open(path, 'rb') as s:
             data = torch.load(s, weights_only=False)
-        if Setup(**data['setup']) != self.setup or Experiment(**data['cfg']) != self.cfg:
+        saved = Experiment(**data['cfg'])
+        if switch_topology:                        # Q3 <-> Q4: identical state, other topology backend
+            saved = replace(saved, topology=self.cfg.topology)
+        if saved != self.cfg or (not fork and Setup(**data['setup']) != self.setup):
             raise ValueError('resume configuration differs')
         self.state = data['state']
-        if self.current_net is not None:
+        if self.current_net is not None and data['current'] is not None:
             self.current_net.load_state_dict(data['current'])
             for label, pair in data['optimizers'].items():
                 self.optimizers[label] = dict(full=torch.optim.Adam(self.current_net.parameters()),
@@ -325,7 +488,98 @@ class NNUELoop(ClosedLoop):
         progress = data['progress']
         self.rounds = progress['rounds']
         self.elapsed = progress['seconds']
-        self.adam_steps = progress['adam_steps']
+        self.adam_steps = progress.get('proposal_adam_steps', progress['adam_steps'])
+        self.fits_done = data.get('fits_done', self.rounds//self.cfg.batch)
+        self.schedule_rounds = data.get('schedule_rounds', self.rounds)
+        return data
+
+
+def centered_log_errors(log_net, log_target):
+    """Relative log-probability errors over the actions with positive target probability: max and mean of
+    |c(log net) - c(log target)|, c = centering over those actions (shift-invariant); rows with < 2 such actions
+    are skipped. Also the maximum absolute probability error over legal actions."""
+    finite = np.isfinite(log_target)
+    count = finite.sum(1, keepdims=True)
+    use = finite & (count >= 2)
+    n = np.maximum(count, 1)
+    z = np.where(use, log_net, 0.)
+    t = np.where(use, log_target, 0.)
+    d = np.abs((z - z.sum(1, keepdims=True)/n) - (t - t.sum(1, keepdims=True)/n))[use]
+    legal = np.isfinite(log_net)
+    absdiff = np.abs(np.exp(np.where(legal, log_net, -np.inf)) - np.exp(log_target))[legal]
+    return dict(rel_max=float(d.max()) if d.size else 0., rel_mean=float(d.mean()) if d.size else 0.,
+                abs_max=float(absdiff.max()))
+
+
+def consistency(game, teacher, log_rows):
+    """Bayesian consistency of a perturbed deployed policy against the perturbed teacher, in log space:
+    maximum log-reach error per public-history depth (finite entries; a finite/-inf mismatch is counted
+    separately), the history log-reach error delta_h per public state, the observed maximum joint log-ratio and
+    the number of states violating exp(+-2 delta_h); posterior TV (max and posterior-weighted)."""
+    lr = log_inputs(game, log_rows)
+    tr = teacher.log_reach
+    mask = teacher.type_mask
+    both = mask & np.isfinite(lr) & np.isfinite(tr)
+    mismatch = int((mask & (np.isfinite(lr) != np.isfinite(tr))).sum())
+    err = np.where(both, np.abs(lr - tr), 0.)
+    by_depth = [float(err[g].max()) if len(g) else 0. for g in game.levels]
+    joint, log_z, log_joint = log_posterior(game, lr)
+    compat = game.chance > 0
+    hist = np.where(compat, np.abs((lr[:, 0, :, None] - tr[:, 0, :, None]) + (lr[:, 1, None, :] - tr[:, 1, None, :])),
+                    0.)
+    hist = np.nan_to_num(hist, nan=np.inf, posinf=np.inf)
+    delta = hist.max(axis=(1, 2))
+    tl = teacher.log_joint if hasattr(teacher, 'log_joint') else safe_log(teacher.joint)
+    ok = compat & np.isfinite(log_joint) & np.isfinite(tl)
+    with np.errstate(invalid='ignore'):
+        ratio = np.where(ok, np.abs(log_joint - tl), 0.).max(axis=(1, 2))
+    finite_delta = np.isfinite(delta)
+    violations = int((ratio[finite_delta] > 2*delta[finite_delta] + 1e-9).sum())
+    tv = .5*np.abs(joint - teacher.joint).sum(axis=(1, 2))
+    possible = teacher.possible
+    weight = np.exp(np.where(possible, log_z, -np.inf))
+    weight = weight/max(weight.sum(), 1e-300)
+    return dict(log_reach_err_by_depth=by_depth, log_reach_inf_mismatch=mismatch,
+                history_delta_max=float(delta[finite_delta].max()) if finite_delta.any() else 0.,
+                joint_log_ratio_max=float(ratio.max()), bound_violations=violations,
+                bound_tightness=float(np.max(ratio[finite_delta]/np.maximum(2*delta[finite_delta], 1e-300)))
+                if finite_delta.any() else 0.,
+                posterior_tv_max=float(tv[possible].max()), posterior_tv_weighted=float((weight*tv)[possible].sum()))
+
+
+def measure_perturbed(run, snapshot, tens, row, deploy_mode):
+    """Three belief contexts under a quantal or log-space perturbation. The perturbation of each context uses:
+    teacher-conditioned - the teacher's exact action values (teacher-conditioned anyway);
+    own, learned        - `setup.q_source`: 'self' = exact action values of the network's own untrembled
+                          learned-belief policy (no teacher information), 'oracle' = the teacher's (labelled).
+    With q_source 'self' and a quantal perturbation the oracle-assisted variant is also reported
+    (`*_oracleQ`). Exploitability is always exact, in the original (unperturbed) game."""
+    game, net, setup = run.game, run.playing, run.setup
+    teacher_values = snapshot.action_values
+    self_values = None
+    if setup.perturbation == 'quantal':
+        _, learned_out = deployed_policy_log(game, net, 'learned', setup, values=teacher_values)
+        self_values = action_values(game, np.exp(learned_out['log_policy_rows']))
+    auto_values = self_values if setup.q_source == 'self' else teacher_values
+    policies, logs = {}, {}
+    for mode in ('snapshot', 'own', 'learned'):
+        values = teacher_values if mode == 'snapshot' else auto_values
+        p, out = deployed_policy_log(game, net, mode, setup, tens['ranges'], values)
+        policies[mode], logs[mode] = p, out
+        row[f'deployed_{mode}'] = run.backend.exploit(p)
+        row[f'deployed_{mode}_untrembled'] = run.backend.exploit(np.exp(out['log_policy_rows']))
+        row[f'policy_tv_mean_{mode}'], row[f'policy_tv_max_{mode}'] = distance(p, snapshot.sigma)
+        kl = distribution_kl(torch.from_numpy(snapshot.sigma), torch.from_numpy(p)).numpy()
+        row[f'policy_kl_mean_{mode}'], row[f'policy_kl_max_{mode}'] = float(kl.mean()), float(kl.max())
+        err = centered_log_errors(out['log_policy_rows'], safe_log(snapshot.policy_target))
+        row[f'policy_rel_logprob_max_{mode}'], row[f'policy_rel_logprob_mean_{mode}'] = err['rel_max'], err['rel_mean']
+        row[f'policy_abs_prob_max_{mode}'] = err['abs_max']
+        row[f'consistency_{mode}'] = consistency(game, snapshot, out['log_perturbed_rows'])
+        if setup.perturbation == 'quantal' and setup.q_source == 'self' and mode != 'snapshot':
+            p_oracle, _ = deployed_policy_log(game, net, mode, setup, tens['ranges'], teacher_values)
+            row[f'deployed_{mode}_oracleQ'] = run.backend.exploit(p_oracle)
+    row['perturbation_cost'] = run.backend.exploit(snapshot.sigma) - run.backend.exploit(snapshot.policy_target)
+    return policies, policies[deploy_mode]
 
 
 @torch.no_grad()
@@ -334,19 +588,24 @@ def measure(run, interference=False):
     game, net = run.game, run.playing
     start = perf_counter()
     eps = run.setup.tremble
-    snapshot = getattr(run, 'snapshot', None) or snapshot_targets(game, policy(run.state[2], game.game.counts), eps)
+    snapshot = getattr(run, 'snapshot', None) or snapshot_targets(game, run.snapshot_policy(), eps, run.setup)
     tens = snapshot.tensors(game)
-    row = dict(rounds=run.rounds, adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
+    row = dict(rounds=run.rounds, fit=run.fits_done, schedule_rounds=run.schedule_rounds,
+               adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
                fit_seconds=run.fitter.seconds, update_norm=run.last_update)
-    deploy_mode = 'learned' if run.setup.phase == 'D' else 'snapshot'
+    deploy_mode = 'learned' if run.setup.phase in ('D', 'E') else 'snapshot'
+    row['exact_average'] = run.backend.exploit(policy(run.state[2], game.game.counts))
+    row['exact_current'] = run.backend.exploit(run.state[0])
     policies = {}
-    for mode in ('snapshot', 'own', 'learned'):
+    if not run.setup.classic():
+        policies, deployed = measure_perturbed(run, snapshot, tens, row, deploy_mode)
+    for mode in (('snapshot', 'own', 'learned') if run.setup.classic() else ()):
         p, out = deployed_policy(game, net, mode, tens['ranges'], eps)
         row[f'deployed_{mode}'] = run.backend.exploit(p)
         if eps:
             legal = game.legal[game.row_obs][:, :p.shape[1]]
             row[f'deployed_{mode}_untrembled'] = run.backend.exploit((p - eps*legal/legal.sum(1, keepdims=True))/(1 - eps))
-        row[f'policy_tv_max_{mode}'] = distance(p, snapshot.sigma)[1]
+        row[f'policy_tv_mean_{mode}'], row[f'policy_tv_max_{mode}'] = distance(p, snapshot.sigma)
         kl = distribution_kl(torch.from_numpy(snapshot.sigma), torch.from_numpy(p)).numpy()
         row[f'policy_kl_mean_{mode}'] = float(kl.mean())
         row[f'policy_kl_max_{mode}'] = float(kl.max())
@@ -354,6 +613,12 @@ def measure(run, interference=False):
             deployed = p
         policies[mode] = p
     row['deployed'] = row[f'deployed_{deploy_mode}']
+    row.update(getattr(run, 'proposal_error', {}))
+    last = getattr(run, 'last_deployed', None)
+    if last is not None:
+        drift = .5*np.abs(deployed - last).sum(1)
+        row['deployed_drift_tv_mean'], row['deployed_drift_tv_max'] = float(drift.mean()), float(drift.max())
+    run.last_deployed = deployed
     # explicit labels: only the two autonomous contexts measure deployment without the exact scaffolding
     row['teacher_conditioned'] = row['deployed_snapshot']
     row['autonomous_own'] = row['deployed_own']
@@ -428,7 +693,7 @@ def phase_a(game_name, seed, setup, teacher, fits, output):
     with gzip.open(teacher, 'rb') as s:
         data = torch.load(s, weights_only=False)
     run.state = data['state']
-    run.snapshot = snapshot_targets(run.game, policy(run.state[2], run.game.game.counts), setup.tremble)
+    run.snapshot = snapshot_targets(run.game, policy(run.state[2], run.game.game.counts), setup.tremble, setup)
     tensors = run.snapshot.tensors(run.game)
     log = output/'trace.jsonl'
     with log.open('w', buffering=1) as stream:
@@ -447,10 +712,22 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--game', required=True)
     parser.add_argument('--seed', type=int, choices=(0, 42), required=True)
-    parser.add_argument('--phase', choices=('A', 'B', 'C', 'D'), required=True)
+    parser.add_argument('--phase', choices=('A', 'B', 'C', 'D', 'E'), required=True)
     parser.add_argument('--recipe', choices=tuple(RECIPES), default='equal')
     parser.add_argument('--stop-belief-gradient', action='store_true')
     parser.add_argument('--tremble', type=float, default=0.)
+    parser.add_argument('--perturbation', choices=('uniform', 'quantal'), default='uniform')
+    parser.add_argument('--tau', type=float, default=0.)
+    parser.add_argument('--logspace', action='store_true')
+    parser.add_argument('--relative-logit', type=float, default=0.)
+    parser.add_argument('--q-source', choices=('self', 'oracle'), default='self')
+    parser.add_argument('--playing-steps', type=int, default=128)
+    parser.add_argument('--freeze-teacher', action='store_true')
+    parser.add_argument('--fork', type=Path, help='checkpoint to fork (bitwise state, changed Setup)')
+    parser.add_argument('--topology', choices=('materialized', 'procedural'), default='materialized')
+    parser.add_argument('--chart', type=Path, help='procedural topology: public chart of the game')
+    parser.add_argument('--target', choices=('', 'average', 'current'), default='')
+    parser.add_argument('--proposal', choices=('', 'exact', 'net', 'playing'), default='')
     parser.add_argument('--fits', type=int, default=128)
     parser.add_argument('--teacher', type=Path, help='phase A: exact checkpoint whose realization average is frozen')
     parser.add_argument('--interference-every', type=int, default=4)
@@ -459,21 +736,29 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    setup = Setup(args.phase, args.recipe, args.stop_belief_gradient, args.tremble)
+    setup = Setup(args.phase, args.recipe, args.stop_belief_gradient, args.tremble, args.playing_steps,
+                  args.freeze_teacher, args.target, args.proposal, args.perturbation, args.tau, args.logspace,
+                  args.relative_logit, args.q_source)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.phase == 'A':
         return phase_a(args.game, args.seed, setup, args.teacher, args.fits, args.output)
-    cfg = Experiment(args.game, args.seed, 'sparse', 128, adam='persistent')
-    run = NNUELoop(cfg, setup)
+    cfg = Experiment(args.game, args.seed, 'sparse', 128, topology=args.topology, adam='persistent')
+    run = NNUELoop(cfg, setup, args.chart)
     checkpoint, log = args.output/'checkpoint.pt.gz', args.output/'trace.jsonl'
     if checkpoint.exists():
         run.restore(checkpoint)
-        rows = [l for l in log.read_text().splitlines() if l.strip() and json.loads(l)['rounds'] <= run.rounds]
+        rows = [l for l in log.read_text().splitlines()
+                if l.strip() and json.loads(l).get('fit', json.loads(l)['rounds']//cfg.batch) <= run.fits_done]
         log.write_text(''.join(r + '\n' for r in rows))
+    elif args.fork is not None:
+        data = run.restore(args.fork, fork=True)
+        row = dict(run.metrics(True), fork_of=str(args.fork), fork_setup=data['setup'])
+        log.write_text(json.dumps(row) + '\n')
+        run.save(checkpoint, row)
     with log.open('a', buffering=1) as stream:
-        if run.rounds == 0:
+        if run.fits_done == 0:
             print(json.dumps(run.metrics(True)), file=stream)
-        for fit in range(run.rounds//cfg.batch + 1, args.fits + 1):
+        for fit in range(run.fits_done + 1, args.fits + 1):
             run.update()
             row = run.metrics(fit % args.interference_every == 0 or fit == args.fits)
             print(json.dumps(row), file=stream)

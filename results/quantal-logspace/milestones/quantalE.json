@@ -1,0 +1,12 @@
+{
+ "milestone": "Quantal E: autonomous three-headed learning in the quantal-perturbed Leduc game",
+ "status": "passed",
+ "reference_configuration": {"perturbation": "quantal", "tau": 0.1, "eps": 2.324e-4, "logspace": true, "policy_loss": "KL only (no relative-logit)", "q_source": "self (exhaustive evaluation of the network's own learned-belief policy)", "recipe": "equal (1,1,1)", "optimizer": "predictive DCFR+, persistent Adam, 128-step fits", "phase": "E (playing network proposes to PDCFR+), random initialization, 1024 fits"},
+ "gate": "Leduc 1 mBB/hand sustained over the last 32 fits in all three belief contexts",
+ "evidence": {"seed0_worst32_mBB": {"teacher_conditioned": 0.226, "autonomous_own": 0.247, "autonomous_learned": 0.221},
+              "seed42_worst32_mBB": {"teacher_conditioned": 0.190, "autonomous_own": 0.212, "autonomous_learned": 0.185},
+              "perturbation_cost_mBB": [0.157, 0.161], "runs": ["E-quantal-log-1024/leduc-0", "E-quantal-log-1024/leduc-42"],
+              "control_uniform_seed0_1024_worst32_own_mBB": 1.183},
+ "not_claimed": ["convergence of the unrestricted, untrembled game", "deployment without an exhaustive evaluator (quantal action values are computed by exhaustive evaluation)", "a quantal response equilibrium"],
+ "negative_results": ["relative-logit supervision at weight 1 (configs 3 and 5): 180-340 mBB"]
+}
