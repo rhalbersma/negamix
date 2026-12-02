@@ -10,6 +10,7 @@
 //   sequentially in index order, which callers write as plain loops.
 #pragma once
 
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -33,7 +34,14 @@ inline double int_power(double a, std::int64_t b) noexcept {
     return invert ? 1.0 / r : r;
 }
 
-inline double numba_max(double a, double b) noexcept { return b > a ? b : a; }
+// `b if b > a else a` as a branch-free select on the bit patterns. Written as a ternary, MSVC /O2 lowers it to
+// maxsd, which returns its second operand on ties, so max(0., -0.) would become -0. (a sign-of-zero, i.e.
+// bitwise-parity, difference). The comparison keeps numba's semantics for ties and NaN.
+inline double numba_max(double a, double b) noexcept {
+    const std::uint64_t mask = std::uint64_t{0} - static_cast<std::uint64_t>(b > a);
+    const auto ua = std::bit_cast<std::uint64_t>(a), ub = std::bit_cast<std::uint64_t>(b);
+    return std::bit_cast<double>((ub & mask) | (ua & ~mask));
+}
 
 inline double pairwise_sum(const double* a, std::size_t n, std::ptrdiff_t stride = 1) noexcept {
     if (n < 8) {
