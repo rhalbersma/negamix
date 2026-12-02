@@ -51,6 +51,8 @@ def main():
                         help='one separately fitted value model per policy checkpoint, in matching seed order')
     parser.add_argument('--policy', choices=('both', 'tabular', 'neural'), default='both')
     parser.add_argument('--scalar-boundary', action='store_true')
+    parser.add_argument('--certify-crossing', type=float,
+                        help='certify first result below this mBB/hand threshold for each arm')
     parser.add_argument('--certify', nargs='*', type=int, default=(0, 128))
     args = parser.parse_args()
     if min(args.rounds) < 0:
@@ -91,6 +93,7 @@ def main():
         continuations = [] if args.learned_only else [('exact', exact_values)]
         if not args.exact_only:
             continuations.append(('neural', neural_values))
+        certified = set()
         for rounds in args.rounds:
             for policy_name, policy in (('tabular', exact_policy), ('neural', neural_policy)):
                 if args.policy not in ('both', policy_name):
@@ -102,11 +105,21 @@ def main():
                     rational = rounds in args.certify
                     start = perf_counter()
                     lo, hi = best_response_interval(profile, exact=rational)
+                    key = (policy_name, value_name)
+                    if args.certify_crossing is not None and key not in certified and (
+                            MBB_PER_CASH_UNIT*float((hi-lo)/2) < args.certify_crossing):
+                        if not rational:
+                            lo, hi = best_response_interval(profile, exact=True)
+                            rational = True
+                        if MBB_PER_CASH_UNIT*float((hi-lo)/2) < args.certify_crossing:
+                            certified.add(key)
                     evaluation_seconds = perf_counter()-start
                     print(json.dumps(dict(seed=checkpoint['seed'], policy=policy_name, continuation=value_name,
                                           rounds=rounds, value_model=value_checkpoint.get('objective', 'joint'),
                                           value_steps=value_checkpoint['step'],
                                           value_weight=value_checkpoint.get('value_weight', 1.),
+                                          policy_coefficient=checkpoint.get('policy_coefficient', 1.),
+                                          policy_reduction=checkpoint.get('policy_reduction', 'mean'),
                                           scalar_boundary=args.scalar_boundary,
                                           opening_value_prediction_bb=BB_PER_CASH_UNIT*neural_values[START],
                                           mean_entry_value_error_bb=BB_PER_CASH_UNIT*float(np.mean(error)),

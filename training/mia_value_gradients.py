@@ -13,16 +13,18 @@ from mia_nnue import Encoder, loss_for, read_profile
 from mia_value_phase_a import network
 
 
-def measure(encoder, model, target, seed):
+def measure(encoder, model, target, seed, batches=8, policy_reduction="mean"):
     generator = torch.Generator().manual_seed(seed)
     groups = {
         'public_trunk': (*model.transform.parameters(), model.transform_bias, *model.shared.parameters()),
         'strategic_trunk': tuple(model.strategic.parameters()),
     }
-    for batch in range(8):
+    for batch in range(batches):
         ids = torch.cat([pool[torch.randint(len(pool), (96,), generator=generator)]
                          for pool in (encoder.roller_indices, encoder.receiver_indices)])
         _, losses = loss_for(encoder, model, ids, target)
+        if policy_reduction == 'public_sum':
+            losses['policy'] = losses['policy']*target.pw[ids].sum()/len(ids)
         for group, parameters in groups.items():
             gradients = {}
             for name, loss in losses.items():

@@ -129,11 +129,13 @@ def forward_chunks(encoder, model, ranges):
 
 
 @torch.no_grad()
-def deployment_outputs(encoder, model, target):
+def deployment_outputs(encoder, model, target, *, include_learned=True):
     snapshot = forward_chunks(encoder, model, target.belief)
     own = encoder.beliefs(encoder.decode(snapshot['policy']))
-    return {'teacher': snapshot, 'own': forward_chunks(encoder, model, own),
-            'learned': forward_chunks(encoder, model, None)}
+    out = {'teacher': snapshot, 'own': forward_chunks(encoder, model, own)}
+    if include_learned:
+        out['learned'] = forward_chunks(encoder, model, None)
+    return out
 
 
 @torch.no_grad()
