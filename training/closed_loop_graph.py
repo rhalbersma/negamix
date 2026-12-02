@@ -7,10 +7,10 @@ import torch
 
 from belief_bootstrap_game import Benchmark
 from cfr_optimizer import SCHEDULES, advance, apply_seat
-from four_quadrant_cfr import Kuhn13Procedural, exploit, procedural_round
+from four_quadrant_cfr import exploit, procedural, procedural_round
 from generic_neural_tree import evaluate, forward, realization
+from ld6_public import LD6Public
 from negamix_b import PublicFeatures
-from negamix_implicit import ImplicitGame
 
 
 def write_public_chart(game, path):
@@ -45,7 +45,7 @@ class MaterializedBackend:
     passes_per_exploit = 3
 
     def __init__(self, name):
-        self.game = Benchmark(name)
+        self.game = LD6Public() if name == 'ld6' else Benchmark(name)
         self.topology_array_bytes = sum(x.nbytes for x in self.game.tree if isinstance(x, np.ndarray))
         self.discovery_edges = 0
         self.counts = self.game.game.counts
@@ -80,7 +80,7 @@ class ProceduralBackend:
 
     def __init__(self, name, chart_path):
         self.game = PublicChart(chart_path, name)
-        self.graph = Kuhn13Procedural(name) if name == 'kuhn13' else ImplicitGame(name)
+        self.graph = procedural(name)
         self.discovery_edges = self.graph.generated_edges
         self.topology_array_bytes = 0
         mapping = np.array([self.graph.indices[tuple(row)] for row in self.game.game.groups])
