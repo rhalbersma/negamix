@@ -117,6 +117,8 @@ def models(args, game, sigma, seed):
     learned, horizons, replay = {}, {}, {}
     for arm in SOG_ARMS if args.sog else ('B', 'P', 'V', 'BPV'):
         path = args.checkpoints/f'{game.name}-{seed}-{arm}.pt'
+        if not path.exists() and args.reduction == 'public_sum' and game.matrix:
+            path = args.checkpoints.parent/'mean'/path.name
         if path.exists():
             saved = torch.load(path, weights_only=True)
             model = model_for(game, seed)
@@ -248,7 +250,8 @@ def run(args, game, stream):
                              neural_unsupported=search.work.neural_unsupported, inference_seconds=leaf.inference_seconds,
                              range_seconds=leaf.range_seconds, tree_build_seconds=build, setup_seconds=setup_seconds,
                              blueprint_forward_calls=calls, blueprint_inference_seconds=elapsed,
-                             evaluation_seconds=evaluation, optimizer_seconds=optimization)
+                             evaluation_seconds=evaluation, search_seconds=optimization,
+                             optimizer_seconds=optimization-leaf.inference_seconds-leaf.range_seconds)
 
 
 

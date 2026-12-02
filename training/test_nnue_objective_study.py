@@ -37,5 +37,21 @@ class ObjectiveStudyTest(unittest.TestCase):
             self.assertGreater(model.value.weight.grad.norm().item(), 0.)
 
 
+    def test_dyadic_bracket_encloses_original_rational_game(self):
+        from mia import Turn, best_response_interval, states
+        from mia_cfr import initial
+        from mia_nnue_components import dyadic_security_bracket
+        profiles = {}
+        for key in states():
+            turn = Turn(*key)
+            p, d, *_ = initial(turn.throws, turn.claims)
+            profiles[key] = (p, d[..., 0])
+        lo, hi, radius = dyadic_security_bracket(profiles)
+        a, b = best_response_interval(profiles, exact=True)
+        self.assertLessEqual(lo, a)
+        self.assertGreaterEqual(hi, b)
+        self.assertLess(float(radius), 4e-9)
+
+
 if __name__ == '__main__':
     unittest.main()

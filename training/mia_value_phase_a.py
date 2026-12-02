@@ -81,6 +81,27 @@ def metrics(encoder, model, target, reference, explicit=False):
     return result
 
 
+def gradient_diagnostics(encoder, model, target, seed, reduction, weights):
+    from mia_value_gradients import measure
+    entries = list(measure(encoder, model, target, seed, batches=2, policy_reduction=reduction))
+    for entry in entries:
+        entry['weighted_norms'] = {name: n*weights[name] for name, n in entry['norms'].items()}
+    return entries
+
+
+@torch.no_grad()
+def feature_diagnostics(encoder, model, target):
+    from nnue_objective_study import feature_rank
+    parts = [encoder.forward(model, ids, target.belief[ids])
+             for ids in torch.arange(len(encoder.rows)).split(256)]
+    result = {}
+    for name in ('latent', 'strategic_latent'):
+        z = torch.cat([part[name] for part in parts])
+        result[name] = dict(**feature_rank(z), zero_fraction=(z == 0).double().mean().item(),
+                            one_fraction=(z == 1).double().mean().item())
+    return result
+
+
 def train(encoder, target, reference, seed, args):
     model = network(encoder, args.width, seed, args.objective)
     model._pv_only = args.objective == 'pv'
@@ -92,9 +113,6 @@ def train(encoder, target, reference, seed, args):
     adam = torch.optim.Adam(model.parameters(), lr=.002)
     checkpoints = {0, 128, 512, 1024, 2048, 8192, args.steps}
     elapsed = 0.
-    if args.explicit or args.objective == 'pv':
-        from mia_value_gradients import measure
-        from nnue_objective_study import feature_rank
     started = perf_counter()
     for step in range(args.steps+1):
         if step in checkpoints:
@@ -105,18 +123,11 @@ def train(encoder, target, reference, seed, args):
                        policy_reduction=args.policy_reduction,
                        contexts=metrics(encoder, model, target, reference, explicit=args.explicit or args.objective == 'pv'))
             if args.explicit or args.objective == 'pv':
-                row['gradients'] = list(measure(encoder, model, target, seed, batches=2,
-                                                policy_reduction=args.policy_reduction))
-                for entry in row['gradients']:
-                    entry['weighted_norms'] = {name: n*{'policy': args.policy_coefficient,
-                                                       'value': args.value_weight,
-                                                       'belief': float(args.objective == 'joint')}[name]
-                                              for name, n in entry['norms'].items()}
-                with torch.no_grad():
-                    parts = [encoder.forward(model, ids, target.belief[ids])
-                             for ids in torch.arange(len(encoder.rows)).split(256)]
-                    row['feature_rank'] = {name: feature_rank(torch.cat([part[name] for part in parts]))
-                                           for name in ('latent', 'strategic_latent')}
+                weights = dict(policy=args.policy_coefficient, value=args.value_weight,
+                               belief=float(args.objective == 'joint'))
+                row['gradients'] = gradient_diagnostics(encoder, model, target, seed,
+                                                        args.policy_reduction, weights)
+                row['feature_rank'] = feature_diagnostics(encoder, model, target)
             print(json.dumps(row, allow_nan=False), flush=True)
             started = perf_counter()
         if step == args.steps:
@@ -177,6 +188,8 @@ def main():
     args = parser.parse_args()
     if args.steps < 1 or args.width < 1:
         parser.error('steps and width must be positive')
+    if not np.isfinite(args.policy_coefficient) or args.policy_coefficient <= 0.:
+        parser.error('policy coefficient must be finite and positive')
     if not np.isfinite(args.value_weight) or args.value_weight <= 0:
         parser.error('value weight must be finite and positive')
     if args.objective not in ('joint', 'pv') and args.value_weight != 1.:
@@ -200,10 +213,19 @@ def main():
             model = network(encoder, width, saved['seed'], saved.get('objective', 'joint'))
             model.load_state_dict(saved['model'])
             model._pv_only = saved.get('objective')=='pv'
-            print(json.dumps(dict(seed=saved['seed'], objective=saved.get('objective', 'joint'),
-                                  width=width, parameter_count=sum(p.numel() for p in model.parameters()),
-                                  adam_steps=saved['step'], contexts=metrics(encoder, model, target, reference, explicit=args.explicit or saved.get('objective')=='pv')),
-                             allow_nan=False), flush=True)
+            row = dict(seed=saved['seed'], objective=saved.get('objective', 'joint'),
+                       width=width, parameter_count=sum(p.numel() for p in model.parameters()),
+                       adam_steps=saved['step'], policy_coefficient=saved.get('policy_coefficient', 1.),
+                       policy_reduction=saved.get('policy_reduction', 'mean'),
+                       contexts=metrics(encoder, model, target, reference,
+                                        explicit=args.explicit or saved.get('objective')=='pv'))
+            if args.explicit:
+                row['feature_rank'] = feature_diagnostics(encoder, model, target)
+                weights = dict(policy=saved.get('policy_coefficient', 1.), value=saved.get('value_weight', 1.),
+                               belief=float(saved.get('objective', 'joint') == 'joint'))
+                row['gradients'] = gradient_diagnostics(encoder, model, target, saved['seed'],
+                                                        saved.get('policy_reduction', 'mean'), weights)
+            print(json.dumps(row, allow_nan=False), flush=True)
         return
     if args.save:
         args.save.mkdir(parents=True, exist_ok=True)
