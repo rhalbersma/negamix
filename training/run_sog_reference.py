@@ -1,6 +1,7 @@
 """Run Leduc SoG reference ladders. SPDX-License-Identifier: BSL-1.0."""
 
 from argparse import ArgumentParser
+import gzip
 import json
 from pathlib import Path
 import resource
@@ -84,7 +85,8 @@ def main():
             if not args.weights:
                 parser.error('neural evaluation requires --weights')
             for weights in args.weights:
-                checkpoint = torch.load(weights, weights_only=False)
+                with (gzip.open(weights, 'rb') if weights.suffix == '.gz' else weights.open('rb')) as stream_in:
+                    checkpoint = torch.load(stream_in, weights_only=False)
                 width = checkpoint['net']['head.weight'].shape[1]
                 net = CVPN(len(chart.nodes), width)
                 net.load_state_dict(checkpoint['net'])

@@ -44,11 +44,14 @@ def main_figure(data, destination):
         grid[0].plot(x, mean, 'o-', color=color, label=f'{budget} simulations')
         grid[1].plot(x, deployed, 'o-', color=color)
     for i, ax in enumerate(grid):
-        ax.set(xscale='symlog', yscale='log', xlabel='Adam updates',
+        ax.set(yscale='log', xlabel='Adam updates',
                ylabel='Exploitability (milli-chips/hand)')
         ax.set_title(('Per-seed mean and min–max', 'Exact deployed seed mixture')[i])
         ax.grid(alpha=.22)
-    grid[0].legend(frameon=False, loc='best', fontsize=9)
+    for ax in grid:
+        ax.set_xticks([0, 512, 2048])
+    labels, titles = grid[0].get_legend_handles_labels()
+    fig.legend(labels, titles, frameon=False, loc='outside upper center', ncols=5, fontsize=9)
     fig.savefig(destination/'figure-3-analogue.png', dpi=160)
     plt.close(fig)
 
@@ -143,6 +146,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('destination', type=Path)
+    parser.add_argument('--require-complete', action='store_true')
     parser.add_argument('--pr58', type=Path, required=True)
     args = parser.parse_args()
     args.destination.mkdir(parents=True, exist_ok=True)
@@ -174,6 +178,19 @@ def main():
                 raise ValueError(f'nondeterministic duplicate curve entry: {cap}, {key}')
             by_key[key] = row
         data[cap] = list(by_key.values())
+    expected = {(n, budget) for n in (0, 128, 512) for budget in BUDGETS}
+    for cap, rows in data.items():
+        actual = {(r['checkpoint'], r['simulations']) for r in rows}
+        if args.require_complete and actual != expected:
+            raise ValueError(f'missing Figure 3 conditions for {cap}: {expected-actual}')
+        for row in rows:
+            x = row['scores']
+            if row['seed_ids'] != list(range(50)) or len(x) != 50:
+                raise ValueError('incorrect evaluation seeds')
+            if not np.isfinite(x).all() or abs(row['mean']-np.mean(x)) > 1e-10:
+                raise ValueError('invalid per-seed results')
+            if row['minimum'] != min(x) or row['maximum'] != max(x) or row['mixture'] > row['mean']+1e-10:
+                raise ValueError('invalid aggregate or mixture score')
     main_figure(data, args.destination)
     table(data, args.destination)
     for name, entries in [('paired-caps', paired(data)),

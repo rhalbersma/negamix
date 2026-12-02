@@ -1,0 +1,62 @@
+[
+  {
+    "caps": "iterate",
+    "checkpoint": 0,
+    "simulations": 1000,
+    "original_mean": 36.03158155283676,
+    "original_mixture": 33.053739294725375,
+    "recovered_mean": 36.03158155283676,
+    "recovered_mixture": 33.053739294725375,
+    "frozen_checkpoint_sha256": "fdb9e3c8d6e92cfbeef5d839abb5a5b1d414e8ddf3e9f160f0f8d0bc76eebd03"
+  },
+  {
+    "caps": "iterate",
+    "checkpoint": 128,
+    "simulations": 1000,
+    "original_mean": 26.64186010191315,
+    "original_mixture": 25.83852658146131,
+    "recovered_mean": 26.64186010191315,
+    "recovered_mixture": 25.83852658146131,
+    "frozen_checkpoint_sha256": "a180dcd3e1f5d7f16ba366edc7d40129b7ec34d96f677dbd388adc585edcc3d2"
+  },
+  {
+    "caps": "iterate",
+    "checkpoint": 512,
+    "simulations": 1000,
+    "original_mean": 12.502581004043106,
+    "original_mixture": 11.909264547946677,
+    "recovered_mean": 12.502581004043106,
+    "recovered_mixture": 11.909264547946677,
+    "frozen_checkpoint_sha256": "5a03554abfa458da1a3743f565e29ac184d5bd842930317d64728039e60a4115"
+  },
+  {
+    "caps": "profile",
+    "checkpoint": 0,
+    "simulations": 1000,
+    "original_mean": 79.2724015030708,
+    "original_mixture": 64.46105683966975,
+    "recovered_mean": 79.2724015030708,
+    "recovered_mixture": 64.46105683966975,
+    "frozen_checkpoint_sha256": "fdb9e3c8d6e92cfbeef5d839abb5a5b1d414e8ddf3e9f160f0f8d0bc76eebd03"
+  },
+  {
+    "caps": "profile",
+    "checkpoint": 128,
+    "simulations": 1000,
+    "original_mean": 44.969474801626696,
+    "original_mixture": 42.455248684213615,
+    "recovered_mean": 44.969474801626696,
+    "recovered_mixture": 42.455248684213615,
+    "frozen_checkpoint_sha256": "a180dcd3e1f5d7f16ba366edc7d40129b7ec34d96f677dbd388adc585edcc3d2"
+  },
+  {
+    "caps": "profile",
+    "checkpoint": 512,
+    "simulations": 1000,
+    "original_mean": 14.200106460509515,
+    "original_mixture": 13.153242365744958,
+    "recovered_mean": 14.200106460509515,
+    "recovered_mixture": 13.153242365744958,
+    "frozen_checkpoint_sha256": "5a03554abfa458da1a3743f565e29ac184d5bd842930317d64728039e60a4115"
+  }
+]

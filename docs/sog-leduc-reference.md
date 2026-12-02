@@ -39,6 +39,16 @@ The neural experiment starts from random hidden weights and zero output heads. I
 
 The ReBeL diagnostic uses all 15 Leduc board leaves, linear alternating CFR with exact typed LP messages at the root cut, and a finite continuation solve at each sampled branch. It evaluates exact iteration mixtures and average-profile continuation separately. The direct-running-average-belief arm is a heuristic control for #58's input choice. The published modified CFR-AVG difference formula is a distinct algorithm. ReBeL controls are secondary to the SoG milestone.
 
+## Measured outcomes
+
+The exact deployed agent draws uniformly from the fixed list of 50 seeds. On the final checkpoint, its exploitability at 0, 33, 100, 300 and 1,000 simulations is **780.77, 226.49, 83.42, 31.44 and 11.91 milli-chips per hand**. The 1,000-simulation result falls from 33.05 at initialization to 25.84 after 512 Adam steps and 11.91 after 2,048 steps. The individual-seed mean at the final checkpoint is 12.50, with a range of 11.15–13.87. [Figure and grid](../results/sog-leduc-reference/)
+
+With averaged-strategy caps, the same final seed-mixture deployment scores 13.15 at the largest budget. Per-iterate CFVs win on 48 of 50 paired seeds. The mean paired difference is -1.70 milli-chips per hand, with a 95% bootstrap interval of -2.22 to -1.31. Both cap choices still improve with search. The contrast isolates the handoff rule. Tree growth, continual re-solving and the choice of query targets remain joint differences from #58 and #67. [Paired values and uncertainty](../results/sog-leduc-reference/paired-caps.json)
+
+At 2,048 Adam updates, training used roughly 381 million history visits including the query teacher. The latest archived #58 seed-zero sample inside that budget used 269 million visits and reports 155.68 milli-chips per hand with its approximate 16-branch evaluation mixture. The SoG(300, 1) finite mixture scores 31.44, with about 10.76 million history visits to construct each seed policy. #67's full-depth tabular control scores 0.875 at 3.97 million archived visits. Its fixed-cut equilibrium-leaf trace stops at 53.55 with 135,304 visits and 15,828 continuation LPs. Later work matches relative to those horizons are censored. The totals use the archived traversal conventions and preserve query, LP and wall-clock costs separately. Full-depth tabular solving remains the stronger compute baseline on Leduc. [Matched work](../results/sog-leduc-reference/matched-work.json)
+
+The execution environment restarted after the original grid completed. The six 1,000-simulation conditions were regenerated from the unchanged checkpoints and the same seed IDs. The recovery archive verifies the original mean and exact mixture for each condition. Elapsed times for those six rows come from the recovery runs.
+
 ## Reproduction
 
 From the repository root, use an environment with NumPy, SciPy, Numba, Matplotlib and PyTorch. The results include raw numbered-seed traces, checkpoint weights and policy/value replay state, a Figure 3 analogue, paired cap differences and censored comparisons to #58 and #67.
@@ -47,7 +57,7 @@ From the repository root, use an environment with NumPy, SciPy, Numba, Matplotli
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 out=/tmp/negamix-sog
 python training/run_sog_reference.py tabular --checkpoints 0 32 256 --output "$out/tabular"
-python training/run_sog_reference.py neural --checkpoints 0 32 128 512 2048 \
+python training/run_sog_reference.py neural --checkpoints 0 32 128 512 \
     --seeds 8 --simulations 33 100 300 --output "$out/neural-finite"
 for readout in iterate profile; do
     python training/run_sog_reference.py neural-eval \
@@ -56,6 +66,13 @@ for readout in iterate profile; do
 done
 python training/run_sog_reference.py rebel --checkpoints 16 32 64 --output "$out/rebel-board"
 python -m unittest -q test_sog_reference test_recursive_depth
+git fetch origin refs/pull/58/head
+mkdir -p "$out/pr58"
+for tag in leduc-cfrd-round-T256-s0 leduc-cfrd-round-T64-s42; do
+    git show "2548014b85c2969c17523c2a9facd9c5e3ca583d:results/local-search-rl/raw/$tag.jsonl.gz" \
+        > "$out/pr58/old-$tag.jsonl.gz"
+done
+python training/report_sog_reference.py "$out" "$out/report" --pr58 "$out/pr58" --require-complete
 ```
 
 [Measured results](../results/sog-leduc-reference/)
