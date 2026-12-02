@@ -66,6 +66,17 @@ bool resume_parity(const ImplicitGame<R>& game, const Horizon& horizon, const st
     c.set_work_state(wk.data(), wk.size());
     c.advance(rounds - rounds / 2);
     if (!same_state(a, c) || !same_work(a, c)) return false;
+    {
+        // Sampling deployments between rounds is side-effect free (state and search work unchanged).
+        S d(game, horizon, bp, cfg);
+        std::vector<double> tmp(n);
+        for (int k = 0; k < rounds; ++k) {
+            d.advance(1);
+            d.stitch(true, tmp.data());
+            d.stitch(false, tmp.data());
+        }
+        if (!same_state(a, d) || !bitwise_equal(save_work(a.work()), save_work(d.work()))) return false;
+    }
     std::vector<double> sa(n), sc(n);
     a.stitch(true, sa.data());
     c.stitch(true, sc.data());

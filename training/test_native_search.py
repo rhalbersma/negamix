@@ -236,5 +236,60 @@ class Provenance(unittest.TestCase):
             self.assertEqual(x.tobytes(), y.tobytes())
 
 
+class CompleteStrategyAverage(unittest.TestCase):
+    def test_checkpoint_resume_is_bitwise_including_continuation_average(self):
+        for topology in TOPOLOGIES:
+            for name, horizon in (('leduc', 'd3'), ('kuhn13', 'd2'), ('ld6', 'd6')):
+                rounds = 2 if name == 'ld6' else 6
+                kw = dict(nested_iterations=4 if name == 'ld6' else 16)
+                a = ns.Search(name, topology, horizon, 'nested', **kw)
+                a.advance(rounds)
+                b = ns.Search(name, topology, horizon, 'nested', **kw)
+                b.advance(rounds // 2)
+                s = b.state()
+                c = ns.Search(name, topology, horizon, 'nested', **kw)
+                c.set_state(s['current'], s['regret'], s['average'], s['innovation'], s['clock'], s['rounds'],
+                            evaluator=s['evaluator'], work=s['work'])
+                c.advance(rounds - rounds // 2)
+                for x, y in zip(arrays(a), arrays(c)):
+                    self.assertEqual(x.tobytes(), y.tobytes())
+                self.assertEqual(a.stitch_accumulated().tobytes(), c.stitch_accumulated().tobytes())
+                self.assertEqual(a.stitch().tobytes(), c.stitch().tobytes())
+                self.assertEqual(a.work(), c.work())
+                self.assertEqual(a.state()['evaluator'].tobytes(), c.state()['evaluator'].tobytes())
+
+    def test_deployment_sampling_has_no_side_effects(self):
+        a = ns.Search('leduc', 'procedural', 'd3', 'nested', nested_iterations=16)
+        b = ns.Search('leduc', 'procedural', 'd3', 'nested', nested_iterations=16)
+        a.advance(6)
+        for _ in range(6):
+            b.advance(1)
+            b.stitch(True)
+            b.stitch(False)
+            b.stitch_accumulated()
+        for x, y in zip(arrays(a), arrays(b)):
+            self.assertEqual(x.tobytes(), y.tobytes())
+        self.assertEqual(a.work(), b.work())
+
+    def test_continuation_storage_is_every_row_below_the_horizon(self):
+        info = ns.game_info('leduc')
+        for horizon in ('d1', 'd3', 'round'):
+            s = ns.Search('leduc', 'procedural', horizon, 'nested', nested_iterations=4)
+            below = len(info['counts']) - s.info()['rows']
+            self.assertEqual(s.memory()['continuation_average'], below * info['width'] * 8)
+
+    def test_average_transfer_carries_the_deployed_average(self):
+        old = ns.Search('leduc', 'procedural', 'd2', 'nested', nested_iterations=8)
+        old.advance(3)
+        new = ns.Search('leduc', 'procedural', 'd4', 'nested', nested_iterations=8)
+        rows = new.transfer(old, 'average')
+        active = new.info()['active']
+        self.assertEqual(len(rows), active.sum())
+        s, t = old.state(), new.state()
+        source = np.where(old.info()['active'][:, None], s['average'], s['continuation_average'])
+        np.testing.assert_array_equal(t['average'][active], source[active])
+        np.testing.assert_array_equal(t['regret'], 0.)
+
+
 if __name__ == '__main__':
     unittest.main()

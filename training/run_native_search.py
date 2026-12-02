@@ -82,8 +82,8 @@ class Certificate:
                     first_certified_improvement_seconds=self.first)
 
 
-def samples(rounds, every):
-    marks = {rounds}
+def samples(rounds, every, extra=()):
+    marks = {rounds, *[x for x in extra if 0 < x <= rounds]}
     k = 1
     while k <= rounds:
         marks.add(k)
@@ -134,7 +134,7 @@ def run(args):
             clock['setup'] += perf_counter() - t0
             info = search.info()
             done = 0
-            for mark in [0] + samples(args.rounds, args.sample_every):
+            for mark in [0] + samples(args.rounds, args.sample_every, (args.resume_at,) if stage == 0 else ()):
                 if mark > done:
                     t0 = perf_counter()
                     search.advance(mark - done)
@@ -152,17 +152,21 @@ def run(args):
                 e_acc = None if accumulated is None else max(0., sum(ns.best_responses(name, accumulated)) / 2)
                 clock['exploit'] += perf_counter() - t0
                 e_avg, e_cur = max(0., sum(br_avg) / 2), max(0., sum(br_cur) / 2)
+                # Primary deployment: the exact complete-strategy average (prefix realization average plus the
+                # continuation average accumulated from the solves used by the updates). #67's re-solve at the
+                # average prefix ranges ('resolve') is the control. Without a deploying boundary both coincide.
+                deployed, e_dep = (accumulated, e_acc) if accumulated is not None else (average, e_avg)
                 cert = None
                 if certificate is not None:
                     t0 = perf_counter()
-                    cert = certificate(average, clock['search'] + clock['setup'] + clock['stitch'])
+                    cert = certificate(deployed, clock['search'] + clock['setup'] + clock['stitch'])
                     clock['certification'] += perf_counter() - t0
                 diag = None
                 if mark in (0, args.rounds) or (mark & (mark - 1)) == 0:
                     t0 = perf_counter()
-                    diag = dict(average=diagnostics.report(average, e_avg), current=diagnostics.report(current, e_cur))
+                    diag = dict(deployed=diagnostics.report(deployed, e_dep), current=diagnostics.report(current, e_cur))
                     if accumulated is not None:
-                        diag['accumulated'] = diagnostics.report(accumulated, e_acc)
+                        diag['resolve'] = diagnostics.report(average, e_avg)
                     clock['diagnostics'] += perf_counter() - t0
                 work, deploy = search.work(), search.deploy_work()
                 w = {k: totals[k] + work[k] for k in WORK_SUM}
@@ -176,13 +180,16 @@ def run(args):
                 memory = search.memory()
                 for k, v in memory.items():
                     memory_peak[k] = max(memory_peak.get(k, 0), v)
-                row = dict(schema=1, game=name, boundary=args.boundary, topology=args.topology,
+                row = dict(schema=2, game=name, boundary=args.boundary, topology=args.topology,
                            nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
                            horizons=args.horizon, horizon=horizon, stage=stage, stage_round=mark, rounds=cumulative,
                            reuse=args.reuse, carried_rows=carried if mark == 0 else None,
                            carried_count=len(carried), active_rows=int(info['rows']),
                            boundary_states=len(info['boundary']), boundary_histories=int(info['leaves']),
-                           exploit_average=e_avg, exploit_current=e_cur, exploit_accumulated=e_acc, best_responses_average=list(br_avg),
+                           exploit_deployed=e_dep, exploit_resolve=e_avg, exploit_average=e_avg, exploit_current=e_cur,
+                           exploit_accumulated=e_acc, continuation_average_bytes=memory['continuation_average'],
+                           strategic_bytes=memory['strategic'] + memory['evaluator_strategic'],
+                           best_responses_average=list(br_avg),
                            best_responses_current=list(br_cur), certificate=cert, diagnostics=diag,
                            work=w, deploy_work=dw, seconds=dict(clock), memory=memory, memory_peak=dict(memory_peak),
                            peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
@@ -190,10 +197,20 @@ def run(args):
                 print(json.dumps(row), file=stream)
                 rows.append(row)
                 if args.verbose:
-                    print(f"{args.output} stage {stage} {horizon} r{cumulative}: avg {e_avg:.4g} cur {e_cur:.4g} "
-                          f"search {clock['search']:.2f}s", flush=True)
+                    print(f"{args.output} stage {stage} {horizon} r{cumulative}: deployed {e_dep:.4g} resolve {e_avg:.4g} "
+                          f"cur {e_cur:.4g} search {clock['search']:.2f}s", flush=True)
+                if args.resume_at and mark == args.resume_at and stage == 0:
+                    # Exact continuation of the same problem through a complete checkpoint and a fresh object.
+                    state = search.state()
+                    resumed = ns.Search(name, args.topology, horizon, args.boundary, blueprint=blueprint,
+                                        nested_iterations=args.nested_iterations, nested_tolerance=args.nested_tolerance,
+                                        nested_check=args.nested_check)
+                    resumed.set_state(state['current'], state['regret'], state['average'], state['innovation'],
+                                      state['clock'], state['rounds'], evaluator=state['evaluator'], work=state['work'])
+                    search = resumed
     last = rows[-1]
-    print(Path(args.output).name, last['rounds'], f"avg {last['exploit_average']:.4g}", f"cur {last['exploit_current']:.4g}",
+    print(Path(args.output).name, last['rounds'], f"deployed {last['exploit_deployed']:.4g}",
+          f"resolve {last['exploit_resolve']:.4g}", f"cur {last['exploit_current']:.4g}",
           f"search {last['seconds']['search']:.2f}s", flush=True)
 
 
@@ -206,7 +223,8 @@ def main():
     parser.add_argument('--nested-iterations', type=int, default=256)
     parser.add_argument('--nested-tolerance', type=float, default=0.)
     parser.add_argument('--nested-check', type=int, default=0)
-    parser.add_argument('--reuse', choices=('cold', 'policy', 'compatible', 'all'), default='cold')
+    parser.add_argument('--reuse', choices=('cold', 'policy', 'compatible', 'all', 'average'), default='cold')
+    parser.add_argument('--resume-at', type=int, default=0, help='checkpoint and resume in a fresh object at this round')
     parser.add_argument('--rounds', type=int, default=256, help='rounds per stage')
     parser.add_argument('--sample-every', type=int, default=0)
     parser.add_argument('--blueprint', type=Path)

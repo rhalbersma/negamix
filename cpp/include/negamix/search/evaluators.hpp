@@ -491,9 +491,13 @@ public:
         }
     }
 
+    // Deployment solves leave the search state untouched: the last solves and the reuse cache are restored
+    // afterwards, so sampling a deployment never changes later search results or work counts.
     void deploy(std::span<const BoundaryRequest> batch, double* global, Work& work) {
         record_batch(batch, work);
+        const auto snapshot = save();
         for (const auto& request : batch) solve(request, work).deploy(global);
+        load(snapshot.data(), snapshot.size());
     }
 
     // After seat `seat`'s update in outer round `at`: accumulate the solves used by that update (CFR-D).
