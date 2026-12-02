@@ -1,0 +1,92 @@
+{
+ "quantal-0": {
+  "fits": 1024,
+  "rounds": 17408,
+  "worst32": {
+   "teacher_conditioned": 0.0002719437986575257,
+   "own": 0.0001919738054725617,
+   "learned": 0.0001910442135321655
+  },
+  "final": {
+   "teacher_conditioned": 0.0002671731137317557,
+   "own": 0.00018634326062033635,
+   "learned": 0.00018592632657915553
+  },
+  "perturbation_floor": 0.00026087594666324154,
+  "exact_current": 5.259454649575446e-07,
+  "exact_average": 5.795918642803599e-07,
+  "head_untrembled": {
+   "own": 1.4259766736746116e-05,
+   "learned": 1.4429639660501481e-05
+  },
+  "wall_seconds": 7844.546750998999
+ },
+ "quantal-42": {
+  "fits": 1024,
+  "rounds": 17408,
+  "worst32": {
+   "teacher_conditioned": 0.00026254332983405293,
+   "own": 0.00018098138575414757,
+   "learned": 0.00017964332806272298
+  },
+  "final": {
+   "teacher_conditioned": 0.00026073107596874534,
+   "own": 0.00017824478664452137,
+   "learned": 0.00017784585602029224
+  },
+  "perturbation_floor": 0.0002518827852788508,
+  "exact_current": 7.900885591882734e-07,
+  "exact_average": 8.367461697689205e-07,
+  "head_untrembled": {
+   "own": 2.9615879879402174e-05,
+   "learned": 3.074643057143778e-05
+  },
+  "wall_seconds": 7926.836533856
+ },
+ "uniform-0": {
+  "fits": 1024,
+  "rounds": 17408,
+  "worst32": {
+   "teacher_conditioned": 0.00014425053594152581,
+   "own": 0.00014406538309438832,
+   "learned": 0.0001467752330596428
+  },
+  "final": {
+   "teacher_conditioned": 0.00014374761133156833,
+   "own": 0.00014350343005531396,
+   "learned": 0.00014623267698718467
+  },
+  "perturbation_floor": 0.0001364852825269658,
+  "exact_current": 3.756020820200323e-07,
+  "exact_average": 4.797274952006436e-07,
+  "head_untrembled": {
+   "own": 8.403220565028624e-06,
+   "learned": 1.0555333667783273e-05
+  },
+  "wall_seconds": 5733.384042444
+ },
+ "uniform-42": {
+  "fits": 1024,
+  "rounds": 17408,
+  "worst32": {
+   "teacher_conditioned": 0.0001456054307966137,
+   "own": 0.0001456983920005428,
+   "learned": 0.0001447831002846789
+  },
+  "final": {
+   "teacher_conditioned": 0.0001439065628032754,
+   "own": 0.00014391293905224867,
+   "learned": 0.00014321603226793989
+  },
+  "perturbation_floor": 0.00013638017627384813,
+  "exact_current": 5.161045086299332e-07,
+  "exact_average": 4.05056605840004e-07,
+  "head_untrembled": {
+   "own": 1.2153288806049378e-05,
+   "learned": 1.037415265836561e-05
+  },
+  "wall_seconds": 5656.195763333002
+ },
+ "gate": "phase E protocol: random init, 1,024 fits, worst over the last 32 fits in all three contexts, original game, LD6 native units; own-strategy must hold on both seeds (no off-path collapse) relative to the perturbation floor",
+ "scope": "perturbed game only; deployment depends on exhaustive self-evaluated action values (quantal) and exact posterior propagation (own context)"
+}

@@ -95,11 +95,49 @@ The 1.33e-4 intrinsic cost is the floor of the perturbed numbers.
 - **Interpretation.** Quantal perturbation makes the off-path beliefs strategically benign rather than numerically accurate, consistent with the deterrence-margin interpretation.
 - **Not claimed:** convergence of the untrembled game.
 
-## Phase E (in progress)
+## Milestone: phase E passed (perturbed LD6 game)
 
-Phase E: the playing network's policy head supplies PDCFR+'s proposals, with current-iterate targets. Runs start from random initialization, 1,024 fits, seeds 0 and 42:
+Phase E: the playing network's policy head supplies PDCFR+'s proposals, with current-iterate targets. Runs start from random initialization and use the phase A perturbation parameters unchanged. There are 1,024 fits (17,408 rounds) on seeds 0 and 42:
 - quantal, the reference;
-- uniform, the matched-cost control.
+- uniform, the control.
+
+The gate is the existing protocol: the worst value over the last 32 fits, in all three contexts, in the original game (`results/ld6-nnue/milestones/phaseE.json`).
+
+| Run | Teacher-conditioned | Own-strategy | Learned | Perturbation floor | Exact current iterate | Head without perturbation, own / learned |
+| --- | --- | --- | --- | --- | --- | --- |
+| Quantal, seed 0 | 2.72e-4 | **1.92e-4** | 1.91e-4 | 2.60e-4 | 5.3e-7 | 1.4e-5 / 1.4e-5 |
+| Quantal, seed 42 | 2.63e-4 | **1.81e-4** | 1.80e-4 | 2.51e-4 | 7.9e-7 | 3.0e-5 / 3.1e-5 |
+| Uniform, seed 0 | 1.44e-4 | **1.44e-4** | 1.47e-4 | 1.36e-4 | 3.8e-7 | 8.4e-6 / 1.1e-5 |
+| Uniform, seed 42 | 1.46e-4 | **1.46e-4** | 1.45e-4 | 1.36e-4 | 5.2e-7 | 1.2e-5 / 1.0e-5 |
+
+The perturbation floor is the exploitability of the perturbed exact average, and is the cost of the perturbation itself.
+
+- **The own-strategy context holds on both seeds under both perturbations.** Seed 42's transient own-strategy gap, about 2.5e-3 around fit 500, closed in both runs. The uniform runs end within 1e-5 of their floor.
+- **Quantal autonomous play ends about 30% below its teacher-conditioned play,** and also below the snapshot's floor. The difference comes from the action-value source alone. The own and learned contexts build the quantal component from the network's self-evaluated action values. Their oracle-action-value variants (`deployed_*_oracleQ`, reported only) give 2.67e-4 and 2.61e-4 (seeds 0 and 42), equal to the teacher-conditioned value to two digits.
+- **The quantal cost did not stay matched.** τ and ε were matched to uniform at 1.33e-4 on the frozen Q1 teacher. At the equilibrium phase E converges to, the same quantal parameters cost 2.5–2.6e-4, while the uniform cost is unchanged at 1.36e-4. A logit perturbation's cost depends on the action-value gaps of the equilibrium it perturbs. Matched cost is therefore a property of one strategy, not of the parameters. Here the uniform control ends lower in absolute exploitability. Comparing the two remedies on cost alone would require recalibrating at the phase E equilibrium. That was not done: it would be a sweep.
+
+**Obs 2 in the final checkpoints** (`results/ld6-nnue/offpath`, `results/ld6-nnue/mechanism`, `*-E*`):
+
+| | Quantal s0 / s42 | Uniform s0 / s42 |
+| --- | --- | --- |
+| Target probability of the opening claim 1 | exactly 0 for all 6 types | exactly 0 for all 6 types |
+| Head leakage on it | 3e-8 – 1.7e-5 | 1.5e-8 – 1.8e-5 |
+| Log-reach error | 9.3 / 10.6 nats | 0.29 / 0.38 nats |
+| Posterior shift (TV) | **0.020 / 0.014** | 0.042 / 0.058 |
+| Response shift (TV) | **0.007 / 0.006** | 0.011 / 0.049 |
+| Margin, target → own (current-policy continuation) | −0.031 → −0.036 / −0.031 → −0.035 | −0.032 → −0.032 / −0.033 → −0.030 |
+| Types losing deterrence | 0 / 6 | 0 / 6 |
+| Substitution gain at obs 2 | 0 | 0 |
+| Largest single off-path state, own / learned | 6.3e-7 / 1.4e-7; 1.3e-6 / 3.9e-7 | 3.3e-12 / 2.3e-6; 3.7e-8 / 1.2e-7 |
+
+- **Same pattern as phase A.** The quantal perturbation leaves 9–11 nat log-reach errors at obs 2, yet gives the smallest posterior and response shifts. The uniform tremble keeps the reach error under 0.4 nats.
+- **Deterrence holds.** Every type of the deviator keeps a negative deviation margin of at least 0.03 in both contexts, and no state contributes more than 2.3e-6.
+
+**Scope and limits (not claimed):**
+- **Not unperturbed convergence.** The result is convergence in the perturbed game. The perturbation-free heads sit at 1–3e-5, but they were never trained or gated as deployed policies.
+- **Deployment is not yet autonomous.** It still depends on an exhaustive evaluator, for the self-evaluated quantal action values. The own-strategy context additionally uses exact posterior propagation as an evaluation context. This is the same dependency recorded for Leduc in `docs/quantal-logspace.md`.
+- **The margin column** uses current-policy continuation; see the limitation in the off-path section. The direct evidence is the zero substitution gain.
+- **Cost:** 7,845–7,927 s wall clock per quantal run and 5,656–5,733 s per uniform run, single-threaded with two to four jobs sharing four cores. Peak RSS is 1.38 GB.
 
 ## Reproduction
 
@@ -113,6 +151,10 @@ for s in 0 42; do
   python training/nnue_loop.py --game ld6 --seed $s --phase A --fits 512 --belief-input factors --teacher $T --tremble 1.6865e-3 --perturbation quantal --tau 0.0692 --logspace --output $O/A-quantal/ld6-$s
   python training/nnue_offpath.py $O/A-factors/ld6-$s/checkpoint.pt.gz --output $O/offpath/offpath-A$s.json
   python training/nnue_mechanism.py $O/A-factors/ld6-$s/checkpoint.pt.gz --offpath $O/offpath/offpath-A$s.json --output $O/mechanism/mech-A$s.json
+  python training/nnue_loop.py --game ld6 --seed $s --phase E --fits 1024 --belief-input factors --tremble 1.6865e-3 --perturbation quantal --tau 0.0692 --logspace --output $O/E-quantal/ld6-$s
+  python training/nnue_loop.py --game ld6 --seed $s --phase E --fits 1024 --belief-input factors --tremble 2.28e-4 --output $O/E-uniform/ld6-$s
+  python training/nnue_offpath.py $O/E-quantal/ld6-$s/checkpoint.pt.gz --output $O/offpath/offpath-Eq$s.json
+  python training/nnue_mechanism.py $O/E-quantal/ld6-$s/checkpoint.pt.gz --offpath $O/offpath/offpath-Eq$s.json --observations 2 --output $O/mechanism/mech-Eq$s.json
 done
 ```
 
