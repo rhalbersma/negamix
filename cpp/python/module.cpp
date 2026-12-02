@@ -11,6 +11,7 @@
 #include <variant>
 
 #include "negamix/negamix.hpp"
+#include "sog_frontier.hpp"
 
 namespace py = pybind11;
 using namespace negamix;
@@ -342,6 +343,7 @@ private:
 }  // namespace
 
 PYBIND11_MODULE(negamix_cpp, m) {
+    negamix::python::bind_sog_frontier(m);
     m.doc() = "Negamix C++ strategic backend (procedural and materialized CFR, best response, belief targets)";
     py::class_<Game>(m, "Game")
         .def(py::init<const std::string&, const std::string&>(), py::arg("name"), py::arg("topology") = "procedural")

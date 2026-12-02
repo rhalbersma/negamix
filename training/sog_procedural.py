@@ -113,6 +113,10 @@ class ProceduralSoG:
                 ranks = ctx.state.cards
                 pair = factors.setdefault(o, np.zeros((2, 3)))
                 pair[0, ranks[0]], pair[1, ranks[1]] = reach
+        return self._boundary(factors, prior, root_obs)
+
+    def _boundary(self, factors, prior, root_obs):
+        c = self.chart
         messages = {}
         for o, pair in sorted(factors.items()):
             v, p = decode(self.model, o, normalized_factors(pair), c.counts[c.rows[o, 0]])
@@ -200,6 +204,25 @@ class ProceduralSoG:
             work += 1
         return work, -1
 
+    def _prepare(self, roots):
+        pass
+
+    def _phase(self, roots, entry, active, p, prior, root_obs, seat, hero, cap_weight, work):
+        c = self.chart
+        found = self._prefix(roots, entry, active, p)
+        messages = self._neural(found, active, prior, root_obs)
+        q, mass, values = self._backup(roots, found, active, p, messages)
+        work.history_visits += 2*len(found)
+        work.boundary_queries += len(messages)
+        terms, representatives = [], {}
+        for key, (state, reach) in found.items():
+            actor = state.state.actor
+            if cap_weight and actor >= 0:
+                terms.append((key, cap_weight*state.chance*reach[hero]*values[key][seat]))
+            if actor == seat and active[c.obs(state)]:
+                representatives[c.game.info(state)] = reach[seat]
+        return q, mass, representatives, np.column_stack([values[root.path] for root in roots]), terms
+
     def solve(self, roots, base, cap, hero, budget, seed):
         c = self.chart
         p = c.uniform.copy()
@@ -216,6 +239,7 @@ class ProceduralSoG:
         active[o] = True
         random, work = np.random.RandomState(seed), Work(resolves=1)
         total_weight = 0.
+        self._prepare(roots)
         for t in range(1, budget+1):
             w = float(t)**PREDICTIVE.gamma
             total_weight += w
@@ -223,11 +247,8 @@ class ProceduralSoG:
                 entry = follow_reach(base, indices, hands, hero if cap is not None else -1, follow, self.mix)
                 if seat == 0:
                     expansion_entry = entry
-                found = self._prefix(roots, entry, active, p)
-                messages = self._neural(found, active, prior, o)
-                q, mass, values = self._backup(roots, found, active, p, messages)
-                work.history_visits += 2*len(found)
-                work.boundary_queries += len(messages)
+                q, mass, representatives, v, terms = self._phase(
+                    roots, entry, active, p, prior, o, seat, hero, w if seat == 1-hero else 0., work)
                 if seat == 0:
                     combined, combined_mass = q, mass
                 else:
@@ -237,17 +258,10 @@ class ProceduralSoG:
                 if seat == 1-hero:
                     if cap is not None:
                         average_follow += w*follow
-                        v = np.column_stack([values[root.path] for root in roots])
                         follow = update_gadget(gadget, follow, indices, hands, base, chance,
                                                v, hero, cap, True, retain, prediction)
-                    for key, (state, reach) in found.items():
-                        if state.state.actor >= 0:
-                            term = w*state.chance*reach[hero]*values[key][seat]
-                            cap_terms[key] = cap_terms.get(key, 0.)+term
-                representatives = {}
-                for state, reach in found.values():
-                    if state.state.actor == seat and active[c.obs(state)]:
-                        representatives[c.game.info(state)] = reach[seat]
+                    for key, term in terms:
+                        cap_terms[key] = cap_terms.get(key, 0.)+term
                 for row, x in representatives.items():
                     n = c.counts[row]
                     baseline = np.sum(p[row, :n]*q[row, :n])
