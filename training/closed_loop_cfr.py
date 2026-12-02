@@ -20,6 +20,9 @@ from four_quadrant_cfr import EXACT_GAMES
 from generic_neural_tree import policy
 from gradient_selfplay import Config, make_net
 
+# 'cpp-*': the compiled backend in cpp/ (stored or regenerated topology), bitwise equal to the Python ones.
+TOPOLOGIES = ('materialized', 'procedural', 'cpp-materialized', 'cpp-procedural')
+
 
 @dataclass(frozen=True)
 class Experiment:
@@ -43,8 +46,12 @@ class ClosedLoop:
         self.started = perf_counter()
         self.cfg = cfg
         self.observe = observe
-        self.backend = (MaterializedBackend(cfg.game) if cfg.topology == 'materialized'
-                        else ProceduralBackend(cfg.game, chart))
+        if cfg.topology.startswith('cpp-'):     # compiled backend (cpp/), same arrays and arithmetic order
+            from cpp_backend import CppBackend
+            self.backend = CppBackend(cfg.game, chart, cfg.topology)
+        else:
+            self.backend = (MaterializedBackend(cfg.game) if cfg.topology == 'materialized'
+                            else ProceduralBackend(cfg.game, chart))
         self.game = game = self.backend.game
         self.rows = game.row_obs, game.row_rank
         self.legal = torch.from_numpy(game.legal[game.row_obs])
@@ -182,7 +189,8 @@ class ClosedLoop:
         if saved != self.cfg:
             allowed = (more_steps and self.cfg.steps > saved.steps
                        and dict(asdict(saved), steps=self.cfg.steps) == asdict(self.cfg))
-            switch = (switch_topology and saved.topology == 'materialized' and self.cfg.topology == 'procedural'
+            switch = (switch_topology and saved.topology != self.cfg.topology
+                      and {saved.topology, self.cfg.topology} <= set(TOPOLOGIES)
                       and dict(asdict(saved), topology=self.cfg.topology) == asdict(self.cfg))
             if not (allowed or switch):
                 raise ValueError('resume configuration differs')
@@ -219,7 +227,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--more-steps', action='store_true')
-    parser.add_argument('--topology', choices=('materialized', 'procedural'), default='materialized')
+    parser.add_argument('--topology', choices=TOPOLOGIES, default='materialized')
     parser.add_argument('--chart', type=Path)
     parser.add_argument('--switch-topology', action='store_true')
     parser.add_argument('--adam', choices=('fresh', 'persistent'), default='fresh')

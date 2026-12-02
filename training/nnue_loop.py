@@ -414,7 +414,11 @@ class NNUELoop(ClosedLoop):
     def __init__(self, cfg, setup, chart=None):
         super().__init__(cfg, chart)
         self.setup = setup
-        if cfg.game == 'ld6':
+        if cfg.topology.startswith('cpp-'):
+            # compiled public tables and exact targets (cpp/), bitwise equal to the Python benchmarks
+            from cpp_backend import CppBenchmark
+            self.game = CppBenchmark(cfg.game, chart, cfg.topology)
+        elif cfg.game == 'ld6':
             if cfg.topology != 'materialized':
                 raise NotImplementedError('three-headed LD6 is materialized (Q3) only for now')
             from ld6_benchmark import LD6Benchmark
@@ -767,7 +771,8 @@ def main():
     parser.add_argument('--playing-steps', type=int, default=128)
     parser.add_argument('--freeze-teacher', action='store_true')
     parser.add_argument('--fork', type=Path, help='checkpoint to fork (bitwise state, changed Setup)')
-    parser.add_argument('--topology', choices=('materialized', 'procedural'), default='materialized')
+    parser.add_argument('--topology', choices=('materialized', 'procedural', 'cpp-materialized', 'cpp-procedural'),
+                        default='materialized')
     parser.add_argument('--chart', type=Path, help='procedural topology: public chart of the game')
     parser.add_argument('--target', choices=('', 'average', 'current'), default='')
     parser.add_argument('--proposal', choices=('', 'exact', 'net', 'playing'), default='')

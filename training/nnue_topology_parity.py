@@ -56,7 +56,7 @@ def tensors(run):
     snap = getattr(run, 'snapshot', None)
     if snap is not None:
         t = snap.tensors(run.game)
-        out.update({f'target.{k}': v for k, v in t.items()})
+        out.update({f'target.{k}': v for k, v in t.items() if v is not None})   # None: absent for this belief model
         out['target.log_reach'] = torch.as_tensor(snap.log_reach) if hasattr(snap, 'log_reach') else torch.as_tensor(
             run.game.inputs(snap.sigma))
         out['target.perturbed_policy'] = torch.as_tensor(snap.sigma)          # perturbation probabilities applied
@@ -88,19 +88,20 @@ def saved_topology(checkpoint):
         return torch.load(s, weights_only=False)['cfg'].get('topology', 'materialized')
 
 
-def window(checkpoint, game, seed, setup, chart, fits, from_random=False):
+def window(checkpoint, game, seed, setup, chart, fits, from_random=False, other='procedural'):
     """Both copies restore the same checkpoint; the copy whose topology differs from the checkpoint's is a
-    cross-topology resume (materialized -> procedural or procedural -> materialized)."""
+    cross-topology resume (materialized -> procedural or procedural -> materialized). `other` selects the
+    compared topology ('procedural', or the compiled 'cpp-procedural' / 'cpp-materialized')."""
     runs = {}
     source = None if from_random else saved_topology(checkpoint)
-    for topology in ('materialized', 'procedural'):
+    for topology in ('materialized', other):
         cfg = Experiment(game, seed, 'sparse', 128, topology=topology, adam='persistent')
-        run = NNUELoop(cfg, setup, chart if topology == 'procedural' else None)
+        run = NNUELoop(cfg, setup, chart if topology != 'materialized' else None)
         if not from_random:
             run.restore(checkpoint, switch_topology=topology != source)
         runs[topology] = run
     report = []
-    m, p = runs['materialized'], runs['procedural']
+    m, p = runs['materialized'], runs[other]
     for k in range(fits):
         m.update()
         p.update()
