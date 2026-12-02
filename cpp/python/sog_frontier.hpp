@@ -41,6 +41,8 @@ public:
     LeducFrontier() : game_(LeducRules{}) {}
 
     void set_roots(const std::vector<std::uint64_t>& paths) {
+        visited_ = 0;
+        root_obs_ = -1;
         roots_.clear();
         for (auto path : paths) roots_.push_back(context(path));
         if (roots_.empty()) throw py::value_error("a public forest requires entry histories");
