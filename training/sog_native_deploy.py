@@ -1,0 +1,23 @@
+"""A single call deploys both seats through the C++ SoG controller. SPDX-License-Identifier: BSL-1.0."""
+
+from types import SimpleNamespace
+
+import numpy as np
+
+from negamix_cpp import LeducSoG
+
+
+class NativeSoG:
+    def __init__(self, network):
+        self.network = network
+        self.solver = LeducSoG()
+
+    def evaluate(self, budget, seed, *, record=False):
+        # Supply the established resolver seed streams in bulk. C++ consumes a
+        # seed only when the corresponding public resolve actually runs.
+        streams = [np.random.default_rng(np.random.SeedSequence((seed, hero))).integers(
+            2**30, size=self.solver.observations).tolist() for hero in (0, 1)] if budget else [[], []]
+        policy, work, trace = self.solver.evaluate(self.network, budget, streams, record)
+        if record:
+            return policy, SimpleNamespace(**work), trace
+        return policy, SimpleNamespace(**work)

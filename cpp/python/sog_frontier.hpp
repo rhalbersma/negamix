@@ -2,7 +2,6 @@
 #pragma once
 
 #include <algorithm>
-#include <limits>
 #include <vector>
 
 #include <pybind11/numpy.h>
@@ -10,7 +9,7 @@
 
 #include "negamix/games/leduc.hpp"
 #include "negamix/public_frontier.hpp"
-#include "negamix/numeric.hpp"
+#include "negamix/sog_steps.hpp"
 
 namespace negamix::python {
 namespace py = pybind11;
@@ -134,31 +133,7 @@ public:
         auto* r = regret.mutable_data();
         auto* av = average.mutable_data();
         const auto* value = q.data();
-        int updated = 0;
-        for (py::ssize_t row = 0; row < rows; ++row) {
-            if (game_.seats()[row] != seat || representatives_[row] < 0.) continue;
-            const auto n = game_.counts()[row];
-            const auto offset = row * width;
-            double baseline = 0.;
-            const double scale = weight * representatives_[row];
-            for (std::int64_t a = 0; a < n; ++a) {
-                const auto k = offset + a;
-                baseline += p[k] * value[k];
-                av[k] += scale * p[k];
-            }
-            double sum = 0.;
-            for (std::int64_t a = 0; a < n; ++a) {
-                const auto k = offset + a;
-                const double gain = value[k] - baseline;
-                r[k] = std::max(0., retain * r[k] + gain);
-                p[k] = std::max(0., forecast * r[k] + gain);
-                sum += p[k];
-            }
-            for (std::int64_t a = 0; a < n; ++a)
-                p[offset + a] = sum > 0. ? p[offset + a] / sum : 1. / static_cast<double>(n);
-            updated += static_cast<int>(n);
-        }
-        return updated;
+        return sog_advance(game_, representatives_, seat, retain, forecast, weight, value, p, r, av);
     }
 
     std::pair<int, int> grow(const py::function& random, Array<double> entry, Array<bool> active,
@@ -178,56 +153,9 @@ public:
         const auto* values = q.data();
         const auto* m = mass.data();
         auto draw = [&]() { return random().cast<double>(); };
-        const auto sample = [&](const double* probabilities, std::size_t n, double total) {
-            double z = draw() * total;
-            std::size_t j = 0;
-            while (j + 1 < n && z >= probabilities[j]) z -= probabilities[j++];
-            return j;
-        };
-        std::vector<double> joint(roots_.size());
-        for (std::size_t i = 0; i < roots_.size(); ++i)
-            joint[i] = roots_[i].chance * entry.data()[i * 2] * entry.data()[i * 2 + 1];
-        const double total = pairwise_sum(joint.data(), joint.size());
-        if (total <= 0.) return {0, -1};
-        auto ctx = roots_[sample(joint.data(), joint.size(), total)];
-        int work = 1;
-        while (LeducRules::actor(ctx.state) != terminal_actor) {
-            const int actor = LeducRules::actor(ctx.state);
-            const int o = game_.observation(ctx);
-            if (actor >= 0 && !flags[o]) {
-                flags[o] = true;
-                return {work, o};
-            }
-            EdgeBuffer<LeducRules> edges;
-            game_.expand(ctx, edges);
-            const auto n = edges.size();
-            const auto info = actor >= 0 ? game_.info(ctx) : -1;
-            std::size_t a;
-            if (actor == chance_actor) {
-                std::array<double, LeducRules::max_edges> chances;
-                for (std::size_t k = 0; k < n; ++k)
-                    chances[k] = game_.child(ctx, static_cast<int>(k), edges[k], actor, info).chance;
-                a = sample(chances.data(), n, ctx.chance);
-            } else {
-                const auto offset = info * width;
-                if (draw() < .5) {
-                    double best = -std::numeric_limits<double>::infinity();
-                    const double scale = exploration * std::sqrt(pairwise_sum(counts + offset, n) + 1.);
-                    a = 0;
-                    for (std::size_t k = 0; k < n; ++k) {
-                        const double value = m[info] > 0. ? values[offset + k] / m[info] : 0.;
-                        const double offer = value + scale * u[offset + k] / (1. + counts[offset + k]);
-                        if (offer > best) { best = offer; a = k; }
-                    }
-                } else {
-                    a = sample(p + offset, n, 1.);
-                }
-                counts[offset + a] += 1.;
-            }
-            ctx = game_.child(ctx, static_cast<int>(a), edges[a], actor, info);
-            ++work;
-        }
-        return {work, -1};
+        return sog_grow(game_, std::span<const Ctx>(roots_),
+                        [&](std::size_t k, int seat) { return entry.data()[2*k + seat]; },
+                        flags, p, u, values, m, counts, exploration, draw);
     }
 
 
