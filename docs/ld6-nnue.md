@@ -13,7 +13,7 @@ Exploitability is exact, in LD6 native payoff units (win/loss = ±1), and always
 - **Chance compatibility** factorizes exactly, so the joint public belief is the product B = b0 ⊗ b1.
 - **Network input:** the strategic layer reads [h, r0, r1] (`--belief-input factors`). The dense joint is reconstructible from C and the factors in every game; Leduc and Kuhn keep it as the frozen reference inductive bias.
 - **Belief loss:** the exact decomposition KL(B_t ‖ B_p) = KL(b0_t ‖ b0_p) + KL(b1_t ‖ b1_p), summed. Training stores only the [N, 2, T] factors, so no T² tensor exists in training. The joint is formed lazily for diagnostics only.
-- **Parity:** dense versus factorized loss and gradients agree to 1e-10 relative on the loss and 1e-8 on every parameter gradient (`test_ld6_nnue`).
+- **Parity:** dense versus factorized loss and gradients agree to 1e-10 relative on the loss and 1e-8 on every parameter gradient (`test_ld6_nnue`). This holds at random initialization, on trained Leduc weights and on the trained LD6 phase E checkpoint.
 
 **Cost per fit** (128 steps):
 

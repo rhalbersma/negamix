@@ -89,6 +89,36 @@ class LD6Beliefs(unittest.TestCase):
         for n in ga:
             torch.testing.assert_close(ga[n], gb[n], rtol=1e-8, atol=1e-12, msg=n)
 
+    def test_dense_and_factorized_parity_on_trained_ld6_checkpoint(self):
+        """Trained LD6 phase E weights (factor input): the dense joint KL and the factor-KL decomposition give the same
+        loss and parameter gradients on the targets of the checkpoint's own deployed policy."""
+        g = self.g
+        path = ROOT/'results/ld6-nnue/E-quantal/ld6-0/checkpoint.pt.gz'
+        with gzip.open(path, 'rb') as s:
+            weights = torch.load(s, weights_only=False)['playing']
+        dense = NegamixNNUE(len(g.features.vocabulary), g.channels, g.width, joint_input=False).double()
+        fact = NegamixNNUE(len(g.features.vocabulary), g.channels, g.width, joint_input=False,
+                           independent_chance=True).double()
+        dense.load_state_dict(weights)
+        fact.load_state_dict(weights)
+        with torch.no_grad():
+            tens0 = dict(Targets(g, random_policy(g, 4)).tensors(g), features=g.features)
+            out = fact(tens0['features'], tens0['compatibility'], tens0['type_mask'], tens0['legal'], need_joint=False)
+            policy = out['policy']
+        rows = policy[g.row_obs, g.seat[g.row_obs], g.row_rank].numpy()
+        legal = g.legal[g.row_obs][:, :rows.shape[1]]
+        rows = np.where(legal, rows, 0.)
+        rows /= rows.sum(1, keepdims=True)
+        t = Targets(g, rows)
+        tens = dict(t.tensors(g), features=g.features)
+        la, ta, ga = loss_and_grads(dense, tens, torch.from_numpy(g.chance), torch.from_numpy(t.joint))
+        lb, tb, gb = loss_and_grads(fact, tens, tens['compatibility'], None, target_factors=tens['belief_factors'])
+        torch.testing.assert_close(la, lb, rtol=1e-10, atol=1e-13)
+        for k in ta:
+            torch.testing.assert_close(ta[k], tb[k], rtol=1e-10, atol=1e-13)
+        for n in ga:
+            torch.testing.assert_close(ga[n], gb[n], rtol=1e-8, atol=1e-12, msg=n)
+
     def test_dense_and_factorized_gradient_parity_on_trained_weights(self):
         """Trained Leduc reference weights (dense joint input), with an independent compatibility built from the
         Leduc compatibility's marginals: the joint formed densely or as a product gives the same loss/gradient."""
