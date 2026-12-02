@@ -1,8 +1,0 @@
-{
- "milestone": "frozen exhaustive reference: three-headed NegamixNNUE, phase D, six games",
- "status": "frozen",
- "configuration": {"network": "NegamixNNUE (belief, value, policy)", "recipe": "equal (1,1,1)", "optimizer": "predictive DCFR+ (external), batch 17", "fitting": "persistent Adam, 128-step sparse", "phase": "D (separate policy-only proposal network; learned beliefs; realization-average targets)", "fits": 1024, "leduc": "uniform tremble eps=1e-4 (perturbed game)"},
- "worst32": {"pennies": [4.39e-7, 2.94e-7], "rps": [2.28e-7, 4.21e-7], "perturbed": [6.24e-7, 2.64e-8], "kuhn": [7.45e-7, 5.06e-7], "kuhn13": [1.23e-7, 1.30e-7], "leduc_mBB": [0.43, 0.37]},
- "topology_parity": "bitwise, bounded 16-fit windows, both directions (32 windows in #64, 8 quantal windows in #66)",
- "not_included": "phase E (fails KP3; RPS* seed 0 marginal); untrembled Leduc convergence"
-}

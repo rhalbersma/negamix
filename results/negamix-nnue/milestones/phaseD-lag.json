@@ -1,7 +1,0 @@
-{
- "milestone": "D1-D3 fitting-lag isolation: the phase-D lag is neural fitting work, not teacher motion",
- "status": "passed",
- "scope": "Leduc, eps=1e-4 trembled targets and deployment, separate policy-only proposal network, seeds 0/42; forks of the trembled phase-D checkpoints at fit 256 with all strategic arrays, networks and persistent Adam moments",
- "evidence": "lag-isolation.json: at matched Adam steps (49,152 and 65,536) D1/D2/D3 agree within ~10%; doubling steps at matched rounds 0.39->0.29 and 0.35->0.27 mBB; all hold 1 mBB in all three contexts from ~fit 384; off-path max single-state contribution <= 0.008 mBB",
- "not_claimed": ["autonomous learning (phase E)", "convergence of the untrembled game"]
-}

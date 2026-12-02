@@ -1,4 +1,0 @@
-# SPDX-License-Identifier: BSL-1.0
-@PACKAGE_INIT@
-include("${CMAKE_CURRENT_LIST_DIR}/negamixTargets.cmake")
-check_required_components(negamix)
