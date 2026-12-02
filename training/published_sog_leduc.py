@@ -105,7 +105,7 @@ def grow(p, prior, roots, entry, q, mass, obs, flags, counts, tree, exploration)
 def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags,
              prior, uniform, leaves, root_is_gadget, hero, cap, mix, iterations,
              grow_tree, exploration, seed, public_counts, model, use_model, record, public_rows, local_rows,
-             optimizer, average_exponent, regret_exponent):
+             optimizer, average_exponent, regret_exponent, trace_allocation):
     np.random.seed(seed)
     children, actors, info, chance = tree[:4]
     n_actions, seats = tree[-3], tree[-2]
@@ -131,6 +131,7 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
     total_weight = 0.
     action_updates = 0
     backup_passes = 0
+    allocation = np.full(iterations if trace_allocation else 0, -1, dtype=np.int64)
     predictive = optimizer == 2
     phases = 1 if optimizer == 0 else 2
     for t in range(1, iterations+1):
@@ -198,8 +199,14 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
         if t == iterations:
             readout_flags = flags.copy()
         if grow_tree:
+            if trace_allocation:
+                before = flags.copy()
             expansion_visits += grow(avg, prior, roots, expansion_entry, expansion_q,
                                      expansion_mass, observation, flags, counts, tree, exploration)
+            if trace_allocation:
+                for o in range(len(flags)):
+                    if flags[o] and not before[o]:
+                        allocation[t-1] = o
     if root_is_gadget:
         follow = average_rows(average_follow, follow, np.full(3, 2))
     entry = follow_reach(base, roots, hands, hero if root_is_gadget else -1, follow, mix)
@@ -210,7 +217,7 @@ def gt_solve(tree, observation, hands, representative, roots, nodes, base, flags
     final, _, _ = prefix_backup(avg, nodes, reach, reached, readout_flags, observation, tree, final_leaves)
     return (avg, final, reach, reached, visits+2*reached.sum(), scans+2*len(nodes),
             expansion_visits, boundary_queries+readout_queries, query_chosen, query_ranges,
-            cap_sum/total_weight, action_updates, backup_passes)
+            cap_sum/total_weight, action_updates, backup_passes, allocation)
 
 
 @dataclass
@@ -253,7 +260,7 @@ class StudentOfGames:
         self.optimizer = OPTIMIZERS[optimizer]
         self.average_exponent = PREDICTIVE.gamma if self.optimizer == 2 else 1
 
-    def solve(self, observation, base, cap, hero, simulations, seed, *, growing=True, record=False):
+    def solve(self, observation, base, cap, hero, simulations, seed, *, growing=True, record=False, trace_allocation=False):
         c = self.chart
         public = np.zeros(len(c.nodes), dtype=bool)
         public[observation] = True
@@ -264,7 +271,7 @@ class StudentOfGames:
                         c.uniform, self.leaves, cap is not None, hero,
                         np.zeros(3) if cap is None else cap, self.mix, simulations, growing,
                         self.exploration, seed, self.public_counts, self.model, self.use_model, record, c.nodes, c.local_rows[observation],
-                        self.optimizer, self.average_exponent, PREDICTIVE.alpha)
+                        self.optimizer, self.average_exponent, PREDICTIVE.alpha, trace_allocation)
 
     def handoff(self, out, child, hero):
         chart, foe = self.chart, 1-hero
