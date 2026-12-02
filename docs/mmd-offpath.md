@@ -468,6 +468,22 @@ The beliefs at s describe who is there under the current play. The deterrent mus
 
 ## Selective normalization (follow-up)
 
+> **Erratum: magnet initialization for the random start.** Found during the Machiavellian audit (rhalbersma/negamix#84); the frozen head 5878fb3 and its results are unchanged.
+>
+> **The discrepancy.** `training/mmd_selective.py` sets the magnet to the current policy at the start of every magnet epoch, *including t = 0*. The native copy-magnet rule (`MagnetRule::copy` in `cpp/include/negamix/mmd.hpp`), used in stages 1–5, keeps the initial magnet until the first copy at t = K = 167. For the uniform start these coincide: the initial policy is uniform. For the seeded random start (`random1`) they do not: during the first epoch, the selective runner regularizes towards the random initial policy instead of the uniform magnet.
+>
+> **Affected numbers.** The random-start runs in this section are therefore not the same runs as stage 5's random-start runs.
+> - **Experiment 1 unnormalized random1 baselines:** dil-euc 9.9e-5 here against 2.67e-4 in stage 5; dil-ent 1.38e-2 here against 2.12e-3.
+> - **Experiment 2 "Robustness from the random start"** (`2r`) compares against the 9.9e-5 baseline of this runner.
+> - Do not compare random-start numbers in this section with stage 5, or with any native-runner random-start result.
+>
+> **Not affected:**
+> - every uniform-start result;
+> - all stage 1–5 and LD6 results;
+> - the comparisons *within* this section, since every random-start arm here uses the same runner and the same magnet convention.
+>
+> **No conclusion changes.** In particular, the β = 0.25 Euclidean improvement is established on the uniform start, and holds from this runner's random start against this runner's own baseline.
+
 **Question.** Can counterfactual normalization be applied selectively, so that it repairs the reach-starved obs-53 deterrent without the disadvantages of global normalization (no overall speed-up, occasional instability)?
 
 **How normalization is applied.** It acts only through the per-information-set weights w_I of the dilated mirror map, ψ_w(x) = Σ_I w_I x_p(I) d(π_I). The sequence-form utility gradient is never changed, and feasibility and the original game are untouched.
