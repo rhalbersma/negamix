@@ -158,6 +158,7 @@ public:
 
     double seat_update(int seat) {
         const auto batch = prepare(table_.view().current, seat);
+        if constexpr (requires { evaluator_.set_round(rounds_); }) evaluator_.set_round(rounds_);
         if (!batch.empty()) {
             evaluator_.evaluate(batch, responses_, work_);
             if constexpr (requires { evaluator_.accumulate(batch, seat, rounds_); }) evaluator_.accumulate(batch, seat, rounds_);

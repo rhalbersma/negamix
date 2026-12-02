@@ -110,6 +110,12 @@ py::dict work_dict(const Work& w) {
     d["provisional_accepted"] = w.provisional_accepted;
     d["provisional_histories"] = w.provisional_histories;
     d["provisional_wasted"] = w.provisional_wasted;
+    d["adaptive_checks"] = w.adaptive_checks;
+    d["early_accepted"] = w.early_accepted;
+    d["tremble_checks"] = w.tremble_checks;
+    d["tremble_rejections"] = w.tremble_rejections;
+    d["accepted_error"] = w.accepted_error;
+    d["residual_error"] = w.residual_error;
     d["nested_gap_max"] = w.nested_gap_max;
     d["nested_gap_mean"] = w.nested_solves > w.nested_unreached
                                ? w.nested_gap_sum / static_cast<double>(w.nested_solves - w.nested_unreached)
@@ -139,6 +145,7 @@ struct AnySearch {
     virtual std::int64_t rounds() = 0;
     virtual const void* game_id() = 0;
     virtual py::list boundary_values(const Array& p, int seat) = 0;
+    virtual py::list last_evaluations() = 0;
 };
 
 template <GameRules R, bool M, class E>
@@ -354,6 +361,38 @@ struct SearchImpl final : AnySearch {
     std::int64_t rounds() override { return solver.rounds(); }
     const void* game_id() override { return &data->game; }
 
+    // The evaluations used by the last seat update (call before stitching): ranges, masses, values used and, for
+    // adaptive nested boundaries, how each was obtained.
+    py::list last_evaluations() override {
+        py::list out;
+        const auto& boundary = solver.forest().boundary();
+        for (std::size_t b = 0; b < boundary.size(); ++b) {
+            py::dict d;
+            d["observation"] = boundary[b].observation;
+            for (int s = 0; s < 2; ++s) {
+                const auto o = solver.type_offset(s, b);
+                const auto t = static_cast<py::ssize_t>(boundary[b].types[s]);
+                d[s == 0 ? "range0" : "range1"] = numpy(solver.ranges(s).data() + o, {t});
+                d[s == 0 ? "mass0" : "mass1"] = numpy(solver.masses(s).data() + o, {t});
+                d[s == 0 ? "values0" : "values1"] = numpy(solver.values(s).data() + o, {t});
+            }
+            if constexpr (std::is_same_v<E, NestedEquilibrium<R, M>>) {
+                const auto& r = solver.evaluator().record(b);
+                d["mode"] = r.mode;
+                d["iterations"] = r.iterations;
+                d["gap"] = r.gap;
+                d["trembled"] = r.trembled;
+                d["signal"] = r.signal;
+                d["initial"] = r.initial;
+                d["tried_reuse"] = r.tried_reuse;
+                d["joint"] = r.joint;
+                d["solution_gap"] = solver.evaluator().solver(b).gap();
+            }
+            out.append(d);
+        }
+        return out;
+    }
+
     // Evaluator output at local policy p for seat's request (both seats' typed values, or history values).
     py::list boundary_values(const Array& p, int seat) override {
         const auto pl = local(checked(data->game, p, "policy"));
@@ -387,6 +426,25 @@ struct SearchImpl final : AnySearch {
     }
 };
 
+void apply_adaptive(SearchConfig& cfg, const py::dict& d) {
+    for (auto item : d) {
+        const auto key = item.first.cast<std::string>();
+        auto v = item.second;
+        if (key == "rule") cfg.budget_rule = v.cast<int>();
+        else if (key == "low") cfg.budget_low = v.cast<int>();
+        else if (key == "high") cfg.budget_high = v.cast<int>();
+        else if (key == "check") cfg.budget_check = v.cast<int>();
+        else if (key == "reuse") cfg.try_reuse = v.cast<bool>();
+        else if (key == "threshold") cfg.signal_threshold = v.cast<double>();
+        else if (key == "tolerance") cfg.accept_tolerance = v.cast<double>();
+        else if (key == "power") cfg.tolerance_power = v.cast<double>();
+        else if (key == "budget") cfg.error_budget = v.cast<double>();
+        else if (key == "tremble") cfg.tremble = v.cast<double>();
+        else if (key == "tremble_tolerance") cfg.tremble_tolerance = v.cast<double>();
+        else throw std::invalid_argument("unknown adaptive setting " + key);
+    }
+}
+
 template <GameRules R, bool M>
 std::unique_ptr<AnySearch> make_search(std::shared_ptr<GameData<R>> g, Horizon h, std::vector<double> bp,
                                        const std::string& boundary, SearchConfig cfg) {
@@ -410,10 +468,11 @@ class Search {
 public:
     Search(const std::string& name, const std::string& topology, const py::object& horizon, const std::string& boundary,
            const std::optional<Array>& blueprint, int nested_iterations, double nested_tolerance, int nested_check,
-           bool nested_cache, double provisional_tolerance) {
+           bool nested_cache, double provisional_tolerance, const std::optional<py::dict>& adaptive) {
         if (topology != "procedural" && topology != "materialized")
             throw std::invalid_argument("topology must be procedural or materialized");
         SearchConfig cfg{nested_iterations, nested_tolerance, nested_check, nested_cache, provisional_tolerance};
+        if (adaptive) apply_adaptive(cfg, *adaptive);
         impl_ = std::visit(
             [&](const auto& g) {
                 using R = typename std::decay_t<decltype(*g)>::Rules;
@@ -441,11 +500,11 @@ PYBIND11_MODULE(negamix_search, m) {
 
     py::class_<Search>(m, "Search")
         .def(py::init<const std::string&, const std::string&, const py::object&, const std::string&,
-                      const std::optional<Array>&, int, double, int, bool, double>(),
+                      const std::optional<Array>&, int, double, int, bool, double, const std::optional<py::dict>&>(),
              py::arg("game"), py::arg("topology") = "procedural", py::arg("horizon") = "full",
              py::arg("boundary") = "profile", py::arg("blueprint") = py::none(), py::arg("nested_iterations") = 256,
              py::arg("nested_tolerance") = 0., py::arg("nested_check") = 0, py::arg("nested_cache") = true,
-             py::arg("provisional_tolerance") = 0.)
+             py::arg("provisional_tolerance") = 0., py::arg("adaptive") = py::none())
         .def("advance", [](Search& s, std::int64_t n) { s.impl().advance(n); })
         .def("begin_round", [](Search& s) { s.impl().begin_round(); })
         .def("prepare", [](Search& s, int seat) { return s.impl().prepare(seat); })
@@ -467,6 +526,7 @@ PYBIND11_MODULE(negamix_search, m) {
         .def("memory", [](Search& s) { return s.impl().memory(); })
         .def("info", [](Search& s) { return s.impl().info(); })
         .def("boundary_values", [](Search& s, const Array& p, int seat) { return s.impl().boundary_values(p, seat); })
+        .def("last_evaluations", [](Search& s) { return s.impl().last_evaluations(); })
         .def_property_readonly("rounds", [](Search& s) { return s.impl().rounds(); });
 
     m.def("game_info", [](const std::string& name) {
@@ -643,6 +703,39 @@ PYBIND11_MODULE(negamix_search, m) {
             },
             game_named(name));
     });
+    // S4b control: solve at ranges (a0, a1), then re-evaluate that solution at (b0, b1) (the reuse path): gap, trembled
+    // gap and typed values of the reused continuation.
+    m.def(
+        "reuse_probe",
+        [](const std::string& name, const py::object& horizon, std::int32_t observation, const Array& a0, const Array& a1,
+           const Array& b0, const Array& b1, int iterations, double tremble) {
+            return std::visit(
+                [&](const auto& g) -> py::dict {
+                    using R = typename std::decay_t<decltype(*g)>::Rules;
+                    auto prefix = Forest<R>::prefix(g->game, parse_horizon(g->game, horizon));
+                    std::size_t b = 0;
+                    while (b < prefix.boundary().size() && prefix.boundary()[b].observation != observation) ++b;
+                    if (b == prefix.boundary().size()) throw std::invalid_argument("observation is not a boundary state");
+                    ContinuationSolver<R, false> solver(prefix, b);
+                    SearchConfig cfg{iterations, 0., 0, false};
+                    Work work;
+                    solver.solve(a0.data(), a1.data(), cfg, work);
+                    py::dict d;
+                    d["solve_gap"] = solver.gap();
+                    d["solve_values0"] = solver.values(0);
+                    solver.provisional(b0.data(), b1.data(), work);
+                    d["reuse_gap"] = solver.gap();
+                    d["reuse_values0"] = solver.values(0);
+                    d["reuse_values1"] = solver.values(1);
+                    d["reuse_mass0"] = solver.mass(0);
+                    d["trembled_gap"] = tremble != 0. ? solver.trembled_gap(tremble, work) : std::numeric_limits<double>::quiet_NaN();
+                    d["channels0"] = prefix.boundary()[b].channel_of_type[0];
+                    return d;
+                },
+                game_named(name));
+        },
+        py::arg("game"), py::arg("horizon"), py::arg("observation"), py::arg("a0"), py::arg("a1"), py::arg("b0"),
+        py::arg("b1"), py::arg("iterations") = 256, py::arg("tremble") = 0.);
     // Nested solve of one boundary state's continuation at given ranges (zero-range probes, LP comparisons).
     m.def(
         "nested_solve",

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 out=${1:?pass an output directory}
-track=${2:?pass b, c, deepen, d, timing, zero, all, s2, s3 or s3c}
+track=${2:?pass b, c, deepen, d, timing, zero, all, s2, s3, s3c or s4}
 python=${PYTHON:-python}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=training
 mkdir -p "$out/raw"
@@ -149,6 +149,44 @@ s3c() {
     out=$base
 }
 
+s4() {
+    # S4: adaptive continuation budgets and acceptance (docs/native-search.md S4). Output under s4/.
+    local base=$out
+    out=$base/s4
+    mkdir -p "$out/raw"
+    local leduc=(--game leduc --boundary nested --rounds 1024 --forced)
+    for d in round d2 d4; do
+        run "leduc-$d-always" --horizon "$d" "${leduc[@]}"
+        run "leduc-$d-s3c-reuse1e-2" --horizon "$d" "${leduc[@]}" --provisional-tolerance 1e-2
+        run "leduc-$d-s3c-continue1e-3" --horizon "$d" "${leduc[@]}" --nested-tolerance 1e-3 --nested-check 16
+        run "leduc-$d-fixed16-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "tolerance": 1e-2}'
+        run "leduc-$d-fixed16-t1e-3" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "tolerance": 1e-3}'
+        run "leduc-$d-fixed64-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 64, "tolerance": 1e-2}'
+        run "leduc-$d-fresh16-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "reuse": false, "tolerance": 1e-2}'
+        run "leduc-$d-previous-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 1, "low": 16, "tolerance": 1e-2}'
+        run "leduc-$d-range-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 2, "low": 16, "high": 64, "threshold": 0.1, "tolerance": 1e-2}'
+        run "leduc-$d-surprise-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 3, "low": 16, "high": 64, "threshold": 0.08, "tolerance": 1e-2}'
+        run "leduc-$d-suspense-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 4, "low": 16, "high": 64, "threshold": 4.5, "tolerance": 1e-2}'
+        run "leduc-$d-fragility-t1e-2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 5, "low": 16, "high": 64, "threshold": 0.1, "tolerance": 1e-2}'
+        run "leduc-$d-decreasing" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "tolerance": 0.1, "power": 0.5}'
+        run "leduc-$d-budget2" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "tolerance": 1e-2, "budget": 2.0}'
+        run "leduc-$d-typed" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "tolerance": 1e-2, "tremble": 0.01, "tremble_tolerance": 1e-3}'
+        run "leduc-$d-typed-decreasing" --horizon "$d" "${leduc[@]}" --adaptive '{"rule": 0, "low": 16, "tolerance": 0.1, "power": 0.5, "tremble": 0.01, "tremble_tolerance": 1e-3}'
+    done
+    run leduc-full --game leduc --horizon full --rounds 1024
+    local ld6=(--game ld6 --horizon d4 --boundary nested --nested-iterations 32 --rounds 32 --forced)
+    run ld6-d4-always "${ld6[@]}"
+    run ld6-d4-s3c-reuse1e-2 "${ld6[@]}" --provisional-tolerance 1e-2
+    run ld6-d4-s3c-continue1e-3 "${ld6[@]}" --nested-tolerance 1e-3 --nested-check 4
+    run ld6-d4-fixed4-t1e-2 "${ld6[@]}" --adaptive '{"rule": 0, "low": 4, "check": 4, "tolerance": 1e-2}'
+    run ld6-d4-fragility-t1e-2 "${ld6[@]}" --adaptive '{"rule": 5, "low": 4, "high": 16, "check": 4, "threshold": 0.1, "tolerance": 1e-2}'
+    run ld6-d4-decreasing "${ld6[@]}" --adaptive '{"rule": 0, "low": 4, "check": 4, "tolerance": 0.1, "power": 0.5}'
+    run ld6-d4-typed "${ld6[@]}" --adaptive '{"rule": 0, "low": 4, "check": 4, "tolerance": 1e-2, "tremble": 0.01, "tremble_tolerance": 1e-3}'
+    run ld6-full --game ld6 --horizon full --rounds 256
+    [ -e "$out/typed-errors.json" ] || "$python" training/typed_error_audit.py --output "$out/typed-errors.json"
+    out=$base
+}
+
 s3() {
     # S3: oracle-guided unbalanced trees (S3a) and corrective re-search with explicit state handling (S3c).
     local dir=$out/s2s3/s3
@@ -204,6 +242,7 @@ timing) timing ;;
 s2) s2 ;;
 s3) s3 ;;
 s3c) s3c ;;
+s4) s4 ;;
 zero) zero ;;
 all) stage_b; stage_c; deepen; stage_d; timing; zero ;;
 *) echo "Unknown track: $track" >&2; exit 2 ;;

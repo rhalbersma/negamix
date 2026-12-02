@@ -37,6 +37,7 @@
 #include <optional>
 #include <span>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 #include "../numeric.hpp"
@@ -77,6 +78,12 @@ struct Work {
     std::uint64_t provisional_accepted = 0;     // ... and used because its conditional gap was <= tolerance
     std::uint64_t provisional_histories = 0;    // history visits of all provisional evaluations
     std::uint64_t provisional_wasted = 0;       // ... of the rejected ones (followed by a corrective re-solve)
+    std::uint64_t adaptive_checks = 0;          // S4 acceptance checks inside fresh solves (gap evaluations)
+    std::uint64_t early_accepted = 0;           // S4 fresh solves accepted before the iteration maximum
+    std::uint64_t tremble_checks = 0;           // S4 typed (trembled-range) checks
+    std::uint64_t tremble_rejections = 0;       // ... that rejected a ranged-acceptable evaluation
+    double accepted_error = 0.;                 // S4 sum of gap x joint mass over accepted (reused or early) evaluations
+    double residual_error = 0.;                 // S4 sum of gap x joint mass over evaluations run to the maximum
     double nested_gap_max = 0.;               // max conditional saddle gap of reached solves
     double nested_gap_sum = 0.;
     double nested_gap_last = 0.;
@@ -101,6 +108,12 @@ struct Work {
         provisional_accepted += o.provisional_accepted;
         provisional_histories += o.provisional_histories;
         provisional_wasted += o.provisional_wasted;
+        adaptive_checks += o.adaptive_checks;
+        early_accepted += o.early_accepted;
+        tremble_checks += o.tremble_checks;
+        tremble_rejections += o.tremble_rejections;
+        accepted_error += o.accepted_error;
+        residual_error += o.residual_error;
         nested_gap_max = std::max(nested_gap_max, o.nested_gap_max);
         nested_gap_sum += o.nested_gap_sum;
         nested_gap_last = o.nested_gap_last;
@@ -117,7 +130,9 @@ inline std::vector<double> save_work(const Work& w) {
             static_cast<double>(w.nested_rows_updated), static_cast<double>(w.nested_unreached), w.nested_gap_max,
             w.nested_gap_sum, w.nested_gap_last, static_cast<double>(w.provisional_evaluations),
             static_cast<double>(w.provisional_accepted), static_cast<double>(w.provisional_histories),
-            static_cast<double>(w.provisional_wasted)};
+            static_cast<double>(w.provisional_wasted), static_cast<double>(w.adaptive_checks),
+            static_cast<double>(w.early_accepted), static_cast<double>(w.tremble_checks),
+            static_cast<double>(w.tremble_rejections), w.accepted_error, w.residual_error};
 }
 inline Work load_work(const double* v) {
     Work w;
@@ -130,9 +145,11 @@ inline Work load_work(const double* v) {
     w.nested_gap_sum = v[16]; w.nested_gap_last = v[17];
     w.provisional_evaluations = u(v[18]); w.provisional_accepted = u(v[19]); w.provisional_histories = u(v[20]);
     w.provisional_wasted = u(v[21]);
+    w.adaptive_checks = u(v[22]); w.early_accepted = u(v[23]); w.tremble_checks = u(v[24]);
+    w.tremble_rejections = u(v[25]); w.accepted_error = v[26]; w.residual_error = v[27];
     return w;
 }
-inline constexpr std::size_t work_size = 22;
+inline constexpr std::size_t work_size = 28;
 
 struct SearchConfig {
     int nested_iterations = 256;   // nested PDCFR+ iterations per solve (maximum with a tolerance)
@@ -144,6 +161,25 @@ struct SearchConfig {
     // gap is the criterion: <= tolerance accepts it, otherwise a corrective fresh solve replaces it. The seat update
     // then commits with whichever evaluation was used (exact for the committed trajectory given that evaluation).
     double provisional_tolerance = 0.;
+
+    // S4 adaptive continuation budgets (active when budget_rule >= 0). Per boundary state and update a rule picks
+    // whether to try reusing the previous continuation and the initial budget n0 of a fresh solve; the fresh solve then
+    // continues in chunks of budget_check iterations while the acceptance test fails, up to nested_iterations. The
+    // acceptance test is exact: ranged conditional saddle gap <= tau_t = accept_tolerance * t^-tolerance_power (t the
+    // outer round), optionally the trembled-range gap <= tremble_tolerance, and, with an error budget, tau_t = 0 once
+    // the accepted error (sum of gap x joint mass) reaches error_budget. tau_t <= 0 never accepts. The update commits
+    // only after this (corrective re-search precedes the commit).
+    int budget_rule = -1;          // -1 off; 0 fixed; 1 previous gap; 2 range change; 3 surprise; 4 suspense; 5 fragility
+    int budget_low = 16;           // initial budget when the signal is calm
+    int budget_high = 256;         // initial budget otherwise
+    int budget_check = 16;         // continuation chunk
+    bool try_reuse = true;         // rule 0: attempt reuse of the previous continuation
+    double signal_threshold = 0.;  // rules 2-5: calm iff signal <= threshold
+    double accept_tolerance = 0.;
+    double tolerance_power = 0.;
+    double error_budget = 0.;      // 0: none
+    double tremble = 0.;           // typed criterion: floor e > 0 for positive ranges (e < 0: uniform tremble; 0: off)
+    double tremble_tolerance = 0.;
 };
 
 // A boundary evaluator: one batched call per seat update.
@@ -304,6 +340,45 @@ public:
     }
 
     bool has_solution() const noexcept { return iterations_ > 0; }
+    bool accepted_early() const noexcept { return accepted_early_; }
+    std::uint64_t take_checks() noexcept { return std::exchange(checks_, 0); }
+    double value() const noexcept { return value_; }      // seat-0 best-response value per unit joint mass
+    double suspense() const noexcept { return suspense_; }  // max spread of typed values over types with mass
+
+    // Typed criterion: the ranged gap of the current policy at floored ranges, leaving every stored output unchanged.
+    // Ranges are rescaled to a maximum of 1; with e > 0 every type with positive range is lifted to at least e (zero-range
+    // types stay at zero: their limit has no direction, S1); with e < 0 every type is trembled to (1 - |e|) x + |e|
+    // (uniform tremble, kept as the failed variant: symmetric absent types cancel, see docs S4b).
+    double trembled_gap(double e, Work& work) {
+        const BoundaryState& b = *state_;
+        auto saved_entry = entry_;
+        std::vector<double> saved_range[2] = {range_[0], range_[1]};
+        std::vector<double> saved_best[2] = {best_[0], best_[1]};
+        std::vector<double> saved_mass[2] = {mass_[0], mass_[1]};
+        std::vector<double> saved_values[2] = {values_[0], values_[1]};
+        const double saved_gap = gap_, saved_value = value_, saved_suspense = suspense_;
+        for (int s = 0; s < 2; ++s) {
+            for (auto& x : range_[s]) x = e > 0. ? (x > 0. ? std::max(x, e) : 0.) : (1. + e) * x - e;
+            for (std::size_t h = 0; h < b.histories(); ++h)
+                entry_[2 * h + static_cast<std::size_t>(s)] = range_[s][static_cast<std::size_t>(b.history_type[s][h])];
+        }
+        const std::uint64_t before = backup_.visits();
+        evaluate_policy();
+        work.nested_histories += backup_.visits() - before;
+        ++work.tremble_checks;
+        const double g = gap_;
+        entry_ = std::move(saved_entry);
+        for (int s = 0; s < 2; ++s) {
+            range_[s] = std::move(saved_range[s]);
+            best_[s] = std::move(saved_best[s]);
+            mass_[s] = std::move(saved_mass[s]);
+            values_[s] = std::move(saved_values[s]);
+        }
+        gap_ = saved_gap;
+        value_ = saved_value;
+        suspense_ = saved_suspense;
+        return g;
+    }
 
     // Provisional evaluation: the previous continuation policy, typed best responses and gap at new ranges.
     double provisional(const double* x0, const double* x1, Work& work) {
@@ -319,6 +394,18 @@ public:
     std::uint64_t last_provisional() const noexcept { return last_provisional_; }
 
     double solve(const double* x0, const double* x1, const SearchConfig& cfg, Work& work) {
+        const int check = cfg.nested_check > 0 ? cfg.nested_check : 16;
+        const double tol = cfg.nested_tolerance;
+        // S3 reference behaviour: the final evaluation is repeated after an early stop (identical values, counted work).
+        return solve_adaptive(x0, x1, cfg.nested_iterations, tol > 0. ? check : std::numeric_limits<int>::max(), check,
+                              [&] { return tol > 0. && gap_ <= tol; }, work, true);
+    }
+
+    // Fresh solve from uniform with acceptance checks at iterations first, first + check, ... (< max_iterations); stops
+    // at the first accepted check. Continuing a solve is identical to solving with more iterations from the start.
+    template <class Accept>
+    double solve_adaptive(const double* x0, const double* x1, int max_iterations, int first, int check, Accept&& accept,
+                          Work& work, bool refinish = false) {
         set_ranges(x0, x1);
         const auto view = table_.view();
         const std::size_t n = forest_.rows() * w();
@@ -328,10 +415,10 @@ public:
         std::fill(view.current, view.current + n, 0.);
         normalize_policy(view.regret, view.current, forest_.counts().data(), forest_.rows(), w());
         const std::uint64_t before = backup_.visits();
-        const int check = cfg.nested_check > 0 ? cfg.nested_check : 16;
         int it = 0;
         gap_ = std::numeric_limits<double>::quiet_NaN();
-        while (it < cfg.nested_iterations) {
+        accepted_early_ = false;
+        while (it < max_iterations) {
             ++it;
             for (int seat = 0; seat < 2; ++seat) {
                 backup_.seat_values(view.current, seat, nullptr, entry_.data(), q_.data());
@@ -340,12 +427,16 @@ public:
                 apply_seat(view, q_.data(), weighted_.data(), forest_.counts(), forest_.seats(), seat, schedule_, it, it);
                 work.nested_rows_updated += rows_[static_cast<std::size_t>(seat)];
             }
-            if (cfg.nested_tolerance > 0. && it % check == 0 && it < cfg.nested_iterations) {
+            if (it >= first && (it - first) % check == 0 && it < max_iterations) {
                 finish();
-                if (gap_ <= cfg.nested_tolerance) break;
+                ++checks_;
+                if (accept()) {
+                    accepted_early_ = true;
+                    break;
+                }
             }
         }
-        finish();
+        if (!accepted_early_ || refinish) finish();
         ++work.nested_solves;
         work.nested_iterations += static_cast<std::uint64_t>(it);
         work.nested_histories += backup_.visits() - before;
@@ -408,6 +499,8 @@ public:
         const std::size_t n = forest_.rows() * w();
         out.push_back(static_cast<double>(iterations_));
         out.push_back(gap_);
+        out.push_back(value_);
+        out.push_back(suspense_);
         out.push_back(accumulated_.empty() ? 0. : 1.);
         for (std::size_t k = 0; k < n; ++k) out.push_back(accumulated_.empty() ? 0. : accumulated_[k]);
         out.insert(out.end(), policy_.begin(), policy_.end());
@@ -418,6 +511,8 @@ public:
         const std::size_t n = forest_.rows() * w();
         iterations_ = static_cast<int>(*in++);
         gap_ = *in++;
+        value_ = *in++;
+        suspense_ = *in++;
         const bool present = *in++ != 0.;
         if (present) accumulated_.assign(in, in + n);
         else accumulated_.clear();
@@ -492,6 +587,19 @@ private:
         }
         for (std::size_t h = 0; h < b.histories(); ++h) joint += b.chance[h] * entry_[2 * h] * entry_[2 * h + 1];
         gap_ = joint > 0. ? total / joint : std::numeric_limits<double>::quiet_NaN();
+        double upper = 0.;
+        for (std::size_t t = 0; t < best_[0].size(); ++t) upper += range_[0][t] * best_[0][t];
+        value_ = joint > 0. ? upper / joint : std::numeric_limits<double>::quiet_NaN();
+        suspense_ = 0.;
+        for (int s = 0; s < 2; ++s) {
+            double lo = std::numeric_limits<double>::infinity(), hi = -lo;
+            for (std::size_t t = 0; t < values_[s].size(); ++t)
+                if (mass_[s][t] > 0.) {
+                    lo = std::min(lo, values_[s][t]);
+                    hi = std::max(hi, values_[s][t]);
+                }
+            if (hi >= lo) suspense_ = std::max(suspense_, hi - lo);
+        }
     }
 
     const BoundaryState* state_;
@@ -505,6 +613,10 @@ private:
     double gap_ = 0.;
     int iterations_ = 0;
     std::uint64_t last_provisional_ = 0;
+    std::uint64_t checks_ = 0;
+    bool accepted_early_ = false;
+    double value_ = std::numeric_limits<double>::quiet_NaN();
+    double suspense_ = 0.;
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -522,6 +634,7 @@ public:
             setup_.setup_histories += solvers_.back()->forest().setup_visits();
         }
         cache_.resize(prefix.boundary().size());
+        records_.resize(prefix.boundary().size());
     }
 
     void evaluate(std::span<const BoundaryRequest> batch, std::span<BoundaryResponse> out, Work& work) {
@@ -542,6 +655,26 @@ public:
         allow_provisional_ = true;
         load(snapshot.data(), snapshot.size());
     }
+
+    // Outer round of the coming seat updates (S4 tolerance schedules).
+    void set_round(std::int64_t t) noexcept { round_ = t; }
+
+    // Per boundary state: how the last evaluation was obtained (S4 inspection; part of the checkpoint).
+    struct Record {
+        int mode = -1;          // -1 none, 0 fresh solve to the maximum, 1 fresh solve accepted early, 2 reuse, 3 cache
+        int iterations = 0;     // nested iterations of the last fresh solve
+        int needed = 0;         // iterations the last fresh solve needed
+        double gap = std::numeric_limits<double>::quiet_NaN();
+        double trembled = std::numeric_limits<double>::quiet_NaN();
+        double value = std::numeric_limits<double>::quiet_NaN();
+        double previous_value = std::numeric_limits<double>::quiet_NaN();
+        double signal = std::numeric_limits<double>::quiet_NaN();
+        double joint = 0.;      // absolute joint mass sum_h c x0 x1 at the evaluation
+        int initial = 0;        // chosen initial budget
+        int tried_reuse = 0;
+        std::vector<double> last[2];  // normalized ranges of the last fresh solve
+    };
+    const Record& record(std::size_t b) const { return records_[b]; }
 
     // After seat `seat`'s update in outer round `at`: accumulate the solves used by that update (CFR-D).
     void accumulate(std::span<const BoundaryRequest> batch, int seat, std::int64_t at) {
@@ -578,7 +711,19 @@ public:
                 const auto t = static_cast<std::size_t>(solvers_[k]->state().types[s]);
                 for (std::size_t j = 0; j < t; ++j) out.push_back(cache_[k].valid ? cache_[k].range[s][j] : 0.);
             }
+            const Record& r = records_[k];
+            for (double x : {static_cast<double>(r.mode), static_cast<double>(r.iterations), static_cast<double>(r.needed),
+                             r.gap, r.trembled, r.value, r.previous_value, r.signal, r.joint,
+                             static_cast<double>(r.initial), static_cast<double>(r.tried_reuse)})
+                out.push_back(x);
+            for (int s = 0; s < 2; ++s) {
+                const auto t = static_cast<std::size_t>(solvers_[k]->state().types[s]);
+                out.push_back(r.last[s].empty() ? 0. : 1.);
+                for (std::size_t j = 0; j < t; ++j) out.push_back(r.last[s].empty() ? 0. : r.last[s][j]);
+            }
         }
+        out.push_back(accepted_error_);
+        out.push_back(static_cast<double>(round_));
         return out;
     }
     void load(const double* in, std::size_t size) {
@@ -591,7 +736,28 @@ public:
                 cache_[k].range[s].assign(in, in + t);
                 in += t;
             }
+            Record& r = records_[k];
+            r.mode = static_cast<int>(*in++);
+            r.iterations = static_cast<int>(*in++);
+            r.needed = static_cast<int>(*in++);
+            r.gap = *in++;
+            r.trembled = *in++;
+            r.value = *in++;
+            r.previous_value = *in++;
+            r.signal = *in++;
+            r.joint = *in++;
+            r.initial = static_cast<int>(*in++);
+            r.tried_reuse = static_cast<int>(*in++);
+            for (int s = 0; s < 2; ++s) {
+                const auto t = static_cast<std::size_t>(solvers_[k]->state().types[s]);
+                const bool present = *in++ != 0.;
+                if (present) r.last[s].assign(in, in + t);
+                else r.last[s].clear();
+                in += t;
+            }
         }
+        accepted_error_ = *in++;
+        round_ = static_cast<std::int64_t>(*in++);
         if (static_cast<std::size_t>(in - begin) != size) throw std::invalid_argument("evaluator checkpoint has the wrong size");
     }
 
@@ -636,8 +802,10 @@ private:
                              [](double a, double x) { return std::bit_cast<std::uint64_t>(a) == std::bit_cast<std::uint64_t>(x); });
         if (hit) {
             ++work.cache_hits;
+            if (cfg_.budget_rule >= 0) records_[k].mode = 3;
             return *solvers_[k];
         }
+        if (cfg_.budget_rule >= 0) return adaptive(request, k, work);
         if (cfg_.provisional_tolerance > 0. && allow_provisional_ && solvers_[k]->has_solution()) {
             const double gap = solvers_[k]->provisional(request.range[0], request.range[1], work);
             if (gap <= cfg_.provisional_tolerance) {  // NaN (unreached public state) is rejected
@@ -654,7 +822,144 @@ private:
         return *solvers_[k];
     }
 
+    double tolerance() const noexcept {
+        if (cfg_.accept_tolerance <= 0.) return 0.;
+        if (cfg_.error_budget > 0. && accepted_error_ >= cfg_.error_budget) return 0.;
+        const double t = static_cast<double>(std::max<std::int64_t>(round_, 1));
+        return cfg_.tolerance_power > 0. ? cfg_.accept_tolerance * std::pow(t, -cfg_.tolerance_power) : cfg_.accept_tolerance;
+    }
+
+    // Budget signal of a rule (computable from current and previously computed quantities only).
+    double signal(const BoundaryRequest& request, std::size_t k) const {
+        const Record& r = records_[k];
+        const BoundaryState& b = *request.state;
+        switch (cfg_.budget_rule) {
+        case 2: {  // range change: max over seats of the total variation since the last fresh solve
+            if (r.last[0].empty()) return std::numeric_limits<double>::infinity();
+            double tv = 0.;
+            for (int s = 0; s < 2; ++s) {
+                double total = 0.;
+                for (std::int32_t t = 0; t < b.types[s]; ++t) total += request.range[s][t];
+                double d = 0.;
+                for (std::int32_t t = 0; t < b.types[s]; ++t)
+                    d += std::abs((total > 0. ? request.range[s][t] / total : 0.) - r.last[s][static_cast<std::size_t>(t)]);
+                tv = std::max(tv, d / 2.);
+            }
+            return tv;
+        }
+        case 3:  // surprise: change of the conditional value between the last two evaluations
+            return std::isnan(r.value) || std::isnan(r.previous_value) ? std::numeric_limits<double>::infinity()
+                                                                       : std::abs(r.value - r.previous_value);
+        case 4:  // suspense: spread of the typed conditional values at the last evaluation
+            return solvers_[k]->has_solution() ? solvers_[k]->suspense() : std::numeric_limits<double>::infinity();
+        case 5: {  // fragility: counterfactual-mass share of (near) zero-range types at the current ranges
+            double share = 0.;
+            for (int s = 0; s < 2; ++s) {
+                double top = 0., all = 0., weak = 0.;
+                for (std::int32_t t = 0; t < b.types[s]; ++t) top = std::max(top, request.range[s][t]);
+                for (std::int32_t t = 0; t < b.types[s]; ++t) {
+                    all += request.mass[s][t];
+                    if (request.range[s][t] <= 1e-3 * top) weak += request.mass[s][t];
+                }
+                share = std::max(share, all > 0. ? weak / all : 0.);
+            }
+            return share;
+        }
+        default:
+            return 0.;
+        }
+    }
+
+    bool acceptable(ContinuationSolver<R, M>& solver, double tau, Work& work, Record& r) {
+        const double g = solver.gap();
+        if (!(tau > 0. && g <= tau)) return false;  // NaN (unreached) never accepted
+        if (cfg_.tremble != 0.) {
+            r.trembled = solver.trembled_gap(cfg_.tremble, work);
+            if (!(r.trembled <= cfg_.tremble_tolerance)) {
+                ++work.tremble_rejections;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    ContinuationSolver<R, M>& adaptive(const BoundaryRequest& request, std::size_t k, Work& work) {
+        const BoundaryState& b = *request.state;
+        auto& solver = *solvers_[k];
+        Record& r = records_[k];
+        const double tau = allow_provisional_ ? tolerance() : 0.;
+        double joint = 0.;
+        for (std::size_t h = 0; h < b.histories(); ++h)
+            joint += b.chance[h] * request.range[0][b.history_type[0][h]] * request.range[1][b.history_type[1][h]];
+        bool calm;
+        int initial;
+        if (cfg_.budget_rule == 0) {
+            calm = cfg_.try_reuse;
+            initial = cfg_.budget_low;
+            r.signal = 0.;
+        } else if (cfg_.budget_rule == 1) {  // previous gap: reuse when the last evaluation was well inside tau
+            calm = !std::isnan(r.gap) && r.gap <= tau / 2.;
+            initial = std::clamp(r.needed > 0 ? r.needed : cfg_.budget_low, cfg_.budget_low, cfg_.nested_iterations);
+            r.signal = r.gap;
+        } else {
+            r.signal = signal(request, k);
+            calm = r.signal <= cfg_.signal_threshold;
+            initial = calm ? cfg_.budget_low : cfg_.budget_high;
+        }
+        r.initial = initial;
+        r.tried_reuse = 0;
+        r.trembled = std::numeric_limits<double>::quiet_NaN();
+        auto keep = [&](int mode) {
+            Cache& c = cache_[k];
+            for (int s = 0; s < 2; ++s) c.range[s].assign(request.range[s], request.range[s] + b.types[s]);
+            c.valid = true;
+            r.mode = mode;
+            r.gap = solver.gap();
+            r.previous_value = r.value;
+            r.value = solver.value();
+            r.joint = joint;
+        };
+        if (calm && tau > 0. && solver.has_solution() && allow_provisional_) {
+            r.tried_reuse = 1;
+            solver.provisional(request.range[0], request.range[1], work);
+            if (acceptable(solver, tau, work, r)) {
+                ++work.provisional_accepted;
+                const double e = solver.gap() * joint;
+                work.accepted_error += e;
+                accepted_error_ += e;
+                keep(2);
+                return solver;
+            }
+            work.provisional_wasted += solver.last_provisional();
+        }
+        const int first = tau > 0. ? std::min(initial, cfg_.nested_iterations) : std::numeric_limits<int>::max();
+        solver.solve_adaptive(request.range[0], request.range[1], cfg_.nested_iterations, first,
+                              std::max(1, cfg_.budget_check), [&] { return acceptable(solver, tau, work, r); }, work);
+        work.adaptive_checks += solver.take_checks();
+        const double e = std::isnan(solver.gap()) ? 0. : solver.gap() * joint;
+        if (solver.accepted_early()) {
+            ++work.early_accepted;
+            work.accepted_error += e;
+            accepted_error_ += e;
+        } else {
+            work.residual_error += e;
+        }
+        r.iterations = solver.iterations();
+        r.needed = solver.iterations();
+        for (int s = 0; s < 2; ++s) {
+            double total = 0.;
+            for (std::int32_t t = 0; t < b.types[s]; ++t) total += request.range[s][t];
+            r.last[s].resize(static_cast<std::size_t>(b.types[s]));
+            for (std::int32_t t = 0; t < b.types[s]; ++t) r.last[s][static_cast<std::size_t>(t)] = total > 0. ? request.range[s][t] / total : 0.;
+        }
+        keep(solver.accepted_early() ? 1 : 0);
+        return solver;
+    }
+
     SearchConfig cfg_;
+    std::vector<Record> records_;
+    double accepted_error_ = 0.;
+    std::int64_t round_ = 0;
     bool allow_provisional_ = true;
     const BoundaryState* base_;
     std::vector<std::unique_ptr<ContinuationSolver<R, M>>> solvers_;

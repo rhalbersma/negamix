@@ -784,6 +784,160 @@ The gate requires S3a to show value for oracle-guided allocation, and it does no
 - **Historical continuation replay.** This is a possible exact time–memory trade-off. The idea is to recompute the continuations used by past updates from stored compact state (e.g. per-round range summaries, or seeds of deterministic nested solves), instead of storing the continuation average. Deterministic, independent nested solves (S1–S2) make every used continuation reproducible from the ranges at which it was solved. The cost moves from memory (the oracle) to recomputation at deployment.
 - **Learned continuation averaging.** This is a future approximate deployment mechanism: a function approximator trained on the continuations actually used, standing in for the materialized average. It is approximate by construction, and would need the exact average (where affordable) as its reference.
 
+## S4: adaptive provisional evaluation and corrective re-search
+
+S4 is on branch `claude/native-search-s4`; S1–S3 are frozen on `claude/native-search-s3` at 0de3f64.
+- **Location.** Traces and tables are in `results/native-search/s4/`: `raw/`, `report.md` and `typed-errors.json`.
+- **Fixed choices.** Everything stays tabular with exact beliefs. Chance and reveals are enumerated explicitly, with no rollouts. PDCFR+ is unchanged (α 2.3, β 0, γ 5, alternating). The exact complete-strategy average remains the deployment oracle.
+- **D2.** It is not used to allocate horizons; it remains an offline oracle only.
+
+**S4 in brief.**
+- **Initial budget.** A fixed small initial nested budget (16 iterations) with reuse of the previous continuation and the exact corrective ranged-gap test (τ = 1e-2) before every commit is the best rule found. In Leduc it needs 14–21% of always-solve search work, with equal or better final deployed exploitability:
+
+| Cut | fixed-16 rule | always-solve |
+| --- | ---: | ---: |
+| Leduc round | 6.01 mBB | 6.31 mBB |
+| Leduc d2 | 4.91 mBB | 5.68 mBB |
+| Leduc d4 | 20.3 mBB | 23.7 mBB |
+
+  - **LD6 d4.** The same rule (4 initial iterations) needs 7% of the work: 4.68 against 5.16 milli-units.
+- **Signal-guided budgets.** Previous gap, range change, surprise, suspense and fragility do not beat the fixed rule consistently.
+- **Typed errors.** The exact ranged-gap criterion does miss typed errors:
+  - **Controls.** Reused continuations are accepted at ranged gaps of 1e-6 to 1.5e-8 with typed errors of 1–3 BB.
+  - **Trajectories.** Even always-solve commits positive-range typed errors up to 0.3 BB (round) and 1.7 BB (d4).
+  - **A typed criterion.** An exact floored-range criterion detects the controls but costs 3–15× the work of the fixed rule in trajectories, without a consistent gain in deployed exploitability.
+- **Memory.** Persistent memory is unchanged by S4: a constant-factor, not asymptotic, saving.
+
+### S4a. Adaptive continuation budgets (`SearchConfig::budget_rule`)
+
+**Per update and boundary state.** Each seat update proceeds as follows for every boundary state:
+1. **Choice.** A native rule chooses (a) whether to try reusing the previous continuation and (b) the initial budget n0 of a fresh nested solve.
+2. **Reuse.** Reuse re-evaluates the previous continuation at the new ranges with one typed best-response pass, as in S3c(A). It is accepted only if it passes the acceptance test.
+3. **Fresh solve.** A fresh solve runs from uniform for n0 iterations. While the acceptance test fails, it continues in chunks of 16 (LD6: 4), up to 256 (LD6: 32). Continuing is identical to solving with more iterations from the start.
+4. **Commit.** The seat update then commits with the evaluation actually used.
+
+**Never-accept limit.** Signals choose budgets only; they never change the objective or bypass the test. With a tolerance no evaluation meets, every rule, schedule, error budget and the typed criterion reproduces the always-solve trajectory bitwise:
+- 24 variants in CTest and 9 in Python, including the deployed average;
+- checkpoints (now including the per-state evaluation records) resume bitwise.
+
+**Signals**, all computed from current or previously computed quantities only:
+
+| Rule | Signal | Calm (try reuse, n0 = 16) when | Otherwise |
+| --- | --- | --- | --- |
+| fixed | – | always (`fresh16`: never reuse) | – |
+| previous | gap of the last evaluation | ≤ τ/2 | n0 = iterations the last solve needed |
+| range | total variation of both normalized ranges since the last fresh solve | ≤ 0.1 (≈ median) | n0 = 64 |
+| surprise | change of the conditional value between the last two evaluations | ≤ 0.08 | n0 = 64 |
+| suspense | spread of the typed conditional values (types with mass) | ≤ 4.5 BB | n0 = 64 |
+| fragility | counterfactual-mass share of types with range ≤ 1e-3 × max (at the current ranges) | ≤ 0.1 | n0 = 64 |
+
+**Results.** Final deployed exploitability at 1024 rounds (Leduc, mBB) or 32 rounds (LD6, milli-units), with search work as a fraction of always-solve and single-core seconds. Rejected provisional work is included in the work fraction.
+
+| Rule | Leduc round | Leduc d2 | Leduc d4 | LD6 d4 (nested 32) |
+| --- | --- | --- | --- | --- |
+| always solve (256 / 32) | 6.31 · 1.00 · 11.1 s | 5.68 · 1.00 · 12.3 s | 23.7 · 1.00 · 9.8 s | 5.16 · 1.00 · 11.4 s |
+| S3c reuse τ 1e-2 | 6.13 · 0.73 · 9.2 s | 5.36 · 0.54 · 6.2 s | 19.8 · 0.55 · 5.2 s | 5.16 · 0.08 · 0.9 s |
+| S3c continue (16 → 256 while gap > 1e-3) | 6.39 · 0.66 · 9.0 s | 5.76 · 0.83 · 10.5 s | 23.2 · 0.44 · 4.1 s | 4.71 · 0.97 · 10.2 s |
+| **fixed 16, τ 1e-2** | **6.01 · 0.20 · 2.7 s** | **4.91 · 0.21 · 2.4 s** | **20.3 · 0.14 · 1.2 s** | **4.68 · 0.07 · 0.6 s** (n0 = 4) |
+| fixed 64, τ 1e-2 | 6.20 · 0.22 | 5.73 · 0.20 | 19.2 · 0.19 | – |
+| fresh 16 (no reuse), τ 1e-2 | 5.84 · 0.25 | 5.75 · 0.28 | 21.9 · 0.19 | – |
+| fixed 16, τ 1e-3 | 6.65 · 0.65 | 6.09 · 0.83 | 22.2 · 0.38 | – |
+| previous | 5.89 · 0.69 | 6.56 · 0.53 | 22.2 · 0.53 | – |
+| range | 5.79 · 0.21 | 7.60 · 0.21 | 22.3 · 0.18 | – |
+| surprise | 6.64 · 0.23 | 4.97 · 0.21 | 27.4 · 0.23 | – |
+| suspense | 5.95 · 0.23 | 5.60 · 0.21 | 22.4 · 0.25 | – |
+| fragility | 5.51 · 0.24 | 4.79 · 0.21 | 24.2 · 0.21 | 5.13 · 0.76 |
+| decreasing τ_t = 0.1 t^(−1/2) | 6.40 · 0.35 | 4.62 · 0.40 | 21.8 · 0.20 | 5.05 · 0.09 |
+| error budget Σ gap × mass ≤ 2 | 6.36 · 0.83 | 6.00 · 0.89 | 27.1 · 0.52 | – |
+| typed (floor 1e-2, typed gap ≤ 1e-3) | 5.99 · 0.71 | 6.09 · 0.90 | 21.5 · 0.44 | 4.71 · 1.08 |
+
+**Baselines.** Uninterrupted full depth reaches 0.437 mBB after 1024 rounds in 0.023 s (work 4.0e6). LD6 full depth reaches 2.4e-5 milli-units after 256 rounds in 1.2 s. Pinned losses, current exploitability and work to reach fixed levels are in `s4/report.md`.
+
+**S4a findings.**
+- **The fixed small budget wins.** Reuse plus a 16-iteration start with exact corrective continuation (τ = 1e-2) reduces search work by 79–93% at equal or better deployed exploitability in all four settings.
+- **Matched quality.**
+  - Leduc round, deployed ≤ 10 mBB: 3.9e8 histories against 1.9e9.
+  - Leduc d4, deployed ≤ 25 mBB: 2.2e8 against 1.5e9.
+- **Signal-guided budgets.**
+  - **Work.** They spend about the same work (0.18–0.25).
+  - **Quality.** No signal is better in all settings:
+    - range is worst at d2 (7.6);
+    - surprise is worst at d4 (27.4);
+    - fragility is best at round and d2 but worse at d4.
+  - **Overall.** The signals add no reliable value over the fixed rule in these games.
+- **Rules that cost more.**
+  - **previous gap.** It mostly retries reuse and continues long solves (0.53–0.69 of the work).
+  - **τ = 1e-3.** It spends more for no better result.
+  - **error budget.** Once a cumulative budget of 2 (gap × mass units) is exhausted, every later evaluation solves to the maximum, so it costs nearly as much as always-solve and is sometimes worse (d4 27.1). This is a negative result at this setting.
+- **Decreasing tolerance.** τ_t = 0.1 t^(−1/2) is a reliable middle (0.09–0.40 of the work) and is best at d2 (4.62).
+
+**Memory (S4 does not change it).**
+- **Persistent.** Persistent state (prefix optimizer plus oracle average) is 8.2 / 7.5 / 13.8 KiB for Leduc round / d2 / d4, against 29.2 KiB at full depth. For LD6 d4 it is 172 KiB against 633 KiB. This is a constant-factor saving, not an asymptotic one: the oracle scales with the full-game rows below the horizon (S3 conclusions).
+- **Peak transient.** Nested solver tables and scratch: 107–117 KiB in Leduc and 9.4 MiB in LD6 (materialized continuation backups). Provisional re-evaluation adds no persistent state; its per-state record is a few numbers plus two range vectors.
+
+### S4b. Acceptance and error control: does the ranged gap miss typed errors?
+
+`typed_error_audit.py` measures three errors separately.
+- **Ranged error.** The conditional saddle gap of the evaluation actually used, at the actual ranges.
+- **Conditional typed error.** |v_used − v_LP| per type with positive counterfactual mass, against #67's exact continuation LP at the same ranges (secondary objective 0), and the distance to the interval of the LP witnesses (secondary objectives −1/0/+1). It is split into positive-range types (x > 1e-3 max), low-range types (0 < x ≤ 1e-3 max) and zero-range types. For zero-range types the exact value is a selection (S1), and the witness interval bounds it only from inside.
+- **Global strategic error.** Exact exploitability of the deployed and committed profiles (S4a runs).
+
+**Controls: a continuation solved at zero range, reused at a tiny positive range.**
+
+| Control | ε | Ranged gap (accepted) | Floored-range gap (typed criterion, floor 1e-2) | Uniform-tremble gap | Typed value used | Positive-range limit | Typed error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| three-type, B at ε | 1e-6 | 1.0e-6 | 9.9e-3 | 9.7e-7 | 0 | −1 | 1 |
+| three-type, C at ε | 1e-6 | 1.0e-6 | 9.9e-3 | 9.7e-7 | 0 | +1 | 1 |
+| Leduc kk\|K\|, seat 0 J, K at ε | 1e-6 | 1.5e-6 | 1.5e-2 | 3.7e-2 | 4.5 | 1.5 | 3 BB |
+| Leduc kk\|K\|, seat 0 J, K at ε | 1e-8 | 1.5e-8 | 1.5e-2 | 3.7e-2 | 4.5 | 1.5 | 3 BB |
+
+**Committed evaluations along 256 rounds** (sampled every 32 rounds; maxima over samples and boundary states; BB):
+
+| Configuration | Cut | Max ranged gap | Max positive-range typed error | Zero-range: max error vs LP sel. 0 / outside witness interval | Deployed @256 (mBB) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| always 256 | round | 0.0048 | 0.29 | 0.55 / 0.48 | 13.0 |
+| S3c reuse 1e-2 | round | 0.0098 | 0.31 | 0.44 / 0.02 | 11.3 |
+| fixed 16, τ 1e-2 | round | 0.0100 | 0.54 | 0.19 / 0.19 | 15.4 |
+| decreasing τ | round | 0.0172 | 0.82 | 0.62 / 0.62 | 11.9 |
+| typed (floor 1e-2) | round | 0.0058 | 0.29 | 0.53 / 0.14 | 15.0 |
+| fragility | round | 0.0100 | 0.78 | 0.71 / 0.71 | 14.0 |
+| always 256 | d4 | 0.0076 | 1.68 | 2.33 / 0.003 | 42.2 |
+| S3c reuse 1e-2 | d4 | 0.0097 | 1.18 | 8.83 / 0.07 | 41.3 |
+| fixed 16, τ 1e-2 | d4 | 0.0099 | 0.66 | 8.60 / 0.24 | 44.8 |
+| decreasing τ | d4 | 0.0118 | 1.59 | 8.97 / 0.25 | 38.0 |
+| typed (floor 1e-2) | d4 | 0.0051 | 1.63 | 8.26 / 0.03 | 51.5 |
+| fragility | d4 | 0.0100 | 1.19 | 3.42 / 0.38 | 43.6 |
+
+**S4b findings.**
+- **The ranged criterion misses typed errors.**
+  - **Controls.** Reused continuations are accepted at ranged gaps of 1e-6 to 1.5e-8 while the deviation value of the low-range type is off by 1–3 BB.
+  - **Trajectories.** Every configuration, including always-solve with 256 iterations, commits positive-range typed errors of 0.3–1.7 BB at ranged gaps ≤ 0.017.
+  - **Cause.** The ranged equilibrium objective weights types by their range, so low-mass types are controlled only weakly. These are errors of the objective, not of the adaptive budget.
+  - **Zero-range types.** Their values differ from one LP selection by up to 9 BB, but stay within the LP witness interval up to 0.003–0.71 BB: largely selection, not error.
+- **A floored-range typed criterion detects the controls; a uniform tremble does not.** This criterion is the ranged gap after lifting every positive-range type to at least 1e-2 of the maximum. It is exact and reference-free.
+  - **Controls.** It flags all four (1e-2 to 1.5e-2, against ranged gaps of 1e-6 to 1.5e-8).
+  - **Uniform tremble.** Lifting all types including zero-range ones fails on the symmetric three-type control (9.7e-7), because absent B and C cancel. It is kept as a negative result.
+  - **Zero-range types.** No direction exists for them, so a reference-free criterion cannot decide their values.
+- **Cost against benefit.** In trajectories, the typed criterion costs 3–15× the work of the plain fixed rule (0.44–1.08 of always-solve) and rejects 1e5–2e5 typed checks per Leduc run. It does not lower the positive-range typed errors consistently (0.29 vs 0.54 at round, 1.63 vs 0.66 at d4), and it does not improve final deployed exploitability consistently (5.99 vs 6.01, 6.09 vs 4.91, 21.5 vs 20.3, 4.71 vs 4.68). Under an unchanged objective, extra iterations correct low-mass typed errors only slowly (S1: 4.48 → 3.95 BB after 20,000 iterations at ε = 1e-6).
+- **Global strategic effect.** At 1024 rounds, no adaptive configuration has worse deployed exploitability than always-solve by more than 4 mBB, and most are better.
+- **Deterrence.**
+  - **Leduc d4.** The obs 50 deterrent under best-response continuation is broken in every configuration, including always-solve (+0.089 BB).
+  - **Leduc round.** Every rule with a 16- or 64-iteration start and τ = 1e-2 restores it: fixed, fresh, range, surprise, suspense, fragility and decreasing τ, at −0.005 to −0.010 against always-solve's +0.0018. Configurations that are reuse-heavy or have tighter tolerances (S3c reuse and continue, previous, τ = 1e-3, error budget, typed) stay marginally undeterred (+0.0003 to +0.0015).
+  - **Forced entry.** Deviator-forced margins equal the plain ones, because the branches are reached.
+  - **LD6 obs 2.** It is deterred in every configuration (−0.026 to −0.028).
+
+### S4c. Evaluation summary
+
+- **Objective met.** Work drops by 79–93% without loss of strategic accuracy, using the exact corrective test before commit and the fixed small-budget rule with reuse.
+- **Selective search against full depth.** It does not beat uninterrupted full depth in these small games, and was not required to: full depth remains far ahead on Leduc (0.44 mBB in 0.023 s).
+- **Negative results kept.**
+  - Signal-guided budgets give no consistent gain.
+  - The previous-gap rule and τ = 1e-3 are expensive.
+  - The cumulative error budget degenerates to always-solve once exhausted.
+  - The uniform-tremble typed criterion fails on the symmetric control.
+  - The floored typed criterion detects low-range typed errors but is costly without a consistent gain.
+  - The obs 50 deterrent at Leduc d4 is broken under every budget rule.
+
 ## Reproduce
 
 ```bash
@@ -799,6 +953,9 @@ bash training/run_native_search.sh "$out" s3      # S3a arms, S3c (B) transfers,
 bash training/run_native_search.sh "$out" s3c     # S3c (A) provisional evaluation before commit (~4 min)
 python training/report_selective_search.py "$out/s2s3"   # s3-report.md
 (cd training && python -m unittest test_selective_search)
+bash training/run_native_search.sh "$out" s4      # S4: adaptive budgets, LD6 d4, typed-error audit (~30 min)
+python training/report_native_search_s4.py "$out/s4"
+(cd training && python -m unittest test_adaptive_budget)
 ```
 
 **Single runs.** For example: `python training/run_native_search.py --game leduc --horizon d4 --boundary nested --nested-iterations 256 --rounds 1024 --output /tmp/x.jsonl`. Deepening ladders use `--horizon d2,d4,full --reuse compatible --rounds 128`.
