@@ -11,9 +11,10 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from mia import PROBABILITIES, START, TOP, Turn, best_response_interval, equilibrium, states
+from mia import PROBABILITIES, START, TOP, Turn, best_response_interval, equilibrium, profile_values, states
 from mia_cfr import sender_flow, sender_q
 from negamix_nnue import NegamixNNUE, playing_loss
+from mia_units import BB_PER_CASH_UNIT, MBB_PER_CASH_UNIT
 
 TYPES, ACTIONS = TOP+1, TOP+2
 
@@ -128,12 +129,17 @@ def forward_chunks(encoder, model, ranges):
 
 
 @torch.no_grad()
+def deployment_outputs(encoder, model, target):
+    snapshot = forward_chunks(encoder, model, target.belief)
+    own = encoder.beliefs(encoder.decode(snapshot['policy']))
+    return {'teacher': snapshot, 'own': forward_chunks(encoder, model, own),
+            'learned': forward_chunks(encoder, model, None)}
+
+
+@torch.no_grad()
 def evaluate(encoder, model, targets, rational=False):
     results = {}
-    snapshot = forward_chunks(encoder, model, targets.belief)
-    own = encoder.beliefs(encoder.decode(snapshot['policy']))
-    for label, out in (('teacher', snapshot), ('own', forward_chunks(encoder, model, own)),
-                       ('learned', forward_chunks(encoder, model, None))):
+    for label, out in deployment_outputs(encoder, model, targets).items():
         profile = encoder.decode(out['policy'])
         lo, hi = best_response_interval(profile, exact=rational)
         value = torch.sum((out['values']-targets.value).square()*targets.vw)/targets.vw.sum()
@@ -156,17 +162,39 @@ def loss_for(encoder, model, ids, target, exact_beliefs=True):
                         target_factors=target.belief[ids])
 
 
+def read_profile(path):
+    with np.load(path, allow_pickle=False) as data:
+        return {(c, n): (data[f'{c}_{n}_roller'], data[f'{c}_{n}_receiver']) for c, n in states()}
+
+
+def in_report_units(contexts):
+    return {name: dict(exploitability_mbb_per_hand=MBB_PER_CASH_UNIT*row['exploitability'],
+                       interval_bb=[BB_PER_CASH_UNIT*x for x in row['interval']],
+                       policy_tv=row['policy_tv'], belief_tv=row['belief_tv'],
+                       value_rmse_bb=BB_PER_CASH_UNIT*row['value_rmse'])
+            for name, row in contexts.items()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--steps', type=int, default=2048)
     parser.add_argument('--save', type=Path)
+    parser.add_argument('--profile', type=Path, help='frozen autonomous tabular realization average')
     args = parser.parse_args()
     torch.set_num_threads(1)
     encoder = Encoder()
-    values, teacher, _ = equilibrium()
+    if args.profile is None:
+        values, teacher, _ = equilibrium()
+        teacher_name = 'lp'
+    else:
+        teacher = read_profile(args.profile)
+        values = profile_values(teacher)
+        teacher_name = 'autonomous'
     target = encoder.targets(teacher, values)
     lo, hi = best_response_interval(teacher, exact=True)
-    print(json.dumps(dict(kind='teacher', value=values[START], interval=[float(lo), float(hi)],
+    print(json.dumps(dict(kind='teacher', teacher=teacher_name, opening_value_bb=BB_PER_CASH_UNIT*values[START],
+                          interval_bb=[BB_PER_CASH_UNIT*float(lo), BB_PER_CASH_UNIT*float(hi)],
+                          exploitability_mbb_per_hand=MBB_PER_CASH_UNIT*float((hi-lo)/2),
                           public_rows=len(encoder.rows), features=encoder.num_features)), flush=True)
     for seed in (0, 42):
         rng = torch.Generator().manual_seed(seed)
@@ -178,15 +206,15 @@ def main():
         for step in range(args.steps+1):
             if step in (0, 128, 512, 1024, args.steps):
                 seconds += perf_counter()-started
-                row = dict(kind='fit', seed=seed, adam_steps=step, fit_seconds=seconds,
+                row = dict(kind='fit', teacher=teacher_name, seed=seed, adam_steps=step, fit_seconds=seconds,
                            parameter_count=sum(p.numel() for p in model.parameters()),
-                           contexts=evaluate(encoder, model, target, rational=step == args.steps),
+                           contexts=in_report_units(evaluate(encoder, model, target, rational=step == args.steps)),
                            process_peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
                 print(json.dumps(row), flush=True)
                 if args.save:
                     args.save.mkdir(parents=True, exist_ok=True)
                     torch.save(dict(model=model.state_dict(), adam=optimizer.state_dict(),
-                                    seed=seed, step=step, rng=rng.get_state()),
+                                    seed=seed, step=step, rng=rng.get_state(), teacher=teacher_name),
                                args.save/f'mia-{seed}-{step}.pt')
                 started = perf_counter()
             if step == args.steps:

@@ -14,6 +14,12 @@ def rows(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
+def exploit_mbb(context):
+    if 'exploitability_mbb_per_hand' in context:
+        return context['exploitability_mbb_per_hand']
+    return MBB_PER_CASH_UNIT*context['exploitability']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
@@ -31,12 +37,18 @@ def main():
     axes[0].set(xlabel='Strategic rounds per key', ylabel='Exploitability (mBB/hand)',
                 title='Tabular realization average')
     axes[0].legend(fontsize=7)
-    fits = [r for r in rows(base/'frozen-nnue.jsonl') if r['kind'] == 'fit']
-    for seed in (0, 42):
-        selection = [r for r in fits if r['seed'] == seed]
-        axes[1].semilogy([r['adam_steps'] for r in selection],
-                        [MBB_PER_CASH_UNIT*r['contexts']['learned']['exploitability'] for r in selection],
-                        marker='.', label=f'Seed {seed}')
+    for source, file, style in (('LP', 'frozen-nnue.jsonl', '--'),
+                                 ('Autonomous', 'frozen-autonomous-nnue.jsonl', '-')):
+        if not (base/file).exists():
+            continue
+        fits = [r for r in rows(base/file) if r['kind'] == 'fit']
+        for i, seed in enumerate((0, 42)):
+            selection = [r for r in fits if r['seed'] == seed]
+            axes[1].semilogy([r['adam_steps'] for r in selection],
+                            [exploit_mbb(r['contexts']['learned']) for r in selection],
+                            marker='.', color=f'C{i}', linestyle=style, label=f'{source}, seed {seed}')
+    for gate in (100, 10, 1):
+        axes[1].axhline(gate, color='gray', alpha=.3, linewidth=.8)
     axes[1].set(xlabel='Adam steps', title='Frozen-teacher NNUE, learned beliefs')
     axes[1].legend()
     for ax in axes:

@@ -217,8 +217,8 @@ def equilibrium():
     return values, profiles, work
 
 
-def profile_value(profile):
-    """Value to the first roller under the supplied strategies for both roles."""
+def profile_values(profile):
+    """Value of the supplied profile to the next roller at each reduced entry."""
     values = {}
     for c, n in states():
         turn = Turn(c, n)
@@ -234,4 +234,9 @@ def profile_value(profile):
             value += float((mass[:, :-1]*combined[j]).sum())
             carry = float(mass[:, -1].sum())
         values[c, n] = value
-    return values[START]
+    return values
+
+
+def profile_value(profile):
+    """Value to the first roller under the supplied strategies for both roles."""
+    return profile_values(profile)[START]
