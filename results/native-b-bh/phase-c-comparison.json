@@ -1,0 +1,83 @@
+{
+  "c2_kuhn": {
+    "length": 4000,
+    "max_normalized_difference": 3.032547577412108e-16
+  },
+  "c2_kuhn13": {
+    "length": 4000,
+    "max_normalized_difference": 1.981630248531518e-11
+  },
+  "c2_ld6": {
+    "length": 300,
+    "max_normalized_difference": 1.234927870495582e-10
+  },
+  "c2_leduc": {
+    "length": 3000,
+    "max_normalized_difference": 4.901095357224109e-12
+  },
+  "c2_pennies": {
+    "length": 4000,
+    "max_normalized_difference": 0.0
+  },
+  "c2_perturbed": {
+    "length": 4000,
+    "max_normalized_difference": 0.0
+  },
+  "c2_rps": {
+    "length": 4000,
+    "max_normalized_difference": 0.0
+  },
+  "c3_clones": {
+    "max_absolute_difference": 0.007173576135288573,
+    "intervention_counts_match": true
+  },
+  "c3_kuhn": {
+    "all_non_M_results_match": true,
+    "always_M_NC": [
+      1.7697510124037308e-11,
+      4.9815582214840504e-11
+    ]
+  },
+  "c3_kuhn13": {
+    "all_non_M_results_match": true,
+    "always_M_NC": [
+      1.3347635859778384e-06,
+      0.0003434545024049718
+    ]
+  },
+  "c3_ld6": {
+    "all_non_M_results_match": true,
+    "always_M_NC": [
+      1.567996449347575e-08,
+      1.5676921871765614e-08
+    ]
+  },
+  "c3_leduc": {
+    "all_non_M_results_match": true,
+    "always_M_NC": [
+      0.00020539016011018874,
+      0.00019380482990213194
+    ]
+  },
+  "c3_pennies": {
+    "all_non_M_results_match": true,
+    "always_M_NC": [
+      0.0,
+      0.0
+    ]
+  },
+  "c3_perturbed": {
+    "all_non_M_results_match": true,
+    "always_M_NC": [
+      4.690248189831436e-12,
+      1.0625189617030628e-10
+    ]
+  },
+  "c3_rps": {
+    "all_non_M_results_match": true,
+    "always_M_NC": [
+      0.0,
+      0.0
+    ]
+  }
+}

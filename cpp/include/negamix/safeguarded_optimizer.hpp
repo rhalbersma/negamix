@@ -168,8 +168,8 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
     if (rounds == 0) return;
     budget.mode = mode;
     const auto& game = backend.game();
-    const auto counts = game.counts();
-    const auto seats = game.seats();
+    const auto& counts = game.counts();
+    const auto& seats = game.seats();
     auto& work = backend.workspace();
     scratch.previous.resize(s.rows * s.width);
     scratch.exits.reserve(s.width + 1);

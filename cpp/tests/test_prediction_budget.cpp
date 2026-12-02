@@ -1,12 +1,27 @@
 // SPDX-License-Identifier: BSL-1.0
 #include "negamix/safeguarded_optimizer.hpp"
 
-#include <cassert>
+#include <stdexcept>
 #include <iostream>
 
 using namespace negamix;
 
+void check(bool condition) {
+    if (!condition) throw std::runtime_error("prediction budget check failed");
+}
+
 int main() {
+    // At zero prediction mass M retains the old policy. Raw and H use
+    // regret matching's uniform fallback, including at a fresh clock.
+    std::array<double, 2> played{}, zero{};
+    const std::array previous{.25, .75};
+    std::vector<long double> exits;
+    for (Prediction rule : {Prediction::full, Prediction::half, Prediction::monotone}) {
+        predict_row(played.data(), previous.data(), zero.data(), zero.data(), played.size(), .5, rule, exits);
+        const std::array expected = rule == Prediction::monotone ? previous : std::array{.5, .5};
+        check(played == expected);
+    }
+
     // PR #88's existing warm, undiscounted adversarial feedback. Identical
     // replicas have identical updates, so the ten groups are sufficient.
     const std::array<std::array<int, 6>, 5> rows{{
@@ -57,12 +72,12 @@ int main() {
             if (mode == 0) raw += static_cast<double>(try_rule(Prediction::full).signed_value);
             else select_prediction(budget, mode == 2, 1., try_rule);
             p = prediction;
-            assert(budget.account >= 0.);
+            check(budget.account >= 0.);
         }
         std::cout << mode << ' ' << raw << ' ' << budget.account << ' ' << budget.accepted[0]
                   << ' ' << budget.accepted[1] << ' ' << budget.accepted[2] << '\n';
-        if (mode == 0) assert(raw < -1.);
-        else assert(budget.rounds() == 2400 && budget.accepted[2] > 0);
+        if (mode == 0) check(raw < -1.);
+        else check(budget.rounds() == 2400 && budget.accepted[2] > 0);
     }
     for (bool half_first : {false, true}) {
         PredictionBudget budget;
@@ -73,7 +88,7 @@ int main() {
             change.add(1., rule == first ? -2. : 3.);
             return change;
         };
-        assert(select_prediction(budget, half_first, .5, forced) == alternate);
-        assert(budget.account == 3.);
+        check(select_prediction(budget, half_first, .5, forced) == alternate);
+        check(budget.account == 3.);
     }
 }

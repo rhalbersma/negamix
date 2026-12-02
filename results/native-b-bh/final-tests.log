@@ -1,0 +1,29 @@
+test_checkpoint_resume_with_distinct_clocks (training.test_native_prediction_budget.PredictionBudgetTests.test_checkpoint_resume_with_distinct_clocks) ... ok
+test_checkpoint_validation (training.test_native_prediction_budget.PredictionBudgetTests.test_checkpoint_validation) ... ok
+test_nonintervention (training.test_native_prediction_budget.PredictionBudgetTests.test_nonintervention) ... ok
+test_best_responses_and_exploitability (training.test_cpp_backend.Evaluation.test_best_responses_and_exploitability) ... ok
+test_ld6_cfr_plus_control (training.test_cpp_backend.Evaluation.test_ld6_cfr_plus_control) ... ok
+test_ld6_lp_value (training.test_cpp_backend.Evaluation.test_ld6_lp_value)
+The independent sequence-form LP equilibrium: C++ best responses equal the repository's and ... ok
+test_ld6_pdcfr_trajectory (training.test_cpp_backend.Evaluation.test_ld6_pdcfr_trajectory)
+Per-round deployed exploitability of the 132-round Q1 PDCFR+ run and its threshold crossings. ... ok
+test_closed_loop_cpp_topologies (training.test_cpp_backend.Loops.test_closed_loop_cpp_topologies)
+ClosedLoop with the compiled backends reproduces the materialized Q3 run bitwise. ... ok
+test_three_headed_loop_cpp_topology (training.test_cpp_backend.Loops.test_three_headed_loop_cpp_topology) ... ok
+test_checkpoint_interchange (training.test_cpp_backend.Strategic.test_checkpoint_interchange)
+Python N rounds -> C++ M rounds equals Python N + M rounds, and the reverse. ... ok
+test_ld6_intermediate_and_converged_checkpoints (training.test_cpp_backend.Strategic.test_ld6_intermediate_and_converged_checkpoints) ... ok
+test_observed_seat_updates (training.test_cpp_backend.Strategic.test_observed_seat_updates) ... ok
+test_random_states_and_clock_offsets (training.test_cpp_backend.Strategic.test_random_states_and_clock_offsets) ... ok
+test_rounds_from_the_initial_state (training.test_cpp_backend.Strategic.test_rounds_from_the_initial_state) ... ok
+test_history_arrays_match_compile_tree (training.test_cpp_backend.Structure.test_history_arrays_match_compile_tree) ... ok
+test_information_sets_match_the_implicit_game (training.test_cpp_backend.Structure.test_information_sets_match_the_implicit_game) ... ok
+test_path_identities (training.test_cpp_backend.Structure.test_path_identities)
+Path identity (radix encoding of slot sequences) of each row's first-visited history. ... ok
+test_procedural_benchmark_parity (training.test_cpp_backend.Targets.test_procedural_benchmark_parity) ... ok
+test_public_tables_and_targets (training.test_cpp_backend.Targets.test_public_tables_and_targets) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 47.413s
+
+OK

@@ -32,7 +32,7 @@ def benchmark(name, schedule, topology, maximum):
     budget = negamix_cpp.PredictionBudget()
     guarded = schedule in SCHEDULES[-2:]
     setup = perf_counter() - tick
-    elapsed = scratch = previous = 0
+    elapsed = scored = scratch = previous = 0
     history_passes = 2 if topology == 'procedural' else (3 if guarded else 4)
     for t in points(maximum):
         tick = perf_counter()
@@ -41,7 +41,10 @@ def benchmark(name, schedule, topology, maximum):
         else:
             game.advance(*state, previous, t, schedule)
         elapsed += perf_counter() - tick
-        avg = game.policy(state[2])
+        tick = perf_counter()
+        average_br = game.best_responses(game.policy(state[2])).tolist()
+        current_br = game.best_responses(state[0]).tolist()
+        scored += perf_counter() - tick
         snapshot = budget.snapshot() if guarded else None
         candidate_passes = 0
         if guarded:
@@ -50,8 +53,8 @@ def benchmark(name, schedule, topology, maximum):
             candidate_passes = t + accepted[alternate] + 2*accepted[2]
         yield dict(game=name, schedule=schedule, topology=topology, rounds=t, optimize_seconds=elapsed,
                    setup_seconds=setup, history_visits=int(t*meta['histories']*history_passes),
-                   average_exploit=game.exploit(avg), current_exploit=game.exploit(state[0]),
-                   average_br=game.best_responses(avg).tolist(), current_br=game.best_responses(state[0]).tolist(),
+                   average_exploit=max(0., sum(average_br)/2), current_exploit=max(0., sum(current_br)/2),
+                   average_br=average_br, current_br=current_br, scoring_seconds=scored,
                    base_strategic_bytes=sum(x.nbytes for x in state),
                    representation_bytes=meta['representation_bytes'], topology_bytes=meta['topology_bytes'],
                    base_scratch_bytes=meta['scratch_bytes'], extra_persistent_bytes=budget.memory_bytes if guarded else 0,
