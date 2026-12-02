@@ -11,8 +11,9 @@ import torch
 
 from mia import PROBABILITIES, START, Turn, best_response_interval, equilibrium, states
 from mia_cfr import MODES, advance, initial, readout
-from mia_nnue import ACTIONS, TYPES, Encoder, forward_chunks
+from mia_nnue import ACTIONS, TYPES, Encoder, forward_chunks, read_profile
 from negamix_nnue import NegamixNNUE
+from mia_units import BB_PER_CASH_UNIT, MBB_PER_CASH_UNIT
 
 
 def refine(blueprint, continuation_values, rounds):
@@ -34,10 +35,13 @@ def refine(blueprint, continuation_values, rounds):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('checkpoints', nargs='+', type=Path)
+    parser.add_argument('--profile', type=Path, help='replace the LP policy arm with a frozen tabular teacher')
     args = parser.parse_args()
     torch.set_num_threads(1)
     encoder = Encoder()
     exact_values, exact_policy, _ = equilibrium()
+    if args.profile is not None:
+        exact_policy = read_profile(args.profile)
     refine(exact_policy, exact_values, 1)
     for path in args.checkpoints:
         checkpoint = torch.load(path, weights_only=True)
@@ -62,10 +66,11 @@ def main():
                     seconds = perf_counter()-start
                     lo, hi = best_response_interval(profile, exact=rounds in (0, 128))
                     print(json.dumps(dict(seed=checkpoint['seed'], policy=policy_name, continuation=value_name,
-                                          rounds=rounds, opening_value_prediction=neural_values[START],
-                                          mean_entry_value_error=float(np.mean(error)),
-                                          max_entry_value_error=max(error),
-                                          exact_interval=[float(lo), float(hi)], exploitability=float((hi-lo)/2),
+                                          rounds=rounds, opening_value_prediction_bb=BB_PER_CASH_UNIT*neural_values[START],
+                                          mean_entry_value_error_bb=BB_PER_CASH_UNIT*float(np.mean(error)),
+                                          max_entry_value_error_bb=BB_PER_CASH_UNIT*max(error),
+                                          interval_bb=[BB_PER_CASH_UNIT*float(lo), BB_PER_CASH_UNIT*float(hi)],
+                                          exploitability_mbb_per_hand=MBB_PER_CASH_UNIT*float((hi-lo)/2),
                                           update_seconds=seconds, guards=guards)), flush=True)
 
 

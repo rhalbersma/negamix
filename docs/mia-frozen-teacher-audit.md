@@ -40,3 +40,20 @@ python training/mia_nnue_audit.py --profile "$p" /tmp/mia-frozen-autonomous/mia-
 python training/mia_nnue_components.py --profile "$p" /tmp/mia-frozen-autonomous/mia-{0,42}-2048.pt
 python -m unittest discover -s training -p 'test_mia_nnue.py'
 ```
+
+## Matched policy and boundary ablation
+
+The factorial reuses the 128-round offline BH probe from the LP-teacher study. The tabular policy is now the frozen autonomous average. The exact boundary arm still uses the LP entry values, and the neural boundary arm integrates the fitted value head over the known dice distribution. Both are held fixed during each solve. Global evaluation uses independent rational best responses in the original game. All entries are exploitability in mBB/hand.
+
+| Initial policy | Continuation | Seed 0 | Seed 42 |
+| --- | --- | ---: | ---: |
+| Autonomous BH | Exact | 3.36 | 3.36 |
+| Autonomous BH | Neural | 49.35 | 71.32 |
+| Neural | Exact | 3.67 | 3.25 |
+| Neural | Neural | 50.23 | 70.35 |
+
+The same neural policies cross the 10 mBB/hand gate with exact continuation values. Their learned boundaries erase that gain on both seeds. The exact-boundary update also worsens the much stronger tabular starting policy. These finite table updates start with new accumulators and give no equilibrium-preservation guarantee. Mean entry-value error is 0.068 and 0.117 BB. The largest errors are 0.274 and 0.373 BB. This reproduces the main value-head finding from the LP-teacher case after changing the teacher.
+
+The moving-teacher experiment was stopped during Phase B. The two-seed frozen results establish the 100 mBB/hand gate for autonomous teachers. No frozen deployed policy passed 10 mBB/hand, and learned continuation values remain the main limitation in the offline factorial. Moving-teacher and closed-loop experiments remain paused while this is isolated. GT1 follows the Mia baseline.
+
+[Autonomous component trace](../results/mia-autonomous/component-audit-autonomous.jsonl)
