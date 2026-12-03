@@ -148,7 +148,8 @@ def native_equilibrium(iterations, module=None):
         c, n = key
         upper[key] = float(module.mia_turn(c, n, np.ascontiguousarray(continuation(c, n, lower))).best_responses(policy[key])[0])
         lower[key] = float(-module.mia_turn(c, n, np.ascontiguousarray(continuation(c, n, upper))).best_responses(policy[key])[1])
-    return dict(value=value[START], lower=lower[START], upper=upper[START], iterations=iterations)
+    return dict(value=value[START], lower=lower[START], upper=upper[START], iterations=iterations,
+                values=value, policies=policy)
 
 
 def compare(data):
@@ -183,7 +184,7 @@ def main():
             report = compare({k: data[k] for k in data.files})
     revision = subprocess.run(['git', '-C', str(args.controller), 'rev-parse', 'HEAD'], capture_output=True,
                               text=True).stdout.strip()
-    native = [native_equilibrium(t) for t in (64, 256)]          # 1024 rounds: [0.2224243, 0.2224892] (142 s)
+    native = [{k: v for k, v in native_equilibrium(t).items() if k not in ('values', 'policies')} for t in (64, 256)]          # 1024 rounds: [0.2224243, 0.2224892] (142 s)
     result = dict(controller_revision=revision, core='78c19ed08e9e5faee0ca6f3327a6c627feba3941', profiles=report,
                   native_equilibrium=native)
     print(json.dumps(result, indent=1))

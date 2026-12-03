@@ -1,0 +1,15 @@
+SPDX-License-Identifier: BSL-1.0
+Verbatim copies (read with `git show`, unchanged) of independently produced reference fixtures, used by
+training/test_s0_references.py to verify the S0 adapter interface for LP13 and Mia:
+
+lp13/equilibrium.npz, lp13/pdcfr+.npz, lp13/reference.json
+    PR #103, branch research/lp13-reference at f94731b: results/leduc-ranks/lp13/ (exact sequence-form LP equilibrium
+    with its best-response bracket; the PDCFR+ state after 4,096 rounds with its exploitability trace), produced by
+    training/leduc_rank_reference.py with training/generic_leduc_games.py.
+mia/g1-lp-policy.npz, mia/g1-lp.json
+    PR #93 (G1), branch research/mia-local-games at 7af504e: results/mia/lp-policy.npz and lp.json (the cash-game
+    Mia LP equilibrium of training/mia.py, reduced roller/receiver strategies per turn state, and its exact START
+    interval).
+mia/g2-bottom-up-bh.npz, mia/g2-tabular.jsonl
+    PR #97 (G2), branch research/mia-autonomous-neural at ff5799b: results/mia-autonomous/bottom-up-bh.npz (the BH
+    bottom-up profile after 8,192 rounds) and tabular.jsonl (its independently evaluated global security interval).

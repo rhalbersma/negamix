@@ -16,6 +16,10 @@ add_executable(test_ext_games tests/test_ext_games.cpp)
 target_link_libraries(test_ext_games PRIVATE negamix_ext)
 target_compile_options(test_ext_games PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-sign-conversion)
 add_test(NAME test_ext_games COMMAND test_ext_games)
+add_executable(test_streaming_memory tests/test_streaming_memory.cpp)
+target_link_libraries(test_streaming_memory PRIVATE negamix_ext)
+add_test(NAME test_streaming_memory COMMAND test_streaming_memory)
+set_tests_properties(test_streaming_memory PROPERTIES TIMEOUT 300)
 
 find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
 if(NOT pybind11_DIR)
@@ -25,3 +29,15 @@ endif()
 find_package(pybind11 CONFIG REQUIRED)
 pybind11_add_module(negamix_ext_cpp python/ext_module.cpp)
 target_link_libraries(negamix_ext_cpp PRIVATE negamix_ext)
+
+# Search binding for the extension games: the pinned cpp/python/search_module.cpp with declarative edits applied at
+# build time (cmake/patch_search_binding.py; the pinned file is never modified, every edit must match exactly once).
+set(NEGAMIX_SEARCH_EXT ${CMAKE_CURRENT_BINARY_DIR}/search_ext_module.cpp)
+add_custom_command(
+  OUTPUT ${NEGAMIX_SEARCH_EXT}
+  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_search_binding.py
+          ${NEGAMIX_CORE}/python/search_module.cpp ${NEGAMIX_SEARCH_EXT}
+  DEPENDS ${NEGAMIX_CORE}/python/search_module.cpp ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_search_binding.py
+  COMMENT "Generating the extension search binding from the pinned search_module.cpp")
+pybind11_add_module(negamix_search_ext ${NEGAMIX_SEARCH_EXT})
+target_link_libraries(negamix_search_ext PRIVATE negamix_ext)

@@ -1,0 +1,106 @@
+[
+ {
+  "game": "leduc",
+  "horizon": "d2",
+  "iterations": 16,
+  "rounds": 8,
+  "tau": 0.0,
+  "work": {
+   "prefix": 1936,
+   "local": 1023264,
+   "acceptance": 0,
+   "deployment": 0,
+   "boundary": 1056,
+   "total": 1026256
+  },
+  "errors": {
+   "deployed": 0.08981963435470333,
+   "outer": 0.10328375066268594,
+   "deployment": -0.01346411630798261,
+   "leaf": 0.0,
+   "local_max": 0.20430246905094432,
+   "local_mean": 0.058986502092207814,
+   "local_last": 0.09367937849203463
+  },
+  "outer_resolves_exhausted": 1,
+  "evaluations": 128
+ },
+ {
+  "game": "leduc",
+  "horizon": "d2",
+  "iterations": 64,
+  "rounds": 8,
+  "tau": 0.0,
+  "work": {
+   "prefix": 1936,
+   "local": 3765060,
+   "acceptance": 0,
+   "deployment": 0,
+   "boundary": 1056,
+   "total": 3768052
+  },
+  "errors": {
+   "deployed": 0.08255521317441578,
+   "outer": 0.047672980178299726,
+   "deployment": 0.03488223299611605,
+   "leaf": 0.0,
+   "local_max": 0.031931425656270725,
+   "local_mean": 0.005067294912743279,
+   "local_last": 0.00010287682119971188
+  },
+  "outer_resolves_exhausted": 2,
+  "evaluations": 128
+ },
+ {
+  "game": "leduc",
+  "horizon": "d4",
+  "iterations": 16,
+  "rounds": 8,
+  "tau": 0.0,
+  "work": {
+   "prefix": 11008,
+   "local": 771120,
+   "acceptance": 0,
+   "deployment": 0,
+   "boundary": 3456,
+   "total": 785584
+  },
+  "errors": {
+   "deployed": 0.42962397588573353,
+   "outer": 0.42877305401584354,
+   "deployment": 0.0008509218698899979,
+   "leaf": 0.0,
+   "local_max": 0.22615604110943188,
+   "local_mean": 0.015386384390832912,
+   "local_last": 0.04098151887540118
+  },
+  "outer_resolves_exhausted": 1,
+  "evaluations": 432
+ },
+ {
+  "game": "leduc",
+  "horizon": "d4",
+  "iterations": 64,
+  "rounds": 8,
+  "tau": 0.0,
+  "work": {
+   "prefix": 11008,
+   "local": 2960880,
+   "acceptance": 0,
+   "deployment": 0,
+   "boundary": 3456,
+   "total": 2975344
+  },
+  "errors": {
+   "deployed": 0.4086755544569625,
+   "outer": 0.3789734455520293,
+   "deployment": 0.029702108904933244,
+   "leaf": 0.0,
+   "local_max": 0.022724961942163724,
+   "local_mean": 0.0015932271673350406,
+   "local_last": 4.253493222585761e-10
+  },
+  "outer_resolves_exhausted": 1,
+  "evaluations": 432
+ }
+]
