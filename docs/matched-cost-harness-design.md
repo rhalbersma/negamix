@@ -93,6 +93,48 @@ The harness does not re-litigate these results. It reproduces each as a **contro
 | Runner (new) | Executes arms under budgets, itemizes cost, writes schema records | `training/matched_cost_run.py` (P5–P7) | to build |
 | Allocation counter (new) | `LD_PRELOAD` shim with resettable peak and current counters, identical for both engines | `cpp-ext/tools/alloc_counter.c` (P2) | to build |
 
+### 3.1 Extension 0.2.0: the native neural provider (P3, implemented)
+
+**Purpose.** P3 runs native C++ NNUE inference and continuation reconstruction on the measured path, with **no Python call per seat update**.
+- It plugs into the pinned core's existing `NeuralProvider` hook (`NestedEquilibrium::set_neural`, `cpp/include/negamix/search/evaluators.hpp` at 78c19ed), exactly where the S6 Python `Provider` is installed.
+- `cpp/` is byte-identical to 78c19ed (tree 25906e9).
+
+**Code.**
+
+| File | Role |
+| --- | --- |
+| `cpp-ext/include/negamix_ext/search/native_neural.hpp` | `NativeReconstructor`: `FrozenNetwork.reconstruct` in C++ (own-reach propagation through the public subtree with the network's policy, the type-prefix map when present, level batching, typed values × scale). It runs on the existing `inference::Nnue` (8e8788c). Counters: calls, queries, forwards, states evaluated, inference ns, total ns. |
+| `cpp-ext/python/native_neural_binding.hpp` | `NativeNetwork(weights, chart)`; `reconstruct(queries)` on the same code path, for tests; `extension_version` |
+| `cpp-ext/cmake/patch_search_binding.py` | four more declarative edits to the generated `negamix_search_ext`: the include; one virtual `set_native_neural` plus its override; `Search.set_native_neural` / `clear_native_neural`; class registration. The pinned file is never modified. |
+| `training/native_provider.py` | construction from a `FrozenNetwork` (PyTorch checkpoints) or from an S0 export (#104 checkpoints through the controller's code). Games needing a type-prefix map (LD6) are refused on the export route. |
+
+**Pin.**
+- Extension **0.2.0**: `cpp-ext/` tree **4771406bcd74949a205258cc38a499353fe0ae21** on top of core tree 25906e9.
+- The version string is recorded and is never sufficient on its own. A plan pins the tree hash, and every RESULT records:
+  - the module SHA-256;
+  - the configured-from and up-to-date build evidence;
+  - the toolchain, as `extension_pin` does.
+- The local smoke build (GCC 13.3, Release) gave these module SHA-256s. They are evidence for this host only, not a distributed pin:
+  - `negamix_search_ext`: ef1c75ac…;
+  - `negamix_ext_cpp`: cf58e371….
+- The 0.1.0 trees remain as recorded: ce261dc at e7cfc5f, and 392f7bd at 0fa825f.
+
+**Parity** (`training/test_native_provider.py`; smoke inputs, not experiments): KP3, KP13 and LP3 S6 checkpoints, S6 neural-check search for a few rounds.
+
+| Check | Tolerance | Observed |
+| --- | --- | --- |
+| Native reconstruction against PyTorch (`FrozenNetwork`) on every query the search issued (24, 24, 60) | ≤ 1e-12 | ≤ 3.7e-15 |
+| Native reconstruction against the NumPy incremental path (`IncrementalNNUE`) | ≤ 1e-12 | passes |
+| Native accumulators against the PyTorch full recompute | ≤ 1e-12 | passes |
+| Search with the native provider against the Python provider | deployed profile ≤ 1e-12; identical integer work counters | passes |
+| Native call accounting | native calls equal the engine's `neural_calls` | passes |
+
+The existing suites pass unchanged: `test_search_ext`, `test_native_inference`, `test_ext_games`, `test_streaming_check`, `test_decision_search`, and CTest.
+
+**Not done.**
+- No timing was run.
+- G-NATIVE also requires `dispatch` < 1% of measured wall time, which only a gated run can show.
+
 ## 4. Common inputs per game, and where they are not compatible
 
 ### 4.1 Checkpoints and engines per game

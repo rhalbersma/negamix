@@ -3,13 +3,16 @@
 # The core (ImplicitGame, Procedural, Materialized, PDCFR+, best responses, brute force) is used as is; the extension
 # adds rules (include/negamix_ext) and its own Python module `negamix_ext_cpp` (python/ext_module.cpp).
 cmake_minimum_required(VERSION 3.25)
-project(negamix_ext VERSION 0.1.0 DESCRIPTION "Negamix engine extension: additional game rules" LANGUAGES CXX)
+# 0.2.0: native neural provider (include/negamix_ext/search/native_neural.hpp, python/native_neural_binding.hpp).
+# Plans pin the extension by tree hash and binary provenance; this version string alone is never sufficient.
+project(negamix_ext VERSION 0.2.0 DESCRIPTION "Negamix engine extension: additional game rules" LANGUAGES CXX)
 
 set(NEGAMIX_CORE ${CMAKE_CURRENT_SOURCE_DIR}/../cpp)
 add_library(negamix_ext INTERFACE)
 target_compile_features(negamix_ext INTERFACE cxx_std_23)
 target_include_directories(negamix_ext INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${NEGAMIX_CORE}/include)
 target_compile_options(negamix_ext INTERFACE -ffp-contract=off -fno-fast-math)
+target_compile_definitions(negamix_ext INTERFACE NEGAMIX_EXT_VERSION="${PROJECT_VERSION}")
 
 enable_testing()
 add_executable(test_ext_games tests/test_ext_games.cpp)
@@ -38,6 +41,8 @@ add_custom_command(
   COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_search_binding.py
           ${NEGAMIX_CORE}/python/search_module.cpp ${NEGAMIX_SEARCH_EXT}
   DEPENDS ${NEGAMIX_CORE}/python/search_module.cpp ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_search_binding.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/python/native_neural_binding.hpp
   COMMENT "Generating the extension search binding from the pinned search_module.cpp")
 pybind11_add_module(negamix_search_ext ${NEGAMIX_SEARCH_EXT})
 target_link_libraries(negamix_search_ext PRIVATE negamix_ext)
+target_include_directories(negamix_search_ext PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/python)

@@ -342,6 +342,7 @@ private:
 
 PYBIND11_MODULE(negamix_ext_cpp, m) {
     m.doc() = "Negamix engine extension: LP13 and Mia turn rules on the pinned core (78c19ed)";
+    m.attr("extension_version") = NEGAMIX_EXT_VERSION;
     py::class_<Game>(m, "Game")
         .def(py::init<const std::string&, const std::string&>(), py::arg("name"), py::arg("topology") = "procedural")
         .def("info", &Game::info)
