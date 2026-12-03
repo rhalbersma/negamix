@@ -80,3 +80,8 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
 * `c5/c5_proc.py`: procedural augmented-game search (see `docs/c5-procedural-frontier.md`). Covers CFR+ / PDCFR+ /
   R-PDCFR+ parity with the LP, mixture realization, incremental generation schedules and warm starts, both-player
   pricing, and the static-relevance counterexample (about 8 min in Python; use the work counters, not timings).
+* `c5/c5_warm.py`: exact CFR / RM+ / CFR+ / DCFR / PDCFR+ core with injectable state; strategy-based warm starts,
+  weight sweeps, and regret transport (payoff, range, added action, expansion). See
+  `docs/c5-strategy-warm-start.md` and `docs/c5-regret-transport.md` (about 10 s).
+* `c5/c5_prune.py`: best-response pruning reproduction, clipping and prediction counterexamples, permanent-pruning
+  fairness, and portfolio exclusion. See `docs/c5-strategic-pruning.md` (about 2 min).

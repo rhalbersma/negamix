@@ -126,6 +126,7 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 |---|---|---|
 | F41–F48 | decomposition exactness; joint transaction; omitted assumptions; additive composition; deepening and margins; perfect-information reduction; safe stagnation; closure | search transactions |
 | F49–F51 | range-change bound; VOI bound; allocation | information allocation |
+| F81–F94 | warm starts; transport ledger; BRP; clipping/prediction; portfolio exclusion; deadlines | warm start, transport, pruning |
 | F68–F80 | augmented game; parity; ledger; mixtures; warm starts; schedules; pricing; static relevance | procedural frontier |
 | F52–F67 | RPS+/RPS*; gadgets; gifts; multi-valued frontiers; constraint generation; own portfolio; anytime rules; nested re-solving; audit counterexamples | safe blueprint improvement |
 | F29–F32 | dilated identity; Pinsker-dilated bound; projection success and failure; weighting geometry | realization projection |
@@ -302,3 +303,21 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | Q8 | Pricing + witnesses ⇒ full-depth optimum (double oracle) | T [P in substance], E | exact restricted equilibrium; exact oracles | E = V* | searcher BR vs ȳ | one continuation pass per round | static rules: 0.9 (AB), 78% (Leduc) | F78–F80 |
 | Q9 | Physical expansion with nested oracles | J | — | — | — | — | — | open |
 | Q10 | Remaining bottleneck: exact continuation pass per round (rival and searcher oracles) | stated | — | — | — | — | needs the nested-oracle assumption to scale | §6b |
+
+## 12. Warm starting, regret transport and pruning (S10, round after `c9ae489`)
+
+| # | Result | Label | Assumptions and domain | Guarantee | Oracle | Cost | Counterexample / caveat | Implementation |
+|---|---|---|---|---|---|---|---|---|
+| W1 | Warm-start validity: NC ≤ Σ_I [√(‖R₀⁺‖² + Tπ²L²\|A\|) + ‖e₀⁺‖] / (W₀+T) | T | CFR / RM+, uniform averaging; e₀ measured in the current game | finite | — | one traversal per player | theoretical maximum weight: worse than cold (F83) | S10b |
+| W2 | Brown regrets ∝ r(σ) ⇒ prediction redundant | T, E | Brown construction | exact | — | — | — | F82 |
+| W3 | Strategy does not determine state (scale, negatives, prediction, clock) | T, E | regret-matching family | — | — | — | F81 | — |
+| T1 | Transport ledger: true regret ≤ internal + e₀; composes with the C5 ledger (/W_tot; rival optimism negative) | T | uniform averaging; weighted variants C via exact embedding | finite | replay or statistics | O(1) for affine or linear-in-weights changes | naive transport invalid (F85) | S10c |
+| T2 | Exact completions: BR (added action), fixed-continuation (expansion) | T, E | uniform weights | e₀ = 0 | BR pass / one traversal | one pass | zero completion invalid | F87–F88 |
+| T3 | Down-weighted exact transport beats restart | E | KP13 A, B | — | — | — | full weight slower than restart | F86 |
+| P1 | BRP reproduction; savings on KP13, harmful with linear averaging | E [P-consistent] | CFR, RM+ uniform | bound preserved | BR catch-up | Thm 3 [P] | Leduc CFR+ 2.8× worse | F89–F90 |
+| P2 | Deadlines: CFR ⌊\|R\|/Δ⌋; DCFR(β=0) logarithmic; signed + prediction one step shorter; clipped Q: 0 | T | \|r\| ≤ Δ | exact non-play | — | — | C(a)–(b); negative result C(c) | S10d |
+| P3 | Signed side ledger is insufficient for clipped optimizers; dominance windows are exact cutoffs | T | — | — | upper/lower envelopes | — | C(a) | — |
+| P4 | BRP's ψ = typed interface; catch-up = transport completion; one pass gives witness and certificate | T [O] | — | — | — | — | — | — |
+| P5 | Portfolio exclusion with drift budget; invalidation list | T, E | Lipschitz prices | temporary | prices | — | stale after witness addition (F93) | S10e |
+| D1 | Deadline fairness ⇒ convergence of the selective controller | T | finite; exact oracles; bounded deadlines | asymptotic | — | — | permanent pruning: RPS* 0.488 (F94) | S10f |
+| D2 | Relevance-driven deadlines without fixed bounds | J | — | — | — | — | drift not bounded a priori | — |
