@@ -318,7 +318,18 @@ def record(spec, plan, game, units, per_milli, budget, lifetime, profile, fit, e
                                total_ns=sum(c.total_ns for c in calls),
                                live_bytes_after_each=[x for x in lifetime.live_after if x is not None])),
         deployed=dict(definition='complete-strategy-average', exploitability=exploit/per_milli, score_kind='single',
-                      unchecked_network_values_deployed=0, direct_policy_exploitability=direct['exploitability']/per_milli),
+                      unchecked_network_values_deployed=0, direct_policy_exploitability=direct['exploitability']/per_milli,
+                      direct_policy=dict(
+                          exploitability=direct['exploitability']/per_milli,
+                          definition='the frozen network\'s direct policy: no search, own reach 1 at the root',
+                          construction_ns=int(direct['construction_ns']), inference=direct['inference'],
+                          network_evaluations=int(direct['network_evaluations']),
+                          dense_macs=int(direct['network_evaluations']*macs),
+                          history_visits=0, charged_to_searched_arm=False),
+                      delta_search=dict(
+                          value=(exploit - direct['exploitability'])/per_milli,
+                          definition='NC(searched) - NC(frozen direct policy), same exact scorer and units',
+                          sign='negative: search lowered exploitability; positive: search raised it')),
         cost=dict(
             wall_ns=dict(total=sum(c.total_ns for c in calls), per_decision_max=l1_max, inference=ns['inference'],
                          optimization=ns['optimization'], allocation=ns['allocation'],

@@ -22,7 +22,9 @@ import numpy as np
 
 def direct_policy(net, module, game):
     """Exact exploitability of the network's direct policy (no search): reconstruction from the root public state
-    with own reach 1 for every type, over every information-set row of the game."""
+    with own reach 1 for every type, over every information-set row of the game. Its construction cost is returned:
+    construction_ns (wall time of the native reconstruction) and `inference`, the native provider's counter deltas
+    (calls, queries, forwards, states_evaluated, inference_ns, total_ns)."""
     info = module.game_info(game)
     rows = np.arange(len(info['counts']), dtype=np.int64)
     roots = [o for o in range(len(info['paths'])) if len(info['paths'][o]) == 0]
@@ -33,12 +35,15 @@ def direct_policy(net, module, game):
     query = dict(observation=int(roots[0]), channels0=np.arange(T), channels1=np.arange(T), rows=rows,
                  range0=np.ones(T), range1=np.ones(T))
     before = net.counters()
+    t0 = time.perf_counter_ns()
     policy = net.reconstruct([query])[0][0]
+    construction_ns = time.perf_counter_ns() - t0
     after = net.counters()
     t0 = time.perf_counter_ns()
     exploit = float(module.exploit(game, policy))
-    return dict(exploitability=exploit, score_ns=time.perf_counter_ns() - t0,
-                network_evaluations=int(after['states_evaluated'] - before['states_evaluated']))
+    inference = {k: int(after[k] - before[k]) for k in after if k != 'max_states'}
+    return dict(exploitability=exploit, score_ns=time.perf_counter_ns() - t0, construction_ns=int(construction_ns),
+                network_evaluations=inference['states_evaluated'], inference=inference)
 
 
 def record_stream(module, net, game, conf, rounds):

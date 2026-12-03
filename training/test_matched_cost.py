@@ -88,6 +88,17 @@ class SmokeRun(unittest.TestCase):
             self.assertEqual(r['budget']['source'], 'smoke_override')
             self.assertGreater(r['cost']['work']['network_evaluations'], 0)
 
+    def test_frozen_direct_policy_and_signed_delta_search(self):
+        for r in self.records:
+            d = r['deployed']
+            fp = d['direct_policy']
+            self.assertEqual(fp['exploitability'], d['direct_policy_exploitability'])
+            self.assertAlmostEqual(d['delta_search']['value'], d['exploitability'] - fp['exploitability'], places=12)
+            self.assertGreater(fp['network_evaluations'], 0)
+            self.assertGreater(fp['inference']['inference_ns'], 0)
+            self.assertFalse(fp['charged_to_searched_arm'])
+            self.assertEqual(fp['dense_macs'], fp['network_evaluations']*r['arm']['network']['dense_macs_per_forward'])
+
     def test_memory_is_absolute_and_incremental(self):
         r = self.records[-1]
         m = r['cost']['memory']
@@ -177,6 +188,11 @@ class Decomposition(unittest.TestCase):
         a, b = native_provider.from_frozen(frozen, ns), native_provider.from_frozen(frozen, ns)
         direct = direct_policy(a, ns, 'kuhn')
         self.assertTrue(np.isfinite(direct['exploitability']) and direct['exploitability'] >= 0)
+        # the frozen direct policy carries its own native inference cost (Codex on #112, comment 7390829559)
+        self.assertGreater(direct['construction_ns'], 0)
+        self.assertGreater(direct['network_evaluations'], 0)
+        self.assertEqual(direct['inference']['states_evaluated'], direct['network_evaluations'])
+        self.assertGreater(direct['inference']['forwards'], 0)
         stream = record_stream(ns, a, 'kuhn', SEARCH, 2)
         self.assertGreater(len(stream), 0)
         bench = microbenchmark(dict(a=a, b=b), ns, 'kuhn', 'd1', stream, repeats=2)
