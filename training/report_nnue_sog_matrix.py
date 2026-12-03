@@ -80,6 +80,34 @@ def plot(rows, metrics, output):
             plt.close(figure)
 
 
+
+def plot_ablation(rows, output):
+    figure, axes = plt.subplots(2, 4, figsize=(13, 6), layout='constrained')
+    styles = {'negamix': 'Row mean + conditional', 'sum-only': 'Public sum + conditional',
+              'cfv-only': 'Row mean + CFV', 'sog': 'Public sum + CFV'}
+    handles = {}
+    for (game, label), axis in zip(GAMES.items(), axes.flat):
+        for color, (form, description) in zip(plt.get_cmap('tab10').colors, styles.items()):
+            for seed, linestyle in ((0, '-'), (42, '--')):
+                game_rows = sorted((r for r in rows if r['game'] == game and r['formulation'] == form
+                                    and r['seed'] == seed), key=lambda r: r['adam_steps'])
+                if game_rows:
+                    handle, = axis.plot([r['adam_steps'] for r in game_rows],
+                                        [max(r['autonomous_own']*1000, 1e-12) for r in game_rows],
+                                        linestyle, color=color, marker='.')
+                    handles.setdefault(description, handle)
+        axis.set_title(label)
+        axis.set_yscale('log')
+        axis.set_xlabel('Adam steps')
+        axis.set_ylabel('mBB/hand' if game == 'leduc' else 'milli-native units')
+        axis.grid(alpha=.22)
+    axes.flat[-1].axis('off')
+    axes.flat[-1].legend(handles.values(), handles.keys(), loc='upper left', frameon=False,
+                         title='Seed 0 solid, seed 42 dashed')
+    figure.suptitle('Phase A loss formulation · exact own-strategy Bayesian deployment')
+    figure.savefig(output/'phase-a-formulation-ablation.png', dpi=140)
+    plt.close(figure)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('matrix', type=Path)
@@ -95,6 +123,7 @@ def main():
         control = records(args.ablation)
         write_trace(control, args.output/'phase-a-formulation-ablation.jsonl.gz')
         write_scores(control, args.output/'phase-a-formulation-ablation.csv')
+        plot_ablation(control, args.output)
 
 
 if __name__ == '__main__':
