@@ -1,0 +1,59 @@
+{
+ "certificate per-type": {
+  "regions": 80,
+  "bytes": 1280,
+  "bytes_per_region": 16,
+  "bytes_R2_only": 256,
+  "construction_visits": 1120,
+  "construction_seconds": 0.006253919000073438
+ },
+ "certificate envelope": {
+  "regions": 80,
+  "bytes": 3200,
+  "bytes_per_region": 40,
+  "bytes_R2_only": 640,
+  "construction_visits": 1680,
+  "construction_seconds": 0.0059706660000529155
+ },
+ "trunk margins": {
+  "regions": 16,
+  "bytes_margins": 128,
+  "bytes_trunk_values": 248,
+  "construction_visits_given_frontier": 31,
+  "frontier_value_visits": 496,
+  "construction_seconds_given_frontier": 1.3029999990976648e-05,
+  "frontier_value_seconds": 0.0006081859999085282
+ },
+ "decision per-type": {
+  "visits_per_decision": 9.0,
+  "seconds_per_decision": 5.1107070000000476e-05,
+  "accepted": 0,
+  "acceptance_rate": 0.0,
+  "stored_sibling_values_used": 2,
+  "avoided_visits_per_decision": 502.0,
+  "avoided_fraction": 0.9823874755381604,
+  "speedup_seconds": 13.939525539222851
+ },
+ "decision envelope": {
+  "visits_per_decision": 9.0,
+  "seconds_per_decision": 9.767961250020107e-05,
+  "accepted": 327,
+  "acceptance_rate": 0.8175,
+  "stored_sibling_values_used": 2,
+  "avoided_visits_per_decision": 502.0,
+  "avoided_fraction": 0.9823874755381604,
+  "speedup_seconds": 7.293316274144619
+ },
+ "full traversal": {
+  "visits_per_decision": 511.0,
+  "seconds_per_decision": 0.0007124083074998566
+ },
+ "cap evaluation": {
+  "closed_form_seconds": 9.068288000094071e-06,
+  "lp_seconds": 0.0012768169400010265
+ },
+ "amortization": {
+  "certification_visits": 1680,
+  "decisions_to_break_even": 3.346613545816733
+ }
+}
