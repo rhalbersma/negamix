@@ -389,6 +389,33 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
   - the search module actually used.
 - RESULT `inference` records the backend actually used (`IncrementalNNUE`, NumPy float64; `native_cpp: false`).
 
+## 12. Mia: turn-graph search and the network adapter interface (`training/mia_search.py`, `training/mia_export.py`)
+
+**Search.**
+- An invocation at turn state `key` solves the turns within `depth` turn levels in the DAG's backward order, with native PDCFR+ (`MiaTurn`) against continuations from the turns solved so far.
+- Frontier turns are valued by an evaluator (scalar value to their roller). `depth=None` is the full reachable graph.
+- In Mia every reachable turn is a direct successor (claims only rise and throws only fall), so depth 1 is the only proper depth limit, and depth ≥ 2 is already the full graph.
+- A network candidate profile is used for a turn only if its exact local exploitability at the invocation's continuations is ≤ τ.
+- `deploy()` invokes every turn state (each turn entry is a public decision) and certifies the deployed profile by the global best-response interval over the DAG.
+
+**Network adapter interface.**
+- `mia_export.py` runs under the controller's code (isolated) and exports a frozen Mia NNUE (`mia_nnue` checkpoint, or an untrained network for smoke tests). For the `learned` and `own` deployment contexts it exports:
+  - the decoded reduced profile;
+  - the value head at every first roller row;
+  - the controller's own best-response interval and profile values.
+- `MiaNetwork.profile()` and `.value(key)` (value head, expected over the roll, cash units) are what the search consumes.
+
+**Tests** (`training/test_mia_search.py`, 31 s):
+- **Full depth:** a full-depth invocation reproduces the full backward pass's policy bitwise, and the full deployment is `native_equilibrium`.
+- **Frontier replacement:** depth-1 invocations whose frontier is valued by the full pass's own values reproduce the full pass's policy bitwise.
+- **Certified bracket:** a depth-1 deployment (61 invocations) brackets the controller's game value.
+- **Adapter parity:** for an exported network, the native interval assembly reproduces the controller's interval and profile values to 1e-12 in both contexts.
+- **Candidate acceptance:** candidates are accepted exactly according to τ.
+
+**Not done.**
+- There is no S0 driver route for Mia. #105 stops Mia before A, and an S0 plan for Mia would carry a Mia checkpoint, not a NegamixNNUE chart checkpoint.
+- The interface is ready for that route when the contract defines it.
+
 ## Transport parity is not convergence
 
 - **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
@@ -439,7 +466,7 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 | 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |
 | 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | done: LP13 (section 7) and Mia turn rules with exact DAG backward induction (section 8), both with the new pin |
 | 7 | **Search binding for extension games** (LP13, Mia) and driver support | S0 for LP13 and Mia | LP13: implemented and verified (sections 9 and 11); the driver runs it given an extension pin (integration-dependent: question 7); Mia through the turn graph (pending) |
-| 8 | **Mia network adapter:** export and parity for the controller's Mia NNUE stack (`mia_nnue*`), which does not use the NegamixNNUE chart format, and a DAG-aware search (turn states with scalar continuations) | S0 for Mia | not started |
+| 8 | **Mia network adapter and turn-graph search** | S0 for Mia | implemented and verified (section 12); an S0 driver route for Mia is integration-dependent (#105 stops Mia before A and defines no Mia S0 plan) |
 
 ## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)
 

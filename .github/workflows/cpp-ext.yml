@@ -6,11 +6,13 @@ name: cpp-ext
 on:
   push:
     paths: ['cpp-ext/**', 'cpp/include/**', 'training/test_ext_games.py', 'training/test_mia_turn.py',
-            'training/mia_parity.py', 'training/test_search_ext.py', 'cpp/python/search_module.cpp',
+            'training/mia_parity.py', 'training/test_search_ext.py', 'training/mia_search.py', 'training/test_mia_search.py',
+            'cpp/python/search_module.cpp',
             '.github/workflows/cpp-ext.yml']
   pull_request:
     paths: ['cpp-ext/**', 'cpp/include/**', 'training/test_ext_games.py', 'training/test_mia_turn.py',
-            'training/mia_parity.py', 'training/test_search_ext.py', 'cpp/python/search_module.cpp',
+            'training/mia_parity.py', 'training/test_search_ext.py', 'training/mia_search.py', 'training/test_mia_search.py',
+            'cpp/python/search_module.cpp',
             '.github/workflows/cpp-ext.yml']
 
 jobs:
@@ -37,4 +39,4 @@ jobs:
         run: ctest --test-dir cpp-ext/build --output-on-failure
       - name: Python parity tests (controller checks skip without a controller checkout)
         working-directory: training
-        run: python3 -m unittest test_ext_games test_mia_turn test_search_ext
+        run: python3 -m unittest test_ext_games test_mia_turn test_search_ext test_mia_search
