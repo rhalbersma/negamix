@@ -206,6 +206,14 @@ construction. V_P* and V* come from agent A's LP.
 
 The optimizer seconds are Python wall time on a shared host. They are not performance claims.
 
+Every checkpoint in `parity.json` records these counters cumulatively: prefix / frontier visits, regret rows, cache
+fills / hits / fill histories and chance outcomes, plus the setup counters. That is 376 checkpoints over 72
+records.
+
+The counters depend only on the augmented game's structure. They are identical across seeds, strengths and both
+equilibrium vertices for each (game, s, witnesses), so this table covers the extension in §10 as well. The
+extension's RPS* ε .03, KP3 s=1 ε .3, KP13 s=0 ε .3 and KP13 s=1 ε .03 have the counters of their ε-sibling rows.
+
 ## 8. Findings (disagreements with c5_proc A)
 
 **Finding 1: KP13 s=1 ε 0.3, witnesses {bp}.**
@@ -352,9 +360,91 @@ place; R-PDCFR+ columns skipped):
   * The deployed E: up to 3.2e-4.
   * The ledger terms: missing up to 1.7e-3, rival optimism up to 1.6e-3, portfolio 8.7e-6.
 
-## 10. Limitations
+## 10. Extension: seeds 1–2 and the other strengths (eq 'ours')
 
-* Only the seed-0 instances of §1c are covered. Leduc and F74–F80 are out of scope.
+Run with `python s9b_parity.py --eq ours --seeds 1 2` (55 s) and
+`python s9b_parity.py --extra --eq ours --seeds 0 1 2` (61 s).
+* The extension covers the six c5_proc A instances at seeds 1 and 2, plus RPS* ε .03, KP3 s=1 ε .3, KP13 s=0 ε .3
+  and KP13 s=1 ε .03 at seeds 0–2.
+* Seed n means the blueprint stream default_rng(100 + n). c5_proc A prints only seed 0, so there is no C5 target
+  here; the oracle is agent A's LP throughout.
+* Oracle agreement over all 72 records:
+  * V_R* (three ways) ≤ 1.7e-15;
+  * blueprint vs `s9_blueprints.profile` ≤ 1.3e-15;
+  * E: repository BR ≤ 1.1e-16, A's `exact_E` ≤ 1.8e-16;
+  * ledger closure ≤ 5.6e-17 at all 376 checkpoints.
+
+Last checkpoint per instance and seed. The "avg · avg / cur" columns are PDCFR+ average · CFR+ average / CFR+ current,
+as R − V_R*. E is the PDCFR+ deployed average.
+
+| Instance | seed | E_bp | V_R* {bp} | {bp}: PDCFR+ avg · CFR+ avg / cur | E {bp} (deployed) | complete: PDCFR+ avg · CFR+ avg / cur | E complete |
+|---|---|---|---|---|---|---|---|
+| RPS* s=0 eps=0.3 (T=1000) | 0 | -0.44396 | -0.535212 | 0.0e+00 · 1.3e-07 / 0.0e+00 | -0.00000 | 3.3e-14 · 1.2e-04 / 1.9e-02 | -0.50000 |
+| KP3 s=0 eps=0.03 (T=1000) | 0 | 0.06699 | 0.036669 | -1.4e-17 · 1.0e-07 / -2.8e-17 | 0.45457 | 1.8e-05 · 2.4e-04 / 5.8e-06 | 0.05559 |
+| KP3 s=0 eps=0.3 (T=1000) | 0 | 0.16174 | -0.148290 | 5.6e-17 · 6.1e-07 / 0.0e+00 | 0.50000 | 2.4e-06 · 5.7e-06 / 5.6e-04 | 0.05575 |
+| KP3 s=1 eps=0.03 (T=1000) | 0 | -0.03233 | -0.061489 | 6.3e-10 · 2.0e-06 / 9.4e-05 | 0.06067 | 6.9e-14 · 4.9e-05 / 7.4e-03 | -0.05556 |
+| KP13 s=0 eps=0.03 (T=100) | 0 | 0.07108 | 0.054355 | 4.8e-13 · 1.6e-05 / -3.9e-16 | 0.15812 | 1.5e-04 · 2.2e-04 / 4.4e-05 | 0.06436 |
+| KP13 s=1 eps=0.3 (T=100) | 0 | 0.04918 | -0.086275 | 6.3e-06 · 2.0e-04 / 7.4e-04 | 0.02491 | 1.0e-07 · 1.9e-04 / 4.0e-03 | -0.06410 |
+| RPS* s=0 eps=0.03 (T=1000) | 0 | -0.49440 | -0.503521 | 0.0e+00 · 1.3e-08 / 0.0e+00 | -0.00000 | 3.3e-14 · 1.2e-04 / 1.9e-02 | -0.50000 |
+| KP3 s=1 eps=0.3 (T=1000) | 0 | 0.17672 | -0.112332 | 8.6e-06 · 1.5e-06 / 1.3e-03 | 0.20082 | 6.9e-14 · 4.9e-05 / 7.4e-03 | -0.05556 |
+| KP13 s=0 eps=0.3 (T=100) | 0 | 0.13015 | -0.047986 | 6.6e-13 · 2.2e-05 / -1.8e-16 | 0.13462 | 1.2e-04 · 2.3e-04 / 3.3e-04 | 0.06499 |
+| KP13 s=1 eps=0.03 (T=100) | 0 | -0.05420 | -0.066963 | 8.8e-05 · 1.6e-04 / 6.3e-05 | 0.00833 | 1.0e-07 · 1.9e-04 / 4.0e-03 | -0.06410 |
+| RPS* s=0 eps=0.3 (T=1000) | 1 | -0.39943 | -0.566158 | 0.0e+00 · 1.4e-07 / 0.0e+00 | -0.33333 | 3.3e-14 · 1.2e-04 / 1.9e-02 | -0.50000 |
+| KP3 s=0 eps=0.03 (T=1000) | 1 | 0.07370 | 0.047353 | 5.6e-17 · 1.5e-07 / 2.8e-17 | 0.45170 | 4.9e-06 · 1.6e-04 / 1.5e-03 | 0.05591 |
+| KP3 s=0 eps=0.3 (T=1000) | 1 | 0.22841 | -0.052036 | -2.8e-17 · 2.1e-07 / -2.8e-17 | 0.33333 | 6.9e-06 · 2.3e-05 / 5.3e-04 | 0.05993 |
+| KP3 s=1 eps=0.03 (T=1000) | 1 | -0.04332 | -0.067852 | 6.8e-10 · 3.9e-06 / 5.8e-04 | 0.05410 | 6.9e-14 · 4.9e-05 / 7.4e-03 | -0.05556 |
+| KP13 s=0 eps=0.03 (T=100) | 1 | 0.07167 | 0.055853 | 4.8e-13 · 1.6e-05 / -1.8e-16 | 0.14671 | 1.0e-04 · 2.1e-04 / 5.4e-04 | 0.06449 |
+| KP13 s=1 eps=0.3 (T=100) | 1 | 0.04411 | -0.088674 | 5.1e-09 · 1.1e-04 / -9.7e-17 | 0.07692 | 1.0e-07 · 1.9e-04 / 4.0e-03 | -0.06410 |
+| RPS* s=0 eps=0.03 (T=1000) | 1 | -0.48994 | -0.506616 | 0.0e+00 · 1.4e-08 / 0.0e+00 | -0.33333 | 3.3e-14 · 1.2e-04 / 1.9e-02 | -0.50000 |
+| KP3 s=1 eps=0.3 (T=1000) | 1 | 0.06676 | -0.145725 | 1.0e-14 · 5.3e-05 / 1.6e-02 | 0.26301 | 6.9e-14 · 4.9e-05 / 7.4e-03 | -0.05556 |
+| KP13 s=0 eps=0.3 (T=100) | 1 | 0.13569 | -0.040098 | 6.9e-13 · 2.3e-05 / -2.6e-16 | 0.15385 | 1.5e-04 · 2.4e-04 / 1.2e-03 | 0.06556 |
+| KP13 s=1 eps=0.03 (T=100) | 1 | -0.05457 | -0.067490 | 2.3e-04 · 1.5e-04 / 3.1e-05 | -0.01003 | 1.0e-07 · 1.9e-04 / 4.0e-03 | -0.06410 |
+| RPS* s=0 eps=0.3 (T=1000) | 2 | -0.48326 | -0.525137 | 0.0e+00 · 6.6e-08 / 0.0e+00 | -0.33333 | 3.3e-14 · 1.2e-04 / 1.9e-02 | -0.50000 |
+| KP3 s=0 eps=0.03 (T=1000) | 2 | 0.06718 | 0.044706 | -6.9e-18 · 6.8e-08 / 0.0e+00 | 0.45258 | 8.3e-05 · 1.6e-04 / 3.0e-02 | 0.05587 |
+| KP3 s=0 eps=0.3 (T=1000) | 2 | 0.16760 | -0.052621 | 2.1e-17 · 3.0e-07 / 2.8e-17 | 0.45437 | 1.2e-05 · 7.4e-05 / 4.0e-03 | 0.05811 |
+| KP3 s=1 eps=0.03 (T=1000) | 2 | -0.04175 | -0.058459 | 1.0e-07 · 1.9e-06 / 7.4e-06 | 0.05598 | 6.9e-14 · 4.9e-05 / 7.4e-03 | -0.05556 |
+| KP13 s=0 eps=0.03 (T=100) | 2 | 0.07208 | 0.055106 | 4.8e-13 · 1.6e-05 / 5.7e-16 | 0.14359 | 5.4e-05 · 2.2e-04 / 1.7e-04 | 0.06438 |
+| KP13 s=1 eps=0.3 (T=100) | 2 | 0.04707 | -0.096190 | 1.2e-04 · 2.0e-04 / 8.3e-05 | 0.04079 | 1.0e-07 · 1.9e-04 / 4.0e-03 | -0.06410 |
+| RPS* s=0 eps=0.03 (T=1000) | 2 | -0.49833 | -0.502514 | 0.0e+00 · 6.6e-09 / 0.0e+00 | -0.33333 | 3.3e-14 · 1.2e-04 / 1.9e-02 | -0.50000 |
+| KP3 s=1 eps=0.3 (T=1000) | 2 | 0.08245 | -0.084773 | 3.3e-15 · 4.2e-06 / 5.8e-04 | 0.06017 | 6.9e-14 · 4.9e-05 / 7.4e-03 | -0.05556 |
+| KP13 s=0 eps=0.3 (T=100) | 2 | 0.14558 | -0.046971 | 7.0e-13 · 2.4e-05 / -2.8e-17 | 0.14729 | 1.4e-04 · 2.8e-04 / 7.5e-04 | 0.06606 |
+| KP13 s=1 eps=0.03 (T=100) | 2 | -0.05416 | -0.066623 | 2.4e-04 · 1.3e-04 / 4.7e-05 | -0.00531 | 1.0e-07 · 1.9e-04 / 4.0e-03 | -0.06410 |
+
+* *Seed- and ε-independent rows (structural):*
+  * With complete witnesses, RPS* s=0 and every Kuhn s=1 instance are identical across seeds and ε.
+  * In both, the searcher has no decision below the frontier (RPS*: one simultaneous move; Kuhn P1: every P1
+    infoset is above L = 2). So the portfolio is {blueprint continuation} = {nothing to choose}, and with complete
+    rival witnesses the game no longer depends on the blueprint.
+* *F69 over the extension* (`parity.json` → `summary.F69`; the contract's thresholds applied to every RPS*/KP3 cell
+  and every KP13 {bp} cell):
+  * 55 of 58 cells pass.
+  * The 3 misses are KP13 s=1 {bp} at T = 100: seed 1 ε .03 2.3e-4, seed 2 ε .3 1.2e-4, seed 2 ε .03 2.4e-4.
+  * All three pass by T = 200 (6.6e-5, 8.8e-6, 4.5e-5). At T = 1000 they reach 3.1e-7, 7.3e-8 and 6.3e-6 (scratch
+    probe, PDCFR+ unchanged).
+  * F69's T = 100 threshold is stated for the KP13 s=0 strong {bp} instance only. That instance passes at every seed
+    (4.8e-13 to 7.0e-13), as do KP13 s=0 ε .3 {bp} at every seed.
+* *CFR+ current-iterate failures* (`summary.cfr_plus_current_failures`: CFR+ current R − V_R* > 1e-4 at the last
+  checkpoint; 39 records over both vertices):
+  * Complete witnesses, every seed and ε:
+    * RPS* 1.9e-2 at T = 1000;
+    * Kuhn s=1: KP3 7.4e-3 at T = 1000, KP13 4.0e-3 at T = 100;
+    * the averages converge (1.2e-4, 4.9e-5, 1.9e-4), and PDCFR+'s current iterate converges to ≤ 3e-14.
+    These are the bold entries of c5-procedural-frontier §1c, reproduced exactly at seed 0.
+  * Kuhn s=0 complete, most seeds:
+    * KP3 5.3e-4 to 3.0e-2 at T = 1000;
+    * KP13 1.5e-4 to 1.2e-3 at T = 100.
+    * Here PDCFR+'s current iterate also stays above 1e-4 in several cells (KP3 s=0 ε .3: 9.7e-4, 2.3e-3,
+      4.4e-3), so current-iterate non-convergence is not CFR+-only on these instances.
+  * Single witness:
+    * KP3 s=1 {bp}: ε .3 seed 0 1.3e-3, seed 1 1.6e-2, seed 2 5.8e-4; ε .03 seed 1 5.8e-4;
+    * KP13 s=1 ε .3 {bp} at seed 0: 7.4e-4 (ours) and 7.6e-4 (c5 vertex).
+  * Every RPS* and Kuhn s=0 {bp} cell has a converged current iterate (≤ 6e-16): the single-witness game with an
+    s=0 searcher has a pure optimum.
+
+## 11. Limitations
+
+* Seeds 0–2 and the eight (game, s, ε) instances above are covered. C5 targets exist only for seed 0. Leduc and
+  F74–F80 are out of scope.
 * R-PDCFR+ is not in the repository, so it is not run.
 * Counters are Python-side and count depth-first-equivalent work. Timings are not native performance claims.
 * The complete-witness enumeration is the full reduced pure-plan set. That is fine for KP (2 plans per type), but it

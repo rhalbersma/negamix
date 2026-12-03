@@ -32,7 +32,11 @@ OUT = ROOT / 'results' / 's9' / 's9b' / 'parity.json'
 INSTANCES = (('RPS*', 'perturbed', 0, .3, (10, 100, 1000)), ('KP3', 'kuhn', 0, .03, (10, 100, 1000)),
              ('KP3', 'kuhn', 0, .3, (10, 100, 1000)), ('KP3', 'kuhn', 1, .03, (10, 100, 1000)),
              ('KP13', 'kuhn13', 0, .03, (10, 100)), ('KP13', 'kuhn13', 1, .3, (10, 100)))
+# Extension (S9b, not printed by c5_proc): the other strengths of the same games, and seeds 1, 2 for every instance.
+EXTRA = (('RPS*', 'perturbed', 0, .03, (10, 100, 1000)), ('KP3', 'kuhn', 1, .3, (10, 100, 1000)),
+         ('KP13', 'kuhn13', 0, .3, (10, 100)), ('KP13', 'kuhn13', 1, .03, (10, 100)))
 ALGOS = ('cfr+', 'pdcfr+')
+CURRENT_TOL = 1e-4        # the F69 tolerance, applied to the current iterate at the last checkpoint
 
 
 class Instance:
@@ -165,10 +169,11 @@ def main():
     ap.add_argument('--games', nargs='*', default=None, help='subset of RPS* KP3 KP13')
     ap.add_argument('--eq', nargs='*', default=['ours', 'c5'], help="blueprint equilibrium vertex: ours, c5")
     ap.add_argument('--seeds', nargs='*', type=int, default=[0])
+    ap.add_argument('--extra', action='store_true', help='run the EXTRA instances instead of the c5_proc A ones')
     args = ap.parse_args()
     data = json.loads(OUT.read_text()) if OUT.exists() else dict(instances=[])
     new = []
-    for label, name, s, eps, cps in INSTANCES:
+    for label, name, s, eps, cps in (EXTRA if args.extra else INSTANCES):
         if args.games is not None and label not in args.games:
             continue
         for eq in args.eq:
@@ -176,10 +181,28 @@ def main():
                 new += run_instance(label, name, s, eps, cps, eq=eq, seed=seed)
     done = {key(r) for r in new}
     results = [r for r in data['instances'] if key(r) not in done] + new
-    order = {f'{l} s={s} eps={e}': n for n, (l, _, s, e, _) in enumerate(INSTANCES)}
+    order = {f'{l} s={s} eps={e}': n for n, (l, _, s, e, _) in enumerate(INSTANCES + EXTRA)}
     results.sort(key=lambda r: (key(r)[2], key(r)[1] != 'ours', order[r['instance']], r['witnesses'] != '{bp}'))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(dict(description=__doc__, instances=results), indent=1) + '\n')
+    OUT.write_text(json.dumps(dict(description=__doc__, summary=summary(results), instances=results), indent=1) + '\n')
+
+
+def summary(results):
+    """F69 over every record, and the CFR+ current-iterate failures: R - V_R* of the current iterate above
+    CURRENT_TOL at the last checkpoint (the average and PDCFR+'s current iterate given for contrast)."""
+    f69, failures = [], []
+    for r in results:
+        last = {a: run_['checkpoints'][-1] for a, run_ in r['runs'].items()}
+        tag = dict(instance=r['instance'], eq=r.get('eq', 'ours'), seed=r.get('seed', 0), witnesses=r['witnesses'],
+                   T=last['pdcfr+']['T'])
+        if not (r['game'] == 'kuhn13' and r['witnesses'] == 'complete'):
+            f69.append(dict(tag, R_avg=last['pdcfr+']['R_avg'], passed=bool(last['pdcfr+']['R_avg'] <= 1e-4)))
+        if last['cfr+']['R_cur'] > CURRENT_TOL:
+            failures.append(dict(tag, cfr_cur=last['cfr+']['R_cur'], cfr_avg=last['cfr+']['R_avg'],
+                                 pdcfr_cur=last['pdcfr+']['R_cur'], pdcfr_avg=last['pdcfr+']['R_avg']))
+    return dict(F69=dict(cells=len(f69), passed=int(sum(c['passed'] for c in f69)),
+                         max_R_avg=max(c['R_avg'] for c in f69), failed=[c for c in f69 if not c['passed']]),
+                cfr_plus_current_failures=failures)
 
 
 if __name__ == '__main__':
