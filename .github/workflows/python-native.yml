@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: BSL-1.0
+# Python tests of the native search module (adversarial oracles, reuse counterexamples and the native S0 tests), built
+# from cpp/ with the gcc-release preset. Independent of the C++ workflows (cpp.yml, cpp-ext.yml), whose triggers and
+# jobs are unchanged. Controller-dependent S0 checks skip without NEGAMIX_CONTROLLER_ROOT.
+name: python-native
+
+on:
+  push:
+    paths: ['training/**', 'docs/native-*.md', 'cpp/**', 'cpp-ext/**', '.github/workflows/python-native.yml']
+  pull_request:
+    paths: ['training/**', 'docs/native-*.md', 'cpp/**', 'cpp-ext/**', '.github/workflows/python-native.yml']
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install build tools and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          python -m pip install numpy scipy numba pybind11
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Configure (gcc-release)
+        working-directory: cpp
+        run: cmake --preset gcc-release -DPython_EXECUTABLE=$(which python)
+      - name: Build the native search module
+        working-directory: cpp
+        run: cmake --build --preset gcc-release -j2 --target negamix_search
+      - name: Python tests
+        working-directory: training
+        run: >
+          python -m unittest -v test_adversarial_oracles test_adversarial_reuse
+          test_s0_oracles test_s0_fixtures test_s0_selective test_native_s0
