@@ -41,4 +41,4 @@ jobs:
         run: >
           python -m unittest -v test_adversarial_oracles test_adversarial_reuse
           test_s0_oracles test_s0_fixtures test_s0_selective test_native_s0
-          test_c5_caps test_c5_caps_stress
+          test_c5_caps test_c5_caps_stress test_envelope_native
