@@ -575,20 +575,33 @@ This is instrumentation, not a campaign. `account(game, horizon, iterations, rou
 - The deployed profile serves every public decision (`public_decisions_served`) without re-search (`decisions_searched = 1`).
 - Re-searching at each later public decision with its explicit ranges is an S8 capability (below). Until it exists, the per-decision budget is checked on the root invocation only.
 
-## Remaining S8 dependencies (definitive list)
+## S8 dependency ledger (definitive)
 
-S0 correctness certification needs none of the following for KP3, KP13, LP3 and LD6: the balanced reference with exact acceptance and verified inference already satisfies every `search_stage` gate. These are the S8 capabilities that S0 semantics or claims beyond the current driver depend on.
+S0 correctness certification needs none of these for KP3, KP13, LP3 and LD6: the balanced reference with exact acceptance and verified inference already meets every `search_stage` gate. Each entry is classified as follows:
+- **implemented:** the code exists;
+- **verified:** independent parity or exactness tests pass;
+- **integration-dependent:** waiting on a named open #105 question;
+- **certified:** passed #105's gates.
 
-| # | Dependency | Needed for | Status |
-| --- | --- | --- | --- |
-| 1 | **Per-public-decision search invocation:** a search rooted at any public decision with explicit entry ranges | per-decision budgets applied to every decision actually played | implemented and verified (section 10); in the driver behind `decision_mode` (integration-dependent: question 2); depth-limited windows inside an invocation: S7d prototype only |
-| 2 | **Native C++ NNUE inference** with incremental accumulators | native performance comparisons (`move_ns`, `nnue_evaluations` cost); not needed for correctness | implemented and verified (section 13; parity ≤ 1e-12 against NumPy and PyTorch); selectable in the driver; no performance claim |
-| 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget | implemented and verified as instrumentation (section 16); choosing per-game values is integration-dependent on the budget (question 3) and needs measured campaigns, which are deferred |
-| 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | implemented and verified (section 14): exact to 1e-12, measured peaks; history-holding design is a negative result, replay design 3.3–13x below the materialized check; not yet used by the search or the driver |
-| 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost | implemented and verified (section 15): deferred checks, unbalanced priorities, iteration schedules, oracle re-search, all differentially tested against the exhaustive oracle; no performance claim |
-| 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | done: LP13 (section 7) and Mia turn rules with exact DAG backward induction (section 8), both with the new pin |
-| 7 | **Search binding for extension games** (LP13, Mia) and driver support | S0 for LP13 and Mia | LP13: implemented and verified (sections 9 and 11); the driver runs it given an extension pin (integration-dependent: question 7); Mia through the turn graph (pending) |
-| 8 | **Mia network adapter and turn-graph search** | S0 for Mia | implemented and verified (section 12); an S0 driver route for Mia is integration-dependent (#105 stops Mia before A and defines no Mia S0 plan) |
+**Nothing is certified**; certification comes only from #105's gates, run by Codex.
+
+| # | Item | Implemented | Verified | Integration-dependent on | Certified | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Per-public-decision re-search with explicit ranges | yes | yes (ranges against an independent path product, gaps re-checked, network acceptance) | question 2 (`decision_mode`; default `root`, provisional) | no | §10, §11 |
+| 2 | Native C++ NNUE inference | yes | yes (≤ 1e-12 against NumPy and PyTorch) | none (performance only; default backend `numpy` by the owner's decision) | no | §13 |
+| 3 | Depth versus iterations accounting | yes (instrumentation) | yes (identities, matched comparisons) | question 3 (budget values); per-game settings need deferred campaigns | no | §16 |
+| 4 | Streaming exact acceptance, measured memory | yes (`hold`, `replay`) | yes (pinned parity 1e-12; network on demand; counted peaks) | none; not yet wired into search or driver | no | §14 |
+| 5 | Selective reductions and re-search | yes | yes (differential against the exhaustive oracle) | none; no performance claim | no | §15 |
+| 6 | LP13 native rules | yes (`cpp-ext`, new pin) | yes (chart, chance, payoffs, information sets, counterfactual values, best responses) | question 7 (per-game engine pin) | no | §7 |
+| 7 | Mia native rules | yes (`MiaTurn`, turn DAG) | yes (against the controller, 4e-14; independent Bellman) | Mia stops before stage A in #105 | no | §8 |
+| 8 | Search binding for extension games | yes (LP13 `negamix_search_ext`; Mia via the turn graph) | yes (bitwise patch safety, LP13 brute force) | question 7 | no | §9, §12 |
+| 9 | S0 driver for LP13 | yes (extension pin, export chart) | smoke only (random checkpoint) | question 7 | no | §11 |
+| 10 | Mia network adapter and turn-graph search | yes | yes (controller interval parity 1e-12, bitwise frontier replacement) | Mia S0 is undefined in #105 | no | §12 |
+| 11 | Budget per decision versus cumulative work | yes | yes (row identities) | questions 2 and 3 | no | §11 |
+| 12 | Refusal mapping | yes (`exit` default, `blocked` option) | yes | question 1 | no | §11 |
+| 13 | Provenance (engine trees, hashes, inference backend) | yes | yes | none | no | §11, §13 |
+
+**Open #105 questions** these depend on: 1 (refusals), 2 (warm-up and decision semantics), 3 (who declares the budget), 7 (per-game engine pin). Every one is isolated behind `CONTRACT` with an explicit provisional default; none is guessed.
 
 ## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)
 
