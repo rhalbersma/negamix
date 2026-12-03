@@ -1,4 +1,24 @@
 {
+  "kuhn/negamix-equal/128-32/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": true,
+    "phase": "A"
+  },
+  "kuhn/negamix-equal/128-32/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": true,
+    "phase": "A"
+  },
   "kuhn/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
     "fields": [
@@ -19,6 +39,26 @@
     "passed": true,
     "phase": "E"
   },
+  "kuhn13/negamix-equal/128-32/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": true,
+    "phase": "A"
+  },
+  "kuhn13/negamix-equal/128-32/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": true,
+    "phase": "A"
+  },
   "kuhn13/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
     "fields": [
@@ -27,7 +67,7 @@
     ],
     "gate": 0.001,
     "passed": true,
-    "phase": "D"
+    "phase": "E"
   },
   "kuhn13/negamix-equal/256-64/42": {
     "consecutive_measurements": 4,
@@ -37,7 +77,7 @@
     ],
     "gate": 0.001,
     "passed": true,
-    "phase": "D"
+    "phase": "E"
   },
   "ld6/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
@@ -59,6 +99,26 @@
     "passed": false,
     "phase": "A"
   },
+  "lp13/negamix-equal/128-32/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-equal/128-32/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
   "lp13/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
     "fields": [
@@ -70,6 +130,26 @@
     "phase": "A"
   },
   "lp13/negamix-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-equal/512-128/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-equal/512-128/42": {
     "consecutive_measurements": 4,
     "fields": [
       "autonomous_own",

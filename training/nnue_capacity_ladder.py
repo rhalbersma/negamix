@@ -6,7 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import statistics
-from time import perf_counter_ns
+from time import perf_counter_ns, thread_time_ns
 
 import numpy as np
 import torch
@@ -46,13 +46,15 @@ def cpu_inference(run):
     args = (features, one, t['type_mask'][:1], t['legal'][:1], t['ranges'][:1])
     for _ in range(10):
         run.playing(*args, need_joint=False)
-    times = []
+    wall, cpu = [], []
     for _ in range(7):
-        start = perf_counter_ns()
+        start, start_cpu = perf_counter_ns(), thread_time_ns()
         for _ in range(64):
             run.playing(*args, need_joint=False)
-        times.append((perf_counter_ns()-start)/64)
-    return statistics.median(times)
+        cpu.append((thread_time_ns()-start_cpu)/64)
+        wall.append((perf_counter_ns()-start)/64)
+    return dict(cpu_single_state_ns=statistics.median(wall),
+                cpu_single_state_thread_ns=statistics.median(cpu))
 
 
 def make_run(game, seed, width, formulation, arm, cfg):
@@ -139,7 +141,12 @@ def execute(args, game, form, arm):
             if fit & (fit-1) and fit < args.fits-3:
                 continue
             row = run.checkpoint_metrics()
-            row.update(metadata, phase=phase, phase_fit=fit, cpu_single_state_ns=cpu_inference(run))
+            dense = (run.playing.shared, run.playing.belief, run.playing.strategic,
+                     run.playing.value, run.playing.policy)
+            row.update(metadata, phase=phase, phase_fit=fit,
+                       dense_macs=sum(layer.weight.numel() for layer in dense),
+                       weight_bytes=sum(p.numel()*p.element_size() for p in run.playing.parameters()),
+                       **cpu_inference(run))
             row['seconds'] = max(row['seconds'], run.elapsed)
             if fit == args.fits or (fit >= args.checkpoint_min and fit & (fit-1) == 0):
                 run.save(stage/f'{fit:06d}.pt.gz', row)
