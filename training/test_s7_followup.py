@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: BSL-1.0
-"""S7 follow-up: the F1 performance-difference split against NashConv and the fade weights."""
+"""S7 follow-up: the F2 candidate against `FrozenNetwork.reconstruct` and the F1 performance-difference split against
+NashConv."""
 
 import unittest
 from pathlib import Path
@@ -7,12 +8,35 @@ from pathlib import Path
 import numpy as np
 
 from native_search import load
+from neural_boundary import BASES, CHECKPOINTS, FrozenNetwork
 from decompose_deployed_loss import continuation_regions
-from s7_followup import fade_weights, region_split
+from s7_followup import candidate, fade_weights, region_split
 from search_diagnostics import Diagnostics
 
 ns = load()
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def setting(game, cut, checkpoint):
+    net = FrozenNetwork(ROOT/checkpoint)
+    local = ns.Local(game, cut)
+    boundary = {b['observation']: b for b in ns.Search(game, 'procedural', cut, 'profile').info()['boundary']}
+    return net, local, boundary
+
+
+class CandidateTest(unittest.TestCase):
+    def test_network_propagation_reproduces_reconstruct(self):
+        net, local, boundary = setting('leduc', 'd2', BASES[('leduc', 0)])
+        rows_of = [np.asarray(r['rows']) for r in local.rows()]
+        rng = np.random.default_rng(2)
+        for state, o in enumerate(boundary):
+            q = dict(state=state, observation=o,
+                     range0=rng.uniform(size=len(boundary[o]['channels0'])), range1=rng.uniform(size=len(boundary[o]['channels1'])))
+            ref, v0, v1 = net.reconstruct(boundary, [q], rows_of)[0]
+            mine, (w0, w1), _ = candidate(net, boundary, q, rows_of)
+            np.testing.assert_array_equal(mine, ref)
+            np.testing.assert_array_equal(w0, v0)
+            np.testing.assert_array_equal(w1, v1)
 
 
 class SplitTest(unittest.TestCase):

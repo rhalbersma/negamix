@@ -1869,7 +1869,7 @@ These diagnostics are on branch `claude/native-search-s7-followup`, created from
 - Results: `results/native-search/s7-followup/{f1,f2,f3}/*.json`.
 - PDCFR+ (α 2.3, β 0, γ 5, alternating) is unchanged and τ = 1e-2. Every gap and exploitability is exact (native best responses, `Local.check`).
 
-**Scope under CPU constraints.** The machine was shared with other jobs, so these diagnostics ran without any new search run and without any network training. Each computation took at most a few minutes, single-threaded, under `nice -n 19`. F1 is a static analysis of the archived S7e deployments. What was deferred, and its cost, is listed at the end. F4 (documentation reconciliation) is commit 80abb2e; its corrections are listed in that commit message.
+**Scope under CPU constraints.** The machine was shared with other jobs, so these diagnostics ran without any new search run and without any network training. Each computation took at most a few minutes, single-threaded, under `nice -n 19`. F1 is a static analysis of the archived S7e deployments, and F2 uses a small fixed subset of held-out contexts. What was deferred, and its cost, is listed at the end. F4 (documentation reconciliation) is commit 80abb2e; its corrections are listed in that commit message.
 
 ### F1. The 7.86-milli LD6 d2 compat-4 deployment (`f1/f1.json`)
 
@@ -1932,6 +1932,40 @@ These diagnostics are on branch `claude/native-search-s7-followup`, created from
 - **Unresolved.** Which updates' boundary values moved seat 1's prefix average cannot be recovered from the archived artefacts, which store no per-state or per-round log. It needs a traced re-run, which is deferred.
 - **No seed-42 replication was run** (deferred, below). The seed-0 caveat of S7e therefore stands.
 
+### F2. Teacher-propagated vs network-propagated beliefs (`f2/f2.json`)
+
+**Setup.**
+- Held-out S7a contexts: reached, not coinciding with train, rng 17.
+- **Selection.**
+  - LD6: 16 at obs 2 (d2) and obs 4 (d4), plus 16 elsewhere per cut.
+  - Leduc: 16 per cut.
+- Seed-0 networks.
+- **Candidate.** The network's policy head is read at every public state of the subtree. The ranges fed to it below the boundary are propagated from the context's ranges either (a) by the exact target continuation (teacher, as in the S7b training rows) or (b) by the network's own policy, as deployed.
+  - With (b), the candidate equals `FrozenNetwork.reconstruct` bitwise (tested).
+- **Range drift.** The total variation between the normalized ranges of (a) and (b), averaged over the public states below the boundary.
+- **Value error.** The per-type mean absolute error, on types with mass, of the candidate's exact on-policy and best-response values against the target's.
+
+| Network, contexts | n | Range drift | Gap q50, teacher / network | Gap mean | Accepted at τ | On-policy value error | BR value error | Share where the teacher's gap is lower |
+| --- | ---: | ---: | --- | --- | --- | --- | --- | ---: |
+| Leduc original | 64 | 0.116 | 0.180 / 0.181 | 0.585 / 0.705 | 0.141 / 0.141 | 0.514 / 0.543 | 0.485 / 0.527 | 0.42 |
+| Leduc mixed | 64 | 0.090 | 0.254 / 0.212 | 0.423 / 0.354 | 0.000 / 0.000 | 0.381 / 0.385 | 0.352 / 0.329 | 0.30 |
+| LD6 original, obs 2 | 16 | 0.289 | 0.393 / 0.394 | 0.391 / 0.391 | 0 / 0 | 0.139 / 0.139 | 0.230 / 0.230 | 0.69 |
+| LD6 original, obs 4 | 16 | 0.380 | 0.188 / 0.181 | 0.190 / 0.187 | 0 / 0 | 0.019 / 0.008 | 0.049 / 0.035 | 0.44 |
+| LD6 original, other states | 32 | 0.106 | 3.1e-6 / 3.1e-6 | 1.3e-4 / 1.3e-4 | 1 / 1 | 0.0000 / 0.0000 | 0.0001 / 0.0001 | 0.44 |
+| LD6 mixed, obs 2 | 16 | 0.213 | 0.0876 / 0.0874 | 0.108 / 0.109 | 0 / 0 | 0.075 / 0.075 | 0.063 / 0.063 | 0.50 |
+| LD6 mixed, obs 4 | 16 | 0.244 | 0.077 / 0.072 | 0.058 / 0.056 | 0 / 0 | 0.145 / 0.146 | 0.122 / 0.121 | 0.19 |
+| LD6 mixed, other states | 32 | 0.082 | 0.0112 / 0.0113 | 0.0171 / 0.0176 | 0.469 / 0.469 | 0.031 / 0.031 | 0.013 / 0.013 | 0.50 |
+
+**F2 findings.**
+- **Belief drift is real but not the cause of the errors.**
+  - The network's own propagation moves the ranges below the boundary by a mean TV of 0.08–0.38, largest at LD6 obs 2 and obs 4.
+  - Feeding the teacher's ranges instead leaves acceptance identical in every group, and median gaps within 0.007 on LD6.
+  - At LD6 obs 2 the two candidates are indistinguishable (mixed 0.0876 / 0.0874; original 0.393 / 0.394).
+  - Teacher propagation is better in only 19–69% of contexts, and in Leduc mixed it is worse at the median (0.254 against 0.212).
+- **The S7 candidate failures are policy-head error, not self-induced belief drift.** They hold given the right beliefs.
+- **Value errors match as well:** within 0.001, except LD6 original obs 4 (on-policy 0.019 teacher against 0.008 network).
+- **Caveat.** 16–64 contexts per group, seed 0 only (about 1 minute per 64 contexts).
+
 ### Deferred (CPU constraint) and estimated cost
 
 - **F1 seed-42 replication of the S7e in-search runs.**
@@ -1981,6 +2015,7 @@ for g in leduc ld6; do python training/warm_starts.py --game $g --arm original; 
 for g in leduc ld6; do for a in original mixed; do python training/s7_repeat.py --game $g --seed 0 --arm $a --modes init,compat4,compat16 --suffix=-warm; done; done   # S7e in search
 python training/report_native_search_s7.py "$out"        # s7/report.md
 python training/s7_followup.py f1   # S7 follow-up F1: static anatomy of the archived LD6 deployments (minutes)
+python training/s7_followup.py f2   # F2: teacher- vs network-propagated beliefs (about 1 minute)
 (cd training && python -m unittest test_s7_followup)
 (cd training && python -m unittest test_s7)
 ```
