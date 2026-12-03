@@ -162,6 +162,35 @@ class SolverTests(unittest.TestCase):
             self.assertAlmostEqual(b_[I1][0] * b_[I2][0] + b_[I1][1] * .5, .5, delta=1e-15)
 
 
+class ParityTests(unittest.TestCase):
+    """F69/F70 on KP with the repository's procedural PDCFR+ and agent A's LP (s9b_parity.Instance)."""
+
+    def _run(self, label, name, s, eps, which, T):
+        from s9b_parity import Instance, evaluate
+        inst = Instance(label, name, s, eps)
+        V_R = inst.V_R(which)
+        rules = AugmentedRules(inst.F, s, inst.portfolio, inst.witnesses(which))
+        game = AugmentedGame(rules)
+        state = run(game, 'pdcfr+', T)
+        return evaluate(inst, rules, game, state, V_R), rules
+
+    def test_f69_kp3(self):
+        for s in (0, 1):
+            ev, _ = self._run('KP3', 'kuhn', s, .03, 'complete', 1000)
+            self.assertLessEqual(ev['R_avg'], 1e-4)
+            self.assertGreaterEqual(ev['R_avg'], -1e-12)
+            self.assertLess(abs(ev['ledger_closure']), 1e-12)
+
+    def test_f69_f70_kp13_single_witness(self):
+        """KP13 s=0 strong {bp}: R - V_R* <= 1e-4 by T = 100 (in fact < 1e-9) while the missing-continuation
+        error is > 0.1: the augmented-game regret bounds only [R - V_R*]."""
+        ev, rules = self._run('KP13', 'kuhn13', 0, .03, '{bp}', 100)
+        self.assertLess(ev['R_avg'], 1e-9)
+        self.assertGreater(ev['ledger']['missing'], .1)
+        self.assertLess(abs(ev['ledger_closure']), 1e-12)
+        self.assertLess(ev['E_avg_repo_check'], 1e-12)
+
+
 def _mixture_value(base, F, rules, aug, y):
     """Mixture value against the rival behaviour y: prefix from aug; at each searcher frontier type, member k with
     probability lambda_k, each member played with its identity kept (one expected-value pass per member)."""
