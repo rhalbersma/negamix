@@ -500,6 +500,44 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 
 No performance claim is made: whether these controls save work at equal certified quality is the S8b accounting question (section 16).
 
+## 16. Depth versus local iterations: work accounting and error sources (S8b; `training/work_accounting.py`)
+
+This is instrumentation, not a campaign. `account(game, horizon, iterations, rounds)` runs one native depth-limited search: exact nested boundary, the fixed S4 rule at τ, or fixed iterations with τ = 0. Depth (the horizon) and local optimization (`iterations`) are independent resources.
+
+**Work** (history visits), summed into `total`:
+
+| Component | Counter |
+| --- | --- |
+| `prefix` | outer PDCFR+ |
+| `local` | nested solves |
+| `acceptance` | exact checks of candidates |
+| `deployment` | continuation |
+| `boundary` | boundary evaluations |
+
+**Error sources:**
+- **deployed:** exact exploitability of the stitched profile.
+- **outer:** the prefix average completed by near-exact re-solves at every frontier state (`DecisionSearch`, τ = 1e-6), measuring the outer trajectory's error.
+- **deployment** = deployed − outer. It can be negative.
+- **local:** the nested solves' residual gaps (max, mean, last) from the evaluation log.
+- **leaf:** 0 with an exact boundary. An approximate evaluator's leaf error is measured by the exact check of its candidates (S6, S7).
+
+**Matched comparisons:** `pareto`, `work_at(target)` (matched exploitability) and `exploit_at(budget)` (matched work). They use measured points only; there is no interpolation.
+
+**Recorded example** (Leduc, 8 rounds, τ = 0; `results/native-s0/work-accounting.json`). This only illustrates the decomposition and is not a depth-versus-iterations result:
+
+| Horizon | Local iterations | Prefix work | Local work | Deployed | Outer | Deployment | Local max / last |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| d2 | 16 | 1,936 | 1.02 M | 0.0898 | 0.1033 | −0.0135 | 0.204 / 0.094 |
+| d2 | 64 | 1,936 | 3.77 M | 0.0826 | 0.0477 | +0.0349 | 0.032 / 1e-4 |
+| d4 | 16 | 11,008 | 0.77 M | 0.4296 | 0.4288 | +0.0008 | 0.226 / 0.041 |
+| d4 | 64 | 11,008 | 2.96 M | 0.4087 | 0.3790 | +0.0297 | 0.023 / 0.000 |
+
+**Tests** (`training/test_work_accounting.py`, 1.5 s):
+- the decomposition identities; at full depth, no local work and no deployment term;
+- more iterations means more local work at fixed depth, and more depth means more prefix work at fixed iterations;
+- the Pareto set dominates every point;
+- the matched-work and matched-exploitability functions are checked on known data.
+
 ## Transport parity is not convergence
 
 - **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
@@ -545,7 +583,7 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 | --- | --- | --- | --- |
 | 1 | **Per-public-decision search invocation:** a search rooted at any public decision with explicit entry ranges | per-decision budgets applied to every decision actually played | implemented and verified (section 10); in the driver behind `decision_mode` (integration-dependent: question 2); depth-limited windows inside an invocation: S7d prototype only |
 | 2 | **Native C++ NNUE inference** with incremental accumulators | native performance comparisons (`move_ns`, `nnue_evaluations` cost); not needed for correctness | implemented and verified (section 13; parity ≤ 1e-12 against NumPy and PyTorch); selectable in the driver; no performance claim |
-| 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget; the current values are fixed configuration | not started |
+| 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget | implemented and verified as instrumentation (section 16); choosing per-game values is integration-dependent on the budget (question 3) and needs measured campaigns, which are deferred |
 | 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | implemented and verified (section 14): exact to 1e-12, measured peaks; history-holding design is a negative result, replay design 3.3–13x below the materialized check; not yet used by the search or the driver |
 | 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost | implemented and verified (section 15): deferred checks, unbalanced priorities, iteration schedules, oracle re-search, all differentially tested against the exhaustive oracle; no performance claim |
 | 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | done: LP13 (section 7) and Mia turn rules with exact DAG backward induction (section 8), both with the new pin |
