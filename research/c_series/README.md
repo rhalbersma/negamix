@@ -32,3 +32,11 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   `docs/c5-proposal-replacement.md`). A 6×6 matrix fixture compares the shadow, played and state
   mechanisms under finite and persistent proposal error, with the ledger guard and diminishing
   mixing. Output is in `c5/c5_proposal_out.txt` (about 5 s).
+* `c5/c5_alternation.py`: alternating PDCFR+ with Played insertions and shared-cross accumulation
+  (see `docs/c5-alternation-played.md`). It covers the trunk alternation decomposition on G2 and the
+  collapse-cost bound with insertion terms in the #88 recurrence. Output is in
+  `c5/c5_alternation_out.txt` (about 11 s).
+* `c5/c5_supervision.py`: conditioning-aware supervision (see `docs/c5-supervision.md`). It covers
+  inverse-mass sensitivity, gradient perturbation under uniform versus realization cross-entropy,
+  optimizer stability and the double-well counterexample, fixture W4 (six weightings), and the
+  admission metric. Output is in `c5/c5_supervision_out.txt` (about 3 s).

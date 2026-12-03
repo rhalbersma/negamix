@@ -32,7 +32,22 @@ can enter at three places, and they have different mathematics:
 |---|---|---|---|
 | **shadow** | yes | ⟨g, x_t⟩ (internal) | untouched |
 | **played** | yes | ⟨g, x̃_t⟩ (played) | updated with the shifted regrets only |
-| **state** | yes | ⟨g, x̃_t⟩ | **overwritten** so that the internal iterate equals x̃ (the "current policy is the network" architecture: fitting the playing network to x̃ and then deriving the next update from it) |
+| **state** | yes | ⟨g, x̃_t⟩ | **overwritten** so that the internal iterate equals x̃, i.e. the cumulative regrets (or predictive innovations) are rewritten from the proposal |
+
+**Representing a policy is not overwriting an accumulator (correction, after Codex's code-path
+audit at `abeadc66`).**
+* Classification by *source* is wrong: a neural network supplying the current policy does not by
+  itself make a mechanism state. The classification is by **write target**.
+* A proposal written into the **current-policy buffer**, with cumulative regrets, innovations and
+  realization averages untouched, is **played**. This holds even if the network that produced it
+  was fitted to earlier iterates, and even if the next proposal again comes from a network.
+* **State** means the proposal (or a network's output) is written into R or into the predictive
+  innovation, so that PDCFR+'s own future reconstruction follows the proposal.
+* Codex's audit shows that every implemented phase (C, D and E) is **played**: one insertion into
+  `state[0]` per 17-round batch, centering on the played row, the accumulators untouched, and a
+  revert to the kernel's reconstruction at the seat's next update.
+* State is kept here as a **theoretical negative control**: it is the mechanism that would turn
+  per-batch insertions into compounding error. It does not describe the code.
 
 When x̃ = x, all three coincide with plain PDCFR+. That is exactly why the exact-first-proposal
 control reproduced Phase B bitwise. The disturbance is the proposal error, not the replacement code
@@ -118,8 +133,8 @@ is O(√(Σ_t t θ_t²)), which is o(T) iff the t-weighted mean of θ_t² → 0.
 
 * *Sufficient condition:* Σ_t √t·Ω_t = o(T), for example Ω_t = O(t^{−k}) with k > 1/2.
 * *Why it compounds:* the error is multiplied by the accumulator's size, and the next proposal is
-  made relative to an already-corrupted iterate. This is the mechanism behind "fitting propagated
-  the disturbance".
+  made relative to an already-corrupted iterate. This is how an *accumulator-writing* design would
+  propagate a disturbance. The implemented LD6 path does not write accumulators (§4, corrected).
 * The weighted and discounted extension to PDCFR+ is C; it is supported by E below.
 
 ## 4. Finite initialization disturbance versus persistent error
@@ -163,16 +178,25 @@ The k = 0.25 row is the separating case: shadow and played converge, while state
 consistent with the sufficient thresholds k > 0, k > 0, k > 1/2. Necessity of k > 1/2 for state is
 **J**; the bound is sufficient only.
 
-**Reading of the LD6 finding (C, from the description only).**
-* The immediate 0.6 is a current-iterate effect, predicted by Lemma 1, that the average guarantee
-  does not cover.
-* Propagation through playing-network fitting is the state mechanism: the fitted network becomes
-  the source of later iterates.
-* As a single event this is a finite disturbance and is asymptotically harmless (Theorem 4.1). It
-  becomes harmful only if the fitting keeps re-injecting error, i.e. a persistent state-mode error
-  with Ω_t not o(t^{−1/2}).
-* Distinguishing the two needs Ω_t logged per round after the replacement. Measuring it is Codex's
-  track.
+**Reading of the LD6 finding (corrected after Codex's audit at `abeadc66`).**
+* **Mechanism.** The implementation is **played**, with one insertion per 17-round batch. It is not
+  state. The earlier reading here ("propagation through fitting is the state mechanism") was a
+  misclassification by source, and is withdrawn.
+* **Optimizer side.** Per-batch played insertions are a periodic sequence of inexact predictive
+  steps. Their convergence conditions, stated for the actual #88 recurrence, are in
+  `docs/c5-alternation-played.md`. The exact teacher stays below the strategic gate at
+  α = 1/4096, which is consistent with small insertion terms there.
+* **Deployment side.** The observed post-fit deployment exploitability (51.21/16.01 milli-native
+  Played, 51.24/16.20 Shadow) is nearly identical under played and shadow. Mechanism therefore
+  does not explain it. The target-sensitivity trace points instead to the **supervision channel**:
+  * conditional policy targets change by TV ≈ 0.99 at rows with own reach 7.6e‑9 to 8e‑8;
+  * the mass-weighted change is < 4e‑6;
+  * the targets are fitted with per-row (uniform conditional) supervision.
+* That channel is analysed separately in `docs/c5-supervision.md` (inverse-mass target sensitivity,
+  gradient propagation through shared parameters, and strategic weighting). Which target head
+  carries the effect is Codex's ablation; this note claims no causal attribution.
+* The immediate current-policy exploitability is still the current-iterate effect of Lemma 1. The
+  average guarantee does not cover it.
 
 ## 5. Does guarded or diminishing admission recover the guarantee?
 
@@ -256,8 +280,10 @@ at the faster rate.
 **Recommendation (R).**
 * Keep PDCFR+'s accumulators authoritative, and let proposals affect only the played iterate
   (shadow), with a ledger guard.
-* If the playing network must represent the current policy, its fitting is an accumulator write.
-  Log and budget it as such.
+* A playing network may represent the current policy (played insertion) without touching the
+  accumulators. That is the implemented design, and it is covered by the played results.
+* Only a design that writes network outputs into R or the innovations would be state, and would
+  need the o(t^{−1/2}) gate.
 
 ## 7. Fixture for `claude/native-adversarial`
 
@@ -278,4 +304,4 @@ at the faster rate.
 | Theorem 4.2 (shadow) | T, E |
 | Theorem 4.2 (played, state); Proposition 5.2 (state) | C, E |
 | Necessity of k > 1/2 for state mode | J |
-| LD6 reading | C (from the description; Ω_t log needed) |
+| LD6 reading | Corrected: played, not state; deployment effect attributed to the supervision channel as a hypothesis (see `c5-supervision.md`) |
