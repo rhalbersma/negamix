@@ -82,9 +82,11 @@ For a context (cut, boundary state b, ranges x_0, x_1):
 - **Sidecar `.json`:** arm, seed, recipe (fits, steps, batch), Adam steps, rows seen, the lr schedule (R0, R step), the per-fit loss log, the number of search rows and contexts, wall seconds and file size.
 - **Training recipe** (`training/search_training.py`), #64/#71's family:
   - Persistent Adam. Each fit is 64 full-network steps at lr, then 64 embedding-only sparse steps at 0.3 lr with the token mask, cosine within each half.
-  - lr = 1e-3 (1 + R/16)^−½ with R = 1,584 + 17 × fit (lr 1e-4 → 7.7e-5).
-  - Leduc: 64 fits × 128 steps × 512 rows. LD6: 32 fits × 128 steps × 256 rows.
-  - The same for every arm (matched compute); rows are drawn with `default_rng(seed)`.
+  - lr = 1e-3 (1 + R/16)^−½ with R = 17 × fit (R0 = 0): lr 1e-3 → 8.6e-5 over Leduc's 128 fits, 1e-3 → 1.7e-4 over LD6's 32 fits.
+  - Leduc: 128 fits × 128 steps × 512 rows (16,384 Adam steps, 8.4M row-steps). LD6: 32 fits × 128 steps × 256 rows (4,096 Adam steps, 1.05M row-steps).
+  - A fresh batch is drawn at every step (`resample`).
+  - The same for every arm (matched compute); rows are drawn with replacement with `default_rng(seed)`.
+  - The first recipe (`s7b/recipe-v1/`, Leduc only, checkpoints deleted) was 64 fits × 128 steps × 512 rows with R = 1,584 + 17 × fit (lr 1e-4 → 7.7e-5) and one batch per fit.
 
 ## Evaluator interface (the S1 boundary contract as the network satisfies it)
 

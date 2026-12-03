@@ -20,7 +20,8 @@ dataset regime a fresh batch is drawn every step (`resample`). Only the data dra
             mean rows_below)^(1/2), fixed in advance;
   mixed-br  (S7f) as mixed, but the boundary value targets of search rows are the typed best-response values (`br`)
             instead of the on-policy values.
-Rows are drawn with replacement, numpy default_rng(seed) per arm, one batch per fit.
+Rows are drawn with replacement, numpy default_rng(seed) per arm, a fresh batch every step (`resample`; the
+first recipe, archived in s7b/recipe-v1, drew one batch per fit).
 """
 
 from argparse import ArgumentParser

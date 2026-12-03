@@ -1567,8 +1567,8 @@ The dataset, target semantics, checkpoint format and evaluator interface are spe
 - **Bases.** Every arm starts from the frozen phase-E checkpoint of its seed: Leduc E-quantal configuration 4, LD6 E-uniform, seeds 0 and 42.
 - **Matched compute.** Every arm gets the same Adam steps × rows per step:
   - Leduc: 128 fits × 128 steps × 512 rows = 8.4M row-steps.
-  - LD6: 48 fits × 128 steps × 256 rows = 1.6M row-steps.
-  - A fresh batch is drawn every step.
+  - LD6: 32 fits × 128 steps × 256 rows = 1.05M row-steps.
+  - A fresh batch is drawn every step. The lr schedule starts at R = 0 (lr 1e-3; after the last fit 8.6e-5 Leduc, 1.7e-4 LD6).
 - **Arms** (fixed in advance):
   1. **eq**: the original distribution. The reference equilibrium's contexts at every public state, with each network's own perturbation and phase-E conventions.
   2. **search**: rows of the S7a train-split contexts. Every public state of the context's subtree, at ranges propagated by the exact target; policy targets everywhere and on-policy value targets at the boundary.
@@ -1597,7 +1597,7 @@ The dataset, target semantics, checkpoint format and evaluator interface are spe
 - **Search-context training lowers acceptance by about 10×** (0.17 → 0.02) on training, held-out, test and S6 benchmark contexts alike. The work-weighted acceptance falls from 0.03–0.06 to 0.002.
 - **It degrades equilibrium play by two orders of magnitude**: 45–80 mBB mixed, 170–350 mBB search-only, against 0.2 mBB.
 - **The equilibrium-only arm keeps both** (0.26–0.57 mBB, acceptance 0.17). Rare-type weighting, consistent-selection targets and BR value targets change nothing.
-- **First recipe** (one batch per fit, lr 1e-4): the same collapse, archived in `s7b/recipe-v1/`.
+- **First recipe** (Leduc, 64 fits, one batch per fit, lr 1e-4 → 7.7e-5, i.e. R = 1,584 + 17 × fit): the same collapse, archived in `s7b/recipe-v1/`.
 
 **Diagnosis** (`selection_diagnostic.py`, `s7b/selection-leduc.json`, `s7b/memorize-leduc.json`).
 - **Imitation improves but acceptance does not.** The imitation loss falls 5–8× and generalizes (train = held-out):
@@ -1633,7 +1633,7 @@ The dataset, target semantics, checkpoint format and evaluator interface are spe
 
 **Compute and storage.**
 - Training: about 200 s per Leduc arm and 270–390 s per LD6 arm, single-threaded, up to three in parallel.
-- Checkpoints: state dicts only, float64, gzip. 0.80 MB (Leduc) and 2.6 MB (LD6) each; 21 checkpoints, 32 MB.
+- Checkpoints: state dicts only, float64, gzip. 0.80 MB (Leduc) and 2.6 MB (LD6) each; 21 checkpoints, 33.3 MB (31.8 MiB).
 - The first recipe's checkpoints were deleted; their logs and evaluations are kept.
 
 ### S7c. S6b benchmarks with the S7 networks (`s7_repeat.py`, `s7c/`)
