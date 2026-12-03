@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 from zipfile import ZipFile
 
-from calibration_state import SEEDS, START, component, write
+from calibration_state import SEEDS, START, component, load, write
 from pack_capacity_checkpoints import read
 
 REVISION = '10eac0a71030521668000b6a08fa6c85b6a7c641'
@@ -15,7 +15,8 @@ BUDGET = {'kuhn':128,'kuhn13':128,'lp13':64,'ld6':32}
 
 
 def prepare(repo, output, names):
-    result = __import__('json').loads((output/'manifest.json').read_text()) if (output/'manifest.json').exists() else {}
+    manifest = output / 'manifest.json'
+    result = load(manifest) if manifest.exists() else {}
     for game in names:
         acc,hidden,form,arm = START[game]
         entries = {}
@@ -30,11 +31,12 @@ def prepare(repo, output, names):
             with ZipFile(buffer,'w') as archive:
                 for key,value in tensors.items():
                     archive.writestr(key,value)
-            with gzip.GzipFile(filename='',fileobj=target.open('wb'),mode='wb',mtime=0,compresslevel=3) as stream:
-                stream.write(buffer.getbuffer())
+            with target.open('wb') as file:
+                with gzip.GzipFile(filename='', fileobj=file, mode='wb', mtime=0, compresslevel=3) as stream:
+                    stream.write(buffer.getbuffer())
             entries[str(seed)] = dict(component(target,output),source=ref,fit=fit)
         result[game] = dict(revision=REVISION,recipe=[acc,hidden,form,arm],checkpoints=entries)
-    write(output/'manifest.json',result)
+    write(manifest, result)
 
 
 def main():
