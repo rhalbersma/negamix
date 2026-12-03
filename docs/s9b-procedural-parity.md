@@ -234,10 +234,33 @@ The optimizer seconds are Python wall time on a shared host. They are not perfor
 
 * *Minor:* KP3 s=0 ε .3 complete, CFR+ at T = 1000: 5.7e-6 / 5.6e-4 against 3.9e-6 / 5.9e-4.
 * The PDCFR+ averages for s=1 {bp} agree, and all s=0 averages agree.
-* *Diagnosis (labelled as diagnosis):* the average-accumulation convention for seat 1 differs. The repository
-  engine accumulates each seat's average inside that seat's alternating update, with weight p · own reach and the
-  γ-fade. C5's solver convention could not be inspected under the independence rule.
-* Acceptance F69 is met under the repository's own convention.
+* *Controlled experiment* (`training/s9b_averaging.py`, results in `results/s9/s9b/averaging.json`, 32 s):
+  * The engine runs unchanged. Alongside it, the script keeps 57 candidate averages built from the same iterate
+    sequence, and scores each one's R − V_R* against C5's printed averages at two significant digits.
+  * The candidates combine:
+    * the iterate: the seat's policy before or after its own update in round t;
+    * the weight t^γ, with γ ∈ {schedule (1 for CFR+, 5 for PDCFR+), 0, 1, 2};
+    * seat 1's clock: t, t − 1 or t + 1;
+    * the reach weighting: own reach (pre- or post-update, crossed with the iterate), none (a behavioural
+      average), or the full chance × both-players reach (taken at round start, or in seat 1's own traversal after
+      seat 0's update).
+  * The engine's convention (pre-update iterate, schedule γ, own pre-update reach) matches the most cases, 6 of 12:
+    all five s=0 cases except one, plus KP3 s=1 {bp} PDCFR+.
+  * **No candidate matches** any of the other six: KP3 s=1 {bp} CFR+; KP3 s=1 complete, CFR+ and PDCFR+; KP13 s=1
+    complete, CFR+ and PDCFR+; KP3 s=0 ε .3 complete CFR+.
+* *Diagnosis (labelled as diagnosis):*
+  * The s=1 current iterates agree with C5 at every printed checkpoint. For example, KP3 s=1 {bp} CFR+ gives
+    4.3e-2 / 9.8e-5 / 9.4e-5 for both. So the iterate sequence is the same, and the difference is in what C5
+    accumulates or reports as the s=1 average.
+  * That difference is not a weighting, iterate-timing, clock or reach convention in the family tested. The
+    remaining explanations (a different average-infoset granularity for a second-moving searcher, or a different
+    averaged object) cannot be tested without reading C5's solver, which the independence rule forbids.
+  * KP3 s=0 ε .3 complete CFR+ at T = 1000 is a different case: its *current* iterate also differs (5.6e-4 against
+    5.9e-4), so the iterate sequences have diverged. The likely cause is round-off or tie-breaking after 1000 CFR+
+    rounds. This is a diagnosis, not verified.
+* The engine convention was not changed.
+* Acceptance F69 is unaffected. F69 is checked on R − V_R* of the repository's own average, which converges on every
+  complete-witness instance (§5). Finding 2 changes only the C5 comparison column, not any acceptance.
 
 ## 9. Limitations
 
