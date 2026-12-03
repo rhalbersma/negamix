@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: BSL-1.0
 cmake_minimum_required(VERSION 3.25)
-project(negamix_cpp VERSION 0.1.0 DESCRIPTION "Negamix procedural and materialized CFR backend" LANGUAGES CXX)
+project(negamix_cpp VERSION 0.1.1 DESCRIPTION "Negamix procedural and materialized CFR backend" LANGUAGES CXX)
 
 option(NEGAMIX_BUILD_TESTS "Build the C++ unit tests (CTest)" ${PROJECT_IS_TOP_LEVEL})
 option(NEGAMIX_BUILD_BENCHMARKS "Build the benchmark driver" ${PROJECT_IS_TOP_LEVEL})
@@ -38,12 +38,13 @@ endif()
 
 if(NEGAMIX_BUILD_TESTS)
   enable_testing()
-  foreach(name IN ITEMS test_games test_optimizer test_parity test_beliefs test_allocations test_search)
+  foreach(name IN ITEMS test_games test_optimizer test_parity test_beliefs test_allocations test_search test_subnormal)
     add_executable(${name} tests/${name}.cpp)
     target_link_libraries(${name} PRIVATE negamix::negamix negamix_warnings)
     add_test(NAME ${name} COMMAND ${name})
   endforeach()
   set_tests_properties(test_parity test_beliefs test_search PROPERTIES TIMEOUT 600)
+  target_compile_definitions(test_subnormal PRIVATE NEGAMIX_PROJECT_VERSION="${PROJECT_VERSION}")
 endif()
 
 if(NEGAMIX_BUILD_BENCHMARKS)

@@ -12,3 +12,4 @@
 #include "registry.hpp"
 #include "rules.hpp"
 #include "static_vector.hpp"
+#include "version.hpp"
