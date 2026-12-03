@@ -616,8 +616,10 @@ def trial(ns, native, net, conf, rows, mode='root', warmup_rounds=0):
     """Rows of one seed. A row is one search invocation at the root public decision (`rounds_per_row` outer rounds
     and the deployment); in 'resolve' mode the deployment adds one invocation per frontier public decision at the
     ranges the root's prefix induces (decision_search.DecisionSearch, network candidate first, exact acceptance).
-    move_ns is the longest single invocation of the row (the per-decision budget applies to it); cumulative_* keys
-    add up all work so far."""
+    move_ns is the longest single invocation of the row (the per-decision budget applies to it); in resolve mode each
+    frontier invocation is charged its own time plus the whole entry-range evaluation of the row (computed once for all
+    frontier states: an upper bound on any one decision's share), and row_ns counts that evaluation once. cumulative_*
+    keys add up all work so far."""
     from neural_boundary import Provider
     adaptive = dict(rule=0, low=conf['check'], check=conf['check'], tolerance=TAU, commitments=True, neural=True,
                     forget=True)
@@ -662,21 +664,27 @@ def trial(ns, native, net, conf, rows, mode='root', warmup_rounds=0):
         d = {k: w[k] - before[k] for k in COUNTERS}
         before = {k: w[k] for k in COUNTERS}
         nnue = net.states_evaluated - evaluated
-        extra = dict(histories=0, interventions=0, nnue=0)
-        invocation_ns = [root_ns]
+        extra = dict(histories=0, interventions=0, nnue=0, rows_updated=0, entry_ns=0, entry_histories=0)
+        invocation_ns = [root_ns]          # each invocation's own time
+        charged_ns = [root_ns]             # each decision's charged time (resolve: + the entry-range evaluation)
         statuses = {}
         if decisions is not None:
             nnue0 = net.states_evaluated
             profile, records = decisions.deploy(profile)
+            extra['entry_ns'] = decisions.entry_cost['ns']
+            extra['entry_histories'] = decisions.entry_cost['histories']
+            extra['histories'] += extra['entry_histories']
             for r in records:
                 invocation_ns.append(r['ns'])
+                charged_ns.append(r['ns'] + extra['entry_ns'])
                 extra['histories'] += r['histories']
+                extra['rows_updated'] += r['rows_updated']
                 extra['interventions'] += r['intervention']
                 statuses[r['status']] = statuses.get(r['status'], 0) + 1
             extra['nnue'] = net.states_evaluated - nnue0
             nnue = net.states_evaluated - evaluated
         evaluated = net.states_evaluated
-        row_ns = sum(invocation_ns)
+        row_ns = sum(invocation_ns) + extra['entry_ns']
         total_ns += row_ns
         mem = search.memory()
         persistent = mem['strategic'] + mem['continuation_average'] + mem['blueprint'] + mem['replay_log']
@@ -685,17 +693,19 @@ def trial(ns, native, net, conf, rows, mode='root', warmup_rounds=0):
         score_ns = time.perf_counter_ns() - t2
         row = dict(
             fit=fit, rounds=warmup['rounds'] + fit*conf['rounds_per_row'], exact_deployed=exact,
-            move_ns=int(max(invocation_ns)), search_ns=int(search_ns), stitch_ns=int(stitch_ns),
+            move_ns=int(max(charged_ns)), search_ns=int(search_ns), stitch_ns=int(stitch_ns),
             score_ns=int(score_ns),
             public_expansions=int(d['boundary_requests'] + len(invocation_ns) - 1),
             private_histories=int(d['histories'] + d['nested_histories'] + d['provisional_histories']
                                   + d['continuation_histories'] + extra['histories']),
-            regret_updates=int(d['rows_updated'] + d['nested_rows_updated']),
+            regret_updates=int(d['rows_updated'] + d['nested_rows_updated'] + extra['rows_updated']),
             nnue_evaluations=int(nnue),
             peak_bytes=int(sum(mem.values()) + net.parameter_bytes() + net.workspace_bytes(max(net.max_states, 1))),
             persistent_bytes=int(persistent),
             interventions=int(d['neural_candidates'] - d['neural_accepted'] + extra['interventions']),
             decision_mode=mode, invocations=len(invocation_ns), root_ns=int(root_ns), row_ns=int(row_ns),
+            entry_ranges_ns=int(extra['entry_ns']), entry_ranges_histories=int(extra['entry_histories']),
+            decision_rows_updated=int(extra['rows_updated']),
             decisions_searched=len(invocation_ns), public_decisions_served=served, decision_status=statuses,
             cumulative_ns=int(total_ns), load=list(os.getloadavg()))
         for k in cumulative:
@@ -857,7 +867,12 @@ def run(plan_path, result_path):
             exact_deployed='exact exploitability of the deployed full-game profile, chart units',
             move_ns=('the longest single search invocation of the row: the root invocation (its outer rounds, with '
                      'exact checks and corrections, and the deployment stitch) or, in resolve mode, one frontier '
-                     'decision invocation; the per-public-decision budget applies to it'),
+                     'decision invocation charged with the row\'s whole entry-range evaluation (an upper bound on its share); the '
+                     'per-public-decision budget applies to it'),
+            entry_ranges_ns=('resolve mode: the fixed-profile evaluation of the frontier entry ranges (once per row, '
+                             'construction included); counted once in row_ns and charged to every frontier move_ns'),
+            entry_ranges_histories='resolve mode: histories the engine reports for that evaluation (in private_histories)',
+            decision_rows_updated='resolve mode: regret rows updated by the frontier decision solves (in regret_updates)',
             search_ns='the root invocation\'s outer rounds (search, exact checks, corrections)',
             stitch_ns='the root invocation\'s deployment stitch',
             score_ns='offline exact exploitability score of the row (not decision cost)',
@@ -865,8 +880,9 @@ def run(plan_path, result_path):
                        'invocation per frontier public decision at explicit ranges'),
             cumulative='cumulative_* keys: work summed over the rows so far, including any declared warm-up',
             public_expansions='boundary public states evaluated (continuations expanded) plus decision invocations',
-            private_histories='histories visited by the prefix, nested, provisional, continuation and decision passes',
-            regret_updates='information-set rows updated (prefix and nested PDCFR+)',
+            private_histories=('histories visited by the prefix, nested, provisional, continuation and decision passes '
+                               '(resolve mode: plus the entry-range evaluation)'),
+            regret_updates='information-set rows updated (prefix and nested PDCFR+, and resolve-mode decision solves)',
             nnue_evaluations='public states evaluated by the network',
             peak_bytes='engine-accounted bytes (Search.memory) + network parameters + largest inference workspace',
             persistent_bytes='strategic state kept between rows: prefix tables, continuation averages, blueprint, log',
