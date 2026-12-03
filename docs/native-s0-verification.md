@@ -180,6 +180,23 @@ The tests use Kuhn 3/13 and Leduc, are deterministic and take 2 s. The oracles n
 
 The bracket is the exact part of the last test; the decrease is a sanity check.
 
+## 4. Minimal regression fixtures (`training/test_s0_fixtures.py`, `results/native-s0/fixtures.json`)
+
+The fixtures are deterministic and take 0.3 s. Golden numbers can be regenerated only after an intended semantic change: `python training/test_s0_fixtures.py --regenerate`. The continuation is held fixed (uniform) and every exact check goes through `Local.check`.
+
+- **Changing beliefs.**
+  - Golden typed best-response and on-policy conditional values and gaps at three range pairs per boundary state (Kuhn13 d1, Leduc d2, Leduc round), to 1e-12.
+  - Exact invariances: rescaling either range leaves values and gap unchanged.
+  - Changing seat 0's own range leaves seat 0's values unchanged: they condition on the type and depend only on the opponent's range.
+- **Zero reach.**
+  - A type with zero own range but positive counterfactual mass keeps exactly the value it has with a positive range.
+  - With the opponent's range at zero, every mass and value is 0 and the gap is undefined (NaN), never 0.
+- **Asymmetric expansion.** Deepening one boundary state (`deepen_at`) removes exactly that state from the frontier and keeps the others.
+- **Information-set closure.**
+  - Covered horizons: balanced (Kuhn13 d1/d2, Leduc d1/d2, LD6 d2), Leduc round, five deepened horizons, and ten random explicit cut sets.
+  - For each, the prefix rows and the rows of every boundary state's continuation forest partition the game's rows: each row appears exactly once. No information set is split across the frontier.
+  - The engine also refuses any horizon that would split one (`Forest::discover`).
+
 ## Interface agreements and open questions for #105
 
 **Agreed (implemented as read):**
