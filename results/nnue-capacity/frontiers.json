@@ -1,0 +1,6088 @@
+{
+  "kuhn": {
+    "direct": [
+      {
+        "adam_steps": 16384,
+        "arm": "equal",
+        "autonomous_learned": 0.00028448695217279246,
+        "autonomous_own": 0.0002652307205547877,
+        "belief_kl_mean_teacher": 0.00023768027157045134,
+        "belief_tv_max_own": 0.0008956110736023829,
+        "belief_tv_max_selfinduced_learned": 0.0009147327625120063,
+        "belief_tv_max_selfinduced_own": 0.0008959086737233949,
+        "belief_tv_max_teacher": 0.0009868927210476028,
+        "belief_tv_weighted_own": 0.0005660565090034725,
+        "belief_tv_weighted_selfinduced_learned": 0.0005685985684556762,
+        "belief_tv_weighted_selfinduced_own": 0.0005660775389799465,
+        "belief_tv_weighted_teacher": 0.0006338110686757968,
+        "cfv_mae_own": 4.905050640371903e-05,
+        "cfv_mae_teacher": 3.097415600275137e-05,
+        "cfv_max_own": 0.00016814556748254161,
+        "cfv_max_teacher": 0.00011570055321594164,
+        "cfv_rmse_fit_context": 4.284977271439481e-05,
+        "consistency_learned": {
+          "bound_tightness": 0.5000699210572814,
+          "bound_violations": 0,
+          "history_delta_max": 2.445663550762754,
+          "joint_log_ratio_max": 2.4460055575252024,
+          "log_reach_err_by_depth": [
+            0.0,
+            1.8247193638841361,
+            2.4455665694822217
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0004768189778589177,
+          "posterior_tv_weighted": 0.00012582298247020124
+        },
+        "consistency_own": {
+          "bound_tightness": 0.5000592880219115,
+          "bound_violations": 0,
+          "history_delta_max": 2.4454279025051853,
+          "joint_log_ratio_max": 2.4457178716713184,
+          "log_reach_err_by_depth": [
+            0.0,
+            1.8247331114322138,
+            2.4453251827990306
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.000476824397798858,
+          "posterior_tv_weighted": 0.00012400860002028568
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.5000586253475378,
+          "bound_violations": 0,
+          "history_delta_max": 2.445198031079887,
+          "joint_log_ratio_max": 2.4454847322486284,
+          "log_reach_err_by_depth": [
+            0.0,
+            1.8244213292534264,
+            2.445094930403407
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.000476647520688376,
+          "posterior_tv_weighted": 0.0001238363148046235
+        },
+        "cpu_single_state_ns": 171035.25,
+        "dense_macs": 10464,
+        "deployed": 0.00026382318447217,
+        "deployed_drift_tv_max": 1.148943918314677e-05,
+        "deployed_drift_tv_mean": 7.416318209492253e-06,
+        "deployed_learned": 0.00028448695217279246,
+        "deployed_learned_oracleQ": 0.0002844926001655118,
+        "deployed_learned_untrembled": 0.0003033929528545032,
+        "deployed_own": 0.0002652307205547877,
+        "deployed_own_oracleQ": 0.0002652052555904144,
+        "deployed_own_untrembled": 0.0002813632374898539,
+        "deployed_snapshot": 0.00026382318447217,
+        "deployed_snapshot_untrembled": 0.000279896399591098,
+        "effective_rank": 2.848872103799816,
+        "eval_seconds": 0.048706520996347535,
+        "exact_average": 9.198438835067435e-07,
+        "exact_current": 4.3786121179528736e-07,
+        "fit": 128,
+        "fit_seconds": 50.58095875597792,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 177481.09375,
+        "game": "kuhn",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.00023768027157045134,
+            "policy": 0.0001934059610616816,
+            "value": 9.869316890322009e-09
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": -0.2569678899810991
+            },
+            "grad_norm": {
+              "policy": 0.00014734944142471895,
+              "value": 2.1297450116827142e-05
+            },
+            "weighted_grad_norm": {
+              "policy": 0.00014734944142471895,
+              "value": 2.1297450116827142e-05
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": -0.996796057821668,
+              "belief|value": 0.5314970890225933,
+              "policy|value": -0.4755534871738998
+            },
+            "grad_norm": {
+              "belief": 4.658366695655856e-05,
+              "policy": 5.201510884450166e-05,
+              "value": 2.745247191333112e-06
+            },
+            "weighted_grad_norm": {
+              "belief": 4.658366695655856e-05,
+              "policy": 5.201510884450166e-05,
+              "value": 2.745247191333112e-06
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.00023768027157045134,
+            "policy": 0.0001934059610616816,
+            "value": 9.869316890322009e-09
+          }
+        },
+        "parameters": 13240,
+        "peak_rss_bytes": 802488320,
+        "perturbation_cost": 2.6859274089359453e-05,
+        "phase": "A",
+        "phase_fit": 128,
+        "policy_abs_prob_max_learned": 0.000424579760299304,
+        "policy_abs_prob_max_own": 0.00042450336002780077,
+        "policy_abs_prob_max_snapshot": 0.00042450336002780077,
+        "policy_kl_max_learned": 0.00041584087018617757,
+        "policy_kl_max_own": 0.0004157647341307733,
+        "policy_kl_max_snapshot": 0.0004157647341307733,
+        "policy_kl_mean_learned": 0.00016765349522795744,
+        "policy_kl_mean_own": 0.00016761288128947852,
+        "policy_kl_mean_snapshot": 0.00016759478925553137,
+        "policy_rel_logprob_max_learned": 8.539633895775163,
+        "policy_rel_logprob_max_own": 8.539482486786177,
+        "policy_rel_logprob_max_snapshot": 8.539475294083237,
+        "policy_rel_logprob_mean_learned": 4.023407026250985,
+        "policy_rel_logprob_mean_own": 4.02334420993202,
+        "policy_rel_logprob_mean_snapshot": 4.023339972420826,
+        "policy_tv_max_learned": 0.0004244810879629567,
+        "policy_tv_max_own": 0.0004244047054468657,
+        "policy_tv_max_snapshot": 0.0004244047054468657,
+        "policy_tv_mean_learned": 0.000268874346773713,
+        "policy_tv_mean_own": 0.0002583686178675738,
+        "policy_tv_mean_snapshot": 0.0002574581280674161,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0013719185414328705,
+        "rank": 3,
+        "rare_type_teacher_action_value_loss_max": 0.0003533400758945454,
+        "rare_type_tv_max": 0.0003954841975299833,
+        "rounds": 70,
+        "scalar_mae_own": 0.00012183849481376546,
+        "scalar_mae_teacher": 5.9300762546975194e-05,
+        "schedule_rounds": 2176,
+        "seconds": 52.51100874500116,
+        "seed": 0,
+        "teacher": "results/four-quadrant-convergence/q1/kuhn/first-micro.pt.gz",
+        "teacher_average": 2.7779117972866196e-05,
+        "teacher_conditioned": 0.00026382318447217,
+        "teacher_untrembled": 9.198438835067435e-07,
+        "timing_source": "inline thread CPU",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.00014049424821196068,
+        "update_norm": {
+          "belief": 0.010793270351230488,
+          "policy": 0.011814830866468012,
+          "shared": 0.002616072299523651,
+          "strategic": 0.005069863355276023,
+          "transform": 0.0013379048322810733,
+          "value": 0.001135283580474102
+        },
+        "value_mae_own": 0.00019219948104215673,
+        "value_mae_teacher": 0.00011248677613961515,
+        "value_max_own": 0.0005044367024476526,
+        "value_max_teacher": 0.00034710165964779716,
+        "weight_bytes": 105920,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.00028448695217279246,
+        "autonomous_own": 0.0002710976221306921,
+        "belief_tv_max_teacher": 0.0009868927210476028,
+        "cfv_rmse_fit_context": 6.506038380827691e-05,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 177481.09375,
+        "parameters": 13240,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0002452503896790718,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.00028448695217279246,
+        "autonomous_own": 0.0002710976221306921,
+        "belief_tv_max_teacher": 0.0009868927210476028,
+        "cfv_rmse_fit_context": 6.506038380827691e-05,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 177481.09375,
+        "parameters": 13240,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0002452503896790718,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0005184302563176271,
+        "autonomous_own": 0.0005181085473064811,
+        "belief_tv_max_teacher": 0.0006279195495964491,
+        "cfv_rmse_fit_context": 6.694912719797138e-05,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 187860.4375,
+        "parameters": 44888,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.00023129911992280836,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.00028448695217279246,
+        "autonomous_own": 0.0002710976221306921,
+        "belief_tv_max_teacher": 0.0009868927210476028,
+        "cfv_rmse_fit_context": 6.506038380827691e-05,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 177481.09375,
+        "parameters": 13240,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0002452503896790718,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0005184302563176271,
+        "autonomous_own": 0.0005181085473064811,
+        "belief_tv_max_teacher": 0.0006279195495964491,
+        "cfv_rmse_fit_context": 6.694912719797138e-05,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 187860.4375,
+        "parameters": 44888,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.00023129911992280836,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ]
+  },
+  "kuhn13": {
+    "direct": [
+      {
+        "adam_steps": 16384,
+        "arm": "equal",
+        "autonomous_learned": 0.00022783014095740378,
+        "autonomous_own": 0.00022768073928001314,
+        "belief_kl_mean_teacher": 0.00015533983564199099,
+        "belief_tv_max_own": 0.0003809946010535914,
+        "belief_tv_max_selfinduced_learned": 0.0003808573394079048,
+        "belief_tv_max_selfinduced_own": 0.00038082986505318626,
+        "belief_tv_max_teacher": 0.000645179539677059,
+        "belief_tv_weighted_own": 0.00016423637288365557,
+        "belief_tv_weighted_selfinduced_learned": 0.00016421043046150938,
+        "belief_tv_weighted_selfinduced_own": 0.00016420061922161488,
+        "belief_tv_weighted_teacher": 0.0001969757233395268,
+        "cfv_mae_own": 9.567657275297948e-06,
+        "cfv_mae_teacher": 2.8203997681278615e-06,
+        "cfv_max_own": 3.922994904094479e-05,
+        "cfv_max_teacher": 1.8592239234387076e-05,
+        "cfv_rmse_fit_context": 4.5755496083138766e-06,
+        "consistency_learned": {
+          "bound_tightness": 0.5001351872822214,
+          "bound_violations": 0,
+          "history_delta_max": 2.1088619629706793,
+          "joint_log_ratio_max": 2.108349728775991,
+          "log_reach_err_by_depth": [
+            0.0,
+            2.1088619629706793,
+            2.0457914035910356
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.000395174153344027,
+          "posterior_tv_weighted": 0.0001450373783127118
+        },
+        "consistency_own": {
+          "bound_tightness": 0.5001351852878672,
+          "bound_violations": 0,
+          "history_delta_max": 2.108862145095011,
+          "joint_log_ratio_max": 2.108349925085083,
+          "log_reach_err_by_depth": [
+            0.0,
+            2.108862145095011,
+            2.0457838544275635
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0003951742357743501,
+          "posterior_tv_weighted": 0.00014502957859298442
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.500135138897205,
+          "bound_violations": 0,
+          "history_delta_max": 2.1084817976457737,
+          "joint_log_ratio_max": 2.1079700355550504,
+          "log_reach_err_by_depth": [
+            0.0,
+            2.1084817976457737,
+            2.0455549812613434
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0003950102422099684,
+          "posterior_tv_weighted": 0.00014499930083649454
+        },
+        "cpu_single_state_ns": 194511.484375,
+        "cpu_single_state_thread_ns": 194079.28125,
+        "dense_macs": 18784,
+        "deployed": 0.0002275474696262561,
+        "deployed_drift_tv_max": 2.1724219688496328e-05,
+        "deployed_drift_tv_mean": 8.007886019917626e-06,
+        "deployed_learned": 0.00022783014095740378,
+        "deployed_learned_oracleQ": 0.0002278318863588591,
+        "deployed_learned_untrembled": 0.0002231057297977304,
+        "deployed_own": 0.00022768073928001314,
+        "deployed_own_oracleQ": 0.00022768240150527336,
+        "deployed_own_untrembled": 0.00022295623213094973,
+        "deployed_snapshot": 0.0002275474696262561,
+        "deployed_snapshot_untrembled": 0.00022282103095547928,
+        "effective_rank": 2.891940016599635,
+        "eval_seconds": 0.050301394003327005,
+        "exact_average": 9.296179577858443e-07,
+        "exact_current": 1.5961679478149193e-09,
+        "fit": 128,
+        "fit_seconds": 97.82449765806086,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 196854.296875,
+        "game": "kuhn13",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.00015533983564199099,
+            "policy": 0.00024165049966817,
+            "value": 3.618645595982215e-09
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": -0.28578981669569437
+            },
+            "grad_norm": {
+              "policy": 0.00010563207639746954,
+              "value": 6.423424764598692e-06
+            },
+            "weighted_grad_norm": {
+              "policy": 0.00010563207639746954,
+              "value": 6.423424764598692e-06
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": -0.9376620549569723,
+              "belief|value": 0.8902237985619744,
+              "policy|value": -0.9315785776111326
+            },
+            "grad_norm": {
+              "belief": 8.685196473578274e-06,
+              "policy": 1.1532127253193564e-05,
+              "value": 4.6153057426190486e-07
+            },
+            "weighted_grad_norm": {
+              "belief": 8.685196473578274e-06,
+              "policy": 1.1532127253193564e-05,
+              "value": 4.6153057426190486e-07
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.00015533983564199099,
+            "policy": 0.00024165049966817,
+            "value": 3.618645595982215e-09
+          }
+        },
+        "parameters": 21640,
+        "peak_rss_bytes": 802791424,
+        "perturbation_cost": 1.0406325877995726e-05,
+        "phase": "A",
+        "phase_fit": 128,
+        "policy_abs_prob_max_learned": 0.0008437092226531995,
+        "policy_abs_prob_max_own": 0.000843678909700496,
+        "policy_abs_prob_max_snapshot": 0.0008436552530497902,
+        "policy_kl_max_learned": 0.0007796397293083297,
+        "policy_kl_max_own": 0.0007796099672991071,
+        "policy_kl_max_snapshot": 0.000779616214755497,
+        "policy_kl_mean_learned": 0.0001971558244650479,
+        "policy_kl_mean_own": 0.00019715484696250363,
+        "policy_kl_mean_snapshot": 0.00019714723608202597,
+        "policy_rel_logprob_max_learned": 8.412110020328138,
+        "policy_rel_logprob_max_own": 8.412092040737658,
+        "policy_rel_logprob_max_snapshot": 8.412078008766262,
+        "policy_rel_logprob_mean_learned": 3.2766720307857486,
+        "policy_rel_logprob_mean_own": 3.2766707620466082,
+        "policy_rel_logprob_mean_snapshot": 3.2766704585319286,
+        "policy_tv_max_learned": 0.0008434831318467919,
+        "policy_tv_max_own": 0.0008434528259388894,
+        "policy_tv_max_snapshot": 0.0008434591875689384,
+        "policy_tv_mean_learned": 0.0003007328488184062,
+        "policy_tv_mean_own": 0.0003004753386517082,
+        "policy_tv_mean_snapshot": 0.00030013956379578474,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0006450518355511589,
+        "rank": 3,
+        "rare_type_teacher_action_value_loss_max": 0.00033721305454855843,
+        "rare_type_tv_max": 0.00028472005593353734,
+        "rounds": 64,
+        "scalar_mae_own": 7.74689389218524e-05,
+        "scalar_mae_teacher": 8.809357489796693e-06,
+        "schedule_rounds": 2176,
+        "seconds": 100.89603459100181,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/kuhn13/first-micro.pt.gz",
+        "teacher_average": 1.133594383578157e-05,
+        "teacher_conditioned": 0.0002275474696262561,
+        "teacher_untrembled": 9.296179577858443e-07,
+        "timing_source": "inline thread CPU",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 8.507227040560531e-05,
+        "update_norm": {
+          "belief": 0.01740259826804566,
+          "policy": 0.025884568689175855,
+          "shared": 0.0044784061302535995,
+          "strategic": 0.0052342120935105615,
+          "transform": 0.0012372468700725513,
+          "value": 0.0015114158246791764
+        },
+        "value_mae_own": 0.0001660317035167578,
+        "value_mae_teacher": 5.119772714516905e-05,
+        "value_max_own": 0.0005531082544580901,
+        "value_max_teacher": 0.00039311824729115763,
+        "weight_bytes": 173120,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0002965492022045102,
+        "autonomous_own": 0.0002967333746270173,
+        "belief_tv_max_teacher": 0.001461547161572619,
+        "cfv_rmse_fit_context": 2.473246948056563e-05,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 196854.296875,
+        "parameters": 21640,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0004499734459915567,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0002965492022045102,
+        "autonomous_own": 0.0002967333746270173,
+        "belief_tv_max_teacher": 0.001461547161572619,
+        "cfv_rmse_fit_context": 2.473246948056563e-05,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 196854.296875,
+        "parameters": 21640,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0004499734459915567,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0004670287548118532,
+        "autonomous_own": 0.00046699527391656087,
+        "belief_tv_max_teacher": 0.0010502462558938746,
+        "cfv_rmse_fit_context": 1.128518398231311e-05,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 200769.5,
+        "parameters": 61608,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0001941160612712791,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0002965492022045102,
+        "autonomous_own": 0.0002967333746270173,
+        "belief_tv_max_teacher": 0.001461547161572619,
+        "cfv_rmse_fit_context": 2.473246948056563e-05,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 196854.296875,
+        "parameters": 21640,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0004499734459915567,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0004670287548118532,
+        "autonomous_own": 0.00046699527391656087,
+        "belief_tv_max_teacher": 0.0010502462558938746,
+        "cfv_rmse_fit_context": 1.128518398231311e-05,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 200769.5,
+        "parameters": 61608,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.0001941160612712791,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ]
+  },
+  "ld6": {
+    "direct": [
+      {
+        "adam_steps": 4096,
+        "arm": "equal",
+        "autonomous_learned": 0.09141157591657476,
+        "autonomous_own": 0.09407884212838086,
+        "belief_kl_mean_teacher": 0.10159953036131647,
+        "belief_tv_max_own": 0.9420197390872251,
+        "belief_tv_max_selfinduced_learned": 0.9417187355280587,
+        "belief_tv_max_selfinduced_own": 0.9522996364291231,
+        "belief_tv_max_teacher": 0.25026386165356646,
+        "belief_tv_weighted_own": 0.06960649799184099,
+        "belief_tv_weighted_selfinduced_learned": 0.06962176212992562,
+        "belief_tv_weighted_selfinduced_own": 0.06874269977098733,
+        "belief_tv_weighted_teacher": 0.0195676107484143,
+        "cfv_mae_own": 0.0006262317184678628,
+        "cfv_mae_teacher": 0.0005394411761526951,
+        "cfv_max_own": 0.18692757621209535,
+        "cfv_max_teacher": 0.20192767381689442,
+        "cfv_rmse_fit_context": 0.0044197954787119015,
+        "consistency_learned": {
+          "bound_tightness": 0.5136501324793884,
+          "bound_violations": 0,
+          "history_delta_max": 48.467918042858415,
+          "joint_log_ratio_max": 43.80973723646531,
+          "log_reach_err_by_depth": [
+            0.0,
+            19.396767525142756,
+            16.988681729982968,
+            26.601356605671114,
+            26.05734637575652,
+            26.05734637575652,
+            24.983262486264387,
+            24.983262486264387,
+            24.1062804736315,
+            24.1062804736315,
+            19.78337523983034,
+            19.78337523983034
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.9781202101624797,
+          "posterior_tv_weighted": 0.06953120676502028
+        },
+        "consistency_own": {
+          "bound_tightness": 0.5133310087393329,
+          "bound_violations": 0,
+          "history_delta_max": 47.69373574198055,
+          "joint_log_ratio_max": 43.831873850980614,
+          "log_reach_err_by_depth": [
+            0.0,
+            19.396681192853286,
+            16.98847549924362,
+            26.614085686918397,
+            26.00691053535633,
+            26.00691053535633,
+            24.711152484217248,
+            24.711152484217248,
+            23.52979396367819,
+            23.52979396367819,
+            20.05601725496558,
+            20.05601725496558
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.9820513048145931,
+          "posterior_tv_weighted": 0.06857382982627204
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.513355371029068,
+          "bound_violations": 0,
+          "history_delta_max": 48.46642088162068,
+          "joint_log_ratio_max": 43.81859347538579,
+          "log_reach_err_by_depth": [
+            0.0,
+            19.396681192864353,
+            16.988474487752242,
+            26.61168527331572,
+            26.056138827712935,
+            26.056138827712935,
+            25.00263808747481,
+            25.00263808747481,
+            24.117703288581612,
+            24.117703288581612,
+            19.74340216296495,
+            19.74340216296495
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.9780982732419876,
+          "posterior_tv_weighted": 0.06950885042380765
+        },
+        "cpu_single_state_ns": 452354.09375,
+        "deployed": 0.09107663267975577,
+        "deployed_drift_tv_max": 0.02161070688542088,
+        "deployed_drift_tv_mean": 0.0003891009374836094,
+        "deployed_learned": 0.09141157591657476,
+        "deployed_learned_oracleQ": 0.09140955153388824,
+        "deployed_learned_untrembled": 0.09142564172708176,
+        "deployed_own": 0.09407884212838086,
+        "deployed_own_oracleQ": 0.09407721516580922,
+        "deployed_own_untrembled": 0.09409358608144067,
+        "deployed_snapshot": 0.09107663267975577,
+        "deployed_snapshot_untrembled": 0.09109264708796458,
+        "effective_rank": 35.45787540515807,
+        "eval_seconds": 4.422477431995503,
+        "exact_average": 9.91768785513214e-07,
+        "exact_current": 1.7937725876604471e-06,
+        "fit": 32,
+        "fit_seconds": 315.9593893580095,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 407143.4140625,
+        "game": "ld6",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.10159953036131651,
+            "policy": 0.005475450808330244,
+            "value": 0.006441778871887131
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": -0.537888504266434
+            },
+            "grad_norm": {
+              "policy": 0.004137490749782656,
+              "value": 0.0043666338968205804
+            },
+            "weighted_grad_norm": {
+              "policy": 0.004137490749782656,
+              "value": 0.0043666338968205804
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": -0.21224032160302153,
+              "belief|value": -0.8448322419687304,
+              "policy|value": -0.21970679681010366
+            },
+            "grad_norm": {
+              "belief": 0.006120942827233037,
+              "policy": 0.0025839646003935294,
+              "value": 0.005498711698487686
+            },
+            "weighted_grad_norm": {
+              "belief": 0.006120942827233037,
+              "policy": 0.0025839646003935294,
+              "value": 0.005498711698487686
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.10159953036131651,
+            "policy": 0.005475450808330244,
+            "value": 0.006441778871887131
+          }
+        },
+        "parameters": 342784,
+        "peak_rss_bytes": 1301979136,
+        "perturbation_cost": 1.999813490269342e-05,
+        "phase": "A",
+        "phase_fit": 32,
+        "policy_abs_prob_max_learned": 0.4106693947241198,
+        "policy_abs_prob_max_own": 0.4582214753180322,
+        "policy_abs_prob_max_snapshot": 0.4122384795738455,
+        "policy_kl_max_learned": 0.5127940015983102,
+        "policy_kl_max_own": 0.5950812084444113,
+        "policy_kl_max_snapshot": 0.5155946733311442,
+        "policy_kl_mean_learned": 0.005507199425455265,
+        "policy_kl_mean_own": 0.0065235787008184705,
+        "policy_kl_mean_snapshot": 0.0054524704952556785,
+        "policy_rel_logprob_max_learned": 19.505468075999122,
+        "policy_rel_logprob_max_own": 19.506378421705406,
+        "policy_rel_logprob_max_snapshot": 19.50737242710617,
+        "policy_rel_logprob_mean_learned": 2.122141729050917,
+        "policy_rel_logprob_mean_own": 2.1264138732863778,
+        "policy_rel_logprob_mean_snapshot": 2.119667392104308,
+        "policy_tv_max_learned": 0.4104722582100268,
+        "policy_tv_max_own": 0.45799133284842125,
+        "policy_tv_max_snapshot": 0.4121426753511924,
+        "policy_tv_mean_learned": 0.007759350677067775,
+        "policy_tv_mean_own": 0.00979115594682949,
+        "policy_tv_mean_snapshot": 0.007621609142726426,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.2074339431520958,
+        "rank": 57,
+        "rare_type_teacher_action_value_loss_max": 6.68530212053284e-05,
+        "rare_type_tv_max": 0.33505824624029323,
+        "rounds": 132,
+        "scalar_mae_own": 0.1316074407215134,
+        "scalar_mae_teacher": 0.1086673189685103,
+        "schedule_rounds": 544,
+        "seconds": 384.3190455360018,
+        "seed": 0,
+        "teacher": "results/ld6-four-quadrant/q1-pdcfr+/1e-6.npz",
+        "teacher_average": 2.0989903688206635e-05,
+        "teacher_conditioned": 0.09107663267975577,
+        "teacher_untrembled": 9.91768785513214e-07,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.11350709281269832,
+        "update_norm": {
+          "belief": 0.2272950054360267,
+          "policy": 0.2009641867284933,
+          "shared": 0.08439851619500165,
+          "strategic": 0.1734945406222855,
+          "transform": 0.268480496640136,
+          "value": 0.12118709897368064
+        },
+        "value_mae_own": 0.11761858480195693,
+        "value_mae_teacher": 0.05913385216542745,
+        "value_max_own": 1.4245801276770778,
+        "value_max_teacher": 1.045957474783605,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.09549483184820778,
+        "autonomous_own": 0.09794215537235884,
+        "belief_tv_max_teacher": 0.2755855581922231,
+        "cfv_rmse_fit_context": 0.0044197954787119015,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 407143.4140625,
+        "parameters": 342784,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.11350709281269832,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.09549483184820778,
+        "autonomous_own": 0.09794215537235884,
+        "belief_tv_max_teacher": 0.2755855581922231,
+        "cfv_rmse_fit_context": 0.0044197954787119015,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 407143.4140625,
+        "parameters": 342784,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.11350709281269832,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.09549483184820778,
+        "autonomous_own": 0.09794215537235884,
+        "belief_tv_max_teacher": 0.2755855581922231,
+        "cfv_rmse_fit_context": 0.0044197954787119015,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 407143.4140625,
+        "parameters": 342784,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.11350709281269832,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ]
+  },
+  "lp13": {
+    "direct": [
+      {
+        "adam_steps": 8192,
+        "arm": "equal",
+        "autonomous_learned": 0.3968636293892361,
+        "autonomous_own": 0.39445644075159414,
+        "belief_kl_mean_teacher": 0.3671263163815957,
+        "belief_tv_max_own": 0.8480478377778753,
+        "belief_tv_max_selfinduced_learned": 0.8461626911558506,
+        "belief_tv_max_selfinduced_own": 0.8428643965701409,
+        "belief_tv_max_teacher": 0.8845885987582731,
+        "belief_tv_weighted_own": 0.18674774470823208,
+        "belief_tv_weighted_selfinduced_learned": 0.18519467728574562,
+        "belief_tv_weighted_selfinduced_own": 0.1861913682278056,
+        "belief_tv_weighted_teacher": 0.16497452248784183,
+        "cfv_mae_own": 0.0001751491148496722,
+        "cfv_mae_teacher": 0.00015266096528162662,
+        "cfv_max_own": 0.02039111678315555,
+        "cfv_max_teacher": 0.01959052687676186,
+        "cfv_rmse_fit_context": 0.0008249690133795316,
+        "consistency_learned": {
+          "bound_tightness": 0.5234717803589287,
+          "bound_violations": 0,
+          "history_delta_max": 18.96688825188197,
+          "joint_log_ratio_max": 17.914704282898043,
+          "log_reach_err_by_depth": [
+            0.0,
+            7.5285741435278215,
+            8.209749364089147,
+            9.994616058245416,
+            9.994616058245416,
+            10.26521194813624,
+            9.835930572427,
+            8.483418501520974
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.9625194298510775,
+          "posterior_tv_weighted": 0.1649133052980014
+        },
+        "consistency_own": {
+          "bound_tightness": 0.5247553158196954,
+          "bound_violations": 0,
+          "history_delta_max": 18.32327129024559,
+          "joint_log_ratio_max": 18.0507104930821,
+          "log_reach_err_by_depth": [
+            0.0,
+            7.468187933350504,
+            8.19222922395647,
+            9.925185612086544,
+            9.925185612086544,
+            10.481148231275492,
+            9.64180577770686,
+            8.552812814188881
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.9491020106595037,
+          "posterior_tv_weighted": 0.16107130728553273
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.5243762791986096,
+          "bound_violations": 0,
+          "history_delta_max": 19.117626268152975,
+          "joint_log_ratio_max": 17.951090703356392,
+          "log_reach_err_by_depth": [
+            0.0,
+            7.468328318855264,
+            8.182776946995169,
+            10.00301902302155,
+            10.00301902302155,
+            10.498652096841356,
+            9.651203006052635,
+            8.357705920304973
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.9631746342477843,
+          "posterior_tv_weighted": 0.16134022447346294
+        },
+        "cpu_single_state_ns": 174636.140625,
+        "cpu_single_state_thread_ns": 174578.0625,
+        "dense_macs": 27808,
+        "deployed": 0.38366412397665056,
+        "deployed_drift_tv_max": 0.05467257910408474,
+        "deployed_drift_tv_mean": 0.0015326828760427625,
+        "deployed_learned": 0.3968636293892361,
+        "deployed_learned_oracleQ": 0.39699003697189583,
+        "deployed_learned_untrembled": 0.39687019829787484,
+        "deployed_own": 0.39445644075159414,
+        "deployed_own_oracleQ": 0.39456361115319183,
+        "deployed_own_untrembled": 0.39445475630471927,
+        "deployed_snapshot": 0.38366412397665056,
+        "deployed_snapshot_untrembled": 0.3835435522346218,
+        "effective_rank": 18.205200136527104,
+        "eval_seconds": 0.8757493029988836,
+        "exact_average": 2.473715676742927e-15,
+        "exact_current": 2.473715676742927e-15,
+        "fit": 64,
+        "fit_seconds": 526.872524749022,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "game": "lp13",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.3671263163815957,
+            "policy": 0.10630810128875275,
+            "value": 0.021733364029535986
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": -0.6765757391175898
+            },
+            "grad_norm": {
+              "policy": 0.005608702200633626,
+              "value": 0.004512602140188119
+            },
+            "weighted_grad_norm": {
+              "policy": 0.005608702200633626,
+              "value": 0.004512602140188119
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": -0.9548451719102395,
+              "belief|value": -0.30168694969279364,
+              "policy|value": 0.014830455225011046
+            },
+            "grad_norm": {
+              "belief": 0.016626027823577565,
+              "policy": 0.01602272203027444,
+              "value": 0.004366219365561154
+            },
+            "weighted_grad_norm": {
+              "belief": 0.016626027823577565,
+              "policy": 0.01602272203027444,
+              "value": 0.004366219365561154
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.3671263163815957,
+            "policy": 0.10630810128875275,
+            "value": 0.021733364029535986
+          }
+        },
+        "parameters": 262242,
+        "peak_rss_bytes": 820404224,
+        "perturbation_cost": 0.0002584094580658572,
+        "phase": "A",
+        "phase_fit": 64,
+        "policy_abs_prob_max_learned": 0.9241487770751697,
+        "policy_abs_prob_max_own": 0.9366856766259425,
+        "policy_abs_prob_max_snapshot": 0.9316913121520036,
+        "policy_kl_max_learned": 2.5762671504136576,
+        "policy_kl_max_own": 2.7583937314805786,
+        "policy_kl_max_snapshot": 2.68069880120389,
+        "policy_kl_mean_learned": 0.1203068964790862,
+        "policy_kl_mean_own": 0.12895981386047362,
+        "policy_kl_mean_snapshot": 0.1060289764577359,
+        "policy_rel_logprob_max_learned": 2.727602247818453,
+        "policy_rel_logprob_max_own": 2.6518710233101395,
+        "policy_rel_logprob_max_snapshot": 2.7296801355368867,
+        "policy_rel_logprob_mean_learned": 0.18183035967642788,
+        "policy_rel_logprob_mean_own": 0.21869335678851004,
+        "policy_rel_logprob_mean_snapshot": 0.1580394157706191,
+        "policy_tv_max_learned": 0.9239438080466931,
+        "policy_tv_max_own": 0.9365841715010272,
+        "policy_tv_max_snapshot": 0.9314747870910594,
+        "policy_tv_mean_learned": 0.12351600296949651,
+        "policy_tv_mean_own": 0.13641665214407994,
+        "policy_tv_mean_snapshot": 0.10975482353721477,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.7604785731553543,
+        "rank": 23,
+        "rare_type_teacher_action_value_loss_max": 0.22805325461895662,
+        "rare_type_tv_max": 0.38959615676118897,
+        "rounds": 0,
+        "scalar_mae_own": 0.08115018590293127,
+        "scalar_mae_teacher": 0.08309350715495906,
+        "schedule_rounds": 1088,
+        "seconds": 571.7394918210048,
+        "seed": 42,
+        "teacher": "/dev/shm/lp13-study/lp13/equilibrium.npz",
+        "teacher_average": 0.0002584094580683309,
+        "teacher_conditioned": 0.38366412397665056,
+        "teacher_untrembled": 2.473715676742927e-15,
+        "timing_source": "dedicated thread CPU",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.20924870872547388,
+        "update_norm": {
+          "belief": 0.06186179975294416,
+          "policy": 0.14626454952210674,
+          "shared": 0.016215146970734208,
+          "strategic": 0.2577177463792162,
+          "transform": 0.3042607778839271,
+          "value": 0.06330607506538244
+        },
+        "value_mae_own": 0.14111991200496063,
+        "value_mae_teacher": 0.12755016942366612,
+        "value_max_own": 1.5057022156588413,
+        "value_max_teacher": 1.5649665980531444,
+        "weight_bytes": 2097936,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "adam_steps": 8192,
+        "arm": "sog-pv",
+        "autonomous_learned": 0.06847643667703417,
+        "autonomous_own": 0.045803110694962665,
+        "belief_kl_mean_teacher": 1.6804778889742353,
+        "belief_tv_max_own": 0.8964142907403263,
+        "belief_tv_max_selfinduced_learned": 0.9025985548497577,
+        "belief_tv_max_selfinduced_own": 0.8964142907403263,
+        "belief_tv_max_teacher": 0.9724292973722837,
+        "belief_tv_weighted_own": 0.3231310610473019,
+        "belief_tv_weighted_selfinduced_learned": 0.3225293497022385,
+        "belief_tv_weighted_selfinduced_own": 0.3231310610473019,
+        "belief_tv_weighted_teacher": 0.3343756328432506,
+        "cfv_mae_own": 0.00011768033691021397,
+        "cfv_mae_teacher": 0.00011355806486356272,
+        "cfv_max_own": 0.0010817472219727515,
+        "cfv_max_teacher": 0.0011362356900867987,
+        "cfv_rmse_fit_context": 0.0001762031246004936,
+        "consistency_learned": {
+          "bound_tightness": 0.5235841978242435,
+          "bound_violations": 0,
+          "history_delta_max": 14.600674598923412,
+          "joint_log_ratio_max": 13.541313168164136,
+          "log_reach_err_by_depth": [
+            0.0,
+            5.490038216579951,
+            7.087978623336713,
+            7.365187869244522,
+            7.93876549689845,
+            7.633348828121877,
+            7.590444020031786,
+            6.732504006014898
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.8720186748120973,
+          "posterior_tv_weighted": 0.021972243632437365
+        },
+        "consistency_own": {
+          "bound_tightness": 0.5465532249162517,
+          "bound_violations": 0,
+          "history_delta_max": 13.683176295095443,
+          "joint_log_ratio_max": 13.497671259469278,
+          "log_reach_err_by_depth": [
+            0.0,
+            5.526046211015028,
+            7.0165450193488095,
+            7.319128528246857,
+            7.999989681845355,
+            7.528753582915408,
+            7.348429711754705,
+            6.89650925455045
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.8932324290120692,
+          "posterior_tv_weighted": 0.019271297650189003
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.5465482758118912,
+          "bound_violations": 0,
+          "history_delta_max": 13.736897295175979,
+          "joint_log_ratio_max": 13.501538752156403,
+          "log_reach_err_by_depth": [
+            0.0,
+            5.526157761523217,
+            7.0087938165342765,
+            7.3197435483131965,
+            8.005365210946415,
+            7.531602849075542,
+            7.341619507318257,
+            6.85871815646705
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.8967754001289728,
+          "posterior_tv_weighted": 0.01925206289933703
+        },
+        "cpu_single_state_ns": 470881.3125,
+        "cpu_single_state_thread_ns": 217281.28125,
+        "dense_macs": 41280,
+        "deployed": 0.045803110694962665,
+        "deployed_drift_tv_max": 0.01179568085113323,
+        "deployed_drift_tv_mean": 0.0007312801826010456,
+        "deployed_learned": 0.06847643667703417,
+        "deployed_learned_oracleQ": 0.06855486591539418,
+        "deployed_learned_untrembled": 0.06837522743502462,
+        "deployed_own": 0.045803110694962665,
+        "deployed_own_oracleQ": 0.04587381322593632,
+        "deployed_own_untrembled": 0.04565428626986881,
+        "deployed_snapshot": 0.04469902320199605,
+        "deployed_snapshot_untrembled": 0.04447286510379493,
+        "effective_rank": 42.145625617057064,
+        "eval_seconds": 1.504180201998679,
+        "exact_average": 2.473715676742927e-15,
+        "exact_current": 2.473715676742927e-15,
+        "fit": 64,
+        "fit_seconds": 316.4658444011002,
+        "formulation": "sog",
+        "frontier_cpu_ns": 168514.484375,
+        "game": "lp13",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 1.6804778889742353,
+            "policy": 0.10849699733462295,
+            "value": 1.552377055948854e-08
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": -0.07685718959778419
+            },
+            "grad_norm": {
+              "policy": 0.008438718031860646,
+              "value": 7.178499772441891e-09
+            },
+            "weighted_grad_norm": {
+              "policy": 8.438718031860646e-05,
+              "value": 7.178499772441891e-09
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": -0.014474943997328207,
+              "belief|value": 0.011645561175970261,
+              "policy|value": -0.05962005296762417
+            },
+            "grad_norm": {
+              "belief": 0.12159968223174886,
+              "policy": 0.006498997533139512,
+              "value": 1.0540393258505145e-08
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 6.498997533139513e-05,
+              "value": 1.0540393258505145e-08
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0010849699733462297,
+            "value": 1.552377055948854e-08
+          }
+        },
+        "parameters": 158658,
+        "peak_rss_bytes": 808701952,
+        "perturbation_cost": 0.0002584094580658572,
+        "phase": "A",
+        "phase_fit": 64,
+        "policy_abs_prob_max_learned": 0.3965615373979244,
+        "policy_abs_prob_max_own": 0.30576196298957914,
+        "policy_abs_prob_max_snapshot": 0.24476550238915273,
+        "policy_kl_max_learned": 0.3747723729653004,
+        "policy_kl_max_own": 0.31719958537509996,
+        "policy_kl_max_snapshot": 0.31439075739957417,
+        "policy_kl_mean_learned": 0.02060702676164868,
+        "policy_kl_mean_own": 0.010728018018661691,
+        "policy_kl_mean_snapshot": 0.008186000189418337,
+        "policy_rel_logprob_max_learned": 2.627168727745885,
+        "policy_rel_logprob_max_own": 2.770404586910961,
+        "policy_rel_logprob_max_snapshot": 2.773321004711148,
+        "policy_rel_logprob_mean_learned": 0.15190077820437986,
+        "policy_rel_logprob_mean_own": 0.0700252418879741,
+        "policy_rel_logprob_mean_snapshot": 0.03075948082926475,
+        "policy_tv_max_learned": 0.3965125055300408,
+        "policy_tv_max_own": 0.30551433313786247,
+        "policy_tv_max_snapshot": 0.2447086188863975,
+        "policy_tv_mean_learned": 0.055245549871282044,
+        "policy_tv_mean_own": 0.027647508571473352,
+        "policy_tv_mean_snapshot": 0.01330295097468363,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.9308322719147052,
+        "rank": 62,
+        "rare_type_teacher_action_value_loss_max": 0.029721248004565284,
+        "rare_type_tv_max": 0.12101218887177925,
+        "rounds": 0,
+        "scalar_mae_own": 0.20758636707551004,
+        "scalar_mae_teacher": 0.21180957063951852,
+        "schedule_rounds": 1088,
+        "seconds": 371.5208567320078,
+        "seed": 0,
+        "teacher": "/dev/shm/lp13-study/lp13/equilibrium.npz",
+        "teacher_average": 0.0002584094580683309,
+        "teacher_conditioned": 0.04469902320199605,
+        "teacher_untrembled": 2.473715676742927e-15,
+        "timing_source": "dedicated thread CPU",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.3139669792820571,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.13447216819229985,
+          "shared": 0.03043533649100145,
+          "strategic": 0.11836714178920625,
+          "transform": 0.28379996196790486,
+          "value": 0.005932727956823241
+        },
+        "value_mae_own": 0.23728829117130157,
+        "value_mae_teacher": 0.231453453796055,
+        "value_max_own": 1.1716831772679783,
+        "value_max_teacher": 1.1896102591309705,
+        "weight_bytes": 1269264,
+        "weights_bpv": [
+          0.0,
+          0.01,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.4230202619524462,
+        "autonomous_own": 0.43004624921364365,
+        "belief_tv_max_teacher": 0.8845885987582731,
+        "cfv_rmse_fit_context": 0.0008249690133795316,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.20924870872547388,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "sog-pv",
+        "autonomous_learned": 0.06847643667703417,
+        "autonomous_own": 0.04784208086132431,
+        "belief_tv_max_teacher": 0.9749145289598037,
+        "cfv_rmse_fit_context": 0.0001762031246004936,
+        "fit": 64,
+        "formulation": "sog",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.3139669792820571,
+        "weights_bpv": [
+          0.0,
+          0.01,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.6521336546064563,
+        "autonomous_own": 0.6402082811935986,
+        "belief_tv_max_teacher": 0.9315722497125083,
+        "cfv_rmse_fit_context": 0.0004557095976471344,
+        "fit": 16,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.24321792536711512,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.4901962057620477,
+        "autonomous_own": 0.48859670489543505,
+        "belief_tv_max_teacher": 0.8979376680281922,
+        "cfv_rmse_fit_context": 0.0004700260299013307,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.22386085735632402,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.3804497433321629,
+        "autonomous_own": 0.3956714675077475,
+        "belief_tv_max_teacher": 0.8281051673970394,
+        "cfv_rmse_fit_context": 0.0007110483584531408,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.20292210248248957,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.28669603323484993,
+        "autonomous_own": 0.29433352005491176,
+        "belief_tv_max_teacher": 0.6630338096423937,
+        "cfv_rmse_fit_context": 0.0007536854875675717,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.19083869151654798,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.7493334021307072,
+        "autonomous_own": 0.7476680985408217,
+        "belief_tv_max_teacher": 0.920512632613869,
+        "cfv_rmse_fit_context": 0.0005093094228214066,
+        "fit": 8,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.24459641862391726,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.5060978793914884,
+        "autonomous_own": 0.5082549773784295,
+        "belief_tv_max_teacher": 0.8671941452929937,
+        "cfv_rmse_fit_context": 0.0005809607006605829,
+        "fit": 16,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.22061918004176428,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.3157094239398339,
+        "autonomous_own": 0.3292135699522732,
+        "belief_tv_max_teacher": 0.6817749884938424,
+        "cfv_rmse_fit_context": 0.0007096823521098126,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.19277817969623043,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.1537273754776234,
+        "autonomous_own": 0.16245309491751708,
+        "belief_tv_max_teacher": 0.40966123299579227,
+        "cfv_rmse_fit_context": 0.0008088620867820941,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.1635167550299209,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.9650946191825673,
+        "autonomous_own": 0.9623006503729616,
+        "belief_tv_max_teacher": 0.9699888327517558,
+        "cfv_rmse_fit_context": 0.0006266104575800097,
+        "fit": 4,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.2565699160212295,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.6369488213128169,
+        "autonomous_own": 0.6243244616377217,
+        "belief_tv_max_teacher": 0.9474227373693059,
+        "cfv_rmse_fit_context": 0.0006449546959990314,
+        "fit": 16,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.24016999639447642,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.5063384238333246,
+        "autonomous_own": 0.5036072950862035,
+        "belief_tv_max_teacher": 0.9269335026656342,
+        "cfv_rmse_fit_context": 0.0007853758155228069,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.22356409390558604,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.4249173657810806,
+        "autonomous_own": 0.43202442674936586,
+        "belief_tv_max_teacher": 0.8863720136200217,
+        "cfv_rmse_fit_context": 0.0008224283375973492,
+        "fit": 63,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.20965408730441404,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.4230202619524462,
+        "autonomous_own": 0.43004624921364365,
+        "belief_tv_max_teacher": 0.8845885987582731,
+        "cfv_rmse_fit_context": 0.0008249690133795316,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.20924870872547388,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.16788456809838848,
+        "autonomous_own": 0.1741122422593852,
+        "belief_tv_max_teacher": 0.5313607839891769,
+        "cfv_rmse_fit_context": 0.0007073867324862295,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 201410.8203125,
+        "parameters": 292162,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.1697706603934425,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.08659356828677242,
+        "autonomous_own": 0.08783826497509566,
+        "belief_tv_max_teacher": 0.4035641503931265,
+        "cfv_rmse_fit_context": 0.0006052861407555092,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 248501.6171875,
+        "parameters": 657922,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.1321602802041208,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          512,
+          128
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.18012230263453685,
+        "autonomous_own": 0.178456070132356,
+        "belief_tv_max_teacher": 0.8165723585117495,
+        "cfv_rmse_fit_context": 0.000175369713945994,
+        "fit": 32,
+        "formulation": "sog",
+        "frontier_cpu_ns": 201410.8203125,
+        "parameters": 292162,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.3064170326375067,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "sog-pv",
+        "autonomous_learned": 0.06847643667703417,
+        "autonomous_own": 0.04784208086132431,
+        "belief_tv_max_teacher": 0.9749145289598037,
+        "cfv_rmse_fit_context": 0.0001762031246004936,
+        "fit": 64,
+        "formulation": "sog",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.3139669792820571,
+        "weights_bpv": [
+          0.0,
+          0.01,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.6521336546064563,
+        "autonomous_own": 0.6402082811935986,
+        "belief_tv_max_teacher": 0.9315722497125083,
+        "cfv_rmse_fit_context": 0.0004557095976471344,
+        "fit": 16,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.24321792536711512,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.4901962057620477,
+        "autonomous_own": 0.48859670489543505,
+        "belief_tv_max_teacher": 0.8979376680281922,
+        "cfv_rmse_fit_context": 0.0004700260299013307,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.22386085735632402,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.3804497433321629,
+        "autonomous_own": 0.3956714675077475,
+        "belief_tv_max_teacher": 0.8281051673970394,
+        "cfv_rmse_fit_context": 0.0007110483584531408,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.20292210248248957,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.28669603323484993,
+        "autonomous_own": 0.29433352005491176,
+        "belief_tv_max_teacher": 0.6630338096423937,
+        "cfv_rmse_fit_context": 0.0007536854875675717,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 211773.515625,
+        "parameters": 136930,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.19083869151654798,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.7493334021307072,
+        "autonomous_own": 0.7476680985408217,
+        "belief_tv_max_teacher": 0.920512632613869,
+        "cfv_rmse_fit_context": 0.0005093094228214066,
+        "fit": 8,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.24459641862391726,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.5060978793914884,
+        "autonomous_own": 0.5082549773784295,
+        "belief_tv_max_teacher": 0.8671941452929937,
+        "cfv_rmse_fit_context": 0.0005809607006605829,
+        "fit": 16,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.22061918004176428,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.3157094239398339,
+        "autonomous_own": 0.3292135699522732,
+        "belief_tv_max_teacher": 0.6817749884938424,
+        "cfv_rmse_fit_context": 0.0007096823521098126,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.19277817969623043,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.1537273754776234,
+        "autonomous_own": 0.16245309491751708,
+        "belief_tv_max_teacher": 0.40966123299579227,
+        "cfv_rmse_fit_context": 0.0008088620867820941,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168514.484375,
+        "parameters": 158658,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.1635167550299209,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.9650946191825673,
+        "autonomous_own": 0.9623006503729616,
+        "belief_tv_max_teacher": 0.9699888327517558,
+        "cfv_rmse_fit_context": 0.0006266104575800097,
+        "fit": 4,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.2565699160212295,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.6369488213128169,
+        "autonomous_own": 0.6243244616377217,
+        "belief_tv_max_teacher": 0.9474227373693059,
+        "cfv_rmse_fit_context": 0.0006449546959990314,
+        "fit": 16,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.24016999639447642,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.5063384238333246,
+        "autonomous_own": 0.5036072950862035,
+        "belief_tv_max_teacher": 0.9269335026656342,
+        "cfv_rmse_fit_context": 0.0007853758155228069,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.22356409390558604,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.4249173657810806,
+        "autonomous_own": 0.43202442674936586,
+        "belief_tv_max_teacher": 0.8863720136200217,
+        "cfv_rmse_fit_context": 0.0008224283375973492,
+        "fit": 63,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.20965408730441404,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.4230202619524462,
+        "autonomous_own": 0.43004624921364365,
+        "belief_tv_max_teacher": 0.8845885987582731,
+        "cfv_rmse_fit_context": 0.0008249690133795316,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 168114.1953125,
+        "parameters": 262242,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.20924870872547388,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.16788456809838848,
+        "autonomous_own": 0.1741122422593852,
+        "belief_tv_max_teacher": 0.5313607839891769,
+        "cfv_rmse_fit_context": 0.0007073867324862295,
+        "fit": 64,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 201410.8203125,
+        "parameters": 292162,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.1697706603934425,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.08659356828677242,
+        "autonomous_own": 0.08783826497509566,
+        "belief_tv_max_teacher": 0.4035641503931265,
+        "cfv_rmse_fit_context": 0.0006052861407555092,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 248501.6171875,
+        "parameters": 657922,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.1321602802041208,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          512,
+          128
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.18012230263453685,
+        "autonomous_own": 0.178456070132356,
+        "belief_tv_max_teacher": 0.8165723585117495,
+        "cfv_rmse_fit_context": 0.000175369713945994,
+        "fit": 32,
+        "formulation": "sog",
+        "frontier_cpu_ns": 201410.8203125,
+        "parameters": 292162,
+        "timing_source": "dedicated thread CPU",
+        "typed_rmse_fit_context": 0.3064170326375067,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ]
+  },
+  "lp3": {
+    "direct": [
+      {
+        "adam_steps": 16384,
+        "arm": "equal",
+        "autonomous_learned": 0.033232012412323084,
+        "autonomous_own": 0.03652082403120967,
+        "belief_kl_mean_teacher": 0.005054923621289334,
+        "belief_tv_max_own": 0.8912820682527581,
+        "belief_tv_max_selfinduced_learned": 0.894532110249371,
+        "belief_tv_max_selfinduced_own": 0.8915421548164412,
+        "belief_tv_max_teacher": 0.05209160677446442,
+        "belief_tv_weighted_own": 0.01141008159489006,
+        "belief_tv_weighted_selfinduced_learned": 0.011383395586063837,
+        "belief_tv_weighted_selfinduced_own": 0.011397938488918336,
+        "belief_tv_weighted_teacher": 0.0020618804432315303,
+        "cfv_mae_own": 0.0012278360007261964,
+        "cfv_mae_teacher": 0.0010766444086070148,
+        "cfv_max_own": 0.027619800148439698,
+        "cfv_max_teacher": 0.027678443672861406,
+        "cfv_rmse_fit_context": 0.0023853091358670177,
+        "consistency_learned": {
+          "bound_tightness": 0.6078934900310217,
+          "bound_violations": 0,
+          "history_delta_max": 20.61890160458458,
+          "joint_log_ratio_max": 17.714219534392207,
+          "log_reach_err_by_depth": [
+            0.0,
+            0.00046556796669383615,
+            2.408169699482249,
+            5.704054033510621,
+            11.16099634266926,
+            12.834545575905535,
+            10.37789757015663,
+            10.547943959090219
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.8890315600109959,
+          "posterior_tv_weighted": 0.010578289185745871
+        },
+        "consistency_own": {
+          "bound_tightness": 0.638354670095718,
+          "bound_violations": 0,
+          "history_delta_max": 20.579765462105435,
+          "joint_log_ratio_max": 17.75314808610515,
+          "log_reach_err_by_depth": [
+            0.0,
+            0.00047852512580748297,
+            2.408361667799168,
+            5.707897610938315,
+            10.817261447258785,
+            12.875845236349196,
+            10.296005150343674,
+            10.80059184281902
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.8860914233706109,
+          "posterior_tv_weighted": 0.010580093034824798
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.6094689814776499,
+          "bound_violations": 0,
+          "history_delta_max": 20.577145361676,
+          "joint_log_ratio_max": 17.68244449839059,
+          "log_reach_err_by_depth": [
+            0.0,
+            0.0004952488377161224,
+            2.410531904762059,
+            5.707977162210795,
+            10.829853509829888,
+            12.811559972295022,
+            10.362210212525468,
+            10.547423234824823
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.8858375892934207,
+          "posterior_tv_weighted": 0.010608462736600165
+        },
+        "cpu_single_state_ns": 390502.921875,
+        "dense_macs": 10656,
+        "deployed": 0.033427425525945964,
+        "deployed_drift_tv_max": 0.0020900906775985426,
+        "deployed_drift_tv_mean": 0.0001735896810302714,
+        "deployed_learned": 0.033232012412323084,
+        "deployed_learned_oracleQ": 0.0332026951078574,
+        "deployed_learned_untrembled": 0.03322625065132432,
+        "deployed_own": 0.03652082403120967,
+        "deployed_own_oracleQ": 0.036515358808152876,
+        "deployed_own_untrembled": 0.036495674821567604,
+        "deployed_snapshot": 0.033427425525945964,
+        "deployed_snapshot_untrembled": 0.03345147127647629,
+        "effective_rank": 24.111801817541725,
+        "eval_seconds": 0.24272398599714506,
+        "exact_average": 9.995532175149924e-07,
+        "exact_current": 7.851441045925167e-07,
+        "fit": 128,
+        "fit_seconds": 182.93082118505845,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 171372.375,
+        "game": "lp3",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.005054923621289334,
+            "policy": 0.0066615692877281816,
+            "value": 0.0008784032689877412
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": -0.7615688116428123
+            },
+            "grad_norm": {
+              "policy": 0.003156621133686525,
+              "value": 0.002753142946655087
+            },
+            "weighted_grad_norm": {
+              "policy": 0.003156621133686525,
+              "value": 0.002753142946655087
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": -0.6886044881838007,
+              "belief|value": -0.06213127330442195,
+              "policy|value": -0.6387850869715518
+            },
+            "grad_norm": {
+              "belief": 0.0030172754499646777,
+              "policy": 0.003994397487828478,
+              "value": 0.002910002883526473
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0030172754499646777,
+              "policy": 0.003994397487828478,
+              "value": 0.002910002883526473
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.005054923621289334,
+            "policy": 0.0066615692877281816,
+            "value": 0.0008784032689877412
+          }
+        },
+        "parameters": 43390,
+        "peak_rss_bytes": 802488320,
+        "perturbation_cost": 0.00016099144308630992,
+        "phase": "A",
+        "phase_fit": 128,
+        "policy_abs_prob_max_learned": 0.18807224296840144,
+        "policy_abs_prob_max_own": 0.18251894026266902,
+        "policy_abs_prob_max_snapshot": 0.05271085416826704,
+        "policy_kl_max_learned": 0.09220915917919142,
+        "policy_kl_max_own": 0.1401108520128298,
+        "policy_kl_max_snapshot": 0.053590302447073905,
+        "policy_kl_mean_learned": 0.007812307885287886,
+        "policy_kl_mean_own": 0.0077390033097927535,
+        "policy_kl_mean_snapshot": 0.006521457285589984,
+        "policy_rel_logprob_max_learned": 33.540278752676635,
+        "policy_rel_logprob_max_own": 33.57295278592212,
+        "policy_rel_logprob_max_snapshot": 33.540294702287014,
+        "policy_rel_logprob_mean_learned": 12.335093630270308,
+        "policy_rel_logprob_mean_own": 12.328799998430911,
+        "policy_rel_logprob_mean_snapshot": 12.31041923411491,
+        "policy_tv_max_learned": 0.18804614118372717,
+        "policy_tv_max_own": 0.18225438409486033,
+        "policy_tv_max_snapshot": 0.052698604165758355,
+        "policy_tv_mean_learned": 0.010469240385720712,
+        "policy_tv_mean_own": 0.011795200674536268,
+        "policy_tv_mean_snapshot": 0.00850155405354581,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.7396131796438286,
+        "rank": 29,
+        "rare_type_teacher_action_value_loss_max": 0.014530408639901172,
+        "rare_type_tv_max": 0.023993421649908423,
+        "rounds": 10837,
+        "scalar_mae_own": 0.0409452773197621,
+        "scalar_mae_teacher": 0.021330992751518247,
+        "schedule_rounds": 2176,
+        "seconds": 187.05796609900426,
+        "seed": 0,
+        "teacher": "results/four-quadrant-convergence/q1/leduc/first-micro.pt.gz",
+        "teacher_average": 0.0001619909963038249,
+        "teacher_conditioned": 0.033427425525945964,
+        "teacher_untrembled": 9.995532175149924e-07,
+        "timing_source": "inline thread CPU",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.041914276064074905,
+        "update_norm": {
+          "belief": 0.017239826664442084,
+          "policy": 0.038213971344595456,
+          "shared": 0.011684292146381647,
+          "strategic": 0.035755526846166334,
+          "transform": 0.09837559062778861,
+          "value": 0.01931993721016379
+        },
+        "value_mae_own": 0.044278220740681405,
+        "value_mae_teacher": 0.030629387725822577,
+        "value_max_own": 0.8336181801743414,
+        "value_max_teacher": 0.1946225342464475,
+        "weight_bytes": 347120,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.033232012412323084,
+        "autonomous_own": 0.043223414892644196,
+        "belief_tv_max_teacher": 0.06439743393773549,
+        "cfv_rmse_fit_context": 0.0023853091358670177,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 171372.375,
+        "parameters": 43390,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.041914276064074905,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.033232012412323084,
+        "autonomous_own": 0.043223414892644196,
+        "belief_tv_max_teacher": 0.06439743393773549,
+        "cfv_rmse_fit_context": 0.0023853091358670177,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 171372.375,
+        "parameters": 43390,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.041914276064074905,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.033203331399596636,
+        "autonomous_own": 0.043708144484256695,
+        "belief_tv_max_teacher": 0.06451497435017031,
+        "cfv_rmse_fit_context": 0.0024103540589929173,
+        "fit": 127,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 171372.375,
+        "parameters": 43390,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.04249278431935793,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.033232012412323084,
+        "autonomous_own": 0.043223414892644196,
+        "belief_tv_max_teacher": 0.06439743393773549,
+        "cfv_rmse_fit_context": 0.0023853091358670177,
+        "fit": 128,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 171372.375,
+        "parameters": 43390,
+        "timing_source": "inline thread CPU",
+        "typed_rmse_fit_context": 0.041914276064074905,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          128,
+          32
+        ]
+      }
+    ]
+  },
+  "pennies": {
+    "direct": [
+      {
+        "adam_steps": 2048,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 1.8973538018496328e-19,
+        "cfv_mae_teacher": 1.8973538018496328e-19,
+        "cfv_max_own": 3.7947076036992655e-19,
+        "cfv_max_teacher": 3.7947076036992655e-19,
+        "cfv_rmse_fit_context": 2.6832634791959046e-19,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 158523.75,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 4.7378767575878555e-14,
+        "deployed_drift_tv_mean": 4.3021142204224816e-14,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000155,
+        "eval_seconds": 0.010248344995488878,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 16,
+        "fit_seconds": 7.132822632003808,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "game": "pennies",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 3.5999514493932555e-38
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 7.184763590411019e-20
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 7.184763590411019e-20
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 1.1051832283487327e-20
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 1.1051832283487327e-20
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 3.5999514493932555e-38
+          }
+        },
+        "parameters": 42840,
+        "peak_rss_bytes": 526987264,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 16,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 1.8973538018496328e-19,
+        "scalar_mae_teacher": 1.8973538018496328e-19,
+        "schedule_rounds": 272,
+        "seconds": 12.580607212999894,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 2.6832634791959046e-19,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 1.8009550704128412e-17,
+          "shared": 2.1206312633519936e-16,
+          "strategic": 1.2749285725242829e-16,
+          "transform": 9.037232547306817e-17,
+          "value": 1.6311681159730806e-17
+        },
+        "value_mae_own": 1.8973538018496328e-19,
+        "value_mae_teacher": 1.8973538018496328e-19,
+        "value_max_own": 3.7947076036992655e-19,
+        "value_max_teacher": 3.7947076036992655e-19,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3712,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 1.3552527156068805e-20,
+        "cfv_mae_teacher": 1.3552527156068805e-20,
+        "cfv_max_own": 2.710505431213761e-20,
+        "cfv_max_teacher": 2.710505431213761e-20,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 188523.171875,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000169,
+        "eval_seconds": 0.010256608999043237,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 29,
+        "fit_seconds": 9.989080178020231,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "game": "pennies",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          }
+        },
+        "parameters": 42840,
+        "peak_rss_bytes": 526987264,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 29,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 1.3552527156068805e-20,
+        "scalar_mae_teacher": 1.3552527156068805e-20,
+        "schedule_rounds": 493,
+        "seconds": 15.577339096002106,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 3.4243911275970383e-18,
+          "strategic": 2.1334148741129097e-18,
+          "transform": 8.905920956497834e-18,
+          "value": 2.1852793414608445e-19
+        },
+        "value_mae_own": 1.3552527156068805e-20,
+        "value_mae_teacher": 1.3552527156068805e-20,
+        "value_max_own": 2.710505431213761e-20,
+        "value_max_teacher": 2.710505431213761e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3840,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 1.3552527156068805e-20,
+        "cfv_mae_teacher": 1.3552527156068805e-20,
+        "cfv_max_own": 2.710505431213761e-20,
+        "cfv_max_teacher": 2.710505431213761e-20,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 158349.4375,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000169,
+        "eval_seconds": 0.008612342004198581,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 30,
+        "fit_seconds": 10.179245957020612,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "game": "pennies",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          }
+        },
+        "parameters": 42840,
+        "peak_rss_bytes": 526987264,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 30,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 1.3552527156068805e-20,
+        "scalar_mae_teacher": 1.3552527156068805e-20,
+        "schedule_rounds": 510,
+        "seconds": 15.910100954999507,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 1.1537064488185215e-18,
+          "strategic": 3.4841791929211195e-19,
+          "transform": 2.0692312784837265e-18,
+          "value": 5.421010862427522e-20
+        },
+        "value_mae_own": 1.3552527156068805e-20,
+        "value_mae_teacher": 1.3552527156068805e-20,
+        "value_max_own": 2.710505431213761e-20,
+        "value_max_teacher": 2.710505431213761e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3968,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 1.3552527156068805e-20,
+        "cfv_mae_teacher": 1.3552527156068805e-20,
+        "cfv_max_own": 2.710505431213761e-20,
+        "cfv_max_teacher": 2.710505431213761e-20,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 152090.8125,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000169,
+        "eval_seconds": 0.009093717999348883,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 31,
+        "fit_seconds": 10.36678420802491,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "game": "pennies",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          }
+        },
+        "parameters": 42840,
+        "peak_rss_bytes": 526987264,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 31,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 1.3552527156068805e-20,
+        "scalar_mae_teacher": 1.3552527156068805e-20,
+        "schedule_rounds": 527,
+        "seconds": 16.22373215800326,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 1.1523889473287578e-18,
+          "strategic": 3.492734991505533e-19,
+          "transform": 2.071523282131165e-18,
+          "value": 5.421010862427522e-20
+        },
+        "value_mae_own": 1.3552527156068805e-20,
+        "value_mae_teacher": 1.3552527156068805e-20,
+        "value_max_own": 2.710505431213761e-20,
+        "value_max_teacher": 2.710505431213761e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 4096,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 1.3552527156068805e-20,
+        "cfv_mae_teacher": 1.3552527156068805e-20,
+        "cfv_max_own": 2.710505431213761e-20,
+        "cfv_max_teacher": 2.710505431213761e-20,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 185911.28125,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000169,
+        "eval_seconds": 0.008685161999892443,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 32,
+        "fit_seconds": 10.559733710026194,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "game": "pennies",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 5.131973993150729e-21
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 7.8941659167766645e-22
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.8367099231598242e-40
+          }
+        },
+        "parameters": 42840,
+        "peak_rss_bytes": 526987264,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 32,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 1.3552527156068805e-20,
+        "scalar_mae_teacher": 1.3552527156068805e-20,
+        "schedule_rounds": 544,
+        "seconds": 16.54159737900045,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 1.159676656260715e-18,
+          "strategic": 3.494747491770521e-19,
+          "transform": 2.068199152229797e-18,
+          "value": 5.421010862427522e-20
+        },
+        "value_mae_own": 1.3552527156068805e-20,
+        "value_mae_teacher": 1.3552527156068805e-20,
+        "value_max_own": 2.710505431213761e-20,
+        "value_max_teacher": 2.710505431213761e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.7755575615628914e-17,
+        "autonomous_own": 2.7755575615628914e-17,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.9166167708542177e-20,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162960.9921875,
+        "parameters": 42840,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.9166167708542177e-20,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ]
+  },
+  "perturbed": {
+    "direct": [
+      {
+        "adam_steps": 512,
+        "arm": "equal",
+        "autonomous_learned": 2.3893797630125668e-05,
+        "autonomous_own": 2.3893797630125668e-05,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 9.930636667654369e-06,
+        "cfv_mae_teacher": 9.930451115747196e-06,
+        "cfv_max_own": 1.3130144082218465e-05,
+        "cfv_max_teacher": 1.3129958530366803e-05,
+        "cfv_rmse_fit_context": 1.0433154223840966e-05,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 152171.640625,
+        "deployed": 2.3894518699996148e-05,
+        "deployed_drift_tv_max": 0.0005376047288346425,
+        "deployed_drift_tv_mean": 0.0003391706072922787,
+        "deployed_learned": 2.3893797630125668e-05,
+        "deployed_learned_oracleQ": 2.3894518699996148e-05,
+        "deployed_learned_untrembled": 2.7102695664416032e-06,
+        "deployed_own": 2.3893797630125668e-05,
+        "deployed_own_oracleQ": 2.3894518699996148e-05,
+        "deployed_own_untrembled": 2.7102695664416032e-06,
+        "deployed_snapshot": 2.3894518699996148e-05,
+        "deployed_snapshot_untrembled": 2.7102695664416032e-06,
+        "effective_rank": 1.0000000000000109,
+        "eval_seconds": 0.008908742995117791,
+        "exact_average": 9.366509560460035e-07,
+        "exact_current": 1.6775180682049307e-06,
+        "fit": 4,
+        "fit_seconds": 0.7772553000031621,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "game": "perturbed",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 4.2325726257175234e-11,
+            "value": 5.4425353529225295e-11
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.6534210499859904
+            },
+            "grad_norm": {
+              "policy": 4.455474636761209e-06,
+              "value": 8.032039257851366e-06
+            },
+            "weighted_grad_norm": {
+              "policy": 4.455474636761209e-06,
+              "value": 8.032039257851366e-06
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.9458222554200606
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 1.8306791977553007e-06,
+              "value": 3.1461440157040724e-06
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 1.8306791977553007e-06,
+              "value": 3.1461440157040724e-06
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 4.2325726257175234e-11,
+            "value": 5.4425353529225295e-11
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 549322752,
+        "perturbation_cost": 2.4234072069168056e-05,
+        "phase": "A",
+        "phase_fit": 4,
+        "policy_abs_prob_max_learned": 4.701873571266724e-06,
+        "policy_abs_prob_max_own": 4.701873571266724e-06,
+        "policy_abs_prob_max_snapshot": 4.701873571266724e-06,
+        "policy_kl_max_learned": 5.2829574048729455e-11,
+        "policy_kl_max_own": 5.2829574048729455e-11,
+        "policy_kl_max_snapshot": 5.2855664289808146e-11,
+        "policy_kl_mean_learned": 4.2311487646884416e-11,
+        "policy_kl_mean_own": 4.2311487646884416e-11,
+        "policy_kl_mean_snapshot": 4.2299608260520927e-11,
+        "policy_rel_logprob_max_learned": 1.5052687625471961e-05,
+        "policy_rel_logprob_max_own": 1.5052687625471961e-05,
+        "policy_rel_logprob_max_snapshot": 1.5052687625471961e-05,
+        "policy_rel_logprob_mean_learned": 9.952240752471772e-06,
+        "policy_rel_logprob_mean_own": 9.952240752471772e-06,
+        "policy_rel_logprob_mean_snapshot": 9.952240752471772e-06,
+        "policy_tv_max_learned": 4.69938474662035e-06,
+        "policy_tv_max_own": 4.69938474662035e-06,
+        "policy_tv_max_snapshot": 4.700780855793063e-06,
+        "policy_tv_mean_learned": 3.732787512172875e-06,
+        "policy_tv_mean_own": 3.732787512172875e-06,
+        "policy_tv_mean_snapshot": 3.7324402451244243e-06,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 1.7807591821822886e-12,
+        "rare_type_tv_max": 4.70187357122509e-06,
+        "rounds": 61,
+        "scalar_mae_own": 9.930636667598858e-06,
+        "scalar_mae_teacher": 9.930451115747196e-06,
+        "schedule_rounds": 68,
+        "seconds": 1.0486502769999788,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+        "teacher_average": 2.517072302521406e-05,
+        "teacher_conditioned": 2.3894518699996148e-05,
+        "teacher_untrembled": 9.366509560460035e-07,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 1.0433154223840966e-05,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 3.985542411382188e-05,
+          "shared": 0.00014392800460092536,
+          "strategic": 5.498582226705623e-05,
+          "transform": 0.00028941713211533455,
+          "value": 4.050404475443552e-06
+        },
+        "value_mae_own": 9.930636667654369e-06,
+        "value_mae_teacher": 9.930451115747196e-06,
+        "value_max_own": 1.3130144082218465e-05,
+        "value_max_teacher": 1.3129958530366803e-05,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 1.962615573354719e-16,
+        "fit": 16,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 1.962615573354719e-16,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 2.517072302521406e-05,
+        "autonomous_own": 2.517072302521406e-05,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 5.551115123125783e-17,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 162137.078125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 5.551115123125783e-17,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ]
+  },
+  "rps": {
+    "direct": [
+      {
+        "adam_steps": 3712,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 156301.46875,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 1.1102230246251565e-16,
+        "deployed_drift_tv_mean": 5.551115123125783e-17,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000127,
+        "eval_seconds": 0.011275844000920188,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 29,
+        "fit_seconds": 5.646089874004247,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 549036032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 29,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 493,
+        "seconds": 6.332799347001128,
+        "seed": 0,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3840,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 163956.921875,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000127,
+        "eval_seconds": 0.00883939800405642,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 30,
+        "fit_seconds": 5.838834142006817,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 549036032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 30,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 510,
+        "seconds": 6.6500444220000645,
+        "seed": 0,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3968,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 164576.609375,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000127,
+        "eval_seconds": 0.019165437995980028,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 31,
+        "fit_seconds": 6.0976935000071535,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 549036032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 31,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 527,
+        "seconds": 7.046900559995265,
+        "seed": 0,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 4096,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 162187.53125,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000127,
+        "eval_seconds": 0.008619715998065658,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 32,
+        "fit_seconds": 6.292822096009331,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 549036032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 32,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 544,
+        "seconds": 7.381379778998962,
+        "seed": 0,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 2048,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 3.7269449679189215e-19,
+        "cfv_mae_teacher": 3.7269449679189215e-19,
+        "cfv_max_own": 7.453889935837843e-19,
+        "cfv_max_teacher": 7.453889935837843e-19,
+        "cfv_rmse_fit_context": 5.270696119849099e-19,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 154182.171875,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 3.715749929966705e-12,
+        "deployed_drift_tv_mean": 1.9252655025780996e-12,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.0000000000000087,
+        "eval_seconds": 0.01489632699667709,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 16,
+        "fit_seconds": 3.0543939560084254,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.389011879389617e-37
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 1.3984879464733192e-19
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 1.3984879464733192e-19
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 2.2744903383040888e-20
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 2.2744903383040888e-20
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 1.389011879389617e-37
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 548012032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 16,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 3.7269449679189215e-19,
+        "scalar_mae_teacher": 3.7269449679189215e-19,
+        "schedule_rounds": 272,
+        "seconds": 3.5834091910001007,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 5.270696119849099e-19,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 2.8376064243123383e-15,
+          "shared": 1.2310066592871134e-14,
+          "strategic": 7.533170993719415e-15,
+          "transform": 6.90452375771498e-15,
+          "value": 3.5302458937129026e-16
+        },
+        "value_mae_own": 3.7269449679189215e-19,
+        "value_mae_teacher": 3.7269449679189215e-19,
+        "value_max_own": 7.453889935837843e-19,
+        "value_max_teacher": 7.453889935837843e-19,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3712,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 157570.40625,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.000000000000007,
+        "eval_seconds": 0.010099760002049152,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 29,
+        "fit_seconds": 5.619416514993645,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 548012032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 29,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 493,
+        "seconds": 6.285964833004982,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3840,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 153902.859375,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.000000000000007,
+        "eval_seconds": 0.008857032997184433,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 30,
+        "fit_seconds": 5.808557958000165,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 548012032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 30,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 510,
+        "seconds": 6.629668961999414,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 3968,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 191678.265625,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.000000000000007,
+        "eval_seconds": 0.009025839994137641,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 31,
+        "fit_seconds": 6.009285330997955,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 548012032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 31,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 527,
+        "seconds": 6.957081298001867,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "adam_steps": 4096,
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_kl_mean_teacher": 0.0,
+        "belief_tv_max_own": 0.0,
+        "belief_tv_max_selfinduced_learned": 0.0,
+        "belief_tv_max_selfinduced_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "belief_tv_weighted_own": 0.0,
+        "belief_tv_weighted_selfinduced_learned": 0.0,
+        "belief_tv_weighted_selfinduced_own": 0.0,
+        "belief_tv_weighted_teacher": 0.0,
+        "cfv_mae_own": 0.0,
+        "cfv_mae_teacher": 0.0,
+        "cfv_max_own": 0.0,
+        "cfv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "consistency_learned": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_own": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "consistency_snapshot": {
+          "bound_tightness": 0.0,
+          "bound_violations": 0,
+          "history_delta_max": 0.0,
+          "joint_log_ratio_max": 0.0,
+          "log_reach_err_by_depth": [
+            0.0
+          ],
+          "log_reach_inf_mismatch": 0,
+          "posterior_tv_max": 0.0,
+          "posterior_tv_weighted": 0.0
+        },
+        "cpu_single_state_ns": 171199.25,
+        "deployed": 0.0,
+        "deployed_drift_tv_max": 0.0,
+        "deployed_drift_tv_mean": 0.0,
+        "deployed_learned": 0.0,
+        "deployed_learned_oracleQ": 0.0,
+        "deployed_learned_untrembled": 0.0,
+        "deployed_own": 0.0,
+        "deployed_own_oracleQ": 0.0,
+        "deployed_own_untrembled": 0.0,
+        "deployed_snapshot": 0.0,
+        "deployed_snapshot_untrembled": 0.0,
+        "effective_rank": 1.000000000000007,
+        "eval_seconds": 0.010784632999275345,
+        "exact_average": 0.0,
+        "exact_current": 0.0,
+        "fit": 32,
+        "fit_seconds": 6.227698094997322,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "game": "rps",
+        "gate": 0.001,
+        "impossible_states_teacher": 0,
+        "interference": {
+          "loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          },
+          "strategic": {
+            "cosine": {
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "trunk": {
+            "cosine": {
+              "belief|policy": 0.0,
+              "belief|value": 0.0,
+              "policy|value": 0.0
+            },
+            "grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            },
+            "weighted_grad_norm": {
+              "belief": 0.0,
+              "policy": 0.0,
+              "value": 0.0
+            }
+          },
+          "weighted_loss": {
+            "belief": 0.0,
+            "policy": 0.0,
+            "value": 0.0
+          }
+        },
+        "parameters": 43230,
+        "peak_rss_bytes": 548012032,
+        "perturbation_cost": 0.0,
+        "phase": "A",
+        "phase_fit": 32,
+        "policy_abs_prob_max_learned": 0.0,
+        "policy_abs_prob_max_own": 0.0,
+        "policy_abs_prob_max_snapshot": 0.0,
+        "policy_kl_max_learned": 0.0,
+        "policy_kl_max_own": 0.0,
+        "policy_kl_max_snapshot": 0.0,
+        "policy_kl_mean_learned": 0.0,
+        "policy_kl_mean_own": 0.0,
+        "policy_kl_mean_snapshot": 0.0,
+        "policy_rel_logprob_max_learned": 0.0,
+        "policy_rel_logprob_max_own": 0.0,
+        "policy_rel_logprob_max_snapshot": 0.0,
+        "policy_rel_logprob_mean_learned": 0.0,
+        "policy_rel_logprob_mean_own": 0.0,
+        "policy_rel_logprob_mean_snapshot": 0.0,
+        "policy_tv_max_learned": 0.0,
+        "policy_tv_max_own": 0.0,
+        "policy_tv_max_snapshot": 0.0,
+        "policy_tv_mean_learned": 0.0,
+        "policy_tv_mean_own": 0.0,
+        "policy_tv_mean_snapshot": 0.0,
+        "proposal_adam_steps": 0,
+        "range_tv_max_teacher": 0.0,
+        "rank": 1,
+        "rare_type_teacher_action_value_loss_max": 0.0,
+        "rare_type_tv_max": 0.0,
+        "rounds": 0,
+        "scalar_mae_own": 0.0,
+        "scalar_mae_teacher": 0.0,
+        "schedule_rounds": 544,
+        "seconds": 7.3519034319979255,
+        "seed": 42,
+        "teacher": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+        "teacher_average": 0.0,
+        "teacher_conditioned": 0.0,
+        "teacher_untrembled": 0.0,
+        "timing_source": "inline wall time",
+        "training_passes": 0,
+        "training_seconds": 0.0,
+        "typed_rmse_fit_context": 0.0,
+        "update_norm": {
+          "belief": 0.0,
+          "policy": 0.0,
+          "shared": 0.0,
+          "strategic": 0.0,
+          "transform": 0.0,
+          "value": 0.0
+        },
+        "value_mae_own": 0.0,
+        "value_mae_teacher": 0.0,
+        "value_max_own": 0.0,
+        "value_max_teacher": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "paired_direct": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_explicit_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ],
+    "search_learned_range": [
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 29,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 30,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 31,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      },
+      {
+        "arm": "equal",
+        "autonomous_learned": 0.0,
+        "autonomous_own": 0.0,
+        "belief_tv_max_teacher": 0.0,
+        "cfv_rmse_fit_context": 0.0,
+        "fit": 32,
+        "formulation": "negamix",
+        "frontier_cpu_ns": 158086.78125,
+        "parameters": 43230,
+        "timing_source": "inline wall time",
+        "typed_rmse_fit_context": 0.0,
+        "weights_bpv": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "width": [
+          256,
+          64
+        ]
+      }
+    ]
+  }
+}
