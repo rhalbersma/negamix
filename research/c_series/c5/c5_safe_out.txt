@@ -30,18 +30,18 @@
 
 4. Depth-limited search with the searcher's own continuation fixed (frontier: KP after the searcher's first action, Leduc after round 1).
    E = rival BR value against the searcher (its exploitability term); dE vs blueprint; NC = E_0 + E_1
-   KP3 weak: NC_bp 1.1634; mean dNC: single -0.5797; single_eq -0.7189; bias -0.7753; cg -1.0635; exact -1.0635; own_portfolio -1.1312; exact_eq -1.1634; full -1.1634
-      single-valued candidate worse than blueprint (would be rejected): 1/6; constraint generation iterations / witnesses added: [(3, 4), (2, 3), (4, 5), (2, 3), (5, 6), (2, 3)]
-   KP3 moderate: NC_bp 0.2946; mean dNC: single +0.2923; single_eq +0.1499; bias -0.1838; cg -0.2358; exact -0.2358; own_portfolio -0.2922; exact_eq -0.2946; full -0.2946
-      single-valued candidate worse than blueprint (would be rejected): 5/6; constraint generation iterations / witnesses added: [(5, 6), (2, 3), (3, 4), (2, 3), (4, 5), (2, 3)]
-   KP3 strong: NC_bp 0.0302; mean dNC: single +0.4192; single_eq +0.4143; bias -0.0155; cg -0.0231; exact -0.0231; own_portfolio -0.0300; exact_eq -0.0302; full -0.0302
-      single-valued candidate worse than blueprint (would be rejected): 6/6; constraint generation iterations / witnesses added: [(3, 4), (2, 3), (3, 4), (2, 3), (3, 4), (2, 3)]
-   KP13 weak: NC_bp 0.6744; mean dNC: single -0.4205; single_eq -0.5213; bias -0.5490; cg -0.6320; exact -0.6320; own_portfolio -0.6668; exact_eq -0.6744; full -0.6744
-      single-valued candidate worse than blueprint (would be rejected): 0/6; constraint generation iterations / witnesses added: [(5, 8), (2, 13), (7, 11), (2, 13), (5, 6), (2, 13)]
-   KP13 moderate: NC_bp 0.1866; mean dNC: single +0.0028; single_eq -0.0335; bias -0.0827; cg -0.1584; exact -0.1584; own_portfolio -0.1852; exact_eq -0.1866; full -0.1866
-      single-valued candidate worse than blueprint (would be rejected): 3/6; constraint generation iterations / witnesses added: [(5, 7), (2, 13), (5, 7), (2, 13), (7, 10), (2, 13)]
-   KP13 strong: NC_bp 0.0176; mean dNC: single +0.1607; single_eq +0.1355; bias +0.0468; cg -0.0137; exact -0.0137; own_portfolio -0.0174; exact_eq -0.0176; full -0.0176
-      single-valued candidate worse than blueprint (would be rejected): 6/6; constraint generation iterations / witnesses added: [(5, 8), (2, 13), (5, 7), (2, 13), (5, 8), (2, 13)]
+   KP3 weak: NC_bp 1.1634; mean dNC: single -0.5797; single_eq -0.7189; bias -0.8531; cg -1.0635; exact -1.0635; own_portfolio -1.1312; exact_eq -1.1634; full -1.1634
+      single-valued candidate worse than blueprint (would be rejected): 1/6; constraint generation iterations / witnesses added: [(3, 10), (2, 3), (3, 9), (2, 3), (3, 10), (2, 3)]
+   KP3 moderate: NC_bp 0.2946; mean dNC: single +0.2923; single_eq +0.1499; bias -0.2248; cg -0.2358; exact -0.2358; own_portfolio -0.2922; exact_eq -0.2946; full -0.2946
+      single-valued candidate worse than blueprint (would be rejected): 5/6; constraint generation iterations / witnesses added: [(3, 11), (2, 3), (3, 11), (2, 3), (3, 10), (2, 3)]
+   KP3 strong: NC_bp 0.0302; mean dNC: single +0.4192; single_eq +0.4143; bias -0.0224; cg -0.0231; exact -0.0231; own_portfolio -0.0300; exact_eq -0.0302; full -0.0302
+      single-valued candidate worse than blueprint (would be rejected): 6/6; constraint generation iterations / witnesses added: [(2, 6), (2, 3), (2, 6), (2, 3), (2, 6), (2, 3)]
+   KP13 weak: NC_bp 0.6744; mean dNC: single -0.4205; single_eq -0.6103; bias -0.5593; cg -0.6320; exact -0.6320; own_portfolio -0.6668; exact_eq -0.6744; full -0.6744
+      single-valued candidate worse than blueprint (would be rejected): 0/6; constraint generation iterations / witnesses added: [(3, 44), (2, 13), (3, 43), (2, 13), (3, 45), (2, 13)]
+   KP13 moderate: NC_bp 0.1866; mean dNC: single +0.0028; single_eq -0.1225; bias -0.1335; cg -0.1584; exact -0.1584; own_portfolio -0.1852; exact_eq -0.1866; full -0.1866
+      single-valued candidate worse than blueprint (would be rejected): 3/6; constraint generation iterations / witnesses added: [(3, 33), (2, 13), (3, 43), (2, 13), (3, 33), (2, 13)]
+   KP13 strong: NC_bp 0.0176; mean dNC: single +0.1607; single_eq +0.0465; bias +0.0151; cg -0.0137; exact -0.0137; own_portfolio -0.0174; exact_eq -0.0176; full -0.0176
+      single-valued candidate worse than blueprint (would be rejected): 6/6; constraint generation iterations / witnesses added: [(3, 32), (2, 13), (3, 33), (2, 13), (3, 32), (2, 13)]
    Leduc weak: NC_bp 5.9156; mean dNC: single -0.9724; single_eq -4.6124; bias -1.5823; cg -2.3515; exact -2.3515; own_portfolio -4.0118; exact_eq -5.9156; full -5.9156
       single-valued candidate worse than blueprint (would be rejected): 1/6; constraint generation iterations / witnesses added: [(5, 95), (3, 86), (5, 91), (4, 85), (4, 84), (4, 89)]
    Leduc moderate: NC_bp 2.1366; mean dNC: single +0.3745; single_eq -0.8334; bias -0.5985; cg -0.9361; exact -0.9361; own_portfolio -1.8377; exact_eq -2.1366; full -2.1366

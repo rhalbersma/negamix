@@ -1,0 +1,95 @@
+A. Parity: augmented-game CFR+ / PDCFR+ / R-PDCFR+ against the exact restricted LP optimum V_R*.
+   Ledger at the PDCFR+ average after the last T: E - V* = [E - R] missing + [R - V_R*] optimization - [V_P* - V_R*] rival optimism + [V_P* - V*] portfolio
+   RPS* s=0 eps=0.3 witnesses {bp}: V_R* -0.5352, V_P* -0.5000, V* -0.5000, E_bp -0.4440
+      R - V_R* (avg/cur): cfr+ 10:1.2e-03/0.0e+00 100:1.3e-05/0.0e+00 1000:1.3e-07/0.0e+00 | pdcfr+ 10:1.2e-06/0.0e+00 100:1.5e-12/0.0e+00 1000:0.0e+00/0.0e+00 | rpdcfr+ 10:3.0e-08/0.0e+00 100:3.8e-14/0.0e+00 1000:0.0e+00/0.0e+00 (fallbacks 0)
+      ledger: E -0.0000 - V* = +0.5352 + +0.0000 - +0.0352 + +0.0000 (check -5.6e-17); augmented-game NC is not a full-game bound: missing gap +0.5352
+   RPS* s=0 eps=0.3 witnesses complete: V_R* -0.5000, V_P* -0.5000, V* -0.5000, E_bp -0.4440
+      R - V_R* (avg/cur): cfr+ 10:1.5e-02/6.1e-02 100:1.5e-03/3.9e-02 1000:1.2e-04/1.9e-02 | pdcfr+ 10:8.7e-03/6.3e-02 100:3.1e-08/1.6e-09 1000:3.2e-14/1.1e-16 | rpdcfr+ 10:1.7e-02/6.3e-02 100:2.0e-08/1.6e-09 1000:2.1e-14/1.1e-16 (fallbacks 0)
+      ledger: E -0.5000 - V* = +0.0000 + +3.20e-14 - +0.0000 + +0.0000 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.0000
+   KP3 s=0 eps=0.03 witnesses {bp}: V_R* 0.0367, V_P* 0.0556, V* 0.0556, E_bp 0.0670
+      R - V_R* (avg/cur): cfr+ 10:9.3e-04/0.0e+00 100:1.0e-05/0.0e+00 1000:1.0e-07/0.0e+00 | pdcfr+ 10:1.2e-06/0.0e+00 100:1.6e-12/0.0e+00 1000:0.0e+00/0.0e+00 | rpdcfr+ 10:7.7e-08/0.0e+00 100:9.9e-14/0.0e+00 1000:-6.9e-18/0.0e+00 (fallbacks 0)
+      ledger: E 0.4546 - V* = +0.4179 + +0.0000 - +0.0189 + +1.83e-05 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.4179
+   KP3 s=0 eps=0.03 witnesses complete: V_R* 0.0556, V_P* 0.0556, V* 0.0556, E_bp 0.0670
+      R - V_R* (avg/cur): cfr+ 10:3.6e-02/5.7e-02 100:1.4e-03/5.2e-02 1000:2.4e-04/5.8e-06 | pdcfr+ 10:1.6e-02/3.4e-02 100:4.1e-04/4.0e-04 1000:1.8e-05/1.0e-04 | rpdcfr+ 10:1.7e-02/3.4e-02 100:4.1e-04/4.0e-04 1000:1.7e-05/1.0e-04 (fallbacks 0)
+      ledger: E 0.0556 - V* = +1.11e-16 + +1.75e-05 - +0.0000 + +1.83e-05 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +1.11e-16
+   KP3 s=0 eps=0.3 witnesses {bp}: V_R* -0.1483, V_P* 0.0558, V* 0.0556, E_bp 0.1617
+      R - V_R* (avg/cur): cfr+ 10:5.6e-03/0.0e+00 100:6.1e-05/0.0e+00 1000:6.1e-07/0.0e+00 | pdcfr+ 10:1.7e-05/0.0e+00 100:2.1e-11/0.0e+00 1000:8.3e-17/0.0e+00 | rpdcfr+ 10:1.7e-06/0.0e+00 100:2.1e-12/0.0e+00 1000:-5.6e-17/0.0e+00 (fallbacks 0)
+      ledger: E 0.5000 - V* = +0.6483 + +8.33e-17 - +0.2040 + +1.97e-04 (check -5.6e-17); augmented-game NC is not a full-game bound: missing gap +0.6483
+   KP3 s=0 eps=0.3 witnesses complete: V_R* 0.0558, V_P* 0.0558, V* 0.0556, E_bp 0.1617
+      R - V_R* (avg/cur): cfr+ 10:2.2e-02/2.2e-02 100:4.2e-04/4.8e-03 1000:3.9e-06/5.9e-04 | pdcfr+ 10:2.7e-02/1.6e-02 100:3.7e-05/1.0e-03 1000:2.4e-06/9.7e-04 | rpdcfr+ 10:2.1e-02/1.6e-02 100:2.8e-05/1.0e-03 1000:1.5e-06/9.7e-04 (fallbacks 0)
+      ledger: E 0.0558 - V* = +0.0000 + +2.38e-06 - +2.78e-17 + +1.97e-04 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.0000
+   KP3 s=1 eps=0.03 witnesses {bp}: V_R* -0.0615, V_P* -0.0556, V* -0.0556, E_bp -0.0323
+      R - V_R* (avg/cur): cfr+ 10:1.2e-02/4.3e-02 100:1.4e-04/9.8e-05 1000:1.6e-06/9.4e-05 | pdcfr+ 10:6.7e-04/1.8e-04 100:4.9e-06/1.1e-04 1000:6.3e-10/-2.8e-16 | rpdcfr+ 10:6.7e-04/1.8e-04 100:4.9e-06/1.1e-04 1000:6.3e-10/-2.8e-16 (fallbacks 0)
+      ledger: E 0.0607 - V* = +0.1222 + +6.31e-10 - +0.0059 + +0.0000 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.1222
+   KP3 s=1 eps=0.03 witnesses complete: V_R* -0.0556, V_P* -0.0556, V* -0.0556, E_bp -0.0323
+      R - V_R* (avg/cur): cfr+ 10:3.4e-02/3.5e-02 100:1.0e-03/4.0e-02 1000:5.2e-05/7.4e-03 | pdcfr+ 10:3.5e-02/6.4e-02 100:6.3e-08/1.2e-09 1000:6.5e-14/5.6e-17 | rpdcfr+ 10:3.5e-02/6.4e-02 100:6.3e-08/1.2e-09 1000:6.5e-14/5.6e-17 (fallbacks 0)
+      ledger: E -0.0556 - V* = +0.0000 + +6.51e-14 - +0.0000 + +0.0000 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.0000
+   KP13 s=0 eps=0.03 witnesses {bp}: V_R* 0.0543, V_P* 0.0642, V* 0.0641, E_bp 0.0711
+      R - V_R* (avg/cur): cfr+ 10:1.5e-03/0.0e+00 100:1.6e-05/0.0e+00 | pdcfr+ 10:3.8e-07/0.0e+00 100:4.8e-13/0.0e+00 | rpdcfr+ 10:6.6e-11/0.0e+00 100:1.7e-16/0.0e+00 (fallbacks 0)
+      ledger: E 0.1584 - V* = +0.1041 + +4.83e-13 - +0.0099 + +1.02e-04 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.1041
+   KP13 s=0 eps=0.03 witnesses complete: V_R* 0.0642, V_P* 0.0642, V* 0.0641, E_bp 0.0711
+      R - V_R* (avg/cur): cfr+ 10:1.4e-02/1.9e-02 100:2.3e-04/9.8e-05 | pdcfr+ 10:1.8e-02/1.1e-02 100:1.5e-04/1.5e-04 | rpdcfr+ 10:1.4e-02/1.1e-02 100:1.5e-04/1.5e-04 (fallbacks 0)
+      ledger: E 0.0644 - V* = -5.55e-17 + +1.51e-04 - -1.39e-17 + +1.02e-04 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap -5.55e-17
+   KP13 s=1 eps=0.3 witnesses {bp}: V_R* -0.0879, V_P* -0.0641, V* -0.0641, E_bp 0.0492
+      R - V_R* (avg/cur): cfr+ 10:1.0e-02/2.2e-03 100:1.5e-04/7.6e-04 | pdcfr+ 10:2.8e-03/1.4e-04 100:2.4e-06/3.0e-04 | rpdcfr+ 10:2.8e-03/1.4e-04 100:2.4e-06/3.0e-04 (fallbacks 0)
+      ledger: E 0.0250 - V* = +0.1129 + +2.37e-06 - +0.0238 + +0.0000 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.1129
+   KP13 s=1 eps=0.3 witnesses complete: V_R* -0.0641, V_P* -0.0641, V* -0.0641, E_bp 0.0492
+      R - V_R* (avg/cur): cfr+ 10:1.4e-02/2.2e-03 100:1.7e-04/4.0e-03 | pdcfr+ 10:1.8e-02/5.6e-02 100:9.5e-08/2.9e-14 | rpdcfr+ 10:1.8e-02/5.6e-02 100:9.5e-08/2.9e-14 (fallbacks 0)
+      ledger: E -0.0641 - V* = +0.0000 + +9.55e-08 - +0.0000 + +0.0000 (check 0.0e+00); augmented-game NC is not a full-game bound: missing gap +0.0000
+
+B. Continuation mixtures: realization weighting vs naive per-infoset averaging
+   disjoint support: plan1 P(a)=1.0, P(c|a)=1.0; plan2 P(a)=0.0, P(c|a)=0.0; mixture value 0.750; realization-weighted P(c|a) 1.00 -> 0.750; naive 0.50 -> 0.500
+   shared support: plan1 P(a)=0.9, P(c|a)=1.0; plan2 P(a)=0.1, P(c|a)=0.0; mixture value 0.700; realization-weighted P(c|a) 0.90 -> 0.700; naive 0.50 -> 0.500
+   Leduc, uniform mixture of {blueprint, 3 biased}: |value(realization-weighted) - mixture value| <= 2.2e-16 on 20 random rivals; naive averaging error 6.6e-03; exploitability rw 0.3108, naive 0.2670
+
+C. Incremental opponent-witness generation with PDCFR+ (searcher continuation fixed at the blueprint)
+   KP13 strong: E_bp 0.0711, exact fixed-continuation optimum 0.0679; budget 400000 work units
+      schedule solve : E_inc 0.06792 (98% of gain), last candidate 0.06792, rounds 1, witnesses 26, iterations 180, certificate work 25290, continuation evals 2160
+      schedule fixed : E_inc 0.06789 (99% of gain), last candidate 0.06790, rounds 2, witnesses 32, iterations 170, certificate work 23885, continuation evals 2304
+      schedule stall : E_inc 0.06792 (98% of gain), last candidate 0.06797, rounds 2, witnesses 32, iterations 180, certificate work 25290, continuation evals 2304
+      schedule decomp: E_inc 0.06789 (99% of gain), last candidate 0.06790, rounds 2, witnesses 32, iterations 170, certificate work 23885, continuation evals 2304
+      schedule every : E_inc 0.06788 (99% of gain), last candidate 0.06790, rounds 4, witnesses 35, iterations 70, certificate work 98350, continuation evals 2376
+      warm start cold     : E_inc 0.06788 (99%), iterations 140, rounds 2, candidates worse than blueprint 3/16
+      warm start carry    : E_inc 0.06789 (99%), iterations 170, rounds 2, candidates worse than blueprint 3/17
+      warm start reset_avg: E_inc 0.06790 (99%), iterations 170, rounds 2, candidates worse than blueprint 3/17
+      warm start partial  : E_inc 0.06791 (99%), iterations 170, rounds 2, candidates worse than blueprint 3/17
+      warm start recon    : E_inc 0.06830 (86%), iterations 170, rounds 2, candidates worse than blueprint 6/17
+   Leduc strong: E_bp 0.2152, exact fixed-continuation optimum 0.1598; budget 3000000 work units
+      schedule solve : E_inc 0.18380 (57% of gain), last candidate 0.35017, rounds 1, witnesses 45, iterations 580, certificate work 548158, continuation evals 14352
+      schedule fixed : E_inc 0.16085 (98% of gain), last candidate 0.16095, rounds 6, witnesses 82, iterations 470, certificate work 444197, continuation evals 19008
+      schedule stall : E_inc 0.18621 (52% of gain), last candidate 0.18621, rounds 2, witnesses 69, iterations 530, certificate work 500903, continuation evals 17136
+      schedule decomp: E_inc 0.16126 (97% of gain), last candidate 0.16126, rounds 3, witnesses 79, iterations 470, certificate work 444197, continuation evals 18608
+      schedule every : E_inc 0.16115 (98% of gain), last candidate 0.16115, rounds 11, witnesses 109, iterations 145, certificate work 1370395, continuation evals 22896
+      warm start cold     : E_inc 0.16125 (97%), iterations 10, rounds 4, candidates worse than blueprint 5/42
+      warm start carry    : E_inc 0.16126 (97%), iterations 470, rounds 3, candidates worse than blueprint 2/47
+      warm start reset_avg: E_inc 0.16126 (97%), iterations 470, rounds 3, candidates worse than blueprint 2/47
+      warm start partial  : E_inc 0.16136 (97%), iterations 470, rounds 4, candidates worse than blueprint 2/47
+      warm start recon    : E_inc 0.16153 (97%), iterations 480, rounds 3, candidates worse than blueprint 3/48
+
+
+[exited with code 0]
+
+D. Both-player continuation generation (searcher oracle priced against the restricted rival average)
+   KP13 eps=0.3: E_bp 0.1302, E* 0.0641; LP reference with the Pluribus-style portfolio 0.0649 (99%)
+      searcher generation none        : E_inc 0.08788 (64% of full-depth gain), searcher plans added 0, witnesses 31, rounds 2, iterations 250, work 601543
+      searcher generation none+bias   : E_inc 0.06505 (99% of full-depth gain), searcher plans added 0, witnesses 34, rounds 2, iterations 160, work 622217
+      searcher generation all         : E_inc 0.06411 (100% of full-depth gain), searcher plans added 16, witnesses 36, rounds 2, iterations 170, work 627056
+      searcher generation pricing     : E_inc 0.06411 (100% of full-depth gain), searcher plans added 16, witnesses 36, rounds 2, iterations 170, work 627056
+      searcher generation static      : E_inc 0.06411 (100% of full-depth gain), searcher plans added 16, witnesses 36, rounds 2, iterations 170, work 627056
+   KP13 eps=0.03: E_bp 0.0711, E* 0.0641; LP reference with the Pluribus-style portfolio 0.0642 (99%)
+      searcher generation none        : E_inc 0.06788 (46% of full-depth gain), searcher plans added 0, witnesses 32, rounds 2, iterations 250, work 616612
+      searcher generation none+bias   : E_inc 0.06431 (97% of full-depth gain), searcher plans added 0, witnesses 35, rounds 2, iterations 150, work 615001
+      searcher generation all         : E_inc 0.06410 (100% of full-depth gain), searcher plans added 16, witnesses 37, rounds 2, iterations 160, work 602290
+      searcher generation pricing     : E_inc 0.06410 (100% of full-depth gain), searcher plans added 16, witnesses 37, rounds 2, iterations 160, work 602290
+      searcher generation static      : E_inc 0.06410 (100% of full-depth gain), searcher plans added 16, witnesses 37, rounds 2, iterations 160, work 602290
+   Leduc eps=0.03: E_bp 0.2152, E* 0.0856; LP reference with the Pluribus-style portfolio 0.0952 (93%)
+      searcher generation none        : E_inc 0.16103 (42% of full-depth gain), searcher plans added 0, witnesses 82, rounds 4, iterations 930, work 6052037
+      searcher generation none+bias   : E_inc 0.09988 (89% of full-depth gain), searcher plans added 0, witnesses 96, rounds 4, iterations 370, work 6116046
+      searcher generation all         : E_inc 0.09639 (92% of full-depth gain), searcher plans added 110, witnesses 123, rounds 12, iterations 320, work 6044716
+      searcher generation pricing     : E_inc 0.09639 (92% of full-depth gain), searcher plans added 110, witnesses 123, rounds 12, iterations 320, work 6044716
+      searcher generation static      : E_inc 0.11379 (78% of full-depth gain), searcher plans added 85, witnesses 110, rounds 9, iterations 400, work 6098218
+
+E. Static relevance counterexample (AB game): blueprint x everywhere, rival 0.99 A
+   static  : E_inc 0.900 (E_bp 1.00, E* 0.00), searcher plans added 1
+   pricing : E_inc 0.000 (E_bp 1.00, E* 0.00), searcher plans added 2
+   all     : E_inc 0.000 (E_bp 1.00, E* 0.00), searcher plans added 2

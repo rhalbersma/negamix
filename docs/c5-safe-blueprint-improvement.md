@@ -1,6 +1,19 @@
 <!-- SPDX-License-Identifier: BSL-1.0 -->
 # Safe blueprint improvement: the literature, multi-valued frontiers and one aligned search algorithm
 
+> **Audit and erratum** (`docs/c5-procedural-frontier.md` §9 and §1a):
+> * **Frontier types and counts.** Frontier types omitted the private state when the rival had not yet acted, which
+>   merged Kuhn's rival cards. Fixed; exact and constraint-generation optima are unchanged.
+>   * Constraint generation now needs 2–6 rounds (Kuhn 2–3).
+>   * Kuhn witness counts are 3–11 (KP3) and 13–45 (KP13).
+>   * The bias-portfolio rows changed.
+> * **Commutation** holds for *fixed* one-player replacements, not for adaptive generators.
+> * **Safety** of the portfolio optimum holds at the *exact* optimum only. Intermediate iterates can be worse.
+> * **Relative improvement** is (E_bp − E_search)/(E_bp − E_full), with a separated positive denominator.
+> * **Novelty** is narrowed: double oracle, column generation, XDO and two-sided acceptance are established.
+> * **Maxmargin** stays as a separate diagnostic control (S9.4).
+> * **H1:** these fixtures give a plausible mechanism, not a demonstrated repair.
+
 This note is on #95. It continues from `0bdabc4`.
 
 **Coordination.**
@@ -40,7 +53,7 @@ This note is on #95. It continues from `0bdabc4`.
 * *Cure.* Let the rival **choose among continuation plans** at the frontier, a multi-valued frontier ([P] 2018, Appendix C). Then the searcher's prefix minimizes the rival's true best-response value given its own continuation.
   * With the full plan set, or with constraint generation (§3), **no candidate is ever worse than the blueprint**: the blueprint is feasible.
   * Every blueprint and game improves: strong Leduc −0.060, KP13 −0.014, KP3 −0.023.
-  * Constraint generation reaches the exact optimum in 2–7 iterations, with 72–95 witness plans in Leduc.
+  * Constraint generation reaches the exact optimum in 2–6 iterations (erratum: 2–7 before the type fix), with 72–95 witness plans in Leduc.
 
 **Fixed own continuations stagnate; a portfolio fixes most of it.**
 * With the searcher's continuation fixed, improvement stops at the prefix optimum. Strong Leduc reaches only 26% of the full-depth gain.
@@ -71,7 +84,7 @@ This note is on #95. It continues from `0bdabc4`.
 | Relevance-driven convergence that avoids irrelevant regions | **J** |
 | Improving a strong *neural* blueprint in the native engine | **untested**; S9 is preregistered for that |
 
-**Genuinely new in Negamix** (as far as this reading goes).
+**Our contribution is the integration** (narrowed by audit; double oracle, column generation, XDO and two-sided bounds are established):
 1. The absolute compositional certificate with exact joint gift allocation, replacing per-root safety constraints.
 2. Range-indexed sublinear interfaces as the single object behind Resolve caps, multi-valued leaves (lower side) and certificates (upper side).
 3. Exact-rival plus own-portfolio search as a *safe* version of Pluribus's leaf model.
@@ -762,7 +775,7 @@ The structural part has no information-theoretic bound. It must be evaluated exa
 | S9.1 | cold depth-limited PDCFR+, single-valued network leaves | the existing negative control (H1 configuration, **not rerun**) |
 | S9.2 | blueprint-initialized PDCFR+, single-valued | control |
 | S9.3 | Resolve (exact caps) | only when the root ≠ the game root |
-| S9.4 | **merged:** Maxmargin and Reach-Maxmargin | Maxmargin is degenerate in Kuhn (t\* = 0); report it as one variant with lower-bound gifts |
+| S9.4 | Maxmargin (**diagnostic control**, kept separate) and Reach-Maxmargin (lower-bound gifts) | Maxmargin is degenerate in Kuhn (t\* = 0); its degeneracy is itself a finding |
 | S9.5 | **replaced:** joint trunk constraint (absolute gifts) | [O] |
 | S9.6 | exact multi-valued frontier, own continuation fixed | — |
 | S9.7 | constraint generation from blueprint witnesses | the same optimum as S9.6, at less cost |
@@ -771,8 +784,8 @@ The structural part has no information-theoretic bound. It must be evaluated exa
 | S9.9 | full-depth PDCFR+ | exact reference |
 
 **Primary measurement.**
-* Δ_search(B) = expl(σ_B) − expl(σ_blueprint), reported per player and summed.
-* Also the **relative** improvement Δ/(expl_bp − expl_full), using S9.9 as the denominator.
+* Δ_search(B) = expl(σ_B) − expl(σ_blueprint), reported per player and summed. Negative is better.
+* Also the **relative** improvement (expl_bp − expl_B)/(expl_bp − expl_full), using S9.9. Report it only when the denominator exceeds 10× (numerical tolerance + certificate looseness).
 
 **Also report:**
 * exact exploitability of every proposal and of the accepted incumbent;

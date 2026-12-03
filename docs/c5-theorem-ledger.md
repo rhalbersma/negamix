@@ -126,6 +126,7 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 |---|---|---|
 | F41–F48 | decomposition exactness; joint transaction; omitted assumptions; additive composition; deepening and margins; perfect-information reduction; safe stagnation; closure | search transactions |
 | F49–F51 | range-change bound; VOI bound; allocation | information allocation |
+| F68–F80 | augmented game; parity; ledger; mixtures; warm starts; schedules; pricing; static relevance | procedural frontier |
 | F52–F67 | RPS+/RPS*; gadgets; gifts; multi-valued frontiers; constraint generation; own portfolio; anytime rules; nested re-solving; audit counterexamples | safe blueprint improvement |
 | F29–F32 | dilated identity; Pinsker-dilated bound; projection success and failure; weighting geometry | realization projection |
 | F33–F34 | rate audit; zero-mass charge | unified optimizer, Audit |
@@ -276,3 +277,28 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | S8 | Own portfolio + exact rival is safe and recovers 92–99% of full depth on strong blueprints | T, E [O] | the blueprint is a portfolio member | non-increase | exact rival BR | LP / R-PDCFR+ | fixed continuation stalls at 26% | Pluribus leaf, safe form |
 | S9 | Anytime rule (B): U(cand) ≤ L(inc) certifies a true non-increase | T, E [O] | witnesses evaluated against the incumbent | non-increase of actual exploitability | witnesses | trunk passes | rule (A) accepted a worse candidate (1/18) | default for genuine-improvement claims |
 | S10 | Single-valued depth-limited search worsens strong blueprints | E [P mechanism] | — | — | — | — | 18/18 strong candidates worse | negative control S9.1 and S9.2 |
+
+## 11. Procedural frontier search (round after `e06d741`)
+
+**Erratum.** Frontier types must include the private state. With that fixed:
+* S7 counts: 2–6 rounds;
+* the bias rows change;
+* the exact results are unchanged.
+
+**Audit.**
+* S3 is restricted to fixed replacements.
+* S8 holds at the exact optimum only.
+* Relative-improvement sign corrected; novelty narrowed; Maxmargin kept as a control.
+
+| # | Result | Label | Assumptions and domain | Guarantee | Oracle | Cost | Counterexample / caveat | Implementation |
+|---|---|---|---|---|---|---|---|---|
+| Q1 | Augmented game = restricted multi-valued problem; perfect recall; no added information | T, E | k ∉ rival keys; types include the private state | the same optimum as the LP | — | prefix + n_F·P·W per iteration | merged types (erratum) | S9b |
+| Q2 | PDCFR+ / R-PDCFR+ parity; CFR+ current iterate fails | E | finite | ≤ 2e‑5 (1000 iterations), ≤ 1.5e‑4 (KP13, 100) | LP | — | — | F69 |
+| Q3 | Ledger U − V* = looseness + missing + optimization − optimism + portfolio | T, E | — | exact identity | exact BR | — | augmented regret bounds the optimization term only | F70 |
+| Q4 | Realization-weighted mixture = the mixture's realization; an original-game strategy | T, E | perfect recall | exact | — | O(\|P\|) per own node | naive averaging: 0.75 against 0.50 | F71 |
+| Q5 | Inexact constraint generation converges to V_P* | T | finite; ε_t → 0; exact oracles | asymptotic | rival BR | one continuation pass per round | — | S9c |
+| Q6 | Warm starts: carrying is sound (carried state); CFR+ regret reconstruction inexact | T, E | — | — | sufficient statistic M_J | — | reconstruction 86% vs 99% (KP13) | F75 |
+| Q7 | Error-decomposition schedule | R, E | — | — | both | a third of the certificate work of interleaving every iteration | solve-then-generate 57%, on-stall 52% (Leduc) | F76 |
+| Q8 | Pricing + witnesses ⇒ full-depth optimum (double oracle) | T [P in substance], E | exact restricted equilibrium; exact oracles | E = V* | searcher BR vs ȳ | one continuation pass per round | static rules: 0.9 (AB), 78% (Leduc) | F78–F80 |
+| Q9 | Physical expansion with nested oracles | J | — | — | — | — | — | open |
+| Q10 | Remaining bottleneck: exact continuation pass per round (rival and searcher oracles) | stated | — | — | — | — | needs the nested-oracle assumption to scale | §6b |

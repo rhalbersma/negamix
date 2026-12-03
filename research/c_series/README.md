@@ -77,3 +77,6 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   re-solving (about 11 s).
 * `c5/c5_audit2.py`: audit counterexamples: closure, selective sufficiency, stagnation, perfect information and VOI
   (about 3 s).
+* `c5/c5_proc.py`: procedural augmented-game search (see `docs/c5-procedural-frontier.md`). Covers CFR+ / PDCFR+ /
+  R-PDCFR+ parity with the LP, mixture realization, incremental generation schedules and warm starts, both-player
+  pricing, and the static-relevance counterexample (about 8 min in Python; use the work counters, not timings).

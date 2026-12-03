@@ -184,7 +184,8 @@ class Frontier:
         for i, I in enumerate(G.iset[o]):
             if not self.cont[o][i]: continue
             par = I['parent']; pi = G.seq_iset[o][par]
-            if par == 0 or not self.cont[o][pi]: self.type[i] = (par, fpub(G.iset_pub[o][i]))
+            k = I['key']; pv = k[1] if len(k) > 1 else None             # private state: types never merge cards
+            if par == 0 or not self.cont[o][pi]: self.type[i] = (par, fpub(G.iset_pub[o][i]), pv)
             else: self.type[i] = self.type[pi]
         self.types = sorted(set(self.type.values()))
         self.tseqs = {J: [sq for i, J2 in self.type.items() if J2 == J for sq in G.iset[o][i]['seqs']]
@@ -193,7 +194,8 @@ class Frontier:
         for i, I in enumerate(G.iset[s]):
             if not self.cont[s][i]: continue
             par = I['parent']; pi = G.seq_iset[s][par]
-            if par == 0 or not self.cont[s][pi]: self.stype[i] = (par, fpub(G.iset_pub[s][i]))
+            k = I['key']; pv = k[1] if len(k) > 1 else None
+            if par == 0 or not self.cont[s][pi]: self.stype[i] = (par, fpub(G.iset_pub[s][i]), pv)
             else: self.stype[i] = self.stype[pi]
         self.stypes = sorted(set(self.stype.values()))
 
