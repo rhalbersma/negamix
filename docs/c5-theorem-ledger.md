@@ -124,6 +124,8 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 
 | ID | Fixture | Note |
 |---|---|---|
+| F41–F48 | decomposition exactness; joint transaction; omitted assumptions; additive composition; deepening and margins; perfect-information reduction; safe stagnation; closure | search transactions |
+| F49–F51 | range-change bound; VOI bound; allocation | information allocation |
 | F29–F32 | dilated identity; Pinsker-dilated bound; projection success and failure; weighting geometry | realization projection |
 | F33–F34 | rate audit; zero-mass charge | unified optimizer, Audit |
 | F35–F38 | augmented = enumeration; ordering counterexample; single-layer exactness; joint improvement | frontier certificates |
@@ -219,3 +221,34 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | L7 | Averaged teachers drift O(1/t) per coordinate | T | CFR averaging with w = t^γ | — | — | — | current-iterate teachers: O(1) drift | supervise the average |
 | L8 | Tracking the projection; limsup ΔBR ≤ U√(2d F_D) | T (local strong convexity, contraction), C (NNUE) | — | asymptotic | — | — | uniform conditional targets drift O(1/mass) | the LD6 recipe is the right starting point |
 | L9 | Corrected floor and capacity statements | T | — | limsup upper, pointwise lower | — | — | restoration failure is consistent with three causes | escalation is a resource decision |
+
+## 9. Search foundations (round after `d143f60`)
+
+**Audit corrections (Track 5).**
+1. **R1 (dilated identity)** holds on the relative interior. At the boundary it holds with the
+   conventions (0 for zero-reach rows, +∞ for support mismatch). The gradient form is undefined
+   there. F29 was interior-only and has been restated.
+2. **R3 (Pinsker-dilated bound)** is valid. D_own sums sequence-form coordinates, which overcount
+   by observation branching; d is pathwise. D_c is tighter.
+3. **Monotone hierarchy** exact ≤ min(S_pd, S_str) ≤ S_str ≤ 2UΩ ≤ Pinsker: each step holds; the
+   withdrawn S_pd ≤ S_str is not used.
+4. **L6 (drift-composed certificate)** is valid for *deployed behavioural* strategies (learned
+   beliefs as functions of own information). Zero reach is covered. Teacher drift adds a two-sided
+   Lemma-1 term. The cost is **Θ(changed rows)**: it amortizes the rival maximization, not row
+   evaluation.
+5. **"One fitting budget" was an understatement.** The hidden choices are the verification stage,
+   stall patience, block length and snapshot cadence. Corrected in the default architecture.
+
+| # | Result | Label | Assumptions and domain | Guarantee | Oracle | Cost | Counterexample if an assumption fails | Implementation |
+|---|---|---|---|---|---|---|---|---|
+| X1 | **Compositional transaction certificate** NC(σ′) ≤ T_0(Û) + T_1(Û) | T, E | finite zero-sum, perfect recall; region hierarchy of public subtrees; closure for the *changed* player; envelopes only for −i-unchanged regions, evaluated at the **new** weights | exact inequality (equality with tight envelopes), finite | interfaces: exact passes for changed regions, stored envelopes otherwise | trunk + own nodes of changed regions + O(#types·#points) per envelope | (a) envelope after an internal change: 554/2000 unsound; (d) stale weights: 986/2000; selected-equilibrium interfaces (Game D) | the acceptance check for every search transaction (#115, C6) |
+| X2 | Closure needed for the changed player (well-definedness), not for the best responder (tightness only) | T | — | — | — | — | a cut through a changed-player infoset gives an ill-defined strategy | choose region boundaries at public actions |
+| X3 | Additive composition: excess ≤ max-plan Σ x(J)δ_J ≤ L·η_max | T, E (tight) | δ per unit mass | finite | — | — | — | per-level looseness budgets |
+| X4 | Layered telescoping is no computational saving | T | — | — | — | ≥ the X1 traversal | — | use X1 for coordinated changes |
+| X5 | Iterative-deepening specification; survival table; accepted bound monotone, internal estimates not | T, E | — | — | — | — | — | warm starts are not certificates |
+| X6 | Reasons 1/2/3; selective sufficiency; LMR rule; re-search trigger T > target ∧ s > 0 ∧ λ > 0 | T, R, E | — | — | parent pass | — | — | deterrence and zero reach handled by caps versus margins |
+| X7 | Relevance-fair anytime convergence | T (sketch) | finite game; permanent expansions; optimizer convergence on expanded games; fairness on s·λ | asymptotic | — | — | without fairness: safe stagnation (certified 1.821 vs exact 0.561) | fairness = reason-2 expansions |
+| X8 | Perfect-information reduction: interval negamax; cutoffs = zero sensitivity; PVS fail-high = re-search; TT = interfaces | T, E | singleton ranges | exact | — | — | — | semantics recovered; efficiency needs ordering (not supplied) |
+| I1 | Range change ≤ U(\|Δm\| + m√(2KL)) | T, E | fixed continuation | finite | — | — | pure mass changes invisible to KL | mass and posterior tracked separately |
+| I2 | VOI of a hidden reveal ≤ U m √(2I) (suspense); a sound correction for coarse frontiers | T, E | fixed continuation; exact chance model | finite | I from the enumerated chance model | O(#outcomes·#types) | re-solved regions (class (c)) | the only certificate use of information |
+| I3 | Allocation rule: correctness, then s·λ/c, then s·β/c | R, E | — | — | — | — | E1–E3: information and significance decoupled | suspense is a predictor, not a certificate |

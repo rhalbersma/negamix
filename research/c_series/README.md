@@ -66,3 +66,8 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   single-layer exactness) and the joint-improvement example (see `docs/c5-frontier-certificates.md`,
   about 10 s).
 * The default architecture is in `docs/c5-default-architecture.md`.
+* `c5/c5_transaction.py`: compositional search transactions (see `docs/c5-search-transactions.md`).
+  Covers decomposition exactness, the joint transaction, omitted assumptions, additive composition,
+  deepening and margins, and the perfect-information alpha-beta interval check (about 2 s).
+* `c5/c5_info.py`: information versus certificate deterioration (see
+  `docs/c5-information-allocation.md`). Covers the range-change and VOI bounds and E1–E4 (< 1 s).

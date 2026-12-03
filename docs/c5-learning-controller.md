@@ -251,7 +251,21 @@ teacher 𝒯, with D_c ≥ BR(π_c) − BR(𝒯). For any later network π_n:
 
 The second term is Lemma 1 with reference π_c and the rival maximum relaxed (max_τ π^τ ≤ 1). It
 costs **one pass over rows**: π_c's own × chance reach (cached) and the TV to π_n. No best-response
-pass. Its square-root form is U√(2d·D_ψ(X^{π_c}, Y^{π_n})) (Pinsker-dilated,
+pass.
+
+*Audit qualifications.*
+1. **Θ(changed rows), not O(1).** When a global neural update changes every row, the row pass needs
+   the network at every row: Θ(rows), the same order as a best-response traversal
+   (`c5-procedural-spd.md` Theorem 4). The saving is the rival maximization and tree bookkeeping:
+   a constant factor, not an asymptotic one.
+2. **Deployed behaviour.** Both endpoints must be the *deployed* behavioural strategies. A
+   learned-belief policy is a behavioural strategy iff its belief input is a function of the
+   player's own information, so certify π_c and π_n *with* their learned beliefs.
+3. **Zero reach.** Zero-own-reach rows under π_c are covered by their ancestors' TV (Lemma 1's
+   decoupling). Zero rival reach is covered by the rival-agnostic max.
+4. **Simultaneous teacher and candidate changes** compose additively. Add |BR(𝒯) − BR(𝒯′)|
+   (Lemma 1 between teachers, both directions) or re-certify. D_c must refer to the same teacher
+   version as C_opt. Its square-root form is U√(2d·D_ψ(X^{π_c}, Y^{π_n})) (Pinsker-dilated,
 `c5-realization-projection.md` Theorem 2).
 
 *Proof.* Telescope BR(π_n) − BR(𝒯) = [BR(π_n) − BR(π_c)] + [BR(π_c) − BR(𝒯)], then apply Lemma 1

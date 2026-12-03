@@ -32,8 +32,15 @@ recipe remains authoritative until its sustained 32-fit certification completes.
 **Rule.** NC(deployed) ≤ C_opt + D_declared at every deployment. Speculative candidates are
 never deployed.
 
-**New tunables.** One budget, ε_fit, which can be set relative to C_opt. Everything else is
-inherited. There are no per-game weights, temperatures or schedules.
+**New tunables (corrected by audit; the earlier "one budget" understated them).**
+* The deployment tolerance ε_fit, or its ratio to C_opt.
+* The verification stage used for re-certification: exact best response, or min(S_pd, S_str).
+* A stall-patience window for enabling optional safeguards.
+* The fitting block length and teacher-snapshot cadence, both inherited from the existing training
+  loop.
+
+The re-certification *trigger* needs no extra parameter: it fires when the slack ε_fit − D_c is
+exhausted. There are still no per-game weights, temperatures or schedules.
 
 ## Optional safeguards (enable only on a measured failure)
 

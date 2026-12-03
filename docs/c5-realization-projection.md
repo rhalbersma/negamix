@@ -34,7 +34,17 @@ realization plans X, Y,
 2. Substitute into ψ(X) − ψ(Y) − ⟨∇ψ(Y), X − Y⟩. The c and +1 terms cancel by the same identity.
    ∎
 
-*E.* The identity holds to 1.8e‑15 on 400 random Kuhn pairs, for both seats.
+*E.* The identity holds to 1.8e‑15 on 400 random Kuhn pairs, for both seats. **Interior profiles
+only** (Dirichlet samples).
+
+*Audit qualification (boundary).*
+* ∇ψ(Y) contains log b_Y(a|I), which is undefined where b_Y(a|I) = 0. The identity is proved on the
+  relative interior.
+* At the boundary, D_ψ(X, Y) is defined as the limit, with the conventions 0 log 0 = 0 and
+  X(I)·KL = 0 when X(I) = 0.
+* With support mismatch (b_X(a|I) > 0 = b_Y(a|I) at a row with X(I) > 0), both sides equal +∞.
+* So the identity extends with these conventions, but the gradient form does not. Training must
+  keep the model on the interior: softmax heads do.
 
 **Consequences.**
 1. **Supervision is an M-projection.** Own-realization-weighted policy cross-entropy against a
@@ -127,6 +137,17 @@ where D_j is either the own-realization-weighted KL or (tighter) the chance-weig
 4. Since Σ_h π_c π^τ ≤ 1, the first factor is ≤ √(Σ_I Σ_h π_c π^τ X(I)) ≤ √d_j: at each own depth
    the reach probabilities sum to ≤ 1. ∎
 
+*Audit qualification (shared parent sequences).*
+* D_own = Σ_I X(I) KL_I sums **sequence-form coordinates**. Infosets that share a parent sequence
+  (different chance or opponent observations) each carry the full weight X(parent·a), so D_own is
+  not a probability-weighted divergence and can exceed the pathwise one by the observation
+  branching.
+* The proof's √d factor uses **pathwise** probabilities: for a fixed rival plan, the reach
+  probabilities at one own depth sum to ≤ 1. So the bound is valid with D_own, but loose by that
+  branching.
+* D_c (chance-weighted) removes the chance part of the overcount. The rival-observation part is
+  removed by the max over τ already inside Lemma 1.
+
 *E (Kuhn, 300 random teacher/fit pairs).*
 * Sound in all cases.
 * Tightness ΔNC/bound: median 0.060 (chance-weighted), 0.035 (own-only); maximum 0.34.
@@ -143,7 +164,13 @@ note). It is not a tight gate.
 * **Performance-difference certificate.** min(S_pd, S_str) ≤ 2U·(Lemma-1 Ω) ≤ U√(2 d D). The
   Pinsker bound is therefore the loosest member of a monotone hierarchy:
 
-    exact ΔBR ≤ min(S_pd, S_str) ≤ Lemma 1 ≤ Pinsker-dilated.
+    exact ΔBR ≤ min(S_pd, S_str) ≤ S_str ≤ 2U·Ω (Lemma 1) ≤ U·Σ√(2dD) (Pinsker-dilated).
+
+  *Audit:* each step holds independently of the S_pd/S_str ordering.
+  * S_str ≤ max_τ(bonus) ≤ 2UΩ, because span ≤ 2U and the same teacher reach is used.
+  * 2UΩ ≤ U√(2dD) by the proof of Theorem 2.
+  * The withdrawn ordering S_pd ≤ S_str is not used, because the chain passes through the
+    minimum.
 
 **Where realization-weighted projection succeeds and where it must fail (E, exact capacity
 optima).**
@@ -179,7 +206,8 @@ optima).**
 ## Fixtures for `claude/native-adversarial` (specifications)
 
 * **F29 (dilated identity).** On Kuhn and Leduc, both seats, assert the Bregman identity to 1e‑12
-  on random pairs, including boundary policies.
+  on random **interior** pairs. At boundary policies, assert the limit conventions: 0 for zero-reach
+  rows, +∞ for support mismatch at positive reach.
 * **F30 (Pinsker-dilated bound).** Assert soundness on random pairs for both D_own and D_c. Pin
   median tightness < 0.1 (a looseness witness).
 * **F31 (success and failure).** W4(a = 1) and W5 r2: own-realization fit optimal. W4(a = 3) and
