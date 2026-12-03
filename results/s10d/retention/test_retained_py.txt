@@ -1,0 +1,32 @@
+test_lp13 (test_retained.RetainedParity.test_lp13) ... lp13 cfr+      nu=1.0 200 rounds: EXACT drops 21861 resets 17174 carried 933795 min -12.8
+lp13 cfr+      nu=0.5 200 rounds: EXACT drops 21861 resets 17174 carried 933795 min -0.317
+lp13 dcfr+     nu=1.0 200 rounds: EXACT drops 42634 resets 37931 carried 908958 min -12.4
+lp13 dcfr+     nu=0.5 200 rounds: EXACT drops 42634 resets 37931 carried 908958 min -0.317
+lp13 pdcfr+    nu=1.0 200 rounds: EXACT drops 72199 resets 67485 carried 896706 min -12.9
+lp13 pdcfr+    nu=0.5 200 rounds: EXACT drops 72199 resets 67485 carried 896706 min -0.317
+lp13 h-pdcfr+  nu=1.0 200 rounds: EXACT drops 55451 resets 50730 carried 911624 min -12.8
+lp13 h-pdcfr+  nu=0.5 200 rounds: EXACT drops 55451 resets 50730 carried 911624 min -0.317
+ok
+test_mia (test_retained.RetainedParity.test_mia) ... mia cfr+   nu=1.0 300 steps: EXACT drops 130698 resets 112940 carried 5361727 min -566 choices [0, 0, 0]
+mia cfr+   nu=0.5 300 steps: EXACT drops 130698 resets 112940 carried 5361727 min -3.78 choices [0, 0, 0]
+mia dcfr+  nu=1.0 300 steps: EXACT drops 173208 resets 155002 carried 5475300 min -566 choices [0, 0, 0]
+mia dcfr+  nu=0.5 300 steps: EXACT drops 173208 resets 155002 carried 5475300 min -3.78 choices [0, 0, 0]
+mia pdcfr+ nu=1.0 300 steps: EXACT drops 269308 resets 250813 carried 5495132 min -566 choices [0, 0, 0]
+mia pdcfr+ nu=0.5 300 steps: EXACT drops 269308 resets 250813 carried 5495132 min -3.78 choices [0, 0, 0]
+mia h      nu=1.0 300 steps: EXACT drops 202117 resets 183608 carried 5498817 min -566 choices [0, 0, 0]
+mia h      nu=0.5 300 steps: EXACT drops 202117 resets 183608 carried 5498817 min -3.78 choices [0, 0, 0]
+mia b      nu=1.0 300 steps: EXACT drops 269308 resets 250813 carried 5495132 min -566 choices [18300, 0, 0]
+mia b      nu=0.5 300 steps: EXACT drops 269308 resets 250813 carried 5495132 min -3.78 choices [18300, 0, 0]
+mia bh     nu=1.0 300 steps: EXACT drops 202117 resets 183608 carried 5498817 min -566 choices [0, 18300, 0]
+mia bh     nu=0.5 300 steps: EXACT drops 202117 resets 183608 carried 5498817 min -3.78 choices [0, 18300, 0]
+ok
+sign-of-zero differences: 0 []
+
+----------------------------------------------------------------------
+Ran 2 tests in 45.575s
+
+OK
+
+real	0m46.119s
+user	0m44.839s
+sys	0m0.956s

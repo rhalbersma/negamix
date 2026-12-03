@@ -156,8 +156,11 @@ def mia_parity(mode, nu, rounds, method='depth-first'):
 
 @unittest.skipIf(native is None, 'build the native backend first')
 class RetainedParity(unittest.TestCase):
-    LP13 = ('cfr+',)
-    MIA = ('cfr+',)
+    # LP13 has no guarded (R-PDCFR+) path on this base: advance_guarded needs a native engine and
+    # the Python cfr_optimizer has no guard. h-pdcfr+ has no numba control; it is checked against
+    # the C++ control kernel only.
+    LP13 = ('cfr+', 'dcfr+', 'pdcfr+', 'h-pdcfr+')
+    MIA = ('cfr+', 'dcfr+', 'pdcfr+', 'h', 'b', 'bh')
 
     @classmethod
     def setUpClass(cls):

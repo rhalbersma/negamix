@@ -23,6 +23,7 @@ using namespace negamix;
 namespace {
 
 std::size_t signed_zero_cases = 0;
+std::uint64_t guard_rounds = 0, guard_interventions = 0, guard_monotone = 0;
 
 // Bitwise comparison that tolerates (and counts) only +0 / -0 differences.
 void same(const double* a, const double* b, std::size_t n, const char* what, std::string_view where) {
@@ -68,6 +69,19 @@ void start(StrategyView a, StrategyView c, const std::vector<std::int64_t>& coun
     std::copy(p.begin(), p.end(), c.current);
 }
 
+// Seed 11 also writes the same random proposal into both current policies before every second
+// round, as the closed loop writes a neural proposal between batches. It drives the guard off
+// its preferred rule and into the monotone fallback.
+constexpr std::uint64_t proposing = 11;
+
+void propose(StrategyView a, StrategyView c, const std::vector<std::int64_t>& counts, std::uint64_t seed,
+             std::int64_t t) {
+    if (seed != proposing || t % 2) return;
+    start(a, c, counts, 1000 + static_cast<std::uint64_t>(t));
+}
+
+const char* start_name(std::uint64_t seed) { return seed == 0 ? "uniform" : (seed == proposing ? "propose" : "random"); }
+
 void compare_state(StrategyView a, const RetainedView& c, std::string_view where) {
     const std::size_t n = a.rows * a.width;
     std::vector<double> clipped(n);
@@ -76,6 +90,29 @@ void compare_state(StrategyView a, const RetainedView& c, std::string_view where
     same(a.regret, clipped.data(), n, "positive regret", where);
     same(a.average, c.state.average, n, "average", where);
     same(a.innovation, c.state.innovation, n, "innovation", where);
+}
+
+// Rows whose prediction Z = [d Q + lambda g]_+ has zero mass (regret matching's uniform fallback),
+// recomputed independently from each representation: from Q for A and from [R~]_+ for C.
+template <int Kind>
+std::size_t zero_mass_rows(const double* regret, bool retained, const double* innovation,
+                           std::span<const std::int64_t> counts, std::size_t w, const Schedule<Kind>& schedule,
+                           std::int64_t rt) {
+    const double pf = Kind >= 3 ? discount(rt, schedule.alpha, schedule.damping) : 1.;
+    std::size_t rows = 0;
+    for (std::size_t i = 0; i < counts.size(); ++i) {
+        double mass = 0.;
+        for (std::size_t a = 0; a < static_cast<std::size_t>(counts[i]); ++a) {
+            const double q = retained ? positive_part(regret[i * w + a]) : regret[i * w + a];
+            const double g = innovation[i * w + a];
+            double z = q;
+            if constexpr (Kind == 3) z = pf * q + g;
+            if constexpr (Kind == 4) z = pf * q + (0.5 * pf) * g;
+            mass += numba_max(0., z);
+        }
+        rows += !(mass > 0.);
+    }
+    return rows;
 }
 
 template <class Backend, int Kind>
@@ -88,28 +125,91 @@ void unguarded(Backend& control, Backend& retained, const Schedule<Kind>& schedu
     const RetainedView v{c.view(), {nu}};
     retained_from_clipped({a.view().regret, game.rows() * w}, {v.state.regret, game.rows() * w});
     Coverage coverage;
+    std::size_t fallbacks = 0;
     std::vector<double> before(game.rows() * w);
     for (std::int64_t t = 1; t <= rounds; ++t) {
+        propose(a.view(), c.view(), game.counts(), seed, t);
         control.round(a.view(), schedule, t, t);
         std::copy_n(v.state.regret, before.size(), before.data());
         round_retained(retained, v, schedule, t, t);
         coverage.observe(before, v, game.counts());
         compare_state(a.view(), v, label);
+        const auto fa = zero_mass_rows(a.view().regret, false, a.view().innovation, game.counts(), w, schedule, t);
+        const auto fc = zero_mass_rows(v.state.regret, true, v.state.innovation, game.counts(), w, schedule, t);
+        CHECK(fa == fc);
+        fallbacks += fc;
     }
-    std::printf("%-34.*s nu=%-3g start %-7s %4d rounds: EXACT  drops %zu resets %zu carried %zu min %.3g\n",
-                static_cast<int>(label.size()), label.data(), nu, seed ? "random" : "uniform", rounds,
-                coverage.drops, coverage.resets, coverage.carried, coverage.most_negative);
+    std::printf("%-34.*s nu=%-3g start %-7s %4d rounds: EXACT  drops %zu resets %zu carried %zu min %.3g"
+                " zero-mass rows %zu\n",
+                static_cast<int>(label.size()), label.data(), nu, start_name(seed), rounds,
+                coverage.drops, coverage.resets, coverage.carried, coverage.most_negative, fallbacks);
     if (seed) CHECK(coverage.drops > 0);  // the retained branches are exercised
+}
+
+
+// R-PDCFR+ (b-pdcfr+ / bh-pdcfr+): one guarded round at a time, comparing after every round the
+// state, the budget (account bitwise, clocks, per-rule acceptance counts, mode) and the work
+// counters (attempts per rule, interventions, candidate rows).
+template <class Backend>
+void guarded(Backend& control, Backend& retained, bool half_first, double nu, int rounds, std::uint64_t seed,
+             std::string_view label) {
+    const auto& game = control.game();
+    const auto w = static_cast<std::size_t>(game.width());
+    auto a = StrategicTable::uniform(game.counts(), w), c = StrategicTable::uniform(game.counts(), w);
+    start(a.view(), c.view(), game.counts(), seed);
+    const RetainedView v{c.view(), {nu}};
+    PredictionBudget ba, bc;
+    PredictionScratch sa;
+    RetainedPredictionScratch sc;
+    PredictionWork wa, wc;
+    Coverage coverage;
+    std::vector<double> before(game.rows() * w);
+    for (int t = 1; t <= rounds; ++t) {
+        propose(a.view(), c.view(), game.counts(), seed, t);
+        advance_safeguarded(control, a.view(), 1, half_first, ba, sa, &wa);
+        std::copy_n(v.state.regret, before.size(), before.data());
+        advance_safeguarded_retained(retained, v, 1, half_first, bc, sc, &wc);
+        coverage.observe(before, v, game.counts());
+        compare_state(a.view(), v, label);
+        CHECK(std::memcmp(&ba.account, &bc.account, sizeof(double)) == 0);
+        CHECK(ba.regret_clock == bc.regret_clock && ba.average_clock == bc.average_clock && ba.regret_clock == t);
+        CHECK(ba.accepted == bc.accepted && ba.mode == bc.mode);
+        CHECK(wa.attempts == wc.attempts && wa.interventions == wc.interventions);
+        CHECK(wa.candidate_reach_rows == wc.candidate_reach_rows &&
+              wa.candidate_policy_rows == wc.candidate_policy_rows && wa.strategic_rows == wc.strategic_rows);
+    }
+    std::printf("%-34.*s nu=%-3g start %-7s %4d rounds: EXACT  drops %zu resets %zu carried %zu min %.3g"
+                " accepted %llu/%llu/%llu interventions %llu\n",
+                static_cast<int>(label.size()), label.data(), nu, start_name(seed), rounds,
+                coverage.drops, coverage.resets, coverage.carried, coverage.most_negative,
+                static_cast<unsigned long long>(bc.accepted[0]), static_cast<unsigned long long>(bc.accepted[1]),
+                static_cast<unsigned long long>(bc.accepted[2]), static_cast<unsigned long long>(wc.interventions));
+    if (seed) CHECK(coverage.drops > 0);
+    guard_rounds += rounds;
+    guard_interventions += wc.interventions;
+    guard_monotone += bc.accepted[2];
 }
 
 template <class R>
 void native_game(const R& rules, std::string_view name, int rounds) {
     ImplicitGame<R> game(rules);
     auto run = [&](auto& control, auto& retained, std::string_view topology) {
-        for (const std::uint64_t seed : {0, 7})
+        for (const std::uint64_t seed : {std::uint64_t{0}, std::uint64_t{7}, proposing})
             for (const double nu : {1., .5}) {
-                const std::string label = std::string(name) + " " + std::string(topology) + " cfr+";
-                unguarded(control, retained, CfrPlus{0., 0., 1}, nu, rounds, seed, label);
+                for (const char* schedule : {"cfr+", "dcfr+", "pdcfr+", "h-pdcfr+"}) {
+                    const std::string label = std::string(name) + " " + std::string(topology) + " " + schedule;
+                    std::visit(
+                        [&](const auto& s) {
+                            if constexpr (Retainable<std::decay_t<decltype(s)>::kind>)
+                                unguarded(control, retained, s, nu, rounds, seed, label);
+                        },
+                        schedule_named(schedule));
+                }
+                for (const bool half_first : {false, true}) {
+                    const std::string label = std::string(name) + " " + std::string(topology) +
+                                              (half_first ? " bh-pdcfr+" : " b-pdcfr+");
+                    guarded(control, retained, half_first, nu, rounds, seed, label);
+                }
             }
     };
     if (name == "ld6") {
@@ -214,12 +314,21 @@ void theorem_step() {
 }  // namespace
 
 int main() {
+    const char* ld6_env = std::getenv("RETAINED_LD6_ROUNDS");
+    const int ld6_rounds = ld6_env ? std::atoi(ld6_env) : 32;
+    const char* only = std::getenv("RETAINED_ONLY");  // one native game (and no Mia turn)
     theorem_step();
     for (std::string_view name : game_names) {
-        const int rounds = name == "ld6" ? 12 : (name == "leduc" || name == "kuhn13" ? 300 : 600);
+        if (only && name != only) continue;
+        const int rounds = name == "ld6" ? ld6_rounds : (name == "leduc" || name == "kuhn13" ? 300 : 600);
         std::visit([&](const auto& rules) { native_game(rules, name, rounds); }, rules_named(name));
     }
-    for (const double nu : {1., .5}) mia_turn(0, nu, 600);
+    for (int mode = 0; mode < 6 && !only; ++mode)
+        for (const double nu : {1., .5}) mia_turn(mode, nu, 600);
+    std::printf("guarded rounds %llu, interventions %llu, monotone fallbacks %llu\n",
+                static_cast<unsigned long long>(guard_rounds), static_cast<unsigned long long>(guard_interventions),
+                static_cast<unsigned long long>(guard_monotone));
+    if (!only) CHECK(guard_interventions > 0);  // the guard's alternative and fallback paths are exercised
     std::printf("sign-of-zero differences: %zu\n", signed_zero_cases);
     return 0;
 }
