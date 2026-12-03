@@ -94,6 +94,44 @@ T = 50 and T = 200 are in the JSON.
 - Presolve-off Dantzig pricing selects a different exact vertex at 40 of 60 random range pairs (gap ≤ 8e-16).
 - Under all three, (a), (b), (c) and (e) hold at T = 50 and 200.
 
+## Matched strategic work: E (`training/c5_matched.py`, `results/c5-cross/matched.json`)
+
+This is a brief comparison. **Matched work means matched continuation solves:**
+- the two-solve modes (own, cross) run T rounds;
+- the one-solve modes (shared, shared-cross) run 2T rounds, so they also get twice the trunk updates.
+
+**Fixtures.**
+- F1 with both LPs.
+- Leduc at d2: native, eight boundary states, trunk terminals; independent LP.
+
+**Measurements.** Single core, at nice 19, with the load recorded. Seconds are this Python driver's, comparable only to each other.
+
+| fixture | solves | mode | NC | certificate | mismatch/W | Ω/W | s |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| F1, lp | 3200 | own (400 rounds) | 8.93e-3 | 5.28e-2 | 4.38e-2 | −1.7e-4 | 16.0 |
+| | | cross (400) | 8.93e-3 | 8.93e-3 | 0 | −1.7e-4 | 16.4 |
+| | | shared (800) | 7.10e-3 | 2.27e-2 | 1.60e-2 | +6.6e-6 | 16.0 |
+| | | shared-cross (800) | 6.68e-3 | 6.68e-3 | 0 | +6.6e-6 | 16.3 |
+| F1, spec-lp | 3200 | own (400) | 1.19e-2 | 1.69e-1 | 1.59e-1 | −1.2e-4 | 10.7 |
+| | | cross (400) | 9.95e-3 | 9.95e-3 | 0 | −1.2e-4 | 10.7 |
+| | | shared (800) | 1.69e-2 | 1.14e-1 | 1.01e-1 | +3.3e-3 | 11.3 |
+| | | shared-cross (800) | 1.30e-2 | 1.32e-2 | 0 | +3.3e-3 | 10.5 |
+| Leduc d2, lp | 1600 | own (100) | 2.32e-2 | 2.43e-1 | 2.23e-1 | −1.1e-3 | 10.7 |
+| | | cross (100) | 2.01e-2 | 2.01e-2 | 0 | −1.1e-3 | 11.0 |
+| | | shared (200) | 2.06e-2 | 1.92e-1 | 1.31e-1 | +4.5e-2 | 11.7 |
+| | | shared-cross (200) | 3.07e-2 | 6.04e-2 | 0 | +4.5e-2 | 11.0 |
+
+The smaller budgets (800 and 400 solves) are in the JSON.
+
+**Reading (E; finite runs, one fixture each, no ranking claim).**
+- **Certificates.** Cross and shared-cross are the only modes whose certificate is informative: zero mismatch, and the certificate is within 1e-10 to 0.03 of NC. Own and shared certificates stay above 0.02–0.24 at every budget.
+- **NC at equal solves.**
+  - F1: shared-cross is lowest under lp, while cross is lowest under spec-lp.
+  - Leduc d2: cross is lowest; shared-cross is worst in NC and has a large Ω/W (+4.5e-2). Ω is shared's price for best-responding against y solved at the old range (§1.3). It does not vanish at these budgets.
+- **Wall time.** Equal at equal solves: the continuation LPs dominate.
+
+**Identity 1.3 with trunk terminals.** In Leduc the trunk has terminals (folds), so v must include the trunk terminals' value under the profile the solve faced. With that term, Identity 1.3 holds to 2e-16·W on Leduc d2 (tested). On F1 there are no trunk terminals.
+
 ## Tests (`training/test_c5_cross.py`)
 
 The default run takes 81 s; `NEGAMIX_C5_LONG=1` adds the T = 800 (d) test, which takes 79 s. The tests cover:
@@ -102,6 +140,7 @@ The default run takes 81 s; `NEGAMIX_C5_LONG=1` adds the T = 800 (d) test, which
 - reproduction of the reference script and of `c5_cross_out.txt`;
 - (a), (b), (c) and (e) under both solvers;
 - the selection evidence (same-ranges exactness, the jump split, third-selection robustness);
-- (d), pinned under spec-lp with the lp counterexample asserted at its measured value.
+- (d), pinned under spec-lp with the lp counterexample asserted at its measured value;
+- Leduc d2: (a), (b), Identity 1.3 with trunk terminals, and (e).
 
 Boost Software License 1.0.

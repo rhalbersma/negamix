@@ -143,5 +143,23 @@ class F1(unittest.TestCase):
         self.assertLess(shared.mismatch, .05)          # counterexample to (d) under an equally exact LP selection
 
 
+class NativeLeduc(unittest.TestCase):
+    def test_criteria_on_leduc_d2(self):
+        # eight boundaries, trunk terminals (folds) inside the trunk: Identity 1.3's v includes their value
+        from native_search import load
+        fx = c.Fixture(load(), 'leduc', 'd2')
+        self.assertGreater(len(fx.trunk_terminals), 0)
+        trunks = {}
+        for mode in c.MODES:
+            r = c.run(fx, 10, mode, record_trunk=True)
+            self.assertLessEqual(r.nc, r.certificate + 1e-12, mode)
+            if mode in ('cross', 'shared-cross'):
+                self.assertEqual(max(d for _, _, d in r.delta_rounds), 0., mode)
+            if mode in ('own', 'cross'):
+                self.assertLessEqual(r.identity_error, 1e-12, mode)
+                trunks[mode] = r.trunk
+        self.assertEqual(trunks['own'], trunks['cross'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -74,6 +74,25 @@ class Fixture:
         self.U = float(np.abs(self.t_payoff).max())
         self.entries = [self.entry_sequences(k) for k in range(len(self.boundary))]
         self.lp = [ContinuationLP(self, k) for k in range(len(self.boundary))]
+        # terminals reached inside the trunk (no continuation row on their sequences): their value enters the trunk
+        # game's value v alongside the boundary values (Identity 1.3 with trunk terminals)
+        rows_below = set(int(r) for rows in self.rows for r in rows)
+        self.trunk_terminals = []
+        for h in range(len(self.t_chance)):
+            chains = []
+            for s in (0, 1):
+                row, a = int(self.t_seq[h, s, 0]), int(self.t_seq[h, s, 1])
+                chain = []
+                while row >= 0:
+                    chain.append((row, a))
+                    row, a = int(self.parents[row, 0]), int(self.parents[row, 1])
+                chains.append(chain)
+            if not any(r in rows_below for chain in chains for r, _ in chain):
+                self.trunk_terminals.append((self.t_chance[h]*self.t_payoff[h], chains[0] + chains[1]))
+
+    def trunk_terminal_value(self, current):
+        """Seat-0 value of the terminals inside the trunk under the trunk profile `current`."""
+        return sum(cu*np.prod([current[r, a] for r, a in chain]) for cu, chain in self.trunk_terminals)
 
     def entry_sequences(self, k):
         """Per seat and boundary type: the seat's last own trunk sequence (row, action) on the public path, or None.
@@ -291,13 +310,14 @@ def run(fx, T, mode, solver=None, record_trunk=False, observer=None):
     for t in range(1, T + 1):
         w, wn = weight(t), weight(t + 1)
         search.begin_round()
+        current_t = search.state()['current']
         req0 = search.prepare(0)
         x0 = [np.asarray(r['range0']) for r in req0]
         x1 = [np.asarray(r['range1']) for r in req0]
         A = [solve(k, x0[k], x1[k]) for k in range(nb)]
         solves += nb
         cf_A = [fx.typed(k, x0[k], x1[k], A[k]) for k in range(nb)]
-        vA.append(sum(float(x0[k] @ cf_A[k][0][0]) for k in range(nb)))
+        vA.append(sum(float(x0[k] @ cf_A[k][0][0]) for k in range(nb)) + fx.trunk_terminal_value(current_t))
         # seat-0 continuation accumulated with p0^t (weight w_t)
         if mode in ('own', 'shared'):
             y_acc = A
@@ -334,12 +354,13 @@ def run(fx, T, mode, solver=None, record_trunk=False, observer=None):
         omega += w*on_policy(fx, 0, cf_A, x0, x1, st_before=None, root=root0)
         # seat 1 update: values against y^{B_t} (own, cross) or y^{A_t} re-evaluated (shared modes) at x0^{t+1}
         req1 = search.prepare(1)
+        current_half = search.state()['current']
         x0n = [np.asarray(r['range0']) for r in req1]
         if mode in ('own', 'cross'):
             B = [solve(k, x0n[k], x1[k]) for k in range(nb)]
             solves += nb
             cf_B = [fx.typed(k, x0n[k], x1[k], B[k]) for k in range(nb)]
-            vB.append(sum(float(x0n[k] @ cf_B[k][0][0]) for k in range(nb)))
+            vB.append(sum(float(x0n[k] @ cf_B[k][0][0]) for k in range(nb)) + fx.trunk_terminal_value(current_half))
             y_given = B
         else:
             B = None
