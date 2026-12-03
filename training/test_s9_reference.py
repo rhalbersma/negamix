@@ -37,6 +37,37 @@ def random_policy(sf, rng, zero=0.):
     return pol
 
 
+class C5VectorMapTest(unittest.TestCase):
+    """C5's equilibrium realization vectors (results/s9/s9a/c5-equilibrium/c5_equilibrium.json), read as data."""
+
+    def test_map_structure_constraints_and_value(self):
+        for name in ('kuhn', 'kuhn13', 'perturbed'):
+            sf = sf_of(name)
+            maps = B.c5_map(name, sf)                     # seats, counts, parent sequences asserted inside
+            r = B.c5_equilibrium_realization(name, sf)    # constraints (1e-12) and value_p0 asserted inside
+            for p in (0, 1):
+                self.assertTrue(sf.check_realization(p, r[p], EXACT))
+                self.assertEqual(sorted(maps[p][0]), sorted(sf.isets[p]))
+            self.assertAlmostEqual(sf.value(*r), B.c5_data()['games'][name]['value_p0'], delta=EXACT)
+            self.assertEqual(B.c5_game_name(sf), name)
+            pol = B.c5_equilibrium_profile(name, sf)
+            self.assertLessEqual(sf.policy_nashconv(pol), EXACT)
+
+    def test_kuhn_key_mapping(self):
+        sf = sf_of('kuhn')
+        rows, _ = B.c5_map('kuhn', sf)[0]
+        keys = [tuple(I['key']) for I in B.c5_data()['games']['kuhn']['players'][0]['infosets']]
+        for (p, card, hist), i in zip(keys, rows):
+            self.assertEqual((int(sf.groups[i, 0]), int(sf.groups[i, 1])), (B.KUHN_OBS[hist], card))
+
+    def test_profile_eq_selector(self):
+        sf = sf_of('kuhn')
+        a = B.profile(sf, .3, 100, 'c5', 'kuhn')
+        b = B.profile(sf, .3, 100, B.c5_equilibrium_profile('kuhn', sf))
+        self.assertTrue(np.array_equal(a, b))
+        self.assertTrue(np.array_equal(B.profile(sf, .3, 100), B.profile(sf, .3, 100, 'ours')))
+
+
 class SequenceFormTest(unittest.TestCase):
     def test_br_agrees_with_repo(self):
         rng = np.random.default_rng(7)
