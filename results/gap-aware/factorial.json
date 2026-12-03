@@ -1,0 +1,1969 @@
+{
+ "design": {
+  "steps": 1000,
+  "sizes": [
+   40,
+   160
+  ],
+  "heldout": 40,
+  "tau": 0.01,
+  "matching": "equal full-batch Adam steps from the same start (the base network policy); cosine lr: free 0.1 -> 0.001, shared 1e-3 -> 1e-5",
+  "fixture": "the first n train-split contexts of Leduc d2 (n = 40: S7b memorization fixture)"
+ },
+ "fixtures": {
+  "40": {
+   "free x imitation": {
+    "representation": "free",
+    "objective": "imitation",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0295802145322446,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 2.28563121439385
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 40,
+       "acceptance": 0.125,
+       "gap_median": 0.32795305866238,
+       "gap_worst": 4.939969829349416,
+       "kl_mean": 1.083930032581181
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 9,
+       "contexts": 40,
+       "acceptance": 0.225,
+       "gap_median": 0.2529929634345449,
+       "gap_worst": 3.1527130036721798,
+       "kl_mean": 0.2688901705431391
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 13,
+       "contexts": 40,
+       "acceptance": 0.325,
+       "gap_median": 0.02059224431122343,
+       "gap_worst": 0.19931621431689805,
+       "kl_mean": 0.008037506787714378
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 32,
+       "contexts": 40,
+       "acceptance": 0.8,
+       "gap_median": 0.004382516948267091,
+       "gap_worst": 0.06889990582345117,
+       "kl_mean": 0.002284490853810328
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 39,
+       "contexts": 40,
+       "acceptance": 0.975,
+       "gap_median": 0.0017933211582139832,
+       "gap_worst": 0.028222468532568438,
+       "kl_mean": 0.0009186126287552056
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 39,
+       "contexts": 40,
+       "acceptance": 0.975,
+       "gap_median": 0.0011904028408818439,
+       "gap_worst": 0.018783201227679656,
+       "kl_mean": 0.0006047837239949348
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 39,
+       "contexts": 40,
+       "acceptance": 0.975,
+       "gap_median": 0.0010088406428979855,
+       "gap_worst": 0.015944078510148976,
+       "kl_mean": 0.0005109776558025515
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 39,
+       "contexts": 40,
+       "acceptance": 0.975,
+       "gap_median": 0.0009753184567070004,
+       "gap_worst": 0.015419989181249209,
+       "kl_mean": 0.0004937040047131973
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 40000,
+     "best_response_passes": 0,
+     "evaluation_checks": 360,
+     "seconds": 4.892240415008928
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 39,
+      "contexts": 40,
+      "acceptance": 0.975,
+      "gap_median": 0.0009753184567070004,
+      "gap_worst": 0.015419989181249209,
+      "kl_mean": 0.0004937040047131973
+     }
+    },
+    "best_step": 1000
+   },
+   "free x gap-exact": {
+    "representation": "free",
+    "objective": "gap-exact",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0295802145322446,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 2.28563121439385
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 4,
+       "contexts": 40,
+       "acceptance": 0.1,
+       "gap_median": 0.2684740769991506,
+       "gap_worst": 4.869880458766842,
+       "kl_mean": 2.063553875612778
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 8,
+       "contexts": 40,
+       "acceptance": 0.2,
+       "gap_median": 0.0804239664262397,
+       "gap_worst": 1.9587656716170474,
+       "kl_mean": 1.8869746725447638
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 17,
+       "contexts": 40,
+       "acceptance": 0.425,
+       "gap_median": 0.014180936243949338,
+       "gap_worst": 1.266938266421375,
+       "kl_mean": 1.78461602613272
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 24,
+       "contexts": 40,
+       "acceptance": 0.6,
+       "gap_median": 0.006408086143477567,
+       "gap_worst": 1.1932484439875053,
+       "kl_mean": 1.7284725871317725
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 33,
+       "contexts": 40,
+       "acceptance": 0.825,
+       "gap_median": 0.0021194350331675887,
+       "gap_worst": 1.18909119456435,
+       "kl_mean": 1.6804133196203277
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 33,
+       "contexts": 40,
+       "acceptance": 0.825,
+       "gap_median": 0.0014011867631662954,
+       "gap_worst": 1.1883313110748226,
+       "kl_mean": 1.661270431763859
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 36,
+       "contexts": 40,
+       "acceptance": 0.9,
+       "gap_median": 0.0009088751138852589,
+       "gap_worst": 1.188112907992248,
+       "kl_mean": 1.6617879467458039
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 36,
+       "contexts": 40,
+       "acceptance": 0.9,
+       "gap_median": 0.0006632572535948514,
+       "gap_worst": 1.1880730678985771,
+       "kl_mean": 1.661846977747788
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 40000,
+     "best_response_passes": 80000,
+     "evaluation_checks": 360,
+     "seconds": 37.39311089400144
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 36,
+      "contexts": 40,
+      "acceptance": 0.9,
+      "gap_median": 0.0006632572535948514,
+      "gap_worst": 1.1880730678985771,
+      "kl_mean": 1.661846977747788
+     }
+    },
+    "best_step": 1000
+   },
+   "free x gap-smoothed": {
+    "representation": "free",
+    "objective": "gap-smoothed",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0295802145322446,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 2.28563121439385
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.274312965108778,
+       "gap_worst": 4.869848834597839,
+       "kl_mean": 1.9907197205979894
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 7,
+       "contexts": 40,
+       "acceptance": 0.175,
+       "gap_median": 0.08412131281983651,
+       "gap_worst": 1.9321467531842913,
+       "kl_mean": 1.727481069187352
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 9,
+       "contexts": 40,
+       "acceptance": 0.225,
+       "gap_median": 0.02203923423021517,
+       "gap_worst": 1.2046132845625894,
+       "kl_mean": 1.6153610393055229
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 20,
+       "contexts": 40,
+       "acceptance": 0.5,
+       "gap_median": 0.009785062729706492,
+       "gap_worst": 0.10494400285828732,
+       "kl_mean": 1.52218182215165
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 30,
+       "contexts": 40,
+       "acceptance": 0.75,
+       "gap_median": 0.003473019339032409,
+       "gap_worst": 0.06076752147961164,
+       "kl_mean": 1.4708510780900712
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 35,
+       "contexts": 40,
+       "acceptance": 0.875,
+       "gap_median": 0.0019832061461596273,
+       "gap_worst": 0.05147712730803181,
+       "kl_mean": 1.451647889993879
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 37,
+       "contexts": 40,
+       "acceptance": 0.925,
+       "gap_median": 0.0011857841384211262,
+       "gap_worst": 0.04829494865397614,
+       "kl_mean": 1.452170430141928
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 37,
+       "contexts": 40,
+       "acceptance": 0.925,
+       "gap_median": 0.0008527127699056889,
+       "gap_worst": 0.04742629760841973,
+       "kl_mean": 1.452862866955787
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 40000,
+     "best_response_passes": 80000,
+     "evaluation_checks": 360,
+     "seconds": 43.00642660600943
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 37,
+      "contexts": 40,
+      "acceptance": 0.925,
+      "gap_median": 0.0008527127699056889,
+      "gap_worst": 0.04742629760841973,
+      "kl_mean": 1.452862866955787
+     }
+    },
+    "best_step": 1000
+   },
+   "shared x imitation": {
+    "representation": "shared",
+    "objective": "imitation",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0295802145322446,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 2.28563121439385
+      },
+      "deployed": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0239640631431688,
+       "gap_worst": 4.895858501837587
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 1.3394756990182726,
+       "gap_worst": 3.3231930780886128,
+       "kl_mean": 0.5358960842909785
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 1.250181085226829,
+       "gap_worst": 2.928266052899131
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 1.0603469904272511,
+       "gap_worst": 3.0046449921096707,
+       "kl_mean": 0.34961209259525006
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 1.0094760027676546,
+       "gap_worst": 2.7696823211534443
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.8178705221378455,
+       "gap_worst": 2.5716556501570413,
+       "kl_mean": 0.2690197293928046
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.7876543562955833,
+       "gap_worst": 2.327316358556822
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.6089217222436183,
+       "gap_worst": 1.8325752393438663,
+       "kl_mean": 0.20592607643950203
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.5814773964074174,
+       "gap_worst": 1.74651368224012
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.35954545379655567,
+       "gap_worst": 1.3251714261302692,
+       "kl_mean": 0.14212846989948527
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.39459573478875154,
+       "gap_worst": 1.2755925924085973
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.2776090734732902,
+       "gap_worst": 1.1881499527428412,
+       "kl_mean": 0.11405129743955314
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.31200859992315255,
+       "gap_worst": 1.411817778358996
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.25732812650925707,
+       "gap_worst": 1.1210864427292644,
+       "kl_mean": 0.10319246334116891
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.2857649686517966,
+       "gap_worst": 1.4988076888443516
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.25672320447867314,
+       "gap_worst": 1.1047212053421556,
+       "kl_mean": 0.10111741532991973
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 40,
+       "acceptance": 0.0,
+       "gap_median": 0.28006339959184345,
+       "gap_worst": 1.5131012540519122
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 40000,
+     "best_response_passes": 0,
+     "evaluation_checks": 720,
+     "seconds": 11.07194353800287
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 0,
+      "contexts": 40,
+      "acceptance": 0.0,
+      "gap_median": 0.25672320447867314,
+      "gap_worst": 1.1047212053421556,
+      "kl_mean": 0.10111741532991973
+     },
+     "deployed": {
+      "accepted": 0,
+      "contexts": 40,
+      "acceptance": 0.0,
+      "gap_median": 0.28006339959184345,
+      "gap_worst": 1.5131012540519122
+     }
+    },
+    "best_step": 0,
+    "heldout_deployed": {
+     "accepted": 0,
+     "contexts": 40,
+     "acceptance": 0.0,
+     "gap_median": 0.4220591537875894,
+     "gap_worst": 1.8412495201398005
+    }
+   },
+   "shared x gap-exact": {
+    "representation": "shared",
+    "objective": "gap-exact",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0295802145322446,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 2.28563121439385
+      },
+      "deployed": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0239640631431688,
+       "gap_worst": 4.895858501837587
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.3631398687854027,
+       "gap_worst": 2.04518306782271,
+       "kl_mean": 2.2542210089602923
+      },
+      "deployed": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.399191066513059,
+       "gap_worst": 2.024779528786068
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 4,
+       "contexts": 40,
+       "acceptance": 0.1,
+       "gap_median": 0.3157558377452351,
+       "gap_worst": 1.954120894991602,
+       "kl_mean": 2.196059025331042
+      },
+      "deployed": {
+       "accepted": 4,
+       "contexts": 40,
+       "acceptance": 0.1,
+       "gap_median": 0.359569659448834,
+       "gap_worst": 1.944171856071897
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 4,
+       "contexts": 40,
+       "acceptance": 0.1,
+       "gap_median": 0.28966850163422825,
+       "gap_worst": 1.8062658615541374,
+       "kl_mean": 2.0884739026757964
+      },
+      "deployed": {
+       "accepted": 4,
+       "contexts": 40,
+       "acceptance": 0.1,
+       "gap_median": 0.3180730978447935,
+       "gap_worst": 1.7992509371851508
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 40,
+       "acceptance": 0.125,
+       "gap_median": 0.25972037291419103,
+       "gap_worst": 1.7498876629272193,
+       "kl_mean": 2.008584128101059
+      },
+      "deployed": {
+       "accepted": 4,
+       "contexts": 40,
+       "acceptance": 0.1,
+       "gap_median": 0.3118120713375447,
+       "gap_worst": 1.7500137381002179
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 40,
+       "acceptance": 0.125,
+       "gap_median": 0.1396280063764763,
+       "gap_worst": 1.8729499306025454,
+       "kl_mean": 1.9029521239892424
+      },
+      "deployed": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.24339803077933642,
+       "gap_worst": 1.87294948336658
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 11,
+       "contexts": 40,
+       "acceptance": 0.275,
+       "gap_median": 0.10072015870698232,
+       "gap_worst": 2.08917463923895,
+       "kl_mean": 1.904979319862926
+      },
+      "deployed": {
+       "accepted": 8,
+       "contexts": 40,
+       "acceptance": 0.2,
+       "gap_median": 0.20007982768112953,
+       "gap_worst": 2.089174182297761
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 12,
+       "contexts": 40,
+       "acceptance": 0.3,
+       "gap_median": 0.0896863390336555,
+       "gap_worst": 1.9491876609171102,
+       "kl_mean": 1.9006471880126115
+      },
+      "deployed": {
+       "accepted": 9,
+       "contexts": 40,
+       "acceptance": 0.225,
+       "gap_median": 0.1996566326300942,
+       "gap_worst": 1.9491874439748138
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 13,
+       "contexts": 40,
+       "acceptance": 0.325,
+       "gap_median": 0.08687811714140202,
+       "gap_worst": 1.93080701448431,
+       "kl_mean": 1.9009249659333882
+      },
+      "deployed": {
+       "accepted": 10,
+       "contexts": 40,
+       "acceptance": 0.25,
+       "gap_median": 0.1940056662743319,
+       "gap_worst": 1.9308068220623604
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 40000,
+     "best_response_passes": 80000,
+     "evaluation_checks": 720,
+     "seconds": 48.18617736100259
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 13,
+      "contexts": 40,
+      "acceptance": 0.325,
+      "gap_median": 0.08687811714140202,
+      "gap_worst": 1.93080701448431,
+      "kl_mean": 1.9009249659333882
+     },
+     "deployed": {
+      "accepted": 10,
+      "contexts": 40,
+      "acceptance": 0.25,
+      "gap_median": 0.1940056662743319,
+      "gap_worst": 1.9308068220623604
+     }
+    },
+    "best_step": 1000,
+    "heldout_deployed": {
+     "accepted": 5,
+     "contexts": 40,
+     "acceptance": 0.125,
+     "gap_median": 0.49085113218624365,
+     "gap_worst": 3.164188153793543
+    }
+   },
+   "shared x gap-smoothed": {
+    "representation": "shared",
+    "objective": "gap-smoothed",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0295802145322446,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 2.28563121439385
+      },
+      "deployed": {
+       "accepted": 1,
+       "contexts": 40,
+       "acceptance": 0.025,
+       "gap_median": 1.0239640631431688,
+       "gap_worst": 4.895858501837587
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 2,
+       "contexts": 40,
+       "acceptance": 0.05,
+       "gap_median": 0.3535779194967609,
+       "gap_worst": 1.9348115387449276,
+       "kl_mean": 2.102105879130698
+      },
+      "deployed": {
+       "accepted": 2,
+       "contexts": 40,
+       "acceptance": 0.05,
+       "gap_median": 0.36598728424150484,
+       "gap_worst": 1.9217141228866257
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.31761063778710674,
+       "gap_worst": 1.7995732596628131,
+       "kl_mean": 1.9617076233058832
+      },
+      "deployed": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.35086253561604613,
+       "gap_worst": 1.7872821367483973
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.26123763331415056,
+       "gap_worst": 1.7596660057066684,
+       "kl_mean": 1.848868402573008
+      },
+      "deployed": {
+       "accepted": 3,
+       "contexts": 40,
+       "acceptance": 0.075,
+       "gap_median": 0.3020695114237868,
+       "gap_worst": 1.7596694790476934
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 2,
+       "contexts": 40,
+       "acceptance": 0.05,
+       "gap_median": 0.14072094723047318,
+       "gap_worst": 1.935450974038573,
+       "kl_mean": 1.6772612249047356
+      },
+      "deployed": {
+       "accepted": 2,
+       "contexts": 40,
+       "acceptance": 0.05,
+       "gap_median": 0.13824575256802263,
+       "gap_worst": 1.9354510904460702
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 40,
+       "acceptance": 0.125,
+       "gap_median": 0.11323690849862963,
+       "gap_worst": 1.8397629367360302,
+       "kl_mean": 1.6677566891157067
+      },
+      "deployed": {
+       "accepted": 5,
+       "contexts": 40,
+       "acceptance": 0.125,
+       "gap_median": 0.14562564517714124,
+       "gap_worst": 1.8397629458813853
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 9,
+       "contexts": 40,
+       "acceptance": 0.225,
+       "gap_median": 0.08028382917928835,
+       "gap_worst": 1.8010300850825505,
+       "kl_mean": 1.6984413058286087
+      },
+      "deployed": {
+       "accepted": 7,
+       "contexts": 40,
+       "acceptance": 0.175,
+       "gap_median": 0.10390879351554214,
+       "gap_worst": 1.8010301067524976
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 12,
+       "contexts": 40,
+       "acceptance": 0.3,
+       "gap_median": 0.06295987763058901,
+       "gap_worst": 1.7868709342198372,
+       "kl_mean": 1.699283773345467
+      },
+      "deployed": {
+       "accepted": 10,
+       "contexts": 40,
+       "acceptance": 0.25,
+       "gap_median": 0.09869487719809039,
+       "gap_worst": 1.786870956473266
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 16,
+       "contexts": 40,
+       "acceptance": 0.4,
+       "gap_median": 0.060093918657215965,
+       "gap_worst": 1.785093572378646,
+       "kl_mean": 1.706193530794036
+      },
+      "deployed": {
+       "accepted": 11,
+       "contexts": 40,
+       "acceptance": 0.275,
+       "gap_median": 0.10231012937074045,
+       "gap_worst": 1.7977548251565545
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 40000,
+     "best_response_passes": 80000,
+     "evaluation_checks": 720,
+     "seconds": 53.44916394199436
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 16,
+      "contexts": 40,
+      "acceptance": 0.4,
+      "gap_median": 0.060093918657215965,
+      "gap_worst": 1.785093572378646,
+      "kl_mean": 1.706193530794036
+     },
+     "deployed": {
+      "accepted": 11,
+      "contexts": 40,
+      "acceptance": 0.275,
+      "gap_median": 0.10231012937074045,
+      "gap_worst": 1.7977548251565545
+     }
+    },
+    "best_step": 1000,
+    "heldout_deployed": {
+     "accepted": 2,
+     "contexts": 40,
+     "acceptance": 0.05,
+     "gap_median": 0.5652786314611957,
+     "gap_worst": 3.046724497065603
+    }
+   }
+  },
+  "160": {
+   "free x imitation": {
+    "representation": "free",
+    "objective": "imitation",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5403353067328858,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 1.5129249485259135
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 20,
+       "contexts": 160,
+       "acceptance": 0.125,
+       "gap_median": 0.2809877080649377,
+       "gap_worst": 4.939975812770919,
+       "kl_mean": 0.7068033721855296
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 34,
+       "contexts": 160,
+       "acceptance": 0.2125,
+       "gap_median": 0.14092576207530627,
+       "gap_worst": 3.1531750849782547,
+       "kl_mean": 0.16493373577269838
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 73,
+       "contexts": 160,
+       "acceptance": 0.45625,
+       "gap_median": 0.01225105070437852,
+       "gap_worst": 0.19933485259228262,
+       "kl_mean": 0.004253618017176383
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 136,
+       "contexts": 160,
+       "acceptance": 0.85,
+       "gap_median": 0.0015121853828997203,
+       "gap_worst": 0.06890436285374568,
+       "kl_mean": 0.0012817845355786947
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 158,
+       "contexts": 160,
+       "acceptance": 0.9875,
+       "gap_median": 0.0006180270055348312,
+       "gap_worst": 0.02822453224092495,
+       "kl_mean": 0.0005117524460087834
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 159,
+       "contexts": 160,
+       "acceptance": 0.99375,
+       "gap_median": 0.00041733135533383826,
+       "gap_worst": 0.018784773292422743,
+       "kl_mean": 0.0003356331100042481
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 159,
+       "contexts": 160,
+       "acceptance": 0.99375,
+       "gap_median": 0.00035635281908850356,
+       "gap_worst": 0.015945519462115813,
+       "kl_mean": 0.0002831210876781842
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 159,
+       "contexts": 160,
+       "acceptance": 0.99375,
+       "gap_median": 0.00034504169925764856,
+       "gap_worst": 0.015421412601857448,
+       "kl_mean": 0.00027346025094752063
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 160000,
+     "best_response_passes": 0,
+     "evaluation_checks": 1440,
+     "seconds": 20.87691062201293
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 159,
+      "contexts": 160,
+      "acceptance": 0.99375,
+      "gap_median": 0.00034504169925764856,
+      "gap_worst": 0.015421412601857448,
+      "kl_mean": 0.00027346025094752063
+     }
+    },
+    "best_step": 1000
+   },
+   "free x gap-exact": {
+    "representation": "free",
+    "objective": "gap-exact",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5403353067328858,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 1.5129249485259135
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 19,
+       "contexts": 160,
+       "acceptance": 0.11875,
+       "gap_median": 0.2196468389070952,
+       "gap_worst": 4.871090835629654,
+       "kl_mean": 1.3420606294869892
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 34,
+       "contexts": 160,
+       "acceptance": 0.2125,
+       "gap_median": 0.05651453326948262,
+       "gap_worst": 1.992078988656247,
+       "kl_mean": 1.2117691658010772
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 57,
+       "contexts": 160,
+       "acceptance": 0.35625,
+       "gap_median": 0.01681952742096624,
+       "gap_worst": 1.2690380818230675,
+       "kl_mean": 1.1556478412307927
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 84,
+       "contexts": 160,
+       "acceptance": 0.525,
+       "gap_median": 0.00910375458362077,
+       "gap_worst": 1.1932698303804294,
+       "kl_mean": 1.0719687215934386
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 117,
+       "contexts": 160,
+       "acceptance": 0.73125,
+       "gap_median": 0.00525128902076329,
+       "gap_worst": 1.1890972331233345,
+       "kl_mean": 1.025257345525867
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 136,
+       "contexts": 160,
+       "acceptance": 0.85,
+       "gap_median": 0.0030924953910586818,
+       "gap_worst": 1.188335059890625,
+       "kl_mean": 1.01291311638817
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 139,
+       "contexts": 160,
+       "acceptance": 0.86875,
+       "gap_median": 0.001258154551318359,
+       "gap_worst": 1.1881160291840194,
+       "kl_mean": 1.0038695218658016
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 140,
+       "contexts": 160,
+       "acceptance": 0.875,
+       "gap_median": 0.0005596750011532381,
+       "gap_worst": 1.188076076360745,
+       "kl_mean": 1.0030977849157439
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 160000,
+     "best_response_passes": 320000,
+     "evaluation_checks": 1440,
+     "seconds": 171.8844253479997
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 140,
+      "contexts": 160,
+      "acceptance": 0.875,
+      "gap_median": 0.0005596750011532381,
+      "gap_worst": 1.188076076360745,
+      "kl_mean": 1.0030977849157439
+     }
+    },
+    "best_step": 1000
+   },
+   "free x gap-smoothed": {
+    "representation": "free",
+    "objective": "gap-smoothed",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5403353067328858,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 1.5129249485259135
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 13,
+       "contexts": 160,
+       "acceptance": 0.08125,
+       "gap_median": 0.2219878190935603,
+       "gap_worst": 4.870984584763699,
+       "kl_mean": 1.3193021284370061
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 18,
+       "contexts": 160,
+       "acceptance": 0.1125,
+       "gap_median": 0.09918872956772296,
+       "gap_worst": 1.9715261657593683,
+       "kl_mean": 1.1654229787521722
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 20,
+       "contexts": 160,
+       "acceptance": 0.125,
+       "gap_median": 0.03437397422863403,
+       "gap_worst": 1.2047713325969154,
+       "kl_mean": 1.085173576903393
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 54,
+       "contexts": 160,
+       "acceptance": 0.3375,
+       "gap_median": 0.013741757015908582,
+       "gap_worst": 1.1958132677471356,
+       "kl_mean": 1.0017396307062658
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 111,
+       "contexts": 160,
+       "acceptance": 0.69375,
+       "gap_median": 0.005371195787342884,
+       "gap_worst": 1.1899184356538426,
+       "kl_mean": 0.9388544805913639
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 134,
+       "contexts": 160,
+       "acceptance": 0.8375,
+       "gap_median": 0.002568885570284945,
+       "gap_worst": 1.1882866478482004,
+       "kl_mean": 0.9233746954374851
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 144,
+       "contexts": 160,
+       "acceptance": 0.9,
+       "gap_median": 0.001011139812275175,
+       "gap_worst": 1.1878276980536262,
+       "kl_mean": 0.9229411627293469
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 145,
+       "contexts": 160,
+       "acceptance": 0.90625,
+       "gap_median": 0.000599576704606071,
+       "gap_worst": 1.187739527882465,
+       "kl_mean": 0.9230004692864874
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 160000,
+     "best_response_passes": 320000,
+     "evaluation_checks": 1440,
+     "seconds": 192.06240618201036
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 145,
+      "contexts": 160,
+      "acceptance": 0.90625,
+      "gap_median": 0.000599576704606071,
+      "gap_worst": 1.187739527882465,
+      "kl_mean": 0.9230004692864874
+     }
+    },
+    "best_step": 1000
+   },
+   "shared x imitation": {
+    "representation": "shared",
+    "objective": "imitation",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5403353067328858,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 1.5129249485259135
+      },
+      "deployed": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5641671088771777,
+       "gap_worst": 4.895858501837587
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.5353421039781365,
+       "gap_worst": 3.017006733787586,
+       "kl_mean": 0.39328527757517173
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.5574847706767565,
+       "gap_worst": 2.9394620721191056
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.3809062094117479,
+       "gap_worst": 1.7031031142213413,
+       "kl_mean": 0.26460639458897334
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.36316642334925914,
+       "gap_worst": 1.7296074199145015
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.33454289339976095,
+       "gap_worst": 1.5405339978380068,
+       "kl_mean": 0.22159740091915542
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.31103605887832386,
+       "gap_worst": 1.4859105738391336
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.2909292823328422,
+       "gap_worst": 1.6208777205617475,
+       "kl_mean": 0.1910864681822006
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.26383418668578285,
+       "gap_worst": 1.4368066923568512
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.2483531875146318,
+       "gap_worst": 1.4394498449349218,
+       "kl_mean": 0.1627794573613664
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.22971565654089,
+       "gap_worst": 1.266312406741047
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.22197129670999508,
+       "gap_worst": 1.3431037925436795,
+       "kl_mean": 0.14737764657657842
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.20378041883689807,
+       "gap_worst": 1.190058189519658
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.21885830403050496,
+       "gap_worst": 1.2566314370773248,
+       "kl_mean": 0.14109039804272944
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.20591878598858881,
+       "gap_worst": 1.1582706100313798
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.21557238116643035,
+       "gap_worst": 1.2455206253687847,
+       "kl_mean": 0.1398514360123845
+      },
+      "deployed": {
+       "accepted": 0,
+       "contexts": 160,
+       "acceptance": 0.0,
+       "gap_median": 0.2061664931007698,
+       "gap_worst": 1.1584504853906477
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 160000,
+     "best_response_passes": 0,
+     "evaluation_checks": 2880,
+     "seconds": 48.88069030499082
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 0,
+      "contexts": 160,
+      "acceptance": 0.0,
+      "gap_median": 0.21557238116643035,
+      "gap_worst": 1.2455206253687847,
+      "kl_mean": 0.1398514360123845
+     },
+     "deployed": {
+      "accepted": 0,
+      "contexts": 160,
+      "acceptance": 0.0,
+      "gap_median": 0.2061664931007698,
+      "gap_worst": 1.1584504853906477
+     }
+    },
+    "best_step": 0,
+    "heldout_deployed": {
+     "accepted": 0,
+     "contexts": 40,
+     "acceptance": 0.0,
+     "gap_median": 0.45345720871419914,
+     "gap_worst": 1.4510187322869432
+    }
+   },
+   "shared x gap-exact": {
+    "representation": "shared",
+    "objective": "gap-exact",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5403353067328858,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 1.5129249485259135
+      },
+      "deployed": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5641671088771777,
+       "gap_worst": 4.895858501837587
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 11,
+       "contexts": 160,
+       "acceptance": 0.06875,
+       "gap_median": 0.3134175382576951,
+       "gap_worst": 2.0053485657258228,
+       "kl_mean": 1.430821615400038
+      },
+      "deployed": {
+       "accepted": 11,
+       "contexts": 160,
+       "acceptance": 0.06875,
+       "gap_median": 0.3175114283253094,
+       "gap_worst": 2.0046133336747043
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 11,
+       "contexts": 160,
+       "acceptance": 0.06875,
+       "gap_median": 0.2872076720775294,
+       "gap_worst": 1.909297821600624,
+       "kl_mean": 1.4251116956212493
+      },
+      "deployed": {
+       "accepted": 11,
+       "contexts": 160,
+       "acceptance": 0.06875,
+       "gap_median": 0.28991249436301364,
+       "gap_worst": 1.9051597973555463
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 12,
+       "contexts": 160,
+       "acceptance": 0.075,
+       "gap_median": 0.2547853485591189,
+       "gap_worst": 1.8056587434794584,
+       "kl_mean": 1.306936578005611
+      },
+      "deployed": {
+       "accepted": 12,
+       "contexts": 160,
+       "acceptance": 0.075,
+       "gap_median": 0.2784384854932758,
+       "gap_worst": 1.790415742408357
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 14,
+       "contexts": 160,
+       "acceptance": 0.0875,
+       "gap_median": 0.22232728720675532,
+       "gap_worst": 1.7490731424811186,
+       "kl_mean": 1.226377872661773
+      },
+      "deployed": {
+       "accepted": 13,
+       "contexts": 160,
+       "acceptance": 0.08125,
+       "gap_median": 0.27739624942539387,
+       "gap_worst": 1.7491641294942588
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 16,
+       "contexts": 160,
+       "acceptance": 0.1,
+       "gap_median": 0.1962618141228913,
+       "gap_worst": 1.7468998768843873,
+       "kl_mean": 1.1569461394891
+      },
+      "deployed": {
+       "accepted": 14,
+       "contexts": 160,
+       "acceptance": 0.0875,
+       "gap_median": 0.25138908568486984,
+       "gap_worst": 1.7469133713168745
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 17,
+       "contexts": 160,
+       "acceptance": 0.10625,
+       "gap_median": 0.1661768516976668,
+       "gap_worst": 2.014163544045191,
+       "kl_mean": 1.0983764875326067
+      },
+      "deployed": {
+       "accepted": 16,
+       "contexts": 160,
+       "acceptance": 0.1,
+       "gap_median": 0.22155724230664825,
+       "gap_worst": 2.0141635699477956
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 18,
+       "contexts": 160,
+       "acceptance": 0.1125,
+       "gap_median": 0.1550642797304656,
+       "gap_worst": 1.9547229321612225,
+       "kl_mean": 1.092228325857064
+      },
+      "deployed": {
+       "accepted": 17,
+       "contexts": 160,
+       "acceptance": 0.10625,
+       "gap_median": 0.2264990259035376,
+       "gap_worst": 1.9547229639004449
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 18,
+       "contexts": 160,
+       "acceptance": 0.1125,
+       "gap_median": 0.1470059823195284,
+       "gap_worst": 1.9409027047231806,
+       "kl_mean": 1.0885720199840763
+      },
+      "deployed": {
+       "accepted": 18,
+       "contexts": 160,
+       "acceptance": 0.1125,
+       "gap_median": 0.20670577783959349,
+       "gap_worst": 1.9409027419528486
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 160000,
+     "best_response_passes": 320000,
+     "evaluation_checks": 2880,
+     "seconds": 193.7454719930024
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 18,
+      "contexts": 160,
+      "acceptance": 0.1125,
+      "gap_median": 0.1470059823195284,
+      "gap_worst": 1.9409027047231806,
+      "kl_mean": 1.0885720199840763
+     },
+     "deployed": {
+      "accepted": 18,
+      "contexts": 160,
+      "acceptance": 0.1125,
+      "gap_median": 0.20670577783959349,
+      "gap_worst": 1.9409027419528486
+     }
+    },
+    "best_step": 1000,
+    "heldout_deployed": {
+     "accepted": 1,
+     "contexts": 40,
+     "acceptance": 0.025,
+     "gap_median": 0.310567832806789,
+     "gap_worst": 3.026484077750801
+    }
+   },
+   "shared x gap-smoothed": {
+    "representation": "shared",
+    "objective": "gap-smoothed",
+    "trace": [
+     {
+      "step": 0,
+      "fitted": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5403353067328858,
+       "gap_worst": 4.896133535613971,
+       "kl_mean": 1.5129249485259135
+      },
+      "deployed": {
+       "accepted": 5,
+       "contexts": 160,
+       "acceptance": 0.03125,
+       "gap_median": 0.5641671088771777,
+       "gap_worst": 4.895858501837587
+      }
+     },
+     {
+      "step": 25,
+      "fitted": {
+       "accepted": 7,
+       "contexts": 160,
+       "acceptance": 0.04375,
+       "gap_median": 0.3335435048312221,
+       "gap_worst": 1.9232502004703487,
+       "kl_mean": 1.3910807090530923
+      },
+      "deployed": {
+       "accepted": 7,
+       "contexts": 160,
+       "acceptance": 0.04375,
+       "gap_median": 0.3360790312695349,
+       "gap_worst": 1.9224284651129462
+      }
+     },
+     {
+      "step": 50,
+      "fitted": {
+       "accepted": 11,
+       "contexts": 160,
+       "acceptance": 0.06875,
+       "gap_median": 0.2966167121074072,
+       "gap_worst": 1.8913480002151448,
+       "kl_mean": 1.3254671177175386
+      },
+      "deployed": {
+       "accepted": 9,
+       "contexts": 160,
+       "acceptance": 0.05625,
+       "gap_median": 0.30647205570675434,
+       "gap_worst": 1.8765590352488688
+      }
+     },
+     {
+      "step": 100,
+      "fitted": {
+       "accepted": 7,
+       "contexts": 160,
+       "acceptance": 0.04375,
+       "gap_median": 0.27358262606544503,
+       "gap_worst": 1.7791764261264553,
+       "kl_mean": 1.2584714385287161
+      },
+      "deployed": {
+       "accepted": 7,
+       "contexts": 160,
+       "acceptance": 0.04375,
+       "gap_median": 0.2876345839946757,
+       "gap_worst": 1.761241372077955
+      }
+     },
+     {
+      "step": 200,
+      "fitted": {
+       "accepted": 10,
+       "contexts": 160,
+       "acceptance": 0.0625,
+       "gap_median": 0.20787624914100794,
+       "gap_worst": 1.7468518800842454,
+       "kl_mean": 1.0905955804188359
+      },
+      "deployed": {
+       "accepted": 9,
+       "contexts": 160,
+       "acceptance": 0.05625,
+       "gap_median": 0.27237468972463164,
+       "gap_worst": 1.746999862519655
+      }
+     },
+     {
+      "step": 400,
+      "fitted": {
+       "accepted": 16,
+       "contexts": 160,
+       "acceptance": 0.1,
+       "gap_median": 0.18553735635853194,
+       "gap_worst": 1.7458130854102394,
+       "kl_mean": 1.0243004252040724
+      },
+      "deployed": {
+       "accepted": 16,
+       "contexts": 160,
+       "acceptance": 0.1,
+       "gap_median": 0.2748816467707133,
+       "gap_worst": 1.745959617226892
+      }
+     },
+     {
+      "step": 600,
+      "fitted": {
+       "accepted": 16,
+       "contexts": 160,
+       "acceptance": 0.1,
+       "gap_median": 0.16340959934829474,
+       "gap_worst": 1.744700767407166,
+       "kl_mean": 1.043596280391781
+      },
+      "deployed": {
+       "accepted": 16,
+       "contexts": 160,
+       "acceptance": 0.1,
+       "gap_median": 0.2732216171564674,
+       "gap_worst": 1.744766170929406
+      }
+     },
+     {
+      "step": 800,
+      "fitted": {
+       "accepted": 17,
+       "contexts": 160,
+       "acceptance": 0.10625,
+       "gap_median": 0.15913319702080442,
+       "gap_worst": 1.7445438756720975,
+       "kl_mean": 1.0519890820842341
+      },
+      "deployed": {
+       "accepted": 17,
+       "contexts": 160,
+       "acceptance": 0.10625,
+       "gap_median": 0.27207154916683995,
+       "gap_worst": 1.7445869383599635
+      }
+     },
+     {
+      "step": 1000,
+      "fitted": {
+       "accepted": 17,
+       "contexts": 160,
+       "acceptance": 0.10625,
+       "gap_median": 0.15960127627090973,
+       "gap_worst": 1.7445631172784808,
+       "kl_mean": 1.054013453867454
+      },
+      "deployed": {
+       "accepted": 17,
+       "contexts": 160,
+       "acceptance": 0.10625,
+       "gap_median": 0.27283272480912923,
+       "gap_worst": 1.7446025122417155
+      }
+     }
+    ],
+    "work": {
+     "steps": 1000,
+     "gradient_evaluations": 160000,
+     "best_response_passes": 320000,
+     "evaluation_checks": 2880,
+     "seconds": 215.045298747998
+    },
+    "final": {
+     "step": 1000,
+     "fitted": {
+      "accepted": 17,
+      "contexts": 160,
+      "acceptance": 0.10625,
+      "gap_median": 0.15960127627090973,
+      "gap_worst": 1.7445631172784808,
+      "kl_mean": 1.054013453867454
+     },
+     "deployed": {
+      "accepted": 17,
+      "contexts": 160,
+      "acceptance": 0.10625,
+      "gap_median": 0.27283272480912923,
+      "gap_worst": 1.7446025122417155
+     }
+    },
+    "best_step": 800,
+    "heldout_deployed": {
+     "accepted": 1,
+     "contexts": 40,
+     "acceptance": 0.025,
+     "gap_median": 0.3155359009270714,
+     "gap_worst": 2.6551968614283554
+    }
+   }
+  }
+ }
+}
