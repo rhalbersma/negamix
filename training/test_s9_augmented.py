@@ -1,0 +1,196 @@
+# SPDX-License-Identifier: BSL-1.0
+"""S9b tests: the augmented multi-valued frontier game (s9_augmented) and its invariants F68, F71, F72, F73."""
+
+import unittest
+
+import numpy as np
+
+from s9_augmented import (AugmentedGame, AugmentedRules, BaseGame, Frontier, TreeMap, TypeTree, audit_information,
+                          augmented_behaviour, best_response, blueprint, deploy, expected, infosets, kuhn_labels,
+                          matrix_labels, naive_average, normalized, reconstruct, run, sequence_lp)
+
+AFTER_FIRST = {0: lambda pub: len(pub) >= 1, 1: lambda pub: len(pub) >= 2}
+
+
+def instance(name, s, eps, witnesses='complete', leak=None):
+    base = BaseGame(name)
+    o = 1 - s
+    bp = blueprint(base, eps, 0)
+    F = Frontier(base, AFTER_FIRST[s] if name != 'perturbed' else AFTER_FIRST[0])
+    port = F.label_portfolio(s, bp[s], kuhn_labels if name.startswith('kuhn') else matrix_labels)
+    W = F.complete(o) if witnesses == 'complete' else F.single(o, bp[o])
+    rules = AugmentedRules(F, s, port, W, leak=leak)
+    return base, bp, F, rules, AugmentedGame(rules)
+
+
+class InformationTests(unittest.TestCase):
+    def test_f68_keys_and_perfect_recall(self):
+        """The rival's frontier key excludes k, the searcher's excludes j; every new infoset refines only its
+        owner's original information (ImplicitGame itself raises on imperfect recall)."""
+        for name in ('kuhn', 'kuhn13'):
+            base, bp, F, rules, g = instance(name, 0, .03)
+            self.assertEqual(audit_information(g), [])
+            rival_rows = [i for i, (tag, p, _) in g.rows.items() if tag == 'riv']
+            own_rows = [i for i, (tag, p, _) in g.rows.items() if tag == 'own']
+            self.assertTrue(rival_rows and own_rows)
+            for i in rival_rows:                 # every history of a rival frontier infoset, under every k
+                n = len(rules.portfolio[base.info(g.histories[i][0][0], 0)])
+                ks = {k for _, k in g.histories[i]}
+                self.assertEqual(ks, set(range(n)))
+                self.assertEqual(g.rows[i][1], 1)
+            for i in own_rows:                   # the searcher chooses before j exists
+                self.assertEqual(g.rows[i][1], 0)
+                self.assertTrue(all(k is None for _, k in g.histories[i]))
+
+    def test_f68_leaky_variants_fail(self):
+        """Negative controls: putting k, or the searcher's private information, into the rival's key is detected."""
+        for leak in ('k', 'card'):
+            *_, g = instance('kuhn', 0, .03, leak=leak)
+            self.assertTrue(audit_information(g), leak)
+
+    def test_f73_types_include_private_state(self):
+        """Erratum regression: Kuhn rival types are keyed by the card even though the rival has not acted."""
+        for name, n in (('kuhn', 3), ('kuhn13', 13)):
+            base = BaseGame(name)
+            F = Frontier(base, AFTER_FIRST[0])
+            self.assertEqual(len(F.types[1]), 2 * n)           # (card, public 'check' or 'bet')
+            for t, tree in F.types[1].items():
+                self.assertEqual(len({base.info(h, 1)[1] for h in tree.histories}), 1)
+                self.assertEqual(t[1], base.info(tree.histories[0], 1)[1])
+            self.assertEqual(len(F.types[0]), 2 * n)
+
+
+class OracleTests(unittest.TestCase):
+    def test_restricted_optimum_matches_a_lp(self):
+        """V_R* from our LP on the augmented game equals agent A's restricted-frontier LP (s9_lp.Frontier)."""
+        import s9_lp
+        from s9_sequence import SequenceForm
+        for name, s, eps in (('perturbed', 0, .3), ('kuhn', 0, .03), ('kuhn', 1, .03)):
+            for wit in ('{bp}', 'complete'):
+                base, bp, F, rules, g = instance(name, s, eps, wit)
+                M = TreeMap(name, base)
+                sf = SequenceForm(M.tree)
+                rowkey = {r: k for k, r in M.row.items()}
+                bpp = sf.uniform_policy()
+                for st in bp:
+                    for k, b in st.items():
+                        bpp[M.row[k], :len(b)] = b
+                Lf = 2 if (s == 1 and name != 'perturbed') else 1
+                key = lambda p, i: rowkey[i][1][0][:Lf] if len(rowkey[i][1][0]) >= Lf else None
+                labels = (lambda i: kuhn_labels(rowkey[i])) if name.startswith('kuhn') else \
+                    (lambda i: matrix_labels(rowkey[i]))
+                A = s9_lp.Frontier(sf, s, key, labels)
+                own = A.plan_sets(s, A.biased(s, bpp))
+                Wa = A.plan_sets(1 - s, [bpp]) if wit == '{bp}' else None
+                self.assertAlmostEqual(sequence_lp(BaseGame(rules), s)['value'], A.solve(bpp, Wa, own).fun,
+                                       delta=1e-9)
+
+    def test_blueprint_definition(self):
+        """Blueprints reproduce the C5 definition's E_bp (C5 c5_proc A, 4 decimals)."""
+        for name, s, eps, target in (('perturbed', 0, .3, -.4440), ('kuhn', 0, .03, .0670), ('kuhn', 1, .03, -.0323),
+                                     ('kuhn13', 0, .03, .0711), ('kuhn13', 1, .3, .0492)):
+            base = BaseGame(name)
+            bp = blueprint(base, eps, 0)
+            self.assertAlmostEqual(best_response(base, bp[s], 1 - s)[0], target, delta=5e-5)
+
+    def test_own_best_response_matches_repository(self):
+        rng = np.random.default_rng(3)
+        for name in ('perturbed', 'kuhn', 'kuhn13'):
+            base = BaseGame(name)
+            M = TreeMap(name, base)
+            strat = {k: rng.dirichlet(np.ones(v['n'])) for k, v in infosets(base).items()}
+            ours = [best_response(base, strat, p)[0] for p in (0, 1)]
+            np.testing.assert_allclose(ours, M.best_responses(strat), atol=1e-12)
+
+
+class SolverTests(unittest.TestCase):
+    def test_pdcfr_parity_rps_star(self):
+        """F69 on RPS*: PDCFR+ average R - V_R* <= 1e-4 within 1000 iterations (here already at 100)."""
+        for wit in ('{bp}', 'complete'):
+            base, bp, F, rules, g = instance('perturbed', 0, .3, wit)
+            VR = sequence_lp(BaseGame(rules), 0)['value']
+            state = run(g, 'pdcfr+', 100)
+            R = g.best_responses(normalized(state[2], g.counts))[1]
+            self.assertLessEqual(R - VR, 1e-4)
+            self.assertGreaterEqual(R - VR, -1e-12)
+
+    def test_f71_reconstruction_equals_mixture(self):
+        """KP3 s=0 with the 4-member portfolio and complete witnesses: the reconstructed original-game strategy's
+        exact E equals the restricted best response R (the mixture's value against an exact rival), and its value
+        against 20 random rivals equals the augmented-game mixture value."""
+        base, bp, F, rules, g = instance('kuhn', 0, .03)
+        state = run(g, 'pdcfr+', 50)
+        avg = normalized(state[2], g.counts)
+        aug = augmented_behaviour(g, avg, 0)
+        x, completed = deploy(rules, aug, bp[0])
+        self.assertAlmostEqual(best_response(base, x, 1)[0], g.best_responses(avg)[1], delta=1e-12)
+        rng = np.random.default_rng(0)
+        for _ in range(20):
+            y = {k: rng.dirichlet(np.ones(v['n'])) for k, v in infosets(base).items() if k[0] == 1}
+            v_dep = expected(base, {**x, **y})
+            v_mix = _mixture_value(base, F, rules, aug, y)
+            self.assertAlmostEqual(v_dep, v_mix, delta=1e-12)
+
+    def test_f71_naive_counterexample(self):
+        """Plan 1 = (a, then c), plan 2 = b: mixture 0.75; realization weighting 0.75; naive averaging 0.50.
+        Shared support (P(a) = 0.9 / 0.1): 0.70 against 0.50."""
+        I1, I2 = (0, 'I1'), (0, 'I2')
+        tree = TypeTree('J', infos={I1: dict(n=2, parent=None), I2: dict(n=2, parent=(I1, 0))})
+
+        def value(b):          # a -> (c: 1, d: 0); b -> 0.5
+            return b[I1][0] * b[I2][0] + b[I1][1] * .5
+        for p1, p2, mix in (((1., 1.), (0., 0.), .75), ((.9, 1.), (.1, 0.), .70)):
+            plans = [{I1: np.array([p1[0], 1 - p1[0]]), I2: np.array([p1[1], 1 - p1[1]])},
+                     {I1: np.array([p2[0], 1 - p2[0]]), I2: np.array([p2[1], 1 - p2[1]])}]
+            self.assertAlmostEqual(.5 * value(plans[0]) + .5 * value(plans[1]), mix, delta=1e-12)
+            rw, _ = reconstruct(tree, plans, [.5, .5])
+            self.assertAlmostEqual(value(rw), mix, delta=1e-12)
+            self.assertAlmostEqual(value(naive_average(tree, plans, [.5, .5])), .5, delta=1e-12)
+
+    def test_f72_zero_reach_completion(self):
+        """Zero-reach descendants: the completion is recorded and does not change any value."""
+        I1, I2 = (0, 'I1'), (0, 'I2')
+        tree = TypeTree('J', infos={I1: dict(n=2, parent=None), I2: dict(n=2, parent=(I1, 0))})
+        plans = [{I1: np.array([0., 1.]), I2: np.array([1., 0.])}, {I1: np.array([0., 1.])}]
+        a, comp_a = reconstruct(tree, plans, [.5, .5], fallback={I2: np.array([.3, .7])})
+        b, comp_b = reconstruct(tree, plans, [.5, .5])
+        self.assertEqual(comp_a, [I2])
+        self.assertEqual(comp_b, [I2])
+        np.testing.assert_allclose(a[I2], [.3, .7])
+        np.testing.assert_allclose(a[I1], b[I1])
+        for b_ in (a, b):
+            self.assertAlmostEqual(b_[I1][0] * b_[I2][0] + b_[I1][1] * .5, .5, delta=1e-15)
+
+
+def _mixture_value(base, F, rules, aug, y):
+    """Mixture value against the rival behaviour y: prefix from aug; at each searcher frontier type, member k with
+    probability lambda_k, each member played with its identity kept (one expected-value pass per member)."""
+    s = rules.s
+    prefix = {k: np.asarray(aug[('pre', k[1])], float) for k in F.prefix[s]}
+
+    def visit(h):
+        if F.at(h):
+            t = base.info(h, s)
+            plans = rules.portfolio[t]
+            lam = aug.get(('own', t), np.ones(1)) if len(plans) > 1 else np.ones(1)
+            return sum(l * expected(base, {**y, **_rest(F, s, t), **plans[k]}, h)
+                       for k, l in enumerate(lam) if l > 0)
+        a_ = base.actor(h)
+        if a_ == -1:
+            return base.payoff(h)
+        v = 0.
+        for a, (w, c) in enumerate(base.edges(h)):
+            pr = w if a_ == -2 else (prefix if a_ == s else y)[(a_, base.info(h, a_))][a]
+            if pr > 0:
+                v += pr * visit(c)
+        return v
+    return visit(base.root())
+
+
+def _rest(F, s, t):
+    """Uniform rows for type t's infosets a member does not define (they are unreached under that member)."""
+    return {k: np.full(v['n'], 1. / v['n']) for k, v in F.types[s][t].infos.items()}
+
+
+if __name__ == '__main__':
+    unittest.main()

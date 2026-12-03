@@ -9,7 +9,7 @@ from cfr_optimizer import SCHEDULES, advance
 from four_quadrant_cfr import initial
 from generic_neural_tree import best_responses, policy
 from s9_procedural import (CHANCE, TERMINAL, Index, RulesGame, Solver, best_response, expected_value, nashconv,
-                           native_exploit, tree_rows)
+                           tree_rows)
 
 GAMES = ('pennies', 'rps', 'perturbed', 'kuhn', 'kuhn13')
 VALUES = {'pennies': 0., 'rps': 0., 'perturbed': .5, 'kuhn': -1 / 18, 'kuhn13': -5 / 78}
@@ -50,7 +50,7 @@ class ProceduralTests(unittest.TestCase):
                 np.testing.assert_allclose(s.average()[ix.rows[(0, (), None)]], [1 / 7, 3 / 7, 3 / 7], atol=1e-6)
 
     def test_exploitability_evaluators_agree(self):
-        """Our depth-first best response, the repository's array best response and native `exploit`."""
+        """Our depth-first best response and the repository's array best response (no native module on this base)."""
         rng = np.random.default_rng(7)
         for name in GAMES:
             game = RulesGame(name)
@@ -61,12 +61,10 @@ class ProceduralTests(unittest.TestCase):
                 nc, seats = nashconv(game, ix, p)
                 ref = best_responses(np.ascontiguousarray(p[perm]), tree.data)
                 np.testing.assert_allclose(seats, ref, atol=1e-12)
-                if name.startswith('kuhn'):
-                    self.assertAlmostEqual(native_exploit(name, ix, p), nc / 2, delta=1e-12)
         ix = Index(RulesGame('kuhn'))
-        self.assertAlmostEqual(native_exploit('kuhn', ix, ix.uniform()), 0.458333333333333, delta=1e-12)
+        self.assertAlmostEqual(nashconv(RulesGame('kuhn'), ix, ix.uniform())[0] / 2, 0.458333333333333, delta=1e-12)
         ix = Index(RulesGame('kuhn13'))
-        self.assertAlmostEqual(native_exploit('kuhn13', ix, ix.uniform()), 0.413461538461538, delta=1e-12)
+        self.assertAlmostEqual(nashconv(RulesGame('kuhn13'), ix, ix.uniform())[0] / 2, 0.413461538461538, delta=1e-12)
 
     def test_frozen_information_sets(self):
         """Freeze all of player 0 in KP3: player 1's average becomes a best response; frozen rows never move."""
