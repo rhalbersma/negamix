@@ -64,7 +64,7 @@ def teacher(root, game):
     return data['state'], data['progress'].get('rounds', data['progress'].get('iteration', 0)), path.relative_to(root)
 
 
-def execute(root, output, game, seed, formulation, arm, fits):
+def execute(root, output, game, seed, formulation, arm, fits, through='E'):
     path = output/game/f'{formulation}-{arm}'/str(seed)
     path.mkdir(parents=True, exist_ok=True)
     metadata = dict(game=game, seed=seed, formulation=formulation, arm=arm, fits_per_phase=fits,
@@ -74,7 +74,7 @@ def execute(root, output, game, seed, formulation, arm, fits):
     if metadata_path.exists() and metadata_path.read_text() != encoded:
         raise ValueError(f'configuration differs for {path}')
     metadata_path.write_text(encoded)
-    if (path/'E'/f'{fits:05d}.pt.gz').exists():
+    if (path/through/f'{fits:05d}.pt.gz').exists():
         return
     eps = 2.324e-4
     cfg = Experiment(game, seed, 'sparse', 128, adam='persistent')
@@ -84,7 +84,7 @@ def execute(root, output, game, seed, formulation, arm, fits):
     cold = tuple(x.copy() for x in run.state)
     frozen, teacher_rounds, teacher_id = teacher(root, game)
     run.fitter = StudyFitter(run.game, run.playing, run.setup, FORMULATIONS[formulation], arm)
-    for phase in PHASES:
+    for phase in PHASES[:PHASES.index(through) + 1]:
         stage = path/phase
         stage.mkdir(exist_ok=True)
         existing = sorted(stage.glob('*.pt.gz'))
@@ -131,6 +131,7 @@ def main():
     parser.add_argument('--formulation', choices=FORMULATIONS, nargs='+', default=('negamix', 'sog'))
     parser.add_argument('--arm', choices=WEIGHTS, nargs='+', default=tuple(WEIGHTS))
     parser.add_argument('--fits', type=int, default=1, help='Fits per phase, fixed for each run directory')
+    parser.add_argument('--through', choices=tuple(PHASES), default='E')
     args = parser.parse_args()
     if args.fits < 1:
         parser.error('--fits must be positive')
@@ -138,7 +139,7 @@ def main():
     for game in args.game:
         for formulation in args.formulation:
             for arm in args.arm:
-                execute(args.root, args.output, game, args.seed, formulation, arm, args.fits)
+                execute(args.root, args.output, game, args.seed, formulation, arm, args.fits, args.through)
 
 
 if __name__ == '__main__':
