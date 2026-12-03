@@ -11,3 +11,7 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   The guards are B, BH, CB and M. The error models are none, iid, biased, adversarial,
   targeted and reverse.
 * `c4/sweep.sh`: regenerates `c4/sweep.jsonl`. `c4/sweep_table.md` is the derived table.
+* `c5/c5_shift.py`: endogenous belief shift (see `docs/c5-endogenous-shift.md`). It contains
+  the Lemma 1 audit, the zero-reach entry-deterrence counterexample, the interior Lipschitz
+  amplification example and the typed-robust control. Standalone numpy; run
+  `python3 research/c_series/c5/c5_shift.py`.
