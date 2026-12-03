@@ -58,7 +58,7 @@ class Contract(unittest.TestCase):
     def test_refusals_write_no_result(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = Path(tmp)/'result.json'
-            for kw, message in ((dict(game='lp13'), 'no native rules'), (dict(game='mia'), 'no native rules'),
+            for kw, message in ((dict(game='lp13'), 'integration-dependent'), (dict(game='mia'), 'no native rules'),
                                 (dict(revision='0'*40), 'pins engine'), (dict(extra=1), 'plan keys')):
                 path, _ = plan(tmp, **kw)
                 with self.assertRaisesRegex(driver.Refusal, message):
@@ -180,3 +180,93 @@ class Controller(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+LP13_CHECKPOINT = '''
+import sys, gzip, torch
+from dataclasses import asdict
+sys.path.insert(0, sys.argv[1])
+from closed_loop_cfr import Experiment
+from nnue_loop import NNUELoop, Setup
+run = NNUELoop(Experiment(game='lp13', seed=0, mode='sparse', steps=128, batch=17, topology='materialized',
+                          adam='persistent'), Setup(phase='E', recipe='equal'))
+run.playing.initialize(7)
+with gzip.open(sys.argv[2], 'wb') as s:
+    torch.save(dict(cfg=asdict(run.cfg), setup=asdict(run.setup), state=run.state, playing=run.playing.state_dict(),
+                    progress=dict(rounds=0)), s)
+'''
+
+
+class Decisions(unittest.TestCase):
+    def test_resolve_mode_separates_per_decision_and_cumulative_work(self):
+        os.environ.setdefault('NEGAMIX_CONTROLLER_ROOT', str(ROOT))
+        with tempfile.TemporaryDirectory() as tmp:
+            path, p = plan(tmp)
+            config = Path(tmp)/'config.json'
+            config.write_text(json.dumps(dict(contract=dict(decision_mode='resolve'))))
+            os.environ['NEGAMIX_S0_CONFIG'] = str(config)
+            try:
+                result = driver.run(path, Path(tmp)/'result.json')
+            finally:
+                del os.environ['NEGAMIX_S0_CONFIG']
+        self.assertEqual(result['contract']['decision_mode'], 'resolve')
+        self.assertTrue(result['contract']['provisional'])
+        for rows in result['trials'].values():
+            for r in rows:
+                self.assertGreater(r['invocations'], 1)
+                self.assertLessEqual(r['move_ns'], r['row_ns'])
+                self.assertGreaterEqual(r['move_ns'], r['root_ns'])
+                self.assertEqual(sum(r['decision_status'].values()), r['invocations'] - 1)
+            self.assertEqual(rows[-1]['cumulative_ns'], sum(r['row_ns'] for r in rows))
+
+    def test_extension_games_need_an_extension_pin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = plan(tmp, game='lp13')
+            with self.assertRaisesRegex(driver.Refusal, 'integration-dependent'):
+                driver.run(path, Path(tmp)/'result.json')
+
+    def test_blocked_refusal_mapping_is_opt_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, p = plan(tmp, game='mia')
+            result = Path(tmp)/'result.json'
+            self.assertEqual(driver.main([str(path), str(result)]), 3)
+            self.assertFalse(result.exists())
+            config = Path(tmp)/'config.json'
+            config.write_text(json.dumps(dict(contract=dict(on_refusal='blocked'))))
+            os.environ['NEGAMIX_S0_CONFIG'] = str(config)
+            try:
+                self.assertEqual(driver.main([str(path), str(result)]), 0)
+            finally:
+                del os.environ['NEGAMIX_S0_CONFIG']
+            report = json.loads(result.read_text())
+            self.assertEqual((report['backend'], report['status'], report['request_id']),
+                             ('none', 'Blocked', driver.identifier(p)))
+
+
+@unittest.skipUnless(CONTROLLER, 'needs the controller checkout (LP13 chart and checkpoint format)')
+class ExtensionGame(unittest.TestCase):
+    def test_lp13_runs_through_the_extension_engine(self):
+        head = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], capture_output=True, text=True,
+                              check=True).stdout.strip()
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)/'ws'
+            (ws/'ck').mkdir(parents=True)
+            subprocess.run([sys.executable, '-I', '-c', LP13_CHECKPOINT, str(Path(CONTROLLER)/'training'),
+                            str(ws/'ck'/'lp13.pt.gz')], check=True, capture_output=True)
+            h = hashlib.sha256((ws/'ck'/'lp13.pt.gz').read_bytes()).hexdigest()
+            p = dict(game='lp13', parent='0'*64, target=1., s8_revision=head, workspace=str(ws), seats=2,
+                     seeds=[0, 42], window=1, checkpoints={s: dict(path='ck/lp13.pt.gz', sha256=h) for s in ('0', '42')})
+            (Path(tmp)/'plan.json').write_text(json.dumps(p))
+            try:
+                result = driver.run(Path(tmp)/'plan.json', Path(tmp)/'result.json')
+            except driver.Refusal as error:
+                if 'differ from' in str(error):
+                    self.skipTest(f'working tree is not at a committed extension revision: {error}')
+                raise
+        self.assertEqual(result['engine']['search_module'], 'negamix_search_ext')
+        self.assertEqual(result['engine']['extension']['core_cpp_tree'],
+                         subprocess.run(['git', '-C', str(ROOT), 'rev-parse', f'{driver.ENGINE_REF}:cpp'],
+                                        capture_output=True, text=True).stdout.strip())
+        for k in ('policy_max_abs', 'value_max_abs', 'incremental_accumulator_max_abs'):
+            self.assertLessEqual(result['parity'][k], 1e-8)
+        self.assertEqual(len(result['trials']['0']), 2)

@@ -341,6 +341,54 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 
 **Mia** is a DAG of parameterized turns, not a single named game, so it is searched through the turn graph (section 11), not through `game_named`.
 
+## 10. Per-public-decision re-search with explicit ranges (`training/decision_search.py`)
+
+**A search invocation at a public decision state o** is an exact, budgeted corrective search of o's continuation at explicit entry ranges (x0, x1), the S1 boundary contract:
+- If a network is given, its candidate is tried first. It is accepted only if its exact conditional saddle gap is ≤ τ; a rejection counts as an intervention.
+- Otherwise the fixed-rule nested PDCFR+ solve runs: checks every `check` iterations, at most `iterations`, ending satisfied or exhausted (S5-0 semantics).
+- Each invocation is timed and its work counted on its own.
+
+**Deployment.** `DecisionSearch.deploy(prefix_profile)` keeps the prefix rows and runs one invocation per frontier public decision at the ranges the prefix induces there. Those ranges come from the engine's fixed-profile boundary evaluation (no solves).
+
+**What is not claimed.**
+- Re-solving at induced ranges without a gadget is not safe in the subgame-solving sense, and no safety is claimed.
+- Each continuation carries its exact gap, and the deployed profile's exploitability is computed exactly.
+
+**Tests** (`training/test_decision_search.py`, 2.7 s):
+- **Ranges.** The ranges an invocation receives equal an independent product of the profile's public action probabilities (Kuhn13, Leduc, LP13 through the extension binding) and the engine's boundary ranges, to 1e-14. LD6's private channels refine along a path, so LD6 is checked against the engine only.
+- **Deployed continuations.** Every deployed continuation's recorded gap equals an independent exact re-check, and its status follows from that gap and τ alone. Prefix rows are untouched.
+- **Network candidates.** A candidate is used only if its exact gap is ≤ τ (Kuhn, q3 network).
+
+## 11. S0 driver: extension engine, isolated contract questions, budget and provenance
+
+**Extension games (LP13).**
+- The driver runs LP13 through `negamix_search_ext`.
+- The plan must pin an **extension revision**: a commit whose `cpp/` tree is 78c19ed's and whose `cpp-ext/` tree is the checkout's (`extension_pin`).
+- A plan pinning only the core (`S8_REF` = 78c19ed) is refused as *integration-dependent* (question 7: #105 has no per-game engine pin yet).
+- LP13's chart comes from the checkpoint export (`ExportChart`), because this repository's training code has no LP13 chart. The native engine's information sets, action counts and seats must equal it (`native_identity`, applied to every game).
+- **Smoke run only, not a calibration.** A random-weight LP13 checkpoint written with the controller's code runs end to end: parity ≤ 1e-8, two rows per seed, `engine.search_module = negamix_search_ext`, core tree recorded.
+
+**Contract questions isolated** (`CONTRACT`; overridable under `"contract"` in `NEGAMIX_S0_CONFIG`; RESULT `contract` records the values used, `provisional: true`):
+
+| Question (#105) | Setting | Provisional default | Alternative implemented |
+| --- | --- | --- | --- |
+| 1 refusal mapping | `on_refusal` | `exit` (no RESULT, exit 3) | `blocked`: a RESULT with the plan's `request_id`, `backend: none`, `status: Blocked` and the reason, which `search_stage` turns into Blocked (tested) |
+| 2 warm-up and decision semantics | `warmup_rows`, `decision_mode` | one window; `root` | any row count; `resolve` (one invocation per frontier public decision) |
+| 3 who declares the budget | `budget_declared_by`, per-game `move_budget_ns` | driver configuration | any configured value |
+| 7 per-game engine pin | `extension_pin` | the plan must pin an extension revision for extension games | none (no guessing) |
+
+**Budget per public decision versus cumulative work** (every row):
+- `move_ns` is the longest single invocation of the row: the root invocation, or, in resolve mode, any decision invocation. The per-decision budget applies to it.
+- `root_ns`, `row_ns` (all invocations), `invocations` and `decision_status` (satisfied, exhausted, unreached) are recorded alongside.
+- `cumulative_ns` and `cumulative_*` (expansions, histories, regret updates, network evaluations, interventions) accumulate over the rows.
+
+**Provenance.**
+- RESULT `engine` records:
+  - the core pin: HEAD, `78c19ed:cpp` tree, pinned module path and sha256;
+  - for extension games, the extension revision, its `cpp/` and `cpp-ext/` trees, version and module sha256;
+  - the search module actually used.
+- RESULT `inference` records the backend actually used (`IncrementalNNUE`, NumPy float64; `native_cpp: false`).
+
 ## Transport parity is not convergence
 
 - **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
@@ -384,13 +432,13 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 
 | # | Dependency | Needed for | Status |
 | --- | --- | --- | --- |
-| 1 | **Per-public-decision search invocation:** a depth-limited search rooted at any public decision with explicit entry ranges (window plus recursive correction, S8a), replacing "root invocation serves every decision" | per-decision budgets applied to every decision actually played; depth-first negamax re-search in play | prototype only (`WindowSolver`, S7d, at 78c19ed); not wired into the driver |
+| 1 | **Per-public-decision search invocation:** a search rooted at any public decision with explicit entry ranges | per-decision budgets applied to every decision actually played | implemented and verified (section 10); in the driver behind `decision_mode` (integration-dependent: question 2); depth-limited windows inside an invocation: S7d prototype only |
 | 2 | **Native C++ NNUE inference** with incremental accumulators | native performance comparisons (`move_ns`, `nnue_evaluations` cost); not needed for correctness | not started (NumPy path verified) |
 | 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget; the current values are fixed configuration | not started |
 | 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | not started |
 | 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |
 | 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | done: LP13 (section 7) and Mia turn rules with exact DAG backward induction (section 8), both with the new pin |
-| 7 | **Search binding for extension games** (LP13, Mia): either an extension search module or registry-based dispatch in a new engine revision, plus an S0 driver that accepts the new pin | S0 for LP13 and Mia | LP13: implemented and verified (section 9); driver support follows; Mia through the turn graph |
+| 7 | **Search binding for extension games** (LP13, Mia) and driver support | S0 for LP13 and Mia | LP13: implemented and verified (sections 9 and 11); the driver runs it given an extension pin (integration-dependent: question 7); Mia through the turn graph (pending) |
 | 8 | **Mia network adapter:** export and parity for the controller's Mia NNUE stack (`mia_nnue*`), which does not use the NegamixNNUE chart format, and a DAG-aware search (turn states with scalar continuations) | S0 for Mia | not started |
 
 ## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)

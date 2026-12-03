@@ -32,6 +32,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import resource
 import subprocess
 import sys
@@ -45,7 +46,18 @@ ROOT = Path(__file__).resolve().parent.parent
 ENGINE_REF = '78c19ed08e9e5faee0ca6f3327a6c627feba3941'
 ENGINE_PATHS = ('cpp', 'training/native_search.py', 'training/neural_boundary.py', 'training/negamix_nnue.py',
                 'training/nnue_loop.py', 'training/closed_loop_cfr.py', 'training/generic_leduc_games.py')
-NATIVE = {'kuhn': 'kuhn', 'kuhn13': 'kuhn13', 'lp3': 'leduc', 'ld6': 'ld6'}
+NATIVE = {'kuhn': 'kuhn', 'kuhn13': 'kuhn13', 'lp3': 'leduc', 'ld6': 'ld6', 'lp13': 'lp13'}
+EXTENSION_GAMES = {'lp13'}              # rules in cpp-ext, searched through negamix_search_ext (extension pin)
+# Answers pending from #105 are isolated here, each with an explicit provisional default (NEGAMIX_S0_CONFIG may set
+# them under "contract"); RESULT records the values used and that they are provisional.
+CONTRACT = dict(
+    on_refusal='exit',            # question 1: 'exit' (no RESULT, nonzero exit) | 'blocked' (RESULT, backend 'none')
+    warmup_rows=None,             # question 2: rows before the window; None = one window
+    decision_mode='root',         # question 2: 'root' (one invocation serves every decision) | 'resolve' (one per
+                                  #   frontier public decision, explicit ranges)
+    budget_declared_by='driver configuration',   # question 3
+    extension_pin='plan',         # question 7: the plan must pin an extension revision for extension games
+)
 PLAN_KEYS = {'game', 'parent', 'target', 's8_revision', 'workspace', 'seats', 'seeds', 'window', 'checkpoints'}
 # Search configuration per native game (declared before any run; overridable with NEGAMIX_S0_CONFIG=<json file>).
 DEFAULTS = {
@@ -53,11 +65,12 @@ DEFAULTS = {
     'kuhn13': dict(horizon='d1', iterations=256, check=16, rounds_per_row=8, warmup_rows=None, move_budget_ns=2e10),
     'leduc': dict(horizon='round', iterations=256, check=16, rounds_per_row=32, warmup_rows=None, move_budget_ns=6e10),
     'ld6': dict(horizon='d2', iterations=32, check=4, rounds_per_row=1, warmup_rows=None, move_budget_ns=6e11),
+    'lp13': dict(horizon='round', iterations=256, check=16, rounds_per_row=8, warmup_rows=None, move_budget_ns=6e11),
 }
 TAU = 1e-2
 PARITY_LIMIT = 1e-8
 BUDGET_UNIT = 'one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)'
-INFERENCE = dict(path='numpy-float64-incremental', native_cpp=False,
+INFERENCE = dict(path='numpy-float64-incremental', native_cpp=False, backend='IncrementalNNUE (NumPy, float64)',
                  verified_against="the controller's PyTorch full recompute (parity block)",
                  valid_for='correctness certification; native performance comparisons require native C++ inference')
 
@@ -164,6 +177,69 @@ def engine_pin(root=ROOT):
         raise Refusal('the native extension is older than the engine sources: rebuild cpp/')
     return ns, dict(head=head, engine_ref=ENGINE_REF, cpp_tree=tree, extension=str(ns.__file__),
                     extension_sha256=digest(ns.__file__))
+
+
+def extension_pin(revision, root=ROOT):
+    """The extension engine for EXTENSION_GAMES: `revision` must be a commit whose cpp/ tree is ENGINE_REF's (the
+    pinned core) and whose cpp-ext/ tree is this checkout's (clean); the built negamix_search_ext must be newer than
+    the extension sources and the pinned binding it is generated from."""
+    git = ['git', '-C', str(root)]
+    try:
+        tree = lambda ref, path: subprocess.run(git + ['rev-parse', f'{ref}:{path}'], capture_output=True, text=True,
+                                                check=True).stdout.strip()
+        core, ext = tree(revision, 'cpp'), tree(revision, 'cpp-ext')
+        dirty = subprocess.run(git + ['diff', '--name-only', revision, '--', 'cpp', 'cpp-ext'], capture_output=True,
+                               text=True, check=True).stdout.split()
+        untracked = subprocess.run(git + ['ls-files', '--others', '--exclude-standard', '--', 'cpp', 'cpp-ext'],
+                                   capture_output=True, text=True, check=True).stdout.split()
+        sources = subprocess.run(git + ['ls-files', '--', 'cpp-ext', 'cpp/python/search_module.cpp', 'cpp/include'],
+                                 capture_output=True, text=True, check=True).stdout.split()
+        commit = subprocess.run(git + ['rev-parse', f'{revision}^{{commit}}'], capture_output=True, text=True,
+                                check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise Refusal(f'extension pin {revision} cannot be verified: {error}') from error
+    if core != tree(ENGINE_REF, 'cpp'):
+        raise Refusal(f'revision {revision} does not carry the pinned core {ENGINE_REF[:7]}')
+    if dirty or untracked:
+        raise Refusal(f'engine or extension files differ from {revision}: {sorted(dirty + untracked)}')
+    sys.path.insert(0, str(root/'cpp-ext'/'build'))
+    import negamix_search_ext
+    built = Path(negamix_search_ext.__file__).stat().st_mtime
+    if built < max((root/p).stat().st_mtime for p in sources if (root/p).is_file()):
+        raise Refusal('the extension search module is older than its sources: rebuild cpp-ext/')
+    version = re.search(r'project\(negamix_ext VERSION ([0-9.]+)', (root/'cpp-ext'/'CMakeLists.txt').read_text()).group(1)
+    return negamix_search_ext, dict(revision=commit, core_cpp_tree=core, extension_tree=ext, extension_version=version,
+                                    module=str(negamix_search_ext.__file__),
+                                    module_sha256=digest(negamix_search_ext.__file__))
+
+
+class ExportChart:
+    """The chart attributes the engine's evaluator reads, from an export (games without a chart in this repository's
+    training code, e.g. LP13); identity with the native engine is checked separately (`native_identity`)."""
+
+    def __init__(self, export):
+        meta = json.loads(str(export['meta']))
+        for key in ('row_obs', 'row_rank', 'seat', 'parent', 'depth', 'legal', 'chance'):
+            setattr(self, key, export[key])
+        self.scale = float(meta['scale'])
+        self.channels, self.width = int(meta['types']), int(meta['actions'])
+        self.levels = [np.flatnonzero(self.depth == d) for d in range(int(self.depth.max()) + 1)]
+        self.game = type('Tree', (), {'counts': export['counts']})()
+        self.independent_chance = bool(meta['independent_chance'])
+        if 'chance_factors_0' in export.files:
+            self.chance_factors = (export['chance_factors_0'], export['chance_factors_1'])
+
+
+def native_identity(module, native, export):
+    """The native engine's information sets (public state, channel), action counts and seats equal the checkpoint
+    chart's rows."""
+    info = module.game_info(native)
+    groups = np.asarray(info['groups'])
+    same = (np.array_equal(groups[:, 0], export['row_obs']) and np.array_equal(groups[:, 1], export['row_rank'])
+            and np.array_equal(np.asarray(info['counts']), export['counts'])
+            and np.array_equal(np.asarray(info['seats']), export['seat'][export['row_obs']]))
+    if not same:
+        raise Refusal('the native engine information sets differ from the checkpoint chart')
 
 
 # --------------------------------------------------------------------------------------------- inference
@@ -280,7 +356,7 @@ def parity(model, export):
 
 
 # --------------------------------------------------------------------------------------------- engine network
-def engine_network(export, native):
+def engine_network(export, native, module=None):
     """FrozenNetwork (the engine's S6 evaluator) on this repository's chart for `native`, with the checkpoint's
     weights and IncrementalNNUE as its forward; refuses unless the chart equals the checkpoint's."""
     import torch
@@ -293,15 +369,21 @@ def engine_network(export, native):
     cfg = {f.name: meta['cfg'][f.name] for f in fields(Experiment) if f.name in meta['cfg']}
     cfg['game'] = native
     setup = {f.name: meta['setup'][f.name] for f in fields(Setup) if f.name in meta['setup']}
-    game = NNUELoop(Experiment(**cfg), Setup(**setup)).game
-    checks = dict(row_obs=game.row_obs, row_rank=game.row_rank, seat=game.seat, parent=game.parent, depth=game.depth,
+    if module is not None:
+        native_identity(module, native, export)
+    if native in EXTENSION_GAMES:
+        game = ExportChart(export)
+    else:
+        game = NNUELoop(Experiment(**cfg), Setup(**setup)).game
+    checks = {} if native in EXTENSION_GAMES else dict(row_obs=game.row_obs, row_rank=game.row_rank, seat=game.seat, parent=game.parent, depth=game.depth,
                   legal=game.legal, chance=game.chance, counts=np.asarray(game.game.counts),
                   feature_indices=game.features.indices.numpy(), feature_offsets=game.features.offsets.numpy())
     for key, value in checks.items():
         ref = export[key]
         if np.shape(value) != ref.shape or not np.array_equal(np.asarray(value), ref):
             raise Refusal(f'chart field {key} differs between the engine and the checkpoint')
-    if float(game.scale) != meta['scale'] or len(game.features.vocabulary) != int(export['vocabulary']):
+    if native not in EXTENSION_GAMES and (float(game.scale) != meta['scale']
+                                          or len(game.features.vocabulary) != int(export['vocabulary'])):
         raise Refusal('chart scale or feature vocabulary differs')
     model = IncrementalNNUE(export)
 
@@ -352,49 +434,75 @@ COUNTERS = ('histories', 'nested_histories', 'provisional_histories', 'continuat
             'nested_rows_updated', 'boundary_requests', 'neural_candidates', 'neural_accepted')
 
 
-def trial(ns, native, net, conf, rows):
+def trial(ns, native, net, conf, rows, mode='root'):
+    """Rows of one seed. A row is one search invocation at the root public decision (`rounds_per_row` outer rounds
+    and the deployment); in 'resolve' mode the deployment adds one invocation per frontier public decision at the
+    ranges the root's prefix induces (decision_search.DecisionSearch, network candidate first, exact acceptance).
+    move_ns is the longest single invocation of the row (the per-decision budget applies to it); cumulative_* keys
+    add up all work so far."""
     from neural_boundary import Provider
     adaptive = dict(rule=0, low=conf['check'], check=conf['check'], tolerance=TAU, commitments=True, neural=True,
                     forget=True)
     search = ns.Search(native, 'materialized', conf['horizon'], 'nested', nested_iterations=conf['iterations'],
                        adaptive=adaptive)
     search.set_neural(Provider(net, search))
+    decisions = None
+    if mode == 'resolve':
+        from decision_search import DecisionSearch
+        decisions = DecisionSearch(ns, native, conf['horizon'], TAU, conf['iterations'], conf['check'], network=net)
+    elif mode != 'root':
+        raise Refusal(f'unknown decision mode {mode}')
     before = {k: 0 for k in COUNTERS}
     evaluated = 0
     total_ns = 0
     cumulative = dict(public_expansions=0, private_histories=0, regret_updates=0, nnue_evaluations=0, interventions=0)
-    decisions = public_decisions(ns, native)
+    served = public_decisions(ns, native)
     out = []
     for fit in range(1, rows + 1):
-        # one search invocation at the root public decision: its rounds and the deployment of the full profile
         t0 = time.perf_counter_ns()
         search.advance(conf['rounds_per_row'])
         profile = search.stitch_accumulated()
-        move_ns = time.perf_counter_ns() - t0
-        total_ns += move_ns
+        root_ns = time.perf_counter_ns() - t0
         w = search.work()
         d = {k: w[k] - before[k] for k in COUNTERS}
         before = {k: w[k] for k in COUNTERS}
+        nnue = net.states_evaluated - evaluated
+        extra = dict(histories=0, interventions=0, nnue=0)
+        invocation_ns = [root_ns]
+        statuses = {}
+        if decisions is not None:
+            nnue0 = net.states_evaluated
+            profile, records = decisions.deploy(profile)
+            for r in records:
+                invocation_ns.append(r['ns'])
+                extra['histories'] += r['histories']
+                extra['interventions'] += r['intervention']
+                statuses[r['status']] = statuses.get(r['status'], 0) + 1
+            extra['nnue'] = net.states_evaluated - nnue0
+            nnue = net.states_evaluated - evaluated
+        evaluated = net.states_evaluated
+        row_ns = sum(invocation_ns)
+        total_ns += row_ns
         mem = search.memory()
         persistent = mem['strategic'] + mem['continuation_average'] + mem['blueprint'] + mem['replay_log']
         row = dict(
             fit=fit, rounds=fit*conf['rounds_per_row'], exact_deployed=float(ns.exploit(native, profile)),
-            move_ns=int(move_ns),
-            public_expansions=int(d['boundary_requests']),
+            move_ns=int(max(invocation_ns)),
+            public_expansions=int(d['boundary_requests'] + len(invocation_ns) - 1),
             private_histories=int(d['histories'] + d['nested_histories'] + d['provisional_histories']
-                                  + d['continuation_histories']),
+                                  + d['continuation_histories'] + extra['histories']),
             regret_updates=int(d['rows_updated'] + d['nested_rows_updated']),
-            nnue_evaluations=int(net.states_evaluated - evaluated),
+            nnue_evaluations=int(nnue),
             peak_bytes=int(sum(mem.values()) + net.parameter_bytes() + net.workspace_bytes(max(net.max_states, 1))),
             persistent_bytes=int(persistent),
-            interventions=int(d['neural_candidates'] - d['neural_accepted']),
-            decisions_searched=1, public_decisions_served=decisions, cumulative_ns=int(total_ns),
-            load=list(os.getloadavg()))
+            interventions=int(d['neural_candidates'] - d['neural_accepted'] + extra['interventions']),
+            decision_mode=mode, invocations=len(invocation_ns), root_ns=int(root_ns), row_ns=int(row_ns),
+            decisions_searched=len(invocation_ns), public_decisions_served=served, decision_status=statuses,
+            cumulative_ns=int(total_ns), load=list(os.getloadavg()))
         for k in cumulative:
             cumulative[k] += row[k]
             row[f'cumulative_{k}'] = int(cumulative[k])
         out.append(row)
-        evaluated = net.states_evaluated
     return out
 
 
@@ -406,23 +514,41 @@ def public_decisions(ns, native):
 
 def configuration(native):
     conf = dict(DEFAULTS[native])
+    contract = dict(CONTRACT)
     path = os.environ.get('NEGAMIX_S0_CONFIG')
     if path:
-        conf.update(json.loads(Path(path).read_text()).get(native, {}))
-    return conf
+        data = json.loads(Path(path).read_text())
+        conf.update(data.get(native, {}))
+        contract.update(data.get('contract', {}))
+    if conf.get('warmup_rows') is not None:
+        contract['warmup_rows'] = conf['warmup_rows']
+    return conf, contract
+
+
+def engine_for(plan, native):
+    """The search module and engine provenance for the plan's game, or a Refusal."""
+    if native in EXTENSION_GAMES:
+        if plan['s8_revision'] == ENGINE_REF:
+            raise Refusal(f"{plan['game']} runs on the extension engine; the plan pins only the core {ENGINE_REF[:7]} "
+                          '(integration-dependent: #105 has no per-game engine pin yet, open question 7)')
+        ns, core = engine_pin()
+        module, ext = extension_pin(plan['s8_revision'])
+        return module, dict(core=core, extension=ext, search_module='negamix_search_ext', engine_revision=ext['revision'])
+    if plan['s8_revision'] != ENGINE_REF:
+        raise Refusal(f"plan pins engine {plan['s8_revision']}, this adapter runs {ENGINE_REF}")
+    ns, core = engine_pin()
+    return ns, dict(core=core, extension=None, search_module='negamix_search', engine_revision=ENGINE_REF)
 
 
 def run(plan_path, result_path):
     plan = read_plan(plan_path)
-    if plan['s8_revision'] != ENGINE_REF:
-        raise Refusal(f"plan pins engine {plan['s8_revision']}, this adapter runs {ENGINE_REF}")
     native = NATIVE.get(plan['game'])
     if native is None:
         raise Refusal(f"game {plan['game']} has no native rules in engine {ENGINE_REF[:7]}")
-    ns, pin = engine_pin()
+    ns, engine = engine_for(plan, native)
     controller = controller_training(plan)
-    conf = configuration(native)
-    rows = plan['window'] + (conf['warmup_rows'] if conf['warmup_rows'] is not None else plan['window'])
+    conf, contract = configuration(native)
+    rows = plan['window'] + (contract['warmup_rows'] if contract['warmup_rows'] is not None else plan['window'])
     trials, parities, exports = {}, [], {}
     with tempfile.TemporaryDirectory() as tmp:
         for seed in plan['seeds']:
@@ -432,7 +558,7 @@ def run(plan_path, result_path):
                             str(path), str(out)], check=True)
             with np.load(out, allow_pickle=False) as data:
                 export = Export({k: data[k] for k in data.files})
-            net, model = engine_network(export, native)
+            net, model = engine_network(export, native, ns)
             p = parity(model, export)
             units = max(abs(float(ns.exploit(native, export['test_uniform'])) - float(export['exploit_uniform'])),
                         abs(float(ns.exploit(native, export['test_dirichlet'])) - float(export['exploit_dirichlet'])))
@@ -442,26 +568,31 @@ def run(plan_path, result_path):
             parities.append(p)
             exports[str(seed)] = dict(checkpoint=plan['checkpoints'][str(seed)],
                                       controller_revision=json.loads(str(export['meta']))['controller_revision'])
-            trials[str(seed)] = trial(ns, native, net, conf, rows)
+            trials[str(seed)] = trial(ns, native, net, conf, rows, contract['decision_mode'])
     worst = {k: max(p[k] for p in parities) for k in ('policy_max_abs', 'value_max_abs', 'incremental_accumulator_max_abs')}
     result = dict(
-        request_id=identifier(plan), engine_revision=ENGINE_REF, backend='native-c++', range_mode='explicit',
-        optimizer='pdcfr+', parity=dict(worst, limit=PARITY_LIMIT, per_seed=parities), move_budget_ns=float(conf['move_budget_ns']),
+        request_id=identifier(plan), engine_revision=plan['s8_revision'], backend='native-c++', range_mode='explicit',
+        optimizer='pdcfr+', parity=dict(worst, limit=PARITY_LIMIT, per_seed=parities),
+        move_budget_ns=float(conf['move_budget_ns']),
         budget=dict(move_budget_ns=float(conf['move_budget_ns']), status='provisional', applies_to=BUDGET_UNIT,
-                    declared_by='driver configuration until #105 decides who declares it'),
-        inference=INFERENCE,
-        trials=trials, game=plan['game'], native_game=native, configuration=conf, tau=TAU, engine_pin=pin,
+                    declared_by=contract['budget_declared_by'],
+                    per_decision='move_ns = longest single invocation of the row',
+                    cumulative='cumulative_* keys and cumulative_ns: all work so far'),
+        contract=dict(contract, provisional=True, pending='#105 questions 1, 2, 3 and 7'),
+        inference=INFERENCE, engine=engine,
+        trials=trials, game=plan['game'], native_game=native, configuration=conf, tau=TAU, engine_pin=engine['core'],
         checkpoints=exports, peak_rss_bytes=int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024),
         semantics=dict(
             fit='consecutive deployment index: row k is the deployed profile after k*rounds_per_row outer rounds',
-            exact_deployed='exact exploitability of the stitched deployed full-game profile, chart units',
-            move_ns=('wall time of one search invocation at a public decision (the root): its outer rounds, with exact '
-                     'checks and corrections, and the deployment of the full profile'),
-            decisions='each row is one invocation at the root public decision; its deployed profile serves all '
-                      'public_decisions_served decisions without re-search (per-decision re-search is S8)',
-            cumulative='cumulative_* keys: work summed over the rows so far (cumulative_ns: wall time)',
-            public_expansions='boundary public states evaluated (continuations expanded) in the row',
-            private_histories='histories visited by the prefix, nested, provisional and continuation passes',
+            exact_deployed='exact exploitability of the deployed full-game profile, chart units',
+            move_ns=('the longest single search invocation of the row: the root invocation (its outer rounds, with '
+                     'exact checks and corrections, and the deployment) or, in resolve mode, one frontier decision '
+                     'invocation; the per-public-decision budget applies to it'),
+            decisions=('root mode: one invocation at the root serves every public decision; resolve mode: plus one '
+                       'invocation per frontier public decision at explicit ranges'),
+            cumulative='cumulative_* keys: work summed over the rows so far (cumulative_ns: wall time of all invocations)',
+            public_expansions='boundary public states evaluated (continuations expanded) plus decision invocations',
+            private_histories='histories visited by the prefix, nested, provisional, continuation and decision passes',
             regret_updates='information-set rows updated (prefix and nested PDCFR+)',
             nnue_evaluations='public states evaluated by the network',
             peak_bytes='engine-accounted bytes (Search.memory) + network parameters + largest inference workspace',
@@ -473,6 +604,22 @@ def run(plan_path, result_path):
     return result
 
 
+def refused(plan_path, result_path, error):
+    """Question 1 (provisional): with on_refusal = 'blocked' a RESULT is written that the controller's checks turn
+    into Blocked (backend 'none'), carrying the refusal reason; with 'exit' (default) nothing is written."""
+    _, contract = configuration('kuhn')
+    if contract['on_refusal'] != 'blocked':
+        return False
+    try:
+        plan = json.loads(Path(plan_path).read_text(encoding='utf-8'))
+        request = identifier(plan)
+    except (OSError, ValueError):
+        return False
+    write(result_path, dict(request_id=request, engine_revision=plan.get('s8_revision'), backend='none',
+                            status='Blocked', reason=str(error), contract=dict(contract, provisional=True)))
+    return True
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 2:
@@ -482,7 +629,7 @@ def main(argv=None):
         run(*argv)
     except Refusal as error:
         print(f'native S0 adapter refused: {error}', file=sys.stderr)
-        return 3
+        return 0 if refused(*argv, error) else 3
     return 0
 
 
