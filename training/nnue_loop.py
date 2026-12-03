@@ -448,6 +448,9 @@ class NNUELoop(ClosedLoop):
             return self.state[0].copy()
         return policy(self.state[2], self.game.game.counts)
 
+    def playing_proposal(self):
+        return deployed_policy(self.game, self.playing, 'learned')[0]
+
     def update(self):
         self.fits_done += 1
         self.schedule_rounds += self.cfg.batch
@@ -463,7 +466,7 @@ class NNUELoop(ClosedLoop):
             self.state[0][:] = self.read(self.current_net)
             self.neural_batches += 1
         elif kind == 'playing':
-            self.state[0][:] = deployed_policy(self.game, self.playing, 'learned')[0]
+            self.state[0][:] = self.playing_proposal()
             self.neural_batches += 1
         tv = .5*np.abs(self.state[0] - own_iterate).sum(1)
         self.proposal_error = dict(proposal_tv_mean=float(tv.mean()), proposal_tv_max=float(tv.max()))
@@ -602,9 +605,13 @@ def measure_perturbed(run, snapshot, tens, row, deploy_mode):
         _, learned_out = deployed_policy_log(game, net, 'learned', setup, values=teacher_values)
         self_values = action_values(game, np.exp(learned_out['log_policy_rows']))
     auto_values = self_values if setup.q_source == 'self' else teacher_values
+    own_values = auto_values
+    if setup.perturbation == 'quantal' and setup.q_source == 'self' and getattr(run.fitter, 'exact_ranges', False):
+        # The exact-range control must also obtain its untrembled quantal reference under exact ranges.
+        own_values = action_values(game, deployed_policy(game, net, 'own')[0])
     policies, logs = {}, {}
     for mode in ('snapshot', 'own', 'learned'):
-        values = teacher_values if mode == 'snapshot' else auto_values
+        values = {'snapshot': teacher_values, 'own': own_values, 'learned': auto_values}[mode]
         p, out = deployed_policy_log(game, net, mode, setup, tens['ranges'], values)
         policies[mode], logs[mode] = p, out
         row[f'deployed_{mode}'] = run.backend.exploit(p)
@@ -634,7 +641,8 @@ def measure(run, interference=False):
     row = dict(rounds=run.rounds, fit=run.fits_done, schedule_rounds=run.schedule_rounds,
                adam_steps=run.fitter.adam_steps, proposal_adam_steps=run.adam_steps,
                fit_seconds=run.fitter.seconds, update_norm=run.last_update)
-    deploy_mode = 'learned' if run.setup.phase in ('D', 'E') else 'snapshot'
+    deploy_mode = ('own' if getattr(run.fitter, 'exact_ranges', False) else
+                   'learned' if run.setup.phase in ('D', 'E') else 'snapshot')
     row['exact_average'] = run.backend.exploit(policy(run.state[2], game.game.counts))
     row['exact_current'] = run.backend.exploit(run.state[0])
     policies = {}

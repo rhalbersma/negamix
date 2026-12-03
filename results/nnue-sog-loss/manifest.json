@@ -1,0 +1,77 @@
+{
+  "ablation_records": 224,
+  "adam_steps_per_fit": 128,
+  "fits_per_phase": 1,
+  "formulations": [
+    "negamix",
+    "sog"
+  ],
+  "games": [
+    "pennies",
+    "rps",
+    "perturbed",
+    "kuhn",
+    "kuhn13",
+    "leduc",
+    "ld6"
+  ],
+  "matrix_endpoints": 840,
+  "numba": "0.68.1",
+  "numpy": "2.5.5",
+  "phases": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "platform": "x86_64",
+  "python": "3.12.14",
+  "seeds": [
+    0,
+    42
+  ],
+  "sog_arxiv_pdf_sha256": "8f702803e5d9bf09fb8b1171166984742737837b67975869c7e464a382dd4dc2",
+  "strategic_rounds_per_moving_fit": 17,
+  "teacher_ref": "9498db47081661b6d60291fa302ad84e85b25fe4",
+  "teachers": {
+    "kuhn": {
+      "path": "results/four-quadrant-convergence/q1/kuhn/first-micro.pt.gz",
+      "sha256": "e358dc2268f96558e4fd68341706ee4621e4d81decb9b7b5553996817804c0cf"
+    },
+    "kuhn13": {
+      "path": "results/four-quadrant-convergence/q1/kuhn13/first-micro.pt.gz",
+      "sha256": "f7961f58dd6c1f7e9a586cf4773618c08d5d63b7c40ff87ab7a6f8385b356977"
+    },
+    "ld6": {
+      "path": "results/ld6-four-quadrant/q1-pdcfr+/1e-6.npz",
+      "sha256": "7358c47d4a163a3aae4a0fb29eb62d4611e1ebb54c3c3d1bc9af27eca6bde099"
+    },
+    "leduc": {
+      "path": "results/four-quadrant-convergence/q1/leduc/first-micro.pt.gz",
+      "sha256": "d30ba0c2c9d8baf8e69ceedaa717d733c6bff006ab28886eef1154172c8bace7"
+    },
+    "pennies": {
+      "path": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+      "sha256": "0432872b24b14372c14a54a8c255744a32c03aad4092ec59ba4ced0e8358c767"
+    },
+    "perturbed": {
+      "path": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+      "sha256": "9fca49d46c653607af616e8f4a67b8912890f93d65f87ea024840387e8539005"
+    },
+    "rps": {
+      "path": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+      "sha256": "53310c17a454a097007b0eb8bdd555081b7fc94f55b69472ac394c552f578630"
+    }
+  },
+  "thread_setting": 1,
+  "torch": "2.15.0+cpu",
+  "weights": [
+    "equal",
+    "policy",
+    "policy10",
+    "sog-inspired",
+    "sog-pv",
+    "sog-pv-unsupervised"
+  ]
+}
