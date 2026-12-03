@@ -12,13 +12,16 @@ import sys
 
 EDITS = [
     ('#include "negamix/search/search.hpp"\n',
-     '#include "negamix/search/search.hpp"\n#include <negamix_ext/games/leduc_ranks.hpp>\n'),
+     '#include "negamix/search/search.hpp"\n#include <negamix_ext/games/leduc_ranks.hpp>\n#include <negamix_ext/games/g2.hpp>\n'),
     ('std::shared_ptr<GameData<games::LD6>>, std::shared_ptr<GameData<ThreeType>>>;',
      'std::shared_ptr<GameData<games::LD6>>, std::shared_ptr<GameData<ThreeType>>,\n'
-     '                             std::shared_ptr<GameData<negamix::ext::games::LeducRanks<13>>>>;'),
+     '                             std::shared_ptr<GameData<negamix::ext::games::LeducRanks<13>>>,\n'
+     '                             std::shared_ptr<GameData<negamix::ext::games::G2>>>;'),
     ('    else if (name == "three-type")',
      '    else if (name == "lp13")\n'
      '        g = std::make_shared<GameData<negamix::ext::games::LeducRanks<13>>>(negamix::ext::games::LeducRanks<13>());\n'
+     '    else if (name == "g2")\n'
+     '        g = std::make_shared<GameData<negamix::ext::games::G2>>(negamix::ext::games::G2());\n'
      '    else if (name == "three-type")'),
     ('            if constexpr (std::is_same_v<R, games::Leduc>)\n'
      '                return predicate_horizon(game, [](const games::Leduc::State& st, int) { return st.round == 1; }, "round");\n',
