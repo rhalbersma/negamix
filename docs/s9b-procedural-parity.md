@@ -7,11 +7,15 @@ erratum), §1b–§1c, §2a, §9 and fixtures F68–F73. No C5 code is imported,
 
 Files:
 * `training/s9_augmented.py`: the augmented game, continuation evaluator, deployment, blueprints, audit;
-* `training/s9b_parity.py`: writes `results/s9/s9b/parity.json`;
-* `training/test_s9_augmented.py`: invariant and parity tests (12 tests, about 6 s).
+* `training/s9b_parity.py`: writes `results/s9/s9b/parity.json` (both blueprint equilibrium vertices);
+* `training/s9b_vectors.py`: writes `results/s9/s9b/vectors.json` (the C5 comparison at printed precision under both
+  vertices, the vector-independent invariants, and the classification; §9);
+* `training/s9b_averaging.py`: writes `results/s9/s9b/averaging.json` (finding 2 diagnostic);
+* `training/test_s9_augmented.py`: invariant, parity and vector tests.
 
 Run: `cd training && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 nice -n 19 python s9b_parity.py`
-(about 31 s), and `python -m pytest -q test_s9_augmented.py test_s9_resolve.py test_s9_reference.py` (27 tests, about 11 s).
+(about 55 s for both vertices), then `python s9b_vectors.py` (about 30 s), and
+`python -m pytest -q test_s9_augmented.py test_s9_resolve.py test_s9_reference.py` (41 tests, about 30 s).
 
 ## 1. Engine choice
 
@@ -92,7 +96,8 @@ variant of F71 is out of scope.
 ## 5. Parity: R − V_R* (average / current), PDCFR+ and CFR+
 
 R is the rival's best response in the augmented game (repository `ImplicitGame.best_responses`). E is the rival's
-exact best response in the original game against the reconstructed average. The average is deployed.
+exact best response in the original game against the reconstructed average. The average is deployed. The table
+uses our equilibrium vertex (eq 'ours'); §9 gives the C5-vertex numbers where they differ.
 
 | Instance | W | V_R* | algo | T: R−V_R* avg / cur | E (avg, deployed) |
 |---|---|---|---|---|---|
@@ -127,8 +132,8 @@ Agreement with c5_proc A's printed values:
   * KP3 s=0 ε .03 ({bp}, complete);
   * KP3 s=0 ε .3 {bp};
   * KP3 s=0 ε .3 complete, PDCFR+ and CFR+ at T ≤ 100;
-  * KP13 s=0 {bp}.
-* The exceptions are findings 1 and 2.
+  * KP13 s=0 {bp} under C5's vertex. Under ours, PDCFR+ at T = 10 is 3.7e-7 against 3.8e-7.
+* The exceptions are findings 1–3. Finding 1 disappears under C5's vertex (§9).
 
 ## 6. Ledger at the PDCFR+ average (§1c)
 
@@ -220,7 +225,16 @@ The optimizer seconds are Python wall time on a shared host. They are not perfor
   * Across those vertices E_bp(s=1) is unchanged (0.04918), and E_bp(s=0, ε .03) moves only between 0.0689 and
     0.0720.
   * Our vertex, which is also agent A's, matches C5's E_bp at 4 decimals but evidently not C5's P0 blueprint.
-  * This was checked on our side only. Confirming it would mean running C5's equilibrium, which is not allowed here.
+  * **Confirmed with C5's vertex, read as data** (agent A's mapper, §9). With that vertex, every LP and ledger
+    quantity of both KP13 instances agrees with c5_proc A at its printed precision:
+    * V_R* −0.0878813 (C5 −0.0879);
+    * rival optimism +0.0237787 (C5 +0.0238);
+    * missing gap +0.112913 (C5 +0.1129);
+    * E 0.025034 (C5 0.0250);
+    * for KP13 s=0 ε .03 {bp}: E 0.158441 (C5 0.1584), missing gap +0.104128 (C5 +0.1041), portfolio
+      1.02094e-4 (C5 1.02e-04), and V_R* 0.0543129 (C5 0.0543; ours 0.0543549).
+  * Finding 1 is therefore blueprint dependence, not an engine or LP disagreement. Targets are not rebased: the
+    repository default remains our vertex.
 
 **Finding 2: average iterate of the second-moving searcher.**
 * *Numbers (current iterates agree at every checkpoint):*
@@ -262,7 +276,83 @@ The optimizer seconds are Python wall time on a shared host. They are not perfor
 * Acceptance F69 is unaffected. F69 is checked on R − V_R* of the repository's own average, which converges on every
   complete-witness instance (§5). Finding 2 changes only the C5 comparison column, not any acceptance.
 
-## 9. Limitations
+**Finding 3: KP13 s=0 ε .03 complete, CFR+ trajectory.**
+* *Numbers (C5's vertex; LP quantities and PDCFR+ agree):*
+  * CFR+ avg / cur, ours against C5: 1.5e-2 / 6.1e-3 against 1.4e-2 / 1.9e-2 at T = 10, and 2.1e-4 / 1.5e-4
+    against 2.3e-4 / 9.8e-5 at T = 100.
+  * PDCFR+ agrees at every printed checkpoint: 1.8e-2 / 1.1e-2 and 1.5e-4 / 1.5e-4.
+  * The PDCFR+ ledger optimization term is 1.518e-4 against C5's 1.51e-04 (agreement at 2 digits, not at 3).
+* *Minimal instance:* KP13 s=0 ε .03 with complete witnesses, C5's vertex, CFR+, T = 10.
+* *Diagnosis (labelled as diagnosis):* the CFR+ trajectory is sensitive to the portfolio's multiplicity.
+  * 9 of the 26 searcher types have an exactly duplicated member: a bias variant equals the blueprint where no
+    label of the group is present.
+  * Removing the duplicates (a scratch probe, not a fixture change) moves CFR+ at T = 10 to 1.5e-2 / 1.8e-2, close
+    to C5's 1.4e-2 / 1.9e-2. At T = 100 it gives 2.3e-4 / 3.6e-5, against C5's 2.3e-4 / 9.8e-5. PDCFR+ is unchanged
+    at 2 digits.
+  * A different member set or multiplicity in C5's portfolio is therefore plausible, but not established.
+  * V_R* and the restricted optimum do not depend on multiplicity, so the parity acceptance is unaffected.
+
+## 9. Both equilibrium vectors (S9a mapper)
+
+Agent A's `s9_blueprints.equilibrium_profile(sf, 'c5')` maps C5's equilibrium realization vectors (read as data from
+`results/s9/s9a/c5-equilibrium/c5_equilibrium.json`; the extractor is never imported or run) onto repository rows.
+
+How the C5-vertex blueprint is built:
+* `s9b_parity.Instance(..., eq='c5')` builds the blueprint with our own recipe (`s9_augmented.blueprint(...,
+  eq=...)`), starting from that vertex.
+* It is checked against `s9_blueprints.profile(sf, eps, 100 + seed, eq='c5')`: max |diff| = 0 on every instance.
+* The two vertices coincide on RPS* and KP3: every number in §5 is bit-identical across the vectors. They differ
+  only on KP13.
+
+**Key cases: R − V_R* (avg / cur), E and the ledger** (PDCFR+ ledger at T = 100):
+
+| Case | quantity | eq ours | eq c5 | c5_proc A |
+|---|---|---|---|---|
+| KP13 s=1 ε .3 {bp} | V_R* | −0.0862747 | −0.0878813 | −0.0879 |
+| | CFR+ 10 / 100 | 1.1e-2 / 2.5e-3 · 2.0e-4 / 7.4e-4 | 9.9e-3 / 2.2e-3 · 1.1e-4 / 7.6e-4 | 1.0e-2 / 2.2e-3 · 1.5e-4 / 7.6e-4 |
+| | PDCFR+ 10 / 100 | 2.1e-3 / 6.7e-4 · 6.3e-6 / 2.4e-5 | 2.5e-3 / 1.4e-4 · 2.4e-6 / 3.0e-4 | 2.8e-3 / 1.4e-4 · 2.4e-6 / 3.0e-4 |
+| | E (deployed avg) | 0.024905 | 0.025034 | 0.0250 |
+| | missing / optimization / rival optimism / portfolio | +0.111174 / 6.29e-6 / +0.022172 / 0 | +0.112913 / 2.41e-6 / +0.023779 / 0 | +0.1129 / 2.37e-06 / +0.0238 / 0 |
+| KP13 s=0 ε .03 {bp} | V_R* / V_P* | 0.0543549 / 0.0642134 | 0.0543129 / 0.0642047 | 0.0543 / 0.0642 |
+| | PDCFR+ 100 | 4.8e-13 / −3.9e-16 | 4.8e-13 / −2.5e-16 | 4.8e-13 / 0 |
+| | E (deployed avg) | 0.158124 | 0.158441 | 0.1584 |
+| | missing / rival optimism / portfolio | +0.103769 / +0.009858 / 1.108e-4 | +0.104128 / +0.009892 / 1.021e-4 | +0.1041 / +0.0099 / 1.02e-04 |
+| KP13 s=0 ε .03 complete | CFR+ 10 / 100 | 1.5e-2 / 7.5e-3 · 2.2e-4 / 4.4e-5 | 1.5e-2 / 6.1e-3 · 2.1e-4 / 1.5e-4 | 1.4e-2 / 1.9e-2 · 2.3e-4 / 9.8e-5 |
+| | PDCFR+ 10 / 100 | 1.7e-2 / 1.0e-2 · 1.5e-4 / 1.6e-4 | 1.8e-2 / 1.1e-2 · 1.5e-4 / 1.5e-4 | 1.8e-2 / 1.1e-2 · 1.5e-4 / 1.5e-4 |
+| | E / optimization / portfolio | 0.064360 / 1.464e-4 / 1.108e-4 | 0.064356 / 1.518e-4 / 1.021e-4 | 0.0644 / 1.51e-04 / 1.02e-04 |
+
+**Comparison at printed precision** (`vectors.json` → `mismatches`; |ours − printed| ≤ 0.51 in the last printed
+place; R-PDCFR+ columns skipped):
+* 41 mismatches under our vertex, 22 under C5's.
+* Under C5's vertex, every LP quantity (V_R*, V_P*, V*, E_bp) and every ledger E / missing / rival-optimism /
+  portfolio term on all 12 instance–witness pairs agree.
+* The 22 that remain are:
+  * the s=1 averages (finding 2): KP3 s=1 CFR+ ×6 and PDCFR+ complete ×2; KP13 s=1 complete ×4; KP13 s=1 {bp}
+    CFR+ avg T=100, PDCFR+ avg T=10, and the 3-digit ledger optimization;
+  * KP3 s=0 ε .3 complete CFR+ at T = 1000 ×2 (finding 2, minor);
+  * KP13 s=0 complete CFR+ ×4 and the 3-digit ledger optimization (finding 3).
+
+**Classification (F-VR style).**
+* *Must agree across vectors, and does* (`vectors.json` → `invariants`; 24 instance × witness × vector cells):
+  * F68: `audit_information` returns no violations in any cell. The augmented row counts are identical.
+  * F73: every frontier type holds a single private state.
+  * F69 acceptance: PDCFR+ average R − V_R* ≤ 1e-4 on every RPS*/KP3 cell at T = 1000 and every KP13 {bp} cell at
+    T = 100. The maximum is 1.75e-5 (KP3 s=0 ε .03 complete). KP13 {bp} gives 4.8e-13 (s=0) and 6.3e-6 / 2.4e-6
+    (s=1, ours / c5).
+  * Ledger closure: ≤ 5.6e-17 at every checkpoint.
+  * Reconstruction = mixture value: |deployed − mixture| ≤ 1.1e-16 on 5 random rivals per cell. With complete
+    witnesses, |E − R| ≤ 4.2e-17.
+* *Identical across vectors:* V* and every T = 1000 number. Only RPS* and KP3 run to T = 1000, and their vertices
+  coincide.
+* *Blueprint-dependent (KP13 only, as expected):*
+  * V_R*: up to 1.6e-3 (s=1 {bp}). V_P*: 8.7e-6.
+  * E_bp: 1.9e-5 (s=0); unchanged for s=1.
+  * Every CFR+/PDCFR+ trajectory number on the KP13 instances whose blueprint enters the augmented game. KP13 s=1
+    complete is identical: its rival witnesses are complete and the searcher portfolio is unchanged.
+  * The deployed E: up to 3.2e-4.
+  * The ledger terms: missing up to 1.7e-3, rival optimism up to 1.6e-3, portfolio 8.7e-6.
+
+## 10. Limitations
 
 * Only the seed-0 instances of §1c are covered. Leduc and F74–F80 are out of scope.
 * R-PDCFR+ is not in the repository, so it is not run.

@@ -671,22 +671,53 @@ def deploy(rules, aug_beh, fallback=None):
 
 # ------------------------------------------------------------------------------------------ blueprints
 
-def blueprint(base, eps, seed):
+def blueprint(base, eps, seed, eq=None):
     """C5 fixture definition, reimplemented: per player p = 0, 1 (in that order), for each of p's infosets in
     discovery order, (1 - eps) * minimax behaviour + eps * Dirichlet(1), drawn from default_rng(100 + seed). The
-    minimax behaviour is this module's LP solution (zero-reach rows uniform)."""
+    minimax behaviour is this module's LP solution (zero-reach rows uniform), or eq[p] ({ikey: behaviour}) when
+    given: e.g. C5's equilibrium vertex, read as data through agent A's mapper (s9_blueprints)."""
     rng = np.random.default_rng(100 + seed)
     order = list(infosets(base))
     out = []
     for p in (0, 1):
-        eq = sequence_lp(base, p)['beh']
+        eq_p = sequence_lp(base, p)['beh'] if eq is None else eq[p]
         d = {}
         for k in order:
             if k[0] == p:
-                b = eq[k]
+                b = eq_p[k]
                 d[k] = (1 - eps) * b + eps * rng.dirichlet(np.ones(len(b)))
         out.append(d)
     return out
+
+
+def mixture_value(base, F, rules, aug, y):
+    """Mixture value against the rival behaviour y: prefix from aug; at each searcher frontier type, member k with
+    probability lambda_k, each member played with its identity kept (one expected-value pass per member)."""
+    s = rules.s
+    prefix = {k: np.asarray(aug[('pre', k[1])], float) for k in F.prefix[s]}
+
+    def visit(h):
+        if F.at(h):
+            t = base.info(h, s)
+            plans = rules.portfolio[t]
+            lam = aug.get(('own', t), np.ones(1)) if len(plans) > 1 else np.ones(1)
+            return sum(l * expected(base, {**y, **_unreached_uniform(F, s, t), **plans[k]}, h)
+                       for k, l in enumerate(lam) if l > 0)
+        a_ = base.actor(h)
+        if a_ == -1:
+            return base.payoff(h)
+        v = 0.
+        for a, (w, c) in enumerate(base.edges(h)):
+            pr = w if a_ == -2 else (prefix if a_ == s else y)[(a_, base.info(h, a_))][a]
+            if pr > 0:
+                v += pr * visit(c)
+        return v
+    return visit(base.root())
+
+
+def _unreached_uniform(F, s, t):
+    """Uniform rows for type t's infosets a member does not define (they are unreached under that member)."""
+    return {k: np.full(v['n'], 1. / v['n']) for k, v in F.types[s][t].infos.items()}
 
 
 # ------------------------------------------------------------------------------------------ repository tree map

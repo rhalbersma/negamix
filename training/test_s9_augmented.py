@@ -7,7 +7,7 @@ import numpy as np
 
 from s9_augmented import (AugmentedGame, AugmentedRules, BaseGame, Frontier, TreeMap, TypeTree, audit_information,
                           augmented_behaviour, best_response, blueprint, deploy, expected, infosets, kuhn_labels,
-                          matrix_labels, naive_average, normalized, reconstruct, run, sequence_lp)
+                          matrix_labels, mixture_value, naive_average, normalized, reconstruct, run, sequence_lp)
 
 AFTER_FIRST = {0: lambda pub: len(pub) >= 1, 1: lambda pub: len(pub) >= 2}
 
@@ -128,7 +128,7 @@ class SolverTests(unittest.TestCase):
         for _ in range(20):
             y = {k: rng.dirichlet(np.ones(v['n'])) for k, v in infosets(base).items() if k[0] == 1}
             v_dep = expected(base, {**x, **y})
-            v_mix = _mixture_value(base, F, rules, aug, y)
+            v_mix = mixture_value(base, F, rules, aug, y)
             self.assertAlmostEqual(v_dep, v_mix, delta=1e-12)
 
     def test_f71_naive_counterexample(self):
@@ -193,35 +193,33 @@ class ParityTests(unittest.TestCase):
         self.assertLess(ev['E_avg_repo_check'], 1e-12)
 
 
-def _mixture_value(base, F, rules, aug, y):
-    """Mixture value against the rival behaviour y: prefix from aug; at each searcher frontier type, member k with
-    probability lambda_k, each member played with its identity kept (one expected-value pass per member)."""
-    s = rules.s
-    prefix = {k: np.asarray(aug[('pre', k[1])], float) for k in F.prefix[s]}
+class VectorTests(unittest.TestCase):
+    """Blueprints from C5's equilibrium vertex (agent A's mapper, read as data): the LP-side quantities of finding 1
+    agree with c5_proc A's printed values; with our vertex they do not (blueprint dependence, not an engine error)."""
 
-    def visit(h):
-        if F.at(h):
-            t = base.info(h, s)
-            plans = rules.portfolio[t]
-            lam = aug.get(('own', t), np.ones(1)) if len(plans) > 1 else np.ones(1)
-            return sum(l * expected(base, {**y, **_rest(F, s, t), **plans[k]}, h)
-                       for k, l in enumerate(lam) if l > 0)
-        a_ = base.actor(h)
-        if a_ == -1:
-            return base.payoff(h)
-        v = 0.
-        for a, (w, c) in enumerate(base.edges(h)):
-            pr = w if a_ == -2 else (prefix if a_ == s else y)[(a_, base.info(h, a_))][a]
-            if pr > 0:
-                v += pr * visit(c)
-        return v
-    return visit(base.root())
+    def test_c5_vertex_reproduces_printed_lp_values(self):
+        from s9b_parity import Instance
+        inst = Instance('KP13', 'kuhn13', 1, .3, eq='c5')
+        self.assertLess(inst.blueprint_agreement, 1e-12)
+        self.assertLess(abs(inst.V_R('{bp}')[0] - -.0879), 5.1e-5)
+        self.assertLess(abs(inst.E_bp - .0492), 5.1e-5)
+        ours = Instance('KP13', 'kuhn13', 1, .3, eq='ours')
+        self.assertGreater(abs(ours.V_R('{bp}')[0] - -.0879), 1e-3)
+        inst = Instance('KP13', 'kuhn13', 0, .03, eq='c5')
+        self.assertLess(abs((inst.V_P - inst.V_star) - 1.02e-4), 5.1e-7)
+        self.assertLess(abs(inst.V_R('{bp}')[0] - .0543), 5.1e-5)
+        self.assertLess(abs(inst.E_bp - .0711), 5.1e-5)
 
-
-def _rest(F, s, t):
-    """Uniform rows for type t's infosets a member does not define (they are unreached under that member)."""
-    return {k: np.full(v['n'], 1. / v['n']) for k, v in F.types[s][t].infos.items()}
-
+    def test_vector_independent_structure(self):
+        """F68 / F73 do not depend on the blueprint vertex: same rows, no information leaks."""
+        from s9b_parity import Instance
+        rows = []
+        for eq in ('ours', 'c5'):
+            inst = Instance('KP13', 'kuhn13', 0, .03, eq=eq)
+            game = AugmentedGame(AugmentedRules(inst.F, 0, inst.portfolio, inst.witnesses('complete')))
+            self.assertEqual(audit_information(game), [])
+            rows.append(len(game.counts))
+        self.assertEqual(rows[0], rows[1])
 
 if __name__ == '__main__':
     unittest.main()

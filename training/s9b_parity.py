@@ -3,7 +3,8 @@
 
 Writes results/s9/s9b/parity.json. Instances follow c5-procedural-frontier §1c / c5_proc A (seed 0):
 RPS* s=0 eps 0.3; KP3 s=0 eps 0.03 and 0.3; KP3 s=1 eps 0.03; KP13 s=0 eps 0.03; KP13 s=1 eps 0.3; each with
-witnesses {bp} and complete. The searcher portfolio is the fixtures' label portfolio (blueprint + biased variants).
+witnesses {bp} and complete, under both blueprint equilibrium vertices (eq 'ours': our / agent A's LP vertex;
+eq 'c5': C5's vertex read as data through agent A's mapper). The searcher portfolio is the fixtures' label portfolio (blueprint + biased variants).
 
 Per checkpoint (T = 10 / 100 / 1000; KP13 10 / 100), for each optimizer: R - V_R* of the average and current iterates,
 the reconstructed (§2a) E of the average, the §1c ledger at the average, and the work counters.
@@ -23,7 +24,7 @@ import s9_augmented_lp
 import s9_blueprints
 import s9_lp
 from s9_augmented import (AugmentedGame, AugmentedRules, BaseGame, Counters, Frontier, TreeMap, augmented_behaviour,
-                          best_response, blueprint, deploy, kuhn_labels, matrix_labels, normalized, run, sequence_lp)
+                          best_response, blueprint, deploy, infosets, kuhn_labels, matrix_labels, normalized, run, sequence_lp)
 from s9_sequence import SequenceForm
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,18 +36,27 @@ ALGOS = ('cfr+', 'pdcfr+')
 
 
 class Instance:
-    def __init__(self, label, name, s, eps):
-        self.label, self.name, self.s, self.o, self.eps = label, name, s, 1 - s, eps
+    """One §1c instance. eq selects the blueprint's equilibrium vertex: 'ours' (our LP; agent A's HiGHS vertex is the
+    same) or 'c5' (C5's vertex, read as data through agent A's mapper s9_blueprints.equilibrium_profile)."""
+
+    def __init__(self, label, name, s, eps, eq='ours', seed=0):
+        self.label, self.name, self.s, self.o, self.eps, self.eq, self.seed = label, name, s, 1 - s, eps, eq, seed
         self.base = BaseGame(name)
-        self.bp = blueprint(self.base, eps, 0)
+        self.M = TreeMap(name, self.base)
+        sf = SequenceForm(self.M.tree)
+        self.sf = sf
+        if eq == 'ours':
+            eq_dicts = None
+        else:
+            eqA = s9_blueprints.equilibrium_profile(sf, eq)
+            eq_dicts = [{k: eqA[self.M.row[k], :n] for k, n in self._sizes(p).items()} for p in (0, 1)]
+        self.bp = blueprint(self.base, eps, seed, eq=eq_dicts)
         L = 2 if (s == 1 and name != 'perturbed') else 1
         self.F = Frontier(self.base, lambda pub: len(pub) >= L)
         self.labels = kuhn_labels if name.startswith('kuhn') else matrix_labels
         self.portfolio = self.F.label_portfolio(s, self.bp[s], self.labels)
-        self.M = TreeMap(name, self.base)
         self.E_bp = best_response(self.base, self.bp[s], self.o)[0]
         # agent A's oracle on the repository tree
-        sf = SequenceForm(self.M.tree)
         rowkey = {r: k for k, r in self.M.row.items()}
         self.bpp = sf.uniform_policy()
         for st in self.bp:
@@ -57,13 +67,15 @@ class Instance:
         self.own_A = self.A.plan_sets(s, self.A.biased(s, self.bpp))
         self.V_star = s9_lp.minimax(sf, s).fun
         self.V_P = self.A.solve(self.bpp, None, self.own_A).fun
-        # agent A's own blueprints (s9_blueprints) must equal ours
-        bpA = s9_blueprints.profile(sf, eps, 100)
+        # agent A's own blueprints (s9_blueprints, same eq vertex) must equal ours
+        bpA = s9_blueprints.profile(sf, eps, 100 + seed, eq=eq)
         rows = [r for r in range(len(sf.counts))]
         self.blueprint_agreement = float(max(np.abs(bpA[r, :sf.counts[r]] - self.bpp[r, :sf.counts[r]]).max()
                                              for r in rows))
-        self.sf = sf
         self.splans_A = s9_augmented_lp.bias_portfolio(self.A, s, self.bpp)
+
+    def _sizes(self, p):
+        return {k: v['n'] for k, v in infosets(self.base).items() if k[0] == p}
 
     def witnesses(self, which):
         return self.F.single(self.o, self.bp[self.o]) if which == '{bp}' else self.F.complete(self.o)
@@ -107,14 +119,15 @@ def evaluate(inst, rules, game, state, V_R):
                 zero_reach_completed=len(completed), ledger=ledger, ledger_closure=closure)
 
 
-def run_instance(label, name, s, eps, checkpoints, log=print):
-    inst = Instance(label, name, s, eps)
+def run_instance(label, name, s, eps, checkpoints, eq='ours', seed=0, log=print):
+    inst = Instance(label, name, s, eps, eq=eq, seed=seed)
     out = []
     for which in ('{bp}', 'complete'):
         V_R, V_R_frontier = inst.V_R(which)
         rules0 = AugmentedRules(inst.F, s, inst.portfolio, inst.witnesses(which))
         V_R_ours = sequence_lp(BaseGame(rules0), s)['value']
-        rec = dict(instance=f'{label} s={s} eps={eps}', game=name, searcher=s, eps=eps, witnesses=which,
+        rec = dict(instance=f'{label} s={s} eps={eps}', game=name, searcher=s, eps=eps, eq=eq, seed=seed,
+                   witnesses=which,
                    V_R=V_R, V_R_ours=V_R_ours, V_R_A_frontier=V_R_frontier,
                    V_R_agreement=max(abs(V_R - V_R_ours), abs(V_R - V_R_frontier)),
                    blueprint_agreement=inst.blueprint_agreement, V_P=inst.V_P, V_star=inst.V_star,
@@ -136,26 +149,35 @@ def run_instance(label, name, s, eps, checkpoints, log=print):
                 clock[0] = time.perf_counter()
             run(game, algo, max(checkpoints), checkpoints=set(checkpoints), on_checkpoint=checkpoint)
             rec['runs'][algo] = dict(setup=setup, checkpoints=points)
-            log(f"{rec['instance']} {which} {algo}: V_R* {V_R:.6f} " + ' '.join(
+            log(f"{rec['instance']} eq={eq} seed={seed} {which} {algo}: V_R* {V_R:.6f} " + ' '.join(
                 f"{p['T']}:{p['R_avg']:.1e}/{p['R_cur']:.1e}" for p in points) +
                 f" E {points[-1]['E_avg']:.6f} visits {points[-1]['counters']['history_visits']}")
         out.append(rec)
     return out
 
 
+def key(r):
+    return r['instance'], r.get('eq', 'ours'), r.get('seed', 0), r['witnesses']
+
+
 def main():
     ap = ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--games', nargs='*', default=None, help='subset of RPS* KP3 KP13')
+    ap.add_argument('--eq', nargs='*', default=['ours', 'c5'], help="blueprint equilibrium vertex: ours, c5")
+    ap.add_argument('--seeds', nargs='*', type=int, default=[0])
     args = ap.parse_args()
     data = json.loads(OUT.read_text()) if OUT.exists() else dict(instances=[])
-    keep = [r for r in data['instances'] if args.games is not None and r['instance'].split()[0] not in args.games]
-    results = list(keep)
+    new = []
     for label, name, s, eps, cps in INSTANCES:
         if args.games is not None and label not in args.games:
             continue
-        results += run_instance(label, name, s, eps, cps)
+        for eq in args.eq:
+            for seed in args.seeds:
+                new += run_instance(label, name, s, eps, cps, eq=eq, seed=seed)
+    done = {key(r) for r in new}
+    results = [r for r in data['instances'] if key(r) not in done] + new
     order = {f'{l} s={s} eps={e}': n for n, (l, _, s, e, _) in enumerate(INSTANCES)}
-    results.sort(key=lambda r: (order[r['instance']], r['witnesses'] != '{bp}'))
+    results.sort(key=lambda r: (key(r)[2], key(r)[1] != 'ours', order[r['instance']], r['witnesses'] != '{bp}'))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(dict(description=__doc__, instances=results), indent=1) + '\n')
 
