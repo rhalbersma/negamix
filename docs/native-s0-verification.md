@@ -164,6 +164,22 @@ The run is deterministic and takes 48 s, most of it building the LD6 chart. For 
   - Option 2: S0 for Mia uses the Mia solver.
   - The controller currently stops Mia before A (G2 above the gate), so this does not block S0 today.
 
+## 3. Independent exact-oracle tests: growing trees, frontier replacement, optimizer-state reuse (`training/test_s0_oracles.py`)
+
+The tests use Kuhn 3/13 and Leduc, are deterministic and take 2 s. The oracles never use the search code:
+- **Brute force:** `brute_counterfactual_values` enumerates the full game's histories.
+- **LP:** the sequence-form value from `pinned_root_oracle` (HiGHS) and the stored LP-verified references.
+
+| Test | Property | Oracle | Tolerance |
+| --- | --- | --- | --- |
+| Frontier replacement under growth | Start at d1 and deepen the first cut public state (`deepen_at`) repeatedly until the full game. This gives an unbalanced horizon at every step: 3 steps for Kuhn and Kuhn13, 95 for Leduc. With the frontier valued by a fixed Dirichlet continuation profile, the prefix rows' counterfactual values and the root value equal the full game's. | brute force | 1e-12 |
+| Equilibrium frontier | With the frontier valued by the LP-verified equilibrium, the grown prefix's root value is the LP game value V (both seat backups report seat-0 units). | LP | 2·exploit(reference) + 1e-9 |
+| Resume | 3 rounds, export (`state`), import (`set_state` with evaluator and work state), then 3 more rounds are bitwise identical to 6 uninterrupted rounds: current, regret, average, innovation, the per-row clock, rounds, and the stitched profile. | bitwise self-consistency | 0 |
+| Transfer under growth | After deepening one boundary state, `transfer(old, mode)` carries exactly: nothing (cold); the compatible rows, i.e. rows whose subtree has no cut (Kuhn13 d2: 13; Leduc: none); or all surviving rows (all). Carried rows keep regret, average, innovation and clock bitwise, and newly exposed rows start at zero. | bitwise | 0 |
+| Grown search with reuse | Kuhn13 deepened once with compatible reuse: the deployed profile's best-response bracket −br₁ ≤ V ≤ br₀ holds, and exploitability falls from 64 to 128 further rounds (to 0.010). | LP | 1e-12 (bracket) |
+
+The bracket is the exact part of the last test; the decrease is a sanity check.
+
 ## Interface agreements and open questions for #105
 
 **Agreed (implemented as read):**
