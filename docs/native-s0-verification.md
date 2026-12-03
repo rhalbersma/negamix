@@ -230,6 +230,54 @@ Both are deterministic search-control heuristics. The only certificate is the ex
 
 **Caveat.** Certification calls `boundary_values`, which runs the nested boundary solves at p's ranges. Its cost is not attributed to the search; this is an interface, not a measured method.
 
+## 6. Read-only audit of the controller's native exact Phase B teacher (for Codex)
+
+**Scope.**
+- Audited: `training/calibration_native_teacher.py` and its use in `calibration_native_probe.py` (a268202, unchanged at 69cadce), together with its test.
+- Method: static review, plus cheap differential runs (`training/audit_native_teacher.py`, `results/native-s0/teacher-audit.json`) from a separate sparse checkout. That checkout's own `negamix_cpp` is built there, and Codex's files are not modified.
+- Out of scope: B and BH (guarded PDCFR+) are Codex's own work and are reviewed only for interface semantics.
+
+**Differential results** (kuhn, lp3 → leduc, ld6; 7 PDCFR+ rounds from `four_quadrant_cfr.initial`):
+
+| Check | kuhn | lp3 | ld6 |
+| --- | --- | --- | --- |
+| Teacher (their native `Game.advance`) = their Python `MaterializedBackend.advance`, bitwise | yes | yes | yes |
+| Teacher = this engine's `negamix_cpp` at 78c19ed, same input, bitwise | yes | yes | yes |
+| Split at round 3 with a JSON snapshot and `restore`, then 3 → 7 = uninterrupted, bitwise | yes | yes | yes |
+| Structure the adapter checks (groups, counts, seats): native = Python | yes | yes | yes |
+| Native parent sequences (not checked by the adapter) = this engine's | yes | yes | yes |
+| Python backend exploit = engine exploit on a Dirichlet profile | 0 | 0 | 0 |
+| Clock guard: `advance(state, 1, 2)` on a teacher at round 7 raises | yes | yes | yes |
+
+Their own `test_calibration_native_teacher` passes against their build (10 s).
+
+**Semantics, against this engine.**
+- **Units, reach scaling, type indexing:** not applicable. The teacher replaces only the full-game tabular strategic update. It sees no ranges or types, and exploitability stays with the Python backend. The units agree with the engine (above).
+- **Optimizer clock and state:**
+  - PDCFR+ (α 2.3, β 0, γ 5) runs on absolute round indices, `start` to `end`. The Kind-3 kernel is unchanged by their `optimizer.hpp` edit (`Kind >= 3` only adds Kind 4), and the differential confirms bitwise equality.
+  - `regret_clock` and `average_clock` keep their 0 defaults, as in the Python reference.
+- **Checkpoint and resume:**
+  - The strategic arrays come from the run checkpoint (`run.state`). The teacher snapshot holds only the schedule, the rounds and, for guarded schedules, the `PredictionBudget` (whose clocks must equal the rounds).
+  - The pilot writes the teacher snapshot only together with a checkpoint (`index == limit`), so their resume points coincide.
+  - Restore checks the schedule, the rounds and the synchronized clocks.
+
+**Findings** (none changes current results):
+1. **Incomplete identity check (robustness).**
+   - `__init__` compares only `groups`, `counts` and `seats`. Parent sequences, chance and payoffs are not compared.
+   - All of them agree today (parents verified against this engine, payoffs through equal exploitability and bitwise advances).
+   - A future chart change touching only parents or payoffs would pass silently.
+   - Suggestion: also compare the native parent sequences with the Python tree's, and add one differential at construction (Python against native exploit, or one advance step on a fixed profile).
+2. **Latent signature mismatch.**
+   - `NativePhaseBTeacher.advance(state, start, end)` lacks the fourth `observe` argument that `ClosedLoop.update` passes (`closed_loop_cfr.py:133`).
+   - `NNUELoop.update` calls it with three arguments, so the current pilot is unaffected.
+   - Attaching to a `ClosedLoop`, or to an observed run, would raise `TypeError`. It fails loudly, not silently.
+3. **Asserted, not measured.** `passes_per_round = 3` for guarded schedules is work accounting only.
+4. **Fork lineage in the pilot (question).**
+   - `run.restore(parent, fork=True)` also restores Phase A's `fits_done`, `schedule_rounds` and Adam counters before the state and rounds are reset to cold.
+   - Phase B's learning-rate schedule and counters therefore continue Phase A's.
+   - Intended?
+5. **No issue found** in clock handling, resume, the lp3 → leduc mapping, or the PDCFR+ kernel.
+
 ## Interface agreements and open questions for #105
 
 **Agreed (implemented as read):**
@@ -248,5 +296,6 @@ Both are deterministic search-control heuristics. The only certificate is the ex
 5. **Growing tree.** Does S0 require a growing-tree (expansion) search rather than the depth-limited recursive engine?
 6. **lp13 and mia.** Their rules exist only in Codex's branches. LP13 needs C++ `GameRules` for 13-rank Leduc, which moves the engine pin. Mia needs a `GameRules` encoding or its own solver. See section 2.
 7. **Revision pin.** Pin the engine subtree with `S8_REF` unchanged (proposed), or bump `S8_REF` to the adapter commit?
+8. **Teacher adapter.** Findings 1, 2 and 4 of section 6: extend the identity check, align the `advance` signature, and confirm the fork lineage.
 
 Boost Software License 1.0.

@@ -163,6 +163,14 @@ class Controller(unittest.TestCase):
             report = json.loads((ws/out['artifact']['path']).read_text())
             self.assertEqual(report['request_id'], identifier(json.loads((ws/'kuhn'/'s0-plan.json').read_text())))
 
+    def test_native_teacher_audit(self):
+        out = subprocess.run([sys.executable, str(Path(driver.__file__).with_name('audit_native_teacher.py')),
+                              '--controller', CONTROLLER], capture_output=True, text=True, check=True).stdout
+        for name, row in json.loads(out)['games'].items():
+            self.assertTrue(row['pdcfr_bitwise'] and row['resume_bitwise'] and row['python_bitwise'], name)
+            self.assertTrue(all(row['engine_structure_equal'].values()) and row['clock_guard'], name)
+            self.assertLessEqual(row['exploit_abs_diff'], 1e-12, name)
+
 
 if __name__ == '__main__':
     unittest.main()
