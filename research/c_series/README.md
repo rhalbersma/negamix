@@ -15,3 +15,8 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   the Lemma 1 audit, the zero-reach entry-deterrence counterexample, the interior Lipschitz
   amplification example and the typed-robust control. Standalone numpy; run
   `python3 research/c_series/c5/c5_shift.py`.
+* `c5/c5_part2.py`: checks for `docs/c5-search-audit.md`: the range-drift lemma, substitution order
+  dependence (sub- and super-additive), the continuity classes, compositional caps and the typed
+  substitution step.
+* `c5/cfrd_alternation.py`: own-solve versus cross accumulation in a minimal alternating CFR-D cut
+  (§6.2).
