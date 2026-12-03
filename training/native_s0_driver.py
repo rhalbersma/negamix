@@ -56,6 +56,10 @@ DEFAULTS = {
 }
 TAU = 1e-2
 PARITY_LIMIT = 1e-8
+BUDGET_UNIT = 'one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)'
+INFERENCE = dict(path='numpy-float64-incremental', native_cpp=False,
+                 verified_against="the controller's PyTorch full recompute (parity block)",
+                 valid_for='correctness certification; native performance comparisons require native C++ inference')
 
 
 class Refusal(RuntimeError):
@@ -357,18 +361,23 @@ def trial(ns, native, net, conf, rows):
     search.set_neural(Provider(net, search))
     before = {k: 0 for k in COUNTERS}
     evaluated = 0
+    total_ns = 0
+    cumulative = dict(public_expansions=0, private_histories=0, regret_updates=0, nnue_evaluations=0, interventions=0)
+    decisions = public_decisions(ns, native)
     out = []
     for fit in range(1, rows + 1):
+        # one search invocation at the root public decision: its rounds and the deployment of the full profile
         t0 = time.perf_counter_ns()
         search.advance(conf['rounds_per_row'])
         profile = search.stitch_accumulated()
         move_ns = time.perf_counter_ns() - t0
+        total_ns += move_ns
         w = search.work()
         d = {k: w[k] - before[k] for k in COUNTERS}
         before = {k: w[k] for k in COUNTERS}
         mem = search.memory()
         persistent = mem['strategic'] + mem['continuation_average'] + mem['blueprint'] + mem['replay_log']
-        out.append(dict(
+        row = dict(
             fit=fit, rounds=fit*conf['rounds_per_row'], exact_deployed=float(ns.exploit(native, profile)),
             move_ns=int(move_ns),
             public_expansions=int(d['boundary_requests']),
@@ -379,9 +388,20 @@ def trial(ns, native, net, conf, rows):
             peak_bytes=int(sum(mem.values()) + net.parameter_bytes() + net.workspace_bytes(max(net.max_states, 1))),
             persistent_bytes=int(persistent),
             interventions=int(d['neural_candidates'] - d['neural_accepted']),
-            load=list(os.getloadavg())))
+            decisions_searched=1, public_decisions_served=decisions, cumulative_ns=int(total_ns),
+            load=list(os.getloadavg()))
+        for k in cumulative:
+            cumulative[k] += row[k]
+            row[f'cumulative_{k}'] = int(cumulative[k])
+        out.append(row)
         evaluated = net.states_evaluated
     return out
+
+
+def public_decisions(ns, native):
+    """Public decision states of the game (each gets its deployed policy from the root invocation)."""
+    info = ns.game_info(native)
+    return int(len({int(g[0]) for g in np.asarray(info['groups'])}))
 
 
 def configuration(native):
@@ -427,12 +447,19 @@ def run(plan_path, result_path):
     result = dict(
         request_id=identifier(plan), engine_revision=ENGINE_REF, backend='native-c++', range_mode='explicit',
         optimizer='pdcfr+', parity=dict(worst, limit=PARITY_LIMIT, per_seed=parities), move_budget_ns=float(conf['move_budget_ns']),
+        budget=dict(move_budget_ns=float(conf['move_budget_ns']), status='provisional', applies_to=BUDGET_UNIT,
+                    declared_by='driver configuration until #105 decides who declares it'),
+        inference=INFERENCE,
         trials=trials, game=plan['game'], native_game=native, configuration=conf, tau=TAU, engine_pin=pin,
         checkpoints=exports, peak_rss_bytes=int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024),
         semantics=dict(
             fit='consecutive deployment index: row k is the deployed profile after k*rounds_per_row outer rounds',
             exact_deployed='exact exploitability of the stitched deployed full-game profile, chart units',
-            move_ns='wall time of the row: its outer rounds (with exact checks and corrections) and the deployment',
+            move_ns=('wall time of one search invocation at a public decision (the root): its outer rounds, with exact '
+                     'checks and corrections, and the deployment of the full profile'),
+            decisions='each row is one invocation at the root public decision; its deployed profile serves all '
+                      'public_decisions_served decisions without re-search (per-decision re-search is S8)',
+            cumulative='cumulative_* keys: work summed over the rows so far (cumulative_ns: wall time)',
             public_expansions='boundary public states evaluated (continuations expanded) in the row',
             private_histories='histories visited by the prefix, nested, provisional and continuation passes',
             regret_updates='information-set rows updated (prefix and nested PDCFR+)',

@@ -61,7 +61,7 @@ No RESULT is written, so the controller never caches a stale report under the pl
    - Parity is measured against the controller's PyTorch full recompute at every public state and probe. Values are compared in rule units (×scale) on compatible types only; policies on all entries.
 5. **Trials.**
    - Per seed, the S6 neural-check search runs: fixed S4 rule, τ = 1e-2, materialized topology, nested PDCFR+. Every network candidate is accepted only by the exact conditional saddle-gap check; otherwise a cold exact correction runs. Running commitments are on.
-   - Rows: `window + warmup_rows` rows (`warmup_rows` defaults to `window`), each after `rounds_per_row` outer rounds.
+   - Rows: `window + warmup_rows` rows (`warmup_rows` defaults to `window`). Each row is one search invocation at the root public decision: `rounds_per_row` outer rounds, then deployment of the full profile. Rows carry per-invocation and cumulative (`cumulative_*`) work.
    - `exact_deployed` is the exact exploitability of the stitched deployed full-game profile (`stitch_accumulated`).
 
 | Native game | Horizon | Nested iterations / check | Rounds per row | Default move budget |
@@ -93,7 +93,7 @@ These are overridable with `NEGAMIX_S0_CONFIG=<json>`, and the configuration use
 - The engine at 78c19ed has no incremental path: S6 recomputes features in PyTorch for each forward. The adapter adds exactly one, in `IncrementalNNUE`, and uses it for every network evaluation the search makes, so the reported parity covers the inference the search actually uses.
 - It is float64 NumPy, not C++. The native part is the search (C++). The network evaluation crosses into Python, as in S6. This is stated so nobody mistakes `backend = native-c++` for native inference. **Open question:** does #105 require C++ inference for S0, or native search with verified inference?
 
-### Revision pinning: proposal
+### Revision pinning (decided: keep 78c19ed)
 
 - `S8_REF` names the engine. The adapter is necessarily newer.
 - **Proposal: pin the engine subtree, not the adapter commit.**
@@ -115,7 +115,7 @@ These are overridable with `NEGAMIX_S0_CONFIG=<json>`, and the configuration use
   - It is a depth-limited recursive search on a fixed horizon. Continuations below the horizon are produced by exact nested solves or by network candidates accepted by the exact check; the "growth" is the set of boundary continuations expanded per round.
   - It satisfies every checked property for kuhn, kuhn13, lp3 (leduc) and ld6.
   - It has no rules for lp13 or mia.
-  - It does not implement a growing-tree (best-first expansion) search. If #105 means one by "existing native growing-tree integration", no engine of ours provides it, and S0 for that semantics stays Blocked. **Open question.**
+  - It does not implement a growing-tree (best-first expansion) search, and none is required. **Decided:** no best-first growing tree; deterministic depth-first negamax plus CFR, with balanced depth-limited search as the reference (see the binding decisions).
 
 ### Smoke evidence
 
@@ -278,6 +278,40 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
    - Intended?
 5. **No issue found** in clock handling, resume, the lp3 → leduc mapping, or the PDCFR+ kernel.
 
+## Binding decisions (owner, posted on #105)
+
+- **No best-first growing tree.** Negamix targets deterministic depth-first negamax plus CFR, later with selective reductions and re-search. Balanced depth-limited search is the initial reference. S0 is therefore satisfied by the depth-limited recursive engine; "growing tree" in the controller's wording means nothing more than its gates.
+- **Search budget per public decision.**
+  - A budget applies to one search invocation at a public decision. `move_ns` is the wall time of one such invocation.
+  - Every trial row also carries cumulative work (`cumulative_ns` and `cumulative_*` for expansions, histories, regret updates, network evaluations and interventions).
+  - Who declares the budget value is pending Codex's answer. The driver's value is configurable and marked `provisional` in RESULT (`budget.status`).
+- **Inference.**
+  - Verified NumPy inference (`IncrementalNNUE`, parity against the controller's PyTorch recompute) is acceptable for correctness certification.
+  - Native C++ inference is required for meaningful native performance comparisons.
+  - RESULT records the path: `inference = {path: numpy-float64-incremental, native_cpp: false, ...}`.
+- **Extra keys are safe.**
+  - `search_stage` reads only `request_id`, `engine_revision`, `backend`, `range_mode`, `optimizer`, `parity.{policy,value,incremental_accumulator}_max_abs`, `move_budget_ns` and `trials`.
+  - In each row it reads `fit`, `exact_deployed` and the eight work keys. `window_result` would also check `adam_steps` if a row had one; the driver never emits it (tested).
+- **Engine pin.** 78c19ed is kept for reproducibility for KP3, KP13, LP3 and LD6. New engine code (LP13, Mia) lives outside the pinned paths, with its own revision (section 7).
+
+**What the driver does now, per row.**
+- One search invocation runs at the root public decision: `rounds_per_row` outer rounds, then deployment of the full profile.
+- The deployed profile serves every public decision (`public_decisions_served`) without re-search (`decisions_searched = 1`).
+- Re-searching at each later public decision with its explicit ranges is an S8 capability (below). Until it exists, the per-decision budget is checked on the root invocation only.
+
+## Remaining S8 dependencies (definitive list)
+
+S0 correctness certification needs none of the following for KP3, KP13, LP3 and LD6: the balanced reference with exact acceptance and verified inference already satisfies every `search_stage` gate. These are the S8 capabilities that S0 semantics or claims beyond the current driver depend on.
+
+| # | Dependency | Needed for | Status |
+| --- | --- | --- | --- |
+| 1 | **Per-public-decision search invocation:** a depth-limited search rooted at any public decision with explicit entry ranges (window plus recursive correction, S8a), replacing "root invocation serves every decision" | per-decision budgets applied to every decision actually played; depth-first negamax re-search in play | prototype only (`WindowSolver`, S7d, at 78c19ed); not wired into the driver |
+| 2 | **Native C++ NNUE inference** with incremental accumulators | native performance comparisons (`move_ns`, `nnue_evaluations` cost); not needed for correctness | not started (NumPy path verified) |
+| 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget; the current values are fixed configuration | not started |
+| 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | not started |
+| 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |
+| 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | section 7 (separate engine module, new pin) |
+
 ## Interface agreements and open questions for #105
 
 **Agreed (implemented as read):**
@@ -288,14 +322,20 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 - the parity limit of 1e-8;
 - the units: `exact_deployed` in chart units, checked against the chart's own `exploit`.
 
-**Open questions:**
-1. **Refusals.** Should a refused plan (nonzero exit, no RESULT) become `Blocked` in the controller, rather than an exception?
-2. **Trajectory semantics.** Is a trajectory row one deployment after a fixed number of outer search rounds (implemented), or one independent move searched from scratch? What is the intended warm-up before the window?
-3. **Move budget.** Who declares `move_budget_ns`, and is it per row (implemented) or per decision?
-4. **Native inference.** Is C++ inference required, or is verified NumPy/PyTorch inference behind the C++ search acceptable (implemented)?
-5. **Growing tree.** Does S0 require a growing-tree (expansion) search rather than the depth-limited recursive engine?
-6. **lp13 and mia.** Their rules exist only in Codex's branches. LP13 needs C++ `GameRules` for 13-rank Leduc, which moves the engine pin. Mia needs a `GameRules` encoding or its own solver. See section 2.
-7. **Revision pin.** Pin the engine subtree with `S8_REF` unchanged (proposed), or bump `S8_REF` to the adapter commit?
-8. **Teacher adapter.** Findings 1, 2 and 4 of section 6: extend the identity check, align the `advance` signature, and confirm the fork lineage.
+**Status of the questions posted on #105** (comment 7382694581). The owner's decisions are binding; answers still awaited from Codex are marked.
+
+1. **Refusals.** *Awaiting Codex.* Should a refused plan (nonzero exit, no RESULT) become `Blocked` in the controller rather than an exception?
+2. **Trajectory semantics.** *Partly decided* (the budget is per public decision; see the decisions section). Each row is one search invocation at the root public decision, continuing the previous invocation's state. Is the intended warm-up before the window 32 rows (implemented) or something else? *Awaiting Codex.*
+3. **Move budget.** *Decided:* the budget applies per public decision. *Awaiting Codex:* who declares the value. Until then `move_budget_ns` comes from the driver configuration and is marked `provisional`.
+4. **Native inference.** *Decided:* verified NumPy inference is acceptable for correctness certification; native C++ inference is required for performance comparisons. The inference path is recorded in RESULT (`inference`).
+5. **Growing tree.** *Decided:* no best-first growing tree. The engine is deterministic depth-first negamax plus CFR, with selective reductions and re-search later. Balanced depth-limited search is the reference.
+6. **lp13 and mia.** *Decided to implement natively.* Their rules go in a separate engine module with its own pin (section 7).
+7. **Revision pin.** *Decided:* keep 78c19ed for KP3, KP13, LP3 and LD6.
+8. **Teacher adapter (for Codex; findings of section 6).**
+   1. `NativePhaseBTeacher.__init__` checks only `groups`, `counts` and `seats`. It should also compare parent sequences, and run one value differential at construction (Python against native exploit, or one advance step on a fixed profile). Today these agree: parents match this engine's, payoffs agree through equal exploitability and bitwise advances.
+   2. `advance(state, start, end)` lacks the fourth `observe` argument that `ClosedLoop.update` passes (`closed_loop_cfr.py:133`). `NNUELoop.update` is unaffected; a `ClosedLoop` or observed run would raise `TypeError`.
+   3. `passes_per_round = 3` for guarded schedules is asserted, not measured.
+   4. The pilot's `restore(parent, fork=True)` carries Phase A's `fits_done`, `schedule_rounds` and Adam counters into Phase B, then resets only the state and rounds to cold. Is that intended?
+   5. Clock handling, resume, the lp3 → leduc mapping and the PDCFR+ kernel show no issue: bitwise against the Python reference and this engine.
 
 Boost Software License 1.0.

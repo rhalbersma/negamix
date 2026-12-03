@@ -114,6 +114,8 @@ class Trials(unittest.TestCase):
                          (driver.ENGINE_REF, 'native-c++', 'explicit', 'pdcfr+'))
         for k in ('policy_max_abs', 'value_max_abs', 'incremental_accumulator_max_abs'):
             self.assertLessEqual(result['parity'][k], 1e-8)
+        self.assertEqual(result['budget']['status'], 'provisional')
+        self.assertFalse(result['inference']['native_cpp'])
         self.assertEqual(set(result['trials']), {'0', '42'})
         for rows in result['trials'].values():
             self.assertEqual([r['fit'] for r in rows], [1, 2, 3, 4])
@@ -121,6 +123,10 @@ class Trials(unittest.TestCase):
                 for k in ('exact_deployed', 'move_ns', 'public_expansions', 'private_histories', 'regret_updates',
                           'nnue_evaluations', 'peak_bytes', 'persistent_bytes', 'interventions'):
                     self.assertTrue(np.isfinite(r[k]) and r[k] >= 0, k)
+                self.assertNotIn('adam_steps', r)              # window_result would apply its Adam-clock check
+            for k in ('private_histories', 'regret_updates', 'nnue_evaluations'):
+                self.assertEqual(rows[-1][f'cumulative_{k}'], sum(r[k] for r in rows))
+            self.assertEqual(rows[-1]['cumulative_ns'], sum(r['move_ns'] for r in rows))
         # deterministic search: both seeds use the same checkpoint here, so their trajectories coincide
         a, b = (np.array([r['exact_deployed'] for r in rows]) for rows in result['trials'].values())
         self.assertTrue(np.array_equal(a, b))
