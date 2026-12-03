@@ -1930,7 +1930,7 @@ These diagnostics are on branch `claude/native-search-s7-followup`, created from
 - **The weighted values-mode outlier (9.0 milli) shares the compat-4 signature.** It too has seat-1 prefix gains (9.5 milli) at the same states.
 - **Interpretation.** τ bounds each local conditional gap at 1e-2, which exceeds the whole deployed exploitability (≈ 5e-3). Every accepted continuation is one of many ε-equilibria with different typed values, and those values drive the outer PDCFR+ iterate. After only 32 rounds the prefix average is sensitive to which ones were selected. At d2 the spread across exact-τ runs is 2.2–9.0 milli without exhaustion effects. The compat-4 run's trajectory also differs visibly: 8 unreached (zero joint mass) evaluations, against 3–4 in every other archived d2 run.
 - **Which rounds.** The archived artefacts store no per-round log. The traced re-run below (F1b) answers the question, and it revises the attribution: the seat-1 gains are caused by seat 0's root average.
-- **No seed-42 replication was run** (deferred, below). The seed-0 caveat of S7e therefore stands.
+- **Seed 42** is replicated in F1c below.
 
 ### F1b. Traced re-run of the seed-0 LD6 d2 runs (`f1/trace-ld6-d2-0-mixed.json`)
 
@@ -1980,6 +1980,53 @@ The reverse swaps agree. Compat-4's root rows inside init give 7.073, inside che
 - **The excess is built in the late rounds, not the early warm-started ones.** Compat-4's boundary values, each within τ, send seat 0's opening-bid iterate on a different path from round 12. The late iterates (rounds 25–32, 82% of the average's weight) keep a small offset in the low-die bluff mix, about 1–2% TV. That offset alone moves the deployment from 5.9 to 7.86 milli, by making seat 1's otherwise ordinary responses at 73/85/91 exploitable against it.
 - **Co-occurrence, not proven cause.** The divergence starts at the rounds where only compat-4 has extra unreached (zero joint mass) obs-2 evaluations: rounds 11, 12, 18 and 19, against 15–16 (init, check) and 14–15 (compat-16). Obs 50 is also unreached at rounds 15–16 under compat-4.
 - **Sensitivity of the outer average.** Roughly 1 milli of deployed exploitability per 1% TV of the late opening-bid mix: at 32 rounds, different τ-accepted ε-equilibria can move the deployment by this much without any exhausted solve.
+
+### F1c. Seed-42 replication of the S7e in-search runs (`f1/seed42.json`)
+
+**Setup.** `s7_followup.py f1seed42` reruns the S7e configurations with the mixed seed-42 network (`s7b/ld6-42-mixed.pt.gz`):
+- LD6 d2 and d4, 32 rounds, τ = 1e-2, the same fixed rule and budgets;
+- modes cold, check, policy init, compat-4 and compat-16;
+- each run stepped one round at a time with the F1/F1b instrumentation;
+- run with load average < 1.5.
+
+Cold is network-independent and equals the archived S6 cold profile bitwise at both cuts. Work is total history visits ÷ cold.
+
+| Cut, mode | Seed 0: work ÷ cold, deployed milli (S7e) | Seed 42: work ÷ cold | Seed 42: deployed milli | Seed 42: exhausted (max residual) | Seed 42: prefix gain seat 0 / seat 1 | Seed 42: all continuations re-solved |
+| --- | --- | ---: | ---: | --- | --- | ---: |
+| d2 cold | 1, 4.74 | 1 | 4.743 | 0 | 7.07 / 1.64 | 4.594 |
+| d2 check | 0.94, 4.77 | 1.028 | 5.104 | 0 | 7.06 / 1.62 | 4.693 |
+| d2 policy init | 0.71, 4.81 | 1.011 | 5.199 | 15 (0.016) | 7.34 / 1.61 | 4.816 |
+| d2 compat-4 | **0.59**, **7.86** | **0.609** | 5.599 | 0 | 6.99 / 2.88 | 5.210 |
+| d2 compat-16 | 0.64, 4.83 | 0.995 | **9.882** | 30 (0.025) | 6.76 / **9.31** | 8.441 |
+| d4 cold | 1, 4.68 | 1 | 4.683 | 0 | 7.78 / 1.37 | – |
+| d4 check | 1.03, 4.74 | 1.034 | 4.732 | 0 | 7.86 / 1.38 | – |
+| d4 policy init | 1.08, 4.98 | 1.221 | 4.873 | 0 | 7.11 / 2.40 | – |
+| d4 compat-4 | 0.78, 4.70 | 0.638 | 4.717 | 0 | 7.80 / 1.40 | – |
+| d4 compat-16 | **0.36**, 4.93 | **0.507** | 5.037 | 0 | 8.10 / 1.74 | – |
+
+**Root-average swaps at seed 42** (milli). Compat-k with the seat-0 root rows of policy init or cold; the reverse; and only rounds 25–32 of the root contribution taken from the other run:
+
+| Cut, base | Other | Base with other's root | Other with base's root | Rounds 25–32 swapped |
+| --- | --- | ---: | ---: | ---: |
+| d2 compat-4 (5.599) | init · cold | 5.067 · 5.082 | 5.739 · 5.265 | 4.707 · 4.721 |
+| d2 compat-16 (9.882) | init · cold | **5.182 · 5.206** | **9.961 · 9.485** | **4.569 · 4.620** |
+| d4 compat-4 (4.717) | init · cold | 5.140 · 4.680 | 4.449 · 4.720 | 5.143 · 4.679 |
+| d4 compat-16 (5.037) | init · cold | 5.319 · 4.858 | 4.590 · 4.862 | 5.322 · 4.858 |
+
+**F1c findings.**
+- **The work result replicates with a seed-dependent best k.**
+  - At seed 42, compat-4 cuts the corrective work to 0.61× (d2) and 0.64× (d4) of cold.
+  - Compat-16 cuts d4 to 0.51×, but at d2 it saves nothing (0.995×) and exhausts 30 solves.
+  - Seed 0's best cases were 0.59× (d2 compat-4) and 0.36× (d4 compat-16). The S7e caveat (k must match π's accuracy) holds across seeds; the best k is not stable.
+- **The deployment outlier recurs at seed 42, in a different mode.** At seed 0 the outlier was d2 compat-4 (7.86). At seed 42 compat-4 deploys 5.60, and the outlier is d2 compat-16 (9.88 milli).
+- **Its mechanism is the same as seed 0's (F1b).**
+  - Seat 1's prefix gain rises to 9.31 milli, at its responses after the opening bid.
+  - Re-solving every continuation exactly removes only 1.4 milli (8.44).
+  - Swapping in policy init's or cold's root rows drops it to 5.18–5.21. Conversely, compat-16's root rows put into the init or cold deployment raise them to 9.96 or 9.49.
+  - Swapping only rounds 25–32 of the root contribution gives 4.57–4.62.
+  - Unlike seed 0, this run also has 30 exhausted solves (residual ≤ 0.025) and a deployed obs-2 gap of 0.090, but the continuations hold only 3.7 of the 19.8 milli of NashConv.
+- **d4 has no outlier at either seed** (4.68–5.04 milli). Root swaps there move the deployment by ≤ 0.5 milli.
+- **Conclusion.** At 32 outer rounds, the deployed average is sensitive to the late opening-bid mix of seat 0, which the τ-accepted boundary selections steer. Warm-started (compat) runs produced the two largest d2 deployments at both seeds. That is a recurring risk of the compat-k warm start at d2, with no seed-independent safe k, though not a deterministic consequence of it.
 
 ### F2. Teacher-propagated vs network-propagated beliefs (`f2/f2.json`)
 
@@ -2133,10 +2180,6 @@ Each source is measured on the same fixture against its own exact reference. The
 
 ### Deferred (CPU constraint) and estimated cost
 
-- **F1 seed-42 replication of the S7e in-search runs.**
-  - Scope: LD6 d2 and d4, mixed seed-42 network (`s7b/ld6-42-mixed.pt.gz` exists), modes cold, check, policy init, compat-4 and compat-16, 32 rounds, same τ and rules.
-  - Cost: the archived runs take 7–12 s each, so 10 runs plus the F1 anatomy (re-solves ≈ 20 s per d2 profile) and per-round exploitability traces (32 × 0.025 s) come to about 5 CPU-minutes single-threaded.
-  - Needs a driver that writes outside the archived `s7/s7c/`; `s7_repeat.py` writes there.
 - **F3 at scale.**
   - A converged direct optimization of the whole fixture: about 0.6 s per step for 40 contexts. F3b continued only the three rejected contexts.
   - A smoothed-BR or LP variant.
@@ -2185,6 +2228,7 @@ for g in leduc ld6; do for a in original mixed; do python training/s7_repeat.py 
 python training/report_native_search_s7.py "$out"        # s7/report.md
 python training/s7_followup.py f1   # S7 follow-up F1: static anatomy of the archived LD6 deployments (minutes)
 python training/s7_followup.py f1trace   # F1b: traced seed-0 LD6 d2 re-runs, bitwise against the archive (about 1 minute)
+python training/s7_followup.py f1seed42   # F1c: seed-42 replication of the S7e in-search runs (about 5 minutes)
 python training/s7_followup.py f2   # F2: teacher- vs network-propagated beliefs (about 1 minute)
 python training/s7_followup.py f3   # F3: free-logit imitation vs direct exact-gap optimization (about 7 minutes)
 python training/s7_followup.py f3b   # F3b: rejected free-logit contexts with exact feasibility certificates (minutes)

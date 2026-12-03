@@ -41,6 +41,8 @@ F3  is the S7b memorization failure a representation / objective problem or are 
 Continuation (PR #106):
 F1b (f1trace)  the seed-0 LD6 d2 runs re-run one round at a time (bitwise equal to the archive), with an exact
                per-round attribution of the prefix average and prefix-row swaps between deployments.
+F1c (f1seed42) the seed-42 replication of the S7e in-search runs (LD6 d2/d4, mixed seed-42 network), with the F1/F1b
+               anatomy and root-average swaps.
 F3b (f3b)      the contexts still rejected after F3's direct path, classified with exact certificates (0 <= min gap
                <= the native gap of a representable exact solve).
 F3c (f3c)      objective mismatch, representation and optimization error, each against its own exact reference.
@@ -831,17 +833,18 @@ def traced(ns, net, game, horizon, rounds, mode):
         log.append(dict(round=t, exploit=float(ns.exploit(game, contiguous(search.stitch_accumulated()))),
                         evaluations=states, last_update=last))
     w = search.work()
+    kinds = search.evaluation_log()['kind']
     return dict(policy=search.stitch_accumulated(), log=log, active=active, averages=np.stack(averages),
-                currents=np.stack(currents),
+                currents=np.stack(currents), work=dict(w), outcomes=np.bincount(kinds, minlength=8).tolist(),
                 total_histories=int(w['histories'] + w['nested_histories'] + w['provisional_histories']))
 
 
-def root_round_swaps(ns, game, result, policies, base='compat4', other='init'):
+def root_round_swaps(ns, game, result, policies, base='compat4', other='init', observations=None):
     """Exact per-round attribution of the seat-0 root average: the base deployment with round t's (or a window's)
     weighted root contribution replaced by the other run's, renormalized; exploitability of each such profile.
     Root rows are seat 0's first decisions, so the average there is the fade-weighted mix of the round iterates."""
     meta = result['runs'][base]['prefix_rows']
-    k = [j for j, s in enumerate(meta['seat']) if s == 0]
+    k = [j for j, s in enumerate(meta['seat']) if s == 0 and (observations is None or meta['observation'][j] in observations)]
     rows = [meta['rows'][j] for j in k]
     cb = np.asarray(result['runs'][base]['contribution'])[:, k]
     co = np.asarray(result['runs'][other]['contribution'])[:, k]
@@ -936,11 +939,76 @@ def f1trace(args):
     (out/'trace-ld6-d2-0-mixed.json').write_text(json.dumps(result, default=float) + '\n')
 
 
+def f1seed42(args):
+    """F1 seed-42 replication of the S7e in-search runs: LD6 d2 and d4, 32 rounds, the mixed seed-42 network, modes
+    cold (network-independent; checked bitwise against the archived S6 cold), check, policy init, compat-4 and
+    compat-16, the S6b configurations and tau. Work is relative to cold; deployed exploitability with its exact F1
+    anatomy (d2 with re-solves); does the seed-0 mechanism (seat 0's late root average) recur? Root-row swaps and
+    round-window swaps of the root average against policy init and cold."""
+    from neural_reconstruction import KINDS
+    ns = load()
+    game, rounds = 'ld6', 32
+    net = FrozenNetwork(ROOT/BASES[(game, 42)], playing=ROOT/'results'/'native-search'/'s7'/'s7b'/f'{game}-42-mixed.pt.gz')
+    reference = np.load(ROOT/'results'/'native-search'/'reference'/f'{game}.npz')['policy']
+    diag = Diagnostics(game, reference)
+    result = dict(game=game, rounds=rounds, network='ld6-42-mixed', tau=TAU, cuts={})
+    for horizon in ('d2', 'd4'):
+        cut = dict(runs={})
+        policies = {}
+        for mode in ('cold', 'check', 'init', 'compat4', 'compat16'):
+            run = traced(ns, net, game, horizon, rounds, mode)
+            policy = run['policy']
+            policies[mode] = policy
+            a = anatomy(ns, game, horizon, policy, resolve=horizon == 'd2')
+            a.pop('rows')
+            weighted, _ = round_attribution(run['averages'])
+            rec = dict(exploit=a['exploit'], total_histories=run['total_histories'],
+                       outcomes={k: int(v) for k, v in zip(KINDS, run['outcomes'])},
+                       neural=dict(candidates=int(run['work'].get('neural_candidates', 0)),
+                                   accepted=int(run['work'].get('neural_accepted', 0))),
+                       exhausted_gaps=[x['gap'] for e in run['log'] for v in e['evaluations'].values() for x in v
+                                       if x['kind'] == 3],
+                       trace=[e['exploit'] for e in run['log']], anatomy=a,
+                       prefix_rows=dict(rows=run['active'].tolist(),
+                                        observation=[int(diag.groups[i, 0]) for i in run['active']],
+                                        seat=[int(diag.seats[i]) for i in run['active']]),
+                       current=run['currents'].tolist(), contribution=weighted.tolist())
+            if mode == 'cold':
+                with np.load(ROOT/'results'/'native-search'/'s6'/'s6b'/'profiles'/f'{game}-{horizon}-ck0.npz') as d:
+                    rec['cold_equals_archived_s6'] = bool(np.array_equal(policy, d['cold']))
+            cut['runs'][mode] = rec
+            sp = a['split']
+            print(horizon, mode, f"exploit {a['exploit']*1e3:.3f} milli, work/cold "
+                  f"{run['total_histories']/cut['runs']['cold']['total_histories']:.3f}", rec['outcomes'],
+                  'prefix', [round(x*1e3, 2) for x in sp['prefix_total']], 'root s0',
+                  round(sp['prefix'].get(0, [0, 0])[0]*1e3, 2), rec.get('cold_equals_archived_s6', ''), flush=True)
+        for mode, rec in cut['runs'].items():
+            rec['work_vs_cold'] = rec['total_histories']/cut['runs']['cold']['total_histories']
+        root = [i for i in cut['runs']['cold']['prefix_rows']['rows'] if diag.seats[i] == 0 and int(diag.groups[i, 0]) == 0]
+        swaps = {}
+        for base in ('compat4', 'compat16'):
+            for other in ('init', 'cold'):
+                p = policies[base].copy()
+                p[root] = policies[other][root]
+                q = policies[other].copy()
+                q[root] = policies[base][root]
+                r = root_round_swaps(ns, game, cut, policies, base, other, observations=(0,))
+                swaps[f'{base} root from {other}'] = dict(base_with_other_root=float(ns.exploit(game, contiguous(p))),
+                                                          other_with_base_root=float(ns.exploit(game, contiguous(q))),
+                                                          windows=r['windows'],
+                                                          iterate_tv=r['iterate_tv'])
+                print(horizon, base, other, {k: round(v*1e3, 3) for k, v in r['windows'].items()},
+                      round(swaps[f'{base} root from {other}']['other_with_base_root']*1e3, 3), flush=True)
+        cut['root_swaps'] = swaps
+        result['cuts'][horizon] = cut
+    (OUT/'f1'/'seed42.json').write_text(json.dumps(result, default=float) + '\n')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f2', 'f3', 'f3b', 'f3c'))
+    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f1seed42', 'f2', 'f3', 'f3b', 'f3c'))
     args = parser.parse_args()
-    {'f1': f1, 'f1trace': f1trace, 'f2': f2, 'f3': f3, 'f3b': f3b, 'f3c': f3c}[args.diagnostic](args)
+    {'f1': f1, 'f1trace': f1trace, 'f1seed42': f1seed42, 'f2': f2, 'f3': f3, 'f3b': f3b, 'f3c': f3c}[args.diagnostic](args)
 
 
 if __name__ == '__main__':

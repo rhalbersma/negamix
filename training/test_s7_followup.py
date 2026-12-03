@@ -13,7 +13,7 @@ from native_search import load
 from neural_boundary import BASES, CHECKPOINTS, FrozenNetwork
 from decompose_deployed_loss import continuation_regions
 from s7_followup import (ContinuationGame, candidate, fade_weights, gain_by_round, logits_of, region_split,
-                         round_attribution)
+                         root_round_swaps, round_attribution, traced)
 from search_diagnostics import Diagnostics
 
 ns = load()
@@ -169,6 +169,31 @@ class RoundAttributionTest(unittest.TestCase):
             rows = [i for i in active if diag.seats[i] == seat]
             self.assertAlmostEqual(float(gain_by_round(full, policy, own, q, rows, diag.counts).sum()),
                                    split['prefix_total'][seat], delta=1e-12)
+
+
+class RootSwapTest(unittest.TestCase):
+    def test_full_window_swap_equals_root_row_substitution_and_self_swap_is_identity(self):
+        # two short Leduc d2 runs (cold and stored rule, no network); the round-window swap of the seat-0 root
+        # contribution over all rounds equals substituting the other run's root rows; swapping with itself is exact
+        runs, cut, policies = {}, dict(runs={}), {}
+        diag = Diagnostics('leduc', np.load(ROOT/'results'/'native-search'/'reference'/'leduc.npz')['policy'])
+        for mode in ('cold', 'stored'):
+            run = traced(ns, None, 'leduc', 'd2', 5, mode)
+            weighted, _ = round_attribution(run['averages'])
+            policies[mode] = run['policy']
+            cut['runs'][mode] = dict(prefix_rows=dict(rows=run['active'].tolist(),
+                                                      observation=[int(diag.groups[i, 0]) for i in run['active']],
+                                                      seat=[int(diag.seats[i]) for i in run['active']]),
+                                     current=run['currents'].tolist(), contribution=weighted.tolist())
+        root = [i for i in cut['runs']['cold']['prefix_rows']['rows'] if diag.seats[i] == 0 and int(diag.groups[i, 0]) == 0]
+        self.assertTrue(root)
+        p = policies['stored'].copy()
+        p[root] = policies['cold'][root]
+        swap = root_round_swaps(ns, 'leduc', cut, policies, 'stored', 'cold', observations=(0,))
+        self.assertAlmostEqual(swap['windows']['1-32'], ns.exploit('leduc', np.ascontiguousarray(p)), delta=1e-12)
+        same = root_round_swaps(ns, 'leduc', cut, policies, 'stored', 'stored', observations=(0,))
+        self.assertAlmostEqual(same['windows']['1-32'], ns.exploit('leduc', np.ascontiguousarray(policies['stored'])),
+                               delta=1e-12)
 
 
 class FadeTest(unittest.TestCase):
