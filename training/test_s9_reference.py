@@ -323,5 +323,36 @@ class ProcTest(unittest.TestCase):
             self.assertGreaterEqual(v['pricing']['rho_min'], -1e-12)
 
 
+class EquilibriumVectorTest(unittest.TestCase):
+    """F-EQ: our and C5's equilibrium vectors verified independently in the original games."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.e = R.equilibria(n_random=20)
+
+    def test_guarantee_and_nashconv(self):
+        for g, rec in self.e.items():
+            self.assertLess(abs(rec['value_p0'] - rec['value_p0_c5_json']), EXACT)
+            for k, v in rec['guarantee'].items():
+                self.assertLess(v['err_ours'], EXACT, (g, k))
+                self.assertLess(v['err_repo'], EXACT, (g, k))
+            for k, v in rec['nashconv'].items():                                    # including mixed pairs
+                self.assertLess(v['ours'], EXACT, (g, k))
+                self.assertLess(v['repo'], EXACT, (g, k))
+
+    def test_vertices_and_differences(self):
+        for g, rec in self.e.items():
+            for k, v in rec['vertex'].items():
+                self.assertTrue(v['minimax_lp']['basic'], (g, k))
+                self.assertTrue(v['extreme_point'], (g, k))
+        for g in ('RPS*', 'KP3'):
+            for p in ('P0', 'P1'):
+                self.assertEqual(self.e[g]['differences'][p]['max_realization_diff'], 0.)
+        k13 = self.e['KP13']['differences']
+        self.assertEqual(k13['P1']['max_realization_diff'], 0.)
+        self.assertEqual(len(k13['P0']['infosets']), 5)
+        self.assertGreater(self.e['KP13']['kp13_p0_vertex_sample']['distinct_vertices'], 6)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -590,6 +590,78 @@ def proc_e():
     return out
 
 
+# ------------------------------------------------------------------------------------------------ F-EQ: equilibria
+def equilibria(n_random=2000):
+    """Independent verification of our and C5's equilibrium vectors (C5's read as data) in the original games."""
+    out = {}
+    for gname in ('RPS*', 'KP3', 'KP13'):
+        name = GAME[gname]
+        sf = SequenceForm(materialized(name))
+        sol = [s9_lp.minimax(sf, p) for p in (0, 1)]
+        v0 = -sol[0].fun                                   # P0's game value (= BR_1 value with the sign flipped)
+        vec = {'ours': [sol[0].r, sol[1].r], 'c5': B.c5_equilibrium_realization(name, sf)}
+        pol = {k: B.equilibrium_profile(sf, k, name) for k in vec}
+        rec = dict(value_p0=v0, value_p0_c5_json=B.c5_data()['games'][name]['value_p0'],
+                   value_p1_lp=sol[1].fun, guarantee={}, nashconv={}, vertex={}, differences={})
+        rec['value_gap_lps'] = abs(sol[1].fun - v0)
+        for k in vec:
+            for p in (0, 1):
+                o = 1 - p
+                ours = sf.br_value(o, vec[k][p])
+                repo = float(np.asarray(best_responses(sf.combine(p, pol[k], sf.uniform_policy()), sf.tree.data))[o])
+                target = -v0 if o == 1 else v0                 # BR_o value when sigma_p guarantees the value
+                rec['guarantee'][f'{k} P{p}'] = dict(BR_ours=ours, BR_repo=repo, err_ours=abs(ours - target),
+                                                     err_repo=abs(repo - target))
+                lp = s9_lp.lp_vertex_rank(sf, p, vec[k][p])
+                face = s9_lp.lp_vertex_rank(sf, p, vec[k][p], -sol[p].fun if p == 0 else sol[1].fun)
+                dim, _ = s9_lp.maximin_face(sf, p, vec[k][p], sol[p].fun)
+                rec['vertex'][f'{k} P{p}'] = dict(minimax_lp=lp, optimal_face_rank=face['rank'],
+                                                  minimal_face_dim=dim, extreme_point=dim == 0)
+        for a, b in (('ours', 'ours'), ('c5', 'c5'), ('ours', 'c5'), ('c5', 'ours')):
+            r0, r1 = vec[a][0], vec[b][1]
+            prof = sf.combine(0, pol[a], pol[b])
+            repo = np.asarray(best_responses(prof, sf.tree.data))
+            rec['nashconv'][f'P0 {a} / P1 {b}'] = dict(ours=sf.nashconv(r0, r1), repo=float(repo.sum()),
+                                                       value=sf.value(r0, r1))
+        maps = B.c5_map(name, sf)
+        for p in (0, 1):
+            keys = {i: tuple(I['key']) for I, i in zip(B.c5_data()['games'][name]['players'][p]['infosets'],
+                                                        maps[p][0])}
+            diff = []
+            for k_, i in enumerate(sf.isets[p]):
+                n = sf.counts[i]
+                if np.abs(pol['ours'][i, :n] - pol['c5'][i, :n]).max() > 1e-12:
+                    par = sf.parent_seq[p][k_]
+                    diff.append(dict(key=list(keys[i]), row=int(i), ours=pol['ours'][i, :n].tolist(),
+                                     c5=pol['c5'][i, :n].tolist(), reach_ours=float(vec['ours'][p][par]),
+                                     reach_c5=float(vec['c5'][p][par])))
+            rec['differences'][f'P{p}'] = dict(max_realization_diff=float(np.abs(vec['ours'][p] - vec['c5'][p]).max()),
+                                               infosets=diff)
+        if name == 'kuhn13':
+            # the maximin set of P0 is large: sample its extreme points and the V_R* {bp} range at KP13 s=1 eps=0.3
+            V = s9_lp.maximin_vertices(sf, 0, sol[0].fun, n_random=n_random)
+            F = frontier_of(name, sf, 1)
+            eq1 = pol['ours']                              # P1's rows (identical in both vectors)
+
+            def vr(r0):
+                eq = sf.behaviour(0, r0, fallback=eq1, zero=B.ZERO_REACH)
+                bp = B.profile(sf, .3, 100, eq)
+                return A.augmented_lp(sf, F, A.bias_portfolio(F, 1, bp) if F.stypes else {},
+                                      A.single_witnesses(F, bp)).V_R
+            vals = np.array([vr(x) for x in V])
+            rec['kp13_p0_vertex_sample'] = dict(
+                objectives=2 * (sf.n[0] - 1) + n_random, distinct_vertices=len(V),
+                sample_affine_dim=int(np.linalg.matrix_rank(np.array(V) - V[0], tol=1e-9)),
+                c5_in_sample=bool(min(np.abs(x - vec['c5'][0]).max() for x in V) <= 1e-9),
+                ours_in_sample=bool(min(np.abs(x - vec['ours'][0]).max() for x in V) <= 1e-9),
+                V_R_bp_s1_eps03=dict(min=float(vals.min()), max=float(vals.max()), c5=vr(vec['c5'][0]),
+                                     ours=vr(vec['ours'][0]),
+                                     below_c5=int((vals < vr(vec['c5'][0]) - 1e-12).sum()),
+                                     below_ours=int((vals < vr(vec['ours'][0]) - 1e-12).sum())))
+        out[gname] = rec
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ fixture table
 P4_TARGET = {   # c5_safe_out.txt part 4 at c9ae489: NC_bp and mean dNC (4 decimals)
     'kuhn weak': (1.1634, dict(single=-.5797, single_eq=-.7189, bias=-.8531, cg=-1.0635, exact=-1.0635,
