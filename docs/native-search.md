@@ -1862,6 +1862,84 @@ The benchmark split (S6's acceptance-test contexts, never trained on) gives the 
 - **Warm starts (S7e) are the one positive lever.** They combine a search-trained policy with optimizer-compatible regrets: the mixed LD6 network with compat warm starts recovers 70% (d4) and 44% (d2) of the stored-continuation advantage at unchanged τ. This lies outside the convergence analysis, and one run deploys a worse outer policy (7.86 against about 4.7 milli). Policy-only warm starts never help.
 - **BR values (S7f).** Typed best-response targets equal the on-policy targets to 2e-5 and train identical heads, with no upper-bound property (38–60% violations). Network values are never deployed without the exact check.
 
+## S7 follow-up diagnostics
+
+These diagnostics are on branch `claude/native-search-s7-followup`, created from the frozen S7 head (78c19ed).
+- Code: `training/s7_followup.py`. Tests: `training/test_s7_followup.py`.
+- Results: `results/native-search/s7-followup/{f1,f2,f3}/*.json`.
+- PDCFR+ (α 2.3, β 0, γ 5, alternating) is unchanged and τ = 1e-2. Every gap and exploitability is exact (native best responses, `Local.check`).
+
+**Scope under CPU constraints.** The machine was shared with other jobs, so these diagnostics ran without any new search run and without any network training. Each computation took at most a few minutes, single-threaded, under `nice -n 19`. F1 is a static analysis of the archived S7e deployments. What was deferred, and its cost, is listed at the end. F4 (documentation reconciliation) is commit 80abb2e; its corrections are listed in that commit message.
+
+### F1. The 7.86-milli LD6 d2 compat-4 deployment (`f1/f1.json`)
+
+**Inputs.**
+- The archived deployed complete-strategy averages after 32 outer rounds: `s7/s7c/profiles/ld6-*-0-*.npz`, seed-0 networks.
+- S6 cold from `s6/s6b/profiles`; cold is network-independent.
+
+**Measures.**
+- **Exact performance-difference split.** NashConv = 2 × exploitability, split into prefix public states and boundary continuations per seat. The parts sum to NashConv; this is checked and tested.
+- **Per boundary state:**
+  - the exact conditional saddle gap of the deployed continuation average at the deployed prefix ranges;
+  - the exploitability after substituting a tight re-solve (fresh nested PDCFR+, ≤ 2,048 iterations, gap ≤ 1e-7) at those ranges.
+- **Cross-substitution** of continuation rows between runs.
+
+**LD6 d2, seed 0** (milli; the NashConv parts sum to 2 × exploitability). At d2 the seat-0 prefix gain lies entirely at the root, and the seat-1 prefix gain lies at its first decision after the opening bids 3, 4, 5 (public states 73, 85, 91: the parents of boundary states 74, 86, 92):
+
+| Deployment | Exploitability | Prefix, seat 0 | Prefix, seat 1 | All continuations | Deployed obs-2 conditional gap | All continuations re-solved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| cold (S6) | 4.743 | 7.07 | 1.64 | 0.78 | 0.0117 | 4.594 |
+| original, check | 4.535 | 7.17 | 1.57 | 0.34 | 0.0117 | 4.372 |
+| original, policy init | 4.506 | 7.17 | 1.55 | 0.29 | 0.0098 | 4.364 |
+| original, compat k = 4 | 4.985 | 6.85 | 2.83 | 0.28 | 0.0103 | 4.915 |
+| original, compat k = 16 (69 exhausted) | 18.249 | 34.08 | 1.63 | 0.79 | **0.151** | **2.211** |
+| mixed, check | 4.774 | 7.14 | 1.61 | 0.79 | 0.0117 | 4.427 |
+| mixed, policy init | 4.814 | 7.24 | 1.58 | 0.80 | 0.0110 | 4.453 |
+| **mixed, compat k = 4** | **7.857** | **9.13** | **5.88** | 0.71 | 0.0111 | **7.251** |
+| mixed, compat k = 16 | 4.826 | 7.70 | 0.57 | 1.38 | 0.0078 | 4.389 |
+| weighted, values (S7c; 4 exhausted) | 8.998 | 5.81 | **9.50** | 2.69 | 0.0733 | 8.514 |
+| search, values (S7c; 57 exhausted) | 2.244 | 2.36 | 1.36 | 0.77 | 0.0131 | 1.804 |
+
+**Seat-1 prefix gain by public state** (milli; cold → mixed compat-4): obs 85: 0.68 → 2.46; obs 73: 0.57 → 1.85; obs 91: 0.39 → 1.57.
+
+**Cross-substitution** (milli):
+
+| Prefix | Continuations | Exploitability |
+| --- | --- | ---: |
+| mixed compat-4 | any other run's (excluding original compat-16) | 7.31–7.69 |
+| any other run's (excluding original compat-16) | mixed compat-4 | 4.98–5.53 |
+
+**Fade weights of the complete-strategy average after 32 rounds.** Rounds 1–8 carry 0.03% of the weight, rounds 1–16 carry 1.7%, and rounds 25–32 carry 81.7%.
+
+**Spread across the archived runs.**
+- **LD6 d2.** The 27 archived deployments (S6b, S7c and S7e; seed 0, plus S7c original seed 42) span 2.24–18.25 milli, median 4.8. Every evaluation in them is either accepted at τ or counted as exhausted.
+- **LD6 d4.** The 25 deployments span only 4.68–5.38. Mixed compat-4 at d4 deploys 4.70. The d4 anatomy (split and gaps, without re-solves) is in `f1.json`.
+
+**Mechanism (located; its trajectory-level cause is unresolved).**
+- **The excess is in the outer prefix average, not in the deployed continuations.**
+  - Re-solving every continuation exactly at the deployed ranges removes only 0.61 of the 3.11 milli excess over cold.
+  - Any other run's continuations under the compat-4 prefix still deploy 7.3–7.7. The compat-4 continuations under other prefixes deploy 5.0–5.5.
+  - Seat 1's prefix gain triples, from 1.6 to 5.9 milli, at its responses to opening bids 3/4/5. Seat 0's root gain rises from 7.1 to 9.1.
+- **Ruled out:**
+  - **Exhausted budgets.** The compat-4 run has 0 exhausted evaluations.
+  - **Residual gaps of the deployed continuations.** At obs 2 the deployed conditional gap is 0.0111, against 0.0117 for cold, and the continuations hold 0.71 of 15.7 milli of NashConv.
+  - **Early, heavily warm-started solves.** Rounds 1–16 carry 1.7% of the average's weight, and swapping all continuations does not remove the excess.
+  - **Deployment-vs-search mismatch in the continuations.** The hand-off control, an exact re-solve at the deployed ranges, gives 7.25.
+  - **Which continuation was deployed.** It is the fade-weighted average of the network candidate (when accepted: 96 of 320 evaluations) and the corrective solve averages. By the cross-substitution, it does not matter.
+- **A different failure mode from the original-network k = 16 outlier.** That run's excess (18.2 milli) is in the continuations: 69 exhausted solves and a deployed obs-2 gap of 0.15, and re-solving them gives 2.2 milli.
+- **The weighted values-mode outlier (9.0 milli) shares the compat-4 signature.** It too has seat-1 prefix gains (9.5 milli) at the same states.
+- **Interpretation.** τ bounds each local conditional gap at 1e-2, which exceeds the whole deployed exploitability (≈ 5e-3). Every accepted continuation is one of many ε-equilibria with different typed values, and those values drive the outer PDCFR+ iterate. After only 32 rounds the prefix average is sensitive to which ones were selected. At d2 the spread across exact-τ runs is 2.2–9.0 milli without exhaustion effects. The compat-4 run's trajectory also differs visibly: 8 unreached (zero joint mass) evaluations, against 3–4 in every other archived d2 run.
+- **Unresolved.** Which updates' boundary values moved seat 1's prefix average cannot be recovered from the archived artefacts, which store no per-state or per-round log. It needs a traced re-run, which is deferred.
+- **No seed-42 replication was run** (deferred, below). The seed-0 caveat of S7e therefore stands.
+
+### Deferred (CPU constraint) and estimated cost
+
+- **F1 seed-42 replication of the S7e in-search runs.**
+  - Scope: LD6 d2 and d4, mixed seed-42 network (`s7b/ld6-42-mixed.pt.gz` exists), modes cold, check, policy init, compat-4 and compat-16, 32 rounds, same τ and rules.
+  - Cost: the archived runs take 7–12 s each, so 10 runs plus the F1 anatomy (re-solves ≈ 20 s per d2 profile) and per-round exploitability traces (32 × 0.025 s) come to about 5 CPU-minutes single-threaded.
+  - Needs a driver that writes outside the archived `s7/s7c/`; `s7_repeat.py` writes there.
+- **F1 traced re-run of seed-0 d2.** Compat-4 against init and compat-16, with per-round deployed exploitability and the per-state evaluation log, to find which updates moved seat 1's prefix average. About 1 CPU-minute.
+
 ## Reproduce
 
 ```bash
@@ -1902,6 +1980,8 @@ for g in leduc ld6; do for a in original mixed; do python training/window_correc
 for g in leduc ld6; do python training/warm_starts.py --game $g --arm original; done; python training/warm_starts.py --game leduc --arm mixed   # S7e offline (LD6 ~15 min)
 for g in leduc ld6; do for a in original mixed; do python training/s7_repeat.py --game $g --seed 0 --arm $a --modes init,compat4,compat16 --suffix=-warm; done; done   # S7e in search
 python training/report_native_search_s7.py "$out"        # s7/report.md
+python training/s7_followup.py f1   # S7 follow-up F1: static anatomy of the archived LD6 deployments (minutes)
+(cd training && python -m unittest test_s7_followup)
 (cd training && python -m unittest test_s7)
 ```
 
