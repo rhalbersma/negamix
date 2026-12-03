@@ -12,7 +12,8 @@ import torch
 from native_search import load
 from neural_boundary import BASES, CHECKPOINTS, FrozenNetwork
 from decompose_deployed_loss import continuation_regions
-from s7_followup import ContinuationGame, candidate, fade_weights, gain_by_round, region_split, round_attribution
+from s7_followup import (ContinuationGame, candidate, fade_weights, gain_by_round, logits_of, region_split,
+                         round_attribution)
 from search_diagnostics import Diagnostics
 
 ns = load()
@@ -86,6 +87,26 @@ class ContinuationGameTest(unittest.TestCase):
             with torch.no_grad():
                 fd = (g.gap(g.policy(logits + h*direction)) - g.gap(g.policy(logits - h*direction)))/(2*h)
             self.assertAlmostEqual(float(fd), float((logits.grad*direction).sum()), delta=1e-6)
+
+
+class CertificateTest(unittest.TestCase):
+    def test_gap_is_nonnegative_and_an_exact_solve_is_a_representable_feasible_point(self):
+        # F3 follow-up certificates: 0 is an exact lower bound on the gap (BR_0 + BR_1 >= u - u); the policy of a
+        # fresh exact solve, mapped to logits, is reproduced by the masked softmax and its gap is the native gap
+        net, local, boundary = setting('leduc', 'd2', BASES[('leduc', 0)])
+        rng = np.random.default_rng(5)
+        for r in local.rows()[:4]:
+            o, rows = int(r['observation']), np.asarray(r['rows'])
+            ranges = rng.uniform(0., 1., (2, net.T))*net.type_mask[o]
+            g = ContinuationGame(ns, 'leduc', rows, ranges, net.game.row_rank)
+            for _ in range(20):
+                self.assertGreaterEqual(float(g.gap(torch.tensor(random_policy(g, rng)))), -1e-14)
+            native = [np.ascontiguousarray(ranges[s, np.asarray(boundary[o][f'channels{s}'])]) for s in (0, 1)]
+            sol = local.solve(o, *native, 4096, 1e-9, 32)
+            pol = g.policy(logits_of(sol['policy']))
+            np.testing.assert_allclose(pol.numpy(), sol['policy'], atol=1e-15)
+            self.assertAlmostEqual(float(g.gap(pol)), sol['gap'], delta=1e-12)
+            self.assertAlmostEqual(local.check(o, *native, np.ascontiguousarray(pol.numpy()))['gap'], sol['gap'], delta=1e-12)
 
 
 class CandidateTest(unittest.TestCase):

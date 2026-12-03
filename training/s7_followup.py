@@ -563,6 +563,126 @@ def f3(args):
     (out/'f3.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
 
 
+def logits_of(policy, floor=1e-300):
+    """Logits whose masked softmax is `policy` (exact zeros become probabilities <= floor)."""
+    return torch.log(torch.as_tensor(policy).clamp_min(floor))
+
+
+def direct_tracked(items, logits, steps, lr):
+    """F3's direct path (Adam on the mean exact gap), also tracking every context's exact gap at every iterate and
+    the best iterate per context. Returns final logits, per-step gaps [steps + 1, contexts] and the best logits."""
+    logits = [lg.clone().requires_grad_(True) for lg in logits]
+    opt = torch.optim.Adam(logits, lr=lr)
+    gaps = []
+    best = [(np.inf, None, -1) for _ in items]
+    for step in range(steps + 1):
+        opt.zero_grad()
+        per = [it['game'].gap(it['game'].policy(lg)) for it, lg in zip(items, logits)]
+        gaps.append([float(g.detach()) for g in per])
+        for c, g in enumerate(per):
+            if float(g.detach()) < best[c][0]:
+                best[c] = (float(g.detach()), logits[c].detach().clone(), step)
+        if step == steps:
+            break
+        (sum(per)/len(items)).backward()
+        opt.step()
+    return [lg.detach() for lg in logits], np.array(gaps), best
+
+
+def single_context(item, logits, steps, lr):
+    """Continue the direct path on one context alone (its logits are its own: the mean objective is separable)."""
+    lg = logits.clone().requires_grad_(True)
+    opt = torch.optim.Adam([lg], lr=lr)
+    g = item['game']
+    best, trace = np.inf, []
+    for step in range(steps + 1):
+        opt.zero_grad()
+        v = g.gap(g.policy(lg))
+        best = min(best, float(v.detach()))
+        trace.append(float(v.detach()))
+        if step == steps:
+            break
+        v.backward()
+        opt.step()
+    return dict(final=trace[-1], best=best, first_below_tau=next((k for k, v in enumerate(trace) if v <= TAU), None))
+
+
+def check_items(items, ctx, logits):
+    with torch.no_grad():
+        pols = [it['game'].policy(lg).numpy() for it, lg in zip(items, logits)]
+    return np.array([ctx.local['d2'].check(it['observation'], *it['native'], np.ascontiguousarray(p))['gap']
+                     for it, p in zip(items, pols)])
+
+
+def stats(g):
+    g = np.asarray(g)
+    return dict(q50=float(np.median(g)), q90=float(np.quantile(g, .9)), max=float(g.max()), accepted=float(np.mean(g <= TAU)))
+
+
+def f3b(args):
+    """F3 follow-up: classify the contexts still rejected after F3's direct gap minimization as objective mismatch,
+    optimization failure with a certified feasible point, no feasible point found (uncertified), or certified
+    infeasible (only with an exact lower bound above tau). Per context: 0 <= min gap (exact) and a constructive
+    upper bound, the gap of a fresh exact nested PDCFR+ solve whose policy is representable by the logits and is
+    checked by the native exact check."""
+    torch.set_num_threads(1)
+    torch.set_default_dtype(torch.float64)
+    ns = load()
+    items, ctx, net, d = fixture(ns)
+    archived = json.loads((OUT/'f3'/'f3.json').read_text())
+    uniform = [torch.zeros(it['game'].n, it['game'].A) for it in items]
+    # 1. certified optimum per context: 0 <= min gap <= gap of a fresh exact nested PDCFR+ solve (<= 1e-10 or 8,192
+    #    iterations); that solve's policy is representable by the logits (log policy), checked by the native check
+    cert = []
+    for it in items:
+        sol = ctx.local['d2'].solve(it['observation'], *it['native'], 8192, 1e-10, 32)
+        lg = logits_of(sol['policy'])
+        with torch.no_grad():
+            rep = float(it['game'].gap(it['game'].policy(lg)))
+        native = ctx.local['d2'].check(it['observation'], *it['native'],
+                                       np.ascontiguousarray(it['game'].policy(lg).numpy()))['gap']
+        cert.append(dict(k=it['k'], upper=float(sol['gap']), iterations=int(sol['iterations']), representable_gap=rep,
+                         representable_gap_native=float(native), target_gap=float(d['target_gap'][it['k']])))
+    upper = np.array([c['upper'] for c in cert])
+    print('certified optimum upper bounds: max', upper.max(), 'representable max',
+          max(c['representable_gap_native'] for c in cert), flush=True)
+    # 2. F3's imitation and direct paths, reproduced (same optimizer, steps and stopping point)
+    imit, path_i = optimize(items, ctx, uniform, 'imitation', 200, .05, {200})
+    final, gaps, best = direct_tracked(items, imit, 300, .1)
+    end = check_items(items, ctx, final)
+    repro = dict(imitation_kl=path_i[-1]['kl'], archived_imitation_kl=archived['imitation_to_0.007'][-1]['kl'],
+                 direct_final=stats(end), archived_direct_final=archived['direct_from_imitation_0.007'][-1],
+                 torch_vs_native_max=float(np.abs(gaps[-1] - end).max()))
+    print('reproduction', repro, flush=True)
+    rejected = []
+    for c in np.flatnonzero(end > TAU):
+        it = items[c]
+        cont = single_context(it, final[c], 1000, .01)
+        cont_best = single_context(it, best[c][1], 1000, .01)
+        path = gaps[:, c]
+        # objective mismatch: the optimized quantity differs from the acceptance test (torch gap against the native
+        # check at the final iterate; the per-context logits make the mean objective separable). Feasibility is
+        # certified only constructively (an exactly checked representable point with gap <= tau); infeasibility
+        # only by an exact lower bound above tau. The only exact lower bound used here is 0 (gap >= 0 always), so
+        # no context can be certified infeasible; without a certified feasible point the verdict is uncertified.
+        mismatch = abs(path[-1] - end[c]) > 1e-12
+        feasible = cert[c]['representable_gap_native'] <= TAU
+        cls = ('objective mismatch' if mismatch else
+               'optimization failure (feasible point certified by exact check)' if feasible else
+               'no feasible point found (uncertified)')
+        rejected.append(dict(context=int(c), k=it['k'], observation=it['observation'], rows=int(it['game'].n),
+                             final_gap=float(end[c]), best_gap_on_path=float(path.min()), best_step=int(path.argmin()),
+                             steps_below_tau=int((path <= TAU).sum()), path_last_50_min=float(path[-50:].min()),
+                             path_last_50_max=float(path[-50:].max()), certified=cert[c],
+                             continued_from_final=cont, continued_from_best=cont_best, classification=cls))
+        print('rejected', rejected[-1], flush=True)
+    result = dict(fixture=archived['fixture'], tau=TAU, certificates=cert, reproduction=repro, rejected=rejected,
+                  direct_final=end.tolist(), direct_best_on_path=gaps.min(0).tolist(),
+                  direct_gap_path=dict(q50=np.median(gaps, 1).tolist(), accepted=(gaps <= TAU).mean(1).tolist()),
+                  imitation_kl_after_200=path_i[-1]['kl'])
+    (OUT/'f3'/'f3b.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
+
+
 def round_attribution(averages, fade_exponent=5):
     """Exact per-round decomposition of a running PDCFR+ average numerator: with A_t = f_t A_{t-1} + c_t and
     f_t = ((t - 1)/t)^5, A_T = sum_t (prod_{s > t} f_s) c_t. `averages` [T, rows, width] are the numerators after
@@ -729,9 +849,9 @@ def f1trace(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f2', 'f3'))
+    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f2', 'f3', 'f3b'))
     args = parser.parse_args()
-    {'f1': f1, 'f1trace': f1trace, 'f2': f2, 'f3': f3}[args.diagnostic](args)
+    {'f1': f1, 'f1trace': f1trace, 'f2': f2, 'f3': f3, 'f3b': f3b}[args.diagnostic](args)
 
 
 if __name__ == '__main__':

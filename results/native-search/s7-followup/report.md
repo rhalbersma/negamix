@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: BSL-1.0 -->
 # S7 follow-up diagnostics: report
 
-Copied from the section of the same name in `docs/native-search.md` (authoritative). Data: `f1/f1.json`, `f1/trace-ld6-d2-0-mixed.json`, `f2/f2.json`, `f3/f3.json`.
+Copied from the section of the same name in `docs/native-search.md` (authoritative). Data: `f1/f1.json`, `f1/trace-ld6-d2-0-mixed.json`, `f2/f2.json`, `f3/f3.json`, `f3/f3b.json`.
 
 
 These diagnostics are on branch `claude/native-search-s7-followup`, created from the frozen S7 head (78c19ed).
@@ -202,6 +202,37 @@ The reverse swaps agree. Compat-4's root rows inside init give 7.073, inside che
   - Parameter sharing worsens the gap at a given loss by another 5–7×.
   - A gap-aware (best-response) objective reaches acceptance with free parameters.
   - Whether a shared NNUE trained on such an objective would also do so is untested: that would need training.
+
+### F3b. The free-logit contexts still rejected, classified (`f3/f3b.json`)
+
+**Reproduction.** `s7_followup.py f3b` reproduces F3's imitation and direct paths exactly: KL 0.005421152147928901, then a final median gap of 9.32e-5 with 92.5% accepted. The torch gap and the native check agree to 1.2e-15 on the final iterates.
+
+**Classes and how each is certified.**
+- **Objective mismatch.** The optimized quantity differs from the acceptance test. Here the direct objective is the exact conditional saddle gap, equal to the native check to 1.2e-15. The logits are per context, so the mean objective is separable and no context is traded against another. **None** fall in this class.
+- **Optimization failure (feasible point certified by exact check).** A point with gap ≤ τ exists within the parameterization.
+  - The certificate is constructive: a fresh exact nested PDCFR+ solve at the context's ranges (≤ 8,192 iterations, tolerance 1e-10) is mapped to logits (log policy).
+  - The masked softmax reproduces it (tested), and its gap is computed by the native exact check.
+- **Certified infeasible.** This requires an exact lower bound on the minimum gap above τ, e.g. an exact convex or LP minimum, or a dual bound. A local optimizer's minimum is not one.
+  - The exact lower bound used here is 0: the gap is ≥ 0 for every continuation policy (BR_0 + BR_1 ≥ u − u; tested).
+  - By the minimax theorem the minimum of this convex function of the sequence-form continuation is exactly 0. So no context is certified infeasible.
+- **No feasible point found (uncertified).** The verdict for a rejected context without a constructive certificate. **None** fall in this class.
+
+**Certificates for all 40 contexts.** The minimum gap lies in [0, U] with U at median 8.0e-11 and maximum 1.7e-5. Every U is the native gap of a representable point, so every context is certified feasible.
+
+**The three contexts rejected after 300 direct steps** (F3: 92.5% accepted). The path is the gap at each of the 301 iterates of F3's direct run. The last column restarts on that context alone (Adam, lr 0.01, 1,000 steps, from the final iterate):
+
+| Context (S7a index, obs, rows) | Final gap | Best on path (step) | Iterates ≤ τ | Last 50 iterates, min–max | Certified feasible point | Continued alone: first step ≤ τ, final gap | Class |
+| --- | ---: | ---: | ---: | --- | ---: | --- | --- |
+| 8 (888, 59, 18) | 0.0118 | 0.0013 (283) | 176 | 0.0013–0.0160 | 8.5e-11 | 1, 2.4e-4 | optimization failure (feasible certified) |
+| 28 (908, 59, 18) | 0.0251 | 0.0069 (180) | 15 | 0.0073–0.0310 | 9.4e-11 | 6, 2.2e-3 | optimization failure (feasible certified) |
+| 32 (912, 20, 114) | 0.0217 | 0.0045 (90) | 58 | 0.0076–0.0217 | 5.1e-6 | 3, 1.0e-3 | optimization failure (feasible certified) |
+
+**F3b findings.**
+- **The remaining 7.5% are optimization failures of a non-monotone subgradient path,** not objective mismatch and not infeasibility.
+  - Each rejected context visited acceptable points (best gaps 0.0013–0.0069) and left them at Adam lr 0.1.
+  - Each is accepted within 1–6 steps when continued alone at lr 0.01.
+  - The best iterate per context is accepted for all 40 (maximum 0.0069).
+- **No context is certified infeasible, or can be:** a certified feasible point of gap ≤ 1.7e-5 exists for every context.
 
 ### Deferred (CPU constraint) and estimated cost
 
