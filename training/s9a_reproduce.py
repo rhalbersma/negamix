@@ -141,7 +141,7 @@ def kuhn_regions(sf):
     return {K: sf.region(lambda p, a=a: len(p) >= 2 and p[1] == (0, a)) for K, a in (('c', 0), ('b', 1))}
 
 
-def part2(seeds=20, store=None):
+def part2(seeds=20, store=None, eq='ours'):
     s, o = 1, 0
     out = {}
     for name in ('kuhn', 'kuhn13'):
@@ -149,13 +149,13 @@ def part2(seeds=20, store=None):
         sc = Scorer(name, sf)
         regs = kuhn_regions(sf)
         Estar = s9_lp.minimax(sf, 1).fun
-        eq = B.equilibrium(sf)
+        eqp = B.equilibrium_profile(sf, eq, name)
         for qual, eps in QUALITIES2:
             for keys in (('c',), ('c', 'b')):
                 masks = [regs[K] for K in keys]
                 rows = []
                 for seed in range(seeds if eps is not None else 1):
-                    bp = B.uniform(sf) if eps is None else B.profile(sf, eps, seed, eq)
+                    bp = B.uniform(sf) if eps is None else B.profile(sf, eps, seed, eqp)
                     x_bp, y_bp = sf.realization(0, bp), sf.realization(1, bp)
                     Ebp = sc.brs(bp)[o]
                     rec = dict(seed=seed, E_bp=Ebp, dE={}, t={}, cap_slack={})
@@ -236,20 +236,20 @@ def frontier_key(sf, s):
     return lambda p, i: (player_actions(sf, i)[:depth] if len(player_actions(sf, i)) >= depth else None)
 
 
-def part4(seeds=(0, 1, 2), store=None):
+def part4(seeds=(0, 1, 2), store=None, eq='ours'):
     out = {}
     for name in ('kuhn', 'kuhn13'):
         sf = SequenceForm(materialized(name))
         sc = Scorer(name, sf)
-        eq = B.equilibrium(sf)                   # our equilibrium vertex (the continuation of 'single_eq')
+        eqp = B.equilibrium_profile(sf, eq, name)  # the equilibrium vertex (also the continuation of 'single_eq')
         Estar = [s9_lp.minimax(sf, 0).fun, s9_lp.minimax(sf, 1).fun]
         Fs = [s9_lp.Frontier(sf, s, frontier_key(sf, s), kuhn_labels(sf)) for s in (0, 1)]
         for qual, eps in QUALITIES4:
             rows = []
             for seed in seeds:
-                bp = B.profile(sf, eps, 100 + seed, eq)
+                bp = B.profile(sf, eps, 100 + seed, eqp)
                 Ebp = sc.brs(bp)
-                rec = dict(seed=seed, bp=[Ebp[1], Ebp[0]], m={}, cg=[], single_face=[], single_opt=[])
+                rec = dict(seed=seed, bp=[Ebp[1], Ebp[0]], m={}, cg=[], cg_ties=[], single_face=[], single_opt=[])
                 for s in (0, 1):
                     o, F = 1 - s, Fs[s]
                     E = lambda pol: sc.brs(sf.combine(s, pol, bp))[o]
@@ -260,17 +260,18 @@ def part4(seeds=(0, 1, 2), store=None):
                     face = F.best_in_face(bp, single, sol.fun)
                     rec['single_opt'].append(sol.fun)
                     rec['single_face'].append(face.fun)
-                    cand['single_eq'] = F.deploy(F.solve(eq, F.plan_sets(o, [eq])).r, eq)
+                    cand['single_eq'] = F.deploy(F.solve(eqp, F.plan_sets(o, [eqp])).r, eqp)
                     cand['bias'] = F.deploy(F.solve(bp, F.plan_sets(o, F.biased(o, bp))).r, bp)
                     cand['cg'], log, _ = F.generate(bp, single)
                     rec['cg'].append((len(log), log[-1][1] - len(F.types)))
+                    rec['cg_ties'].append(list(F.cg_ties))
                     cand['exact'] = F.deploy(F.solve(bp).r, bp)
                     if F.stypes:
                         r = F.solve(None, None, own=F.plan_sets(s, F.biased(s, bp))).r
                         cand['own_portfolio'] = sf.behaviour(s, r, fallback=bp)
                     else:
                         cand['own_portfolio'] = cand['exact']
-                    cand['exact_eq'] = F.deploy(F.solve(eq).r, eq)
+                    cand['exact_eq'] = F.deploy(F.solve(eqp).r, eqp)
                     for m, pol in cand.items():
                         rec['m'].setdefault(m, [0., 0.])[s] = E(pol)
                         if store is not None:
@@ -312,15 +313,14 @@ def cond(F, p, plans):
 PROC_A = (('RPS*', 0, .3), ('KP3', 0, .03), ('KP3', 0, .3), ('KP3', 1, .03), ('KP13', 0, .03), ('KP13', 1, .3))
 
 
-def proc_a(store=None):
+def proc_a(store=None, eq='ours'):
     out = {}
     for gname, s, eps in PROC_A:
         name = GAME[gname]
         sf = SequenceForm(materialized(name))
         F = frontier_of(name, sf, s)
         o = 1 - s
-        eq = B.equilibrium(sf)
-        bp = B.profile(sf, eps, 100, eq)
+        bp = B.profile(sf, eps, 100, eq, name)
         E_bp = A.exact_E(sf, s, bp)
         V_star = s9_lp.minimax(sf, s).fun
         splans = A.bias_portfolio(F, s, bp) if F.stypes else {}
@@ -370,7 +370,7 @@ def mixture_tree():
     return compile_tree(Node(0, ((1., i2), (1., Node(-1, payoff=.5))), info='I1', observation=0), np.eye(2), 1.)
 
 
-def proc_b():
+def proc_b(eq='ours'):
     sf = SequenceForm(mixture_tree())
     F = s9_lp.Frontier(sf, 0, lambda p, i: 'all')
     J = F.stypes[0]
@@ -399,7 +399,7 @@ def proc_b():
         name = GAME[gname]
         sf = SequenceForm(materialized(name))
         F = frontier_of(name, sf, 0)
-        bp = B.profile(sf, .03, 100)
+        bp = B.profile(sf, .03, 100, eq, name)
         plans = A.bias_portfolio(F, 0, bp)
         lam = {J: np.full(len(v), 1. / len(v)) for J, v in plans.items()}
         x_rw = A.deploy(sf, F, bp, lam, plans, bp)
@@ -425,13 +425,13 @@ def proc_b():
 
 
 # ------------------------------------------------------------------------------------------------ F68, F72, F73
-def structure():
+def structure(eq='ours'):
     out = {}
     for gname, s in (('KP3', 0), ('KP3', 1), ('KP13', 0)):
         name = GAME[gname]
         sf = SequenceForm(materialized(name))
         F = frontier_of(name, sf, s)
-        bp = B.profile(sf, .03, 100)
+        bp = B.profile(sf, .03, 100, eq, name)
         splans = A.bias_portfolio(F, s, bp) if F.stypes else {}
         aug = A.Augmented(sf, F, splans, A.complete_witnesses(F, bp))
         # F68: no rival frontier key carries k; the histories of a rival frontier infoset span all searcher choices
@@ -453,7 +453,7 @@ def structure():
     # F72: zero-reach completion is value-invariant (KP3 s=0: lam puts zero weight on members reaching an infoset)
     sf = SequenceForm(materialized('kuhn'))
     F = frontier_of('kuhn', sf, 0)
-    bp = B.profile(sf, .03, 100)
+    bp = B.profile(sf, .03, 100, eq, 'kuhn')
     prefix = np.array(bp, copy=True)
     for i in sf.isets[0]:
         if sf.groups[i, 0] == 0 and sf.groups[i, 1] == 2:
@@ -537,14 +537,14 @@ def F_seqs(F, p, J):
     return [sq for k, J2 in F.type[p].items() if J2 == J for sq in F.sf.iset_seqs[p][k]]
 
 
-def proc_cd():
+def proc_cd(eq='ours'):
     out = {}
     sf = SequenceForm(materialized('kuhn13'))
     F = frontier_of('kuhn13', sf, 0)
-    eq = B.equilibrium(sf)
+    eqp = B.equilibrium_profile(sf, eq, 'kuhn13')
     V_star = s9_lp.minimax(sf, 0).fun
     for eps in (.3, .03):
-        bp = B.profile(sf, eps, 100, eq)
+        bp = B.profile(sf, eps, 100, eqp)
         E_bp = A.exact_E(sf, 0, bp)
         fixed = A.exact_E(sf, 0, F.deploy(F.solve(bp).r, bp))
         splans = A.bias_portfolio(F, 0, bp)
@@ -853,29 +853,254 @@ def fixture_table(r):
     return rows
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    store = {}
+# ------------------------------------------------------------------------------------------------ F-VR
+def _leaves(x, path=''):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            yield from _leaves(v, f'{path}/{k}')
+    elif isinstance(x, (list, tuple)):
+        for k, v in enumerate(x):
+            yield from _leaves(v, f'{path}/{k}')
+    elif isinstance(x, (bool, np.bool_)):
+        yield path, float(x)
+    elif isinstance(x, (int, float, np.integer, np.floating)):
+        yield path, float(x)
+
+
+def _max_diff(a, b, skip=('seconds',)):
+    la, lb = dict(_leaves(a)), dict(_leaves(b))
+    assert la.keys() == lb.keys()
+    return max((abs(la[k] - lb[k]) for k in la if not any(s in k for s in skip)), default=0.)
+
+
+def _sign(x, tol=1e-12):
+    return '+' if x > tol else '-' if x < -tol else '0'
+
+
+def _ranking(d, tol=1e-9):
+    """Methods ordered by value; ties (within tol of the group's first value) joined by '=' in name order."""
+    groups = []
+    for m, v in sorted(d.items(), key=lambda kv: kv[1]):
+        if groups and v - groups[-1][0] <= tol:
+            groups[-1][1].append(m)
+        else:
+            groups.append((v, [m]))
+    return '<'.join('='.join(sorted(g)) for _, g in groups)
+
+
+def vertex_robustness(res, res_c5, rows, tol=1e-9):
+    """F-VR: run under both equilibrium vectors (ours, C5's) and classify. (a) must agree / must hold under both;
+    (b) legitimately depends on the blueprint selection (both values reported) with qualitative conclusions checked
+    for flips. KP3 is the control (identical vectors: every number must agree)."""
+    must, dep, qual = [], [], []
+
+    def agree(what, a, b, t=tol):
+        must.append(dict(what=what, ours=float(a), c5=float(b), diff=abs(float(a) - float(b)),
+                         ok=bool(abs(float(a) - float(b)) <= t)))
+
+    def holds(what, a_ok, b_ok):
+        must.append(dict(what=what, ours=bool(a_ok), c5=bool(b_ok), diff=None, ok=bool(a_ok and b_ok)))
+
+    def quality(what, a, b, target=None):
+        qual.append(dict(what=what, ours=a, c5=b, target=target, flip=a != b))
+
+    eqs = res['equilibria']
+    for g in ('KP3', 'KP13'):
+        agree(f'{g} game value (our LP) = C5 value_p0', eqs[g]['value_p0'], eqs[g]['value_p0_c5_json'], 1e-12)
+        for k, v in eqs[g]['nashconv'].items():
+            holds(f'{g} NashConv {k} <= 1e-12 (ours and repo evaluator)', v['ours'] <= 1e-12 and v['repo'] <= 1e-12,
+                  True)
+        for k, v in eqs[g]['guarantee'].items():
+            holds(f'{g} {k} guarantees the value (1e-12)', v['err_ours'] <= 1e-12 and v['err_repo'] <= 1e-12, True)
+    # control: KP3 vectors are identical, so every KP3 number must agree
+    for part, keys in (('part2', [k for k in res['part2'] if k.startswith('kuhn ')]),
+                       ('part4', [k for k in res['part4'] if k.startswith('kuhn ')]),
+                       ('procA', [k for k in res['procA'] if not k.startswith('KP13')]),
+                       ('structure', [k for k in res['structure'] if 'KP13' not in k])):
+        for k in keys:
+            agree(f'control {part} {k}: every number', 0., _max_diff(res[part][k], res_c5[part][k]), 1e-12)
+    # KP13: game value, V*, full depth, and everything that depends only on P1's blueprint or exact BRs
+    p4, p4c = res['part4'], res_c5['part4']
+    for qual_ in ('weak', 'moderate', 'strong'):
+        a, b = p4[f'kuhn13 {qual_}'], p4c[f'kuhn13 {qual_}']
+        for ra, rb in zip(a['rows'], b['rows']):
+            sd = ra['seed']
+            for s_ in (0, 1):
+                agree(f'KP13 {qual_} seed {sd} s={s_}: full depth', ra['m']['full'][s_], rb['m']['full'][s_])
+                agree(f'KP13 {qual_} seed {sd} s={s_}: eq continuation + exact rival', ra['m']['exact_eq'][s_],
+                      rb['m']['exact_eq'][s_])
+            agree(f'KP13 {qual_} seed {sd}: E of P1 blueprint', ra['bp'][1], rb['bp'][1])
+            for m in ('exact', 'cg', 'own_portfolio'):
+                agree(f'KP13 {qual_} seed {sd} s=1: {m} (P1 blueprint only)', ra['m'][m][1], rb['m'][m][1])
+            if qual_ == 'weak':
+                agree(f'KP13 weak seed {sd}: every number except single_eq (eps = 1: no equilibrium)', 0.,
+                      _max_diff({k: v for k, v in ra['m'].items() if k != 'single_eq'},
+                                {k: v for k, v in rb['m'].items() if k != 'single_eq'}))
+    for key in [k for k in res['part2'] if k.startswith('kuhn13 ') and k != 'kuhn13 scoring']:
+        for ra, rb in zip(res['part2'][key]['rows'], res_c5['part2'][key]['rows']):
+            agree(f'part2 {key} seed {ra["seed"]}: E_bp (P1 blueprint)', ra['E_bp'], rb['E_bp'])
+            for m in METHODS2X:
+                if m != 'unsafe':
+                    agree(f'part2 {key} seed {ra["seed"]}: dE {m} (P1 blueprint only)', ra['dE'][m], rb['dE'][m])
+    pa, pac = res['procA'], res_c5['procA']
+    for key in pa:
+        agree(f'procA {key}: V*', pa[key]['V_star'], pac[key]['V_star'])
+    k = 'KP13 s=1 eps=0.3'
+    for q in ('E_bp', 'V_P'):
+        agree(f'procA {k}: {q} (P1 blueprint only)', pa[k][q], pac[k][q])
+    agree(f'procA {k}: V_R* complete (= V_P*)', pa[k]['witnesses']['complete']['V_R'],
+          pac[k]['witnesses']['complete']['V_R'])
+    for key in res['procCD']:
+        a, b = res['procCD'][key], res_c5['procCD'][key]
+        agree(f'C/D {key}: E*', a['E_star'], b['E_star'])
+        agree(f'C/D {key}: pricing double oracle E (= V*)', a['pricing']['E'], b['pricing']['E'])
+        agree(f'C/D {key}: all-plans double oracle E', a['all']['E'], b['all']['E'])
+        holds(f'C/D {key}: reduced costs >= 0', a['pricing']['rho_min'] >= -1e-12, b['pricing']['rho_min'] >= -1e-12)
+    st, stc = res['structure'], res_c5['structure']
+    for key in st:
+        if key.startswith('F72'):
+            holds(f'{key}: completion invariance', st[key]['spread'] <= 1e-12, stc[key]['spread'] <= 1e-12)
+        else:
+            for q in ('rival_types', 'rival_types_without_private', 'searcher_types', 'augmented_infosets'):
+                agree(f'{key}: {q}', st[key][q], stc[key][q], 0)
+    for g in ('KP3', 'KP13'):
+        holds(f'F71 {g}: realization weighting = mixture value (1e-12)', res['procB'][f'{g} 20 rivals']['rw_worst']
+              <= 1e-12, res_c5['procB'][f'{g} 20 rivals']['rw_worst'] <= 1e-12)
+    # every fixture row that is an invariant (not tied to the blueprint selection) must pass under both vectors
+    sel = ('F59', )
+    for r in rows:
+        if 'F-eq' in r['note'] or r['id'] in sel or 'per-region best' in r['what'] or r['status'] == 'out of scope':
+            continue
+        holds(f'row {r["id"]} {r["what"]}', r['status'] == 'reproduced', r['status_c5'] == 'reproduced')
+    # (b) blueprint-selection dependent rows: both values
+    for r in rows:
+        if 'F-eq' in r['note']:
+            dep.append(dict(id=r['id'], what=r['what'], target=r['target'], ours=r['ours'], c5=r['ours_c5'],
+                            diff_vectors=(abs(float(r['ours']) - float(r['ours_c5']))
+                                          if not isinstance(r['ours'], str) else None),
+                            diff_target_ours=r['diff'], diff_target_c5=r['diff_c5']))
+    # (b) qualitative conclusions
+    for qual_ in ('weak', 'moderate', 'strong'):
+        for g in ('kuhn', 'kuhn13'):
+            a, b = p4[f'{g} {qual_}'], p4c[f'{g} {qual_}']
+            tgt = P4_TARGET[f'{g} {qual_}'][1]
+            quality(f'part4 {g} {qual_}: signs of mean dNC', {m: _sign(v, 5e-5) for m, v in a['dNC'].items()},
+                    {m: _sign(v, 5e-5) for m, v in b['dNC'].items()}, {m: _sign(v, 5e-5) for m, v in tgt.items()})
+            quality(f'part4 {g} {qual_}: method ranking by mean dNC', _ranking(a['dNC'], 5e-5),
+                    _ranking(b['dNC'], 5e-5), _ranking(tgt, 5e-5))
+            quality(f'part4 {g} {qual_}: single-valued worse than blueprint (k/6)', a['single_worse'],
+                    b['single_worse'], P4_SINGLE_WORSE[f'{g} {qual_}'])
+            quality(f'part4 {g} {qual_}: best point of single-valued face worse (k/6)', a['single_face_worse'],
+                    b['single_face_worse'], P4_SINGLE_WORSE[f'{g} {qual_}'])
+            quality(f'part4 {g} {qual_}: never worse (cg, exact, own, exact_eq)', a['never_worse'],
+                    b['never_worse'])
+            quality(f'part4 {g} {qual_}: CG (iterations, witnesses)', str(a['cg']), str(b['cg']),
+                    str(P4_CG[f'{g} {qual_}']))
+    for key in [k for k in res['part2'] if k != 'kuhn scoring' and k != 'kuhn13 scoring']:
+        a, b = res['part2'][key], res_c5['part2'][key]
+        quality(f'part2 {key}: Unsafe mean / worst dE signs',
+                (_sign(a['dE']['unsafe']['mean']), _sign(a['dE']['unsafe']['worst'])),
+                (_sign(b['dE']['unsafe']['mean']), _sign(b['dE']['unsafe']['worst'])))
+        quality(f'part2 {key}: joint <= per-region best <= Resolve (count of {a["n"]})', a['order_ok'], b['order_ok'])
+        quality(f'part2 {key}: coordinated order (count of {a["n"]})', a['order_joint_ok'], b['order_joint_ok'])
+        quality(f'part2 {key}: Unsafe vs Resolve mean', _sign(a['dE']['unsafe']['mean'] - a['dE']['resolve']['mean']),
+                _sign(b['dE']['unsafe']['mean'] - b['dE']['resolve']['mean']))
+    for key in pa:
+        a, b = pa[key], pac[key]
+
+        def order(x):
+            w = x['witnesses']
+            return dict(bp_le_complete=bool(w['{bp}']['V_R'] <= w['complete']['V_R'] + 1e-9),
+                        complete_eq_VP=bool(abs(w['complete']['V_R'] - x['V_P']) <= 1e-9),
+                        Vstar_le_VP=bool(x['V_star'] <= x['V_P'] + 1e-9), VP_le_Ebp=bool(x['V_P'] <= x['E_bp'] + 1e-9))
+        quality(f'procA {key}: orderings', order(a), order(b))
+        for w in ('{bp}', 'complete'):
+            quality(f'procA {key} {w}: ledger term signs',
+                    {t: _sign(v) for t, v in a['witnesses'][w]['ledger']['terms'].items()},
+                    {t: _sign(v) for t, v in b['witnesses'][w]['ledger']['terms'].items()})
+    k = pa['KP13 s=0 eps=0.03']['witnesses']['{bp}']['ledger']['terms']['missing']
+    kc = pac['KP13 s=0 eps=0.03']['witnesses']['{bp}']['ledger']['terms']['missing']
+    quality('procA KP13 s=0 strong {bp}: missing gap > 0.1', bool(k > .1), bool(kc > .1), True)
+    for key in res['procCD']:
+        a, b = res['procCD'][key], res_c5['procCD'][key]
+        rel = lambda x: _ranking({'fixed': x['fixed_relative'], 'bias': x['bias_relative'],
+                                  'none': x['none']['relative'], 'none+bias': x['none+bias']['relative'],
+                                  'pricing': x['pricing']['relative']}, 1e-6)
+        quality(f'C/D {key}: relative improvement ranking', rel(a), rel(b))
+        quality(f'C/D {key}: searcher plans added by pricing', a['pricing']['searcher_plans_added'],
+                b['pricing']['searcher_plans_added'])
+    summary = dict(must_agree=len(must), must_agree_failures=sum(not m['ok'] for m in must),
+                   selection_dependent_rows=len(dep),
+                   selection_dependent_rows_differing=sum(1 for d in dep if d['diff_vectors'] is not None
+                                                          and d['diff_vectors'] > 1e-12),
+                   qualitative=len(qual), qualitative_flips=int(sum(q['flip'] for q in qual)))
+    return dict(summary=summary, must_agree=must, selection_dependent=dep, qualitative=qual,
+                failures=[m for m in must if not m['ok']], flips=[q for q in qual if q['flip']])
+
+
+EQ_DEPENDENT = ('part2', 'part4', 'procA', 'procB', 'structure', 'procCD')
+
+
+def merge_c5(rows, rows_c5):
+    """Attach the C5-vector run to every fixture row; F-eq findings that the C5 vector reproduces become
+    'resolved (C5 vector)' (the original finding text is kept in the note)."""
+    for a, b in zip(rows, rows_c5):
+        assert a['id'] == b['id'] and a['what'] == b['what']
+        a.update(ours_c5=b['ours'], diff_c5=b['diff'], status_c5=b['status'])
+        if 'F-eq' in a['note'] and a['status'] == 'finding':
+            if b['status'] == 'reproduced':
+                a['status'] = 'resolved (C5 vector)'
+                a['note'] += ('; resolved with C5\'s equilibrium vector (|diff| %.1e): underdetermined blueprint '
+                              'definition' % b['diff'] if b['diff'] is not None else '')
+            else:
+                a['note'] += '; still disagrees with C5\'s equilibrium vector'
+                if a['id'] == 'F60' and 'CG' in a['what']:
+                    a['note'] += ('; a work counter: the witnesses added depend on how ties in the rival\'s best '
+                                  'response are broken (see part4 cg_ties); the CG value equals exact in every case')
+    return rows
+
+
+def run_suite(eq, store):
     res = {}
-    t0 = time.perf_counter()
-    for name, fn in (('part1', part1), ('part2', lambda: part2(store=store)), ('part3', lambda: part3(store=store)),
-                     ('part4', lambda: part4(store=store)), ('procA', lambda: proc_a(store=store)),
-                     ('procB', proc_b), ('structure', structure), ('procCD', proc_cd), ('procE', proc_e)):
+    for name, fn in (('part1', part1), ('part2', lambda: part2(store=store, eq=eq)),
+                     ('part3', lambda: part3(store=store)), ('part4', lambda: part4(store=store, eq=eq)),
+                     ('procA', lambda: proc_a(store=store, eq=eq)), ('procB', lambda: proc_b(eq=eq)),
+                     ('structure', lambda: structure(eq=eq)), ('procCD', lambda: proc_cd(eq=eq)), ('procE', proc_e)):
+        if eq != 'ours' and name not in EQ_DEPENDENT:
+            continue
         t = time.perf_counter()
         res[name] = fn()
-        print(f'{name}: {time.perf_counter() - t:.1f} s', flush=True)
-    res['fixtures'] = fixture_table(res)
+        print(f'{eq} {name}: {time.perf_counter() - t:.1f} s', flush=True)
+    return res
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    store, store_c5 = {}, {}
+    t0 = time.perf_counter()
+    res = run_suite('ours', store)
+    res_c5 = dict(res, **run_suite('c5', store_c5))
+    t = time.perf_counter()
+    res['equilibria'] = equilibria()
+    print(f'equilibria: {time.perf_counter() - t:.1f} s', flush=True)
+    rows_c5 = fixture_table(res_c5)
+    res['fixtures'] = merge_c5(fixture_table(res), rows_c5)
+    res['vertex_robustness'] = vertex_robustness(res, res_c5, res['fixtures'])
+    res['c5_vector_run'] = {k: res_c5[k] for k in EQ_DEPENDENT}
     res['seconds'] = time.perf_counter() - t0
     (OUT / 'fixtures.json').write_text(json.dumps(res, indent=1, default=lambda v: v.tolist() if hasattr(v, 'tolist')
                                                   else float(v)) + '\n')
     np.savez_compressed(OUT / 'strategies.npz', **store)
+    np.savez_compressed(OUT / 'strategies_c5_vector.npz', **store_c5)
     counts = {}
     for row in res['fixtures']:
         counts[row['status']] = counts.get(row['status'], 0) + 1
     print(counts)
     for row in res['fixtures']:
-        if row['status'] == 'finding':
-            print('FINDING', row['id'], row['what'], row['target'], row['ours'], row['note'])
+        if row['status'] in ('finding', 'resolved (C5 vector)'):
+            print(row['status'].upper(), row['id'], row['what'], row['target'], row['ours'], row.get('ours_c5'))
+    vr = res['vertex_robustness']
+    print('F-VR', {k: v for k, v in vr['summary'].items()})
 
 
 if __name__ == '__main__':
