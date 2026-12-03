@@ -1,0 +1,1548 @@
+{
+ "description": "gap_aware_ld6_probe.py (pre-fit gradient probe, no fitting) and the floored-teacher cost, run against the 3591bd5 training tree and the certified LD6 Phase B checkpoints (ld6-b-window-96)",
+ "codex_commit": "3591bd5",
+ "seeds": {
+  "0": {
+   "seed": 0,
+   "source": {
+    "path": "ld6/6ceafd466d971fb5/B/0/resume.pt.gz",
+    "sha256": "28947039b565e1ed57595de17f4937956d5ca39c26afde8534109bdec368723a"
+   },
+   "codex_commit": "3591bd5",
+   "teacher_digest_match": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "teacher_exploit": {
+    "B": 2.6458796698436426e-05,
+    "C": 2.965820296910171e-05
+   },
+   "cells": {
+    "BBB|B": {
+     "context": "BBB|B",
+     "gap": 0.0004895484621351698,
+     "exploit_native": 0.0004895484621350588,
+     "max_row_abs_diff_vs_controller": 1.1102230246251565e-16,
+     "br_native": [
+      0.3673246808149537,
+      -0.36634558389068356
+     ],
+     "br_plan": [
+      0.36732468081495373,
+      -0.3663455838906835
+     ],
+     "loss": {
+      "policy": 0.00013174121469740097,
+      "belief": 0.003987604725437486,
+      "value": 6.183792765191545e-05
+     },
+     "trunk": {
+      "norm": {
+       "gap": 1.146298274743395,
+       "imitation": 0.0004730216588913501,
+       "belief": 0.0034717277397899337,
+       "value": 0.0005697134564080273
+      },
+      "adam_preconditioned": {
+       "gap": 219489.63209141765,
+       "imitation": 26.069436483608005,
+       "belief": 72.97231456971257,
+       "value": 27.106842803531684
+      },
+      "cosine": {
+       "gap|imitation": 0.05517522214793448,
+       "gap|belief": 0.1948748468346954,
+       "gap|value": -0.03620776703881788
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 1.3464674678819086,
+       "imitation": 0.0004028918448134731,
+       "belief": 0.0,
+       "value": 0.00040079985588698354
+      },
+      "adam_preconditioned": {
+       "gap": 91467.46963331442,
+       "imitation": 37.5712950432805,
+       "belief": 0.0,
+       "value": 49.770161875167105
+      },
+      "cosine": {
+       "gap|imitation": -0.004723142607033355,
+       "gap|belief": 0.0,
+       "gap|value": 0.04430325913094025
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.3194162149156043,
+       "imitation": 0.000135984018879356,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 320133.801116938,
+       "imitation": 24.952391775375617,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": 0.012200378902551693,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.4715716716471614,
+       "trunk": {
+        "norm": 0.13846877952930098,
+        "adam_preconditioned": 12187.617317388682,
+        "cosine_exact": -0.054499900505841324
+       },
+       "strategic": {
+        "norm": 0.17602229912508785,
+        "adam_preconditioned": 14403.19611420504,
+        "cosine_exact": -0.15277734540337828
+       },
+       "policy": {
+        "norm": 0.08889764576967218,
+        "adam_preconditioned": 108627.1995287828,
+        "cosine_exact": -0.33095083067876935
+       }
+      },
+      "0.001": {
+       "bias": 0.0943956268843417,
+       "trunk": {
+        "norm": 0.5468275450220186,
+        "adam_preconditioned": 75544.05571056202,
+        "cosine_exact": 0.034912790675767656
+       },
+       "strategic": {
+        "norm": 0.6592978036743025,
+        "adam_preconditioned": 44030.0212296191,
+        "cosine_exact": -0.3101875225882409
+       },
+       "policy": {
+        "norm": 0.31949628695780324,
+        "adam_preconditioned": 118653.72000065712,
+        "cosine_exact": -0.5174247764229631
+       }
+      },
+      "0.0001": {
+       "bias": 0.00577368861022115,
+       "trunk": {
+        "norm": 1.0181750637378797,
+        "adam_preconditioned": 194733.73279561498,
+        "cosine_exact": 0.9797004939621264
+       },
+       "strategic": {
+        "norm": 1.1870318211326814,
+        "adam_preconditioned": 80382.39946920851,
+        "cosine_exact": 0.9814912331217234
+       },
+       "policy": {
+        "norm": 0.25312149128371386,
+        "adam_preconditioned": 159234.45378250378,
+        "cosine_exact": 0.8211771273363618
+       }
+      },
+      "1e-05": {
+       "bias": 0.0004486576686027477,
+       "trunk": {
+        "norm": 1.1459515138042011,
+        "adam_preconditioned": 219467.7545788929,
+        "cosine_exact": 0.9999911131931775
+       },
+       "strategic": {
+        "norm": 1.345748431309095,
+        "adam_preconditioned": 91399.97619428094,
+        "cosine_exact": 0.9999923293779435
+       },
+       "policy": {
+        "norm": 0.31777121259292496,
+        "adam_preconditioned": 315532.03132988926,
+        "cosine_exact": 0.9999441898652819
+       }
+      },
+      "1e-06": {
+       "bias": 1.5675352309368895e-05,
+       "trunk": {
+        "norm": 1.1462969302437775,
+        "adam_preconditioned": 219489.59821978523,
+        "cosine_exact": 0.9999999985407418
+       },
+       "strategic": {
+        "norm": 1.3464642342817932,
+        "adam_preconditioned": 91467.57407042547,
+        "cosine_exact": 0.9999999991830195
+       },
+       "policy": {
+        "norm": 0.31941540274767366,
+        "adam_preconditioned": 320134.0136617463,
+        "cosine_exact": 0.9999999987778408
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": -5.551115123125783e-17,
+     "potential_share_head_below_0.01": 0.07835877805748541,
+     "potential_share_head_below_0.0001": 6.926086927036708e-06,
+     "potential_share_head_below_1e-06": 4.917907993625063e-06,
+     "potential_total": 0.24163602553381683,
+     "rows_with_potential": 237,
+     "interference_loss": {
+      "belief": 0.003987604725437486,
+      "policy": 0.00013174121469740097,
+      "value": 6.183792765191545e-05
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.0034717277397899337,
+      "policy": 0.0004730216588913501,
+      "value": 0.0005697134564080273
+     },
+     "teacher_conditioned_C_context_milli": 0.49044111098972554
+    },
+    "CCC|C": {
+     "context": "CCC|C",
+     "gap": 0.000490441110989781,
+     "exploit_native": 0.0004904411109897255,
+     "max_row_abs_diff_vs_controller": 2.220446049250313e-16,
+     "br_native": [
+      0.3673245675355461,
+      -0.36634368531356665
+     ],
+     "br_plan": [
+      0.3673245675355461,
+      -0.3663436853135666
+     ],
+     "loss": {
+      "policy": 0.09506271383155557,
+      "belief": 1.1997485358661113,
+      "value": 0.011153348214977106
+     },
+     "trunk": {
+      "norm": {
+       "gap": 1.1462980276152361,
+       "imitation": 0.040655575207730624,
+       "belief": 0.8959328141970542,
+       "value": 0.04387300545510407
+      },
+      "adam_preconditioned": {
+       "gap": 219489.62114295523,
+       "imitation": 3467.5557429763035,
+       "belief": 23621.749667977605,
+       "value": 2088.196556098346
+      },
+      "cosine": {
+       "gap|imitation": -0.04794396605822646,
+       "gap|belief": 0.12110811398519623,
+       "gap|value": -0.06290367334350301
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 1.3464660356830331,
+       "imitation": 0.049881420394371004,
+       "belief": 0.0,
+       "value": 0.031142723856980244
+      },
+      "adam_preconditioned": {
+       "gap": 91467.40140055887,
+       "imitation": 3233.2866348661605,
+       "belief": 0.0,
+       "value": 23523.470465900245
+      },
+      "cosine": {
+       "gap|imitation": 0.04003196947798137,
+       "gap|belief": 0.0,
+       "gap|value": 0.1115447225686266
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.3194161151759048,
+       "imitation": 0.04127027813668627,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 320133.88885525754,
+       "imitation": 280500.3439544906,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": 0.00019190419989774783,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.471348323243591,
+       "trunk": {
+        "norm": 0.14034158652967416,
+        "adam_preconditioned": 12269.226309420272,
+        "cosine_exact": -0.05957075789831824
+       },
+       "strategic": {
+        "norm": 0.17586017838189427,
+        "adam_preconditioned": 14393.353625599944,
+        "cosine_exact": -0.15168939863779865
+       },
+       "policy": {
+        "norm": 0.08907908082534546,
+        "adam_preconditioned": 108714.1910457921,
+        "cosine_exact": -0.3338594721417847
+       }
+      },
+      "0.001": {
+       "bias": 0.09430284101608417,
+       "trunk": {
+        "norm": 0.5468601305464518,
+        "adam_preconditioned": 75544.75979743773,
+        "cosine_exact": 0.03450268798939862
+       },
+       "strategic": {
+        "norm": 0.6593744532446275,
+        "adam_preconditioned": 44036.92385682592,
+        "cosine_exact": -0.3099598236667915
+       },
+       "policy": {
+        "norm": 0.31981040184277376,
+        "adam_preconditioned": 118647.56413580717,
+        "cosine_exact": -0.5173713229241953
+       }
+      },
+      "0.0001": {
+       "bias": 0.005772677449712493,
+       "trunk": {
+        "norm": 1.017946734294385,
+        "adam_preconditioned": 194697.13771745944,
+        "cosine_exact": 0.9797179077093924
+       },
+       "strategic": {
+        "norm": 1.1868044241300724,
+        "adam_preconditioned": 80366.52397114113,
+        "cosine_exact": 0.9815034521016878
+       },
+       "policy": {
+        "norm": 0.25306740273741646,
+        "adam_preconditioned": 158870.4920624305,
+        "cosine_exact": 0.8212560411577865
+       }
+      },
+      "1e-05": {
+       "bias": 0.00044807413843078736,
+       "trunk": {
+        "norm": 1.1459701668805362,
+        "adam_preconditioned": 219468.7887477684,
+        "cosine_exact": 0.9999920014935347
+       },
+       "strategic": {
+        "norm": 1.3457813243587708,
+        "adam_preconditioned": 91403.42381566737,
+        "cosine_exact": 0.9999930909930882
+       },
+       "policy": {
+        "norm": 0.31784946802997777,
+        "adam_preconditioned": 315747.2848365846,
+        "cosine_exact": 0.9999496201613615
+       }
+      },
+      "1e-06": {
+       "bias": 1.567810477187681e-05,
+       "trunk": {
+        "norm": 1.146296707173274,
+        "adam_preconditioned": 219489.5875299676,
+        "cosine_exact": 0.999999998536665
+       },
+       "strategic": {
+        "norm": 1.3464627311635509,
+        "adam_preconditioned": 91467.50382989146,
+        "cosine_exact": 0.9999999991783084
+       },
+       "policy": {
+        "norm": 0.3194153093649273,
+        "adam_preconditioned": 320134.0923244268,
+        "cosine_exact": 0.9999999987756097
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": 0.0,
+     "potential_share_head_below_0.01": 0.07835867918602801,
+     "potential_share_head_below_0.0001": 7.33038934626745e-06,
+     "potential_share_head_below_1e-06": 5.231069910611231e-06,
+     "potential_total": 0.24163738928536604,
+     "rows_with_potential": 238,
+     "interference_loss": {
+      "belief": 1.1997485358661113,
+      "policy": 0.09506271383155557,
+      "value": 0.011153348214977106
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.8959328141970542,
+      "policy": 0.040655575207730624,
+      "value": 0.04387300545510407
+     },
+     "teacher_conditioned_C_context_milli": 0.49044111098972554
+    },
+    "BCB|B": {
+     "context": "BCB|B",
+     "gap": 0.0004895484621351698,
+     "exploit_native": 0.0004895484621350588,
+     "max_row_abs_diff_vs_controller": 1.1102230246251565e-16,
+     "br_native": [
+      0.3673246808149537,
+      -0.36634558389068356
+     ],
+     "br_plan": [
+      0.36732468081495373,
+      -0.3663455838906835
+     ],
+     "loss": {
+      "policy": 0.00013174121469740097,
+      "belief": 1.1997485358661113,
+      "value": 6.183792765191545e-05
+     },
+     "trunk": {
+      "norm": {
+       "gap": 1.146298274743395,
+       "imitation": 0.0004730216588913501,
+       "belief": 0.8959328141970542,
+       "value": 0.0005697134564080273
+      },
+      "adam_preconditioned": {
+       "gap": 219489.63209141765,
+       "imitation": 26.069436483608005,
+       "belief": 23621.749667977605,
+       "value": 27.106842803531684
+      },
+      "cosine": {
+       "gap|imitation": 0.05517522214793448,
+       "gap|belief": 0.12110818427584796,
+       "gap|value": -0.03620776703881788
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 1.3464674678819086,
+       "imitation": 0.0004028918448134731,
+       "belief": 0.0,
+       "value": 0.00040079985588698354
+      },
+      "adam_preconditioned": {
+       "gap": 91467.46963331442,
+       "imitation": 37.5712950432805,
+       "belief": 0.0,
+       "value": 49.770161875167105
+      },
+      "cosine": {
+       "gap|imitation": -0.004723142607033355,
+       "gap|belief": 0.0,
+       "gap|value": 0.04430325913094025
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.3194162149156043,
+       "imitation": 0.000135984018879356,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 320133.801116938,
+       "imitation": 24.952391775375617,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": 0.012200378902551693,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.4715716716471614,
+       "trunk": {
+        "norm": 0.13846877952930098,
+        "adam_preconditioned": 12187.617317388682,
+        "cosine_exact": -0.054499900505841324
+       },
+       "strategic": {
+        "norm": 0.17602229912508785,
+        "adam_preconditioned": 14403.19611420504,
+        "cosine_exact": -0.15277734540337828
+       },
+       "policy": {
+        "norm": 0.08889764576967218,
+        "adam_preconditioned": 108627.1995287828,
+        "cosine_exact": -0.33095083067876935
+       }
+      },
+      "0.001": {
+       "bias": 0.0943956268843417,
+       "trunk": {
+        "norm": 0.5468275450220186,
+        "adam_preconditioned": 75544.05571056202,
+        "cosine_exact": 0.034912790675767656
+       },
+       "strategic": {
+        "norm": 0.6592978036743025,
+        "adam_preconditioned": 44030.0212296191,
+        "cosine_exact": -0.3101875225882409
+       },
+       "policy": {
+        "norm": 0.31949628695780324,
+        "adam_preconditioned": 118653.72000065712,
+        "cosine_exact": -0.5174247764229631
+       }
+      },
+      "0.0001": {
+       "bias": 0.00577368861022115,
+       "trunk": {
+        "norm": 1.0181750637378797,
+        "adam_preconditioned": 194733.73279561498,
+        "cosine_exact": 0.9797004939621264
+       },
+       "strategic": {
+        "norm": 1.1870318211326814,
+        "adam_preconditioned": 80382.39946920851,
+        "cosine_exact": 0.9814912331217234
+       },
+       "policy": {
+        "norm": 0.25312149128371386,
+        "adam_preconditioned": 159234.45378250378,
+        "cosine_exact": 0.8211771273363618
+       }
+      },
+      "1e-05": {
+       "bias": 0.0004486576686027477,
+       "trunk": {
+        "norm": 1.1459515138042011,
+        "adam_preconditioned": 219467.7545788929,
+        "cosine_exact": 0.9999911131931775
+       },
+       "strategic": {
+        "norm": 1.345748431309095,
+        "adam_preconditioned": 91399.97619428094,
+        "cosine_exact": 0.9999923293779435
+       },
+       "policy": {
+        "norm": 0.31777121259292496,
+        "adam_preconditioned": 315532.03132988926,
+        "cosine_exact": 0.9999441898652819
+       }
+      },
+      "1e-06": {
+       "bias": 1.5675352309368895e-05,
+       "trunk": {
+        "norm": 1.1462969302437775,
+        "adam_preconditioned": 219489.59821978523,
+        "cosine_exact": 0.9999999985407418
+       },
+       "strategic": {
+        "norm": 1.3464642342817932,
+        "adam_preconditioned": 91467.57407042547,
+        "cosine_exact": 0.9999999991830195
+       },
+       "policy": {
+        "norm": 0.31941540274767366,
+        "adam_preconditioned": 320134.0136617463,
+        "cosine_exact": 0.9999999987778408
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": -5.551115123125783e-17,
+     "potential_share_head_below_0.01": 0.07835877805748541,
+     "potential_share_head_below_0.0001": 6.926086927036708e-06,
+     "potential_share_head_below_1e-06": 4.917907993625063e-06,
+     "potential_total": 0.24163602553381683,
+     "rows_with_potential": 237,
+     "interference_loss": {
+      "belief": 1.1997485358661113,
+      "policy": 0.00013174121469740097,
+      "value": 6.183792765191545e-05
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.8959328141970542,
+      "policy": 0.0004730216588913501,
+      "value": 0.0005697134564080273
+     },
+     "teacher_conditioned_C_context_milli": 0.49044111098972554
+    },
+    "CBB|B": {
+     "context": "CBB|B",
+     "gap": 0.0004895484621351698,
+     "exploit_native": 0.0004895484621350588,
+     "max_row_abs_diff_vs_controller": 1.1102230246251565e-16,
+     "br_native": [
+      0.3673246808149537,
+      -0.36634558389068356
+     ],
+     "br_plan": [
+      0.36732468081495373,
+      -0.3663455838906835
+     ],
+     "loss": {
+      "policy": 0.09555313335336198,
+      "belief": 0.003987604725437486,
+      "value": 6.183792765191545e-05
+     },
+     "trunk": {
+      "norm": {
+       "gap": 1.146298274743395,
+       "imitation": 0.04136893571180687,
+       "belief": 0.0034717277397899337,
+       "value": 0.0005697134564080273
+      },
+      "adam_preconditioned": {
+       "gap": 219489.63209141765,
+       "imitation": 3473.5574809212476,
+       "belief": 72.97231456971257,
+       "value": 27.106842803531684
+      },
+      "cosine": {
+       "gap|imitation": -0.04605828197039755,
+       "gap|belief": 0.1948748468346954,
+       "gap|value": -0.03620776703881788
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 1.3464674678819086,
+       "imitation": 0.05036265437511168,
+       "belief": 0.0,
+       "value": 0.00040079985588698354
+      },
+      "adam_preconditioned": {
+       "gap": 91467.46963331442,
+       "imitation": 3237.6024581271354,
+       "belief": 0.0,
+       "value": 49.770161875167105
+      },
+      "cosine": {
+       "gap|imitation": 0.043076304606618966,
+       "gap|belief": 0.0,
+       "gap|value": 0.04430325913094025
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.3194162149156043,
+       "imitation": 0.04155192893748511,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 320133.801116938,
+       "imitation": 278565.36423022544,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": 0.0014957765531867888,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.4715716716471614,
+       "trunk": {
+        "norm": 0.13846877952930098,
+        "adam_preconditioned": 12187.617317388682,
+        "cosine_exact": -0.054499900505841324
+       },
+       "strategic": {
+        "norm": 0.17602229912508785,
+        "adam_preconditioned": 14403.19611420504,
+        "cosine_exact": -0.15277734540337828
+       },
+       "policy": {
+        "norm": 0.08889764576967218,
+        "adam_preconditioned": 108627.1995287828,
+        "cosine_exact": -0.33095083067876935
+       }
+      },
+      "0.001": {
+       "bias": 0.0943956268843417,
+       "trunk": {
+        "norm": 0.5468275450220186,
+        "adam_preconditioned": 75544.05571056202,
+        "cosine_exact": 0.034912790675767656
+       },
+       "strategic": {
+        "norm": 0.6592978036743025,
+        "adam_preconditioned": 44030.0212296191,
+        "cosine_exact": -0.3101875225882409
+       },
+       "policy": {
+        "norm": 0.31949628695780324,
+        "adam_preconditioned": 118653.72000065712,
+        "cosine_exact": -0.5174247764229631
+       }
+      },
+      "0.0001": {
+       "bias": 0.00577368861022115,
+       "trunk": {
+        "norm": 1.0181750637378797,
+        "adam_preconditioned": 194733.73279561498,
+        "cosine_exact": 0.9797004939621264
+       },
+       "strategic": {
+        "norm": 1.1870318211326814,
+        "adam_preconditioned": 80382.39946920851,
+        "cosine_exact": 0.9814912331217234
+       },
+       "policy": {
+        "norm": 0.25312149128371386,
+        "adam_preconditioned": 159234.45378250378,
+        "cosine_exact": 0.8211771273363618
+       }
+      },
+      "1e-05": {
+       "bias": 0.0004486576686027477,
+       "trunk": {
+        "norm": 1.1459515138042011,
+        "adam_preconditioned": 219467.7545788929,
+        "cosine_exact": 0.9999911131931775
+       },
+       "strategic": {
+        "norm": 1.345748431309095,
+        "adam_preconditioned": 91399.97619428094,
+        "cosine_exact": 0.9999923293779435
+       },
+       "policy": {
+        "norm": 0.31777121259292496,
+        "adam_preconditioned": 315532.03132988926,
+        "cosine_exact": 0.9999441898652819
+       }
+      },
+      "1e-06": {
+       "bias": 1.5675352309368895e-05,
+       "trunk": {
+        "norm": 1.1462969302437775,
+        "adam_preconditioned": 219489.59821978523,
+        "cosine_exact": 0.9999999985407418
+       },
+       "strategic": {
+        "norm": 1.3464642342817932,
+        "adam_preconditioned": 91467.57407042547,
+        "cosine_exact": 0.9999999991830195
+       },
+       "policy": {
+        "norm": 0.31941540274767366,
+        "adam_preconditioned": 320134.0136617463,
+        "cosine_exact": 0.9999999987778408
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": -5.551115123125783e-17,
+     "potential_share_head_below_0.01": 0.07835877805748541,
+     "potential_share_head_below_0.0001": 6.926086927036708e-06,
+     "potential_share_head_below_1e-06": 4.917907993625063e-06,
+     "potential_total": 0.24163602553381683,
+     "rows_with_potential": 237,
+     "interference_loss": {
+      "belief": 0.003987604725437486,
+      "policy": 0.09555313335336198,
+      "value": 6.183792765191545e-05
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.0034717277397899337,
+      "policy": 0.04136893571180687,
+      "value": 0.0005697134564080273
+     },
+     "teacher_conditioned_C_context_milli": 0.49044111098972554
+    }
+   },
+   "seconds": 21.830192354000246,
+   "floored_B_teacher_milli": {
+    "seed": 0,
+    "teacher_B_milli": 1.8210571939292208e-08,
+    "floored": {
+     "0.01": 5.876108779182099,
+     "0.001": 0.5881293531704024,
+     "0.0001": 0.05881811727728725,
+     "1e-05": 0.005881874024837863
+    }
+   }
+  },
+  "42": {
+   "seed": 42,
+   "source": {
+    "path": "ld6/6ceafd466d971fb5/B/42/resume.pt.gz",
+    "sha256": "3935650ea1f1dccf598f6e4d2b6b0891972259dc0ab14ea0acbc9bc036118a33"
+   },
+   "codex_commit": "3591bd5",
+   "teacher_digest_match": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "teacher_exploit": {
+    "B": 2.0415370412113498e-05,
+    "C": 2.3349659559607217e-05
+   },
+   "cells": {
+    "BBB|B": {
+     "context": "BBB|B",
+     "gap": 0.0005715991113820762,
+     "exploit_native": 0.0005715991113820762,
+     "max_row_abs_diff_vs_controller": 2.220446049250313e-16,
+     "br_native": [
+      0.36729364896714867,
+      -0.3661504507443845
+     ],
+     "br_plan": [
+      0.3672936489671486,
+      -0.36615045074438446
+     ],
+     "loss": {
+      "policy": 4.71014126490756e-05,
+      "belief": 0.002947445809220169,
+      "value": 1.1523470891745508e-05
+     },
+     "trunk": {
+      "norm": {
+       "gap": 0.4681914245660817,
+       "imitation": 0.00012163848039991001,
+       "belief": 0.00037340565778772066,
+       "value": 0.00021050861317071379
+      },
+      "adam_preconditioned": {
+       "gap": 276509.39366171183,
+       "imitation": 21.162719437930182,
+       "belief": 46.12950180778403,
+       "value": 36.14535406231232
+      },
+      "cosine": {
+       "gap|imitation": -0.06320534618418969,
+       "gap|belief": 0.11268312811892742,
+       "gap|value": -0.12645736002153926
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 0.6039354849105438,
+       "imitation": 0.00010415639691088618,
+       "belief": 0.0,
+       "value": 0.0001146134893687263
+      },
+      "adam_preconditioned": {
+       "gap": 104527.22753022223,
+       "imitation": 21.695947810832745,
+       "belief": 0.0,
+       "value": 27.120900435456058
+      },
+      "cosine": {
+       "gap|imitation": 0.16080278672024925,
+       "gap|belief": 0.0,
+       "gap|value": -0.05900739524656289
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.2840946418538039,
+       "imitation": 4.939802728420245e-05,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 400728.6200303935,
+       "imitation": 24.328532667543882,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": -0.030769105320560007,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.4766018265424623,
+       "trunk": {
+        "norm": 0.17409473695306005,
+        "adam_preconditioned": 46575.27361583621,
+        "cosine_exact": 0.2616178020333156
+       },
+       "strategic": {
+        "norm": 0.19893280451427414,
+        "adam_preconditioned": 34176.054585950136,
+        "cosine_exact": 0.5322001796541744
+       },
+       "policy": {
+        "norm": 0.0883963782683211,
+        "adam_preconditioned": 315735.51145601546,
+        "cosine_exact": 0.3997100725719254
+       }
+      },
+      "0.001": {
+       "bias": 0.09620337092101097,
+       "trunk": {
+        "norm": 0.4836091007869664,
+        "adam_preconditioned": 277477.72599987313,
+        "cosine_exact": 0.9926536390151286
+       },
+       "strategic": {
+        "norm": 0.6373053055592973,
+        "adam_preconditioned": 109529.21720462547,
+        "cosine_exact": 0.996024777338328
+       },
+       "policy": {
+        "norm": 0.2888662489454631,
+        "adam_preconditioned": 290062.82295217615,
+        "cosine_exact": 0.9821038215319954
+       }
+      },
+      "0.0001": {
+       "bias": 0.005749003373852424,
+       "trunk": {
+        "norm": 0.4548782144488682,
+        "adam_preconditioned": 258023.84258788818,
+        "cosine_exact": 0.9932473423012366
+       },
+       "strategic": {
+        "norm": 0.5998385453277444,
+        "adam_preconditioned": 103588.10716758316,
+        "cosine_exact": 0.9967886750818982
+       },
+       "policy": {
+        "norm": 0.27238440953118626,
+        "adam_preconditioned": 279956.00059441203,
+        "cosine_exact": 0.9857203086807809
+       }
+      },
+      "1e-05": {
+       "bias": 0.000284445536590322,
+       "trunk": {
+        "norm": 0.46889775216537805,
+        "adam_preconditioned": 276299.08385897527,
+        "cosine_exact": 0.9998625553507605
+       },
+       "strategic": {
+        "norm": 0.6061991154119624,
+        "adam_preconditioned": 104876.6203957331,
+        "cosine_exact": 0.9999094632935233
+       },
+       "policy": {
+        "norm": 0.28264644791453464,
+        "adam_preconditioned": 339968.4383236981,
+        "cosine_exact": 0.9992917134716776
+       }
+      },
+      "1e-06": {
+       "bias": 1.0816385793449568e-05,
+       "trunk": {
+        "norm": 0.4681881567162593,
+        "adam_preconditioned": 276509.35324680246,
+        "cosine_exact": 0.9999999958974293
+       },
+       "strategic": {
+        "norm": 0.6039295245513584,
+        "adam_preconditioned": 104527.32703978856,
+        "cosine_exact": 0.9999999965310019
+       },
+       "policy": {
+        "norm": 0.2840949494585638,
+        "adam_preconditioned": 400722.70613867143,
+        "cosine_exact": 0.999999996730338
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": 0.0,
+     "potential_share_head_below_0.01": 0.43771530343651177,
+     "potential_share_head_below_0.0001": 0.28066977488689565,
+     "potential_share_head_below_1e-06": 0.0,
+     "potential_total": 0.2974589385015723,
+     "rows_with_potential": 136,
+     "interference_loss": {
+      "belief": 0.002947445809220169,
+      "policy": 4.71014126490756e-05,
+      "value": 1.1523470891745508e-05
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.00037340565778772066,
+      "policy": 0.00012163848039991001,
+      "value": 0.00021050861317071379
+     },
+     "teacher_conditioned_C_context_milli": 0.5723103089676773
+    },
+    "CCC|C": {
+     "context": "CCC|C",
+     "gap": 0.0005723103089677051,
+     "exploit_native": 0.0005723103089676773,
+     "max_row_abs_diff_vs_controller": 2.220446049250313e-16,
+     "br_native": [
+      0.3672937763439693,
+      -0.36614915572603396
+     ],
+     "br_plan": [
+      0.36729377634396937,
+      -0.36614915572603396
+     ],
+     "loss": {
+      "policy": 0.0948893277258459,
+      "belief": 1.1812968463194131,
+      "value": 0.011821846612795119
+     },
+     "trunk": {
+      "norm": {
+       "gap": 0.46819163905923805,
+       "imitation": 0.04428823834749156,
+       "belief": 0.444188208818217,
+       "value": 0.03073292233185938
+      },
+      "adam_preconditioned": {
+       "gap": 276509.782550922,
+       "imitation": 5421.896165311389,
+       "belief": 30735.37153462273,
+       "value": 2972.915232158787
+      },
+      "cosine": {
+       "gap|imitation": 0.11768062049202438,
+       "gap|belief": 0.058762723632989136,
+       "gap|value": -0.1235223547713559
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 0.6038863227844673,
+       "imitation": 0.04874212649987798,
+       "belief": 0.0,
+       "value": 0.037792771981236234
+      },
+      "adam_preconditioned": {
+       "gap": 104520.27489642613,
+       "imitation": 8164.217286704057,
+       "belief": 0.0,
+       "value": 39682.16360030327
+      },
+      "cosine": {
+       "gap|imitation": 0.028078107913860728,
+       "gap|belief": 0.0,
+       "gap|value": -0.10518138689852433
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.28409483532320184,
+       "imitation": 0.041290086579416574,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 400729.16666215024,
+       "imitation": 542624.5205455048,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": -0.006617923686500506,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.4767052126462943,
+       "trunk": {
+        "norm": 0.1813702209012095,
+        "adam_preconditioned": 47894.00742020984,
+        "cosine_exact": 0.24286773385286367
+       },
+       "strategic": {
+        "norm": 0.20076561221630018,
+        "adam_preconditioned": 34506.204619621014,
+        "cosine_exact": 0.5235105913301161
+       },
+       "policy": {
+        "norm": 0.08850062571696622,
+        "adam_preconditioned": 315730.57946118724,
+        "cosine_exact": 0.40150166824543243
+       }
+      },
+      "0.001": {
+       "bias": 0.09622988476154165,
+       "trunk": {
+        "norm": 0.48360501415908014,
+        "adam_preconditioned": 277503.5058107762,
+        "cosine_exact": 0.9919592391953672
+       },
+       "strategic": {
+        "norm": 0.6372640059025118,
+        "adam_preconditioned": 109472.54072401229,
+        "cosine_exact": 0.9958866417836209
+       },
+       "policy": {
+        "norm": 0.2889508567780634,
+        "adam_preconditioned": 290047.88599441026,
+        "cosine_exact": 0.9821147131110195
+       }
+      },
+      "0.0001": {
+       "bias": 0.005759691418055851,
+       "trunk": {
+        "norm": 0.4584299522883755,
+        "adam_preconditioned": 260446.80247969172,
+        "cosine_exact": 0.9926360228385921
+       },
+       "strategic": {
+        "norm": 0.6040704627760549,
+        "adam_preconditioned": 104248.25304721895,
+        "cosine_exact": 0.9966205857071889
+       },
+       "policy": {
+        "norm": 0.2742532165157913,
+        "adam_preconditioned": 280205.9678573252,
+        "cosine_exact": 0.9856581094265132
+       }
+      },
+      "1e-05": {
+       "bias": 0.00028381730259788296,
+       "trunk": {
+        "norm": 0.4688567767863335,
+        "adam_preconditioned": 276298.4429567601,
+        "cosine_exact": 0.9998750854014111
+       },
+       "strategic": {
+        "norm": 0.6060791496813859,
+        "adam_preconditioned": 104858.17065314927,
+        "cosine_exact": 0.9999168930581481
+       },
+       "policy": {
+        "norm": 0.2826919669886374,
+        "adam_preconditioned": 342126.3017477333,
+        "cosine_exact": 0.9993483283891387
+       }
+      },
+      "1e-06": {
+       "bias": 1.0806552609460285e-05,
+       "trunk": {
+        "norm": 0.4681883585970123,
+        "adam_preconditioned": 276509.7387396485,
+        "cosine_exact": 0.9999999958361686
+       },
+       "strategic": {
+        "norm": 0.6038805085775459,
+        "adam_preconditioned": 104520.4454202177,
+        "cosine_exact": 0.9999999965372497
+       },
+       "policy": {
+        "norm": 0.28409514360471777,
+        "adam_preconditioned": 400723.2878886943,
+        "cosine_exact": 0.9999999967266326
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": 5.551115123125783e-17,
+     "potential_share_head_below_0.01": 0.4377157958409734,
+     "potential_share_head_below_0.0001": 0.28066829418932965,
+     "potential_share_head_below_1e-06": 2.847543890377657e-21,
+     "potential_total": 0.29746089256659786,
+     "rows_with_potential": 136,
+     "interference_loss": {
+      "belief": 1.1812968463194131,
+      "policy": 0.0948893277258459,
+      "value": 0.011821846612795119
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.444188208818217,
+      "policy": 0.04428823834749156,
+      "value": 0.03073292233185938
+     },
+     "teacher_conditioned_C_context_milli": 0.5723103089676773
+    },
+    "BCB|B": {
+     "context": "BCB|B",
+     "gap": 0.0005715991113820762,
+     "exploit_native": 0.0005715991113820762,
+     "max_row_abs_diff_vs_controller": 2.220446049250313e-16,
+     "br_native": [
+      0.36729364896714867,
+      -0.3661504507443845
+     ],
+     "br_plan": [
+      0.3672936489671486,
+      -0.36615045074438446
+     ],
+     "loss": {
+      "policy": 4.71014126490756e-05,
+      "belief": 1.1812968463194131,
+      "value": 1.1523470891745508e-05
+     },
+     "trunk": {
+      "norm": {
+       "gap": 0.4681914245660817,
+       "imitation": 0.00012163848039991001,
+       "belief": 0.444188208818217,
+       "value": 0.00021050861317071379
+      },
+      "adam_preconditioned": {
+       "gap": 276509.39366171183,
+       "imitation": 21.162719437930182,
+       "belief": 30735.37153462273,
+       "value": 36.14535406231232
+      },
+      "cosine": {
+       "gap|imitation": -0.06320534618418969,
+       "gap|belief": 0.05877007422741033,
+       "gap|value": -0.12645736002153926
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 0.6039354849105438,
+       "imitation": 0.00010415639691088618,
+       "belief": 0.0,
+       "value": 0.0001146134893687263
+      },
+      "adam_preconditioned": {
+       "gap": 104527.22753022223,
+       "imitation": 21.695947810832745,
+       "belief": 0.0,
+       "value": 27.120900435456058
+      },
+      "cosine": {
+       "gap|imitation": 0.16080278672024925,
+       "gap|belief": 0.0,
+       "gap|value": -0.05900739524656289
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.2840946418538039,
+       "imitation": 4.939802728420245e-05,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 400728.6200303935,
+       "imitation": 24.328532667543882,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": -0.030769105320560007,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.4766018265424623,
+       "trunk": {
+        "norm": 0.17409473695306005,
+        "adam_preconditioned": 46575.27361583621,
+        "cosine_exact": 0.2616178020333156
+       },
+       "strategic": {
+        "norm": 0.19893280451427414,
+        "adam_preconditioned": 34176.054585950136,
+        "cosine_exact": 0.5322001796541744
+       },
+       "policy": {
+        "norm": 0.0883963782683211,
+        "adam_preconditioned": 315735.51145601546,
+        "cosine_exact": 0.3997100725719254
+       }
+      },
+      "0.001": {
+       "bias": 0.09620337092101097,
+       "trunk": {
+        "norm": 0.4836091007869664,
+        "adam_preconditioned": 277477.72599987313,
+        "cosine_exact": 0.9926536390151286
+       },
+       "strategic": {
+        "norm": 0.6373053055592973,
+        "adam_preconditioned": 109529.21720462547,
+        "cosine_exact": 0.996024777338328
+       },
+       "policy": {
+        "norm": 0.2888662489454631,
+        "adam_preconditioned": 290062.82295217615,
+        "cosine_exact": 0.9821038215319954
+       }
+      },
+      "0.0001": {
+       "bias": 0.005749003373852424,
+       "trunk": {
+        "norm": 0.4548782144488682,
+        "adam_preconditioned": 258023.84258788818,
+        "cosine_exact": 0.9932473423012366
+       },
+       "strategic": {
+        "norm": 0.5998385453277444,
+        "adam_preconditioned": 103588.10716758316,
+        "cosine_exact": 0.9967886750818982
+       },
+       "policy": {
+        "norm": 0.27238440953118626,
+        "adam_preconditioned": 279956.00059441203,
+        "cosine_exact": 0.9857203086807809
+       }
+      },
+      "1e-05": {
+       "bias": 0.000284445536590322,
+       "trunk": {
+        "norm": 0.46889775216537805,
+        "adam_preconditioned": 276299.08385897527,
+        "cosine_exact": 0.9998625553507605
+       },
+       "strategic": {
+        "norm": 0.6061991154119624,
+        "adam_preconditioned": 104876.6203957331,
+        "cosine_exact": 0.9999094632935233
+       },
+       "policy": {
+        "norm": 0.28264644791453464,
+        "adam_preconditioned": 339968.4383236981,
+        "cosine_exact": 0.9992917134716776
+       }
+      },
+      "1e-06": {
+       "bias": 1.0816385793449568e-05,
+       "trunk": {
+        "norm": 0.4681881567162593,
+        "adam_preconditioned": 276509.35324680246,
+        "cosine_exact": 0.9999999958974293
+       },
+       "strategic": {
+        "norm": 0.6039295245513584,
+        "adam_preconditioned": 104527.32703978856,
+        "cosine_exact": 0.9999999965310019
+       },
+       "policy": {
+        "norm": 0.2840949494585638,
+        "adam_preconditioned": 400722.70613867143,
+        "cosine_exact": 0.999999996730338
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": 0.0,
+     "potential_share_head_below_0.01": 0.43771530343651177,
+     "potential_share_head_below_0.0001": 0.28066977488689565,
+     "potential_share_head_below_1e-06": 0.0,
+     "potential_total": 0.2974589385015723,
+     "rows_with_potential": 136,
+     "interference_loss": {
+      "belief": 1.1812968463194131,
+      "policy": 4.71014126490756e-05,
+      "value": 1.1523470891745508e-05
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.444188208818217,
+      "policy": 0.00012163848039991001,
+      "value": 0.00021050861317071379
+     },
+     "teacher_conditioned_C_context_milli": 0.5723103089676773
+    },
+    "CBB|B": {
+     "context": "CBB|B",
+     "gap": 0.0005715991113820762,
+     "exploit_native": 0.0005715991113820762,
+     "max_row_abs_diff_vs_controller": 2.220446049250313e-16,
+     "br_native": [
+      0.36729364896714867,
+      -0.3661504507443845
+     ],
+     "br_plan": [
+      0.3672936489671486,
+      -0.36615045074438446
+     ],
+     "loss": {
+      "policy": 0.0949852589605211,
+      "belief": 0.002947445809220169,
+      "value": 1.1523470891745508e-05
+     },
+     "trunk": {
+      "norm": {
+       "gap": 0.4681914245660817,
+       "imitation": 0.04541338323210514,
+       "belief": 0.00037340565778772066,
+       "value": 0.00021050861317071379
+      },
+      "adam_preconditioned": {
+       "gap": 276509.39366171183,
+       "imitation": 5376.741295816991,
+       "belief": 46.12950180778403,
+       "value": 36.14535406231232
+      },
+      "cosine": {
+       "gap|imitation": 0.11331648833159416,
+       "gap|belief": 0.11268312811892742,
+       "gap|value": -0.12645736002153926
+      }
+     },
+     "strategic": {
+      "norm": {
+       "gap": 0.6039354849105438,
+       "imitation": 0.05068863975679224,
+       "belief": 0.0,
+       "value": 0.0001146134893687263
+      },
+      "adam_preconditioned": {
+       "gap": 104527.22753022223,
+       "imitation": 8323.55948109927,
+       "belief": 0.0,
+       "value": 27.120900435456058
+      },
+      "cosine": {
+       "gap|imitation": 0.021788666726108026,
+       "gap|belief": 0.0,
+       "gap|value": -0.05900739524656289
+      }
+     },
+     "policy": {
+      "norm": {
+       "gap": 0.2840946418538039,
+       "imitation": 0.041344322140202935,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "adam_preconditioned": {
+       "gap": 400728.6200303935,
+       "imitation": 541957.6134569083,
+       "belief": 0.0,
+       "value": 0.0
+      },
+      "cosine": {
+       "gap|imitation": -0.006391476579769739,
+       "gap|belief": 0.0,
+       "gap|value": 0.0
+      }
+     },
+     "smoothed": {
+      "0.01": {
+       "bias": 1.4766018265424623,
+       "trunk": {
+        "norm": 0.17409473695306005,
+        "adam_preconditioned": 46575.27361583621,
+        "cosine_exact": 0.2616178020333156
+       },
+       "strategic": {
+        "norm": 0.19893280451427414,
+        "adam_preconditioned": 34176.054585950136,
+        "cosine_exact": 0.5322001796541744
+       },
+       "policy": {
+        "norm": 0.0883963782683211,
+        "adam_preconditioned": 315735.51145601546,
+        "cosine_exact": 0.3997100725719254
+       }
+      },
+      "0.001": {
+       "bias": 0.09620337092101097,
+       "trunk": {
+        "norm": 0.4836091007869664,
+        "adam_preconditioned": 277477.72599987313,
+        "cosine_exact": 0.9926536390151286
+       },
+       "strategic": {
+        "norm": 0.6373053055592973,
+        "adam_preconditioned": 109529.21720462547,
+        "cosine_exact": 0.996024777338328
+       },
+       "policy": {
+        "norm": 0.2888662489454631,
+        "adam_preconditioned": 290062.82295217615,
+        "cosine_exact": 0.9821038215319954
+       }
+      },
+      "0.0001": {
+       "bias": 0.005749003373852424,
+       "trunk": {
+        "norm": 0.4548782144488682,
+        "adam_preconditioned": 258023.84258788818,
+        "cosine_exact": 0.9932473423012366
+       },
+       "strategic": {
+        "norm": 0.5998385453277444,
+        "adam_preconditioned": 103588.10716758316,
+        "cosine_exact": 0.9967886750818982
+       },
+       "policy": {
+        "norm": 0.27238440953118626,
+        "adam_preconditioned": 279956.00059441203,
+        "cosine_exact": 0.9857203086807809
+       }
+      },
+      "1e-05": {
+       "bias": 0.000284445536590322,
+       "trunk": {
+        "norm": 0.46889775216537805,
+        "adam_preconditioned": 276299.08385897527,
+        "cosine_exact": 0.9998625553507605
+       },
+       "strategic": {
+        "norm": 0.6061991154119624,
+        "adam_preconditioned": 104876.6203957331,
+        "cosine_exact": 0.9999094632935233
+       },
+       "policy": {
+        "norm": 0.28264644791453464,
+        "adam_preconditioned": 339968.4383236981,
+        "cosine_exact": 0.9992917134716776
+       }
+      },
+      "1e-06": {
+       "bias": 1.0816385793449568e-05,
+       "trunk": {
+        "norm": 0.4681881567162593,
+        "adam_preconditioned": 276509.35324680246,
+        "cosine_exact": 0.9999999958974293
+       },
+       "strategic": {
+        "norm": 0.6039295245513584,
+        "adam_preconditioned": 104527.32703978856,
+        "cosine_exact": 0.9999999965310019
+       },
+       "policy": {
+        "norm": 0.2840949494585638,
+        "adam_preconditioned": 400722.70613867143,
+        "cosine_exact": 0.999999996730338
+       }
+      }
+     },
+     "smoothed_rho0_minus_gap": 0.0,
+     "potential_share_head_below_0.01": 0.43771530343651177,
+     "potential_share_head_below_0.0001": 0.28066977488689565,
+     "potential_share_head_below_1e-06": 0.0,
+     "potential_total": 0.2974589385015723,
+     "rows_with_potential": 136,
+     "interference_loss": {
+      "belief": 0.002947445809220169,
+      "policy": 0.0949852589605211,
+      "value": 1.1523470891745508e-05
+     },
+     "interference_trunk_grad_norm": {
+      "belief": 0.00037340565778772066,
+      "policy": 0.04541338323210514,
+      "value": 0.00021050861317071379
+     },
+     "teacher_conditioned_C_context_milli": 0.5723103089676773
+    }
+   },
+   "seconds": 21.756991710999955,
+   "floored_B_teacher_milli": {
+    "seed": 42,
+    "teacher_B_milli": 1.5566159472513164e-09,
+    "floored": {
+     "0.01": 5.849713584172606,
+     "0.001": 0.5854630360564717,
+     "0.0001": 0.05855121084455406,
+     "1e-05": 0.005855170741031479
+    }
+   }
+  }
+ }
+}

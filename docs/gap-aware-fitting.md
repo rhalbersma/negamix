@@ -1,6 +1,6 @@
 # Gap-aware fitting: a 2 × 2 factorial on the S7 contexts
 
-This branch, `claude/gap-aware-fitting`, starts from the #106 head (a892dda). It has no LD6 training and makes no change to the A–E calibration recipe.
+This branch, `claude/gap-aware-fitting`, starts from the #106 head (a892dda). It has no LD6 training (section 5 is a pre-fit probe and a design) and makes no change to the A–E calibration recipe.
 
 **Code and data.**
 - Code: `training/gap_aware.py`.
@@ -137,5 +137,210 @@ The findings here are on Leduc contexts, not LD6, so this is a mechanism compari
   - It also lost target fidelity, fattened the worst case, did not generalize, and degraded under the deployment's own belief propagation.
   - Any use for proposals would still need the exact deployment gate on every admitted change.
 - **Saturation stalls gap-directed corrections.** A gap-reducing correction that moves along the gap's (sub)gradient stalls on near-pure strategies, because the gradient is proportional to the action's probability. Proposals near pure strategies, as blended proposals can be, would need a probability floor or a non-softmax parameterization for such corrections to make progress. Here a 1% uniform floor took the free gap arm from 36/40 to 39/40.
+
+## 5. The LD6 counterpart: control, pre-fit probe, design and predictions
+
+No LD6 fit was run on this branch. Codex owns the LD6 supervision-conditioning experiments; the fits below are a proposal for coordination (section 6).
+
+### 5.1 The original-recipe control (Codex, 3591bd5 and 6138d25; not rerun)
+
+**Start.** The certified Phase B checkpoints of `results/calibration/ld6-b-window-96` (stage B `Certified`, gate 1 milli-native in every context, window 32):
+- seed 0: fit 47, `resume.pt.gz` sha256 `28947039b565…`;
+- seed 42: fit 75, sha256 `3935650ea1f1…`.
+
+**Recipe** (held fixed by every arm below):
+- `negamix`/`equal` objective: belief, policy and value weights (1, 1, 1); row-mean policy KL over every row, including zero own reach; conditional-value Huber (δ = 1); factorized belief KL.
+- Phase C setup: explicit ranges in the forward pass, quantal perturbation (ε = 2.324e-4, τ = 0.1), log space.
+- One fit: 128 persistent-Adam steps, 64 full and 64 sparse (transform only), cosine within each half, lr = 1e-3 · (1 + rounds/16)^−½. The restored Adam moments, clocks and RNG states are shared by every cell.
+- Targets: the 17-round B continuation (exact) and the Played C teacher at admission α = 1/4096.
+
+**Which cell is the control.**
+- **Original recipe:** all heads on C targets with C explicit ranges. This is the archived Played fit, reproduced bitwise by the factorial. Deployment 51.211 / 49.041 / 50.093 (seed 0) and 15.939 / 15.976 / 16.007 (seed 42).
+- **No-admission reference:** all B targets with B ranges, the B continuation (bitwise). Deployment 0.491 / 0.488 / 0.439 and 0.568 / 0.575 / 0.568.
+
+**Units and contexts.** Exact deployed exploitability in milli-native, as teacher-conditioned / autonomous Bayesian (own) / autonomous learned beliefs. Every cell is scored at the C strategic snapshot (C ranges and C action values for the teacher-conditioned context). The counterpart must use the same scoring.
+
+**Comparable without rerunning.**
+- All 16 cells per seed of the target factorial (P × B × V × input ranges), in the three contexts, plus the teacher-conditioned readout under B ranges.
+- Pre-fit diagnostics: per-head losses, trunk and strategic gradient norms and cosines; post-fit parameter displacement by group; gradient strata by B reach, counterfactual mass and importance.
+- The 6138d25 arms (original, mass-weighted, isolated, combined and norm-matched belief losses). Their single-fit results with B ranges and B policy/value labels; the full reintroduction with B and C ranges (original 51.944 / 51.211 and 16.338 / 16.007 worst context; mass 7.267 / 7.250 and 5.530 / 5.563; mass and isolated 9.029 / 8.634 and 5.551 / 7.033); and the three-fit moving-teacher replay (mass 7.250 / 2.201 / 6.218 and 5.563 / 4.308 / 3.511).
+
+**What the control already says.**
+- The single-fit regression is driven by the belief targets: belief main effect +39.79 / +12.86, policy +9.49 / +3.51 (learned context, B ranges).
+- The belief targets act through gradient scale on the shared trunk. Mass weighting removes the belief effect (C belief labels 0.720 / 0.603 worst context).
+- A residual remains with all C labels and ranges: 7.250 / 5.563 worst context under mass weighting. This residual is where a policy-objective change can act.
+
+### 5.2 Pre-fit probe at the control (`training/gap_aware_ld6_probe.py`, `results/gap-aware/ld6-probe.json`)
+
+**Setup.** The probe restores the same checkpoints and rebuilds the B and Played C targets exactly as the factorial does. It runs against the 3591bd5 `training/` tree via `git archive`, with no checkout. It fits nothing.
+
+**Gap definition.** The gap is the exact deployed exploitability of the teacher-conditioned context, (BR₀ + BR₁)/2 on the materialized tree (352,945 histories, 3,240 rows). It is evaluated on the quantal-perturbed policy head with the cell's explicit ranges and action values. Gradients use the Danskin subgradient, with best responses fixed at their argmax plans.
+
+**Provenance.**
+- The gap equals the controller's `exploit` to ≤ 2.2e-16. The plan values equal native `best_responses`. The probe's deployed rows equal `deployed_policy_log` to ≤ 2.2e-16.
+- The factorial's own `interference` diagnostics reproduce the archived rows, e.g. seed 0 policy loss 1.3174e-4, trunk norms 4.730e-4 (policy) and 0.8959 (C belief); seed 42 4.710e-5, 1.216e-4 and 0.4442.
+- Pre-fit teacher-conditioned scores are 0.490 / 0.572, as archived.
+- **Caveat:** of the four teacher-state digests, three match the archive bitwise. The realization average does not, on either seed. Its exploitability and every derived loss agree to all printed digits, so the difference is at rounding level (Numba platform). It is not a bitwise reproduction.
+
+**Gradient norms at the start.** Trunk = transform and shared layer. Values are seed 0 / seed 42. "Precond." is ‖g / (√v̂ + ε)‖ with the restored full-Adam second moments.
+
+| Gradient (cell) | Trunk norm | Precond. trunk | Policy-head norm |
+| --- | ---: | ---: | ---: |
+| imitation, B labels (B continuation) | 4.73e-4 / 1.22e-4 | 26 / 21 | 1.36e-4 / 4.9e-5 |
+| imitation, C labels (Played) | 4.07e-2 / 4.43e-2 | 3.5e3 / 5.4e3 | 4.1e-2 / 4.1e-2 |
+| belief, C labels, original loss (the shock) | 0.896 / 0.444 | 2.4e4 / 3.1e4 | – |
+| belief, C labels, mass-weighted (6138d25) | 6.48e-4 / 2.64e-4 | – | – |
+| **exact gap, λ = 1** | **1.146 / 0.468** | **2.2e5 / 2.8e5** | **0.319 / 0.284** |
+
+**Cosines.** gap–belief(C) +0.12 / +0.06; gap–imitation within ±0.12.
+
+**Smoothed gap (entropic best responses, temperature ρ in native units).**
+
+| ρ | Bias, milli-native (seed 0 / 42) | Trunk norm (seed 0 / 42) | cos with exact (seed 0 / 42) |
+| ---: | ---: | ---: | ---: |
+| 1e-3 | 94.4 / 96.2 | 0.547 / 0.484 | +0.03 / +0.99 |
+| 1e-4 | 5.77 / 5.75 | 1.02 / 0.455 | +0.98 / +0.99 |
+| 1e-5 | 0.449 / 0.284 | 1.146 / 0.469 | +1.00 / +1.00 |
+| 1e-6 | 0.016 / 0.011 | 1.146 / 0.468 | +1.00 / +1.00 |
+
+**Saturation** (the Leduc D1 mechanism): the share of the first-order gap reduction available at rows whose most gap-reducing action has policy-head probability below a threshold.
+- Below 1e-4: 7e-6 (seed 0), 0.28 (seed 42).
+- Below 1e-2: 0.08 (seed 0), 0.44 (seed 42).
+- Below 1e-6: 0 on both seeds.
+
+**Floor cost.** Exploitability of the B teacher with a uniform floor φ: 5.88 / 5.85 milli-native at φ = 1e-2, 0.588 / 0.585 at 1e-3, 0.059 / 0.059 at 1e-4.
+
+**Findings (E, two seeds, one start each; no asymptotic claim):**
+1. **The Leduc expectation of a weak gap gradient is wrong here: this is a counterexample to transferring D1 as-is.**
+   - At a certified start, 0.49 / 0.57 milli-native above the optimum, the exact gap's subgradient is large: its trunk norm equals or exceeds the original-recipe belief shock.
+   - Adam-preconditioned, it is ten times the shock.
+   - Cause: the gap is non-smooth at a near-optimum, and its subgradient does not shrink with the gap.
+   - With these second moments, Adam would move almost every trunk coordinate by about 3·lr per step (sign-like), the same disturbance class Codex measured for the belief shock.
+2. **Smoothing gives no usable middle ground at LD6 gate scale.**
+   - Above ρ = 1e-5 the surrogate's own bias already exceeds the gap (≥ 0.28 milli). At ρ = 1e-4 it is above the 1-milli gate.
+   - At ρ ≤ 1e-5 the surrogate is the exact subgradient (cosine 1.000).
+   - The Leduc schedule (ρ from 0.05 to 1e-4, conditional units) is unusable here. The smoothed and exact variants are not separate arms on LD6.
+3. **Saturation is seed-dependent.** It is negligible on seed 0 and binds 28% of the first-order potential on seed 42.
+4. **A Leduc-sized floor is ruled out.** A 1% floor costs 5.9 milli-native (6× the gate). A floor that keeps its own cost at 1/17 of the gate is φ = 1e-4, which lifts head probabilities only to about 2e-5, below the 1e-4 threshold where seed 42's saturated potential lies.
+
+### 5.3 Design: the smallest faithful subset
+
+**Held fixed.** Only the policy term changes. Starting checkpoints, targets, ranges, belief and value terms, weights, Adam state, 128-step schedule, RNG states and scoring stay as in the control.
+
+**Blocking.** The belief recipe is a blocking factor whose cells already exist as Codex controls:
+- **O** = original belief loss (3591bd5);
+- **M** = mass-weighted (6138d25).
+
+This keeps the loss-form effect separate from belief-gradient scale.
+
+**Policy objectives.**
+- **gap(λ):** the exact teacher-conditioned gap above, replacing imitation.
+- **λ_B** matches the gap's initial joint (trunk + strategic + policy-head) gradient norm to the B-label imitation norm, the size the policy term had while the fit was certified: 3.54e-4 (seed 0) and 2.06e-4 (seed 42). **λ_C** matches the C-label imitation norm: 4.25e-2 and 9.53e-2. Both are fixed per seed from this probe, before any fit.
+- **hybrid:** imitation + gap(λ_B).
+- **floor:** KL((1 − φ)·target + φ·uniform ‖ π), with φ = 1e-4, the largest decade whose floored B teacher costs ≤ 0.1 milli-native.
+
+**Cells per seed** (inputs as written; P labels are irrelevant to gap arms):
+
+| Cell | Belief | Labels (P, B, V) | Ranges | Objective | Control (worst context, seed 0 / 42) |
+| --- | --- | --- | --- | --- | --- |
+| O1 | original | B, B, B | B | gap(λ_B) | 0.491 / 0.575 |
+| O2 | original | –, C, B | B | gap(λ_B) | 37.448 / 15.663 (P = B cell) |
+| O3 | original | –, C, C | C | gap(λ_B) | 51.211 / 16.007 (Played) |
+| O4 | original | B, B, B | B | gap(λ = 1) | 0.491 / 0.575 |
+| M1 | mass | –, C, C | C | gap(λ_B) | 7.250 / 5.563 |
+| M2 | mass | C, C, C | C | hybrid | 7.250 / 5.563 |
+| M3 | mass | –, C, C | C | gap(λ_C) | 7.250 / 5.563 |
+| M4 | mass | C, C, C | C | floor | 7.250 / 5.563 |
+| M5 | mass + isolated | –, C, C | C | gap(λ_B) | 8.634 / 7.033 |
+
+**Cost.** 18 single fits (9 per seed).
+
+**Contrasts.**
+- **Loss form** at fixed belief recipe and matched scale: O3 against Played; M1 against mass.
+- **Policy-gradient scale:** O1 against O4 (raw against matched, from the certified start); M1 against M3.
+- **Belief-gradient scale × loss form:** (O3 − Played) − (M1 − mass).
+- **Feedback:** M5 against M1 in the learned context (belief-to-trunk path detached).
+- **Anchoring:** M2 against M1.
+
+**Reporting.** Report every cell in Codex's contexts and units. Also report:
+- the teacher-conditioned score under B ranges;
+- policy KL to the C labels, and TV on rows of zero own reach;
+- parameter displacement and Adam first-moment change by group;
+- the obs-2 opening margin (6138d25 witness);
+- best-response passes and wall time.
+
+**Bookkeeping.** Each gap step costs two exact best responses (about 0.6 s together on one thread here) plus the torch reach pass. Estimate about 1–3 min per gap fit.
+
+### 5.4 Predictions, recorded before any fit
+
+**P1 (structural, certain).** Gap arms read no policy labels. Their P main effect and every P interaction are exactly zero. O2 and O3 therefore need no P = B twin.
+
+**P2 (negative).** Under the original belief loss, gap(λ_B) does not remove the belief-target regression.
+- Prediction: O2 ≥ 10 / 5 milli-native worst context.
+- Reason: the matched gap gradient (6.4e-4 / 1.7e-4 joint) is 1/1,400 / 1/2,600 of the C belief trunk shock, the same ratio imitation had.
+
+**P3 (negative; raw scale).** O4 (gap at λ = 1 from the certified start) leaves the 1-milli gate in at least one context on at least one seed. Its preconditioned trunk step exceeds the belief shock's.
+- Counterexample: if O4 stays ≤ 1 milli-native in every context on both seeds, then a large non-smooth gap step is benign at the certified start, contrary to P3.
+
+**P4 (no harm when targets do not move).** O1 is within 0.3 milli-native of the B continuation in every context, and ≤ 1 on both seeds.
+
+**P5 (the decisive cell).** M1 < 7.250 / 5.563 worst context, i.e. below the mass control on both seeds. M1 is not ≤ 1 milli-native in all three contexts on both seeds.
+- Reasoning: with mass weighting, the residual is carried by the C policy labels, which the gap ignores (P1). It is also carried by the C ranges, which alone gave 2.244 / 1.105 worst context under B labels. A gap term at λ_B can at most hold the B-level policy behaviour.
+
+**P6 (context split; Leduc finding).** Gap arms improve the teacher-conditioned context more than the autonomous ones: own − teacher-conditioned is larger than in the matched imitation cell. Leduc: gap fits lost a quarter of their acceptances under own propagation.
+
+**P7 (target fidelity).** Gap arms end farther from the C policy labels (policy KL) than imitation. TV on zero-own-reach rows is larger than imitation's, because the gap subgradient is proportional to own reach there.
+
+**P8 (null).** The floor arm M4 is within ±1 milli-native of the mass control in every context. A floor of 1e-4 is too small to reach seed 42's saturated actions, and imitation does not saturate (Leduc D1).
+
+**P9.** M3 (λ_C) is worse than M1 (λ_B) on at least one seed. It is P3's scale effect at a 120–460× larger coefficient.
+
+### 5.5 What would show that the loss change helps, and what would show it doesn't
+
+**Helps.** All of the following must hold:
+- At fixed belief recipe and matched scale, M1 or M2 improves on the mass control by ≥ 2 milli-native worst context on both seeds.
+- No context is worse than the control.
+- O1 satisfies P4.
+- The improvement survives the autonomous contexts (P6 not violated by an own or learned increase).
+
+Passing the 1-milli gate in a single fit would be a stronger result, but it is not certification. Certification needs the unchanged 32-fit window, the moving-teacher replay and both seeds. The acceptance threshold is not relaxed.
+
+**Does not help.** Any of the following:
+- an improvement < 2 milli-native on either seed;
+- an improvement confined to the teacher-conditioned context;
+- O1 > 1 milli-native;
+- the effect reverses sign across seeds, as the policy–belief interaction did in 3591bd5.
+
+In each case, report the result and stop the loss-form line. A gap gain that appears only at λ_C or λ = 1 is a scale effect, not a loss-form effect.
+
+**Separation of causes.** Checkpoint quality is held fixed: same start, and seed is reported separately, never pooled. Differences between O and M blocks are belief-recipe effects (Codex's). Only within-block contrasts at matched scale are attributed to the loss form.
+
+## 6. Proposal for coordination (not a decision)
+
+**Objective (proposed for a diagnostic only).** Run the hybrid policy term inside Codex's mass-weighted belief recipe:
+
+imitation (row-mean KL, unchanged) + λ_B · exact teacher-conditioned gap, with λ_B matched to the B-label imitation norm (3.54e-4 seed 0, 2.06e-4 seed 42).
+
+Replacement-gap, λ_C, raw λ = 1 and floor are the controls of section 5.3. Smoothed and exact gaps coincide at every temperature usable on LD6 (5.2).
+
+**Rationale.**
+- On Leduc the gap objective beat imitation for the shared network at a matched budget: 13–16/40 against 0/40 at 1×; 19–25/40 against 10/40 at 4×.
+- On LD6 the residual after mass weighting is policy- and range-driven, which is the regime where that helped.
+- The imitation anchor is kept because the gap leaves zero-own-reach rows unconstrained (P7). Phase C semantics also assume that the network tracks the teacher.
+
+**Expected effect.** P5: a reduction below the mass control, not a single-fit gate pass. On Leduc the gap fits had fatter tails and no held-out generalization, so a smaller autonomous gain than teacher-conditioned gain is expected (P6).
+
+**Risks to the C5 theory (#95, `docs/c5-search-audit.md`; `docs/c5-followups.md`, d6465c6):**
+- **Selection (class (c)).** A gap-trained head moves to another ε-equilibrium (Leduc: KL 1.4–1.9 from the targets at acceptance), while the value head keeps teacher typed values. Condition (C) of Theorem 6.1, and the pairing rule of follow-up §1.2, need values that dominate the typed best response against the continuation actually deployed. A policy/value selection mismatch is exactly the Δ term that did not decay in fixture G2 (own-pairing). Any gap arm must log the value head against the exact typed best-response CFVs of the deployed policy.
+- **Margins.** Minimizing the gap drives the exploiter towards indifference ("deterrence becomes indifference", audit row 15). That zeroes the trunk margins μ_p and the Theorem 2.4 slacks that cap transport and nested acceptance rely on, so more changes would be rejected conservatively. Positive margins (strict incentive caps, §5.2 of #95) are not an objective of the gap.
+- **Range dependence (class (e)).** The gap is trained at explicit teacher ranges but deployed at own or learned ranges. Class (e) policies cannot be certified by continuity. The Leduc train/deploy loss (19 → 14, 25 → 19) is the measured instance.
+- **Zero reach.** The gap subgradient vanishes on rows of zero own reach, so off-path rows drift (P7). Zero-reach deterrence (#95 part 1, Theorem 3; the obs-2 witness) is not protected by the gap. It is protected only by imitation or by caps.
+
+**Risks to certification gates.**
+- The gap is the gate's own metric: the whole-game exploitability in the teacher-conditioned context. Training on it makes gate passage in that context non-independent evidence. The autonomous contexts and the moving-teacher window must carry the decision, and certificates of a gap-trained network should say so.
+- The gate threshold, the window and the admission rule stay unchanged.
+- The whole-game best response is available only because LD6 is materialized. Larger games would need boundary or cap-based local gaps (C5 §2–3), which this proposal does not provide.
+
+**Not changed.** No production admission rule, controller behaviour, recipe, checkpoint or certification threshold is changed by this branch. Sustained Phase C remains paused.
 
 Boost Software License 1.0.
