@@ -378,7 +378,7 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 **Layout and pin.**
 - New rules live in `cpp-ext/`, a separate CMake project, never in the pinned `cpp/`. They are compiled against the pinned core headers (`../cpp/include` at 78c19ed, used unchanged), together with their own headers (`cpp-ext/include/negamix_ext/`) and their own Python module, `negamix_ext_cpp`.
 - KP3, KP13, LP3 and LD6 keep engine 78c19ed; the S0 driver's pin check covers `cpp/` and the evaluator modules, which this commit does not touch.
-- LP13 has a **new engine revision**: the core tree `78c19ed:cpp` (`25906e9…`) plus the `cpp-ext` tree of the commit that introduces it. An S0 plan for LP13 must pin that commit, not 78c19ed.
+- LP13 and Mia have a **new engine revision** (extension version 0.1.0): the core tree `78c19ed:cpp` (`25906e9…`) plus the extension tree `e7cfc5f:cpp-ext` (`ce261dc…`, LP13 since 211b988, Mia since e7cfc5f). An S0 plan for LP13 or Mia must pin that pair, not 78c19ed alone. A later extension change gets a new version and pin; the core pin stays.
 - Build: `cmake -S cpp-ext -B cpp-ext/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build cpp-ext/build`.
 
 **Rules (`negamix::ext::games::LeducRanks<N>`, LP13 = N = 13).** The pinned Leduc rules are generalized to 2N cards:
