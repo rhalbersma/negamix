@@ -50,7 +50,7 @@ This is the consolidated ledger for the C5 notes on #95 (state after the commit 
 | S12 | Composable budgets ε_opt + ε_fit | T | — | **controller architecture** | constrained §6 |
 | S13 | Dual convergence; local sensitivity under a fixed active set | C (imported) | — | — | constrained §2, §4 |
 | S14 | Primal–dual with Adam inner loops | J | — | — | constrained §8 |
-| S15 | LD6 deployment exploitability via the uniform-supervision or Adam-exclusive channel | C (hypothesis) | — | Codex factorial | supervision §4, Adam §2 |
+| S15 | LD6 deployment exploitability via the uniform-supervision or Adam-exclusive channel | C (hypothesis); **external E supports the uniform-supervision channel for the isolated C belief labels** (#95 comment 7391110715): fixed-denominator mass weighting cut worst deployment from 37.4/15.7 to 0.72/0.60 milli-native, and the lowest-reach-quartile trunk gradient from 0.86/0.40 to ~1e‑11. Not resolved for the full label set (7.25/5.56 residual; seed 0 rebounds in the moving check), and not yet separated from the Adam-exclusive channel | — | Codex factorial; Adam controls requested (controller §6) | supervision §4, Adam §2 |
 
 ## 2. Negative results: minimal mechanism and weakest repair
 
