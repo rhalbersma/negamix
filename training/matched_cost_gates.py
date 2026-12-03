@@ -57,8 +57,13 @@ def g_s0(matrix, game):
         return gate('fail', reason=f'no S0 entry for {game}')
     if entry.get('status') != 'Certified':
         return gate('fail', reason=f"S0 {entry.get('status')}: {entry.get('reason', '')}", s0=entry)
-    if entry.get('s8_revision') != ENGINE_REF:
-        return gate('fail', reason=f"S0 certified on {entry.get('s8_revision')}, not {ENGINE_REF}")
+    # the controller records the pinned revision as `engine_revision` (#105 at 4ffdf2b); `s8_revision` is the
+    # driver-contract name. Either must equal the full pin; a missing revision fails.
+    revision = entry.get('engine_revision', entry.get('s8_revision'))
+    if revision != ENGINE_REF:
+        return gate('fail', reason=f"S0 certified on {revision}, not {ENGINE_REF}")
+    if entry.get('scope', 'root-mode') != 'root-mode':
+        return gate('fail', reason=f"S0 certified for scope {entry.get('scope')}; H1 deploys in root mode")
     return gate('pass', s0=entry)
 
 

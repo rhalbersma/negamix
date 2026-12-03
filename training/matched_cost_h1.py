@@ -113,6 +113,53 @@ def kp_plan(controller, game, extension_revision, extension_tree, search, decisi
     return plan
 
 
+# --------------------------------------------------------------------------------------------- gate matrix
+def gate_matrix(plan_path, scratch=None):
+    """Every H1 gate evaluated individually, without refusing at the first failure (design 8): the report that must
+    precede any substantive run. Loading steps that cannot run because an earlier input is missing are reported as
+    failures with their precise reason. Nothing is run beyond export and parity checks."""
+    plan = load_plan(plan_path)
+    game, controller = plan['game'], plan.get('controller')
+    matrix = gates_mod.load_matrix(controller) if controller else None
+    gates = {'G-S0': gates_mod.g_s0(matrix, game), 'G-NET': gates_mod.g_net(matrix, game, plan['networks'])}
+    import native_provider
+    module = native_provider.load_module()
+    gates['G-PIN'] = gates_mod.g_pin(plan)
+    gates['G-NATIVE'] = gates_mod.g_native(module)
+    gates['G-WORK'] = gates_mod.g_work()
+    scratch = Path(scratch or tempfile.mkdtemp(prefix='matched-cost-gates-'))
+    prepared, errors = [], {}
+    if controller is None:
+        errors['controller'] = 'no controller checkout in the plan'
+    else:
+        from matched_cost_ladder import prepare
+        for n in plan['networks']:
+            for seed in plan['seeds']:
+                try:
+                    prepared.append(prepare(n['id'], seed, n['seeds'][str(seed)], game, controller, scratch, module))
+                except (driver.Refusal, OSError, KeyError, ValueError) as exc:
+                    errors[f"{n['id']}/{seed}"] = f'{type(exc).__name__}: {exc}'
+    if errors or not prepared:
+        for g in ('G-LADDER', 'G-INF', 'G-SCORE'):
+            gates[g] = gates_mod.gate('fail', reason='network preparation failed', errors=errors)
+    else:
+        gates['G-LADDER'] = gates_mod.g_ladder(prepared)
+        gates['G-INF'] = gates_mod.g_inf(prepared)
+        gates['G-SCORE'] = gates_mod.g_score(prepared)
+    gates['G-TIME'] = gates_mod.g_time()
+    status = {g: gates.get(g, gates_mod.gate('fail', reason='not evaluated'))['status']
+              for g in gates_mod.REQUIRED['H1']}
+    return dict(schema='negamix.matched-cost/gates/1', game=game, plan=plan, gates=gates, status=status,
+                all_pass=all(v in ('pass', 'not-applicable') for v in status.values()),
+                networks={f"{p['id']}/{p['seed']}": dict(provenance=p['provenance'], parity=p['parity'],
+                                                          exploit_units_max_abs=p['exploit_units_max_abs'],
+                                                          parameters=p['parameters'],
+                                                          meta={k: p['meta'][k] for k in ('accumulator', 'width')
+                                                                if k in p['meta']})
+                          for p in prepared},
+                harness=harness_provenance())
+
+
 # --------------------------------------------------------------------------------------------- parent process
 def run(plan_path, out_dir, smoke=False, scratch=None, counter=None):
     plan = load_plan(plan_path)
@@ -371,10 +418,16 @@ def main(argv=None):
     p.add_argument('plan', nargs='?')
     p.add_argument('out', nargs='?')
     p.add_argument('--smoke', action='store_true')
+    p.add_argument('--gates-only', action='store_true', help='evaluate and write every gate (OUT is a JSON file)')
     args = p.parse_args(argv)
     if args.worker:
         worker(*args.worker)
         return 0
+    if args.gates_only:
+        report = gate_matrix(args.plan)
+        Path(args.out).write_text(json.dumps(report, indent=1, sort_keys=True, default=str))
+        print(json.dumps(report['status'], sort_keys=True))
+        return 0 if report['all_pass'] else 3
     try:
         run(args.plan, args.out, smoke=args.smoke)
     except driver.Refusal as exc:

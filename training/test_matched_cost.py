@@ -218,6 +218,14 @@ class Gates(unittest.TestCase):
         self.assertEqual(gates.g_s0(m, 'kuhn')['status'], 'fail')         # wrong engine revision
         m['games']['kuhn']['S0']['s8_revision'] = ENGINE_REF
         self.assertEqual(gates.g_s0(m, 'kuhn')['status'], 'pass')
+        m['games']['kuhn']['S0'] = dict(status='Certified', engine_revision=ENGINE_REF, scope='root-mode')
+        self.assertEqual(gates.g_s0(m, 'kuhn')['status'], 'pass')          # the controller's field name (4ffdf2b)
+        m['games']['kuhn']['S0']['engine_revision'] = ENGINE_REF[:7]
+        self.assertEqual(gates.g_s0(m, 'kuhn')['status'], 'fail')          # the full pin is required
+        m['games']['kuhn']['S0'] = dict(status='Certified', engine_revision=ENGINE_REF, scope='resolve-mode')
+        self.assertEqual(gates.g_s0(m, 'kuhn')['status'], 'fail')          # H1 deploys in root mode
+        m['games']['kuhn']['S0'] = dict(status='Certified')
+        self.assertEqual(gates.g_s0(m, 'kuhn')['status'], 'fail')          # no revision recorded
 
     def test_network_gate(self):
         ok = dict(id='n', status='certified', width=[128, 32], seeds={'0': {'sha256': 'aa'}, '42': {'sha256': 'bb'}})
