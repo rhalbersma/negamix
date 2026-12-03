@@ -9,6 +9,8 @@
 > * **Erratum, DCFR(β = 0) deadline:** m = ⌊log₂(|R|/(2Δ) + 1)⌋ (verified 18/18), not ⌈·⌉ − 1.
 > * **F92 and F94 are now executed.**
 > * **S10d is superseded by S10d′.**
+> * **S10d′ is split into S10d′.1–S10d′.5** (`docs/c5-pruning-budgets.md` §10), with weighted deadlines and
+>   budgets.
 
 On #95. Companion notes: `docs/c5-strategy-warm-start.md`, `docs/c5-regret-transport.md`.
 

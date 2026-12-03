@@ -88,3 +88,5 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
 * `c5/c5_pred_prune.py`: Brown's negative-regret retention for CFR+ / PDCFR+ / R-PDCFR+. Covers exact unpruned parity,
   reactivation events, the P0–P8 pruning matrix, certificates under pruning, transactional rollback, stale state, and
   F92/F94 (see `docs/c5-predictive-regret-pruning.md`; about 8 min).
+* `c5/c5_budget.py`: weighted-domain deadlines, certified pruning budgets at longer horizons, and the
+  signed-predictive-DCFR decomposition (see `docs/c5-pruning-budgets.md`; about 25 min).

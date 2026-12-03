@@ -126,6 +126,7 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 |---|---|---|
 | F41–F48 | decomposition exactness; joint transaction; omitted assumptions; additive composition; deepening and margins; perfect-information reduction; safe stagnation; closure | search transactions |
 | F49–F51 | range-change bound; VOI bound; allocation | information allocation |
+| F105–F112 | weighted deadlines; excess split; budgets; incremental completion; plan addition; signed-DCFR family | pruning budgets |
 | F95–F104 | Brown retention parity; pruning divergence; weighted-bound failures; catch-up; stale state; rollback; matched-work loss | predictive regret pruning |
 | F81–F94 | warm starts; transport ledger; BRP; clipping/prediction; portfolio exclusion; deadlines | warm start, transport, pruning |
 | F68–F80 | augmented game; parity; ledger; mixtures; warm starts; schedules; pricing; static relevance | procedural frontier |
@@ -343,3 +344,17 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | N10 | retained regrets and deadlines are versioned history statistics | T, E | — | — | replay | — | range change / continuation replaced (F101–F102) | S10d′ |
 | N11 | pruning gain per work: KP13 −19% to −21% with an identical trajectory; Leduc 200 iterations: none or negative | E | short horizons | — | — | — | F104 | — |
 | N12 | rate for pruned C-PDCFR+ with t⁵ averaging without a budget | J (open) | — | — | — | — | — | — |
+
+## 14. Weighted pruning budgets (round after `d07e319`)
+
+| # | Result | Label | Assumptions and domain | Guarantee | Oracle | Cost | Counterexample / caveat | Implementation |
+|---|---|---|---|---|---|---|---|---|
+| U1 | weighted deadline max{m : L + Δ Σ w ≤ 0}; ≈ (γ+1)× shorter than unweighted, linear in t | T, E | \|g\| ≤ Δ_I | L(a) ≤ 0 at window end | — | O(1) | measured ratio 0.05–0.08 | S10d′.4 |
+| U2 | L_T(a) ≤ w_T Q_T(a) + Σ_k [L_{τ_k}]₊ (interval telescoping) | T | RM+ / CFR+, nondecreasing weights | finite | — | — | E_pp may be Θ(W) and is irrelevant | — |
+| U3 | weighted deadlines preserve the unpruned rate exactly | T / C | U2; for PDCFR+ an interval bound (assumed) | rate | ledger | — | unweighted: L ends at +84.5 (F99) | S10d′.4 |
+| U4 | convergence iff E/W → 0; rate iff E/W = O(B/W); θ-budget gives C ≤ (B/W)/(1−θ) | T | U2 | rate up to 1/(1−θ) | ledger | — | Leduc unweighted +44% work | S10d′.4 |
+| U5 | incremental exact completion on closed windows; exact reactivation | T | opponent infosets inside D; chance fixed | exact for a; D lags | stored c(h) | O(\|hist(I)\|) per step | worse than catch-up for leaf actions (KP13) | S10d′.3 |
+| U6 | opponent-plan addition: existing coordinates exact in every representation; new coordinate needs completion | T | partitions and strategy spaces of existing coordinates unchanged | exact | — | — | merged or split infosets | — |
+| U7 | R-PDCFR+ guard on pruned iterates = full-game guard; certifies W NC ≤ R_x + R_y; completions enter only the decomposition | T | — | exact | — | none extra | — | — |
+| U8 | signed predictive DCFR: modest Leduc gain; removing the #88 prediction is 3× better on Leduc at 800 iterations, 10³–10¹⁰× worse on KP13 | E | ≤ 2000 iterations | — | — | — | — | #88 investigation (not here) |
+| U9 | PDCFR+ interval bound from an arbitrary nonnegative start | J | — | — | — | — | — | open |
