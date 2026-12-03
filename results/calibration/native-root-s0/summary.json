@@ -1,0 +1,1382 @@
+{
+  "baseline": {
+    "KP13": {
+      "budget": {
+        "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+        "certifiable": true,
+        "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+        "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+        "measured_max_move_ns": 11665920,
+        "move_budget_ns": 5000000000.0,
+        "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+        "plan_field": {
+          "move_budget_ns": 5000000000,
+          "version": 1
+        },
+        "smoke_override": false,
+        "source": "plan",
+        "version": 1,
+        "within_budget": true
+      },
+      "checkpoint_artifacts": {
+        "0": {
+          "path": "kuhn13/b7295932a653e87b/E/0/resume.pt.gz",
+          "sha256": "76d5b86a510ea36020e03f222e8947bafc5cba9c323836c8e8111bd9eea34ce0"
+        },
+        "42": {
+          "path": "kuhn13/b7295932a653e87b/E/42/resume.pt.gz",
+          "sha256": "b0b8b1929b10fe7f2055259be8ba082e3c4dc15edfc251b9fe65d3d6fca62ff7"
+        }
+      },
+      "configuration": {
+        "check": 16,
+        "horizon": "d1",
+        "iterations": 256,
+        "move_budget_ns": 20000000000.0,
+        "rounds_per_row": 8
+      },
+      "elapsed_wall_s": 10.034020930004772,
+      "engine_pin": {
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+        "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "extension": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+        "extension_sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+        "head": "0fa825fd0e531afd21e182d139a27c040699d24a",
+        "source_equal": true
+      },
+      "gate": {
+        "passed": false,
+        "seeds": {
+          "0": {
+            "final": {
+              "exact_deployed": 0.001226498365086169
+            },
+            "first": 33,
+            "last": 64,
+            "passed": false,
+            "worst": {
+              "exact_deployed": 0.001226498365086169
+            }
+          },
+          "42": {
+            "final": {
+              "exact_deployed": 0.00023553835326816513
+            },
+            "first": 33,
+            "last": 64,
+            "passed": true,
+            "worst": {
+              "exact_deployed": 0.0003741818956066109
+            }
+          }
+        }
+      },
+      "inference": {
+        "adapter": {
+          "implementation": "NativeNNUE via training/native_s0_driver.py",
+          "sha256": "9d87238e7c86f77815623c669cdd5d9fa66f1b6f479c7373abe2bc31541d8961"
+        },
+        "backend": "negamix_ext_cpp.NativeNNUE (C++, float64)",
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "kind": "cpp",
+        "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+        "module_sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+        "native_cpp": true,
+        "numeric_precision": "float64",
+        "path": "cpp-float64-incremental",
+        "range_mode": "explicit: raw per-channel ranges, normalized per seat on compatible types (FrozenNetwork)",
+        "valid_for": "native performance comparisons of inference; certification relies on the same exact gates",
+        "verified_against": "the controller's PyTorch full recompute and the NumPy incremental path"
+      },
+      "optimizer": "pdcfr+",
+      "parent": "5a4729df03020bbdb48627f0f254043bd9737fee30af2699fd613929dcab92cf",
+      "parity": {
+        "incremental_accumulator_max_abs": 1.249000902703301e-16,
+        "limit": 1e-08,
+        "per_seed": [
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 4.440892098500626e-16,
+              "value_max_abs": 5.551115123125783e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 9.992007221626409e-16
+          },
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 3.3306690738754696e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.249000902703301e-16,
+            "policy_max_abs": 3.3306690738754696e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 6.661338147750939e-16
+          }
+        ],
+        "policy_max_abs": 3.3306690738754696e-16,
+        "value_max_abs": 9.992007221626409e-16
+      },
+      "peak_process_rss_bytes": 419110912,
+      "regime": {
+        "binary_sha256": null,
+        "decision_mode": "root",
+        "extension_pin": "plan",
+        "inference_backend": "cpp",
+        "rows_before_window": 32,
+        "source": "agreed on #105 (Codex, comment 7386363357); PLAN decision_budget is a proposal (no controller key yet)",
+        "warmup_rounds": 0
+      },
+      "request_id": "517d6e9636abee1a03a8be6c41dac83a684801c779d42f49ffa0acb094da6cb1",
+      "seeds": {
+        "0": {
+          "boundary_requests": 2048,
+          "final_mbb": 1.2264983650861692,
+          "histories_by_category": {
+            "boundary_histories": 319488,
+            "continuation_histories": 0,
+            "histories": 480256,
+            "nested_histories": 2110992,
+            "provisional_histories": 2555904
+          },
+          "interventions": 112,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 5.927042,
+          "median_invocation_ms": 2.6853815,
+          "median_mbb": 1.1376399434328035,
+          "nnue_evaluations": 3072,
+          "peak_engine_bytes": 693812,
+          "persistent_strategic_bytes": 2392,
+          "private_histories": 5466640,
+          "regret_updates": 36400,
+          "strategic_rounds": 512,
+          "total_move_cost_ms": 186.166854,
+          "worst_mbb": 1.2264983650861692
+        },
+        "42": {
+          "boundary_requests": 2048,
+          "final_mbb": 0.23553835326816513,
+          "histories_by_category": {
+            "boundary_histories": 319488,
+            "continuation_histories": 0,
+            "histories": 480256,
+            "nested_histories": 2057952,
+            "provisional_histories": 2555904
+          },
+          "interventions": 110,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 11.66592,
+          "median_invocation_ms": 2.5595925,
+          "median_mbb": 0.1816504822444963,
+          "nnue_evaluations": 3072,
+          "peak_engine_bytes": 693812,
+          "persistent_strategic_bytes": 2392,
+          "private_histories": 5413600,
+          "regret_updates": 35568,
+          "strategic_rounds": 512,
+          "total_move_cost_ms": 192.360619,
+          "worst_mbb": 0.3741818956066109
+        }
+      },
+      "status": "Failed gate",
+      "tau": 0.01
+    },
+    "KP3": {
+      "budget": {
+        "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+        "certifiable": true,
+        "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+        "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+        "measured_max_move_ns": 3040592,
+        "move_budget_ns": 2000000000.0,
+        "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+        "plan_field": {
+          "move_budget_ns": 2000000000,
+          "version": 1
+        },
+        "smoke_override": false,
+        "source": "plan",
+        "version": 1,
+        "within_budget": true
+      },
+      "checkpoint_artifacts": {
+        "0": {
+          "path": "kuhn/3885cff60772745d/E/0/resume.pt.gz",
+          "sha256": "5bbf7fded425075318adefc2fa52bbab2a2fa8fe8e0c4a1db65ebb9a1f53ce91"
+        },
+        "42": {
+          "path": "kuhn/3885cff60772745d/E/42/resume.pt.gz",
+          "sha256": "03bfa21871cbdebf84f7d7291c348e2e6d2e548f9044eb51d72597e22b065b31"
+        }
+      },
+      "configuration": {
+        "check": 16,
+        "horizon": "d1",
+        "iterations": 256,
+        "move_budget_ns": 2000000000.0,
+        "rounds_per_row": 8
+      },
+      "elapsed_wall_s": 12.688788359999307,
+      "engine_pin": {
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+        "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "extension": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+        "extension_sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+        "head": "0fa825fd0e531afd21e182d139a27c040699d24a",
+        "source_equal": true
+      },
+      "gate": {
+        "passed": false,
+        "seeds": {
+          "0": {
+            "final": {
+              "exact_deployed": 0.0022645566751896273
+            },
+            "first": 33,
+            "last": 64,
+            "passed": false,
+            "worst": {
+              "exact_deployed": 0.0037839840471062675
+            }
+          },
+          "42": {
+            "final": {
+              "exact_deployed": 0.002240632692399651
+            },
+            "first": 33,
+            "last": 64,
+            "passed": false,
+            "worst": {
+              "exact_deployed": 0.004049624953918224
+            }
+          }
+        }
+      },
+      "inference": {
+        "adapter": {
+          "implementation": "NativeNNUE via training/native_s0_driver.py",
+          "sha256": "9d87238e7c86f77815623c669cdd5d9fa66f1b6f479c7373abe2bc31541d8961"
+        },
+        "backend": "negamix_ext_cpp.NativeNNUE (C++, float64)",
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "kind": "cpp",
+        "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+        "module_sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+        "native_cpp": true,
+        "numeric_precision": "float64",
+        "path": "cpp-float64-incremental",
+        "range_mode": "explicit: raw per-channel ranges, normalized per seat on compatible types (FrozenNetwork)",
+        "valid_for": "native performance comparisons of inference; certification relies on the same exact gates",
+        "verified_against": "the controller's PyTorch full recompute and the NumPy incremental path"
+      },
+      "optimizer": "pdcfr+",
+      "parent": "6cec19e69be829f0094ab4289f5c10ac9da19a05a6fd865deeaabb8fadf6522c",
+      "parity": {
+        "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+        "limit": 1e-08,
+        "per_seed": [
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 1.6653345369377348e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 4.440892098500626e-16
+          },
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 2.220446049250313e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 6.661338147750939e-16
+          }
+        ],
+        "policy_max_abs": 2.220446049250313e-16,
+        "value_max_abs": 6.661338147750939e-16
+      },
+      "peak_process_rss_bytes": 410357760,
+      "regime": {
+        "binary_sha256": null,
+        "decision_mode": "root",
+        "extension_pin": "plan",
+        "inference_backend": "cpp",
+        "rows_before_window": 32,
+        "source": "agreed on #105 (Codex, comment 7386363357); PLAN decision_budget is a proposal (no controller key yet)",
+        "warmup_rounds": 0
+      },
+      "request_id": "cf00e44312bc83516cf7f74b338f5926fc07153f3930b4eb60fa5a16e5d69f00",
+      "seeds": {
+        "0": {
+          "boundary_requests": 2048,
+          "final_mbb": 2.2645566751896276,
+          "histories_by_category": {
+            "boundary_histories": 12288,
+            "continuation_histories": 0,
+            "histories": 19456,
+            "nested_histories": 1239708,
+            "provisional_histories": 98304
+          },
+          "interventions": 1403,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 3.040592,
+          "median_invocation_ms": 1.712646,
+          "median_mbb": 2.5336140426211773,
+          "nnue_evaluations": 3072,
+          "peak_engine_bytes": 129922,
+          "persistent_strategic_bytes": 552,
+          "private_histories": 1369756,
+          "regret_updates": 113712,
+          "strategic_rounds": 512,
+          "total_move_cost_ms": 114.028588,
+          "worst_mbb": 3.7839840471062676
+        },
+        "42": {
+          "boundary_requests": 2048,
+          "final_mbb": 2.2406326923996507,
+          "histories_by_category": {
+            "boundary_histories": 12288,
+            "continuation_histories": 0,
+            "histories": 19456,
+            "nested_histories": 1211964,
+            "provisional_histories": 98304
+          },
+          "interventions": 1369,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 1.988506,
+          "median_invocation_ms": 1.648204,
+          "median_mbb": 2.4607368683357453,
+          "nnue_evaluations": 3072,
+          "peak_engine_bytes": 129922,
+          "persistent_strategic_bytes": 552,
+          "private_histories": 1342012,
+          "regret_updates": 111216,
+          "strategic_rounds": 512,
+          "total_move_cost_ms": 106.299174,
+          "worst_mbb": 4.049624953918224
+        }
+      },
+      "status": "Failed gate",
+      "tau": 0.01
+    }
+  },
+  "certified": {
+    "KP13": {
+      "budget": {
+        "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+        "certifiable": true,
+        "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+        "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+        "measured_max_move_ns": 236353361,
+        "move_budget_ns": 5000000000.0,
+        "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+        "plan_field": {
+          "move_budget_ns": 5000000000,
+          "version": 1
+        },
+        "smoke_override": false,
+        "source": "plan",
+        "version": 1,
+        "within_budget": true
+      },
+      "checkpoint_artifacts": {
+        "0": {
+          "path": "kuhn13/b7295932a653e87b/E/0/resume.pt.gz",
+          "sha256": "76d5b86a510ea36020e03f222e8947bafc5cba9c323836c8e8111bd9eea34ce0"
+        },
+        "42": {
+          "path": "kuhn13/b7295932a653e87b/E/42/resume.pt.gz",
+          "sha256": "b0b8b1929b10fe7f2055259be8ba082e3c4dc15edfc251b9fe65d3d6fca62ff7"
+        }
+      },
+      "configuration": {
+        "check": 16,
+        "horizon": "d1",
+        "iterations": 256,
+        "move_budget_ns": 20000000000.0,
+        "rounds_per_row": 256
+      },
+      "elapsed_wall_s": 26.98391293300665,
+      "engine_pin": {
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+        "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "extension": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+        "extension_sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+        "head": "0fa825fd0e531afd21e182d139a27c040699d24a",
+        "source_equal": true
+      },
+      "gate": {
+        "passed": true,
+        "seeds": {
+          "0": {
+            "final": {
+              "exact_deployed": 0.000501853724509338
+            },
+            "first": 33,
+            "last": 64,
+            "passed": true,
+            "worst": {
+              "exact_deployed": 0.0006957514804477039
+            }
+          },
+          "42": {
+            "final": {
+              "exact_deployed": 0.00046181991149626955
+            },
+            "first": 33,
+            "last": 64,
+            "passed": true,
+            "worst": {
+              "exact_deployed": 0.0006930631731547551
+            }
+          }
+        }
+      },
+      "inference": {
+        "adapter": {
+          "implementation": "NativeNNUE via training/native_s0_driver.py",
+          "sha256": "9d87238e7c86f77815623c669cdd5d9fa66f1b6f479c7373abe2bc31541d8961"
+        },
+        "backend": "negamix_ext_cpp.NativeNNUE (C++, float64)",
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "kind": "cpp",
+        "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+        "module_sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+        "native_cpp": true,
+        "numeric_precision": "float64",
+        "path": "cpp-float64-incremental",
+        "range_mode": "explicit: raw per-channel ranges, normalized per seat on compatible types (FrozenNetwork)",
+        "valid_for": "native performance comparisons of inference; certification relies on the same exact gates",
+        "verified_against": "the controller's PyTorch full recompute and the NumPy incremental path"
+      },
+      "optimizer": "pdcfr+",
+      "parent": "5a4729df03020bbdb48627f0f254043bd9737fee30af2699fd613929dcab92cf",
+      "parity": {
+        "incremental_accumulator_max_abs": 1.249000902703301e-16,
+        "limit": 1e-08,
+        "per_seed": [
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 4.440892098500626e-16,
+              "value_max_abs": 5.551115123125783e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 9.992007221626409e-16
+          },
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 3.3306690738754696e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.249000902703301e-16,
+            "policy_max_abs": 3.3306690738754696e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 6.661338147750939e-16
+          }
+        ],
+        "policy_max_abs": 3.3306690738754696e-16,
+        "value_max_abs": 9.992007221626409e-16
+      },
+      "peak_process_rss_bytes": 424267776,
+      "regime": {
+        "binary_sha256": null,
+        "decision_mode": "root",
+        "extension_pin": "plan",
+        "inference_backend": "cpp",
+        "rows_before_window": 32,
+        "source": "agreed on #105 (Codex, comment 7386363357); PLAN decision_budget is a proposal (no controller key yet)",
+        "warmup_rounds": 0
+      },
+      "request_id": "517d6e9636abee1a03a8be6c41dac83a684801c779d42f49ffa0acb094da6cb1",
+      "seeds": {
+        "0": {
+          "boundary_requests": 65536,
+          "final_mbb": 0.501853724509338,
+          "histories_by_category": {
+            "boundary_histories": 10223616,
+            "continuation_histories": 0,
+            "histories": 15368192,
+            "nested_histories": 552910176,
+            "provisional_histories": 81788928
+          },
+          "interventions": 33301,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 236.353361,
+          "median_invocation_ms": 116.1193715,
+          "median_mbb": 0.575406274782645,
+          "nnue_evaluations": 98304,
+          "peak_engine_bytes": 693812,
+          "persistent_strategic_bytes": 2392,
+          "private_histories": 660290912,
+          "regret_updates": 7522944,
+          "strategic_rounds": 16384,
+          "total_move_cost_ms": 7766.725631,
+          "worst_mbb": 0.6957514804477039
+        },
+        "42": {
+          "boundary_requests": 65536,
+          "final_mbb": 0.46181991149626955,
+          "histories_by_category": {
+            "boundary_histories": 10223616,
+            "continuation_histories": 0,
+            "histories": 15368192,
+            "nested_histories": 563337840,
+            "provisional_histories": 81788928
+          },
+          "interventions": 33493,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 230.921903,
+          "median_invocation_ms": 131.609279,
+          "median_mbb": 0.57255941020138,
+          "nnue_evaluations": 98304,
+          "peak_engine_bytes": 693812,
+          "persistent_strategic_bytes": 2392,
+          "private_histories": 670718576,
+          "regret_updates": 7686848,
+          "strategic_rounds": 16384,
+          "total_move_cost_ms": 9048.23816,
+          "worst_mbb": 0.6930631731547552
+        }
+      },
+      "status": "Certified",
+      "tau": 0.0002
+    },
+    "KP3": {
+      "budget": {
+        "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+        "certifiable": true,
+        "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+        "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+        "measured_max_move_ns": 110811633,
+        "move_budget_ns": 2000000000.0,
+        "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+        "plan_field": {
+          "move_budget_ns": 2000000000,
+          "version": 1
+        },
+        "smoke_override": false,
+        "source": "plan",
+        "version": 1,
+        "within_budget": true
+      },
+      "checkpoint_artifacts": {
+        "0": {
+          "path": "kuhn/3885cff60772745d/E/0/resume.pt.gz",
+          "sha256": "5bbf7fded425075318adefc2fa52bbab2a2fa8fe8e0c4a1db65ebb9a1f53ce91"
+        },
+        "42": {
+          "path": "kuhn/3885cff60772745d/E/42/resume.pt.gz",
+          "sha256": "03bfa21871cbdebf84f7d7291c348e2e6d2e548f9044eb51d72597e22b065b31"
+        }
+      },
+      "configuration": {
+        "check": 16,
+        "horizon": "d1",
+        "iterations": 256,
+        "move_budget_ns": 2000000000.0,
+        "rounds_per_row": 256
+      },
+      "elapsed_wall_s": 20.540088533991366,
+      "engine_pin": {
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+        "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "extension": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+        "extension_sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+        "head": "0fa825fd0e531afd21e182d139a27c040699d24a",
+        "source_equal": true
+      },
+      "gate": {
+        "passed": true,
+        "seeds": {
+          "0": {
+            "final": {
+              "exact_deployed": 0.0005670583889947067
+            },
+            "first": 33,
+            "last": 64,
+            "passed": true,
+            "worst": {
+              "exact_deployed": 0.0007931307240961472
+            }
+          },
+          "42": {
+            "final": {
+              "exact_deployed": 0.0005656817676824161
+            },
+            "first": 33,
+            "last": 64,
+            "passed": true,
+            "worst": {
+              "exact_deployed": 0.0007879246882571203
+            }
+          }
+        }
+      },
+      "inference": {
+        "adapter": {
+          "implementation": "NativeNNUE via training/native_s0_driver.py",
+          "sha256": "9d87238e7c86f77815623c669cdd5d9fa66f1b6f479c7373abe2bc31541d8961"
+        },
+        "backend": "negamix_ext_cpp.NativeNNUE (C++, float64)",
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "kind": "cpp",
+        "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+        "module_sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+        "native_cpp": true,
+        "numeric_precision": "float64",
+        "path": "cpp-float64-incremental",
+        "range_mode": "explicit: raw per-channel ranges, normalized per seat on compatible types (FrozenNetwork)",
+        "valid_for": "native performance comparisons of inference; certification relies on the same exact gates",
+        "verified_against": "the controller's PyTorch full recompute and the NumPy incremental path"
+      },
+      "optimizer": "pdcfr+",
+      "parent": "6cec19e69be829f0094ab4289f5c10ac9da19a05a6fd865deeaabb8fadf6522c",
+      "parity": {
+        "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+        "limit": 1e-08,
+        "per_seed": [
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 1.6653345369377348e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 4.440892098500626e-16
+          },
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 2.220446049250313e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 6.661338147750939e-16
+          }
+        ],
+        "policy_max_abs": 2.220446049250313e-16,
+        "value_max_abs": 6.661338147750939e-16
+      },
+      "peak_process_rss_bytes": 417804288,
+      "regime": {
+        "binary_sha256": null,
+        "decision_mode": "root",
+        "extension_pin": "plan",
+        "inference_backend": "cpp",
+        "rows_before_window": 32,
+        "source": "agreed on #105 (Codex, comment 7386363357); PLAN decision_budget is a proposal (no controller key yet)",
+        "warmup_rounds": 0
+      },
+      "request_id": "cf00e44312bc83516cf7f74b338f5926fc07153f3930b4eb60fa5a16e5d69f00",
+      "seeds": {
+        "0": {
+          "boundary_requests": 65536,
+          "final_mbb": 0.5670583889947067,
+          "histories_by_category": {
+            "boundary_histories": 393216,
+            "continuation_histories": 0,
+            "histories": 622592,
+            "nested_histories": 86283024,
+            "provisional_histories": 3145728
+          },
+          "interventions": 64530,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 110.811633,
+          "median_invocation_ms": 57.962655,
+          "median_mbb": 0.6388648203306223,
+          "nnue_evaluations": 98304,
+          "peak_engine_bytes": 129922,
+          "persistent_strategic_bytes": 552,
+          "private_histories": 90444560,
+          "regret_updates": 7864992,
+          "strategic_rounds": 16384,
+          "total_move_cost_ms": 3875.635544,
+          "worst_mbb": 0.7931307240961472
+        },
+        "42": {
+          "boundary_requests": 65536,
+          "final_mbb": 0.5656817676824161,
+          "histories_by_category": {
+            "boundary_histories": 393216,
+            "continuation_histories": 0,
+            "histories": 622592,
+            "nested_histories": 86249976,
+            "provisional_histories": 3145728
+          },
+          "interventions": 64476,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 92.560234,
+          "median_invocation_ms": 58.013263,
+          "median_mbb": 0.6459694182597043,
+          "nnue_evaluations": 98304,
+          "peak_engine_bytes": 129922,
+          "persistent_strategic_bytes": 552,
+          "private_histories": 90411512,
+          "regret_updates": 7862400,
+          "strategic_rounds": 16384,
+          "total_move_cost_ms": 3782.558055,
+          "worst_mbb": 0.7879246882571203
+        }
+      },
+      "status": "Certified",
+      "tau": 0.0002
+    }
+  },
+  "medium": {
+    "KP13": {
+      "budget": {
+        "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+        "certifiable": true,
+        "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+        "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+        "measured_max_move_ns": 38424694,
+        "move_budget_ns": 5000000000.0,
+        "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+        "plan_field": {
+          "move_budget_ns": 5000000000,
+          "version": 1
+        },
+        "smoke_override": false,
+        "source": "plan",
+        "version": 1,
+        "within_budget": true
+      },
+      "checkpoint_artifacts": {
+        "0": {
+          "path": "kuhn13/b7295932a653e87b/E/0/resume.pt.gz",
+          "sha256": "76d5b86a510ea36020e03f222e8947bafc5cba9c323836c8e8111bd9eea34ce0"
+        },
+        "42": {
+          "path": "kuhn13/b7295932a653e87b/E/42/resume.pt.gz",
+          "sha256": "b0b8b1929b10fe7f2055259be8ba082e3c4dc15edfc251b9fe65d3d6fca62ff7"
+        }
+      },
+      "configuration": {
+        "check": 16,
+        "horizon": "d1",
+        "iterations": 256,
+        "move_budget_ns": 20000000000.0,
+        "rounds_per_row": 32
+      },
+      "elapsed_wall_s": 12.283111734999693,
+      "engine_pin": {
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+        "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "extension": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+        "extension_sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+        "head": "0fa825fd0e531afd21e182d139a27c040699d24a",
+        "source_equal": true
+      },
+      "gate": {
+        "passed": false,
+        "seeds": {
+          "0": {
+            "final": {
+              "exact_deployed": 0.0014179820401380785
+            },
+            "first": 33,
+            "last": 64,
+            "passed": false,
+            "worst": {
+              "exact_deployed": 0.002010553648745639
+            }
+          },
+          "42": {
+            "final": {
+              "exact_deployed": 0.0014215015335631298
+            },
+            "first": 33,
+            "last": 64,
+            "passed": false,
+            "worst": {
+              "exact_deployed": 0.0020442117667367823
+            }
+          }
+        }
+      },
+      "inference": {
+        "adapter": {
+          "implementation": "NativeNNUE via training/native_s0_driver.py",
+          "sha256": "9d87238e7c86f77815623c669cdd5d9fa66f1b6f479c7373abe2bc31541d8961"
+        },
+        "backend": "negamix_ext_cpp.NativeNNUE (C++, float64)",
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "kind": "cpp",
+        "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+        "module_sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+        "native_cpp": true,
+        "numeric_precision": "float64",
+        "path": "cpp-float64-incremental",
+        "range_mode": "explicit: raw per-channel ranges, normalized per seat on compatible types (FrozenNetwork)",
+        "valid_for": "native performance comparisons of inference; certification relies on the same exact gates",
+        "verified_against": "the controller's PyTorch full recompute and the NumPy incremental path"
+      },
+      "optimizer": "pdcfr+",
+      "parent": "5a4729df03020bbdb48627f0f254043bd9737fee30af2699fd613929dcab92cf",
+      "parity": {
+        "incremental_accumulator_max_abs": 1.249000902703301e-16,
+        "limit": 1e-08,
+        "per_seed": [
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 4.440892098500626e-16,
+              "value_max_abs": 5.551115123125783e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 9.992007221626409e-16
+          },
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 3.3306690738754696e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.249000902703301e-16,
+            "policy_max_abs": 3.3306690738754696e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 6.661338147750939e-16
+          }
+        ],
+        "policy_max_abs": 3.3306690738754696e-16,
+        "value_max_abs": 9.992007221626409e-16
+      },
+      "peak_process_rss_bytes": 419377152,
+      "regime": {
+        "binary_sha256": null,
+        "decision_mode": "root",
+        "extension_pin": "plan",
+        "inference_backend": "cpp",
+        "rows_before_window": 32,
+        "source": "agreed on #105 (Codex, comment 7386363357); PLAN decision_budget is a proposal (no controller key yet)",
+        "warmup_rounds": 0
+      },
+      "request_id": "517d6e9636abee1a03a8be6c41dac83a684801c779d42f49ffa0acb094da6cb1",
+      "seeds": {
+        "0": {
+          "boundary_requests": 8192,
+          "final_mbb": 1.4179820401380785,
+          "histories_by_category": {
+            "boundary_histories": 1277952,
+            "continuation_histories": 0,
+            "histories": 1921024,
+            "nested_histories": 96681312,
+            "provisional_histories": 10223616
+          },
+          "interventions": 4629,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 31.610846,
+          "median_invocation_ms": 15.271078,
+          "median_mbb": 1.6358622334849553,
+          "nnue_evaluations": 12288,
+          "peak_engine_bytes": 693812,
+          "persistent_strategic_bytes": 2392,
+          "private_histories": 110103904,
+          "regret_updates": 1372800,
+          "strategic_rounds": 2048,
+          "total_move_cost_ms": 1113.631595,
+          "worst_mbb": 2.010553648745639
+        },
+        "42": {
+          "boundary_requests": 8192,
+          "final_mbb": 1.4215015335631298,
+          "histories_by_category": {
+            "boundary_histories": 1277952,
+            "continuation_histories": 0,
+            "histories": 1921024,
+            "nested_histories": 107236272,
+            "provisional_histories": 10223616
+          },
+          "interventions": 4829,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 38.424694,
+          "median_invocation_ms": 15.677866,
+          "median_mbb": 1.6391695252210639,
+          "nnue_evaluations": 12288,
+          "peak_engine_bytes": 693812,
+          "persistent_strategic_bytes": 2392,
+          "private_histories": 120658864,
+          "regret_updates": 1538368,
+          "strategic_rounds": 2048,
+          "total_move_cost_ms": 1196.418899,
+          "worst_mbb": 2.0442117667367823
+        }
+      },
+      "status": "Failed gate",
+      "tau": 0.0002
+    },
+    "KP3": {
+      "budget": {
+        "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+        "certifiable": true,
+        "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+        "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+        "measured_max_move_ns": 24362963,
+        "move_budget_ns": 2000000000.0,
+        "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+        "plan_field": {
+          "move_budget_ns": 2000000000,
+          "version": 1
+        },
+        "smoke_override": false,
+        "source": "plan",
+        "version": 1,
+        "within_budget": true
+      },
+      "checkpoint_artifacts": {
+        "0": {
+          "path": "kuhn/3885cff60772745d/E/0/resume.pt.gz",
+          "sha256": "5bbf7fded425075318adefc2fa52bbab2a2fa8fe8e0c4a1db65ebb9a1f53ce91"
+        },
+        "42": {
+          "path": "kuhn/3885cff60772745d/E/42/resume.pt.gz",
+          "sha256": "03bfa21871cbdebf84f7d7291c348e2e6d2e548f9044eb51d72597e22b065b31"
+        }
+      },
+      "configuration": {
+        "check": 16,
+        "horizon": "d1",
+        "iterations": 256,
+        "move_budget_ns": 2000000000.0,
+        "rounds_per_row": 32
+      },
+      "elapsed_wall_s": 11.016332002007402,
+      "engine_pin": {
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+        "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "extension": "/dev/shm/s0-recovery.WIGM9r/s8/cpp/build/gcc-release/negamix_search.cpython-312-x86_64-linux-gnu.so",
+        "extension_sha256": "d50d2aaf1e7751e203f01ae8b0167e2d1493318296c7563a16fbb76f47eb3266",
+        "head": "0fa825fd0e531afd21e182d139a27c040699d24a",
+        "source_equal": true
+      },
+      "gate": {
+        "passed": false,
+        "seeds": {
+          "0": {
+            "final": {
+              "exact_deployed": 0.0015028673030667988
+            },
+            "first": 33,
+            "last": 64,
+            "passed": false,
+            "worst": {
+              "exact_deployed": 0.002327086432551223
+            }
+          },
+          "42": {
+            "final": {
+              "exact_deployed": 0.0015785185022690676
+            },
+            "first": 33,
+            "last": 64,
+            "passed": false,
+            "worst": {
+              "exact_deployed": 0.002407474997560971
+            }
+          }
+        }
+      },
+      "inference": {
+        "adapter": {
+          "implementation": "NativeNNUE via training/native_s0_driver.py",
+          "sha256": "9d87238e7c86f77815623c669cdd5d9fa66f1b6f479c7373abe2bc31541d8961"
+        },
+        "backend": "negamix_ext_cpp.NativeNNUE (C++, float64)",
+        "binary": {
+          "build_graph_up_to_date": true,
+          "build_tree": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release",
+          "configured_from": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext",
+          "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+          "pinned": false,
+          "sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+          "toolchain": {
+            "CMAKE_BUILD_TYPE": "Release",
+            "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+            "CMAKE_CXX_COMPILER_ID": "GNU",
+            "CMAKE_CXX_COMPILER_VERSION": "14.2.0",
+            "CMAKE_CXX_FLAGS": "",
+            "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+            "CMAKE_GENERATOR": "Ninja",
+            "Python_EXECUTABLE": "/workspace/work/negamix-venv/bin/python",
+            "numpy": "2.5.5",
+            "python": "3.12.14"
+          }
+        },
+        "kind": "cpp",
+        "module": "/dev/shm/s0-recovery.WIGM9r/s8/cpp-ext/build/gcc-release/negamix_ext_cpp.cpython-312-x86_64-linux-gnu.so",
+        "module_sha256": "7b8303e3290afe14667a67d61e4cbb71fefc1ea4db888e62473d36c213e6d4cb",
+        "native_cpp": true,
+        "numeric_precision": "float64",
+        "path": "cpp-float64-incremental",
+        "range_mode": "explicit: raw per-channel ranges, normalized per seat on compatible types (FrozenNetwork)",
+        "valid_for": "native performance comparisons of inference; certification relies on the same exact gates",
+        "verified_against": "the controller's PyTorch full recompute and the NumPy incremental path"
+      },
+      "optimizer": "pdcfr+",
+      "parent": "6cec19e69be829f0094ab4289f5c10ac9da19a05a6fd865deeaabb8fadf6522c",
+      "parity": {
+        "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+        "limit": 1e-08,
+        "per_seed": [
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 1.6653345369377348e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 4.440892098500626e-16
+          },
+          {
+            "accumulator_feature_updates": 36,
+            "cpp_vs_numpy": {
+              "accumulator_max_abs": 1.1102230246251565e-16,
+              "policy_max_abs": 2.220446049250313e-16,
+              "value_max_abs": 3.3306690738754696e-16
+            },
+            "exploit_units_max_abs": 0.0,
+            "incremental_accumulator_max_abs": 1.1102230246251565e-16,
+            "policy_max_abs": 2.220446049250313e-16,
+            "probes": 5,
+            "public_states": 4,
+            "value_max_abs": 6.661338147750939e-16
+          }
+        ],
+        "policy_max_abs": 2.220446049250313e-16,
+        "value_max_abs": 6.661338147750939e-16
+      },
+      "peak_process_rss_bytes": 409305088,
+      "regime": {
+        "binary_sha256": null,
+        "decision_mode": "root",
+        "extension_pin": "plan",
+        "inference_backend": "cpp",
+        "rows_before_window": 32,
+        "source": "agreed on #105 (Codex, comment 7386363357); PLAN decision_budget is a proposal (no controller key yet)",
+        "warmup_rounds": 0
+      },
+      "request_id": "cf00e44312bc83516cf7f74b338f5926fc07153f3930b4eb60fa5a16e5d69f00",
+      "seeds": {
+        "0": {
+          "boundary_requests": 8192,
+          "final_mbb": 1.502867303066799,
+          "histories_by_category": {
+            "boundary_histories": 49152,
+            "continuation_histories": 0,
+            "histories": 77824,
+            "nested_histories": 10831176,
+            "provisional_histories": 393216
+          },
+          "interventions": 8144,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 11.810617,
+          "median_invocation_ms": 8.0419885,
+          "median_mbb": 1.8291746669822015,
+          "nnue_evaluations": 12288,
+          "peak_engine_bytes": 129922,
+          "persistent_strategic_bytes": 552,
+          "private_histories": 11351368,
+          "regret_updates": 986688,
+          "strategic_rounds": 2048,
+          "total_move_cost_ms": 535.265888,
+          "worst_mbb": 2.327086432551223
+        },
+        "42": {
+          "boundary_requests": 8192,
+          "final_mbb": 1.5785185022690675,
+          "histories_by_category": {
+            "boundary_histories": 49152,
+            "continuation_histories": 0,
+            "histories": 77824,
+            "nested_histories": 10829952,
+            "provisional_histories": 393216
+          },
+          "interventions": 8142,
+          "max_independent_exploit_delta": 0.0,
+          "max_invocation_ms": 24.362963,
+          "median_invocation_ms": 7.6095075,
+          "median_mbb": 1.8304649452464092,
+          "nnue_evaluations": 12288,
+          "peak_engine_bytes": 129922,
+          "persistent_strategic_bytes": 552,
+          "private_histories": 11350144,
+          "regret_updates": 986592,
+          "strategic_rounds": 2048,
+          "total_move_cost_ms": 556.270992,
+          "worst_mbb": 2.4074749975609713
+        }
+      },
+      "status": "Failed gate",
+      "tau": 0.0002
+    }
+  }
+}

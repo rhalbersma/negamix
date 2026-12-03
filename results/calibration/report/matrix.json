@@ -665,9 +665,61 @@
         "threshold": 0.001
       },
       "S0": {
-        "reason": "native S8 evaluation has not run",
-        "s8_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
-        "status": "Blocked"
+        "artifact": {
+          "member": "kuhn-result.json",
+          "path": "results/calibration/native-root-s0/certified.tar.gz",
+          "sha256": "d7e253b8dd570c2b45a9bebbbd0b9bbf0f343456e6a87f94a31b16691d8d7bce"
+        },
+        "decision_budget": {
+          "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+          "certifiable": true,
+          "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+          "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+          "measured_max_move_ns": 110811633,
+          "move_budget_ns": 2000000000.0,
+          "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+          "plan_field": {
+            "move_budget_ns": 2000000000,
+            "version": 1
+          },
+          "smoke_override": false,
+          "source": "plan",
+          "version": 1,
+          "within_budget": true
+        },
+        "engine_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "gate": {
+          "passed": true,
+          "seeds": {
+            "0": {
+              "final": {
+                "exact_deployed": 0.0005670583889947067
+              },
+              "first": 33,
+              "last": 64,
+              "passed": true,
+              "worst": {
+                "exact_deployed": 0.0007931307240961472
+              }
+            },
+            "42": {
+              "final": {
+                "exact_deployed": 0.0005656817676824161
+              },
+              "first": 33,
+              "last": 64,
+              "passed": true,
+              "worst": {
+                "exact_deployed": 0.0007879246882571203
+              }
+            }
+          }
+        },
+        "parent": "6cec19e69be829f0094ab4289f5c10ac9da19a05a6fd865deeaabb8fadf6522c",
+        "reason": "Native root-mode PDCFR+ paired deployment with reconciled counters",
+        "scope": "root-mode",
+        "status": "Certified",
+        "summary": "results/calibration/native-root-s0/summary.json"
       }
     },
     "kuhn13": {
@@ -1335,9 +1387,61 @@
         "threshold": 0.001
       },
       "S0": {
-        "reason": "native S8 evaluation has not run",
-        "s8_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
-        "status": "Blocked"
+        "artifact": {
+          "member": "kuhn13-result.json",
+          "path": "results/calibration/native-root-s0/certified.tar.gz",
+          "sha256": "d7e253b8dd570c2b45a9bebbbd0b9bbf0f343456e6a87f94a31b16691d8d7bce"
+        },
+        "decision_budget": {
+          "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+          "certifiable": true,
+          "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+          "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+          "measured_max_move_ns": 236353361,
+          "move_budget_ns": 5000000000.0,
+          "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+          "plan_field": {
+            "move_budget_ns": 5000000000,
+            "version": 1
+          },
+          "smoke_override": false,
+          "source": "plan",
+          "version": 1,
+          "within_budget": true
+        },
+        "engine_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+        "gate": {
+          "passed": true,
+          "seeds": {
+            "0": {
+              "final": {
+                "exact_deployed": 0.000501853724509338
+              },
+              "first": 33,
+              "last": 64,
+              "passed": true,
+              "worst": {
+                "exact_deployed": 0.0006957514804477039
+              }
+            },
+            "42": {
+              "final": {
+                "exact_deployed": 0.00046181991149626955
+              },
+              "first": 33,
+              "last": 64,
+              "passed": true,
+              "worst": {
+                "exact_deployed": 0.0006930631731547551
+              }
+            }
+          }
+        },
+        "parent": "5a4729df03020bbdb48627f0f254043bd9737fee30af2699fd613929dcab92cf",
+        "reason": "Native root-mode PDCFR+ paired deployment with reconciled counters",
+        "scope": "root-mode",
+        "status": "Certified",
+        "summary": "results/calibration/native-root-s0/summary.json"
       }
     },
     "ld6": {
