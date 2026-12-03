@@ -10,7 +10,7 @@ Codex's code is only read: imported from a separate sparse, detached checkout, o
 
 `python training/native_s0_driver.py PLAN RESULT`
 
-**PLAN** must have exactly these keys: `game`, `parent`, `target`, `s8_revision`, `workspace`, `seats` (2), `seeds` ([0, 42]), `window`, and `checkpoints` (`{seed: {path, sha256}}`, with paths relative to `workspace`).
+**PLAN** must have exactly these keys: `game`, `parent`, `target`, `s8_revision`, `workspace`, `seats` (2), `seeds` ([0, 42]), `window`, and `checkpoints` (`{seed: {path, sha256}}`, with paths relative to `workspace`). One optional key is accepted, **`decision_budget`**: `{"version": 1, "move_budget_ns": <finite > 0>, ...}`, the versioned per-public-decision budget. It is a **proposal**: the controller has no such key yet (checked read-only at `research/calibration-controller` e8f3c32). See section 17.
 
 **RESULT** carries:
 
@@ -22,10 +22,29 @@ Codex's code is only read: imported from a separate sparse, detached checkout, o
 | `range_mode` | `explicit` |
 | `optimizer` | `pdcfr+` |
 | `parity` | `policy_max_abs`, `value_max_abs`, `incremental_accumulator_max_abs`: the worst over both seeds. Per-seed details are also included. |
-| `move_budget_ns` | finite, declared in the configuration before the run |
+| `move_budget_ns` | finite: the PLAN's `decision_budget.move_budget_ns`, echoed (`budget.source = plan`, certifiable), or else the driver configuration's value, marked as a smoke-test override (`budget.smoke_override = true`, `certifiable = false`) |
 | `trials` | `{seed: [row]}`. Each row has `fit` (1, 2, … consecutive, as `window_result` requires), `exact_deployed`, `move_ns`, `public_expansions`, `private_histories`, `regret_updates`, `nnue_evaluations`, `peak_bytes`, `persistent_bytes` and `interventions`, plus `rounds` and `load`. |
 
-The result also records the configuration, τ, the engine-pin evidence, checkpoint provenance, the controller revision used for the export, peak RSS, and a `semantics` block that defines every counter.
+The result also records:
+- the configuration and τ;
+- `protocol`: the row semantics, starting state, carry-over, rounds per invocation, warm-up (charged) and the paired gate;
+- `budget`: the plan field echoed, the measured maximum `move_ns`, and the itemized decision cost;
+- `provenance`: the search backend and the inference backend, independently;
+- the engine-pin evidence, checkpoint provenance, the controller revision used for the export, and peak RSS;
+- `units` (stakes);
+- a `semantics` block that defines every counter.
+
+**Exit codes** (agreed on #105):
+
+| Code | Meaning | RESULT |
+| --- | --- | --- |
+| 0 | report written, after validating against the request (`validate`: request binding, seeds, consecutive rows covering the window, finite nonnegative work) | written atomically |
+| 2 | usage error | none |
+| 3 | documented refusal; the controller maps it to **Blocked**. The reason is machine-readable: one JSON line on stderr (`{"s0_driver": "refused", "exit": 3, "reason", "type", "request_id"}`) and the same record in `RESULT.refusal.json` | none |
+| 4 | unexpected internal error (any other exception), with a JSON line on stderr | none |
+| 5 | the produced report does not validate against the request (malformed), with a JSON line on stderr | none |
+
+A timeout is the controller's own (`subprocess.run(timeout=...)`) and leaves no RESULT. A stale `RESULT.refusal.json` is removed at the start of every run. RESULT is never written unless it validates, so nothing malformed or stale is cached under the plan's identifier.
 
 **Refusals.** These cases exit with code 3 and write no RESULT:
 - a plan with a different key set;
@@ -36,15 +55,20 @@ The result also records the configuration, τ, the engine-pin evidence, checkpoi
 - a chart mismatch;
 - an exploitability-unit mismatch.
 
-No RESULT is written, so the controller never caches a stale report under the plan's identifier. **Open question:** `search_stage` calls `subprocess.run(..., check=True)`, so a refusal raises `CalledProcessError` in the controller. Should the controller map that to `Blocked`?
+No RESULT is written, so the controller never caches a stale report under the plan's identifier. **Agreed (#105):** the controller maps exit code 3 to `Blocked`, preserving the reason. The former `on_refusal = blocked` option, which wrote a RESULT with `backend: none`, is removed: such a report would not validate against the request.
 
 ### Steps
 
 1. **Engine pin.**
    - The adapter lives in commits newer than 78c19ed but never changes the engine.
    - The driver checks that 78c19ed is an ancestor of HEAD, and that every engine path is identical to 78c19ed in the working tree, with no untracked files. The engine paths are `cpp/`, `native_search.py`, `neural_boundary.py`, `negamix_nnue.py`, `nnue_loop.py`, `closed_loop_cfr.py` and `generic_leduc_games.py`.
-   - It also checks that the built extension is newer than every tracked `cpp/` file.
-   - It records HEAD, the `78c19ed:cpp` tree hash and the extension's SHA-256.
+   - **Binary** (`build_evidence`):
+     - the module's SHA-256 is recorded, and must equal a configured pin (`contract.binary_sha256`) when one is given;
+     - its CMake build tree must be configured from this checkout's `cpp/` (`CMAKE_HOME_DIRECTORY`);
+     - the build graph must be up to date for the module's target (ninja dry run: "no work to do");
+     - the toolchain and build inputs (compiler id and version, build type, flags, generator, Python executable, Python and NumPy versions) are recorded.
+   - The modification-time check ("built after the sources") is kept only as a sanity check. Timestamps alone have limited provenance value.
+   - It records HEAD, the `78c19ed:cpp` tree hash, `source_equal`, and the binary evidence. The adapter's own commit and file SHA-256s are under `provenance.search_backend.adapter`.
 2. **Export with the checkpoint's own code** (`s0_export.py`, run under `python -I` with only the controller's `training/` on the import path).
    - Reads the checkpoint (`nnue_loop` save format: cfg, setup, playing state dict).
    - Builds the chart with `NNUELoop(Experiment(**cfg), Setup(**setup))`, and rebuilds `NegamixNNUE` from the state-dict shapes (accumulator, width, joint input), so non-default widths load.
@@ -61,7 +85,9 @@ No RESULT is written, so the controller never caches a stale report under the pl
    - Parity is measured against the controller's PyTorch full recompute at every public state and probe. Values are compared in rule units (×scale) on compatible types only; policies on all entries.
 5. **Trials.**
    - Per seed, the S6 neural-check search runs: fixed S4 rule, τ = 1e-2, materialized topology, nested PDCFR+. Every network candidate is accepted only by the exact conditional saddle-gap check; otherwise a cold exact correction runs. Running commitments are on.
-   - Rows: `window + warmup_rows` rows (`warmup_rows` defaults to `window`). Each row is one search invocation at the root public decision: `rounds_per_row` outer rounds, then deployment of the full profile. Rows carry per-invocation and cumulative (`cumulative_*`) work.
+   - Rows: `window + rows_before_window` rows (`rows_before_window` defaults to `window`). These are reported trajectory rows, not warm-up. Each row is one search invocation at the root public decision (`rounds_per_row` outer rounds, then deployment of the full profile), followed by an exact score of the full deployed strategy.
+   - Strategic warm-up (`warmup_rounds`) defaults to **0**, which is the cold-start reference. Any declared warm-up is run before row 1 and **charged**: `protocol.warmup_charged`, and the `cumulative_*` keys start with it.
+   - Rows carry per-invocation and cumulative (`cumulative_*`) work. The full trajectory is reported. The gate stays the controller's paired window over the last 32 consecutive rows of both seeds.
    - `exact_deployed` is the exact exploitability of the stitched deployed full-game profile (`stitch_accumulated`).
 
 | Native game | Horizon | Nested iterations / check | Rounds per row | Default move budget |
@@ -76,7 +102,9 @@ These are overridable with `NEGAMIX_S0_CONFIG=<json>`, and the configuration use
 
 | Counter | Definition (increment over the row) |
 | --- | --- |
-| `move_ns` | wall time of the row's outer rounds (including exact checks, corrections and network calls) plus the deployment stitch; not the exploitability evaluation |
+| `move_ns` | decision cost: wall time of the row's longest invocation, i.e. the outer rounds (search, exact safety checks, corrections, network calls) plus the deployment stitch, or one decision re-search in resolve mode |
+| `search_ns`, `stitch_ns` | the root invocation's search and stitching parts, itemized |
+| `score_ns` | the offline exact exploitability score of the row, itemized and **not** charged to the decision |
 | `public_expansions` | boundary public states evaluated (one continuation expanded per request) |
 | `private_histories` | histories visited by the prefix, nested, provisional (candidate check) and continuation passes |
 | `regret_updates` | information-set rows updated by prefix and nested PDCFR+ |
@@ -102,7 +130,7 @@ These are overridable with `NEGAMIX_S0_CONFIG=<json>`, and the configuration use
   - A future engine change requires bumping `S8_REF` together with the driver's `ENGINE_REF`. The driver then refuses plans that pin the old revision.
 - **Alternative:** build and run the engine from a separate 78c19ed checkout, with the adapter outside it. This is equivalent, but needs a second build tree and offers no extra guarantee over the byte-identity check.
 
-### "Growing tree": what S0 requires and which engine satisfies it
+### Balanced depth-limited depth-first native search: what S0 requires and which engine satisfies it
 
 - **What `search_stage` checks:**
   - a native C++ search backend with explicit (exact, range-based) beliefs;
@@ -110,12 +138,12 @@ These are overridable with `NEGAMIX_S0_CONFIG=<json>`, and the configuration use
   - inference parity ≤ 1e-8;
   - a finite move budget;
   - on both seeds, a contiguous trajectory of exact deployed exploitability whose last `WINDOW` (32) rows are all below the target and within the budget, with finite nonnegative work and memory counters.
-- **What it does not check:** that the tree grows. Expansion only appears as a counter.
+- **What it does not check:** any particular expansion order. Expansion only appears as a counter.
 - **The engine at 78c19ed:**
   - It is a depth-limited recursive search on a fixed horizon. Continuations below the horizon are produced by exact nested solves or by network candidates accepted by the exact check; the "growth" is the set of boundary continuations expanded per round.
   - It satisfies every checked property for kuhn, kuhn13, lp3 (leduc) and ld6.
   - It has no rules for lp13 or mia.
-  - It does not implement a growing-tree (best-first expansion) search, and none is required. **Decided:** no best-first growing tree; deterministic depth-first negamax plus CFR, with balanced depth-limited search as the reference (see the binding decisions).
+  - It is the reference agreed on #105: **balanced depth-limited depth-first native search** (deterministic depth-first negamax plus CFR, no best-first expansion; selective reductions and re-search later). Allocation changes stay outside this integration.
 
 ### Smoke evidence
 
@@ -164,7 +192,7 @@ The run is deterministic and takes 48 s, most of it building the LD6 chart. For 
   - Option 2: S0 for Mia uses the Mia solver.
   - The controller currently stops Mia before A (G2 above the gate), so this does not block S0 today.
 
-## 3. Independent exact-oracle tests: growing trees, frontier replacement, optimizer-state reuse (`training/test_s0_oracles.py`)
+## 3. Independent exact-oracle tests: deepened horizons, frontier replacement, optimizer-state reuse (`training/test_s0_oracles.py`)
 
 The tests use Kuhn 3/13 and Leduc, are deterministic and take 2 s. The oracles never use the search code:
 - **Brute force:** `brute_counterfactual_values` enumerates the full game's histories.
@@ -359,7 +387,7 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 - **Deployed continuations.** Every deployed continuation's recorded gap equals an independent exact re-check, and its status follows from that gap and τ alone. Prefix rows are untouched.
 - **Network candidates.** A candidate is used only if its exact gap is ≤ τ (Kuhn, q3 network).
 
-## 11. S0 driver: extension engine, isolated contract questions, budget and provenance
+## 11. S0 driver: extension engine, contract settings, budget and provenance
 
 **Extension games (LP13).**
 - The driver runs LP13 through `negamix_search_ext`.
@@ -368,14 +396,16 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 - LP13's chart comes from the checkpoint export (`ExportChart`), because this repository's training code has no LP13 chart. The native engine's information sets, action counts and seats must equal it (`native_identity`, applied to every game).
 - **Smoke run only, not a calibration.** A random-weight LP13 checkpoint written with the controller's code runs end to end: parity ≤ 1e-8, two rows per seed, `engine.search_module = negamix_search_ext`, core tree recorded.
 
-**Contract questions isolated** (`CONTRACT`; overridable under `"contract"` in `NEGAMIX_S0_CONFIG`; RESULT `contract` records the values used, `provisional: true`):
+**Contract settings** (`CONTRACT`; overridable under `"contract"` in `NEGAMIX_S0_CONFIG` for smoke tests; RESULT `contract` records the values used and their source). The #105 questions are answered; section 17 maps each answer to its implementation.
 
-| Question (#105) | Setting | Provisional default | Alternative implemented |
-| --- | --- | --- | --- |
-| 1 refusal mapping | `on_refusal` | `exit` (no RESULT, exit 3) | `blocked`: a RESULT with the plan's `request_id`, `backend: none`, `status: Blocked` and the reason, which `search_stage` turns into Blocked (tested) |
-| 2 warm-up and decision semantics | `warmup_rows`, `decision_mode` | one window; `root` | any row count; `resolve` (one invocation per frontier public decision) |
-| 3 who declares the budget | `budget_declared_by`, per-game `move_budget_ns` | driver configuration | any configured value |
-| 7 per-game engine pin | `extension_pin` | the plan must pin an extension revision for extension games | none (no guessing) |
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `rows_before_window` | one window | reported trajectory rows before the gate window (charged like every row) |
+| `warmup_rounds` | 0 | strategic warm-up before row 1; 0 is the cold-start reference, and any warm-up is charged |
+| `decision_mode` | `root` | `resolve` adds one invocation per frontier public decision |
+| `inference_backend` | `numpy` | `cpp` for native performance runs |
+| `extension_pin` | `plan` | extension games need a plan pin of the extension revision |
+| `binary_sha256` | none | optional pins of the built modules' SHA-256 |
 
 **Budget per public decision versus cumulative work** (every row):
 - `move_ns` is the longest single invocation of the row: the root invocation, or, in resolve mode, any decision invocation. The per-decision budget applies to it.
@@ -384,10 +414,11 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 
 **Provenance.**
 - RESULT `engine` records:
-  - the core pin: HEAD, `78c19ed:cpp` tree, pinned module path and sha256;
-  - for extension games, the extension revision, its `cpp/` and `cpp-ext/` trees, version and module sha256;
+  - the core pin: HEAD, `78c19ed:cpp` tree, source equality, and the binary evidence (SHA-256, build tree, up-to-date build graph, toolchain);
+  - for extension games, the extension revision, its `cpp/` and `cpp-ext/` trees, version, and the same binary evidence;
   - the search module actually used.
-- RESULT `inference` records the backend actually used (`IncrementalNNUE`, NumPy float64; `native_cpp: false`).
+- RESULT `provenance.search_backend` and `provenance.inference_backend` are recorded **independently**. Each has its kind, numeric precision, range mode, adapter (implementation and SHA-256; for search also the adapter commit and its files) and binary provenance.
+- RESULT `inference` keeps the earlier summary (`IncrementalNNUE`, NumPy float64; `native_cpp: false`).
 
 ## 12. Mia: turn-graph search and the network adapter interface (`training/mia_search.py`, `training/mia_export.py`)
 
@@ -538,6 +569,35 @@ This is instrumentation, not a campaign. `account(game, horizon, iterations, rou
 - the Pareto set dominates every point;
 - the matched-work and matched-exploitability functions are checked on known data.
 
+## 17. Contract alignment with #105 (Codex's answers, comment 7386363357)
+
+| # | Agreed answer | Implementation (`training/native_s0_driver.py`) | Tests |
+| --- | --- | --- | --- |
+| 1 | Exit code 3 maps to Blocked, preserving the reason. Unexpected exits, timeouts and malformed or stale reports stay distinguishable. Only a completed report that validates against the request is cached. | Codes 0/2/3/4/5; the refusal reason as a JSON line on stderr and in `RESULT.refusal.json`; `validate` before the atomic write; the stale refusal record is removed; the `blocked` RESULT option is removed | `test_exit_codes_distinguish_refusals_errors_and_invalid_reports`, `test_refusals_write_no_result` |
+| 2 | A row is one search invocation followed by an exact score of the full deployed strategy. Declare the starting state, carry-over, rounds per invocation and warm-up; the cold-start reference has zero warm-up; charge any warm-up; report the full trajectory; keep the paired 32-row gate. | RESULT `protocol`; `warmup_rounds` (default 0) charged into `cumulative_*` and `protocol.warmup_charged`; `rows_before_window` (reported rows, not warm-up) | `test_kuhn_smoke_result_satisfies_the_contract`, `test_plan_budget_is_echoed_and_declared_warmup_is_charged` |
+| 3 | The per-public-decision budget is declared in a versioned PLAN and echoed with measured work and time. The override is for smoke tests; certification needs a real budget. Decision cost includes search, exact checks, correction and stitching; the offline exploitability is itemized. | **Proposed** PLAN key `decision_budget = {version: 1, move_budget_ns, ...}`, echoed under `budget.plan_field`; without it the driver-configuration value is marked `smoke_override` and `certifiable: false`; `move_ns` = decision cost, with `search_ns`, `stitch_ns` and `score_ns` (offline, not charged) itemized; `budget.measured_max_move_ns` | `test_plan_decision_budget_is_versioned`, `test_plan_budget_is_echoed_and_declared_warmup_is_charged` |
+| 4 | Record the search and inference backends independently, with numeric precision, range mode, adapter and binary provenance. | `provenance.search_backend`, `provenance.inference_backend` | `test_kuhn_smoke_result_satisfies_the_contract` |
+| 5 | The reference is balanced depth-limited depth-first native search. | Wording in this document and the driver | – |
+| 6 | LP13's reference is #103; verify the semantic row/action mapping and the matching chart and utility scale at the adapter interface. Mia: verify the turn-DAG mapping and exact cash utilities against `training/mia.py` and the #93 G1 and #97 G2 fixtures. Stakes: ordinary 0.5 and Mia 1 cash unit; 1 BB = 0.5 cash units. | `training/test_s0_references.py` on verbatim copies of the fixtures (`results/native-s0/references/`, with provenance); `STAKES` in RESULT `units` | the LP13 and Mia reference tests below |
+| 7 | Keep core pin 78c19ed. Record adapter SHA, core tree hash, extension tree hash and revision, binary SHA and build inputs/toolchain. Require source equality and the binary hash; the timestamp alone has limited value. | `build_evidence` (SHA-256 with optional pin, configured-from check, ninja up-to-date check, toolchain); `adapter_provenance`; the timestamp check kept only as a sanity check | `test_binary_pin_and_build_evidence` |
+
+**Reference verification** (`training/test_s0_references.py`, needs `cpp-ext/build`, about 10 s):
+
+| Game | Reference | Check | Result |
+| --- | --- | --- | --- |
+| LP13 | #103 (`research/lp13-reference` f94731b) | the driver's `native_identity` on #103's own row layout (public state, channel), action counts and seats | passes; perturbed layouts are refused |
+| LP13 | #103 LP equilibrium | native exact best responses (BB, 1 BB = 2 chips) against #103's `game_br` | equal to 1e-12 (difference about 2e-16); inside the LP bracket |
+| LP13 | #103 PDCFR+ after 4,096 rounds | native exploitability of the deployed and current profiles against #103's trace | equal to 1e-12 relative |
+| Mia | #93 G1 (`training/mia.py` LP equilibrium) | the reduced strategies mapped onto the native perfect-recall turns over the 61-key DAG; START security interval and value in cash units | equal to [0.22245037256735925, 0.22245037256735942] and 0.2224503725673593 within 1e-12 |
+| Mia | #97 G2 (BH bottom-up after 8,192 rounds) | the same mapping; START interval and half-width against #97's independently evaluated interval | equal within 1e-12 |
+
+**Ambiguities and choices** (reported to the coordinator):
+- **The budget PLAN key is not defined by the controller yet.** `search_stage` (e8f3c32) builds PLAN with nine fixed keys and reads only `move_budget_ns` from RESULT. `decision_budget` is this branch's proposal. A plan without it still runs, with the budget marked as a smoke-test override that cannot certify.
+- **"The existing override is sufficient for smoke tests"** is read as: the driver-configuration budget remains, marked in RESULT.
+- **"Binary hash required".** No reference hash is distributed with the engine, so the hash is required as recorded evidence. Equality is enforced only when a pin is configured (`binary_sha256`); the binary-to-source link is checked through the build tree's origin and an up-to-date ninja graph.
+- **Warm-up.** Warm-up is read as strategic rounds before the reported trajectory. Reported rows before the gate window (`rows_before_window`) are part of the full trajectory, not warm-up.
+- **Histories.** #103 reports 166,336 LP13 histories; the extension counts 166,349. This is consistent with the extension's two-step private deal (13 intermediate chance nodes), but the counting convention was not traced in #103's code. Every compared quantity (rows, actions, best responses, exploitability) agrees.
+
 ## Transport parity is not convergence
 
 - **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
@@ -556,11 +616,11 @@ This is instrumentation, not a campaign. `account(game, horizon, iterations, rou
 
 ## Binding decisions (owner, posted on #105)
 
-- **No best-first growing tree.** Negamix targets deterministic depth-first negamax plus CFR, later with selective reductions and re-search. Balanced depth-limited search is the initial reference. S0 is therefore satisfied by the depth-limited recursive engine; "growing tree" in the controller's wording means nothing more than its gates.
+- **Balanced depth-limited depth-first native search** is the reference (agreed with Codex on #105). Negamix targets deterministic depth-first negamax plus CFR, later with selective reductions and re-search; there is no best-first expansion. S0 is satisfied by the depth-limited recursive engine.
 - **Search budget per public decision.**
   - A budget applies to one search invocation at a public decision. `move_ns` is the wall time of one such invocation.
   - Every trial row also carries cumulative work (`cumulative_ns` and `cumulative_*` for expansions, histories, regret updates, network evaluations and interventions).
-  - Who declares the budget value is pending Codex's answer. The driver's value is configurable and marked `provisional` in RESULT (`budget.status`).
+  - The controller declares the value in a versioned PLAN field; RESULT echoes it with measured work and time. The PLAN key `decision_budget` is a proposal (section 17); the driver-configuration value is a smoke-test override, marked in RESULT.
 - **Inference.**
   - Verified NumPy inference (`IncrementalNNUE`, parity against the controller's PyTorch recompute) is acceptable for correctness certification.
   - Native C++ inference is required for meaningful native performance comparisons.
@@ -575,33 +635,38 @@ This is instrumentation, not a campaign. `account(game, horizon, iterations, rou
 - The deployed profile serves every public decision (`public_decisions_served`) without re-search (`decisions_searched = 1`).
 - Re-searching at each later public decision with its explicit ranges is an S8 capability (below). Until it exists, the per-decision budget is checked on the root invocation only.
 
-## S8 dependency ledger (definitive)
+## S8 dependency ledger (definitive; aligned with the agreed #105 contract)
 
-S0 correctness certification needs none of these for KP3, KP13, LP3 and LD6: the balanced reference with exact acceptance and verified inference already meets every `search_stage` gate. Each entry is classified as follows:
+S0 correctness certification needs none of the S8 performance items for KP3, KP13, LP3 and LD6: the balanced reference with exact acceptance and verified NumPy inference meets every `search_stage` gate. Each entry is classified as follows:
 - **implemented:** the code exists;
 - **verified:** independent parity or exactness tests pass;
-- **integration-dependent:** waiting on a named open #105 question;
+- **integration-dependent:** waiting on something outside this branch, named;
 - **certified:** passed #105's gates.
 
 **Nothing is certified**; certification comes only from #105's gates, run by Codex.
 
 | # | Item | Implemented | Verified | Integration-dependent on | Certified | Where |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Per-public-decision re-search with explicit ranges | yes | yes (ranges against an independent path product, gaps re-checked, network acceptance) | question 2 (`decision_mode`; default `root`, provisional) | no | §10, §11 |
-| 2 | Native C++ NNUE inference | yes | yes (≤ 1e-12 against NumPy and PyTorch) | none (performance only; default backend `numpy` by the owner's decision) | no | §13 |
-| 3 | Depth versus iterations accounting | yes (instrumentation) | yes (identities, matched comparisons) | question 3 (budget values); per-game settings need deferred campaigns | no | §16 |
-| 4 | Streaming exact acceptance, measured memory | yes (`hold`, `replay`) | yes (pinned parity 1e-12; network on demand; counted peaks) | none; not yet wired into search or driver | no | §14 |
+| 1 | Per-public-decision re-search with explicit ranges | yes | yes (ranges against an independent path product, gaps re-checked, network acceptance) | none for S0 (`decision_mode` default `root`; `resolve` available) | no | §10, §11 |
+| 2 | Native C++ NNUE inference | yes | yes (≤ 1e-12 against NumPy and PyTorch) | a separate deliverable: native performance comparisons need native inference on the measured path | no | §13 |
+| 3 | Depth versus iterations accounting | yes (instrumentation) | yes (identities, matched comparisons) | the agreed real per-decision budgets (Codex) | no | §16 |
+| 4 | Streaming exact acceptance, measured memory | yes (`hold`, `replay`) | yes (pinned parity 1e-12; network on demand; counted peaks) | not yet wired into search or driver | no | §14 |
 | 5 | Selective reductions and re-search | yes | yes (differential against the exhaustive oracle) | none; no performance claim | no | §15 |
-| 6 | LP13 native rules | yes (`cpp-ext`, new pin) | yes (chart, chance, payoffs, information sets, counterfactual values, best responses) | question 7 (per-game engine pin) | no | §7 |
-| 7 | Mia native rules | yes (`MiaTurn`, turn DAG) | yes (against the controller, 4e-14; independent Bellman) | Mia stops before stage A in #105 | no | §8 |
-| 8 | Search binding for extension games | yes (LP13 `negamix_search_ext`; Mia via the turn graph) | yes (bitwise patch safety, LP13 brute force) | question 7 | no | §9, §12 |
-| 9 | S0 driver for LP13 | yes (extension pin, export chart) | smoke only (random checkpoint) | question 7 | no | §11 |
-| 10 | Mia network adapter and turn-graph search | yes | yes (controller interval parity 1e-12, bitwise frontier replacement) | Mia S0 is undefined in #105 | no | §12 |
-| 11 | Budget per decision versus cumulative work | yes | yes (row identities) | questions 2 and 3 | no | §11 |
-| 12 | Refusal mapping | yes (`exit` default, `blocked` option) | yes | question 1 | no | §11 |
-| 13 | Provenance (engine trees, hashes, inference backend) | yes | yes | none | no | §11, §13 |
+| 6 | LP13 native rules | yes (`cpp-ext`, #107 extension pin) | yes (chart, chance, payoffs, information sets, counterfactual values, best responses; **#103 reference**: row/action mapping and BB utility scale, section 17) | LP13's certified neural predecessor and integrated deployment evidence | no | §7, §17 |
+| 7 | Mia native rules | yes (`MiaTurn`, turn DAG) | yes (against the controller, 4e-14; independent Bellman; **#93 G1 and #97 G2 intervals in cash units to 1e-12**, section 17) | Mia's turn/DAG search binding in S0 and its neural exporter | no | §8, §17 |
+| 8 | Search binding for extension games | yes (LP13 `negamix_search_ext`; Mia via the turn graph) | yes (bitwise patch safety, LP13 brute force) | the #107 extension pin in plans | no | §9, §12 |
+| 9 | S0 driver for LP13 | yes (extension pin, export chart) | smoke only (random checkpoint) | LP13's certified neural predecessor | no | §11 |
+| 10 | Mia network adapter and turn-graph search | yes | yes (controller interval parity 1e-12, bitwise frontier replacement) | the Mia S0 binding and exporter | no | §12 |
+| 11 | Budget per decision versus cumulative work | yes (PLAN `decision_budget` proposal; itemized cost) | yes (row identities, echo, override marking) | the controller adopting a PLAN budget key, and agreed real budgets | no | §17 |
+| 12 | Refusals and exit codes | yes (3 refusal, 4 error, 5 invalid report; machine-readable reason) | yes | none (agreed) | no | §17 |
+| 13 | Provenance (search and inference backends; engine trees; binary SHA; build inputs) | yes | yes | none (agreed) | no | §11, §17 |
 
-**Open #105 questions** these depend on: 1 (refusals), 2 (warm-up and decision semantics), 3 (who declares the budget), 7 (per-game engine pin). Every one is isolated behind `CONTRACT` with an explicit provisional default; none is guessed.
+**Remaining S0 items** (Codex's list, theirs to execute; no calibration is run here):
+- strict paired deployment runs with **frozen, certified KP3 and KP13 checkpoints**;
+- **agreed real per-decision budgets** (declared in the versioned PLAN);
+- **complete charged work counters**.
+
+Native incremental inference and matched CPU throughput are a separate deliverable. LP3, LP13, LD6 and Mia also have unfulfilled neural prerequisites for S0. The loose Kuhn smoke is adapter evidence only. KP3/KP13 integration is independent of LD6 Phase C.
 
 ## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)
 
@@ -645,13 +710,13 @@ The private deal is two private chance steps (x, then y given x) instead of one 
 
 **Status of the questions posted on #105** (comment 7382694581). The owner's decisions are binding; answers still awaited from Codex are marked.
 
-1. **Refusals.** *Awaiting Codex.* Should a refused plan (nonzero exit, no RESULT) become `Blocked` in the controller rather than an exception?
-2. **Trajectory semantics.** *Partly decided* (the budget is per public decision; see the decisions section). Each row is one search invocation at the root public decision, continuing the previous invocation's state. Is the intended warm-up before the window 32 rows (implemented) or something else? *Awaiting Codex.*
-3. **Move budget.** *Decided:* the budget applies per public decision. *Awaiting Codex:* who declares the value. Until then `move_budget_ns` comes from the driver configuration and is marked `provisional`.
+1. **Refusals.** *Agreed:* exit code 3 maps to Blocked, preserving the reason; other failures are distinguishable (codes 4 and 5, timeouts); only a validated report is written. Implemented (section 17).
+2. **Trajectory semantics.** *Agreed:* a row is one search invocation followed by an exact score of the full deployed strategy. The starting state, carry-over, rounds per invocation and warm-up are declared; the cold-start reference has zero warm-up and any warm-up is charged; the full trajectory is reported; the paired 32-row gate stays. Implemented (section 17).
+3. **Move budget.** *Agreed:* the controller declares it in a versioned PLAN; RESULT echoes it with measured work and time; the override is for smoke tests; decision cost includes search, exact checks, correction and stitching; the offline score is itemized. Implemented with the **proposed** PLAN key `decision_budget` (section 17).
 4. **Native inference.** *Decided:* verified NumPy inference is acceptable for correctness certification; native C++ inference is required for performance comparisons. The inference path is recorded in RESULT (`inference`).
-5. **Growing tree.** *Decided:* no best-first growing tree. The engine is deterministic depth-first negamax plus CFR, with selective reductions and re-search later. Balanced depth-limited search is the reference.
+5. **Reference search.** *Agreed:* balanced depth-limited depth-first native search (no best-first expansion), deterministic depth-first negamax plus CFR, with selective reductions and re-search later.
 6. **lp13 and mia.** *Decided to implement natively.* Their rules go in a separate engine module with its own pin (section 7).
-7. **Revision pin.** *Decided:* keep 78c19ed for KP3, KP13, LP3 and LD6.
+7. **Revision pin.** *Agreed:* keep 78c19ed for KP3, KP13, LP3 and LD6; the #107 extension pin is distinct. Source equality and the binary hash are required; adapter SHA, core and extension trees, binary SHA and build inputs are recorded (section 17).
 8. **Teacher adapter (for Codex; findings of section 6).**
    1. `NativePhaseBTeacher.__init__` checks only `groups`, `counts` and `seats`. It should also compare parent sequences, and run one value differential at construction (Python against native exploit, or one advance step on a fixed profile). Today these agree: parents match this engine's, payoffs agree through equal exploitability and bitwise advances.
    2. `advance(state, start, end)` lacks the fourth `observe` argument that `ClosedLoop.update` passes (`closed_loop_cfr.py:133`). `NNUELoop.update` is unaffected; a `ClosedLoop` or observed run would raise `TypeError`.

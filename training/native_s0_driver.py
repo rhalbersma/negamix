@@ -10,10 +10,12 @@ and each trial row carrying `fit` (consecutive), `exact_deployed`, `move_ns`, `p
 `private_histories`, `regret_updates`, `nnue_evaluations`, `peak_bytes`, `persistent_bytes`, `interventions`.
 
 What runs (see docs/native-s0-verification.md for the definitions and the open questions):
-  1. Engine pin. The native engine is the depth-limited recursive PDCFR+ search of `claude/native-search-s7` at
-     ENGINE_REF (= the controller's S8_REF). The adapter lives in newer commits but never changes the engine: every
-     ENGINE_PATHS file must be identical to ENGINE_REF in this checkout, and the extension must be newer than every
-     tracked engine source. Otherwise the driver refuses (no RESULT).
+  1. Engine pin. The native engine is the balanced depth-limited depth-first PDCFR+ search of
+     `claude/native-search-s7` at ENGINE_REF (= the controller's S8_REF). The adapter lives in newer commits but never
+     changes the engine. Source equality: every ENGINE_PATHS file must be identical to ENGINE_REF in this checkout.
+     Binary: the module's SHA-256 is recorded (and must equal a configured `binary_sha256` pin when one is given),
+     its build tree must be configured from this checkout's sources with a build graph that is up to date (ninja dry
+     run), and the toolchain and build inputs are recorded. The modification time is kept only as a sanity check.
   2. Export (`s0_export.py`, isolated interpreter, controller code only): weights, chart fingerprint, reference outputs.
   3. Chart identity: the engine's chart for the mapped game (lp3 -> leduc) must equal the checkpoint's chart exactly,
      and both exploitability implementations must agree on two test profiles (units).
@@ -24,8 +26,15 @@ What runs (see docs/native-s0-verification.md for the definitions and the open q
   5. Trials per seed: the S6 neural-check search (fixed S4 rule, exact acceptance tau = 1e-2, network candidates
      checked exactly, cold correction otherwise), one row per `rounds_per_row` outer PDCFR+ rounds; `exact_deployed`
      is the exact exploitability of the deployed (stitched) full-game profile after that row, in chart units.
-Unsupported games (lp13, mia: no native rules in the engine) and any failed precondition exit nonzero without writing
-RESULT, so no stale report is cached under the plan's identifier.
+Exit codes (#105, agreed in comment 7386363357):
+  0  RESULT written; it was validated against the request before the atomic write.
+  2  usage error.
+  3  documented refusal (`Refusal`: unsupported game, wrong pin, failed precondition, ...). The controller maps it to
+     Blocked. The reason is machine-readable: one JSON line on stderr and RESULT + '.refusal.json'. No RESULT.
+  4  unexpected internal error (any other exception): JSON line on stderr, no RESULT.
+  5  the report this run produced does not validate against the request (malformed): JSON line on stderr, no RESULT.
+A timeout is the controller's (subprocess timeout) and leaves no RESULT. RESULT is never written unless it validates,
+so no malformed or stale report is cached under the plan's identifier.
 """
 
 import hashlib
@@ -48,36 +57,52 @@ ENGINE_PATHS = ('cpp', 'training/native_search.py', 'training/neural_boundary.py
                 'training/nnue_loop.py', 'training/closed_loop_cfr.py', 'training/generic_leduc_games.py')
 NATIVE = {'kuhn': 'kuhn', 'kuhn13': 'kuhn13', 'lp3': 'leduc', 'ld6': 'ld6', 'lp13': 'lp13'}
 EXTENSION_GAMES = {'lp13'}              # rules in cpp-ext, searched through negamix_search_ext (extension pin)
-# Answers pending from #105 are isolated here, each with an explicit provisional default (NEGAMIX_S0_CONFIG may set
-# them under "contract"); RESULT records the values used and that they are provisional.
+# The contract as agreed on #105 (Codex, comment 7386363357). NEGAMIX_S0_CONFIG may set these under "contract" for
+# smoke tests; RESULT records the values used.
 CONTRACT = dict(
-    on_refusal='exit',            # question 1: 'exit' (no RESULT, nonzero exit) | 'blocked' (RESULT, backend 'none')
-    warmup_rows=None,             # question 2: rows before the window; None = one window
-    inference_backend='numpy',    # owner decision: NumPy for certification; 'cpp' (native) for performance runs
-    decision_mode='root',         # question 2: 'root' (one invocation serves every decision) | 'resolve' (one per
-                                  #   frontier public decision, explicit ranges)
-    budget_declared_by='driver configuration',   # question 3
-    extension_pin='plan',         # question 7: the plan must pin an extension revision for extension games
+    rows_before_window=None,      # reported trajectory rows before the gate window (None = one window); part of the
+                                  #   full trajectory, charged like every row; not strategic warm-up
+    warmup_rounds=0,              # strategic warm-up rounds before row 1 (0 = the cold-start reference); charged
+    inference_backend='numpy',    # NumPy for correctness certification; 'cpp' (native) for performance runs
+    decision_mode='root',         # 'root' (one invocation serves every decision) | 'resolve' (plus one per frontier
+                                  #   public decision, explicit ranges)
+    extension_pin='plan',         # the plan must pin an extension revision for extension games
+    binary_sha256=None,           # optional {module file name: sha256} pins of the built modules
 )
+SOURCE = 'agreed on #105 (Codex, comment 7386363357); PLAN decision_budget is a proposal (no controller key yet)'
 PLAN_KEYS = {'game', 'parent', 'target', 's8_revision', 'workspace', 'seats', 'seeds', 'window', 'checkpoints'}
+# PROPOSAL (not yet read by the controller): the versioned per-public-decision budget, declared in PLAN by the
+# controller and echoed in RESULT. Without it the driver configuration's move_budget_ns is used and RESULT marks the
+# budget as a smoke-test override that cannot certify.
+OPTIONAL_PLAN_KEYS = {'decision_budget'}
+BUDGET_VERSION = 1
+EXIT_OK, EXIT_USAGE, EXIT_REFUSED, EXIT_INTERNAL, EXIT_INVALID = 0, 2, 3, 4, 5
+WORK_KEYS = ('move_ns', 'public_expansions', 'private_histories', 'regret_updates', 'nnue_evaluations', 'peak_bytes',
+             'persistent_bytes', 'interventions')
 # Search configuration per native game (declared before any run; overridable with NEGAMIX_S0_CONFIG=<json file>).
 DEFAULTS = {
-    'kuhn': dict(horizon='d1', iterations=256, check=16, rounds_per_row=8, warmup_rows=None, move_budget_ns=2e9),
-    'kuhn13': dict(horizon='d1', iterations=256, check=16, rounds_per_row=8, warmup_rows=None, move_budget_ns=2e10),
-    'leduc': dict(horizon='round', iterations=256, check=16, rounds_per_row=32, warmup_rows=None, move_budget_ns=6e10),
-    'ld6': dict(horizon='d2', iterations=32, check=4, rounds_per_row=1, warmup_rows=None, move_budget_ns=6e11),
-    'lp13': dict(horizon='round', iterations=256, check=16, rounds_per_row=8, warmup_rows=None, move_budget_ns=6e11),
+    'kuhn': dict(horizon='d1', iterations=256, check=16, rounds_per_row=8, move_budget_ns=2e9),
+    'kuhn13': dict(horizon='d1', iterations=256, check=16, rounds_per_row=8, move_budget_ns=2e10),
+    'leduc': dict(horizon='round', iterations=256, check=16, rounds_per_row=32, move_budget_ns=6e10),
+    'ld6': dict(horizon='d2', iterations=32, check=4, rounds_per_row=1, move_budget_ns=6e11),
+    'lp13': dict(horizon='round', iterations=256, check=16, rounds_per_row=8, move_budget_ns=6e11),
 }
 TAU = 1e-2
 PARITY_LIMIT = 1e-8
 BUDGET_UNIT = 'one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)'
+STAKES = dict(ordinary_cash_units=.5, mia_cash_units=1., bb_in_cash_units=.5,
+              chart='exact_deployed and move budgets are in the chart units of the checkpoint (target: units_per_milli)')
 INFERENCE = dict(path='numpy-float64-incremental', native_cpp=False, backend='IncrementalNNUE (NumPy, float64)',
                  verified_against="the controller's PyTorch full recompute (parity block)",
                  valid_for='correctness certification; native performance comparisons require native C++ inference')
 
 
 class Refusal(RuntimeError):
-    pass
+    """A documented refusal: exit code 3, no RESULT."""
+
+
+class InvalidReport(RuntimeError):
+    """The report produced does not validate against the request: exit code 5, no RESULT."""
 
 
 class Export(dict):
@@ -115,8 +140,16 @@ def write(path, value):
 
 def read_plan(path):
     plan = json.loads(Path(path).read_text(encoding='utf-8'))
-    if set(plan) != PLAN_KEYS:
-        raise Refusal(f'plan keys {sorted(plan)} differ from the contract {sorted(PLAN_KEYS)}')
+    if not PLAN_KEYS <= set(plan) <= PLAN_KEYS | OPTIONAL_PLAN_KEYS:
+        raise Refusal(f'plan keys {sorted(plan)} differ from the contract {sorted(PLAN_KEYS)} '
+                      f'(optional: {sorted(OPTIONAL_PLAN_KEYS)})')
+    if 'decision_budget' in plan:
+        b = plan['decision_budget']
+        if (not isinstance(b, dict) or b.get('version') != BUDGET_VERSION
+                or not isinstance(b.get('move_budget_ns'), (int, float)) or not math.isfinite(b['move_budget_ns'])
+                or not b['move_budget_ns'] > 0):
+            raise Refusal(f'plan decision_budget must be {{"version": {BUDGET_VERSION}, "move_budget_ns": <finite > 0>, '
+                          '...}')
     if plan['seats'] != 2 or not isinstance(plan['window'], int) or plan['window'] < 1:
         raise Refusal('plan needs seats = 2 and a positive integer window')
     if not isinstance(plan['target'], (int, float)) or not plan['target'] > 0:
@@ -152,8 +185,70 @@ def controller_training(plan):
 
 
 # --------------------------------------------------------------------------------------------- engine pin
-def engine_pin(root=ROOT):
-    """The engine files are those of ENGINE_REF and the extension was built after them; returns evidence."""
+def cmake_value(cache, key):
+    m = re.search(rf'^{re.escape(key)}(?::[A-Z]+)?=(.*)$', cache, re.M)
+    return m.group(1) if m else None
+
+
+def build_evidence(module_file, sources, pins=None):
+    """Binary provenance of a built module: SHA-256 (checked against `pins` when given), the build tree it lives in,
+    which must be configured from `sources` (this checkout) and whose build graph must be up to date for the
+    module's target (ninja dry run), and the toolchain and build inputs. Returns the evidence or refuses."""
+    module_file = Path(module_file)
+    sha = digest(module_file)
+    name = module_file.name.split('.')[0]
+    if pins and name in pins and pins[name] != sha:
+        raise Refusal(f'binary {module_file.name} sha256 {sha[:12]} differs from the pinned {str(pins[name])[:12]}')
+    build = module_file.parent
+    cache_file = build/'CMakeCache.txt'
+    if not cache_file.is_file():
+        raise Refusal(f'no CMake build tree for {module_file.name}: binary provenance cannot be verified')
+    cache = cache_file.read_text(errors='replace')
+    home = cmake_value(cache, 'CMAKE_HOME_DIRECTORY')
+    if home is None or Path(home).resolve() != Path(sources).resolve():
+        raise Refusal(f'{module_file.name} was configured from {home}, not from {sources}')
+    compiler = {}
+    for f in sorted(build.glob('CMakeFiles/*/CMakeCXXCompiler.cmake')):
+        text = f.read_text(errors='replace')
+        for key in ('CMAKE_CXX_COMPILER_ID', 'CMAKE_CXX_COMPILER_VERSION'):
+            m = re.search(rf'set\({key} "([^"]*)"\)', text)
+            if m:
+                compiler[key] = m.group(1)
+    up_to_date = 'unchecked (no ninja)'
+    if cmake_value(cache, 'CMAKE_GENERATOR') == 'Ninja':
+        try:
+            dry = subprocess.run(['ninja', '-C', str(build), '-n', name], capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired):
+            dry = None
+        if dry is not None:
+            if dry.returncode != 0 or 'no work to do' not in dry.stdout:
+                raise Refusal(f'the build graph of {module_file.name} is not up to date with its inputs: rebuild')
+            up_to_date = True
+    import numpy
+    return dict(module=str(module_file), sha256=sha, pinned=bool(pins and name in pins), build_tree=str(build),
+                configured_from=home, build_graph_up_to_date=up_to_date,
+                toolchain=dict(compiler, CMAKE_CXX_COMPILER=cmake_value(cache, 'CMAKE_CXX_COMPILER'),
+                               CMAKE_BUILD_TYPE=cmake_value(cache, 'CMAKE_BUILD_TYPE'),
+                               CMAKE_CXX_FLAGS=cmake_value(cache, 'CMAKE_CXX_FLAGS'),
+                               CMAKE_CXX_FLAGS_RELEASE=cmake_value(cache, 'CMAKE_CXX_FLAGS_RELEASE'),
+                               CMAKE_GENERATOR=cmake_value(cache, 'CMAKE_GENERATOR'),
+                               Python_EXECUTABLE=cmake_value(cache, 'Python_EXECUTABLE'),
+                               python=sys.version.split()[0], numpy=numpy.__version__))
+
+
+def adapter_provenance(root=ROOT):
+    """The adapter commit and the SHA-256 of the adapter's own files (they live outside the engine pin)."""
+    git = ['git', '-C', str(root)]
+    files = ('training/native_s0_driver.py', 'training/s0_export.py', 'training/decision_search.py')
+    head = subprocess.run(git + ['rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(git + ['status', '--porcelain', '--', *files], capture_output=True, text=True).stdout.split('\n')
+    return dict(commit=head, files={f: digest(root/f) for f in files if (root/f).is_file()},
+                modified_since_commit=[line[3:] for line in dirty if line.strip()])
+
+
+def engine_pin(root=ROOT, pins=None):
+    """Source equality with ENGINE_REF for every engine path, then the binary evidence (`build_evidence`); the
+    modification time is kept only as a sanity check. Returns the module and the evidence."""
     git = ['git', '-C', str(root)]
     try:
         head = subprocess.run(git + ['rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
@@ -174,13 +269,14 @@ def engine_pin(root=ROOT):
     ns = load()
     built = Path(ns.__file__).stat().st_mtime
     newest = max((root/p).stat().st_mtime for p in sources if (root/p).is_file())
-    if built < newest:
+    if built < newest:                  # sanity only: timestamps alone carry little provenance
         raise Refusal('the native extension is older than the engine sources: rebuild cpp/')
-    return ns, dict(head=head, engine_ref=ENGINE_REF, cpp_tree=tree, extension=str(ns.__file__),
-                    extension_sha256=digest(ns.__file__))
+    binary = build_evidence(ns.__file__, root/'cpp', pins)
+    return ns, dict(head=head, engine_ref=ENGINE_REF, cpp_tree=tree, source_equal=True, extension=str(ns.__file__),
+                    extension_sha256=binary['sha256'], binary=binary)
 
 
-def extension_pin(revision, root=ROOT):
+def extension_pin(revision, root=ROOT, pins=None):
     """The extension engine for EXTENSION_GAMES: `revision` must be a commit whose cpp/ tree is ENGINE_REF's (the
     pinned core) and whose cpp-ext/ tree is this checkout's (clean); the built negamix_search_ext must be newer than
     the extension sources and the pinned binding it is generated from."""
@@ -207,12 +303,13 @@ def extension_pin(revision, root=ROOT):
     sys.path.insert(0, str(root/'cpp-ext'/'build'))
     import negamix_search_ext
     built = Path(negamix_search_ext.__file__).stat().st_mtime
-    if built < max((root/p).stat().st_mtime for p in sources if (root/p).is_file()):
+    if built < max((root/p).stat().st_mtime for p in sources if (root/p).is_file()):   # sanity only
         raise Refusal('the extension search module is older than its sources: rebuild cpp-ext/')
+    binary = build_evidence(negamix_search_ext.__file__, root/'cpp-ext', pins)
     version = re.search(r'project\(negamix_ext VERSION ([0-9.]+)', (root/'cpp-ext'/'CMakeLists.txt').read_text()).group(1)
     return negamix_search_ext, dict(revision=commit, core_cpp_tree=core, extension_tree=ext, extension_version=version,
-                                    module=str(negamix_search_ext.__file__),
-                                    module_sha256=digest(negamix_search_ext.__file__))
+                                    source_equal=True, module=str(negamix_search_ext.__file__),
+                                    module_sha256=binary['sha256'], binary=binary)
 
 
 class ExportChart:
@@ -368,15 +465,36 @@ def multiset_difference(a, b):
     return np.asarray(out, dtype=np.int64)
 
 
-def inference_provenance(backend):
+INFERENCE_RANGE_MODE = 'explicit: raw per-channel ranges, normalized per seat on compatible types (FrozenNetwork)'
+
+
+def inference_provenance(backend, pins=None):
+    """The inference backend, recorded independently of the search backend."""
     if backend == 'numpy':
-        return dict(INFERENCE)
+        import numpy
+        return dict(INFERENCE, kind='numpy', numeric_precision='float64', range_mode=INFERENCE_RANGE_MODE,
+                    adapter=dict(implementation='IncrementalNNUE in training/native_s0_driver.py',
+                                 sha256=digest(ROOT/'training'/'native_s0_driver.py')),
+                    binary=dict(kind='none: Python and NumPy', python=sys.version.split()[0], numpy=numpy.__version__))
     sys.path.insert(0, str(ROOT/'cpp-ext'/'build'))
     import negamix_ext_cpp
+    binary = build_evidence(negamix_ext_cpp.__file__, ROOT/'cpp-ext', pins)
     return dict(path='cpp-float64-incremental', native_cpp=True, backend='negamix_ext_cpp.NativeNNUE (C++, float64)',
-                module=str(negamix_ext_cpp.__file__), module_sha256=digest(negamix_ext_cpp.__file__),
+                kind='cpp', numeric_precision='float64', range_mode=INFERENCE_RANGE_MODE,
+                adapter=dict(implementation='NativeNNUE via training/native_s0_driver.py',
+                             sha256=digest(ROOT/'training'/'native_s0_driver.py')),
+                module=str(negamix_ext_cpp.__file__), module_sha256=binary['sha256'], binary=binary,
                 verified_against="the controller's PyTorch full recompute and the NumPy incremental path",
                 valid_for='native performance comparisons of inference; certification relies on the same exact gates')
+
+
+def search_provenance(engine):
+    """The search backend, recorded independently of the inference backend."""
+    module = engine['extension']['binary'] if engine['extension'] else engine['core']['binary']
+    return dict(kind='native-c++', engine='balanced depth-limited depth-first PDCFR+ (S4 fixed rule, exact acceptance)',
+                search_module=engine['search_module'], numeric_precision='float64',
+                range_mode='explicit: exact typed ranges at every boundary', engine_revision=engine['engine_revision'],
+                adapter=adapter_provenance(), binary=module)
 
 
 def cross_parity(a, b, export):
@@ -494,7 +612,7 @@ COUNTERS = ('histories', 'nested_histories', 'provisional_histories', 'continuat
             'nested_rows_updated', 'boundary_requests', 'neural_candidates', 'neural_accepted')
 
 
-def trial(ns, native, net, conf, rows, mode='root'):
+def trial(ns, native, net, conf, rows, mode='root', warmup_rounds=0):
     """Rows of one seed. A row is one search invocation at the root public decision (`rounds_per_row` outer rounds
     and the deployment); in 'resolve' mode the deployment adds one invocation per frontier public decision at the
     ranges the root's prefix induces (decision_search.DecisionSearch, network candidate first, exact acceptance).
@@ -516,13 +634,30 @@ def trial(ns, native, net, conf, rows, mode='root'):
     evaluated = 0
     total_ns = 0
     cumulative = dict(public_expansions=0, private_histories=0, regret_updates=0, nnue_evaluations=0, interventions=0)
+    warmup = dict(rounds=int(warmup_rounds), ns=0, private_histories=0, regret_updates=0, nnue_evaluations=0)
+    if warmup_rounds:                       # declared strategic warm-up: run, then charged to the cumulative counters
+        t0 = time.perf_counter_ns()
+        search.advance(int(warmup_rounds))
+        warmup['ns'] = time.perf_counter_ns() - t0
+        w = search.work()
+        warmup['private_histories'] = int(w['histories'] + w['nested_histories'] + w['provisional_histories']
+                                          + w['continuation_histories'])
+        warmup['regret_updates'] = int(w['rows_updated'] + w['nested_rows_updated'])
+        warmup['nnue_evaluations'] = int(net.states_evaluated)
+        before = {k: w[k] for k in COUNTERS}
+        evaluated = net.states_evaluated
+        total_ns = warmup['ns']
+        for k in ('private_histories', 'regret_updates', 'nnue_evaluations'):
+            cumulative[k] = warmup[k]
     served = public_decisions(ns, native)
     out = []
     for fit in range(1, rows + 1):
         t0 = time.perf_counter_ns()
         search.advance(conf['rounds_per_row'])
+        t1 = time.perf_counter_ns()
         profile = search.stitch_accumulated()
         root_ns = time.perf_counter_ns() - t0
+        search_ns, stitch_ns = t1 - t0, root_ns - (t1 - t0)
         w = search.work()
         d = {k: w[k] - before[k] for k in COUNTERS}
         before = {k: w[k] for k in COUNTERS}
@@ -545,9 +680,13 @@ def trial(ns, native, net, conf, rows, mode='root'):
         total_ns += row_ns
         mem = search.memory()
         persistent = mem['strategic'] + mem['continuation_average'] + mem['blueprint'] + mem['replay_log']
+        t2 = time.perf_counter_ns()
+        exact = float(ns.exploit(native, profile))       # offline exact score: itemized, not decision cost
+        score_ns = time.perf_counter_ns() - t2
         row = dict(
-            fit=fit, rounds=fit*conf['rounds_per_row'], exact_deployed=float(ns.exploit(native, profile)),
-            move_ns=int(max(invocation_ns)),
+            fit=fit, rounds=warmup['rounds'] + fit*conf['rounds_per_row'], exact_deployed=exact,
+            move_ns=int(max(invocation_ns)), search_ns=int(search_ns), stitch_ns=int(stitch_ns),
+            score_ns=int(score_ns),
             public_expansions=int(d['boundary_requests'] + len(invocation_ns) - 1),
             private_histories=int(d['histories'] + d['nested_histories'] + d['provisional_histories']
                                   + d['continuation_histories'] + extra['histories']),
@@ -563,7 +702,7 @@ def trial(ns, native, net, conf, rows, mode='root'):
             cumulative[k] += row[k]
             row[f'cumulative_{k}'] = int(cumulative[k])
         out.append(row)
-    return out
+    return out, warmup
 
 
 def public_decisions(ns, native):
@@ -580,24 +719,68 @@ def configuration(native):
         data = json.loads(Path(path).read_text())
         conf.update(data.get(native, {}))
         contract.update(data.get('contract', {}))
-    if conf.get('warmup_rows') is not None:
-        contract['warmup_rows'] = conf['warmup_rows']
+    if conf.get('rows_before_window') is not None:
+        contract['rows_before_window'] = conf['rows_before_window']
     return conf, contract
 
 
-def engine_for(plan, native):
+def engine_for(plan, native, pins=None):
     """The search module and engine provenance for the plan's game, or a Refusal."""
     if native in EXTENSION_GAMES:
         if plan['s8_revision'] == ENGINE_REF:
             raise Refusal(f"{plan['game']} runs on the extension engine; the plan pins only the core {ENGINE_REF[:7]} "
-                          '(integration-dependent: #105 has no per-game engine pin yet, open question 7)')
-        ns, core = engine_pin()
-        module, ext = extension_pin(plan['s8_revision'])
+                          '(the #107 extension pin is distinct from the core pin: the plan must pin it)')
+        ns, core = engine_pin(pins=pins)
+        module, ext = extension_pin(plan['s8_revision'], pins=pins)
         return module, dict(core=core, extension=ext, search_module='negamix_search_ext', engine_revision=ext['revision'])
     if plan['s8_revision'] != ENGINE_REF:
         raise Refusal(f"plan pins engine {plan['s8_revision']}, this adapter runs {ENGINE_REF}")
-    ns, core = engine_pin()
+    ns, core = engine_pin(pins=pins)
     return ns, dict(core=core, extension=None, search_module='negamix_search', engine_revision=ENGINE_REF)
+
+
+def budget_of(plan, conf):
+    """The per-public-decision budget: the PLAN's versioned decision_budget (proposal) when present, else the
+    driver configuration's move_budget_ns, marked as a smoke-test override that cannot certify."""
+    if 'decision_budget' in plan:
+        b = plan['decision_budget']
+        return float(b['move_budget_ns']), dict(source='plan', plan_field=b, version=b['version'], certifiable=True,
+                                                smoke_override=False)
+    return float(conf['move_budget_ns']), dict(source='driver configuration (smoke-test override)', plan_field=None,
+                                               version=None, certifiable=False, smoke_override=True)
+
+
+def validate(result, plan):
+    """The report must bind to the request and be complete before it is written; raises InvalidReport otherwise.
+    Gate outcomes (parity at most 1e-8, rows within target and budget) are the controller's to judge."""
+    problems = []
+    for key, want in (('request_id', identifier(plan)), ('engine_revision', plan['s8_revision']),
+                      ('backend', 'native-c++'), ('range_mode', 'explicit')):
+        if result.get(key) != want:
+            problems.append(f'{key} = {result.get(key)!r}, expected {want!r}')
+    if result.get('optimizer') not in ('rm+', 'pdcfr+'):
+        problems.append('optimizer')
+    for k in ('policy_max_abs', 'value_max_abs', 'incremental_accumulator_max_abs'):
+        v = result.get('parity', {}).get(k)
+        if not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
+            problems.append(f'parity.{k}')
+    b = result.get('move_budget_ns')
+    if not isinstance(b, (int, float)) or not math.isfinite(b) or not b > 0:
+        problems.append('move_budget_ns')
+    trials = result.get('trials', {})
+    if sorted(trials) != sorted(str(seed) for seed in plan['seeds']):
+        problems.append('trials do not cover the plan seeds')
+    for seed, rows in trials.items():
+        if len(rows) < plan['window'] or [r.get('fit') for r in rows] != list(range(1, len(rows) + 1)):
+            problems.append(f'seed {seed}: rows are not a consecutive trajectory covering the window')
+        for r in rows:
+            for k in WORK_KEYS + ('exact_deployed',):
+                v = r.get(k)
+                if not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
+                    problems.append(f'seed {seed} fit {r.get("fit")}: {k}')
+                    break
+    if problems:
+        raise InvalidReport('; '.join(problems[:8]))
 
 
 def run(plan_path, result_path):
@@ -605,11 +788,14 @@ def run(plan_path, result_path):
     native = NATIVE.get(plan['game'])
     if native is None:
         raise Refusal(f"game {plan['game']} has no native rules in engine {ENGINE_REF[:7]}")
-    ns, engine = engine_for(plan, native)
-    controller = controller_training(plan)
     conf, contract = configuration(native)
-    rows = plan['window'] + (contract['warmup_rows'] if contract['warmup_rows'] is not None else plan['window'])
-    trials, parities, exports = {}, [], {}
+    pins = contract.get('binary_sha256')
+    ns, engine = engine_for(plan, native, pins)
+    controller = controller_training(plan)
+    before = contract['rows_before_window'] if contract['rows_before_window'] is not None else plan['window']
+    rows = plan['window'] + before
+    budget, budget_meta = budget_of(plan, conf)
+    trials, parities, exports, warmups = {}, [], {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for seed in plan['seeds']:
             path = checkpoint_path(plan, seed)
@@ -630,29 +816,54 @@ def run(plan_path, result_path):
             parities.append(p)
             exports[str(seed)] = dict(checkpoint=plan['checkpoints'][str(seed)],
                                       controller_revision=json.loads(str(export['meta']))['controller_revision'])
-            trials[str(seed)] = trial(ns, native, net, conf, rows, contract['decision_mode'])
+            trials[str(seed)], warmups[str(seed)] = trial(ns, native, net, conf, rows, contract['decision_mode'],
+                                                          contract['warmup_rounds'])
     worst = {k: max(p[k] for p in parities) for k in ('policy_max_abs', 'value_max_abs', 'incremental_accumulator_max_abs')}
+    measured = max(r['move_ns'] for group in trials.values() for r in group)
     result = dict(
         request_id=identifier(plan), engine_revision=plan['s8_revision'], backend='native-c++', range_mode='explicit',
         optimizer='pdcfr+', parity=dict(worst, limit=PARITY_LIMIT, per_seed=parities),
-        move_budget_ns=float(conf['move_budget_ns']),
-        budget=dict(move_budget_ns=float(conf['move_budget_ns']), status='provisional', applies_to=BUDGET_UNIT,
-                    declared_by=contract['budget_declared_by'],
-                    per_decision='move_ns = longest single invocation of the row',
-                    cumulative='cumulative_* keys and cumulative_ns: all work so far'),
-        contract=dict(contract, provisional=True, pending='#105 questions 1, 2, 3 and 7'),
-        inference=inference_provenance(contract['inference_backend']), engine=engine,
+        move_budget_ns=budget,
+        budget=dict(budget_meta, move_budget_ns=budget, applies_to=BUDGET_UNIT,
+                    measured_max_move_ns=int(measured), within_budget=bool(measured <= budget),
+                    decision_cost=('search (outer rounds with the exact safety checks and corrections) + stitching of '
+                                   'the deployed strategy (+ decision re-searches in resolve mode): move_ns, with '
+                                   'search_ns and stitch_ns itemized for the root invocation'),
+                    offline_measurement='score_ns: the exact exploitability score of each row, itemized, not charged',
+                    certification=('requires the PLAN-declared real budget (source plan); a driver-configuration '
+                                   'budget is a smoke-test override')),
+        protocol=dict(
+            row='one search invocation, then an exact score of the full deployed strategy',
+            starting_state=('cold: blueprint current policy, zero regrets, averages and innovation, clock 0'
+                            if not contract['warmup_rounds'] else
+                            f"after {contract['warmup_rounds']} declared strategic warm-up rounds from cold (charged)"),
+            carry_over=('each invocation continues the previous one: prefix PDCFR+ state, continuation averages and '
+                        'commitments persist; no stored continuation (forget)'),
+            rounds_per_invocation=conf['rounds_per_row'], strategic_warmup_rounds=contract['warmup_rounds'],
+            warmup_charged=warmups, cold_start_reference=not contract['warmup_rounds'],
+            rows_before_window=before, window=plan['window'], total_rows=rows,
+            trajectory='full: every row from fit 1 is reported and charged (cumulative_* include any warm-up)',
+            gate=f"paired: the last {plan['window']} consecutive rows of both seeds (the controller's window gate)",
+            independent_moves='not part of the trajectory; a separate timing and resource test'),
+        contract=dict(contract, source=SOURCE),
+        provenance=dict(search_backend=search_provenance(engine),
+                        inference_backend=inference_provenance(contract['inference_backend'], pins)),
+        inference=inference_provenance(contract['inference_backend'], pins), engine=engine,
         trials=trials, game=plan['game'], native_game=native, configuration=conf, tau=TAU, engine_pin=engine['core'],
         checkpoints=exports, peak_rss_bytes=int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024),
+        units=STAKES,
         semantics=dict(
-            fit='consecutive deployment index: row k is the deployed profile after k*rounds_per_row outer rounds',
+            fit='consecutive deployment index: row k is the deployed profile after warm-up + k*rounds_per_row rounds',
             exact_deployed='exact exploitability of the deployed full-game profile, chart units',
             move_ns=('the longest single search invocation of the row: the root invocation (its outer rounds, with '
-                     'exact checks and corrections, and the deployment) or, in resolve mode, one frontier decision '
-                     'invocation; the per-public-decision budget applies to it'),
+                     'exact checks and corrections, and the deployment stitch) or, in resolve mode, one frontier '
+                     'decision invocation; the per-public-decision budget applies to it'),
+            search_ns='the root invocation\'s outer rounds (search, exact checks, corrections)',
+            stitch_ns='the root invocation\'s deployment stitch',
+            score_ns='offline exact exploitability score of the row (not decision cost)',
             decisions=('root mode: one invocation at the root serves every public decision; resolve mode: plus one '
                        'invocation per frontier public decision at explicit ranges'),
-            cumulative='cumulative_* keys: work summed over the rows so far (cumulative_ns: wall time of all invocations)',
+            cumulative='cumulative_* keys: work summed over the rows so far, including any declared warm-up',
             public_expansions='boundary public states evaluated (continuations expanded) plus decision invocations',
             private_histories='histories visited by the prefix, nested, provisional, continuation and decision passes',
             regret_updates='information-set rows updated (prefix and nested PDCFR+)',
@@ -662,37 +873,41 @@ def run(plan_path, result_path):
             interventions='network candidates rejected by the exact check (each replaced by an exact correction)'))
     if not all(math.isfinite(v) for v in worst.values()):
         raise Refusal('non-finite parity')
+    validate(result, plan)
     write(result_path, result)
     return result
 
 
-def refused(plan_path, result_path, error):
-    """Question 1 (provisional): with on_refusal = 'blocked' a RESULT is written that the controller's checks turn
-    into Blocked (backend 'none'), carrying the refusal reason; with 'exit' (default) nothing is written."""
-    _, contract = configuration('kuhn')
-    if contract['on_refusal'] != 'blocked':
-        return False
+def emit(kind, code, error, plan_path=None, result_path=None):
+    """Machine-readable outcome on stderr (one JSON line) and, for refusals, RESULT + '.refusal.json'."""
+    record = {'s0_driver': kind, 'exit': code, 'reason': str(error), 'type': type(error).__name__}
     try:
-        plan = json.loads(Path(plan_path).read_text(encoding='utf-8'))
-        request = identifier(plan)
-    except (OSError, ValueError):
-        return False
-    write(result_path, dict(request_id=request, engine_revision=plan.get('s8_revision'), backend='none',
-                            status='Blocked', reason=str(error), contract=dict(contract, provisional=True)))
-    return True
+        record['request_id'] = identifier(json.loads(Path(plan_path).read_text(encoding='utf-8')))
+    except (OSError, ValueError, TypeError):
+        pass
+    print(json.dumps(record, sort_keys=True), file=sys.stderr)
+    if kind == 'refused' and result_path is not None:
+        write(Path(str(result_path) + '.refusal.json'), record)
+    return code
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 2:
         print('usage: native_s0_driver.py PLAN RESULT', file=sys.stderr)
-        return 2
+        return EXIT_USAGE
+    stale = Path(str(argv[1]) + '.refusal.json')
+    if stale.exists():
+        stale.unlink()
     try:
         run(*argv)
     except Refusal as error:
-        print(f'native S0 adapter refused: {error}', file=sys.stderr)
-        return 0 if refused(*argv, error) else 3
-    return 0
+        return emit('refused', EXIT_REFUSED, error, *argv)
+    except InvalidReport as error:
+        return emit('invalid-report', EXIT_INVALID, error, *argv)
+    except Exception as error:                        # unexpected: distinguishable from a documented refusal
+        return emit('error', EXIT_INTERNAL, error, *argv)
+    return EXIT_OK
 
 
 if __name__ == '__main__':
