@@ -14,7 +14,8 @@ Gates evaluated here:
              chart exactly
   G-INF      native inference parity <= 1e-12 against the verified NumPy path and the controller's PyTorch outputs
   G-SCORE    the engine's exact scorer equals the checkpoint chart's on its test profiles to 1e-12
-  G-WORK     the counter-mapping audit (design P1) has passing evidence
+  G-WORK     the counter-mapping audit (design P1, matched_cost_work_audit) has passing evidence for KP3, LP3 round
+             and S(4), made for the current H1 work mapping (source fingerprint)
   G-NATIVE   the native neural provider is present (extension 0.2.0); per record also dispatch < 1% of wall
   G-TIME     host conditions of a timed sample (single pinned CPU, one thread, load below the threshold)
 """
@@ -146,10 +147,23 @@ def g_score(prepared, limit=PARITY_LIMIT):
 
 
 def g_work(path=WORK_AUDIT):
+    """Passes only on passing audit evidence (`matched_cost_work_audit`) that covers every required case and was
+    produced for the H1 mapping as it is now (the mapping's source fingerprint)."""
     if not Path(path).is_file():
         return gate('fail', reason='the counter-mapping audit (design P1) has no evidence yet')
     data = json.loads(Path(path).read_text())
-    return gate('pass' if data.get('status') == 'pass' else 'fail', audit=str(path))
+    if data.get('status') != 'pass':
+        return gate('fail', reason='the counter-mapping audit failed', audit=str(path))
+    import matched_cost_work_audit as audit
+    cases = data.get('cases', {})
+    missing = [c for c in audit.REQUIRED_CASES if cases.get(c, {}).get('status') != 'pass']
+    if missing:
+        return gate('fail', reason=f'the counter-mapping audit has no passing case {missing}', audit=str(path))
+    current = audit.mapping_fingerprint()
+    if data.get('provenance', {}).get('mapping_fingerprint') != current:
+        return gate('fail', reason='the audited work mapping differs from the current H1 mapping: rerun '
+                                   'matched_cost_work_audit.py', audit=str(path))
+    return gate('pass', audit=str(path), mapping_fingerprint=current, commit=data['provenance'].get('commit'))
 
 
 def g_native(module):

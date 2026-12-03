@@ -46,7 +46,7 @@ GAMES = {'kuhn': ('milli-native', 1e-3), 'kuhn13': ('milli-native', 1e-3)}
 RECORD_GAME = {'kuhn': 'kp3', 'kuhn13': 'kp13'}       # schema (controller) names
 HARNESS = ('training/matched_cost_h1.py', 'training/matched_cost_gates.py', 'training/matched_cost_ladder.py',
            'training/matched_cost_lifecycle.py', 'training/matched_cost_memory.py', 'training/matched_cost_schema.py',
-           'training/matched_cost_decompose.py', 'training/native_provider.py')
+           'training/matched_cost_decompose.py', 'training/matched_cost_work_audit.py', 'training/native_provider.py')
 
 
 def load_plan(path):
@@ -224,6 +224,65 @@ def run(plan_path, out_dir, smoke=False, scratch=None, counter=None):
     return written
 
 
+# --------------------------------------------------------------------------------------------- work mapping
+# The counter adapter of design 5.2 (P1), audited by matched_cost_work_audit (G-WORK): engine `Work` deltas and native
+# provider counters of one call -> the call's work in 5.2 units. One history visit is one (hidden history, public node)
+# per traversal; components:
+#   optimization              prefix backups of the outer seat updates (`histories`; `continuation_histories` is a
+#                             fixed-profile boundary's, zero with the nested boundary)
+#   boundary                  the boundary request of every seat update: one visit per hidden history of each
+#                             requested public boundary state (`boundary_histories`; the S0 driver counts it since
+#                             #108 c8163f2)
+#   certification_evaluation  exact checks of the reconstructed candidates (`provisional_histories`: both seats'
+#                             typed best responses over the continuation forest)
+#   correction                corrective nested solves after rejected candidates, with their in-solve checks
+#                             (`nested_histories`)
+#   commitment                the S5b commitment bound the pinned engine computes after every seat update for every
+#                             requested state (`commitments=True`, as the S0 configuration): one typed best response
+#                             over the continuation forest. The engine counts it in no Work field; with exactly one
+#                             candidate check (two such passes) per request it is provisional_histories / 2.
+# Not charged: setup (forest discovery and materialization, `setup_histories`, reported under not_charged).
+# `provisional_wasted` is a subset of `provisional_histories` and is never added.
+HISTORY_COMPONENTS = ('optimization', 'boundary', 'certification_evaluation', 'correction', 'commitment')
+ENGINE_COUNTERS = ('histories', 'continuation_histories', 'boundary_histories', 'provisional_histories',
+                   'provisional_evaluations', 'nested_histories', 'rows_updated', 'nested_rows_updated',
+                   'boundary_requests', 'neural_candidates', 'neural_accepted')
+NATIVE_COUNTERS = ('total_ns', 'inference_ns', 'states_evaluated', 'calls')
+
+
+def adaptive_config(conf):
+    """The H1 search configuration: the S0 driver's (fixed S4 rule 0, native neural candidate first, forget)."""
+    return dict(rule=0, low=conf['check'], check=conf['check'], tolerance=conf['tau'], commitments=True, neural=True,
+                forget=True)
+
+
+def work_units(before, after, nat_before, nat_after):
+    """(work, wall shares, native deltas) of one call from engine Work dicts and native provider counters taken
+    before and after it. Refuses (InvalidReport) when the call does not have the H1 structure the mapping relies on:
+    one candidate check per boundary request and no other provisional evaluation."""
+    d = {k: int(after[k] - before[k]) for k in ENGINE_COUNTERS}
+    n = {k: int(nat_after[k] - nat_before[k]) for k in NATIVE_COUNTERS}
+    requests = d['boundary_requests']
+    if not d['provisional_evaluations'] == d['neural_candidates'] == requests or d['provisional_histories'] % 2:
+        raise driver.InvalidReport(f'work mapping: {requests} boundary requests, {d["neural_candidates"]} candidates, '
+                                   f'{d["provisional_evaluations"]} provisional evaluations; the H1 mapping needs one '
+                                   'candidate check per request')
+    work = dict(optimization=d['histories'] + d['continuation_histories'], boundary=d['boundary_histories'],
+                certification_evaluation=d['provisional_histories'], correction=d['nested_histories'],
+                commitment=d['provisional_histories']//2, network_evaluations=n['states_evaluated'],
+                rows_updated=d['rows_updated'] + d['nested_rows_updated'], public_expansions=requests,
+                interventions=d['neural_candidates'] - d['neural_accepted'], accepted=d['neural_accepted'])
+    shares = {'optimization': work['optimization'] + work['boundary'],
+              'certification.evaluation': work['certification_evaluation'], 'correction': work['correction'],
+              'other': work['commitment']}
+    return work, shares, n
+
+
+def history_visits(work):
+    """history_visits of design 5.2: the total and its components (every component exactly once)."""
+    return dict(total=sum(work[k] for k in HISTORY_COMPONENTS), **{k: work[k] for k in HISTORY_COMPONENTS})
+
+
 # --------------------------------------------------------------------------------------------- worker process
 def dense_macs(weights):
     return int(sum(weights[f'{k}.weight'].shape[0]*weights[f'{k}.weight'].shape[1]
@@ -260,10 +319,8 @@ def worker(spec_path, out_path):
     del weights          # `frozen` stays alive: it was allocated before B0, so freeing it would offset the count
     direct = direct_policy(net, module, game)                     # F2 covariate, not charged
     net.reset_counters()
-    adaptive = dict(rule=0, low=conf['check'], check=conf['check'], tolerance=conf['tau'], commitments=True,
-                    neural=True, forget=True)
     search = module.Search(game, 'materialized', conf['horizon'], 'nested', nested_iterations=conf['iterations'],
-                           adaptive=adaptive)
+                           adaptive=adaptive_config(conf))
     search.set_native_neural(net)
     setup_ns = time.perf_counter_ns() - t0
     setup_histories = int(search.work()['setup_histories'])
@@ -284,22 +341,12 @@ def worker(spec_path, out_path):
         c = time.perf_counter_ns()
         call.memory = meter.end(start)
         w, nat = search.work(), net.counters()
-        d = {k: int(w[k] - before[k]) for k in ('histories', 'nested_histories', 'provisional_histories',
-                                                  'continuation_histories', 'rows_updated', 'nested_rows_updated',
-                                                  'boundary_requests', 'neural_candidates', 'neural_accepted')}
-        n = {k: int(nat[k] - nat_before[k]) for k in ('total_ns', 'inference_ns', 'states_evaluated', 'calls')}
+        work, shares, n = work_units(before, w, nat_before, nat)
         before, nat_before = w, nat
         call.charge('inference', min(n['total_ns'], b - a))
-        call.split_by_work(max(b - a - n['total_ns'], 0),
-                           {'optimization': d['histories'] + d['continuation_histories'],
-                            'certification.evaluation': d['provisional_histories'],
-                            'correction': d['nested_histories']})
+        call.split_by_work(max(b - a - n['total_ns'], 0), shares)
         call.charge('stitching', c - b)
-        call.work = dict(optimization=d['histories'] + d['continuation_histories'],
-                         certification_evaluation=d['provisional_histories'], correction=d['nested_histories'],
-                         network_evaluations=n['states_evaluated'], rows_updated=d['rows_updated']
-                         + d['nested_rows_updated'], public_expansions=d['boundary_requests'],
-                         interventions=d['neural_candidates'] - d['neural_accepted'], accepted=d['neural_accepted'])
+        call.work = work
         call.close(c - a)
         lifetime.add(call, meter.live())
         s0 = time.perf_counter_ns()
@@ -329,9 +376,7 @@ def record(spec, plan, game, units, per_milli, budget, lifetime, profile, fit, e
     persistent = memory['strategic'] + memory['continuation_average'] + memory['blueprint'] + memory['replay_log']
     certifiable = (not spec['smoke'] and budget['certifiable'] and counted
                    and all(v['status'] in ('pass', 'not-applicable') for v in gates.values()))
-    hist = dict(total=work['optimization'] + work['certification_evaluation'] + work['correction'],
-                optimization=work['optimization'], certification_evaluation=work['certification_evaluation'],
-                correction=work['correction'])
+    hist = history_visits(work)
     network = spec['network']
     return dict(
         schema='negamix.matched-cost/point/1', run_id=driver.identifier(plan), hypothesis='H1', game=RECORD_GAME[game],

@@ -88,6 +88,14 @@ class SmokeRun(unittest.TestCase):
             self.assertEqual(r['budget']['source'], 'smoke_override')
             self.assertGreater(r['cost']['work']['network_evaluations'], 0)
 
+    def test_history_visits_are_the_audited_components(self):
+        for r in self.records:
+            hv = r['cost']['work']['history_visits']
+            self.assertEqual(set(hv), {'total', *h1.HISTORY_COMPONENTS})
+            self.assertEqual(hv['total'], sum(hv[k] for k in h1.HISTORY_COMPONENTS))
+            self.assertGreater(hv['boundary'], 0)
+            self.assertEqual(2*hv['commitment'], hv['certification_evaluation'])
+
     def test_frozen_direct_policy_and_signed_delta_search(self):
         for r in self.records:
             d = r['deployed']

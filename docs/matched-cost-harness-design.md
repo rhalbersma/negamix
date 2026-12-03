@@ -215,7 +215,7 @@ Work is a **vector**, never a weighted sum:
 
 | Unit | Definition (both engines) | Depth-first source | Best-first source |
 | --- | --- | --- | --- |
-| `history_visits.total` | one visit = one (hidden history, public node) touched by any charged traversal: forward, backward, check or regeneration. Setup excluded. | `histories + nested_histories + provisional_histories + continuation_histories` (+ decision invocations), minus setup visits, which are split out | `history_visits` + `expansion_visits` (audited: no double count) |
+| `history_visits.total` | one visit = one (hidden history, public node) touched by any charged traversal: forward, backward, check or regeneration. Setup excluded. | `histories + continuation_histories + boundary_histories + provisional_histories + nested_histories`, plus the S5b commitment passes the engine counts in no field (`provisional_histories / 2` in the H1 configuration) (+ decision invocations), minus setup visits, which are split out | `history_visits` + `expansion_visits` (audited: no double count) |
 | `history_visits.<component>` | the same, split by the components of 5.1 | engine `Work` fields | `work` dict fields |
 | `network_evaluations` | one forward at one public state with one pair of range vectors (both seats' outputs) | `nnue_evaluations` (`states_evaluated`) | `inference_queries` |
 | `accumulator_row_updates` | feature rows added or removed incrementally | `NativeNNUE` counters | `LeducNNUE` cache-miss accumulator deltas (P4 adds the counter) |
@@ -224,6 +224,8 @@ Work is a **vector**, never a weighted sum:
 | `public_expansions`, `resolves`, `interventions` | as named | driver counters | `expansion`, `resolves`; interventions = 0 by construction |
 
 **Audit.** The counter mapping is verified on small cases by brute force: count visits with an instrumented reference traversal on KP3, LP3 round and S(4). Disagreement beyond the documented setup convention fails G-WORK.
+
+*Implemented (P1):* `training/matched_cost_work_audit.py` writes `results/matched-cost/evidence/work-audit.json`. A Python traversal of the game's own rules (`negamix_rules`) counts the prefix forest, each boundary state's hidden histories and continuation forest, and the rows and public states on either side of the cut. The logged search events (rounds, evaluations with their kind and iterations, neural candidates) then fix how many traversals of which forest the configuration performs. The H1 adapter (`matched_cost_h1.work_units`) must equal that count exactly on every row, for every 5.2 unit the depth-first engine reports. Six deliberately wrong mappings must each fail, among them the one at 581228b. Cases: KP3 (H1 configuration, tau 2e-4; also tau 3e-2 and procedural), KP13 and LP3 round; S(4) checks the C5 public-node counter (1,680 / 511 / 9). Convention: one visit per (hidden history, public node) per traversal. A materialized forward and backward sweep is one traversal, so the units are topology independent. The boundary request is one pass over the boundary histories per seat update. Setup is split out: the engine's `setup_histories` omits the continuation forests' materialization walks (48 visits on KP3), which is the documented setup convention. The audit found that the adapter at 581228b omitted two categories: `boundary_histories`, and the commitment passes (one typed best response per request per seat update, run because `commitments=True` as in S0, and counted by no engine field). Both are now components of `history_visits`. G-WORK passes only on evidence that matches the current mapping's source fingerprint.
 
 ### 5.3 Certification lifecycle accounting
 
@@ -603,7 +605,8 @@ The total is about **22–26 engineer-days** without P9. The KP3/KP13 H1 path (P
 | Checkpoint loading | `training/matched_cost_ladder.py` | read-only: certified lane (resume archive member, SHA-256 equal to the certificate's), #104 packs (archive SHA-256 pinned, restored by the controller's own reader), export by the controller's code, chart identity, parity, units |
 | P5 runner (KP3/KP13) | `training/matched_cost_h1.py` | `kp_plan` (certified E lane against #104 width-ladder E packs) and `run`; one subprocess per (network, seed) under the counter; one record per trajectory row, paired with the cumulative (L3) cost |
 | P10 report | `training/matched_cost_report.py` | Pareto sets per axis (wall, history visits, memory with and without the network), matched targets with censoring, seed-paired view; no verdict unless every record is certifiable |
-| Tests | `training/test_matched_cost.py`, `training/test_native_provider.py` | smoke only. The controller-route test needs `NEGAMIX_CONTROLLER`. |
+| P1 work adapter and audit | `training/matched_cost_h1.py` (`work_units`, `history_visits`), `training/matched_cost_work_audit.py`, `results/matched-cost/evidence/work-audit.json` | G-WORK passes: exact agreement on KP3, KP13, LP3 round and S(4); every negative control detected (5.2 *Audit*) |
+| Tests | `training/test_matched_cost.py`, `training/test_matched_cost_work_audit.py`, `training/test_native_provider.py` | smoke only. The controller-route test needs `NEGAMIX_CONTROLLER`. |
 
 **What the evidence shows today** (controller e576350, read-only; not experiments).
 - **KP3 and KP13 networks.** The certified E lane is **128/32** for both games, so it is the small, certified H1 network. #104's **256/64** E packs are the exploratory comparator.
@@ -612,7 +615,6 @@ The total is about **22–26 engineer-days** without P9. The KP3/KP13 H1 path (P
 
 **Remaining blockers for H1 activation:**
 - **G-S0(KP3/KP13):** S0 certification, Codex's to run.
-- **G-WORK:** the P1 counter-mapping audit (brute-force visit counts) is not implemented; the gate fails until its evidence exists.
 - **G-TIME:** a pinned single-CPU host with one thread per library and load ≤ 1.5. This is checked per sample at run time.
 - **Budget:** a PLAN-declared `decision_budget` with real values is needed for certifiable records.
 
