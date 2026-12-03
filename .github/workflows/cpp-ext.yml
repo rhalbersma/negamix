@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: BSL-1.0
+# Engine extension (cpp-ext: LP13 and Mia rules) built against the pinned core headers in cpp/; separate from the
+# core workflow (cpp.yml), whose jobs and triggers are unchanged.
+name: cpp-ext
+
+on:
+  push:
+    paths: ['cpp-ext/**', 'cpp/include/**', 'training/test_ext_games.py', 'training/test_mia_turn.py',
+            'training/mia_parity.py', '.github/workflows/cpp-ext.yml']
+  pull_request:
+    paths: ['cpp-ext/**', 'cpp/include/**', 'training/test_ext_games.py', 'training/test_mia_turn.py',
+            'training/mia_parity.py', '.github/workflows/cpp-ext.yml']
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            cpp
+            cpp-ext
+            training
+          sparse-checkout-cone-mode: true
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          python3 -m pip install --user pybind11 numpy
+      - name: Configure
+        run: cmake -S cpp-ext -B cpp-ext/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE=$(which python3)
+      - name: Build
+        run: cmake --build cpp-ext/build -j2
+      - name: C++ tests
+        run: ctest --test-dir cpp-ext/build --output-on-failure
+      - name: Python parity tests (controller checks skip without a controller checkout)
+        working-directory: training
+        run: python3 -m unittest test_ext_games test_mia_turn
