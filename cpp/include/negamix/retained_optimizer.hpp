@@ -237,6 +237,41 @@ void advance_safeguarded_retained(Backend& backend, const RetainedView& v, std::
     }
 }
 
+// Transaction snapshot for speculative rounds: the four strategic arrays (the regret array holds
+// R~, so retained negatives are captured), the guard budget and its clocks. Restoring leaves no
+// trace of a rejected round. The footprint equals the control's snapshot: the signed regret
+// replaces the clipped one rather than being stored beside it.
+class RetainedSnapshot {
+public:
+    void capture(const RetainedView& v, const PredictionBudget& budget) {
+        const std::size_t n = v.state.rows * v.state.width;
+        data_.resize(4 * n);
+        std::copy_n(v.state.current, n, data_.data());
+        std::copy_n(v.state.regret, n, data_.data() + n);
+        std::copy_n(v.state.average, n, data_.data() + 2 * n);
+        std::copy_n(v.state.innovation, n, data_.data() + 3 * n);
+        budget_ = budget;
+        nu_ = v.retention.nu;
+    }
+
+    void restore(const RetainedView& v, PredictionBudget& budget) const {
+        const std::size_t n = v.state.rows * v.state.width;
+        if (data_.size() != 4 * n || nu_ != v.retention.nu) throw std::invalid_argument("snapshot does not match state");
+        std::copy_n(data_.data(), n, v.state.current);
+        std::copy_n(data_.data() + n, n, v.state.regret);
+        std::copy_n(data_.data() + 2 * n, n, v.state.average);
+        std::copy_n(data_.data() + 3 * n, n, v.state.innovation);
+        budget = budget_;
+    }
+
+    std::size_t bytes() const noexcept { return data_.capacity() * sizeof(double) + sizeof(PredictionBudget); }
+
+private:
+    std::vector<double> data_;
+    PredictionBudget budget_;
+    double nu_ = 1.;
+};
+
 // Diagnostics of the retained state (no effect on play): how much negative history is carried.
 struct RetainedCensus {
     std::size_t negative = 0;      // legal coordinates with R~ < 0

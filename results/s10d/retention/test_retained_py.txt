@@ -21,12 +21,83 @@ mia bh     nu=1.0 300 steps: EXACT drops 202117 resets 183608 carried 5498817 mi
 mia bh     nu=0.5 300 steps: EXACT drops 202117 resets 183608 carried 5498817 min -3.78 choices [0, 18300, 0]
 ok
 sign-of-zero differences: 0 []
+test_lp13_checkpoint_and_rollback (test_retained.RetainedTransactions.test_lp13_checkpoint_and_rollback) ... lp13 checkpoint lp13 cfr+ nu=1.0     50+50 rounds: EXACT, 16 speculative rounds rejected, 4850 negatives saved
+lp13 checkpoint lp13 cfr+ nu=0.5     50+50 rounds: EXACT, 16 speculative rounds rejected, 4850 negatives saved
+lp13 checkpoint lp13 pdcfr+ nu=1.0   50+50 rounds: EXACT, 16 speculative rounds rejected, 4431 negatives saved
+lp13 checkpoint lp13 pdcfr+ nu=0.5   50+50 rounds: EXACT, 16 speculative rounds rejected, 4431 negatives saved
+ok
+test_mia_checkpoint_and_rollback (test_retained.RetainedTransactions.test_mia_checkpoint_and_rollback) ... mia checkpoint mia cfr+ nu=1.0      100+100 steps: EXACT, 33 speculative steps rejected, 18090 negatives saved
+mia checkpoint mia cfr+ nu=0.5      100+100 steps: EXACT, 33 speculative steps rejected, 18090 negatives saved
+mia checkpoint mia pdcfr+ nu=1.0    100+100 steps: EXACT, 33 speculative steps rejected, 18466 negatives saved
+mia checkpoint mia pdcfr+ nu=0.5    100+100 steps: EXACT, 33 speculative steps rejected, 18466 negatives saved
+mia checkpoint mia b nu=1.0         100+100 steps: EXACT, 33 speculative steps rejected, 18466 negatives saved
+mia checkpoint mia b nu=0.5         100+100 steps: EXACT, 33 speculative steps rejected, 18466 negatives saved
+mia checkpoint mia bh nu=1.0        100+100 steps: EXACT, 33 speculative steps rejected, 18496 negatives saved
+mia checkpoint mia bh nu=0.5        100+100 steps: EXACT, 33 speculative steps rejected, 18496 negatives saved
+ok
+test_native_checkpoint (test_retained.RetainedTransactions.test_native_checkpoint) ... checkpoint pennies cfr+ nu=1.0          1+299 rounds: EXACT, 2 negatives saved
+checkpoint pennies cfr+ nu=0.5          1+299 rounds: EXACT, 2 negatives saved
+checkpoint pennies pdcfr+ nu=1.0        1+299 rounds: EXACT, 2 negatives saved
+checkpoint pennies pdcfr+ nu=0.5        1+299 rounds: EXACT, 2 negatives saved
+checkpoint pennies b-pdcfr+ nu=1.0      1+299 rounds: EXACT, 2 negatives saved
+checkpoint pennies b-pdcfr+ nu=0.5      1+299 rounds: EXACT, 2 negatives saved
+checkpoint pennies bh-pdcfr+ nu=1.0     1+299 rounds: EXACT, 2 negatives saved
+checkpoint pennies bh-pdcfr+ nu=0.5     1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps cfr+ nu=1.0              1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps cfr+ nu=0.5              1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps pdcfr+ nu=1.0            1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps pdcfr+ nu=0.5            1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps b-pdcfr+ nu=1.0          1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps b-pdcfr+ nu=0.5          1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps bh-pdcfr+ nu=1.0         1+299 rounds: EXACT, 2 negatives saved
+checkpoint rps bh-pdcfr+ nu=0.5         1+299 rounds: EXACT, 2 negatives saved
+checkpoint perturbed cfr+ nu=1.0        1+299 rounds: EXACT, 3 negatives saved
+checkpoint perturbed cfr+ nu=0.5        1+299 rounds: EXACT, 3 negatives saved
+checkpoint perturbed pdcfr+ nu=1.0      1+299 rounds: EXACT, 3 negatives saved
+checkpoint perturbed pdcfr+ nu=0.5      1+299 rounds: EXACT, 3 negatives saved
+checkpoint perturbed b-pdcfr+ nu=1.0    1+299 rounds: EXACT, 3 negatives saved
+checkpoint perturbed b-pdcfr+ nu=0.5    1+299 rounds: EXACT, 3 negatives saved
+checkpoint perturbed bh-pdcfr+ nu=1.0   1+299 rounds: EXACT, 3 negatives saved
+checkpoint perturbed bh-pdcfr+ nu=0.5   1+299 rounds: EXACT, 3 negatives saved
+checkpoint kuhn cfr+ nu=1.0             150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn cfr+ nu=0.5             150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn pdcfr+ nu=1.0           150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn pdcfr+ nu=0.5           150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn b-pdcfr+ nu=1.0         150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn b-pdcfr+ nu=0.5         150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn bh-pdcfr+ nu=1.0        150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn bh-pdcfr+ nu=0.5        150+150 rounds: EXACT, 7 negatives saved
+checkpoint kuhn13 cfr+ nu=1.0           60+60 rounds: EXACT, 35 negatives saved
+checkpoint kuhn13 cfr+ nu=0.5           60+60 rounds: EXACT, 35 negatives saved
+checkpoint kuhn13 pdcfr+ nu=1.0         60+60 rounds: EXACT, 35 negatives saved
+checkpoint kuhn13 pdcfr+ nu=0.5         60+60 rounds: EXACT, 35 negatives saved
+checkpoint kuhn13 b-pdcfr+ nu=1.0       60+60 rounds: EXACT, 35 negatives saved
+checkpoint kuhn13 b-pdcfr+ nu=0.5       60+60 rounds: EXACT, 35 negatives saved
+checkpoint kuhn13 bh-pdcfr+ nu=1.0      60+60 rounds: EXACT, 35 negatives saved
+checkpoint kuhn13 bh-pdcfr+ nu=0.5      60+60 rounds: EXACT, 35 negatives saved
+checkpoint leduc cfr+ nu=1.0            60+60 rounds: EXACT, 266 negatives saved
+checkpoint leduc cfr+ nu=0.5            60+60 rounds: EXACT, 266 negatives saved
+checkpoint leduc pdcfr+ nu=1.0          60+60 rounds: EXACT, 260 negatives saved
+checkpoint leduc pdcfr+ nu=0.5          60+60 rounds: EXACT, 260 negatives saved
+checkpoint leduc b-pdcfr+ nu=1.0        60+60 rounds: EXACT, 260 negatives saved
+checkpoint leduc b-pdcfr+ nu=0.5        60+60 rounds: EXACT, 260 negatives saved
+checkpoint leduc bh-pdcfr+ nu=1.0       60+60 rounds: EXACT, 255 negatives saved
+checkpoint leduc bh-pdcfr+ nu=0.5       60+60 rounds: EXACT, 255 negatives saved
+checkpoint ld6 cfr+ nu=1.0              6+6 rounds: EXACT, 836 negatives saved
+checkpoint ld6 cfr+ nu=0.5              6+6 rounds: EXACT, 836 negatives saved
+checkpoint ld6 pdcfr+ nu=1.0            6+6 rounds: EXACT, 849 negatives saved
+checkpoint ld6 pdcfr+ nu=0.5            6+6 rounds: EXACT, 849 negatives saved
+checkpoint ld6 b-pdcfr+ nu=1.0          6+6 rounds: EXACT, 849 negatives saved
+checkpoint ld6 b-pdcfr+ nu=0.5          6+6 rounds: EXACT, 849 negatives saved
+checkpoint ld6 bh-pdcfr+ nu=1.0         6+6 rounds: EXACT, 785 negatives saved
+checkpoint ld6 bh-pdcfr+ nu=0.5         6+6 rounds: EXACT, 785 negatives saved
+ok
 
 ----------------------------------------------------------------------
-Ran 2 tests in 45.575s
+Ran 5 tests in 83.892s
 
 OK
 
-real	0m46.119s
-user	0m44.839s
-sys	0m0.956s
+real	1m24.620s
+user	1m23.646s
+sys	0m0.402s

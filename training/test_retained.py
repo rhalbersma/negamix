@@ -188,5 +188,248 @@ class RetainedParity(unittest.TestCase):
         print(f'sign-of-zero differences: {len(SIGNED_ZEROS)} {SIGNED_ZEROS[:5]}')
 
 
+# Transactions and checkpoints (milestone 3).
+
+TRANSACTION_SCHEDULES = ('cfr+', 'pdcfr+', 'b-pdcfr+', 'bh-pdcfr+')
+# (rounds before the checkpoint, rounds after). Negative regret is transient in the matrix games,
+# so they checkpoint early, while retained negatives are present.
+CHECKPOINT_ROUNDS = dict(pennies=(1, 299), rps=(1, 299), perturbed=(1, 299), kuhn=(150, 150), kuhn13=(60, 60),
+                         leduc=(60, 60), ld6=(6, 6))
+
+
+def native_state(game):
+    """Uniform start; matrix games start from a fixed random policy, since uniform is (near) their
+    equilibrium and would leave nothing negative to retain."""
+    info = game.info()
+    shape = len(info['counts']), info['width']
+    scores = np.random.default_rng(7).random(shape) if game.name in ('pennies', 'rps', 'perturbed') else np.zeros(shape)
+    return (game.policy(scores), *(np.zeros(shape) for _ in range(3)))
+
+
+def same_state(expected, actual, where, retained=(False, False)):
+    """Compare four arrays; slot 1 is clipped first on the sides flagged as retained."""
+    labels = ('policy', 'regret', 'average', 'innovation')
+    for slot, (x, y) in enumerate(zip(expected, actual, strict=True)):
+        if slot == 1:
+            x = clipped(x) if retained[0] else x
+            y = clipped(y) if retained[1] else y
+        same(x, y, f'{where} {labels[slot]}')
+
+
+class NativeRun:
+    """One native strategic state advanced through the control (A) or the retained (C) entry point."""
+
+    def __init__(self, name, schedule, nu=None, state=None, budget=None):
+        self.game = native.Game(name, 'procedural' if name == 'ld6' else 'materialized')
+        self.schedule, self.nu = schedule, nu
+        self.state = state if state is not None else native_state(self.game)
+        self.guarded = schedule.startswith('b')
+        self.budget = budget if budget is not None else (native.PredictionBudget() if self.guarded else None)
+        self.rounds = 0 if budget is None else budget.snapshot()[1]
+
+    def advance(self, rounds, start=None):
+        start = self.rounds if start is None else start
+        if self.guarded:
+            if self.nu is None:
+                self.game.advance_guarded(*self.state, rounds, self.budget, self.schedule)
+            else:
+                self.game.advance_guarded_retained(*self.state, rounds, self.budget, self.schedule, self.nu)
+        elif self.nu is None:
+            self.game.advance(*self.state, start, start+rounds, self.schedule)
+        else:
+            self.game.advance_retained(*self.state, start, start+rounds, self.schedule, 0, 0, self.nu)
+        self.rounds = start + rounds
+
+    def snapshot(self):
+        return self.budget.snapshot() if self.budget is not None else None
+
+
+def restore_budget(meta_budget):
+    return native.PredictionBudget.restore(*meta_budget) if meta_budget is not None else None
+
+
+@unittest.skipIf(native is None, 'build the native backend first')
+class RetainedTransactions(unittest.TestCase):
+    def test_native_checkpoint(self):
+        from tempfile import TemporaryDirectory
+        from retained_checkpoint import load, save
+        for name in native.games:
+            half, rest = CHECKPOINT_ROUNDS[name]
+            for schedule in TRANSACTION_SCHEDULES:
+                for nu in NUS:
+                    with self.subTest(game=name, schedule=schedule, nu=nu), TemporaryDirectory() as tmp:
+                        where = f'{name} {schedule} nu={nu}'
+                        control, retained = NativeRun(name, schedule), NativeRun(name, schedule, nu)
+                        control.advance(half+rest)
+                        retained.advance(half+rest)
+                        same_state(control.state, retained.state, where, (False, True))
+                        self.assertEqual(control.snapshot(), retained.snapshot())
+                        # Retained save mid-run, restore into a fresh engine, continue.
+                        first = NativeRun(name, schedule, nu)
+                        first.advance(half)
+                        negatives = int(np.sum(first.state[1] < 0.))
+                        path = f'{tmp}/retained.npz'
+                        save(path, first.state, nu=nu, schedule=schedule, rounds=half, budget=first.snapshot())
+                        state, meta = load(path, nu=nu, schedule=schedule)
+                        same_state(first.state, state, f'{where} round trip')  # signed regret included
+                        resumed = NativeRun(name, schedule, nu, state, restore_budget(meta['budget']))
+                        resumed.advance(rest, start=meta['rounds'])
+                        same_state(retained.state, resumed.state, f'{where} resumed')
+                        self.assertEqual(retained.snapshot(), resumed.snapshot())
+                        with np.load(path) as data:  # control readers cannot pick up R~ as Q
+                            self.assertRaises(KeyError, data.__getitem__, 'regret')
+                            self.assertRaises(KeyError, data.__getitem__, 'arr_1')
+                        with self.assertRaises(ValueError):
+                            load(path, nu=1.5-nu)
+                        # Old-format control checkpoint (np.savez(*state, budget...)) still loads in A.
+                        old = NativeRun(name, schedule)
+                        old.advance(half)
+                        path_a = f'{tmp}/control.npz'
+                        b = old.snapshot() or (0., half, half, [0, 0, 0], 0)
+                        np.savez(path_a, *old.state, account=b[0], rt=b[1], at=b[2], accepted=b[3], mode=b[4])
+                        with np.load(path_a) as data:
+                            state_a = tuple(np.array(data[f'arr_{i}']) for i in range(4))
+                            budget_a = (native.PredictionBudget.restore(data['account'].item(), data['rt'].item(),
+                                                                        data['at'].item(), data['accepted'].tolist(),
+                                                                        data['mode'].item())
+                                        if old.guarded else None)
+                        again = NativeRun(name, schedule, None, state_a, budget_a)
+                        again.advance(rest, start=half)
+                        same_state(control.state, again.state, f'{where} control resumed')
+                        # A -> C: rejected by default, converted R~ := Q on request.
+                        with self.assertRaises(ValueError):
+                            load(path_a, nu=nu)
+                        state_c, meta_c = load(path_a, nu=nu, convert_clipped=True)
+                        self.assertFalse(np.any(state_c[1] < 0.))  # negative history is lost
+                        converted = NativeRun(name, schedule, nu, state_c, budget_a and restore_budget(
+                            [meta_c['account'], meta_c['rt'], meta_c['at'], meta_c['accepted'], meta_c['mode']]))
+                        converted.advance(rest, start=half)
+                        same_state(control.state, converted.state, f'{where} converted', (False, True))
+                        self.assertEqual(control.snapshot(), converted.snapshot())
+                        self.assertGreater(negatives, 0)
+                        print(f'checkpoint {where:28} {half}+{rest} rounds: EXACT, {negatives} negatives saved')
+
+    def test_mia_checkpoint_and_rollback(self):
+        import copy
+        from tempfile import TemporaryDirectory
+        import mia_native
+        from mia_autonomous import Learner
+        from retained_checkpoint import load_mia, save_mia
+        steps = ROUNDS['mia'] // 3
+        for mode in ('cfr+', 'pdcfr+', 'b', 'bh'):
+            for nu in NUS:
+                with self.subTest(mode=mode, nu=nu), TemporaryDirectory() as tmp:
+                    where = f'mia {mode} nu={nu}'
+                    a = Learner(mode, 'depth-first', kernel=mia_native.advance)
+                    c = Learner(mode, 'depth-first', kernel=mia_kernel(nu))
+                    for end in range(1, 2*steps+1):
+                        a.step(end)
+                        c.step(end)
+                    # Retained round trip.
+                    first = Learner(mode, 'depth-first', kernel=mia_kernel(nu))
+                    rejected = 0
+                    for end in range(1, steps+1):
+                        if end % 3 == 0:  # speculate one step, reject, restore
+                            saved = copy.deepcopy({k: v for k, v in vars(first).items() if k != 'kernel'})
+                            first.step(end)
+                            vars(first).update(saved)
+                            rejected += 1
+                        first.step(end)
+                    negatives = sum(int(np.sum(t[s] < 0.)) for t in first.tables.values() for s in (2, 3))
+                    path = f'{tmp}/retained.npz'
+                    save_mia(first, path, nu)
+                    with self.assertRaises(ValueError):  # the control loader refuses a retained file
+                        mia_native.load(path)
+                    resumed = load_mia(path, nu, mia_kernel(nu))
+                    for end in range(steps+1, 2*steps+1):
+                        resumed.step(end)
+                    for key in c.turns:
+                        for slot in range(6):
+                            same(c.tables[key][slot], resumed.tables[key][slot], f'{where} resumed {key} {slot}')
+                    compare_mia(a, resumed, f'{where} resumed')
+                    # Old-format control checkpoint loads in A unchanged; into C only by conversion.
+                    old = Learner(mode, 'depth-first', kernel=mia_native.advance)
+                    for end in range(1, steps+1):
+                        old.step(end)
+                    path_a = f'{tmp}/control.npz'
+                    mia_native.save(old, path_a)
+                    again = mia_native.load(path_a)
+                    for end in range(steps+1, 2*steps+1):
+                        again.step(end)
+                    for key in a.turns:
+                        for slot in range(6):
+                            same(a.tables[key][slot], again.tables[key][slot], f'{where} control resumed {key}')
+                    with self.assertRaises(ValueError):
+                        load_mia(path_a, nu, mia_kernel(nu))
+                    converted = load_mia(path_a, nu, mia_kernel(nu), convert_clipped=True)
+                    for end in range(steps+1, 2*steps+1):
+                        converted.step(end)
+                    compare_mia(a, converted, f'{where} converted')
+                    print(f'mia checkpoint {where:20} {steps}+{steps} steps: EXACT, {rejected} speculative steps '
+                          f'rejected, {negatives} negatives saved')
+
+    def test_lp13_checkpoint_and_rollback(self):
+        from tempfile import TemporaryDirectory
+        from four_quadrant_cfr import initial, materialized
+        from generic_neural_tree import evaluate, forward, policy, realization
+        from retained_checkpoint import load, save
+        game = materialized('lp13')
+        tree = game.data
+        counts = np.ascontiguousarray(game.counts, dtype=np.int64)
+        seats = np.ascontiguousarray(game.seats, dtype=np.int64)
+        half = ROUNDS['lp13'] // 4
+
+        def step(state, t, schedule, nu):
+            for seat in (0, 1):
+                reach = forward(state[0], tree)
+                q, _ = evaluate(state[0], reach, tree, seat)
+                weighted = realization(state[0], reach, tree)
+                if nu is None:
+                    native.retained.control_apply_seat(*state, q, weighted, counts, seats, seat, schedule, t, t)
+                else:
+                    native.retained.apply_seat(*state, q, weighted, counts, seats, seat, schedule, t, t, nu)
+
+        for schedule in ('cfr+', 'pdcfr+'):
+            for nu in NUS:
+                with self.subTest(schedule=schedule, nu=nu), TemporaryDirectory() as tmp:
+                    where = f'lp13 {schedule} nu={nu}'
+                    a, c, d = (initial(counts, tree[-1]) for _ in range(3))
+                    rejected = 0
+                    for t in range(1, half+1):
+                        if t % 3 == 0:  # speculate on a perturbed proposal, reject, restore
+                            saved = tuple(x.copy() for x in d)
+                            d[0][:] = policy(np.random.default_rng(t).random(d[0].shape), counts)
+                            step(d, t, schedule, nu)
+                            for x, y in zip(d, saved, strict=True):
+                                x[:] = y
+                            rejected += 1
+                        step(a, t, schedule, None)
+                        step(c, t, schedule, nu)
+                        step(d, t, schedule, nu)
+                        same_state(c, d, f'{where} rollback t={t}')
+                    negatives = int(np.sum(c[1] < 0.))
+                    self.assertGreater(negatives, 0)
+                    path = f'{tmp}/retained.npz'
+                    save(path, c, nu=nu, schedule=schedule, rounds=half)
+                    state, meta = load(path, nu=nu, schedule=schedule)
+                    # The control's four_quadrant_cfr.save layout: rejected, or converted R~ := Q.
+                    path_a = f'{tmp}/control.npz'
+                    np.savez(path_a, iteration=half, method=schedule, current=a[0], regret=a[1], average=a[2],
+                             innovation=a[3])
+                    with self.assertRaises(ValueError):
+                        load(path_a, nu=nu)
+                    converted, _ = load(path_a, nu=nu, convert_clipped=True)
+                    for t in range(half+1, 2*half+1):
+                        step(a, t, schedule, None)
+                        step(c, t, schedule, nu)
+                        step(state, t, schedule, nu)
+                        step(converted, t, schedule, nu)
+                    same_state(c, state, f'{where} resumed')
+                    same_state(a, state, f'{where} resumed vs control', (False, True))
+                    same_state(a, converted, f'{where} converted vs control', (False, True))
+                    print(f'lp13 checkpoint {where:20} {half}+{half} rounds: EXACT, {rejected} speculative rounds '
+                          f'rejected, {negatives} negatives saved')
+
+
 if __name__ == '__main__':
     unittest.main()

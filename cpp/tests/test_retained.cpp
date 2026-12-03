@@ -190,6 +190,74 @@ void guarded(Backend& control, Backend& retained, bool half_first, double nu, in
     guard_monotone += bc.accepted[2];
 }
 
+// Transactional rollback (cf. C5 F103, without pruning). Three runs: the control A, the retained
+// run C that every third round snapshots, speculates one round on a perturbed proposal, rejects it
+// and restores, and the retained run C' that never speculates. After every committed round C must
+// equal C' bitwise (signed regret and budget included) and A in the positive part.
+template <class Backend>
+void rollback(Backend& control, Backend& retained, Backend& plain, bool guard, bool half_first, bool cfr_plus,
+              double nu, int rounds, std::string_view label) {
+    const auto& game = control.game();
+    const auto w = static_cast<std::size_t>(game.width());
+    const std::size_t n = game.rows() * w;
+    auto a = StrategicTable::uniform(game.counts(), w), c = StrategicTable::uniform(game.counts(), w),
+         d = StrategicTable::uniform(game.counts(), w);
+    const RetainedView v{c.view(), {nu}}, u{d.view(), {nu}};
+    PredictionBudget ba, bc, bd;
+    PredictionScratch sa;
+    RetainedPredictionScratch sc, sd;
+    RetainedSnapshot snapshot;
+    const auto full = PredictiveDcfrPlus{2.3, 0., 5};
+    const auto half = HalfPredictiveDcfrPlus{2.3, 0., 5};
+    const auto plus = CfrPlus{0., 0., 1};
+    auto step_retained = [&](Backend& backend, const RetainedView& x, PredictionBudget& b, RetainedPredictionScratch& sx) {
+        if (guard) {
+            advance_safeguarded_retained(backend, x, 1, half_first, b, sx);
+        } else {
+            const auto t = b.regret_clock + 1;
+            if (cfr_plus) round_retained(backend, x, plus, t, t);
+            else if (half_first) round_retained(backend, x, half, t, t);
+            else round_retained(backend, x, full, t, t);
+            b.regret_clock = b.average_clock = t;
+        }
+    };
+    std::size_t rejected = 0, changed_negatives = 0;
+    for (int t = 1; t <= rounds; ++t) {
+        if (t % 3 == 0) {
+            snapshot.capture(v, bc);
+            const std::vector<double> committed(v.state.regret, v.state.regret + n);
+            const auto p = random_policy(game.counts(), w, 5000 + static_cast<std::uint64_t>(t));
+            std::copy(p.begin(), p.end(), v.state.current);
+            step_retained(retained, v, bc, sc);
+            for (std::size_t k = 0; k < n; ++k)
+                changed_negatives += (committed[k] < 0. || v.state.regret[k] < 0.) && committed[k] != v.state.regret[k];
+            snapshot.restore(v, bc);
+            ++rejected;
+        }
+        if (guard) {
+            advance_safeguarded(control, a.view(), 1, half_first, ba, sa);
+        } else {
+            if (cfr_plus) control.round(a.view(), plus, t, t);
+            else if (half_first) control.round(a.view(), half, t, t);
+            else control.round(a.view(), full, t, t);
+            ba.regret_clock = ba.average_clock = t;
+        }
+        step_retained(retained, v, bc, sc);
+        step_retained(plain, u, bd, sd);
+        same(u.state.current, v.state.current, 4 * n, "committed state", label);  // all four arrays, signed regret
+        CHECK(std::memcmp(&bc.account, &bd.account, sizeof(double)) == 0 && bc.regret_clock == bd.regret_clock &&
+              bc.average_clock == bd.average_clock && bc.accepted == bd.accepted && bc.mode == bd.mode);
+        compare_state(a.view(), v, label);
+        CHECK(std::memcmp(&ba.account, &bc.account, sizeof(double)) == 0 && ba.accepted == bc.accepted &&
+              ba.regret_clock == bc.regret_clock);
+    }
+    std::printf("%-34.*s nu=%-3g %4d rounds: EXACT  %zu speculative rounds rejected, %zu retained"
+                " coordinates touched and restored, snapshot %zu bytes\n",
+                static_cast<int>(label.size()), label.data(), nu, rounds, rejected, changed_negatives,
+                snapshot.bytes());
+    CHECK(changed_negatives > 0);
+}
+
 template <class R>
 void native_game(const R& rules, std::string_view name, int rounds) {
     ImplicitGame<R> game(rules);
@@ -212,12 +280,29 @@ void native_game(const R& rules, std::string_view name, int rounds) {
                 }
             }
     };
+    auto transactions = [&](auto& control, auto& retained, auto& plain, std::string_view topology) {
+        const int count = std::min(rounds, 120);
+        for (const double nu : {1., .5}) {
+            rollback(control, retained, plain, false, false, true, nu, count,
+                     std::string(name) + " " + std::string(topology) + " cfr+ rollback");
+            for (const bool guard : {false, true})
+                for (const bool half_first : {false, true}) {
+                    const char* schedule = guard ? (half_first ? "bh-pdcfr+" : "b-pdcfr+")
+                                                 : (half_first ? "h-pdcfr+" : "pdcfr+");
+                    const std::string label = std::string(name) + " " + std::string(topology) + " " + schedule +
+                                              " rollback";
+                    rollback(control, retained, plain, guard, half_first, false, nu, count, label);
+                }
+        }
+    };
     if (name == "ld6") {
-        Procedural<R> control(game), retained(game);
+        Procedural<R> control(game), retained(game), plain(game);
         run(control, retained, "procedural");
+        transactions(control, retained, plain, "procedural");
     } else {
-        Materialized<R> control(game), retained(game);
+        Materialized<R> control(game), retained(game), plain(game);
         run(control, retained, "materialized");
+        transactions(control, retained, plain, "materialized");
     }
 }
 
