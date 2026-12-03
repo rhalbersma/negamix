@@ -114,6 +114,7 @@ def execute(args, game, form, arm):
         frozen = failed['state']
         teacher_rounds = failed['progress']['rounds']
         metadata['failed_snapshot_sha256'] = sha256(args.freeze_from.read_bytes()).hexdigest()
+        metadata['warm_replay'] = args.warm_replay
     manifest = path/'configuration.json'
     encoded = json.dumps(metadata, sort_keys=True)
     if manifest.exists() and manifest.read_text() != encoded:
@@ -124,6 +125,11 @@ def execute(args, game, form, arm):
         stage.mkdir(exist_ok=True)
         first = setup_checkpoint(run, stage, phase, base, frozen, teacher_rounds, cold,
                                  replay=args.freeze_from is not None)
+        if args.warm_replay and first == 0:
+            progress = run.restore(args.freeze_from, fork=True)['progress']
+            run.fitter.seconds = progress['fit_seconds']
+            run.training_passes = progress['training_passes']
+            run.training_seconds = progress['training_seconds']
         later = PHASES[PHASES.index(phase) + 1:]
         if first > args.fits or (first < args.fits and any((path / p).exists() for p in later)):
             raise ValueError('changing an earlier phase horizon requires a new run directory')
@@ -168,6 +174,7 @@ def main():
     parser.add_argument('--gate', type=float, default=.001)
     parser.add_argument('--through', choices=tuple(PHASES), default='A')
     parser.add_argument('--freeze-from', type=Path)
+    parser.add_argument('--warm-replay', action='store_true')
     args = parser.parse_args()
     if args.fits < 4 or args.gate <= 0 or min(args.accumulator,args.hidden,args.checkpoint_min) <= 0:
         parser.error('positive widths and gate and at least four fits are required')
@@ -175,6 +182,8 @@ def main():
         parser.error('provide both loss selectors or use the game controls')
     if args.freeze_from and (args.through != 'A' or len(args.game) != 1 or not args.formulation):
         parser.error('snapshot diagnosis takes one game and loss and fits only a frozen stage')
+    if args.warm_replay and not args.freeze_from:
+        parser.error('--warm-replay requires --freeze-from')
     torch.set_num_threads(1)
     for game in args.game:
         controls = ((args.formulation,args.arm),) if args.formulation else (*CONTROLS, *WINNERS.get(game, ()))

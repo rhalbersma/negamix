@@ -16,3 +16,15 @@ done
 ```
 
 Set `--through E` for the gated run. Edit the budget by extending a stage that has no later descendant checkpoints, or run a separate experiment. Use `--freeze-from CHECKPOINT` with a single game and explicit loss arm to refit a problematic snapshot. Geometric checkpoints can be archived losslessly with `pack_capacity_checkpoints.py` and restored before resuming.
+
+## Frozen LP3 historical control
+
+The archived #66 quantal-log Phase A configuration uses the W64 network, the first-micro tabular teacher and equal BPV. At 512 fits it reaches exact own-strategy Bayesian exploitability of 0.266 and 0.286 mBB/hand (seeds 0 and 42). The learned-range scores are 0.271 and 0.291 mBB/hand. The fresh W64 32-fit points are 63.43 and 59.93 mBB/hand. This comparison shows why the short horizon is insufficient to identify a representation ceiling on LP3.
+
+The historical autonomous quantal Leduc run started Phase E from random weights and measured a sustained tail after 1,024 fits. Its own-range rolling worst-32 scores were 0.25 and 0.21 mBB/hand. The new gated path has different initialization and succession of teachers, so those historical figures set a scale and remain separate benchmark data.
+
+[Historical quantal-log benchmarks](quantal-logspace.md).
+
+For a stalled moving phase, add `--warm-replay` to a frozen replay to continue from its exact network and Adam moments. A cold replay at a different width uses the same archived target and its original range-input convention. The report's search candidate frontiers score explicit-range networks on policy, conditional value, CFV, parameters and CPU time. The learned-range frontier additionally requires supervised beliefs and includes posterior TV.
+
+The workspace initially hit its storage limit during LP13. The two W64 runs resumed from the last successfully written checkpoints. The unfinished writes were discarded. Lossless trajectory packing verifies each Torch archive member by SHA-256 and retains exact optimizer bytes.
