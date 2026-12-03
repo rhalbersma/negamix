@@ -1,0 +1,62 @@
+{
+ "controller_revision": "69cadce81985f4ea0b9839a4ca03fedbe8911f79",
+ "engine": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+ "games": {
+  "kuhn": {
+   "checked_structure": {
+    "counts": true,
+    "groups": true,
+    "seats": true
+   },
+   "clock_guard": true,
+   "engine_structure_equal": {
+    "counts": true,
+    "groups": true,
+    "parents": true,
+    "seats": true
+   },
+   "exploit_abs_diff": 0.0,
+   "pdcfr_bitwise": true,
+   "python_bitwise": true,
+   "resume_bitwise": true
+  },
+  "ld6": {
+   "checked_structure": {
+    "counts": true,
+    "groups": true,
+    "seats": true
+   },
+   "clock_guard": true,
+   "engine_structure_equal": {
+    "counts": true,
+    "groups": true,
+    "parents": true,
+    "seats": true
+   },
+   "exploit_abs_diff": 0.0,
+   "pdcfr_bitwise": true,
+   "python_bitwise": true,
+   "resume_bitwise": true
+  },
+  "lp3": {
+   "checked_structure": {
+    "counts": true,
+    "groups": true,
+    "seats": true
+   },
+   "clock_guard": true,
+   "engine_structure_equal": {
+    "counts": true,
+    "groups": true,
+    "parents": true,
+    "seats": true
+   },
+   "exploit_abs_diff": 0.0,
+   "pdcfr_bitwise": true,
+   "python_bitwise": true,
+   "resume_bitwise": true
+  }
+ },
+ "rounds": 7,
+ "split": 3
+}

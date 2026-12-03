@@ -1,0 +1,432 @@
+# Native S0 verification
+
+This branch, `claude/native-s0-verification`, is based on `claude/native-search-s7` at 78c19ed, the S7 head the calibration controller pins as `S8_REF`. It adds the native S0 adapter for the calibration controller of PR #105 (`research/calibration-controller`, read at deda698 and 69cadce; `search_stage` is identical in both). It also adds verification harnesses for native S0. The engine itself is not changed.
+
+Codex's code is only read: imported from a separate sparse, detached checkout, or shown with `git show`. Nothing on `research/*` is modified.
+
+## 1. The `--s0-driver` adapter (`training/native_s0_driver.py`, `training/s0_export.py`)
+
+### Contract, as `search_stage` checks it
+
+`python training/native_s0_driver.py PLAN RESULT`
+
+**PLAN** must have exactly these keys: `game`, `parent`, `target`, `s8_revision`, `workspace`, `seats` (2), `seeds` ([0, 42]), `window`, and `checkpoints` (`{seed: {path, sha256}}`, with paths relative to `workspace`).
+
+**RESULT** carries:
+
+| Key | Value |
+| --- | --- |
+| `request_id` | `identifier(PLAN)`: SHA-256 of `json.dumps(PLAN, sort_keys=True, separators=(',', ':'), allow_nan=False)`. Copied byte for byte from `calibration_state.canonical` and tested against the controller's own function. The controller hashes the plan before writing it and the driver hashes it after reading it back. The two agree because the seed keys `0` and `42` sort the same as integers and as strings, and JSON round-trips Python floats exactly. |
+| `engine_revision` | `78c19ed08e9e5faee0ca6f3327a6c627feba3941` |
+| `backend` | `native-c++` |
+| `range_mode` | `explicit` |
+| `optimizer` | `pdcfr+` |
+| `parity` | `policy_max_abs`, `value_max_abs`, `incremental_accumulator_max_abs`: the worst over both seeds. Per-seed details are also included. |
+| `move_budget_ns` | finite, declared in the configuration before the run |
+| `trials` | `{seed: [row]}`. Each row has `fit` (1, 2, … consecutive, as `window_result` requires), `exact_deployed`, `move_ns`, `public_expansions`, `private_histories`, `regret_updates`, `nnue_evaluations`, `peak_bytes`, `persistent_bytes` and `interventions`, plus `rounds` and `load`. |
+
+The result also records the configuration, τ, the engine-pin evidence, checkpoint provenance, the controller revision used for the export, peak RSS, and a `semantics` block that defines every counter.
+
+**Refusals.** These cases exit with code 3 and write no RESULT:
+- a plan with a different key set;
+- a revision other than the pinned engine;
+- an unsupported game (`lp13` and `mia`, which have no native rules in the engine);
+- a checkpoint outside the workspace or with a wrong SHA-256;
+- an engine-pin failure;
+- a chart mismatch;
+- an exploitability-unit mismatch.
+
+No RESULT is written, so the controller never caches a stale report under the plan's identifier. **Open question:** `search_stage` calls `subprocess.run(..., check=True)`, so a refusal raises `CalledProcessError` in the controller. Should the controller map that to `Blocked`?
+
+### Steps
+
+1. **Engine pin.**
+   - The adapter lives in commits newer than 78c19ed but never changes the engine.
+   - The driver checks that 78c19ed is an ancestor of HEAD, and that every engine path is identical to 78c19ed in the working tree, with no untracked files. The engine paths are `cpp/`, `native_search.py`, `neural_boundary.py`, `negamix_nnue.py`, `nnue_loop.py`, `closed_loop_cfr.py` and `generic_leduc_games.py`.
+   - It also checks that the built extension is newer than every tracked `cpp/` file.
+   - It records HEAD, the `78c19ed:cpp` tree hash and the extension's SHA-256.
+2. **Export with the checkpoint's own code** (`s0_export.py`, run under `python -I` with only the controller's `training/` on the import path).
+   - Reads the checkpoint (`nnue_loop` save format: cfg, setup, playing state dict).
+   - Builds the chart with `NNUELoop(Experiment(**cfg), Setup(**setup))`, and rebuilds `NegamixNNUE` from the state-dict shapes (accumulator, width, joint input), so non-default widths load.
+   - Computes the reference outputs at every public state for five deterministic range probes: uniform; Dirichlet(1) with seeds 0–2; and a probe with exact zeros and 1e-12 entries. The outputs are the full-recompute accumulators (`EmbeddingBag` plus bias, before CReLU), the value head and the policy head.
+   - Computes the exploitability of two test profiles in the chart's units.
+3. **Chart identity.**
+   - The engine's chart for the mapped game (`lp3` → `leduc`, the others unchanged) must equal the checkpoint's chart exactly. The compared fields are public states, rows, ranks, seats, public parents, depths, legal actions, chance compatibility, counts, sparse features, vocabulary and scale.
+   - `ns.exploit` must equal the chart's `exploit` on both test profiles to within 1e-12, so `exact_deployed` is in the units of the controller's `target` (`units_per_milli` × milli).
+   - **Verified:** the charts Codex's code builds for `lp3`, `ld6` and `kuhn13` equal the engine's charts. Parity on those exports is at most 6e-15.
+4. **Inference: `IncrementalNNUE`.**
+   - A float64 NumPy NegamixNNUE.
+   - Its feature-transformer accumulators are maintained incrementally along public parent edges: child = parent + added − removed feature rows, per perspective, with multiset differences.
+   - The search uses it as the forward pass of the S6 evaluator (`FrozenNetwork.values` and `reconstruct`).
+   - Parity is measured against the controller's PyTorch full recompute at every public state and probe. Values are compared in rule units (×scale) on compatible types only; policies on all entries.
+5. **Trials.**
+   - Per seed, the S6 neural-check search runs: fixed S4 rule, τ = 1e-2, materialized topology, nested PDCFR+. Every network candidate is accepted only by the exact conditional saddle-gap check; otherwise a cold exact correction runs. Running commitments are on.
+   - Rows: `window + warmup_rows` rows (`warmup_rows` defaults to `window`). Each row is one search invocation at the root public decision: `rounds_per_row` outer rounds, then deployment of the full profile. Rows carry per-invocation and cumulative (`cumulative_*`) work.
+   - `exact_deployed` is the exact exploitability of the stitched deployed full-game profile (`stitch_accumulated`).
+
+| Native game | Horizon | Nested iterations / check | Rounds per row | Default move budget |
+| --- | --- | --- | ---: | ---: |
+| kuhn, kuhn13 | d1 | 256 / 16 | 8 | 2 s, 20 s |
+| leduc (lp3) | round | 256 / 16 | 32 | 60 s |
+| ld6 | d2 | 32 / 4 | 1 | 600 s |
+
+These are overridable with `NEGAMIX_S0_CONFIG=<json>`, and the configuration used is recorded in RESULT. The budgets are placeholders for coordination (open question below), not claims.
+
+### Counters (exact definitions)
+
+| Counter | Definition (increment over the row) |
+| --- | --- |
+| `move_ns` | wall time of the row's outer rounds (including exact checks, corrections and network calls) plus the deployment stitch; not the exploitability evaluation |
+| `public_expansions` | boundary public states evaluated (one continuation expanded per request) |
+| `private_histories` | histories visited by the prefix, nested, provisional (candidate check) and continuation passes |
+| `regret_updates` | information-set rows updated by prefix and nested PDCFR+ |
+| `nnue_evaluations` | public states evaluated by the network |
+| `peak_bytes` | engine-accounted bytes (`Search.memory`: topology, strategic, working, evaluator, continuation averages, blueprint, game representation) + network parameters + the largest inference workspace. Process peak RSS is reported separately (`peak_rss_bytes`). |
+| `persistent_bytes` | prefix strategic tables + continuation averages + blueprint + replay log |
+| `interventions` | network candidates rejected by the exact check, each replaced by an exact correction |
+
+### What "incremental accumulator parity" means here
+
+- The controller's networks are NegamixNNUE. `negamix_nnue.py` is identical at 78c19ed and at 69cadce.
+- The accumulator is `EmbeddingBag(sum)` over sparse public features, two perspectives, plus a bias.
+- An incremental implementation updates a child public state's accumulator from its parent's by the feature rows that differ. `incremental_accumulator_max_abs` is the largest difference against the full recompute.
+- The engine at 78c19ed has no incremental path: S6 recomputes features in PyTorch for each forward. The adapter adds exactly one, in `IncrementalNNUE`, and uses it for every network evaluation the search makes, so the reported parity covers the inference the search actually uses.
+- It is float64 NumPy, not C++. The native part is the search (C++). The network evaluation crosses into Python, as in S6. This is stated so nobody mistakes `backend = native-c++` for native inference. **Open question:** does #105 require C++ inference for S0, or native search with verified inference?
+
+### Revision pinning (decided: keep 78c19ed)
+
+- `S8_REF` names the engine. The adapter is necessarily newer.
+- **Proposal: pin the engine subtree, not the adapter commit.**
+  - The driver refuses unless the engine paths are byte-identical to `S8_REF` and the extension was built from them. It records the `S8_REF:cpp` tree hash.
+  - The controller keeps `S8_REF = 78c19ed…` and may additionally record the adapter commit (RESULT `engine_pin.head`).
+  - A future engine change requires bumping `S8_REF` together with the driver's `ENGINE_REF`. The driver then refuses plans that pin the old revision.
+- **Alternative:** build and run the engine from a separate 78c19ed checkout, with the adapter outside it. This is equivalent, but needs a second build tree and offers no extra guarantee over the byte-identity check.
+
+### "Growing tree": what S0 requires and which engine satisfies it
+
+- **What `search_stage` checks:**
+  - a native C++ search backend with explicit (exact, range-based) beliefs;
+  - RM+ or PDCFR+;
+  - inference parity ≤ 1e-8;
+  - a finite move budget;
+  - on both seeds, a contiguous trajectory of exact deployed exploitability whose last `WINDOW` (32) rows are all below the target and within the budget, with finite nonnegative work and memory counters.
+- **What it does not check:** that the tree grows. Expansion only appears as a counter.
+- **The engine at 78c19ed:**
+  - It is a depth-limited recursive search on a fixed horizon. Continuations below the horizon are produced by exact nested solves or by network candidates accepted by the exact check; the "growth" is the set of boundary continuations expanded per round.
+  - It satisfies every checked property for kuhn, kuhn13, lp3 (leduc) and ld6.
+  - It has no rules for lp13 or mia.
+  - It does not implement a growing-tree (best-first expansion) search, and none is required. **Decided:** no best-first growing tree; deterministic depth-first negamax plus CFR, with balanced depth-limited search as the reference (see the binding decisions).
+
+### Smoke evidence
+
+The smoke checks run only on tiny deterministic inputs; no calibration was run.
+- **Contract test (`test_native_s0`).** Kuhn uses our q3 checkpoint for both seeds, with window 2 (four rows): parity ≤ 7e-16, and the deterministic trajectory is identical across seeds.
+- **Controller's own gate.** Codex's `search_stage`, imported read-only, run on the same Kuhn smoke at a deliberately loose 50-milli target, returns `Certified` (64 rows; worst of the last 32: 3.7 milli). This only shows that the report is accepted. It is not a calibration result.
+- **Refusal tests:** lp13, mia, wrong revision, extra plan key, SHA-256 mismatch, chart mismatch.
+
+## 2. Native S0 verification of the six S0 games (`training/s0_verification.py`, `results/native-s0/verification.json`)
+
+```bash
+python training/s0_verification.py --controller <read-only controller checkout> --output results/native-s0/verification.json
+```
+
+The run is deterministic and takes 48 s, most of it building the LD6 chart. For every game the controller's chart is built by the controller's own code (`s0_export.py --chart`, isolated interpreter) and compared with the chart and exact functions of the engine at 78c19ed:
+
+| Game | Native rules (78c19ed) | Controller chart: public states / rows / types / scale | Chart identical | Units (exploit max diff) | Brute-force CFV max diff | LP oracle |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| KP3 (`kuhn`) | `games::Kuhn(3)` | 4 / 12 / 3 / 2 | yes | 0 | 0 | V = −1/18; the BR bracket holds on 3 profiles |
+| KP13 (`kuhn13`) | `games::Kuhn(13)` | 4 / 52 / 13 / 2 | yes | 0 | 3e-17 | V = −0.064103; bracket holds; reference exploit 3.3e-15 |
+| LP3 (`lp3`) | `games::Leduc` | 96 / 288 / 3 / 6.5 | yes (their generic 3-rank Leduc = our Leduc) | 0 | 6e-17 | V = −0.042803; bracket holds; reference exploit 2.6e-8 |
+| LP13 (`lp13`) | **none** | 396 / 5,148 / 13 / 6.5 | – | – | – | – |
+| LD6 (`ld6`) | `games::LD6` | 95 / 3,240 / 216 / 1 | yes | 0 | 3e-17 | not run (LP too expensive for a cheap check) |
+| Mia (`mia`) | **none** | no chart (`NNUELoop` has no Mia game) | – | – | – | – |
+
+**What each check means.**
+- **Chart identical:** exact equality of public states, rows, ranks, seats, public parents, depths, legal actions, chance compatibility, counts, sparse features, vocabulary and scale. Native observation labels are chart public-state indices (S6a).
+- **Units:** the engine's `exploit` equals the controller chart's `exploit` on uniform and two Dirichlet profiles.
+- **Brute-force CFV:** the engine's counterfactual values equal a history-enumeration brute force on a Dirichlet profile, for both seats.
+- **LP oracle:** the sequence-form LP value V (`pinned_root_oracle`, HiGHS) satisfies −br₁(p) ≤ V ≤ br₀(p) for every tested profile, including the stored reference equilibrium.
+
+**Adapters still needed.**
+- **LP13.**
+  - What is needed: native C++ `GameRules` for Leduc with 13 ranks, matching the controller's chart (`generic_leduc_games.leduc(13)`):
+    - two copies of each rank, 169 deals and 13 board cards;
+    - observation = chart public-state index (`LabeledRules`);
+    - channel = rank;
+    - chart payoff units.
+  - Why: the engine's `games::Leduc` hard-codes three ranks.
+  - Codex's LP13 exists only in Python (`generic_leduc_games`, `four_quadrant_cfr.LP13Procedural`); it is not reimplemented here.
+  - Verification then runs unchanged: map `lp13` in `GAMES`, and the LP bracket uses Codex's `results/leduc-ranks/lp13` reference.
+  - Adding the rules changes the engine, so `S8_REF` would have to move (see section 1).
+- **Mia.**
+  - Mia is a signalling game with its own native turn solver (`cpp/include/negamix/mia.hpp`, `training/mia_*.py` on Codex's branch), not an extensive-form chart.
+  - Option 1: a `GameRules` encoding. It must cover 21 throw types, claims, rerolls and challenges. The game is a DAG, so information-set closure across converging paths must be re-verified.
+  - Option 2: S0 for Mia uses the Mia solver.
+  - The controller currently stops Mia before A (G2 above the gate), so this does not block S0 today.
+
+## 3. Independent exact-oracle tests: growing trees, frontier replacement, optimizer-state reuse (`training/test_s0_oracles.py`)
+
+The tests use Kuhn 3/13 and Leduc, are deterministic and take 2 s. The oracles never use the search code:
+- **Brute force:** `brute_counterfactual_values` enumerates the full game's histories.
+- **LP:** the sequence-form value from `pinned_root_oracle` (HiGHS) and the stored LP-verified references.
+
+| Test | Property | Oracle | Tolerance |
+| --- | --- | --- | --- |
+| Frontier replacement under growth | Start at d1 and deepen the first cut public state (`deepen_at`) repeatedly until the full game. This gives an unbalanced horizon at every step: 3 steps for Kuhn and Kuhn13, 95 for Leduc. With the frontier valued by a fixed Dirichlet continuation profile, the prefix rows' counterfactual values and the root value equal the full game's. | brute force | 1e-12 |
+| Equilibrium frontier | With the frontier valued by the LP-verified equilibrium, the grown prefix's root value is the LP game value V (both seat backups report seat-0 units). | LP | 2·exploit(reference) + 1e-9 |
+| Resume | 3 rounds, export (`state`), import (`set_state` with evaluator and work state), then 3 more rounds are bitwise identical to 6 uninterrupted rounds: current, regret, average, innovation, the per-row clock, rounds, and the stitched profile. | bitwise self-consistency | 0 |
+| Transfer under growth | After deepening one boundary state, `transfer(old, mode)` carries exactly: nothing (cold); the compatible rows, i.e. rows whose subtree has no cut (Kuhn13 d2: 13; Leduc: none); or all surviving rows (all). Carried rows keep regret, average, innovation and clock bitwise, and newly exposed rows start at zero. | bitwise | 0 |
+| Grown search with reuse | Kuhn13 deepened once with compatible reuse: the deployed profile's best-response bracket −br₁ ≤ V ≤ br₀ holds, and exploitability falls from 64 to 128 further rounds (to 0.010). | LP | 1e-12 (bracket) |
+
+The bracket is the exact part of the last test; the decrease is a sanity check.
+
+## 4. Minimal regression fixtures (`training/test_s0_fixtures.py`, `results/native-s0/fixtures.json`)
+
+The fixtures are deterministic and take 0.3 s. Golden numbers can be regenerated only after an intended semantic change: `python training/test_s0_fixtures.py --regenerate`. The continuation is held fixed (uniform) and every exact check goes through `Local.check`.
+
+- **Changing beliefs.**
+  - Golden typed best-response and on-policy conditional values and gaps at three range pairs per boundary state (Kuhn13 d1, Leduc d2, Leduc round), to 1e-12.
+  - Exact invariances: rescaling either range leaves values and gap unchanged.
+  - Changing seat 0's own range leaves seat 0's values unchanged: they condition on the type and depend only on the opponent's range.
+- **Zero reach.**
+  - A type with zero own range but positive counterfactual mass keeps exactly the value it has with a positive range.
+  - With the opponent's range at zero, every mass and value is 0 and the gap is undefined (NaN), never 0.
+- **Asymmetric expansion.** Deepening one boundary state (`deepen_at`) removes exactly that state from the frontier and keeps the others.
+- **Information-set closure.**
+  - Covered horizons: balanced (Kuhn13 d1/d2, Leduc d1/d2, LD6 d2), Leduc round, five deepened horizons, and ten random explicit cut sets.
+  - For each, the prefix rows and the rows of every boundary state's continuation forest partition the game's rows: each row appears exactly once. No information set is split across the frontier.
+  - The engine also refuses any horizon that would split one (`Forest::discover`).
+
+## 5. Depth-first selective expansion and re-search interfaces (`training/selective_expansion.py`, `training/test_s0_selective.py`)
+
+These are interfaces only, on the pinned engine. No performance is measured or claimed. `SelectiveSearch(game, horizon, tau, select, reuse)` repeats three steps:
+
+1. **Search.** Run `rounds` outer PDCFR+ rounds of the native depth-limited search (fixed S4 rule, exact nested correction).
+2. **Certify.** For the deployed profile p (`stitch_accumulated`) and every frontier public state, take the entry ranges under p's prefix (`boundary_values`) and compute the exact conditional saddle gap of p's continuation at those ranges (`Local.check`). Each state is then:
+   - `certified` (gap ≤ τ);
+   - `unreached` (zero joint mass: the gap is undefined and the state cannot affect the deployed value);
+   - `uncertified`.
+3. **Expand and re-search.** If any state is uncertified, the selection rule picks exactly one. Its frontier is deepened by one public level (`deepen_at`: only that state), and the prefix is re-searched with its PDCFR+ state carried over (`transfer(old, reuse)`, `compatible` by default).
+
+**No uncertified pruning.**
+- Nothing is skipped, dropped or accepted without its exact check.
+- A run ends in one of two ways:
+  - every frontier state is certified or unreached;
+  - it reaches `max_expansions`, and then lists the uncertified states.
+- An empty frontier (the full game) is certified vacuously.
+
+**Selection rules.**
+- `dfs`: the first uncertified state in the depth-first preorder of public paths.
+- `largest-gap`: the largest exact gap, with ties broken in DFS order.
+
+Both are deterministic search-control heuristics. The only certificate is the exact check.
+
+**Exactness tests (0.4 s).**
+- The DFS order is a preorder: every public ancestor precedes its subtree, independently of the input order.
+- Every frontier state is checked at every step, and only an uncertified state is expanded: the first in DFS order, or the largest gap.
+- The final certificates agree with an independent recomputation (fresh `Local`, ranges from `boundary_values`).
+- With τ = 0 nothing certifies, and expansion reaches the full game (Kuhn13: three expansions, empty frontier). Two runs give identical expansions and bitwise-identical profiles.
+- Starting at the full horizon gives bitwise the plain full-game search.
+
+**Caveat.** Certification calls `boundary_values`, which runs the nested boundary solves at p's ranges. Its cost is not attributed to the search; this is an interface, not a measured method.
+
+## 6. Read-only audit of the controller's native exact Phase B teacher (for Codex)
+
+**Scope.**
+- Audited: `training/calibration_native_teacher.py` and its use in `calibration_native_probe.py` (a268202, unchanged at 69cadce), together with its test.
+- Method: static review, plus cheap differential runs (`training/audit_native_teacher.py`, `results/native-s0/teacher-audit.json`) from a separate sparse checkout. That checkout's own `negamix_cpp` is built there, and Codex's files are not modified.
+- Out of scope: B and BH (guarded PDCFR+) are Codex's own work and are reviewed only for interface semantics.
+
+**Differential results** (kuhn, lp3 → leduc, ld6; 7 PDCFR+ rounds from `four_quadrant_cfr.initial`):
+
+| Check | kuhn | lp3 | ld6 |
+| --- | --- | --- | --- |
+| Teacher (their native `Game.advance`) = their Python `MaterializedBackend.advance`, bitwise | yes | yes | yes |
+| Teacher = this engine's `negamix_cpp` at 78c19ed, same input, bitwise | yes | yes | yes |
+| Split at round 3 with a JSON snapshot and `restore`, then 3 → 7 = uninterrupted, bitwise | yes | yes | yes |
+| Structure the adapter checks (groups, counts, seats): native = Python | yes | yes | yes |
+| Native parent sequences (not checked by the adapter) = this engine's | yes | yes | yes |
+| Python backend exploit = engine exploit on a Dirichlet profile | 0 | 0 | 0 |
+| Clock guard: `advance(state, 1, 2)` on a teacher at round 7 raises | yes | yes | yes |
+
+Their own `test_calibration_native_teacher` passes against their build (10 s).
+
+**Semantics, against this engine.**
+- **Units, reach scaling, type indexing:** not applicable. The teacher replaces only the full-game tabular strategic update. It sees no ranges or types, and exploitability stays with the Python backend. The units agree with the engine (above).
+- **Optimizer clock and state:**
+  - PDCFR+ (α 2.3, β 0, γ 5) runs on absolute round indices, `start` to `end`. The Kind-3 kernel is unchanged by their `optimizer.hpp` edit (`Kind >= 3` only adds Kind 4), and the differential confirms bitwise equality.
+  - `regret_clock` and `average_clock` keep their 0 defaults, as in the Python reference.
+- **Checkpoint and resume:**
+  - The strategic arrays come from the run checkpoint (`run.state`). The teacher snapshot holds only the schedule, the rounds and, for guarded schedules, the `PredictionBudget` (whose clocks must equal the rounds).
+  - The pilot writes the teacher snapshot only together with a checkpoint (`index == limit`), so their resume points coincide.
+  - Restore checks the schedule, the rounds and the synchronized clocks.
+
+**Findings** (none changes current results):
+1. **Incomplete identity check (robustness).**
+   - `__init__` compares only `groups`, `counts` and `seats`. Parent sequences, chance and payoffs are not compared.
+   - All of them agree today (parents verified against this engine, payoffs through equal exploitability and bitwise advances).
+   - A future chart change touching only parents or payoffs would pass silently.
+   - Suggestion: also compare the native parent sequences with the Python tree's, and add one differential at construction (Python against native exploit, or one advance step on a fixed profile).
+2. **Latent signature mismatch.**
+   - `NativePhaseBTeacher.advance(state, start, end)` lacks the fourth `observe` argument that `ClosedLoop.update` passes (`closed_loop_cfr.py:133`).
+   - `NNUELoop.update` calls it with three arguments, so the current pilot is unaffected.
+   - Attaching to a `ClosedLoop`, or to an observed run, would raise `TypeError`. It fails loudly, not silently.
+3. **Asserted, not measured.** `passes_per_round = 3` for guarded schedules is work accounting only.
+4. **Fork lineage in the pilot (question).**
+   - `run.restore(parent, fork=True)` also restores Phase A's `fits_done`, `schedule_rounds` and Adam counters before the state and rounds are reset to cold.
+   - Phase B's learning-rate schedule and counters therefore continue Phase A's.
+   - Intended?
+5. **No issue found** in clock handling, resume, the lp3 → leduc mapping, or the PDCFR+ kernel.
+
+## 8. Engine extension: native Mia rules (`cpp-ext/include/negamix_ext/games/mia_turn.hpp`, same new pin as LP13)
+
+**What "Mia" is here.**
+- Two-seat, one-hand cash-game Mia exactly as the controller reduces it (`training/mia.py` on #105): a DAG of public turn states (previous claim c, throws n), 61 states from (−1, 3), linked by scalar continuation values.
+- Within a turn:
+  - the roller (seat 0) rolls privately (21 ranks, probability multiplicity / 36), then claims a higher rank or rerolls, at most n throws;
+  - the receiver (seat 1), seeing the throw index and the claim, challenges or accepts; the top claim (Mia) must be challenged;
+  - a challenge pays ±0.5, or ±1 for Mia, according to the current roll;
+  - an acceptance makes the receiver the next roller of turn (claim, throws used), so the roller gets minus that turn's value.
+- Units: cash (the controller converts 1 cash = 2 BB, `units_per_milli` 0.0005).
+
+**Native rules: `MiaTurn(previous, throws, continuation)`.**
+- Each turn is an extensive-form game for the pinned core (`GameRules`, perfect recall), with the continuation values as accept payoffs.
+- The whole game is the DAG of turns. As one tree it would have astronomically many histories, and the controller does not model it as one either.
+- **Perfect-recall chart difference (documented, by design).**
+  - The controller's reduced roller conditions on the current roll only (21 rows per throw). In a tree, the roller's information set at throw j holds all of this turn's rolls: 21^(j+1) rows, 9,723 at the opening turn.
+  - A reduced strategy with forgotten rolls is imperfect-recall, which the engine's perfect-recall check refuses.
+  - Earlier rolls are payoff-irrelevant, so values and best responses coincide. A reduced strategy maps to the tree by ignoring earlier rolls (`mia_parity.tree_policy`).
+  - Receiver rows (throw, claim) and all public states coincide with the controller's turn structure.
+- **Exact backward induction** (`mia_parity.native_equilibrium`):
+  - Each turn is solved by native PDCFR+ against the continuation of the solved values, in the DAG's backward order.
+  - The resulting profile is bracketed by the global best-response interval over the DAG, as in the controller's `best_response_interval`.
+  - The bracket is a certificate at any iteration count; the iteration count only sets its width.
+
+**Parity** (`training/test_mia_turn.py`, 17 s; `training/mia_parity.py`, `results/native-s0/mia-parity.json`):
+
+| Check | Reference | Result |
+| --- | --- | --- |
+| Layout: rows, public states, channels, action counts (reroll until the last throw, forced challenge of Mia) | closed-form counts | exact for (19, 1), (15, 2), (10, 3) and (−1, 3) (9,786 rows) |
+| Chance and payoffs | multiplicities / 36; a Mia-only turn has value P(Mia) − P(not Mia) | exact (1e-15) |
+| Counterfactual values | procedural = materialized = history brute force | ≤ 1e-13 |
+| Best responses | independent Bellman evaluation of the reduced turn (our own code), random strategies and continuations | ≤ 1e-13 |
+| Controller tables | `PROBABILITIES` and the challenge table | identical |
+| Per-state best-response interval and profile values, all 61 states | controller `best_sender`, `best_receiver`, `profile_values`, for its LP equilibrium and a 30%-uniform perturbation | ≤ 4e-14 |
+| START interval, equilibrium profile | controller: [0.2224503725673593, 0.22245037256735944] | native: [0.2224503725673592, 0.2224503725673598] |
+| Native backward induction, engine only, game-value bracket | controller LP value 0.2224503725673593 | contained at 64 rounds [0.21739, 0.23133], 256 [0.22198, 0.22327] and 1,024 [0.2224243, 0.2224892] |
+
+**Not available for Mia.**
+- **Search binding.** There is no native search binding for MiaTurn or for the turn DAG; see S8 ledger item 7.
+- **S0 driver.** The driver still refuses mia.
+- **Networks.** NNUE checkpoints for Mia use the controller's own Mia stack (`mia_nnue*`), not the NegamixNNUE chart format, so the S0 export path does not apply. An S0 adapter for Mia needs its own export and parity, listed in the ledger.
+- No Mia search, S0 or certification result is claimed.
+
+## Transport parity is not convergence
+
+- **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
+- **It does not imply convergence.** Carrying regrets, averages and clocks to a grown tree makes the continued run reproducible and equal to an uninterrupted one. It gives no guarantee that PDCFR+ still converges, or how fast, after the tree changed under it:
+  - newly exposed rows start fresh while carried rows keep a clock and discount history the new problem never had;
+  - the averaged strategy mixes iterates of different games.
+- **Exact checks remain the safeguard.** The only correctness statements are exact checks of the deployed result: best-response brackets, exploitability, exact local gaps. The tests say so: section 3's "grown search" test asserts an LP bracket, which holds for any profile, and treats the observed decrease as a sanity check, not a convergence result.
+
+## Exhaustive frontier checking is the correctness oracle
+
+- `selective_expansion.SelectiveSearch` checks every frontier state exactly at every step (section 5). It is kept as the correctness oracle for future selective search and is not to be replaced.
+- **Any future selective variant must be differentially tested against it.** Reductions, skipped or deferred checks, unbalanced schedules and re-search heuristics all count. On the same game, horizon and seed, a variant must:
+  - deploy only profiles whose frontier states the oracle certifies (certified or unreached at the same τ);
+  - report the oracle's verdict for every state it leaves uncertified.
+- Performance comparisons come second to this differential.
+
+## Binding decisions (owner, posted on #105)
+
+- **No best-first growing tree.** Negamix targets deterministic depth-first negamax plus CFR, later with selective reductions and re-search. Balanced depth-limited search is the initial reference. S0 is therefore satisfied by the depth-limited recursive engine; "growing tree" in the controller's wording means nothing more than its gates.
+- **Search budget per public decision.**
+  - A budget applies to one search invocation at a public decision. `move_ns` is the wall time of one such invocation.
+  - Every trial row also carries cumulative work (`cumulative_ns` and `cumulative_*` for expansions, histories, regret updates, network evaluations and interventions).
+  - Who declares the budget value is pending Codex's answer. The driver's value is configurable and marked `provisional` in RESULT (`budget.status`).
+- **Inference.**
+  - Verified NumPy inference (`IncrementalNNUE`, parity against the controller's PyTorch recompute) is acceptable for correctness certification.
+  - Native C++ inference is required for meaningful native performance comparisons.
+  - RESULT records the path: `inference = {path: numpy-float64-incremental, native_cpp: false, ...}`.
+- **Extra keys are safe.**
+  - `search_stage` reads only `request_id`, `engine_revision`, `backend`, `range_mode`, `optimizer`, `parity.{policy,value,incremental_accumulator}_max_abs`, `move_budget_ns` and `trials`.
+  - In each row it reads `fit`, `exact_deployed` and the eight work keys. `window_result` would also check `adam_steps` if a row had one; the driver never emits it (tested).
+- **Engine pin.** 78c19ed is kept for reproducibility for KP3, KP13, LP3 and LD6. New engine code (LP13, Mia) lives outside the pinned paths, with its own revision (section 7).
+
+**What the driver does now, per row.**
+- One search invocation runs at the root public decision: `rounds_per_row` outer rounds, then deployment of the full profile.
+- The deployed profile serves every public decision (`public_decisions_served`) without re-search (`decisions_searched = 1`).
+- Re-searching at each later public decision with its explicit ranges is an S8 capability (below). Until it exists, the per-decision budget is checked on the root invocation only.
+
+## Remaining S8 dependencies (definitive list)
+
+S0 correctness certification needs none of the following for KP3, KP13, LP3 and LD6: the balanced reference with exact acceptance and verified inference already satisfies every `search_stage` gate. These are the S8 capabilities that S0 semantics or claims beyond the current driver depend on.
+
+| # | Dependency | Needed for | Status |
+| --- | --- | --- | --- |
+| 1 | **Per-public-decision search invocation:** a depth-limited search rooted at any public decision with explicit entry ranges (window plus recursive correction, S8a), replacing "root invocation serves every decision" | per-decision budgets applied to every decision actually played; depth-first negamax re-search in play | prototype only (`WindowSolver`, S7d, at 78c19ed); not wired into the driver |
+| 2 | **Native C++ NNUE inference** with incremental accumulators | native performance comparisons (`move_ns`, `nnue_evaluations` cost); not needed for correctness | not started (NumPy path verified) |
+| 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget; the current values are fixed configuration | not started |
+| 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | not started |
+| 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |
+| 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | done: LP13 (section 7) and Mia turn rules with exact DAG backward induction (section 8), both with the new pin |
+| 7 | **Search binding for extension games** (LP13, Mia): either an extension search module or registry-based dispatch in a new engine revision, plus an S0 driver that accepts the new pin | S0 for LP13 and Mia | not started |
+| 8 | **Mia network adapter:** export and parity for the controller's Mia NNUE stack (`mia_nnue*`), which does not use the NegamixNNUE chart format, and a DAG-aware search (turn states with scalar continuations) | S0 for Mia | not started |
+
+## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)
+
+**Layout and pin.**
+- New rules live in `cpp-ext/`, a separate CMake project, never in the pinned `cpp/`. They are compiled against the pinned core headers (`../cpp/include` at 78c19ed, used unchanged), together with their own headers (`cpp-ext/include/negamix_ext/`) and their own Python module, `negamix_ext_cpp`.
+- KP3, KP13, LP3 and LD6 keep engine 78c19ed; the S0 driver's pin check covers `cpp/` and the evaluator modules, which this commit does not touch.
+- LP13 and Mia have a **new engine revision** (extension version 0.1.0): the core tree `78c19ed:cpp` (`25906e9…`) plus the extension tree `e7cfc5f:cpp-ext` (`ce261dc…`, LP13 since 211b988, Mia since e7cfc5f). An S0 plan for LP13 or Mia must pin that pair, not 78c19ed alone. A later extension change gets a new version and pin; the core pin stays.
+- Build: `cmake -S cpp-ext -B cpp-ext/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build cpp-ext/build`.
+
+**Rules (`negamix::ext::games::LeducRanks<N>`, LP13 = N = 13).** The pinned Leduc rules are generalized to 2N cards:
+- deal probability 2(2 − [x = y]) / (2N(2N − 1));
+- board probability (2 − [x = r] − [y = r]) / (2N − 2);
+- the same betting (ante 1, raises 2 and 4, two raises per round) and showdown (a pair beats any non-pair, otherwise the higher rank wins);
+- payoff units of 2 chips.
+
+The private deal is two private chance steps (x, then y given x) instead of one N²-way edge. The histories, their order and their absolute chance are unchanged, and a history path then fits the pinned 64-bit path identity (radix 16). A 169-way root would need radix 256, which exhausts 64 bits at LP13's depth. This was written independently from the pinned `games::Leduc`; no controller code was copied.
+
+**Tests** (`cpp-ext/tests/test_ext_games.cpp` via CTest; `training/test_ext_games.py`, 7 s):
+
+| Check | Result |
+| --- | --- |
+| `LeducRanks<3>` = pinned `games::Leduc` | groups, parents, counts, seats, occurrences and public paths identical; seat values and exploitability within 1e-15 |
+| LP13 dimensions | 5,148 rows, 396 public states, 13 channels, width 3, 166,349 histories |
+| LP13 procedural = materialized | seat values, root values and best responses within 1e-12; 4 PDCFR+ rounds within 1e-12 |
+| LP13 = history brute force | counterfactual values within 1e-12 |
+| LP13 = controller chart (`generic_leduc_games.leduc(13)`, read-only) | row public states, ranks, counts, seats and public parents identical; exploitability of three deterministic profiles identical (difference 0), so payoffs, chance and units match |
+
+**Not yet available for LP13.**
+- The pinned search binding (`search_module.cpp`) dispatches over a fixed list of games. A native search for LP13 needs either a search binding in the extension or registry-based dispatch in a new engine revision, and the S0 driver then needs to accept the LP13 pin. This is added to the S8 dependency list.
+- No LP13 search, S0 or certification result is claimed.
+
+## Interface agreements and open questions for #105
+
+**Agreed (implemented as read):**
+- the PLAN/RESULT keys;
+- `identifier`;
+- artifact verification (inside the workspace, SHA-256);
+- `fit`-indexed rows;
+- the parity limit of 1e-8;
+- the units: `exact_deployed` in chart units, checked against the chart's own `exploit`.
+
+**Status of the questions posted on #105** (comment 7382694581). The owner's decisions are binding; answers still awaited from Codex are marked.
+
+1. **Refusals.** *Awaiting Codex.* Should a refused plan (nonzero exit, no RESULT) become `Blocked` in the controller rather than an exception?
+2. **Trajectory semantics.** *Partly decided* (the budget is per public decision; see the decisions section). Each row is one search invocation at the root public decision, continuing the previous invocation's state. Is the intended warm-up before the window 32 rows (implemented) or something else? *Awaiting Codex.*
+3. **Move budget.** *Decided:* the budget applies per public decision. *Awaiting Codex:* who declares the value. Until then `move_budget_ns` comes from the driver configuration and is marked `provisional`.
+4. **Native inference.** *Decided:* verified NumPy inference is acceptable for correctness certification; native C++ inference is required for performance comparisons. The inference path is recorded in RESULT (`inference`).
+5. **Growing tree.** *Decided:* no best-first growing tree. The engine is deterministic depth-first negamax plus CFR, with selective reductions and re-search later. Balanced depth-limited search is the reference.
+6. **lp13 and mia.** *Decided to implement natively.* Their rules go in a separate engine module with its own pin (section 7).
+7. **Revision pin.** *Decided:* keep 78c19ed for KP3, KP13, LP3 and LD6.
+8. **Teacher adapter (for Codex; findings of section 6).**
+   1. `NativePhaseBTeacher.__init__` checks only `groups`, `counts` and `seats`. It should also compare parent sequences, and run one value differential at construction (Python against native exploit, or one advance step on a fixed profile). Today these agree: parents match this engine's, payoffs agree through equal exploitability and bitwise advances.
+   2. `advance(state, start, end)` lacks the fourth `observe` argument that `ClosedLoop.update` passes (`closed_loop_cfr.py:133`). `NNUELoop.update` is unaffected; a `ClosedLoop` or observed run would raise `TypeError`.
+   3. `passes_per_round = 3` for guarded schedules is asserted, not measured.
+   4. The pilot's `restore(parent, fork=True)` carries Phase A's `fits_done`, `schedule_rounds` and Adam counters into Phase B, then resets only the state and rounds to cold. Is that intended?
+   5. Clock handling, resume, the lp3 → leduc mapping and the PDCFR+ kernel show no issue: bitwise against the Python reference and this engine.
+
+Boost Software License 1.0.
