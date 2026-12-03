@@ -1,0 +1,146 @@
+# Native S0 verification
+
+This branch, `claude/native-s0-verification`, is based on `claude/native-search-s7` at 78c19ed, the S7 head the calibration controller pins as `S8_REF`. It adds the native S0 adapter for the calibration controller of PR #105 (`research/calibration-controller`, read at deda698 and 69cadce; `search_stage` is identical in both). It also adds verification harnesses for native S0. The engine itself is not changed.
+
+Codex's code is only read: imported from a separate sparse, detached checkout, or shown with `git show`. Nothing on `research/*` is modified.
+
+## 1. The `--s0-driver` adapter (`training/native_s0_driver.py`, `training/s0_export.py`)
+
+### Contract, as `search_stage` checks it
+
+`python training/native_s0_driver.py PLAN RESULT`
+
+**PLAN** must have exactly these keys: `game`, `parent`, `target`, `s8_revision`, `workspace`, `seats` (2), `seeds` ([0, 42]), `window`, and `checkpoints` (`{seed: {path, sha256}}`, with paths relative to `workspace`).
+
+**RESULT** carries:
+
+| Key | Value |
+| --- | --- |
+| `request_id` | `identifier(PLAN)`: SHA-256 of `json.dumps(PLAN, sort_keys=True, separators=(',', ':'), allow_nan=False)`. Copied byte for byte from `calibration_state.canonical` and tested against the controller's own function. The controller hashes the plan before writing it and the driver hashes it after reading it back. The two agree because the seed keys `0` and `42` sort the same as integers and as strings, and JSON round-trips Python floats exactly. |
+| `engine_revision` | `78c19ed08e9e5faee0ca6f3327a6c627feba3941` |
+| `backend` | `native-c++` |
+| `range_mode` | `explicit` |
+| `optimizer` | `pdcfr+` |
+| `parity` | `policy_max_abs`, `value_max_abs`, `incremental_accumulator_max_abs`: the worst over both seeds. Per-seed details are also included. |
+| `move_budget_ns` | finite, declared in the configuration before the run |
+| `trials` | `{seed: [row]}`. Each row has `fit` (1, 2, … consecutive, as `window_result` requires), `exact_deployed`, `move_ns`, `public_expansions`, `private_histories`, `regret_updates`, `nnue_evaluations`, `peak_bytes`, `persistent_bytes` and `interventions`, plus `rounds` and `load`. |
+
+The result also records the configuration, τ, the engine-pin evidence, checkpoint provenance, the controller revision used for the export, peak RSS, and a `semantics` block that defines every counter.
+
+**Refusals.** These cases exit with code 3 and write no RESULT:
+- a plan with a different key set;
+- a revision other than the pinned engine;
+- an unsupported game (`lp13` and `mia`, which have no native rules in the engine);
+- a checkpoint outside the workspace or with a wrong SHA-256;
+- an engine-pin failure;
+- a chart mismatch;
+- an exploitability-unit mismatch.
+
+No RESULT is written, so the controller never caches a stale report under the plan's identifier. **Open question:** `search_stage` calls `subprocess.run(..., check=True)`, so a refusal raises `CalledProcessError` in the controller. Should the controller map that to `Blocked`?
+
+### Steps
+
+1. **Engine pin.**
+   - The adapter lives in commits newer than 78c19ed but never changes the engine.
+   - The driver checks that 78c19ed is an ancestor of HEAD, and that every engine path is identical to 78c19ed in the working tree, with no untracked files. The engine paths are `cpp/`, `native_search.py`, `neural_boundary.py`, `negamix_nnue.py`, `nnue_loop.py`, `closed_loop_cfr.py` and `generic_leduc_games.py`.
+   - It also checks that the built extension is newer than every tracked `cpp/` file.
+   - It records HEAD, the `78c19ed:cpp` tree hash and the extension's SHA-256.
+2. **Export with the checkpoint's own code** (`s0_export.py`, run under `python -I` with only the controller's `training/` on the import path).
+   - Reads the checkpoint (`nnue_loop` save format: cfg, setup, playing state dict).
+   - Builds the chart with `NNUELoop(Experiment(**cfg), Setup(**setup))`, and rebuilds `NegamixNNUE` from the state-dict shapes (accumulator, width, joint input), so non-default widths load.
+   - Computes the reference outputs at every public state for five deterministic range probes: uniform; Dirichlet(1) with seeds 0–2; and a probe with exact zeros and 1e-12 entries. The outputs are the full-recompute accumulators (`EmbeddingBag` plus bias, before CReLU), the value head and the policy head.
+   - Computes the exploitability of two test profiles in the chart's units.
+3. **Chart identity.**
+   - The engine's chart for the mapped game (`lp3` → `leduc`, the others unchanged) must equal the checkpoint's chart exactly. The compared fields are public states, rows, ranks, seats, public parents, depths, legal actions, chance compatibility, counts, sparse features, vocabulary and scale.
+   - `ns.exploit` must equal the chart's `exploit` on both test profiles to within 1e-12, so `exact_deployed` is in the units of the controller's `target` (`units_per_milli` × milli).
+   - **Verified:** the charts Codex's code builds for `lp3`, `ld6` and `kuhn13` equal the engine's charts. Parity on those exports is at most 6e-15.
+4. **Inference: `IncrementalNNUE`.**
+   - A float64 NumPy NegamixNNUE.
+   - Its feature-transformer accumulators are maintained incrementally along public parent edges: child = parent + added − removed feature rows, per perspective, with multiset differences.
+   - The search uses it as the forward pass of the S6 evaluator (`FrozenNetwork.values` and `reconstruct`).
+   - Parity is measured against the controller's PyTorch full recompute at every public state and probe. Values are compared in rule units (×scale) on compatible types only; policies on all entries.
+5. **Trials.**
+   - Per seed, the S6 neural-check search runs: fixed S4 rule, τ = 1e-2, materialized topology, nested PDCFR+. Every network candidate is accepted only by the exact conditional saddle-gap check; otherwise a cold exact correction runs. Running commitments are on.
+   - Rows: `window + warmup_rows` rows (`warmup_rows` defaults to `window`), each after `rounds_per_row` outer rounds.
+   - `exact_deployed` is the exact exploitability of the stitched deployed full-game profile (`stitch_accumulated`).
+
+| Native game | Horizon | Nested iterations / check | Rounds per row | Default move budget |
+| --- | --- | --- | ---: | ---: |
+| kuhn, kuhn13 | d1 | 256 / 16 | 8 | 2 s, 20 s |
+| leduc (lp3) | round | 256 / 16 | 32 | 60 s |
+| ld6 | d2 | 32 / 4 | 1 | 600 s |
+
+These are overridable with `NEGAMIX_S0_CONFIG=<json>`, and the configuration used is recorded in RESULT. The budgets are placeholders for coordination (open question below), not claims.
+
+### Counters (exact definitions)
+
+| Counter | Definition (increment over the row) |
+| --- | --- |
+| `move_ns` | wall time of the row's outer rounds (including exact checks, corrections and network calls) plus the deployment stitch; not the exploitability evaluation |
+| `public_expansions` | boundary public states evaluated (one continuation expanded per request) |
+| `private_histories` | histories visited by the prefix, nested, provisional (candidate check) and continuation passes |
+| `regret_updates` | information-set rows updated by prefix and nested PDCFR+ |
+| `nnue_evaluations` | public states evaluated by the network |
+| `peak_bytes` | engine-accounted bytes (`Search.memory`: topology, strategic, working, evaluator, continuation averages, blueprint, game representation) + network parameters + the largest inference workspace. Process peak RSS is reported separately (`peak_rss_bytes`). |
+| `persistent_bytes` | prefix strategic tables + continuation averages + blueprint + replay log |
+| `interventions` | network candidates rejected by the exact check, each replaced by an exact correction |
+
+### What "incremental accumulator parity" means here
+
+- The controller's networks are NegamixNNUE. `negamix_nnue.py` is identical at 78c19ed and at 69cadce.
+- The accumulator is `EmbeddingBag(sum)` over sparse public features, two perspectives, plus a bias.
+- An incremental implementation updates a child public state's accumulator from its parent's by the feature rows that differ. `incremental_accumulator_max_abs` is the largest difference against the full recompute.
+- The engine at 78c19ed has no incremental path: S6 recomputes features in PyTorch for each forward. The adapter adds exactly one, in `IncrementalNNUE`, and uses it for every network evaluation the search makes, so the reported parity covers the inference the search actually uses.
+- It is float64 NumPy, not C++. The native part is the search (C++). The network evaluation crosses into Python, as in S6. This is stated so nobody mistakes `backend = native-c++` for native inference. **Open question:** does #105 require C++ inference for S0, or native search with verified inference?
+
+### Revision pinning: proposal
+
+- `S8_REF` names the engine. The adapter is necessarily newer.
+- **Proposal: pin the engine subtree, not the adapter commit.**
+  - The driver refuses unless the engine paths are byte-identical to `S8_REF` and the extension was built from them. It records the `S8_REF:cpp` tree hash.
+  - The controller keeps `S8_REF = 78c19ed…` and may additionally record the adapter commit (RESULT `engine_pin.head`).
+  - A future engine change requires bumping `S8_REF` together with the driver's `ENGINE_REF`. The driver then refuses plans that pin the old revision.
+- **Alternative:** build and run the engine from a separate 78c19ed checkout, with the adapter outside it. This is equivalent, but needs a second build tree and offers no extra guarantee over the byte-identity check.
+
+### "Growing tree": what S0 requires and which engine satisfies it
+
+- **What `search_stage` checks:**
+  - a native C++ search backend with explicit (exact, range-based) beliefs;
+  - RM+ or PDCFR+;
+  - inference parity ≤ 1e-8;
+  - a finite move budget;
+  - on both seeds, a contiguous trajectory of exact deployed exploitability whose last `WINDOW` (32) rows are all below the target and within the budget, with finite nonnegative work and memory counters.
+- **What it does not check:** that the tree grows. Expansion only appears as a counter.
+- **The engine at 78c19ed:**
+  - It is a depth-limited recursive search on a fixed horizon. Continuations below the horizon are produced by exact nested solves or by network candidates accepted by the exact check; the "growth" is the set of boundary continuations expanded per round.
+  - It satisfies every checked property for kuhn, kuhn13, lp3 (leduc) and ld6.
+  - It has no rules for lp13 or mia.
+  - It does not implement a growing-tree (best-first expansion) search. If #105 means one by "existing native growing-tree integration", no engine of ours provides it, and S0 for that semantics stays Blocked. **Open question.**
+
+### Smoke evidence
+
+The smoke checks run only on tiny deterministic inputs; no calibration was run.
+- **Contract test (`test_native_s0`).** Kuhn uses our q3 checkpoint for both seeds, with window 2 (four rows): parity ≤ 7e-16, and the deterministic trajectory is identical across seeds.
+- **Controller's own gate.** Codex's `search_stage`, imported read-only, run on the same Kuhn smoke at a deliberately loose 50-milli target, returns `Certified` (64 rows; worst of the last 32: 3.7 milli). This only shows that the report is accepted. It is not a calibration result.
+- **Refusal tests:** lp13, mia, wrong revision, extra plan key, SHA-256 mismatch, chart mismatch.
+
+## Interface agreements and open questions for #105
+
+**Agreed (implemented as read):**
+- the PLAN/RESULT keys;
+- `identifier`;
+- artifact verification (inside the workspace, SHA-256);
+- `fit`-indexed rows;
+- the parity limit of 1e-8;
+- the units: `exact_deployed` in chart units, checked against the chart's own `exploit`.
+
+**Open questions:**
+1. **Refusals.** Should a refused plan (nonzero exit, no RESULT) become `Blocked` in the controller, rather than an exception?
+2. **Trajectory semantics.** Is a trajectory row one deployment after a fixed number of outer search rounds (implemented), or one independent move searched from scratch? What is the intended warm-up before the window?
+3. **Move budget.** Who declares `move_budget_ns`, and is it per row (implemented) or per decision?
+4. **Native inference.** Is C++ inference required, or is verified NumPy/PyTorch inference behind the C++ search acceptable (implemented)?
+5. **Growing tree.** Does S0 require a growing-tree (expansion) search rather than the depth-limited recursive engine?
+6. **lp13 and mia.** Their rules exist only in Codex's branches. A native adapter would need C++ rules (`GameRules`) for both. See section 2 (to follow).
+7. **Revision pin.** Pin the engine subtree with `S8_REF` unchanged (proposed), or bump `S8_REF` to the adapter commit?
+
+Boost Software License 1.0.
