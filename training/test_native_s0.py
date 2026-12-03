@@ -193,12 +193,16 @@ class Trials(unittest.TestCase):
                 self.assertGreater(r['score_ns'], 0)          # the offline score is itemized, not charged
                 # the aggregates reconcile with the raw native deltas, boundary evaluations included (#108 review)
                 w = r['native_work_delta']
+                self.assertEqual(r['commitment_histories'] * 2, w['provisional_histories'])   # one pass per request
+                self.assertEqual(w['provisional_evaluations'], w['boundary_requests'])
                 self.assertEqual(r['private_histories'],
                                  sum(w[k] for k in ('histories', 'nested_histories', 'provisional_histories',
-                                                    'continuation_histories', 'boundary_histories')))
+                                                    'continuation_histories', 'boundary_histories'))
+                                 + r['commitment_histories'])
                 self.assertEqual(r['boundary_histories'], w['boundary_histories'])
                 self.assertEqual(r['regret_updates'], w['rows_updated'] + w['nested_rows_updated'])
             self.assertGreater(sum(r['boundary_histories'] for r in rows), 0)
+            self.assertGreater(sum(r['commitment_histories'] for r in rows), 0)
             for k in ('private_histories', 'regret_updates', 'nnue_evaluations'):
                 self.assertEqual(rows[-1][f'cumulative_{k}'], sum(r[k] for r in rows))
             self.assertEqual(rows[-1]['cumulative_ns'], sum(r['move_ns'] for r in rows))
@@ -266,6 +270,15 @@ with gzip.open(sys.argv[2], 'wb') as s:
     torch.save(dict(cfg=asdict(run.cfg), setup=asdict(run.setup), state=run.state, playing=run.playing.state_dict(),
                     progress=dict(rounds=0)), s)
 '''
+
+
+class Commitments(unittest.TestCase):
+    def test_commitment_accounting_refuses_other_structures(self):
+        d = dict(boundary_requests=4, neural_candidates=4, provisional_evaluations=4, provisional_histories=40)
+        self.assertEqual(driver.commitment_histories(d), 20)
+        for bad in (dict(d, provisional_evaluations=5), dict(d, neural_candidates=3), dict(d, provisional_histories=41)):
+            with self.assertRaises(driver.InvalidReport):
+                driver.commitment_histories(bad)
 
 
 class Decisions(unittest.TestCase):
