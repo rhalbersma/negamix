@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: BSL-1.0
+"""S9b parity: the repository's procedural CFR+/PDCFR+ on the §1a augmented game against agent A's exact LP.
+
+Writes results/s9/s9b/parity.json. Instances follow c5-procedural-frontier §1c / c5_proc A (seed 0):
+RPS* s=0 eps 0.3; KP3 s=0 eps 0.03 and 0.3; KP3 s=1 eps 0.03; KP13 s=0 eps 0.03; KP13 s=1 eps 0.3; each with
+witnesses {bp} and complete. The searcher portfolio is the fixtures' label portfolio (blueprint + biased variants).
+
+Per checkpoint (T = 10 / 100 / 1000; KP13 10 / 100), for each optimizer: R - V_R* of the average and current iterates,
+the reconstructed (§2a) E of the average, the §1c ledger at the average, and the work counters.
+Oracles: V_R*, V_P*, V* from s9_lp (agent A); V_R* also from our LP on the augmented game; E from our exact best
+response, cross-checked with generic_neural_tree.best_responses.
+"""
+
+import json
+import sys
+import time
+from argparse import ArgumentParser
+from pathlib import Path
+
+import numpy as np
+
+import s9_lp
+from s9_augmented import (AugmentedGame, AugmentedRules, BaseGame, Counters, Frontier, TreeMap, augmented_behaviour,
+                          best_response, blueprint, deploy, kuhn_labels, matrix_labels, normalized, run, sequence_lp)
+from s9_sequence import SequenceForm
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'results' / 's9' / 's9b' / 'parity.json'
+INSTANCES = (('RPS*', 'perturbed', 0, .3, (10, 100, 1000)), ('KP3', 'kuhn', 0, .03, (10, 100, 1000)),
+             ('KP3', 'kuhn', 0, .3, (10, 100, 1000)), ('KP3', 'kuhn', 1, .03, (10, 100, 1000)),
+             ('KP13', 'kuhn13', 0, .03, (10, 100)), ('KP13', 'kuhn13', 1, .3, (10, 100)))
+ALGOS = ('cfr+', 'pdcfr+')
+
+
+class Instance:
+    def __init__(self, label, name, s, eps):
+        self.label, self.name, self.s, self.o, self.eps = label, name, s, 1 - s, eps
+        self.base = BaseGame(name)
+        self.bp = blueprint(self.base, eps, 0)
+        L = 2 if (s == 1 and name != 'perturbed') else 1
+        self.F = Frontier(self.base, lambda pub: len(pub) >= L)
+        self.labels = kuhn_labels if name.startswith('kuhn') else matrix_labels
+        self.portfolio = self.F.label_portfolio(s, self.bp[s], self.labels)
+        self.M = TreeMap(name, self.base)
+        self.E_bp = best_response(self.base, self.bp[s], self.o)[0]
+        # agent A's oracle on the repository tree
+        sf = SequenceForm(self.M.tree)
+        rowkey = {r: k for k, r in self.M.row.items()}
+        self.bpp = sf.uniform_policy()
+        for st in self.bp:
+            for k, b in st.items():
+                self.bpp[self.M.row[k], :len(b)] = b
+        key = lambda p, i: rowkey[i][1][0][:L] if len(rowkey[i][1][0]) >= L else None
+        self.A = s9_lp.Frontier(sf, s, key, lambda i: self.labels(rowkey[i]))
+        self.own_A = self.A.plan_sets(s, self.A.biased(s, self.bpp))
+        self.V_star = s9_lp.minimax(sf, s).fun
+        self.V_P = self.A.solve(self.bpp, None, self.own_A).fun
+
+    def witnesses(self, which):
+        return self.F.single(self.o, self.bp[self.o]) if which == '{bp}' else self.F.complete(self.o)
+
+    def V_R(self, which):
+        W_A = self.A.plan_sets(self.o, [self.bpp]) if which == '{bp}' else None
+        return self.A.solve(self.bpp, W_A, self.own_A).fun
+
+
+def evaluate(inst, rules, game, state, V_R):
+    """Restricted and original-game values of the iterate; counted work is diverted to a scratch counter."""
+    saved = rules.c
+    rules.c = rules.value.c = Counters()
+    game.counting = False
+    try:
+        avg, cur = normalized(state[2], game.counts), normalized(state[0], game.counts)
+        R = game.best_responses(avg)[inst.o]
+        Rc = game.best_responses(cur)[inst.o]
+        x, completed = deploy(rules, augmented_behaviour(game, avg, inst.s), inst.bp[inst.s])
+        xc, _ = deploy(rules, augmented_behaviour(game, cur, inst.s), inst.bp[inst.s])
+        E = best_response(inst.base, x, inst.o)[0]
+        E_repo = float(inst.M.best_responses(x, inst.bp[inst.o])[inst.o])
+        E_cur = best_response(inst.base, xc, inst.o)[0]
+    finally:
+        rules.c = rules.value.c = saved
+        game.counting = True
+    ledger = dict(certification=0., missing=E - R, optimization=R - V_R, rival_optimism=inst.V_P - V_R,
+                  portfolio=inst.V_P - inst.V_star)
+    closure = (E - inst.V_star) - (ledger['certification'] + ledger['missing'] + ledger['optimization']
+                                   - ledger['rival_optimism'] + ledger['portfolio'])
+    return dict(R_avg=R - V_R, R_cur=Rc - V_R, E_avg=E, E_avg_repo_check=abs(E - E_repo), E_cur=E_cur,
+                zero_reach_completed=len(completed), ledger=ledger, ledger_closure=closure)
+
+
+def run_instance(label, name, s, eps, checkpoints, log=print):
+    inst = Instance(label, name, s, eps)
+    out = []
+    for which in ('{bp}', 'complete'):
+        V_R = inst.V_R(which)
+        rules0 = AugmentedRules(inst.F, s, inst.portfolio, inst.witnesses(which))
+        V_R_ours = sequence_lp(BaseGame(rules0), s)['value']
+        rec = dict(instance=f'{label} s={s} eps={eps}', game=name, searcher=s, eps=eps, witnesses=which,
+                   V_R=V_R, V_R_ours=V_R_ours, V_R_agreement=abs(V_R - V_R_ours), V_P=inst.V_P, V_star=inst.V_star,
+                   E_bp=inst.E_bp, portfolio_sizes=sorted({len(v) for v in inst.portfolio.values()}),
+                   witness_sizes=sorted({len(v) for v in inst.witnesses(which).values()}), runs={})
+        for algo in ALGOS:
+            rules = AugmentedRules(inst.F, s, inst.portfolio, inst.witnesses(which))
+            t0 = time.perf_counter()
+            game = AugmentedGame(rules)
+            setup = dict(rules.c.as_dict(), seconds=time.perf_counter() - t0, rows=len(game.counts))
+            rules.c = rules.value.c = Counters()
+            points = []
+            clock = [time.perf_counter(), 0.]
+
+            def checkpoint(t, state):
+                clock[1] += time.perf_counter() - clock[0]
+                ev = evaluate(inst, rules, game, state, V_R)
+                points.append(dict(T=t, **ev, counters=rules.c.as_dict(), optimizer_seconds=clock[1]))
+                clock[0] = time.perf_counter()
+            run(game, algo, max(checkpoints), checkpoints=set(checkpoints), on_checkpoint=checkpoint)
+            rec['runs'][algo] = dict(setup=setup, checkpoints=points)
+            log(f"{rec['instance']} {which} {algo}: V_R* {V_R:.6f} " + ' '.join(
+                f"{p['T']}:{p['R_avg']:.1e}/{p['R_cur']:.1e}" for p in points) +
+                f" E {points[-1]['E_avg']:.6f} visits {points[-1]['counters']['history_visits']}")
+        out.append(rec)
+    return out
+
+
+def main():
+    ap = ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--games', nargs='*', default=None, help='subset of RPS* KP3 KP13')
+    args = ap.parse_args()
+    data = json.loads(OUT.read_text()) if OUT.exists() else dict(instances=[])
+    keep = [r for r in data['instances'] if args.games is not None and r['instance'].split()[0] not in args.games]
+    results = list(keep)
+    for label, name, s, eps, cps in INSTANCES:
+        if args.games is not None and label not in args.games:
+            continue
+        results += run_instance(label, name, s, eps, cps)
+    order = {f'{l} s={s} eps={e}': n for n, (l, _, s, e, _) in enumerate(INSTANCES)}
+    results.sort(key=lambda r: (order[r['instance']], r['witnesses'] != '{bp}'))
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(dict(description=__doc__, instances=results), indent=1) + '\n')
+
+
+if __name__ == '__main__':
+    sys.setrecursionlimit(10000)
+    main()

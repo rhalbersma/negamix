@@ -1,0 +1,447 @@
+{
+ "description": "S9b parity: the repository's procedural CFR+/PDCFR+ on the \u00a71a augmented game against agent A's exact LP.\n\nWrites results/s9/s9b/parity.json. Instances follow c5-procedural-frontier \u00a71c / c5_proc A (seed 0):\nRPS* s=0 eps 0.3; KP3 s=0 eps 0.03 and 0.3; KP3 s=1 eps 0.03; KP13 s=0 eps 0.03; KP13 s=1 eps 0.3; each with\nwitnesses {bp} and complete. The searcher portfolio is the fixtures' label portfolio (blueprint + biased variants).\n\nPer checkpoint (T = 10 / 100 / 1000; KP13 10 / 100), for each optimizer: R - V_R* of the average and current iterates,\nthe reconstructed (\u00a72a) E of the average, the \u00a71c ledger at the average, and the work counters.\nOracles: V_R*, V_P*, V* from s9_lp (agent A); V_R* also from our LP on the augmented game; E from our exact best\nresponse, cross-checked with generic_neural_tree.best_responses.\n",
+ "instances": [
+  {
+   "instance": "RPS* s=0 eps=0.3",
+   "game": "perturbed",
+   "searcher": 0,
+   "eps": 0.3,
+   "witnesses": "{bp}",
+   "V_R": -0.5352124664848115,
+   "V_R_ours": -0.5352124664848115,
+   "V_R_agreement": 0.0,
+   "V_P": -0.5,
+   "V_star": -0.5,
+   "E_bp": -0.44396382738704965,
+   "portfolio_sizes": [
+    1
+   ],
+   "witness_sizes": [
+    1
+   ],
+   "runs": {
+    "cfr+": {
+     "setup": {
+      "prefix_visits": 0,
+      "frontier_visits": 0,
+      "regret_rows": 0,
+      "cache_fills": 3,
+      "cache_hits": 3,
+      "fill_histories": 12,
+      "chance_outcomes": 0,
+      "history_visits": 0,
+      "seconds": 0.00024377899990213336,
+      "rows": 1
+     },
+     "checkpoints": [
+      {
+       "T": 10,
+       "R_avg": 0.001204904078273894,
+       "R_cur": 0.0,
+       "E_avg": -0.014588457627522053,
+       "E_avg_repo_check": 0.0,
+       "E_cur": 0.0,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.5194191047790155,
+        "optimization": 0.001204904078273894,
+        "rival_optimism": 0.03521246648481147,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 20,
+        "frontier_visits": 60,
+        "regret_rows": 10,
+        "cache_fills": 0,
+        "cache_hits": 60,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 80
+       },
+       "optimizer_seconds": 2.666114916999959
+      },
+      {
+       "T": 100,
+       "R_avg": 1.3122717684166396e-05,
+       "R_cur": 0.0,
+       "E_avg": -0.0001588841919829134,
+       "E_avg_repo_check": 0.0,
+       "E_cur": 0.0,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.5350404595751443,
+        "optimization": 1.3122717684166396e-05,
+        "rival_optimism": 0.03521246648481147,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 5.551115123125783e-17,
+       "counters": {
+        "prefix_visits": 200,
+        "frontier_visits": 600,
+        "regret_rows": 100,
+        "cache_fills": 0,
+        "cache_hits": 600,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 800
+       },
+       "optimizer_seconds": 2.6771606169997995
+      },
+      {
+       "T": 1000,
+       "R_avg": 1.3240704155315086e-07,
+       "R_cur": 0.0,
+       "E_avg": -1.6031272118156085e-06,
+       "E_avg_repo_check": 0.0,
+       "E_cur": 0.0,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.535210730950558,
+        "optimization": 1.3240704155315086e-07,
+        "rival_optimism": 0.03521246648481147,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 5.551115123125783e-17,
+       "counters": {
+        "prefix_visits": 2000,
+        "frontier_visits": 6000,
+        "regret_rows": 1000,
+        "cache_fills": 0,
+        "cache_hits": 6000,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 8000
+       },
+       "optimizer_seconds": 2.8051501229997484
+      }
+     ]
+    },
+    "pdcfr+": {
+     "setup": {
+      "prefix_visits": 0,
+      "frontier_visits": 0,
+      "regret_rows": 0,
+      "cache_fills": 3,
+      "cache_hits": 3,
+      "fill_histories": 12,
+      "chance_outcomes": 0,
+      "history_visits": 0,
+      "seconds": 0.0001277999999729218,
+      "rows": 1
+     },
+     "checkpoints": [
+      {
+       "T": 10,
+       "R_avg": 1.1961077248656693e-06,
+       "R_cur": 0.0,
+       "E_avg": -2.4172275386479816e-05,
+       "E_avg_repo_check": 0.0,
+       "E_cur": 0.0,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.5351870981017002,
+        "optimization": 1.1961077248656693e-06,
+        "rival_optimism": 0.03521246648481147,
+        "portfolio": 0.0
+       },
+       "ledger_closure": -5.551115123125783e-17,
+       "counters": {
+        "prefix_visits": 20,
+        "frontier_visits": 60,
+        "regret_rows": 10,
+        "cache_fills": 0,
+        "cache_hits": 60,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 80
+       },
+       "optimizer_seconds": 0.0007258380001076148
+      },
+      {
+       "T": 100,
+       "R_avg": 1.5382140006181544e-12,
+       "R_cur": 0.0,
+       "E_avg": -3.108668423076912e-11,
+       "E_avg_repo_check": 0.0,
+       "E_cur": 0.0,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.5352124664521866,
+        "optimization": 1.5382140006181544e-12,
+        "rival_optimism": 0.03521246648481147,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 200,
+        "frontier_visits": 600,
+        "regret_rows": 100,
+        "cache_fills": 0,
+        "cache_hits": 600,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 800
+       },
+       "optimizer_seconds": 0.013413904000117327
+      },
+      {
+       "T": 1000,
+       "R_avg": 0.0,
+       "R_cur": 0.0,
+       "E_avg": -3.1931182896685034e-17,
+       "E_avg_repo_check": 0.0,
+       "E_cur": 0.0,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.5352124664848115,
+        "optimization": 0.0,
+        "rival_optimism": 0.03521246648481147,
+        "portfolio": 0.0
+       },
+       "ledger_closure": -5.551115123125783e-17,
+       "counters": {
+        "prefix_visits": 2000,
+        "frontier_visits": 6000,
+        "regret_rows": 1000,
+        "cache_fills": 0,
+        "cache_hits": 6000,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 8000
+       },
+       "optimizer_seconds": 0.12877194200018494
+      }
+     ]
+    }
+   }
+  },
+  {
+   "instance": "RPS* s=0 eps=0.3",
+   "game": "perturbed",
+   "searcher": 0,
+   "eps": 0.3,
+   "witnesses": "complete",
+   "V_R": -0.5,
+   "V_R_ours": -0.5,
+   "V_R_agreement": 0.0,
+   "V_P": -0.5,
+   "V_star": -0.5,
+   "E_bp": -0.44396382738704965,
+   "portfolio_sizes": [
+    1
+   ],
+   "witness_sizes": [
+    3
+   ],
+   "runs": {
+    "cfr+": {
+     "setup": {
+      "prefix_visits": 0,
+      "frontier_visits": 0,
+      "regret_rows": 0,
+      "cache_fills": 9,
+      "cache_hits": 9,
+      "fill_histories": 18,
+      "chance_outcomes": 0,
+      "history_visits": 0,
+      "seconds": 0.00030751100007364585,
+      "rows": 2
+     },
+     "checkpoints": [
+      {
+       "T": 10,
+       "R_avg": 0.015374727447963976,
+       "R_cur": 0.061102356271627745,
+       "E_avg": -0.484625272552036,
+       "E_avg_repo_check": 0.0,
+       "E_cur": -0.43889764372837226,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.0,
+        "optimization": 0.015374727447963976,
+        "rival_optimism": 0.0,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 20,
+        "frontier_visits": 240,
+        "regret_rows": 20,
+        "cache_fills": 0,
+        "cache_hits": 180,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 260
+       },
+       "optimizer_seconds": 0.001752909000060754
+      },
+      {
+       "T": 100,
+       "R_avg": 0.0014922115166515204,
+       "R_cur": 0.03868926126385763,
+       "E_avg": -0.4985077884833485,
+       "E_avg_repo_check": 0.0,
+       "E_cur": -0.46131073873614237,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.0,
+        "optimization": 0.0014922115166515204,
+        "rival_optimism": 0.0,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 200,
+        "frontier_visits": 2400,
+        "regret_rows": 200,
+        "cache_fills": 0,
+        "cache_hits": 1800,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 2600
+       },
+       "optimizer_seconds": 0.014818531999935658
+      },
+      {
+       "T": 1000,
+       "R_avg": 0.00012251323547762816,
+       "R_cur": 0.018681712607177214,
+       "E_avg": -0.49987748676452237,
+       "E_avg_repo_check": 0.0,
+       "E_cur": -0.4813182873928228,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.0,
+        "optimization": 0.00012251323547762816,
+        "rival_optimism": 0.0,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 2000,
+        "frontier_visits": 24000,
+        "regret_rows": 2000,
+        "cache_fills": 0,
+        "cache_hits": 18000,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 26000
+       },
+       "optimizer_seconds": 0.15652450399988993
+      }
+     ]
+    },
+    "pdcfr+": {
+     "setup": {
+      "prefix_visits": 0,
+      "frontier_visits": 0,
+      "regret_rows": 0,
+      "cache_fills": 9,
+      "cache_hits": 9,
+      "fill_histories": 18,
+      "chance_outcomes": 0,
+      "history_visits": 0,
+      "seconds": 0.00023299800000131654,
+      "rows": 2
+     },
+     "checkpoints": [
+      {
+       "T": 10,
+       "R_avg": 0.008695250568643231,
+       "R_cur": 0.06282382590629387,
+       "E_avg": -0.49130474943135677,
+       "E_avg_repo_check": 0.0,
+       "E_cur": -0.4371761740937061,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.0,
+        "optimization": 0.008695250568643231,
+        "rival_optimism": 0.0,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 20,
+        "frontier_visits": 240,
+        "regret_rows": 20,
+        "cache_fills": 0,
+        "cache_hits": 180,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 260
+       },
+       "optimizer_seconds": 0.0015858140000091225
+      },
+      {
+       "T": 100,
+       "R_avg": 3.1107400433327825e-08,
+       "R_cur": 1.565767626665604e-09,
+       "E_avg": -0.49999996889259957,
+       "E_avg_repo_check": 0.0,
+       "E_cur": -0.4999999984342324,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.0,
+        "optimization": 3.1107400433327825e-08,
+        "rival_optimism": 0.0,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 200,
+        "frontier_visits": 2400,
+        "regret_rows": 200,
+        "cache_fills": 0,
+        "cache_hits": 1800,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 2600
+       },
+       "optimizer_seconds": 0.01535156799991455
+      },
+      {
+       "T": 1000,
+       "R_avg": 3.2529534621517087e-14,
+       "R_cur": 0.0,
+       "E_avg": -0.49999999999996747,
+       "E_avg_repo_check": 0.0,
+       "E_cur": -0.5,
+       "zero_reach_completed": 0,
+       "ledger": {
+        "certification": 0.0,
+        "missing": 0.0,
+        "optimization": 3.2529534621517087e-14,
+        "rival_optimism": 0.0,
+        "portfolio": 0.0
+       },
+       "ledger_closure": 0.0,
+       "counters": {
+        "prefix_visits": 2000,
+        "frontier_visits": 24000,
+        "regret_rows": 2000,
+        "cache_fills": 0,
+        "cache_hits": 18000,
+        "fill_histories": 0,
+        "chance_outcomes": 0,
+        "history_visits": 26000
+       },
+       "optimizer_seconds": 0.17023127299989937
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
