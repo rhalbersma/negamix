@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: BSL-1.0 -->
 # S7 follow-up diagnostics: report
 
-Copied from the section of the same name in `docs/native-search.md` (authoritative). Data: `f1/f1.json`, `f1/trace-ld6-d2-0-mixed.json`, `f2/f2.json`, `f3/f3.json`, `f3/f3b.json`.
+Copied from the section of the same name in `docs/native-search.md` (authoritative). Data: `f1/f1.json`, `f1/trace-ld6-d2-0-mixed.json`, `f2/f2.json`, `f3/f3.json`, `f3/f3b.json`, `f3/f3c.json`.
 
 
 These diagnostics are on branch `claude/native-search-s7-followup`, created from the frozen S7 head (78c19ed).
@@ -234,6 +234,43 @@ The reverse swaps agree. Compat-4's root rows inside init give 7.073, inside che
   - The best iterate per context is accepted for all 40 (maximum 0.0069).
 - **No context is certified infeasible, or can be:** a certified feasible point of gap ≤ 1.7e-5 exists for every context.
 
+### F3c. Three error sources, kept separate (`f3/f3c.json`)
+
+Each source is measured on the same fixture against its own exact reference. They are separate questions, not additive terms.
+
+**1. Objective mismatch: imitation (KL) is optimized instead of the gap.**
+- **At the optimum.** Free-logit imitation at KL 0 returns the targets themselves: gap median 2.8e-6, maximum 1.7e-5. The certified gap optimum lies in [0, U], with U at most 1.7e-5. At the optimum the mismatch is ≤ 1.7e-5, negligible against τ.
+- **At finite accuracy it binds.** Along one free-logit imitation path (Adam lr 0.05 from uniform):
+  - KL 0.030 gives a median gap of 0.149 (0% accepted);
+  - KL 0.0071 gives 0.034 (0%);
+  - KL 0.0020 gives 0.0099 (50%);
+  - in F3, KL 5.4e-4 gave 100%.
+- **The gap-optimal path is accepted far from the targets:** 92.5% at KL 0.089 (F3). Imitation accuracy is sufficient for acceptance but far from necessary.
+
+**2. Representation: parameter sharing, at matched objective (imitation) and matched KL.** The shared networks are read on the fixture without training. KL is measured on the training rows (teacher-propagated ranges); the gap is that of the deployed candidate (own propagation). Free logits are taken from the same imitation path at the first iterate with KL ≤ the network's:
+
+| Shared network | KL to targets | Gap q50, shared | Accepted | Free logits at that KL: step, KL, gap q50 | Accepted |
+| --- | ---: | ---: | ---: | --- | ---: |
+| S7b memorized NNUE (archived, 3,000 full-batch steps on these 40) | 0.00713 | 0.196 | 0.075 | 164, 0.00712, 0.035 | 0.000 |
+| frozen S7b mixed, seed 0 (the fixture is in its train split) | 0.460 | 0.552 | 0.000 | 5, 0.452, 1.672 | 0.000 |
+| frozen original, seed 0 | 2.29 | 1.024 | 0.025 | no matched point: above the uniform policy's KL (0.654) | – |
+
+- **The sign of the representation effect depends on the accuracy level.**
+  - At the memorization level, the shared network's median gap is 5.6× the free logits' at the same KL. It still accepts 3 of 40, against 0, because its errors fall in different rows.
+  - At the trained mixed network's coarse level it is 3× better than free logits at the same KL.
+- **Why.** Equal average KL does not fix where the error sits. The gap weights rows by reach and best-response sensitivity, while KL weights them uniformly. Parameter sharing is not a fixed penalty factor.
+
+**3. Optimization: attained values against certified optima.** The certified optimum lies in [0, U], so the excess lies in [attained − U, attained].
+- **Direct path.** The final excess has median 9.3e-5, q90 0.0087 and maximum 0.025: 3 contexts above τ, all optimization failures by F3b. The best iterate per context has maximum 0.0069, so all 40 are accepted.
+- **Imitation.** The attained KL is 0.0054 after 200 steps and 0.0011 after 600, against an optimum of 0.
+
+**F3c findings.**
+- **The S7b memorization failure has two distinct causes.**
+  - The objective is too coarse at the accuracy reached: KL 0.007 leaves free logits at gap 0.034 and 0% accepted.
+  - Sharing distributes the error badly at that accuracy (0.196 against 0.035).
+- **Optimization error is minor for free logits** (all 40 are reached), and the targets are consistent (F3b certificates).
+- **What remains untested** without training is whether a shared network trained on the gap itself would reach acceptance.
+
 ### Deferred (CPU constraint) and estimated cost
 
 - **F1 seed-42 replication of the S7e in-search runs.**
@@ -241,7 +278,7 @@ The reverse swaps agree. Compat-4's root rows inside init give 7.073, inside che
   - Cost: the archived runs take 7–12 s each, so 10 runs plus the F1 anatomy (re-solves ≈ 20 s per d2 profile) and per-round exploitability traces (32 × 0.025 s) come to about 5 CPU-minutes single-threaded.
   - Needs a driver that writes outside the archived `s7/s7c/`; `s7_repeat.py` writes there.
 - **F3 at scale.**
-  - A converged direct optimization: about 0.6 s per step for 40 contexts.
+  - A converged direct optimization of the whole fixture: about 0.6 s per step for 40 contexts. F3b continued only the three rejected contexts.
   - A smoothed-BR or LP variant.
   - Training a shared NNUE on a gap-aware objective. This is training, so it is excluded here: hours.
 - **F2 on seed 42 and on more contexts.** About 1 minute per 64 contexts.

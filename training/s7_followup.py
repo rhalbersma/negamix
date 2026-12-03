@@ -37,6 +37,13 @@ F3  is the S7b memorization failure a representation / objective problem or are 
     Reported along each path: mean KL, gap median and acceptance at tau. Target consistency for a shared
     representation is measured separately: rows of different contexts whose network inputs coincide (same public
     state and identical normalized ranges of both seats) and the total variation between their targets.
+
+Continuation (PR #106):
+F1b (f1trace)  the seed-0 LD6 d2 runs re-run one round at a time (bitwise equal to the archive), with an exact
+               per-round attribution of the prefix average and prefix-row swaps between deployments.
+F3b (f3b)      the contexts still rejected after F3's direct path, classified with exact certificates (0 <= min gap
+               <= the native gap of a representable exact solve).
+F3c (f3c)      objective mismatch, representation and optimization error, each against its own exact reference.
 """
 
 from argparse import ArgumentParser
@@ -683,6 +690,88 @@ def f3b(args):
     (OUT/'f3'/'f3b.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
 
 
+def f3c(args):
+    """F3 follow-up: three separate error sources on the same fixture, each against an exact reference.
+    objective mismatch  imitation (KL) optimized instead of the gap: the gap of the free-logit imitation optimum
+                        (KL 0, the target) and of free-logit imitation iterates at fixed KL levels, against the
+                        certified gap optimum (0 <= min <= the certified upper bound of `f3b`);
+    representation      parameter sharing, at matched objective (imitation) and matched KL: shared networks (the
+                        archived S7b memorization result and the frozen S7b networks, no training) against free
+                        logits on the same imitation path at the same KL;
+    optimization        attained values against the certified optima (direct path of `f3b`; imitation KL vs 0).
+    Needs `f3b` (certificates and the direct path)."""
+    torch.set_num_threads(1)
+    torch.set_default_dtype(torch.float64)
+    ns = load()
+    items, ctx, net, d = fixture(ns)
+    f3b_result = json.loads((OUT/'f3'/'f3b.json').read_text())
+    cert = f3b_result['certificates']
+    uniform = [torch.zeros(it['game'].n, it['game'].A) for it in items]
+    #    imitation path, continuous (one Adam run from uniform), KL and logits at every step
+    lgs = [lg.clone().requires_grad_(True) for lg in uniform]
+    opt = torch.optim.Adam(lgs, lr=.05)
+    kls, snaps = [], []
+    for step in range(601):
+        opt.zero_grad()
+        per = [kl(it['target'], it['game'].policy(lg), it['game'].legal) for it, lg in zip(items, lgs)]
+        loss = sum(per)/len(items)
+        kls.append(float(loss))
+        snaps.append([lg.detach().clone() for lg in lgs])
+        if step == 600:
+            break
+        loss.backward()
+        opt.step()
+    kls = np.array(kls)
+
+    def at_kl(level):
+        j = int(np.flatnonzero(kls <= level)[0]) if (kls <= level).any() else None
+        if j is None:
+            return None
+        # matched only if the path passes through the level (it starts at the uniform policy's KL)
+        return dict(step=j, kl=float(kls[j]), matched=bool(kls[0] >= level), **stats(check_items(items, ctx, snaps[j])))
+    # shared networks without training: the frozen S7b networks (seed 0) read on the fixture, KL on the training rows
+    # (teacher-propagated ranges) and the exact gap of the deployed candidate (own propagation)
+    shared = {}
+    for arm in ('original', 'mixed'):
+        sn = FrozenNetwork(ROOT/BASES[('leduc', 0)], playing=None if arm == 'original' else
+                           ROOT/'results'/'native-search'/'s7'/'s7b'/'leduc-0-mixed.pt.gz')
+        kv, gv, gt = [], [], []
+        for it in items:
+            st = list(ctx.boundary['d2']).index(it['observation'])
+            q = dict(state=st, observation=it['observation'], range0=it['native'][0], range1=it['native'][1])
+            teach, _, _ = candidate(sn, ctx.boundary['d2'], q, ctx.rows['d2'], target_dense(sn, it['rows'], it['target']))
+            own, _, _ = candidate(sn, ctx.boundary['d2'], q, ctx.rows['d2'])
+            kv.append(float(kl(it['target'], torch.tensor(teach), it['game'].legal)))
+            gv.append(ctx.local['d2'].check(it['observation'], *it['native'], np.ascontiguousarray(own))['gap'])
+            gt.append(ctx.local['d2'].check(it['observation'], *it['native'], np.ascontiguousarray(teach))['gap'])
+        shared[f'frozen S7b {arm}'] = dict(kl=float(np.mean(kv)), deployed=stats(gv), teacher_propagated=stats(gt),
+                                           free_logits_at_kl=at_kl(float(np.mean(kv))))
+    memo = json.loads((ROOT/'results'/'native-search'/'s7'/'s7b'/'memorize-leduc.json').read_text())['all rows'][-1]
+    shared['S7b memorized shared NNUE (archived)'] = dict(kl=memo['policy_kl'], deployed=dict(q50=memo['gap_median'],
+                                                         accepted=memo['accepted']), free_logits_at_kl=at_kl(memo['policy_kl']))
+    for name, v in shared.items():
+        print(name, v, flush=True)
+    target_gaps = np.array([c['target_gap'] for c in cert])
+    upper = np.array([c['upper'] for c in cert])
+    end = np.array(f3b_result['direct_final'])
+    sources = dict(
+        objective_mismatch=dict(
+            note='imitation (KL) as the objective instead of the gap: the free-logit imitation optimum (KL 0, the '
+                 'target itself) against the certified gap optimum in [0, upper], and the gap at finite KL levels',
+            optimum_gap=stats(target_gaps), certified_upper=stats(upper),
+            at_kl={str(level): at_kl(level) for level in (0.03, 0.0071, 0.002, 5e-4, 1e-4)}),
+        representation=dict(
+            note='parameter sharing at matched objective (imitation) and matched KL: shared network against free logits',
+            **shared),
+        optimization=dict(
+            note='attained gap minus the certified optimum, which lies in [0, upper]: the excess is in '
+                 '[attained - upper, attained]; for imitation the attained KL is its excess over the optimum KL 0',
+            direct_final_minus_upper=stats(end - upper), direct_best_on_path=stats(f3b_result['direct_best_on_path']),
+            imitation_kl_after_200=f3b_result['imitation_kl_after_200'], imitation_kl_after_600=float(kls[-1])))
+    result = dict(fixture=f3b_result['fixture'], tau=TAU, error_sources=sources, imitation_kl_path=kls.tolist())
+    (OUT/'f3'/'f3c.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
+
+
 def round_attribution(averages, fade_exponent=5):
     """Exact per-round decomposition of a running PDCFR+ average numerator: with A_t = f_t A_{t-1} + c_t and
     f_t = ((t - 1)/t)^5, A_T = sum_t (prod_{s > t} f_s) c_t. `averages` [T, rows, width] are the numerators after
@@ -849,9 +938,9 @@ def f1trace(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f2', 'f3', 'f3b'))
+    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f2', 'f3', 'f3b', 'f3c'))
     args = parser.parse_args()
-    {'f1': f1, 'f1trace': f1trace, 'f2': f2, 'f3': f3, 'f3b': f3b}[args.diagnostic](args)
+    {'f1': f1, 'f1trace': f1trace, 'f2': f2, 'f3': f3, 'f3b': f3b, 'f3c': f3c}[args.diagnostic](args)
 
 
 if __name__ == '__main__':
