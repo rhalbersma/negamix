@@ -193,7 +193,8 @@ def extension_pin(revision, root=ROOT):
                                text=True, check=True).stdout.split()
         untracked = subprocess.run(git + ['ls-files', '--others', '--exclude-standard', '--', 'cpp', 'cpp-ext'],
                                    capture_output=True, text=True, check=True).stdout.split()
-        sources = subprocess.run(git + ['ls-files', '--', 'cpp-ext', 'cpp/python/search_module.cpp', 'cpp/include'],
+        sources = subprocess.run(git + ['ls-files', '--', 'cpp-ext/include/negamix_ext/games', 'cpp-ext/cmake',
+                                        'cpp/python/search_module.cpp', 'cpp/include'],   # the module's inputs
                                  capture_output=True, text=True, check=True).stdout.split()
         commit = subprocess.run(git + ['rev-parse', f'{revision}^{{commit}}'], capture_output=True, text=True,
                                 check=True).stdout.strip()
