@@ -150,6 +150,90 @@ def min_br(sf, s, free=None, fixed=None, tied=None):
     return Solution(_clean(res.x[R]), float(res.fun))
 
 
+def _dense(prog):
+    A_ub = np.array([np.pad(r, (0, prog.nv - len(r))) for r in prog.A_ub])
+    A_eq = np.array([np.pad(r, (0, prog.nv - len(r))) for r in prog.A_eq])
+    return A_ub, np.array(prog.b_ub, float), A_eq, np.array(prog.b_eq, float)
+
+
+def maximin_lp(sf, p, v=None):
+    """The minimax LP of player p on (r, z) as dense arrays (A_ub, b_ub, A_eq, b_eq, R, Z, top); with `v`, the
+    optimal-face cut top(r, z) <= v is the LAST inequality row."""
+    prog = Program()
+    R = searcher_plan(prog, sf, p)
+    Z, _, top = opponent_dual(prog, sf, p, R)
+    t = top(prog.row())
+    if v is not None:
+        prog.le(t, v)
+    A_ub, b_ub, A_eq, b_eq = _dense(prog)
+    return A_ub, b_ub, A_eq, b_eq, R, Z, t
+
+
+def lp_vertex_rank(sf, p, r, v=None, tol=1e-9):
+    """Is (r, z = V(r)) a basic solution of p's minimax LP (or, with v, of its optimal face)? Active constraints at
+    the point (equalities, r_i = 0, tight inequalities within tol); returns dict(rank, nvars, active, basic)."""
+    A_ub, b_ub, A_eq, b_eq, R, Z, _ = maximin_lp(sf, p, v)
+    w = np.r_[r, sf.best_response(1 - p, r).V]
+    tight = A_ub[np.abs(A_ub @ w - b_ub) <= tol]
+    bounds = np.eye(len(w))[R][r <= tol]
+    act = np.vstack([A_eq, tight, bounds])
+    rank = int(np.linalg.matrix_rank(act, tol=1e-9))
+    return dict(rank=rank, nvars=len(w), active=len(act), basic=rank == len(w),
+                max_violation=float(max((A_ub @ w - b_ub).max(), np.abs(A_eq @ w - b_eq).max(), -r.min())))
+
+
+def maximin_face(sf, p, r, v, slack=1e-12, tol=1e-7, seed=0):
+    """Dimension of the minimal face of Q_p = {r : treeplex, BR_o(r) <= v} that contains r (0: r is an extreme
+    point of the maximin set). Probes the symmetric set S = {d : r + d, r - d in Q_p} with random objectives in the
+    orthogonal complement of the directions found; returns (dim, directions)."""
+    A_ub, b_ub, A_eq, b_eq, R, Z, _ = maximin_lp(sf, p, v + slack)
+    n, nz = sf.n[p], Z.stop - Z.start
+    Ar, Az = A_ub[:, R], A_ub[:, Z]
+    rhs = b_ub - Ar @ r
+    zero = np.zeros_like(Az)
+    G = np.vstack([np.hstack([Ar, Az, zero]), np.hstack([-Ar, zero, Az])])
+    h = np.r_[rhs, rhs]
+    E = np.hstack([A_eq[:, R], np.zeros((len(A_eq), 2 * nz))])
+    bounds = [(-min(1., max(x, 0.)), min(1., max(x, 0.))) for x in r] + [(None, None)] * (2 * nz)
+    rng = np.random.default_rng(seed)
+    basis = []
+    for _ in range(n + 1):
+        c = rng.standard_normal(n)
+        for b in basis:
+            c -= (c @ b) * b
+        res = linprog(-np.r_[c, np.zeros(2 * nz)], A_ub=G, b_ub=h, A_eq=E, b_eq=np.zeros(len(E)), bounds=bounds,
+                      method='highs')
+        if res.status != 0:
+            raise RuntimeError(res.message)
+        d = res.x[:n]
+        if -res.fun <= tol:
+            break
+        for b in basis:
+            d = d - (d @ b) * b
+        basis.append(d / np.linalg.norm(d))
+    return len(basis), basis
+
+
+def maximin_vertices(sf, p, v, n_random=200, slack=1e-12, seed=0, digits=9):
+    """Distinct basic optimal points of min c.r over Q_p for +-coordinate and random objectives c (a sample of the
+    extreme points of the maximin set, complete only when the face is small)."""
+    A_ub, b_ub, A_eq, b_eq, R, Z, _ = maximin_lp(sf, p, v + slack)
+    n, nv = sf.n[p], A_ub.shape[1]
+    bounds = [(0., None)] * n + [(None, None)] * (nv - n)
+    rng = np.random.default_rng(seed)
+    objs = [s * np.eye(n)[k] for k in range(1, n) for s in (1., -1.)] + \
+        [rng.standard_normal(n) for _ in range(n_random)]
+    out = {}
+    for c in objs:
+        res = linprog(np.r_[c, np.zeros(nv - n)], A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds,
+                      method='highs')
+        if res.status != 0:
+            raise RuntimeError(res.message)
+        x = _clean(res.x[R])
+        out.setdefault(tuple(np.round(x, digits)), x)
+    return list(out.values())
+
+
 @dataclass
 class Root:
     sigma: int            # opponent root sequence
@@ -436,11 +520,14 @@ class Frontier:
         sf, o = self.sf, self.o
         plans = {J: list(v) for J, v in start.items()}
         log = []
+        self.cg_ties = []          # per iteration: rival infosets whose best response is tied (top two q within 1e-12)
         for it in range(max_iter):
             sol = self.solve(cont, plans)
             pol = self.deploy(sol.r, cont)
             x = sf.realization(self.s, pol)
             br = sf.best_response(o, x)
+            self.cg_ties.append(sum(1 for seqs in sf.iset_seqs[o] if len(seqs) > 1 and
+                                    np.diff(np.sort(br.q[seqs]))[-1] <= 1e-12))
             log.append((it, sum(len(v) for v in plans.values()), sol.fun, br.value))
             if br.value - sol.fun < tol:
                 break

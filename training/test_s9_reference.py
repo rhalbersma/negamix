@@ -323,5 +323,90 @@ class ProcTest(unittest.TestCase):
             self.assertGreaterEqual(v['pricing']['rho_min'], -1e-12)
 
 
+
+class EquilibriumVectorTest(unittest.TestCase):
+    """F-EQ: our and C5's equilibrium vectors verified independently in the original games."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.e = R.equilibria(n_random=20)
+
+    def test_guarantee_and_nashconv(self):
+        for g, rec in self.e.items():
+            self.assertLess(abs(rec['value_p0'] - rec['value_p0_c5_json']), EXACT)
+            for k, v in rec['guarantee'].items():
+                self.assertLess(v['err_ours'], EXACT, (g, k))
+                self.assertLess(v['err_repo'], EXACT, (g, k))
+            for k, v in rec['nashconv'].items():                                    # including mixed pairs
+                self.assertLess(v['ours'], EXACT, (g, k))
+                self.assertLess(v['repo'], EXACT, (g, k))
+
+    def test_vertices_and_differences(self):
+        for g, rec in self.e.items():
+            for k, v in rec['vertex'].items():
+                self.assertTrue(v['minimax_lp']['basic'], (g, k))
+                self.assertTrue(v['extreme_point'], (g, k))
+        for g in ('RPS*', 'KP3'):
+            for p in ('P0', 'P1'):
+                self.assertEqual(self.e[g]['differences'][p]['max_realization_diff'], 0.)
+        k13 = self.e['KP13']['differences']
+        self.assertEqual(k13['P1']['max_realization_diff'], 0.)
+        self.assertEqual(len(k13['P0']['infosets']), 5)
+        self.assertGreater(self.e['KP13']['kp13_p0_vertex_sample']['distinct_vertices'], 6)
+
+
+class VertexRobustnessTest(unittest.TestCase):
+    """F-VR and the F-eq resolution: KP13 fixtures under both equilibrium vectors (KP3 as control)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.p4 = {eq: R.part4(eq=eq) for eq in ('ours', 'c5')}
+        cls.a = {eq: R.proc_a(eq=eq) for eq in ('ours', 'c5')}
+        cls.cd = {eq: R.proc_cd(eq=eq) for eq in ('ours', 'c5')}
+
+    def test_c5_vector_reproduces_feq_rows(self):
+        for key in ('kuhn13 moderate', 'kuhn13 strong'):
+            ncbp, tgt = R.P4_TARGET[key]
+            self.assertAlmostEqual(self.p4['c5'][key]['NC_bp'], ncbp, delta=R.PRINT_TOL)
+            for m, t in tgt.items():
+                self.assertAlmostEqual(self.p4['c5'][key]['dNC'][m], t, delta=R.PRINT_TOL, msg=(key, m))
+        self.assertAlmostEqual(self.p4['c5']['kuhn13 weak']['dNC']['single_eq'], -.6103, delta=R.PRINT_TOL)
+        for key in ('KP13 s=0 eps=0.03', 'KP13 s=1 eps=0.3'):
+            vr1, vr2, vp, vs, ebp = R.PROC_A_TARGET[key]
+            rec = self.a['c5'][key]
+            for got, t in ((rec['witnesses']['{bp}']['V_R'], vr1), (rec['witnesses']['complete']['V_R'], vr2),
+                           (rec['V_P'], vp), (rec['E_bp'], ebp)):
+                self.assertAlmostEqual(got, t, delta=R.PRINT_TOL, msg=key)
+        c = self.cd['c5']
+        self.assertAlmostEqual(c['KP13 s=0 eps=0.3']['E_bp'], .1302, delta=R.PRINT_TOL)
+        self.assertAlmostEqual(c['KP13 s=0 eps=0.03']['fixed_continuation_optimum'], .0679, delta=R.PRINT_TOL)
+
+    def test_must_agree(self):
+        for qual in ('weak', 'moderate', 'strong'):
+            for g in ('kuhn', 'kuhn13'):
+                a, b = self.p4['ours'][f'{g} {qual}'], self.p4['c5'][f'{g} {qual}']
+                for ra, rb in zip(a['rows'], b['rows']):
+                    for m in ('full', 'exact_eq'):
+                        np.testing.assert_allclose(ra['m'][m], rb['m'][m], atol=1e-9)
+                    self.assertAlmostEqual(ra['bp'][1], rb['bp'][1], delta=1e-12)     # P1 blueprint only
+                    for m in ('exact', 'cg', 'own_portfolio'):
+                        self.assertAlmostEqual(ra['m'][m][1], rb['m'][m][1], delta=1e-9)
+                    if g == 'kuhn':                                                 # control: identical vectors
+                        self.assertEqual(ra['m'], rb['m'])
+                for v in (a, b):                                                    # invariants under both
+                    self.assertEqual(sum(v['never_worse'][m] for m in ('cg', 'exact', 'own_portfolio')), 3 * v['n'])
+                    self.assertLess(v['cg_equals_exact'], 1e-9)
+                    self.assertLess(v['exact_eq_equals_full'], 1e-9)
+        for eq in ('ours', 'c5'):
+            for key, rec in self.a[eq].items():
+                for d in rec['witnesses'].values():
+                    self.assertLess(abs(d['ledger']['closure']), 1e-12)
+                    self.assertGreaterEqual(min(d['ledger']['terms'].values()), -1e-9)
+            for v in self.cd[eq].values():
+                self.assertLess(v['pricing']['equals_V_star'], 1e-9)
+        k = 'KP13 s=1 eps=0.3'
+        for q in ('E_bp', 'V_P', 'V_star'):
+            self.assertAlmostEqual(self.a['ours'][k][q], self.a['c5'][k][q], delta=1e-9)
+
 if __name__ == '__main__':
     unittest.main()
