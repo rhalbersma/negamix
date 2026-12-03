@@ -588,6 +588,34 @@ Effort is in focused engineer-days and excludes compute. Ordering follows the ga
 
 The total is about **22–26 engineer-days** without P9. The KP3/KP13 H1 path (P0–P3, P5, P7, P10, P11, plus the 5.6 replay and microbenchmark) is about 13 days. It can be built now and stays inactive until KP S0 is certified.
 
+### 13.1 Implementation status (infrastructure only; inactive)
+
+**Implemented.** No experiment was run. Every test uses tiny deterministic smoke inputs, and smoke records are `certifiable: false` and never written under results/.
+
+| Item | Files | Status |
+| --- | --- | --- |
+| P3 native evaluator | section 3.1 | done: extension 0.2.0, tree 4771406, parity ≤ 1e-12 on KP3/KP13/LP3 |
+| P0 records | `training/matched_cost_schema.py`, `results/matched-cost/schema/point.schema.json` | schema validation; component identity; score–cost pairing; lifecycle; certifiability; atomic write; exit codes 3/5 |
+| P2 memory, counted side | `tools/alloc_counter/alloc_counter.c`, `training/matched_cost_memory.py` | `LD_PRELOAD` counter with `PYTHONMALLOC=malloc`. Measures absolute live bytes above B0 (before any engine, network or search object) and the incremental peak per call. Not done here: the best-first `memory()` wrapper, which belongs to H2. |
+| Lifecycle | `training/matched_cost_lifecycle.py` | L1/L2/L3. Certificate events are charged where they occur; amortization uses only realized use. The pinned engine times outer rounds, checks and corrections only jointly, so that ns is split by work share and flagged `estimated`. Exact work is never estimated. |
+| H1 decomposition | `training/matched_cost_decompose.py` | direct policy (F2); recorded request stream; inference-only microbenchmark (F3); fixed-context replay (F1, F4); Shapley split |
+| P11 gates | `training/matched_cost_gates.py` | G-PIN, G-S0, G-NET, G-LADDER, G-INF, G-SCORE, G-WORK, G-NATIVE, G-TIME. G-S0 and G-NET are read from the controller's matrix and refuse **before anything is loaded**. |
+| Checkpoint loading | `training/matched_cost_ladder.py` | read-only: certified lane (resume archive member, SHA-256 equal to the certificate's), #104 packs (archive SHA-256 pinned, restored by the controller's own reader), export by the controller's code, chart identity, parity, units |
+| P5 runner (KP3/KP13) | `training/matched_cost_h1.py` | `kp_plan` (certified E lane against #104 width-ladder E packs) and `run`; one subprocess per (network, seed) under the counter; one record per trajectory row, paired with the cumulative (L3) cost |
+| P10 report | `training/matched_cost_report.py` | Pareto sets per axis (wall, history visits, memory with and without the network), matched targets with censoring, seed-paired view; no verdict unless every record is certifiable |
+| Tests | `training/test_matched_cost.py`, `training/test_native_provider.py` | smoke only. The controller-route test needs `NEGAMIX_CONTROLLER`. |
+
+**What the evidence shows today** (controller e576350, read-only; not experiments).
+- **KP3 and KP13 networks.** The certified E lane is **128/32** for both games, so it is the small, certified H1 network. #104's **256/64** E packs are the exploratory comparator.
+- **Loading.** Both load read-only. Both export to the engine's chart exactly (G-LADDER: same game, phase E, recipe `equal`; widths 128/32 and 256/64). Inference parity is ≤ 1e-15 (G-INF), and units agree (G-SCORE).
+- **Refusal.** A real H1 plan is refused at **G-S0**: the controller reports "S0 Blocked: native S8 evaluation has not run".
+
+**Remaining blockers for H1 activation:**
+- **G-S0(KP3/KP13):** S0 certification, Codex's to run.
+- **G-WORK:** the P1 counter-mapping audit (brute-force visit counts) is not implemented; the gate fails until its evidence exists.
+- **G-TIME:** a pinned single-CPU host with one thread per library and load ≤ 1.5. This is checked per sample at run time.
+- **Budget:** a PLAN-declared `decision_budget` with real values is needed for certifiable records.
+
 ## 14. Decisions on the open questions (#112) and remaining questions
 
 | # | Question | Decision |

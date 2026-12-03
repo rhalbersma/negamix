@@ -20,7 +20,9 @@
     "certification",
     "not_charged",
     "host",
-    "lifecycle"
+    "lifecycle",
+    "certifiable",
+    "smoke"
   ],
   "additionalProperties": true,
   "properties": {
@@ -422,7 +424,18 @@
                 "evaluation",
                 "invalidation"
               ],
-              "description": "construction and invalidation charged in full to the L1 call where they occur"
+              "description": "construction and invalidation charged in full to the L1 call where they occur",
+              "properties": {
+                "construction": {
+                  "type": "integer"
+                },
+                "evaluation": {
+                  "type": "integer"
+                },
+                "invalidation": {
+                  "type": "integer"
+                }
+              }
             },
             "correction": {
               "type": "integer"
@@ -444,6 +457,13 @@
             "summed": {
               "type": "object",
               "description": "best-first: itemized ns summed over the resolver seed set S"
+            },
+            "estimated": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "components split by work share because the pinned engine times them only jointly"
             }
           }
         },
@@ -504,18 +524,24 @@
           ],
           "properties": {
             "live_allocated_bytes": {
-              "type": "object",
-              "required": [
-                "start",
-                "end"
+              "type": [
+                "object",
+                "null"
               ],
-              "description": "absolute, above baseline B0 (before any engine, chart, network or search object); includes persistent state"
+              "description": "{start, end}: absolute, above baseline B0; null without the allocation counter"
             },
             "absolute_peak_allocated_bytes": {
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": ""
             },
             "incremental_peak_bytes": {
-              "type": "integer",
+              "type": [
+                "integer",
+                "null"
+              ],
               "description": "peak during one L1 call minus live bytes at its start"
             },
             "baseline": {
@@ -778,6 +804,14 @@
           ]
         }
       }
+    },
+    "certifiable": {
+      "type": "boolean",
+      "description": "true only if every required gate passed, memory was counted, the budget came from the PLAN and the record is not a smoke record"
+    },
+    "smoke": {
+      "type": "boolean",
+      "description": "smoke records exercise the code path only: not experiments, never written under results/"
     }
   }
 }
