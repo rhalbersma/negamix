@@ -1,0 +1,1008 @@
+{
+ "MP": {
+  "equilibrium": [
+   0.5,
+   0.5
+  ],
+  "rival_value": 0.0,
+  "rival_plans": 2,
+  "single_leaf_values": [
+   0.0,
+   0.0
+  ],
+  "single_pure_rows": [
+   {
+    "restricted_gap": 0.0,
+    "exploitability": 1.0
+   },
+   {
+    "restricted_gap": 0.0,
+    "exploitability": 1.0
+   }
+  ],
+  "single_lp": {
+   "x": [
+    1.0,
+    0.0
+   ],
+   "exploitability": 1.0
+  },
+  "single_cfr+": {
+   "x": [
+    0.5,
+    0.5
+   ],
+   "exploitability": 0.0
+  },
+  "single_pdcfr+": {
+   "x": [
+    0.5,
+    0.5
+   ],
+   "exploitability": 0.0
+  },
+  "multi_lp": {
+   "x": [
+    0.5,
+    0.5
+   ],
+   "value": 0.0,
+   "exploitability": 0.0
+  },
+  "multi_cfr+": {
+   "x": [
+    0.5,
+    0.5
+   ],
+   "x_current": [
+    0.5,
+    0.5
+   ],
+   "exploitability": 0.0,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 64,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 256,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 1024,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 4096,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 57344,
+    "leaf_visits": 8,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 4,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "multi_pdcfr+": {
+   "x": [
+    0.5,
+    0.5
+   ],
+   "x_current": [
+    0.5,
+    0.5
+   ],
+   "exploitability": 0.0,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 64,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 256,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 1024,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 4096,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 57344,
+    "leaf_visits": 8,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 4,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_lp": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": 0.0,
+     "U": 1.0,
+     "gap": 1.0,
+     "lp_value": 0.0,
+     "added": 1,
+     "exploitability": 1.0
+    },
+    {
+     "iteration": 1,
+     "plans": 2,
+     "L": 0.0,
+     "U": 1.0,
+     "gap": 1.0,
+     "lp_value": 0.0,
+     "added": 1,
+     "exploitability": 1.0
+    },
+    {
+     "iteration": 2,
+     "plans": 3,
+     "L": 0.0,
+     "U": 0.0,
+     "gap": 0.0,
+     "lp_value": 0.0,
+     "added": 0,
+     "exploitability": 0.0
+    }
+   ],
+   "x": [
+    0.5,
+    0.5
+   ],
+   "work": {
+    "rounds": 0,
+    "history_visits": 0,
+    "leaf_visits": 30,
+    "regret_rows": 0,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 12,
+    "witness_visits": 21,
+    "witness_traversals": 3,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_pdcfr+": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": 0.0,
+     "U": 0.0,
+     "gap": 0.0,
+     "lp_value": null,
+     "added": 0,
+     "exploitability": 0.0
+    }
+   ],
+   "x": [
+    0.5,
+    0.5
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 24576,
+    "leaf_visits": 6,
+    "regret_rows": 4096,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 2,
+    "witness_visits": 7,
+    "witness_traversals": 1,
+    "reconstruction_rows": 0
+   }
+  }
+ },
+ "RPS": {
+  "equilibrium": [
+   0.3333333333333333,
+   0.3333333333333333,
+   0.3333333333333334
+  ],
+  "rival_value": 0.0,
+  "rival_plans": 3,
+  "single_leaf_values": [
+   1.1102230246251565e-16,
+   -1.1102230246251565e-16,
+   0.0
+  ],
+  "single_pure_rows": [
+   {
+    "restricted_gap": -1.1102230246251565e-16,
+    "exploitability": 1.0
+   },
+   {
+    "restricted_gap": 1.1102230246251565e-16,
+    "exploitability": 1.0
+   },
+   {
+    "restricted_gap": 0.0,
+    "exploitability": 1.0
+   }
+  ],
+  "single_lp": {
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "exploitability": 1.0
+  },
+  "single_cfr+": {
+   "x": [
+    0.9999797341115433,
+    1.0132944228274967e-05,
+    1.0132944228274967e-05
+   ],
+   "exploitability": 0.999969601167315
+  },
+  "single_pdcfr+": {
+   "x": [
+    0.9999999999999858,
+    7.0228603132621984e-15,
+    7.0228603132621984e-15
+   ],
+   "exploitability": 0.9999999999999788
+  },
+  "multi_lp": {
+   "x": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333334
+   ],
+   "value": 0.0,
+   "exploitability": 1.1102230246251565e-16
+  },
+  "multi_cfr+": {
+   "x": [
+    0.33333333333333337,
+    0.33333333333333337,
+    0.33333333333333337
+   ],
+   "x_current": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+   ],
+   "exploitability": 0.0,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 64,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 256,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 1024,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 4096,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 106496,
+    "leaf_visits": 18,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 9,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "multi_pdcfr+": {
+   "x": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+   ],
+   "x_current": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+   ],
+   "exploitability": 0.0,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 64,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 256,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 1024,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    },
+    {
+     "round": 4096,
+     "average_gap": 0.0,
+     "current_gap": 0.0
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 106496,
+    "leaf_visits": 18,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 9,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_lp": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": 0.0,
+     "U": 1.0,
+     "gap": 1.0,
+     "lp_value": 0.0,
+     "added": 1,
+     "exploitability": 1.0
+    },
+    {
+     "iteration": 1,
+     "plans": 2,
+     "L": 0.0,
+     "U": 1.0,
+     "gap": 1.0,
+     "lp_value": 0.0,
+     "added": 1,
+     "exploitability": 1.0
+    },
+    {
+     "iteration": 2,
+     "plans": 3,
+     "L": 0.0,
+     "U": 1.0,
+     "gap": 1.0,
+     "lp_value": 0.0,
+     "added": 1,
+     "exploitability": 1.0
+    },
+    {
+     "iteration": 3,
+     "plans": 4,
+     "L": 5.551115123125783e-17,
+     "U": 5.551115123125783e-17,
+     "gap": 0.0,
+     "lp_value": 0.0,
+     "added": 0,
+     "exploitability": 5.551115123125783e-17
+    }
+   ],
+   "x": [
+    0.33333333333333337,
+    0.3333333333333333,
+    0.33333333333333337
+   ],
+   "work": {
+    "rounds": 0,
+    "history_visits": 0,
+    "leaf_visits": 84,
+    "regret_rows": 0,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 30,
+    "witness_visits": 52,
+    "witness_traversals": 4,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_pdcfr+": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": 0.0,
+     "U": 0.0,
+     "gap": 0.0,
+     "lp_value": null,
+     "added": 0,
+     "exploitability": 0.0
+    }
+   ],
+   "x": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 32768,
+    "leaf_visits": 12,
+    "regret_rows": 4096,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 3,
+    "witness_visits": 13,
+    "witness_traversals": 1,
+    "reconstruction_rows": 0
+   }
+  }
+ },
+ "RPS*": {
+  "equilibrium": [
+   0.14285714285714282,
+   0.4285714285714286,
+   0.4285714285714286
+  ],
+  "rival_value": -0.5,
+  "rival_plans": 3,
+  "single_leaf_values": [
+   0.5,
+   0.49999999999999994,
+   0.5
+  ],
+  "single_pure_rows": [
+   {
+    "restricted_gap": 0.0,
+    "exploitability": 0.5
+   },
+   {
+    "restricted_gap": 5.551115123125783e-17,
+    "exploitability": 0.16666666666666669
+   },
+   {
+    "restricted_gap": 0.0,
+    "exploitability": 0.5
+   }
+  ],
+  "single_lp": {
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "exploitability": 0.5
+  },
+  "single_cfr+": {
+   "x": [
+    0.49998885376134894,
+    2.2292477302204948e-05,
+    0.49998885376134894
+   ],
+   "exploitability": 0.2499832806420233
+  },
+  "single_pdcfr+": {
+   "x": [
+    0.49999999999992906,
+    1.4186177832789647e-13,
+    0.49999999999992906
+   ],
+   "exploitability": 0.24999999999989359
+  },
+  "multi_lp": {
+   "x": [
+    0.14285714285714282,
+    0.4285714285714286,
+    0.4285714285714286
+   ],
+   "value": -0.5,
+   "exploitability": 0.0
+  },
+  "multi_cfr+": {
+   "x": [
+    0.14294715194341862,
+    0.42857498267163646,
+    0.42847786538494487
+   ],
+   "x_current": [
+    0.14595668623413843,
+    0.4249072141811896,
+    0.42913609958467197
+   ],
+   "exploitability": 6.059840755190393e-05,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.016438378332866432,
+     "current_gap": 0.02360292688072474
+    },
+    {
+     "round": 64,
+     "average_gap": 0.0036937605096359905,
+     "current_gap": 0.015204155784567852
+    },
+    {
+     "round": 256,
+     "average_gap": 0.0001994616314590636,
+     "current_gap": 0.04615491801294069
+    },
+    {
+     "round": 1024,
+     "average_gap": 0.00019288936367550802,
+     "current_gap": 0.0026910919395757293
+    },
+    {
+     "round": 4096,
+     "average_gap": 6.059840755190393e-05,
+     "current_gap": 0.002114442701741215
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 106496,
+    "leaf_visits": 18,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 9,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "multi_pdcfr+": {
+   "x": [
+    0.14285714285713863,
+    0.4285714285714307,
+    0.4285714285714307
+   ],
+   "x_current": [
+    0.142857142857143,
+    0.42857142857142844,
+    0.4285714285714287
+   ],
+   "exploitability": 2.4424906541753444e-15,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.0032059947826265645,
+     "current_gap": 0.01677720357736906
+    },
+    {
+     "round": 64,
+     "average_gap": 4.168831354012248e-07,
+     "current_gap": 1.1744731121532404e-06
+    },
+    {
+     "round": 256,
+     "average_gap": 1.1262402122014237e-10,
+     "current_gap": 1.1102230246251565e-16
+    },
+    {
+     "round": 1024,
+     "average_gap": 2.8310687127941492e-14,
+     "current_gap": 2.220446049250313e-16
+    },
+    {
+     "round": 4096,
+     "average_gap": 2.4424906541753444e-15,
+     "current_gap": 5.551115123125783e-17
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 106496,
+    "leaf_visits": 18,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 9,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_lp": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": -0.6111111111111112,
+     "U": -0.3333333333333333,
+     "gap": 0.27777777777777785,
+     "lp_value": -0.6111111111111112,
+     "added": 1,
+     "exploitability": 0.16666666666666669
+    },
+    {
+     "iteration": 1,
+     "plans": 2,
+     "L": -0.5714285714285714,
+     "U": -0.3214285714285714,
+     "gap": 0.25,
+     "lp_value": -0.5714285714285714,
+     "added": 1,
+     "exploitability": 0.1785714285714286
+    },
+    {
+     "iteration": 2,
+     "plans": 3,
+     "L": -0.49999999999999994,
+     "U": -0.49999999999999994,
+     "gap": 0.0,
+     "lp_value": -0.49999999999999994,
+     "added": 0,
+     "exploitability": 5.551115123125783e-17
+    }
+   ],
+   "x": [
+    0.14285714285714288,
+    0.4285714285714285,
+    0.4285714285714286
+   ],
+   "work": {
+    "rounds": 0,
+    "history_visits": 0,
+    "leaf_visits": 54,
+    "regret_rows": 0,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 18,
+    "witness_visits": 39,
+    "witness_traversals": 3,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_pdcfr+": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": -0.6111111111111112,
+     "U": -0.3333333333333333,
+     "gap": 0.27777777777777785,
+     "lp_value": null,
+     "added": 1,
+     "exploitability": 0.16666666666666669
+    },
+    {
+     "iteration": 1,
+     "plans": 2,
+     "L": -0.5714285714285682,
+     "U": -0.32142857142857384,
+     "gap": 0.24999999999999434,
+     "lp_value": null,
+     "added": 1,
+     "exploitability": 0.17857142857142616
+    },
+    {
+     "iteration": 2,
+     "plans": 3,
+     "L": -0.49999999999999756,
+     "U": -0.49999999999999756,
+     "gap": 0.0,
+     "lp_value": null,
+     "added": 0,
+     "exploitability": 2.4424906541753444e-15
+    }
+   ],
+   "x": [
+    0.14285714285713855,
+    0.4285714285714302,
+    0.42857142857143127
+   ],
+   "work": {
+    "rounds": 12288,
+    "history_visits": 221184,
+    "leaf_visits": 54,
+    "regret_rows": 20480,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 18,
+    "witness_visits": 39,
+    "witness_traversals": 3,
+    "reconstruction_rows": 0
+   }
+  }
+ },
+ "RPS+": {
+  "equilibrium": [
+   0.4,
+   0.4,
+   0.19999999999999996
+  ],
+  "rival_value": 0.0,
+  "rival_plans": 3,
+  "single_leaf_values": [
+   -1.1102230246251565e-16,
+   1.1102230246251565e-16,
+   0.0
+  ],
+  "single_pure_rows": [
+   {
+    "restricted_gap": 1.1102230246251565e-16,
+    "exploitability": 1.0
+   },
+   {
+    "restricted_gap": -1.1102230246251565e-16,
+    "exploitability": 2.0
+   },
+   {
+    "restricted_gap": 0.0,
+    "exploitability": 2.0
+   }
+  ],
+  "single_lp": {
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "exploitability": 1.0
+  },
+  "single_cfr+": {
+   "x": [
+    1.0132944228274967e-05,
+    0.9999797341115433,
+    1.0132944228274967e-05
+   ],
+   "exploitability": 1.99993920233463
+  },
+  "single_pdcfr+": {
+   "x": [
+    7.0228603132621984e-15,
+    0.9999999999999858,
+    7.0228603132621984e-15
+   ],
+   "exploitability": 1.9999999999999576
+  },
+  "multi_lp": {
+   "x": [
+    0.4,
+    0.4,
+    0.19999999999999996
+   ],
+   "value": 0.0,
+   "exploitability": 1.1102230246251565e-16
+  },
+  "multi_cfr+": {
+   "x": [
+    0.3998981493193704,
+    0.39995821630091444,
+    0.20014363437971508
+   ],
+   "x_current": [
+    0.4154278327605852,
+    0.39522754409209176,
+    0.18934462314732312
+   ],
+   "exploitability": 0.00032905245851572174,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.05866926616095064,
+     "current_gap": 0.3967745431711359
+    },
+    {
+     "round": 64,
+     "average_gap": 0.004887319618061381,
+     "current_gap": 0.19293163059580964
+    },
+    {
+     "round": 256,
+     "average_gap": 0.004952238807897025,
+     "current_gap": 0.19593284906721004
+    },
+    {
+     "round": 1024,
+     "average_gap": 0.002082935573155531,
+     "current_gap": 0.022844816600986584
+    },
+    {
+     "round": 4096,
+     "average_gap": 0.00032905245851572174,
+     "current_gap": 0.03673858646593897
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 106496,
+    "leaf_visits": 18,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 9,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "multi_pdcfr+": {
+   "x": [
+    0.4,
+    0.4000000000000001,
+    0.2
+   ],
+   "x_current": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "exploitability": 1.1102230246251565e-16,
+   "curve": [
+    {
+     "round": 16,
+     "average_gap": 0.0010043612828150583,
+     "current_gap": 0.028744792073802428
+    },
+    {
+     "round": 64,
+     "average_gap": 6.083334190831735e-07,
+     "current_gap": 3.894812089511035e-07
+    },
+    {
+     "round": 256,
+     "average_gap": 1.588427167575901e-10,
+     "current_gap": 0.0
+    },
+    {
+     "round": 1024,
+     "average_gap": 3.9968028886505635e-14,
+     "current_gap": 0.0
+    },
+    {
+     "round": 4096,
+     "average_gap": 1.1102230246251565e-16,
+     "current_gap": 0.0
+    }
+   ],
+   "work": {
+    "rounds": 4096,
+    "history_visits": 106496,
+    "leaf_visits": 18,
+    "regret_rows": 8192,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 9,
+    "witness_visits": 0,
+    "witness_traversals": 0,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_lp": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": -0.3333333333333333,
+     "U": 1.0,
+     "gap": 1.3333333333333333,
+     "lp_value": -0.3333333333333333,
+     "added": 1,
+     "exploitability": 1.0
+    },
+    {
+     "iteration": 1,
+     "plans": 2,
+     "L": -0.19999999999999998,
+     "U": 0.8,
+     "gap": 1.0,
+     "lp_value": -0.19999999999999998,
+     "added": 1,
+     "exploitability": 0.8
+    },
+    {
+     "iteration": 2,
+     "plans": 3,
+     "L": 0.0,
+     "U": 0.0,
+     "gap": 0.0,
+     "lp_value": 0.0,
+     "added": 0,
+     "exploitability": 0.0
+    }
+   ],
+   "x": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "work": {
+    "rounds": 0,
+    "history_visits": 0,
+    "leaf_visits": 54,
+    "regret_rows": 0,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 18,
+    "witness_visits": 39,
+    "witness_traversals": 3,
+    "reconstruction_rows": 0
+   }
+  },
+  "cg_pdcfr+": {
+   "log": [
+    {
+     "iteration": 0,
+     "plans": 1,
+     "L": -0.3333333333333333,
+     "U": 1.0,
+     "gap": 1.3333333333333333,
+     "lp_value": null,
+     "added": 1,
+     "exploitability": 1.0
+    },
+    {
+     "iteration": 1,
+     "plans": 2,
+     "L": -0.19999999999999907,
+     "U": 0.8000000000000057,
+     "gap": 1.0000000000000049,
+     "lp_value": null,
+     "added": 1,
+     "exploitability": 0.8000000000000057
+    },
+    {
+     "iteration": 2,
+     "plans": 3,
+     "L": 1.582067810090848e-15,
+     "U": 9.547918011776346e-15,
+     "gap": 7.965850201685498e-15,
+     "lp_value": null,
+     "added": 0,
+     "exploitability": 9.547918011776346e-15
+    }
+   ],
+   "x": [
+    0.3999999999999976,
+    0.40000000000000235,
+    0.2
+   ],
+   "work": {
+    "rounds": 12288,
+    "history_visits": 221184,
+    "leaf_visits": 54,
+    "regret_rows": 20480,
+    "chance_outcomes": 0,
+    "portfolio_evaluations": 18,
+    "witness_visits": 39,
+    "witness_traversals": 3,
+    "reconstruction_rows": 0
+   }
+  }
+ }
+}
