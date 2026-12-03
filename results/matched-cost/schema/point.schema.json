@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "negamix.matched-cost/point/1",
+  "title": "Matched-cost harness: one measured point",
+  "description": "Stub schema (design only; docs/matched-cost-harness-design.md section 6). One record = one deployed strategy of one arm at one budget, scored exactly. Boost Software License 1.0.",
+  "type": "object",
+  "required": ["schema", "run_id", "hypothesis", "game", "units", "arm", "provenance", "gates", "seeds", "budget",
+               "deployed", "cost", "certification", "not_charged", "host"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {"const": "negamix.matched-cost/point/1"},
+    "run_id": {"type": "string", "description": "sha256 of the canonical JSON of the run plan (as calibration_state.identifier)"},
+    "hypothesis": {"enum": ["H1", "H2", "H3", "REF"]},
+    "game": {"enum": ["kp3", "kp13", "lp3", "lp13", "ld6", "mia", "s-k"]},
+    "units": {
+      "type": "object",
+      "required": ["exploitability", "per_milli"],
+      "properties": {
+        "exploitability": {"enum": ["milli-native", "mBB/hand"]},
+        "per_milli": {"type": "number", "description": "chart units per reported milli-unit (controller units_per_milli)"},
+        "conversion": {"type": "string", "description": "e.g. 'SoG milli-chips = 2 x mBB/hand'; 'Mia mBB/hand = 2000 x cash'"}
+      }
+    },
+    "arm": {
+      "type": "object",
+      "required": ["allocation", "network", "envelope", "deployment_mode", "hyperparameters", "configuration_id"],
+      "properties": {
+        "allocation": {"enum": ["full-depth", "depth-first", "depth-first-selective", "best-first", "direct-policy"]},
+        "network": {
+          "type": ["object", "null"],
+          "required": ["id", "path", "sha256", "architecture", "parameters", "parameter_bytes", "training"],
+          "properties": {
+            "id": {"type": "string"},
+            "path": {"type": "string"},
+            "sha256": {"type": "string"},
+            "architecture": {"type": "object", "description": "family (negamix-nnue | cvpn), accumulator, hidden, dense_layers, joint_input"},
+            "parameters": {"type": "integer"},
+            "parameter_bytes": {"type": "integer"},
+            "dense_macs_per_forward": {"type": "integer"},
+            "training": {"type": "object", "description": "recipe/loss arm, phase, training seed, teacher, Adam steps, teacher visits, training wall seconds (separate axis, never charged)"},
+            "certificate": {"type": ["string", "null"], "description": "controller stage ID binding this checkpoint, or null (exploratory arm)"}
+          }
+        },
+        "envelope": {"enum": ["none", "exhaustive-oracle", "fixed-rule", "deferral", "per-type-caps", "sublinear-envelope"]},
+        "deployment_mode": {"enum": ["full-profile", "root", "resolve", "continual-resolve"]},
+        "hyperparameters": {"type": "object"},
+        "configuration_id": {"type": "string", "description": "index into the pre-registered grid of this method"},
+        "tuning_split": {"enum": ["tuning", "evaluation"]}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["core_pin", "search_backend", "inference_backend"],
+      "properties": {
+        "core_pin": {"type": "object", "description": "commit 78c19ed..., cpp tree 25906e9..., source_equal, binary sha256, build inputs"},
+        "extension_pin": {"type": ["object", "null"], "description": "revision, cpp-ext tree hash, version string, binary sha256"},
+        "best_first_pin": {"type": ["object", "null"], "description": "experiments/sog-compiled-reference commit, cpp tree 9e8f477..., model manifest, compiler flags"},
+        "engine_version": {"type": "string", "description": "0.1.0 (pinned); 0.1.1 is refused until migrated"},
+        "search_backend": {"type": "object", "description": "kind, precision, range mode, adapter sha256, module sha256"},
+        "inference_backend": {"type": "object", "required": ["kind", "native_cpp"], "properties": {"kind": {"type": "string"}, "native_cpp": {"type": "boolean"}, "python_dispatch_per_call": {"type": "boolean"}}},
+        "harness": {"type": "object", "description": "harness commit and file sha256s"}
+      }
+    },
+    "gates": {"type": "object", "description": "gate id -> {status: pass|fail|not-applicable, evidence}; a record is written only if every gate its hypothesis requires passed"},
+    "seeds": {
+      "type": "object",
+      "required": ["training_seed"],
+      "properties": {
+        "training_seed": {"type": ["integer", "null"]},
+        "resolver_seeds": {"type": "array", "items": {"type": "integer"}},
+        "pair_key": {"type": "string", "description": "game|training_seed|budget_index|target: the key on which arms are paired"}
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["kind", "value", "schedule_source"],
+      "properties": {
+        "kind": {"enum": ["wall-ceiling-ns", "history-visits", "rounds", "simulations", "trajectory-row"]},
+        "value": {"type": "number"},
+        "schedule_source": {"type": "string", "description": "the separate timing calibration that fixed the schedule (never the scored run)"},
+        "per_decision_budget_ns": {"type": ["number", "null"]}
+      }
+    },
+    "deployed": {
+      "type": "object",
+      "required": ["definition", "exploitability"],
+      "properties": {
+        "definition": {"enum": ["full-depth-average", "complete-strategy-average", "prefix-plus-decision-resolves", "resolver-seed-mixture"]},
+        "exploitability": {"type": "number", "minimum": 0, "description": "exact half-NashConv of the deployed full-game strategy, in units.exploitability"},
+        "exploitability_individual": {"type": "object", "description": "resolver seed -> exact score (best-first only)"},
+        "exploitability_mean_individual": {"type": ["number", "null"]},
+        "error_sources": {"type": "object", "description": "S8b: outer, deployment, local_max, local_mean, leaf"},
+        "unchecked_network_values_deployed": {"type": ["integer", "null"]}
+      }
+    },
+    "cost": {
+      "type": "object",
+      "required": ["wall_ns", "work", "memory"],
+      "properties": {
+        "wall_ns": {
+          "type": "object",
+          "required": ["total", "per_decision_max", "inference", "optimization", "allocation", "certification", "correction", "stitching", "dispatch", "other"],
+          "properties": {
+            "total": {"type": "integer"},
+            "per_decision_max": {"type": "integer"},
+            "inference": {"type": "integer"},
+            "optimization": {"type": "integer"},
+            "allocation": {"type": "integer"},
+            "certification": {"type": "object", "required": ["construction_amortized", "evaluation", "invalidation"]},
+            "correction": {"type": "integer"},
+            "stitching": {"type": "integer"},
+            "dispatch": {"type": "integer", "description": "Python/binding crossings on the measured path"},
+            "other": {"type": "integer"}
+          }
+        },
+        "cpu_ns": {"type": "integer"},
+        "work": {
+          "type": "object",
+          "required": ["history_visits", "network_evaluations", "rows_updated"],
+          "properties": {
+            "history_visits": {"type": "object", "required": ["total"], "description": "total plus components: optimization, nested, acceptance, correction, continuation, certification_construction, certification_evaluation, invalidation, expansion, deployment"},
+            "network_evaluations": {"type": "integer", "description": "public-state forwards (one public state, both seats' ranges)"},
+            "accumulator_row_updates": {"type": "integer"},
+            "dense_macs": {"type": "integer"},
+            "rows_updated": {"type": "integer"},
+            "row_actions_updated": {"type": "integer"},
+            "public_expansions": {"type": "integer"},
+            "resolves": {"type": "integer"},
+            "interventions": {"type": "integer"}
+          }
+        },
+        "memory": {
+          "type": "object",
+          "required": ["peak_allocated_bytes", "persistent_bytes", "network_parameter_bytes"],
+          "properties": {
+            "peak_allocated_bytes": {"type": "integer", "description": "counted allocator peak above the pre-run baseline (primary)"},
+            "engine_accounted": {"type": "object"},
+            "persistent_bytes": {"type": "integer"},
+            "certificate_bytes": {"type": "integer"},
+            "network_parameter_bytes": {"type": "integer"},
+            "inference_workspace_bytes": {"type": "integer"},
+            "peak_rss_bytes": {"type": "integer", "description": "reported, never used for claims"}
+          }
+        }
+      }
+    },
+    "certification": {
+      "type": "object",
+      "properties": {
+        "certificates_built": {"type": "integer"},
+        "construction_visits": {"type": "integer"},
+        "decisions_served": {"type": "integer"},
+        "invalidations": {"type": "integer"},
+        "recertification_visits": {"type": "integer"},
+        "break_even_decisions": {"type": ["number", "null"]},
+        "accepted": {"type": "integer"},
+        "rejected_unsafe": {"type": "integer"},
+        "rejected_conservative": {"type": "integer"},
+        "oracle_verified": {"type": "boolean"},
+        "unsafe_acceptances": {"type": "integer"}
+      }
+    },
+    "not_charged": {
+      "type": "object",
+      "required": ["score_ns"],
+      "properties": {
+        "score_ns": {"type": "integer"},
+        "setup_ns": {"type": "integer"},
+        "setup_history_visits": {"type": "integer"},
+        "process_warmup_ns": {"type": "integer"},
+        "training": {"type": "object"}
+      }
+    },
+    "host": {
+      "type": "object",
+      "required": ["cpu_affinity", "nice", "load_before", "load_after", "threads"],
+      "properties": {
+        "cpu_affinity": {"type": "array", "items": {"type": "integer"}},
+        "nice": {"type": "integer"},
+        "load_before": {"type": "array"},
+        "load_after": {"type": "array"},
+        "threads": {"type": "object"},
+        "repeat": {"type": "integer"},
+        "interleave_position": {"type": "integer"}
+      }
+    }
+  }
+}
