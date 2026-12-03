@@ -232,15 +232,16 @@ def exact_E(sf, s, policy):
 
 
 # --------------------------------------------------------------------------------------------- deployment
-def deploy(sf, F, prefix, lam, portfolio, completion):
-    """Section 2a: the original-game behaviour whose realization is prefix x sum_k lam_k r_k on every searcher
-    type J (lam[J] sums to 1). Behaviour is realization / parent realization (= the realization-weighted posterior
-    mixture); where the own reach is zero the completion rows are used (recorded by the caller: the blueprint)."""
-    s = F.s
+def deploy(sf, F, prefix, lam, portfolio, completion, p=None):
+    """Section 2a: the original-game behaviour whose realization is prefix x sum_k lam_k r_k on every type J of
+    player p (default the searcher; lam[J] sums to 1). Behaviour is realization / parent realization (= the
+    realization-weighted posterior mixture); where the own reach is zero the completion rows are used (recorded by
+    the caller: the blueprint)."""
+    s = F.s if p is None else p
     r = np.zeros(sf.n[s])
     r[0] = 1.
     mix = {}
-    for J in F.stypes:
+    for J in (F.stypes if s == F.s else F.types):
         w = np.asarray(lam[J], float)
         mix[J] = sum(wk * F.plan(s, pk, J) for wk, pk in zip(w, portfolio[J]))
     for k, i in enumerate(sf.isets[s]):
@@ -277,19 +278,22 @@ def naive_average(F, J, lam, plans):
             for k, J2 in F.type[s].items() if J2 == J}
 
 
-def deploy_solution(sol, splans, completion):
-    """Map an augmented searcher behaviour to the original game (prefix rows, lam per type), then deploy."""
+def deploy_solution(sol, splans, completion, p=None, beh=None):
+    """Map an augmented behaviour of player p (default the searcher, behaviour sol.x; the rival uses sol.y) to the
+    original game (prefix rows, lam per type), then deploy (section 2a)."""
     aug, F, sf = sol.aug, sol.aug.F, sol.aug.sf
+    p = F.s if p is None else p
+    beh = (sol.x if p == F.s else sol.y) if beh is None else beh
     prefix = np.array(completion, copy=True)
     for ar, orow in aug.orig_row.items():
-        if sf.seats[orow] == F.s:
-            prefix[orow, :sf.counts[orow]] = sol.x[ar, :sf.counts[orow]]
+        if sf.seats[orow] == p:
+            prefix[orow, :sf.counts[orow]] = beh[ar, :sf.counts[orow]]
     lam = {}
-    for J in F.stypes:
+    for J in (F.stypes if p == F.s else F.types):
         n = len(splans[J])
-        row = aug.front_row.get((F.s, J))
-        lam[J] = np.ones(1) if n == 1 else (sol.x[row, :n] if row is not None else np.full(n, 1. / n))
-    return deploy(sf, F, prefix, lam, splans, completion), lam
+        row = aug.front_row.get((p, J))
+        lam[J] = np.ones(1) if n == 1 else (beh[row, :n] if row is not None else np.full(n, 1. / n))
+    return deploy(sf, F, prefix, lam, splans, completion, p), lam
 
 
 # --------------------------------------------------------------------------------------------- ledger
