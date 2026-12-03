@@ -191,6 +191,14 @@ class Trials(unittest.TestCase):
                 self.assertNotIn('adam_steps', r)              # window_result would apply its Adam-clock check
                 self.assertLessEqual(r['search_ns'] + r['stitch_ns'], r['move_ns'])
                 self.assertGreater(r['score_ns'], 0)          # the offline score is itemized, not charged
+                # the aggregates reconcile with the raw native deltas, boundary evaluations included (#108 review)
+                w = r['native_work_delta']
+                self.assertEqual(r['private_histories'],
+                                 sum(w[k] for k in ('histories', 'nested_histories', 'provisional_histories',
+                                                    'continuation_histories', 'boundary_histories')))
+                self.assertEqual(r['boundary_histories'], w['boundary_histories'])
+                self.assertEqual(r['regret_updates'], w['rows_updated'] + w['nested_rows_updated'])
+            self.assertGreater(sum(r['boundary_histories'] for r in rows), 0)
             for k in ('private_histories', 'regret_updates', 'nnue_evaluations'):
                 self.assertEqual(rows[-1][f'cumulative_{k}'], sum(r[k] for r in rows))
             self.assertEqual(rows[-1]['cumulative_ns'], sum(r['move_ns'] for r in rows))
