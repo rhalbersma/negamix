@@ -46,6 +46,7 @@ F1c (f1seed42) the seed-42 replication of the S7e in-search runs (LD6 d2/d4, mix
 F3b (f3b)      the contexts still rejected after F3's direct path, classified with exact certificates (0 <= min gap
                <= the native gap of a representable exact solve).
 F3c (f3c)      objective mismatch, representation and optimization error, each against its own exact reference.
+F3d (f3d)      optimization method only (cosine lr decay, exact-check stopping) from F3's start, same objective.
 """
 
 from argparse import ArgumentParser
@@ -774,6 +775,68 @@ def f3c(args):
     (OUT/'f3'/'f3c.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
 
 
+def direct_method(items, logits, steps, lr0, schedule='constant', stop_at_tau=False):
+    """F3's direct objective (mean exact gap, Adam, separable per-context logits) with an optimizer method:
+    schedule 'constant' (F3: lr0 throughout) or 'cosine' (lr0 -> lr0/100 over the steps); stop_at_tau freezes a
+    context's logits at its first iterate whose exact gap is <= tau (the search's own acceptance rule used as the
+    stopping rule; the objective is unchanged). Returns the final logits, per-step exact gaps and freeze steps."""
+    from math import cos, pi
+    logits = [lg.clone().requires_grad_(True) for lg in logits]
+    opt = torch.optim.Adam(logits, lr=lr0)
+    frozen = [None]*len(items)
+    gaps = []
+    for step in range(steps + 1):
+        opt.zero_grad()
+        per = [it['game'].gap(it['game'].policy(lg)) for it, lg in zip(items, logits)]
+        gaps.append([float(g.detach()) for g in per])
+        if stop_at_tau:
+            for c, g in enumerate(per):
+                if frozen[c] is None and float(g.detach()) <= TAU:
+                    frozen[c] = step
+        if step == steps:
+            break
+        live = [g for c, g in enumerate(per) if frozen[c] is None]
+        if not live:
+            break
+        (sum(live)/len(items)).backward()
+        for c, lg in enumerate(logits):
+            if frozen[c] is not None:
+                lg.grad = None          # Adam skips parameters without a gradient: the context stays as accepted
+        lr = lr0 if schedule == 'constant' else lr0*(.01 + .99*.5*(1 + cos(pi*step/steps)))
+        opt.param_groups[0]['lr'] = lr
+        opt.step()
+    return [lg.detach() for lg in logits], np.array(gaps), frozen
+
+
+def f3d(args):
+    """F3 follow-up, optimization method only: from F3's imitation point (the same start as F3/F3b), the same exact
+    gap objective with (a) F3's constant lr 0.1, (b) a cosine-decayed lr 0.1 -> 0.001, (c) constant lr 0.1 with the
+    exact acceptance check as a per-context stopping rule, (d) both. 300 steps each; final acceptance by the native
+    exact check."""
+    torch.set_num_threads(1)
+    torch.set_default_dtype(torch.float64)
+    ns = load()
+    items, ctx, net, d = fixture(ns)
+    uniform = [torch.zeros(it['game'].n, it['game'].A) for it in items]
+    imit, path_i = optimize(items, ctx, uniform, 'imitation', 200, .05, {200})
+    out = dict(start=dict(imitation_kl=path_i[-1]['kl'], **stats(check_items(items, ctx, imit))), methods={})
+    for name, schedule, stop in (('constant lr 0.1 (F3)', 'constant', False), ('cosine lr 0.1 -> 0.001', 'cosine', False),
+                                 ('constant lr 0.1, exact-check stopping', 'constant', True),
+                                 ('cosine lr 0.1 -> 0.001, exact-check stopping', 'cosine', True)):
+        final, gaps, frozen = direct_method(items, imit, 300, .1, schedule, stop)
+        end = check_items(items, ctx, final)
+        with torch.no_grad():
+            kls = [float(kl(it['target'], it['game'].policy(lg), it['game'].legal)) for it, lg in zip(items, final)]
+        out['methods'][name] = dict(final=stats(end), final_gaps=end.tolist(), mean_kl=float(np.mean(kls)),
+                                    accepted_contexts=int((end <= TAU).sum()),
+                                    torch_vs_native_max=float(np.abs(gaps[-1] - end).max()) if len(gaps) == 301 else None,
+                                    freeze_steps=frozen,
+                                    path=dict(q50=np.median(gaps, 1).tolist(), accepted=(gaps <= TAU).mean(1).tolist()))
+        print(name, out['methods'][name]['final'], 'KL', round(out['methods'][name]['mean_kl'], 4),
+              'last freeze', max([f for f in frozen if f is not None], default=None), flush=True)
+    (OUT/'f3'/'f3d.json').write_text(json.dumps(out, indent=1, default=float) + '\n')
+
+
 def round_attribution(averages, fade_exponent=5):
     """Exact per-round decomposition of a running PDCFR+ average numerator: with A_t = f_t A_{t-1} + c_t and
     f_t = ((t - 1)/t)^5, A_T = sum_t (prod_{s > t} f_s) c_t. `averages` [T, rows, width] are the numerators after
@@ -1006,9 +1069,9 @@ def f1seed42(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f1seed42', 'f2', 'f3', 'f3b', 'f3c'))
+    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f1seed42', 'f2', 'f3', 'f3b', 'f3c', 'f3d'))
     args = parser.parse_args()
-    {'f1': f1, 'f1trace': f1trace, 'f1seed42': f1seed42, 'f2': f2, 'f3': f3, 'f3b': f3b, 'f3c': f3c}[args.diagnostic](args)
+    {'f1': f1, 'f1trace': f1trace, 'f1seed42': f1seed42, 'f2': f2, 'f3': f3, 'f3b': f3b, 'f3c': f3c, 'f3d': f3d}[args.diagnostic](args)
 
 
 if __name__ == '__main__':

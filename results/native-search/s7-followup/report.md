@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: BSL-1.0 -->
 # S7 follow-up diagnostics: report
 
-Copied from the section of the same name in `docs/native-search.md` (authoritative). Data: `f1/f1.json`, `f1/trace-ld6-d2-0-mixed.json`, `f1/seed42.json`, `f2/f2.json`, `f3/f3.json`, `f3/f3b.json`, `f3/f3c.json`.
+Copied from the section of the same name in `docs/native-search.md` (authoritative). Data: `f1/f1.json`, `f1/trace-ld6-d2-0-mixed.json`, `f1/seed42.json`, `f2/f2.json`, `f3/f3.json`, `f3/f3b.json`, `f3/f3c.json`, `f3/f3d.json`.
 
 
 These diagnostics are on branch `claude/native-search-s7-followup`, created from the frozen S7 head (78c19ed).
@@ -318,10 +318,31 @@ Each source is measured on the same fixture against its own exact reference. The
 - **Optimization error is minor for free logits** (all 40 are reached), and the targets are consistent (F3b certificates).
 - **What remains untested** without training is whether a shared network trained on the gap itself would reach acceptance.
 
+### F3d. Optimization method alone: every context reaches acceptance (`f3/f3d.json`)
+
+**Setup.** `s7_followup.py f3d` starts from the same point as F3 and F3b: free-logit imitation after 200 steps (KL 0.0054). It keeps the same objective, the mean exact conditional saddle gap with separable per-context logits, and the same Adam and 300 steps. Only the optimization method changes:
+- **schedule:** constant lr 0.1 (F3), or cosine-decayed lr 0.1 → 0.001;
+- **stopping:** none, or the exact acceptance check used as a per-context stopping rule. A context's logits are frozen at its first iterate with exact gap ≤ τ.
+
+Neither changes the objective or the acceptance test. Final acceptance is by the native exact check.
+
+| Method (same start, objective and steps) | Accepted | Gap q50 | Gap q90 | Gap max | Mean KL to targets | Last context frozen at step |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| constant lr 0.1 (F3, reproduced exactly) | 37 / 40 | 9.3e-5 | 0.0087 | 0.025 | 0.089 | – |
+| cosine lr 0.1 → 0.001 | **40 / 40** | 2.2e-4 | 5.1e-4 | 0.0014 | 0.077 | – |
+| constant lr 0.1, exact-check stopping | **40 / 40** | 0.0093 | 0.0099 | 0.00997 | 0.011 | 56 |
+| cosine lr, exact-check stopping | **40 / 40** | 0.0092 | 0.0098 | 0.00997 | 0.011 | 55 |
+
+**F3d findings.**
+- **The F3/F3b rejections are closed as an optimization-method result.** With a decaying step size, or with the acceptance check as the stopping rule, all 40 contexts are accepted from the same start under the same objective.
+  - The cosine schedule ends at a maximum gap of 0.0014, 7× below τ.
+  - Exact-check stopping accepts every context within 56 steps, at a mean KL of only 0.011 from the imitation start.
+- **Tests.** The constant schedule reproduces F3's path bitwise, and frozen contexts keep their accepted iterate.
+- **Stopping at the first accepted iterate finds acceptable points near the imitation solution** (KL 0.011, against 0.077–0.089 when run to the end). For free logits, a gap-aware correction from an imitation start is short.
+
 ### Deferred (CPU constraint) and estimated cost
 
 - **F3 at scale.**
-  - A converged direct optimization of the whole fixture: about 0.6 s per step for 40 contexts. F3b continued only the three rejected contexts.
   - A smoothed-BR or LP variant.
   - Training a shared NNUE on a gap-aware objective. This is training, so it is excluded here: hours.
 - **F2 on seed 42 and on more contexts.** About 1 minute per 64 contexts.

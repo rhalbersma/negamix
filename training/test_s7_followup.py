@@ -13,7 +13,7 @@ from native_search import load
 from neural_boundary import BASES, CHECKPOINTS, FrozenNetwork
 from decompose_deployed_loss import continuation_regions
 from s7_followup import (ContinuationGame, candidate, fade_weights, gain_by_round, logits_of, region_split,
-                         root_round_swaps, round_attribution, traced)
+                         direct_method, direct_tracked, root_round_swaps, round_attribution, traced)
 from search_diagnostics import Diagnostics
 
 ns = load()
@@ -107,6 +107,28 @@ class CertificateTest(unittest.TestCase):
             np.testing.assert_allclose(pol.numpy(), sol['policy'], atol=1e-15)
             self.assertAlmostEqual(float(g.gap(pol)), sol['gap'], delta=1e-12)
             self.assertAlmostEqual(local.check(o, *native, np.ascontiguousarray(pol.numpy()))['gap'], sol['gap'], delta=1e-12)
+
+
+class DirectMethodTest(unittest.TestCase):
+    def test_constant_schedule_is_the_f3_path_and_stopping_freezes_accepted_contexts(self):
+        net, local, boundary = setting('leduc', 'd2', BASES[('leduc', 0)])
+        rng = np.random.default_rng(6)
+        items = []
+        for r in local.rows()[:3]:
+            o, rows = int(r['observation']), np.asarray(r['rows'])
+            ranges = rng.uniform(.1, 1., (2, net.T))*net.type_mask[o]
+            items.append(dict(game=ContinuationGame(ns, 'leduc', rows, ranges, net.game.row_rank)))
+        start = [torch.zeros(it['game'].n, it['game'].A) for it in items]
+        a, ga, _ = direct_method(items, start, 25, .1, 'constant', False)
+        b, gb, _ = direct_tracked(items, start, 25, .1)
+        for x, y in zip(a, b):
+            self.assertTrue(torch.equal(x, y))
+        np.testing.assert_array_equal(ga, gb)
+        final, gaps, frozen = direct_method(items, start, 60, .1, 'cosine', True)
+        for c, f in enumerate(frozen):
+            if f is not None:
+                self.assertLessEqual(gaps[f, c], 1e-2)
+                self.assertTrue(np.all(gaps[f:, c] == gaps[f, c]))        # frozen: the accepted iterate is kept
 
 
 class CandidateTest(unittest.TestCase):
