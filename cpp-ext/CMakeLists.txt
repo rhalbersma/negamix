@@ -25,3 +25,15 @@ endif()
 find_package(pybind11 CONFIG REQUIRED)
 pybind11_add_module(negamix_ext_cpp python/ext_module.cpp)
 target_link_libraries(negamix_ext_cpp PRIVATE negamix_ext)
+
+# Search binding for the extension games: the pinned cpp/python/search_module.cpp with declarative edits applied at
+# build time (cmake/patch_search_binding.py; the pinned file is never modified, every edit must match exactly once).
+set(NEGAMIX_SEARCH_EXT ${CMAKE_CURRENT_BINARY_DIR}/search_ext_module.cpp)
+add_custom_command(
+  OUTPUT ${NEGAMIX_SEARCH_EXT}
+  COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_search_binding.py
+          ${NEGAMIX_CORE}/python/search_module.cpp ${NEGAMIX_SEARCH_EXT}
+  DEPENDS ${NEGAMIX_CORE}/python/search_module.cpp ${CMAKE_CURRENT_SOURCE_DIR}/cmake/patch_search_binding.py
+  COMMENT "Generating the extension search binding from the pinned search_module.cpp")
+pybind11_add_module(negamix_search_ext ${NEGAMIX_SEARCH_EXT})
+target_link_libraries(negamix_search_ext PRIVATE negamix_ext)

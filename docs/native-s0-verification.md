@@ -321,6 +321,26 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 - **Networks.** NNUE checkpoints for Mia use the controller's own Mia stack (`mia_nnue*`), not the NegamixNNUE chart format, so the S0 export path does not apply. An S0 adapter for Mia needs its own export and parity, listed in the ledger.
 - No Mia search, S0 or certification result is claimed.
 
+## 9. Search binding for the extension games (`cpp-ext/cmake/patch_search_binding.py`, module `negamix_search_ext`)
+
+**How it is built.**
+- The pinned search binding (`cpp/python/search_module.cpp`) dispatches over a fixed list of games.
+- The extension's binding is generated at build time from that pinned file, with five declarative edits:
+  - the extension rules header;
+  - LP13 in the game variant;
+  - LP13 in `game_named`;
+  - the Leduc `round` horizon for LP13;
+  - the module name.
+- Each edit must match exactly once, or generation fails. The pinned file is never modified, and all search code (Search, Local, `window_correct`, exact checks, deployment) is the pinned code, compiled for one more game.
+
+**Tests** (`training/test_search_ext.py`, 1.3 s; also in the cpp-ext CI job):
+- **Patch safety:** for a pinned game (Leduc), the generated binding reproduces the pinned binding bitwise: nested search state, stitched deployment, exact local solve and gap.
+- **LP13 frontier identity:** with the frontier valued by a fixed profile, prefix counterfactual and root values at the round horizon and at a grown unbalanced horizon equal history brute force (`negamix_ext_cpp`), within 1e-12.
+- **LP13 exact acceptance:** a fixed-rule corrective solve at a round-2 boundary state reaches its tolerance, and its gap equals an independent re-check.
+- **LP13 deployment:** best responses and exploitability of a nested search's stitched profile agree between the two extension modules.
+
+**Mia** is a DAG of parameterized turns, not a single named game, so it is searched through the turn graph (section 11), not through `game_named`.
+
 ## Transport parity is not convergence
 
 - **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
@@ -370,7 +390,7 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 | 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | not started |
 | 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |
 | 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | done: LP13 (section 7) and Mia turn rules with exact DAG backward induction (section 8), both with the new pin |
-| 7 | **Search binding for extension games** (LP13, Mia): either an extension search module or registry-based dispatch in a new engine revision, plus an S0 driver that accepts the new pin | S0 for LP13 and Mia | not started |
+| 7 | **Search binding for extension games** (LP13, Mia): either an extension search module or registry-based dispatch in a new engine revision, plus an S0 driver that accepts the new pin | S0 for LP13 and Mia | LP13: implemented and verified (section 9); driver support follows; Mia through the turn graph |
 | 8 | **Mia network adapter:** export and parity for the controller's Mia NNUE stack (`mia_nnue*`), which does not use the NegamixNNUE chart format, and a DAG-aware search (turn states with scalar continuations) | S0 for Mia | not started |
 
 ## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)
