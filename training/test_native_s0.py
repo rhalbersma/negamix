@@ -126,6 +126,23 @@ class Trials(unittest.TestCase):
         self.assertTrue(np.array_equal(a, b))
 
 
+class Verification(unittest.TestCase):
+    def test_game_adapter_verification_on_kuhn(self):
+        import s0_verification as v
+        from native_search import load
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = v.chart(ROOT/'training', 'kuhn', tmp)          # this repository's chart code as the reference
+        out = v.verify(load(), 'kuhn', ref)
+        self.assertTrue(out['passed'], out)
+        self.assertAlmostEqual(out['lp']['value'], -1/18, places=12)
+        ref['row_obs'] = ref['row_obs'][::-1].copy()
+        self.assertFalse(v.verify(load(), 'kuhn', ref)['passed'])
+
+    def test_games_without_native_rules_are_reported_not_verified(self):
+        import s0_verification as v
+        self.assertEqual({g for g, n in v.GAMES.items() if n is None}, set(v.REQUIREMENTS))
+
+
 @unittest.skipUnless(CONTROLLER, 'set NEGAMIX_CONTROLLER_ROOT to a read-only research/calibration-controller checkout')
 class Controller(unittest.TestCase):
     def test_the_controller_gate_accepts_the_report(self):

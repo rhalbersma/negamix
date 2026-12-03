@@ -124,6 +124,46 @@ The smoke checks run only on tiny deterministic inputs; no calibration was run.
 - **Controller's own gate.** Codex's `search_stage`, imported read-only, run on the same Kuhn smoke at a deliberately loose 50-milli target, returns `Certified` (64 rows; worst of the last 32: 3.7 milli). This only shows that the report is accepted. It is not a calibration result.
 - **Refusal tests:** lp13, mia, wrong revision, extra plan key, SHA-256 mismatch, chart mismatch.
 
+## 2. Native S0 verification of the six S0 games (`training/s0_verification.py`, `results/native-s0/verification.json`)
+
+```bash
+python training/s0_verification.py --controller <read-only controller checkout> --output results/native-s0/verification.json
+```
+
+The run is deterministic and takes 48 s, most of it building the LD6 chart. For every game the controller's chart is built by the controller's own code (`s0_export.py --chart`, isolated interpreter) and compared with the chart and exact functions of the engine at 78c19ed:
+
+| Game | Native rules (78c19ed) | Controller chart: public states / rows / types / scale | Chart identical | Units (exploit max diff) | Brute-force CFV max diff | LP oracle |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| KP3 (`kuhn`) | `games::Kuhn(3)` | 4 / 12 / 3 / 2 | yes | 0 | 0 | V = −1/18; the BR bracket holds on 3 profiles |
+| KP13 (`kuhn13`) | `games::Kuhn(13)` | 4 / 52 / 13 / 2 | yes | 0 | 3e-17 | V = −0.064103; bracket holds; reference exploit 3.3e-15 |
+| LP3 (`lp3`) | `games::Leduc` | 96 / 288 / 3 / 6.5 | yes (their generic 3-rank Leduc = our Leduc) | 0 | 6e-17 | V = −0.042803; bracket holds; reference exploit 2.6e-8 |
+| LP13 (`lp13`) | **none** | 396 / 5,148 / 13 / 6.5 | – | – | – | – |
+| LD6 (`ld6`) | `games::LD6` | 95 / 3,240 / 216 / 1 | yes | 0 | 3e-17 | not run (LP too expensive for a cheap check) |
+| Mia (`mia`) | **none** | no chart (`NNUELoop` has no Mia game) | – | – | – | – |
+
+**What each check means.**
+- **Chart identical:** exact equality of public states, rows, ranks, seats, public parents, depths, legal actions, chance compatibility, counts, sparse features, vocabulary and scale. Native observation labels are chart public-state indices (S6a).
+- **Units:** the engine's `exploit` equals the controller chart's `exploit` on uniform and two Dirichlet profiles.
+- **Brute-force CFV:** the engine's counterfactual values equal a history-enumeration brute force on a Dirichlet profile, for both seats.
+- **LP oracle:** the sequence-form LP value V (`pinned_root_oracle`, HiGHS) satisfies −br₁(p) ≤ V ≤ br₀(p) for every tested profile, including the stored reference equilibrium.
+
+**Adapters still needed.**
+- **LP13.**
+  - What is needed: native C++ `GameRules` for Leduc with 13 ranks, matching the controller's chart (`generic_leduc_games.leduc(13)`):
+    - two copies of each rank, 169 deals and 13 board cards;
+    - observation = chart public-state index (`LabeledRules`);
+    - channel = rank;
+    - chart payoff units.
+  - Why: the engine's `games::Leduc` hard-codes three ranks.
+  - Codex's LP13 exists only in Python (`generic_leduc_games`, `four_quadrant_cfr.LP13Procedural`); it is not reimplemented here.
+  - Verification then runs unchanged: map `lp13` in `GAMES`, and the LP bracket uses Codex's `results/leduc-ranks/lp13` reference.
+  - Adding the rules changes the engine, so `S8_REF` would have to move (see section 1).
+- **Mia.**
+  - Mia is a signalling game with its own native turn solver (`cpp/include/negamix/mia.hpp`, `training/mia_*.py` on Codex's branch), not an extensive-form chart.
+  - Option 1: a `GameRules` encoding. It must cover 21 throw types, claims, rerolls and challenges. The game is a DAG, so information-set closure across converging paths must be re-verified.
+  - Option 2: S0 for Mia uses the Mia solver.
+  - The controller currently stops Mia before A (G2 above the gate), so this does not block S0 today.
+
 ## Interface agreements and open questions for #105
 
 **Agreed (implemented as read):**
@@ -140,7 +180,7 @@ The smoke checks run only on tiny deterministic inputs; no calibration was run.
 3. **Move budget.** Who declares `move_budget_ns`, and is it per row (implemented) or per decision?
 4. **Native inference.** Is C++ inference required, or is verified NumPy/PyTorch inference behind the C++ search acceptable (implemented)?
 5. **Growing tree.** Does S0 require a growing-tree (expansion) search rather than the depth-limited recursive engine?
-6. **lp13 and mia.** Their rules exist only in Codex's branches. A native adapter would need C++ rules (`GameRules`) for both. See section 2 (to follow).
+6. **lp13 and mia.** Their rules exist only in Codex's branches. LP13 needs C++ `GameRules` for 13-rank Leduc, which moves the engine pin. Mia needs a `GameRules` encoding or its own solver. See section 2.
 7. **Revision pin.** Pin the engine subtree with `S8_REF` unchanged (proposed), or bump `S8_REF` to the adapter commit?
 
 Boost Software License 1.0.

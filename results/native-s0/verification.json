@@ -1,0 +1,166 @@
+{
+ "controller_revision": "69cadce81985f4ea0b9839a4ca03fedbe8911f79",
+ "engine": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+ "games": {
+  "kuhn": {
+   "brute_force_cfv_max_abs": 0.0,
+   "chart_identical": {
+    "chance": true,
+    "counts": true,
+    "depth": true,
+    "feature_indices": true,
+    "feature_offsets": true,
+    "legal": true,
+    "parent": true,
+    "row_obs": true,
+    "row_rank": true,
+    "scale": true,
+    "seat": true,
+    "vocabulary": true
+   },
+   "controller_chart": {
+    "public_states": 4,
+    "rows": 12,
+    "scale": 2.0,
+    "types": 3,
+    "width": 2
+   },
+   "label": "KP3",
+   "lp": {
+    "bracket_violation": -0.2452379345387959,
+    "reference_exploit": null,
+    "reference_exploit_recorded": null,
+    "value": -0.055555555555555525
+   },
+   "native": "kuhn",
+   "passed": true,
+   "seconds": 4.79,
+   "status": "verified",
+   "units_max_abs": 0.0
+  },
+  "kuhn13": {
+   "brute_force_cfv_max_abs": 2.7755575615628914e-17,
+   "chart_identical": {
+    "chance": true,
+    "counts": true,
+    "depth": true,
+    "feature_indices": true,
+    "feature_offsets": true,
+    "legal": true,
+    "parent": true,
+    "row_obs": true,
+    "row_rank": true,
+    "scale": true,
+    "seat": true,
+    "vocabulary": true
+   },
+   "controller_chart": {
+    "public_states": 4,
+    "rows": 52,
+    "scale": 2.0,
+    "types": 13,
+    "width": 2
+   },
+   "label": "KP13",
+   "lp": {
+    "bracket_violation": -2.7755575615628914e-16,
+    "reference_exploit": 3.337607967779377e-15,
+    "reference_exploit_recorded": 3.337607967779377e-15,
+    "value": -0.0641025641025639
+   },
+   "native": "kuhn13",
+   "passed": true,
+   "seconds": 3.52,
+   "status": "verified",
+   "units_max_abs": 0.0
+  },
+  "ld6": {
+   "brute_force_cfv_max_abs": 2.7755575615628914e-17,
+   "chart_identical": {
+    "chance": true,
+    "counts": true,
+    "depth": true,
+    "feature_indices": true,
+    "feature_offsets": true,
+    "legal": true,
+    "parent": true,
+    "row_obs": true,
+    "row_rank": true,
+    "scale": true,
+    "seat": true,
+    "vocabulary": true
+   },
+   "controller_chart": {
+    "public_states": 95,
+    "rows": 3240,
+    "scale": 1.0,
+    "types": 216,
+    "width": 6
+   },
+   "label": "LD6",
+   "native": "ld6",
+   "passed": true,
+   "seconds": 27.24,
+   "status": "verified",
+   "units_max_abs": 0.0
+  },
+  "lp13": {
+   "controller_chart": {
+    "public_states": 396,
+    "rows": 5148,
+    "scale": 6.5,
+    "types": 13,
+    "width": 3
+   },
+   "label": "LP13",
+   "native": null,
+   "requirement": "Native C++ `GameRules` for Leduc with 13 ranks (two copies each, 169 deals, 13 board cards), matching the controller's chart (generic_leduc_games.leduc(13): 396 public states, 5,148 rows, 13 types, payoff scale 6.5): observation label = chart public-state index (`LabeledRules`), channel = rank, payoff units of the chart. The engine's `games::Leduc` hard-codes three ranks. Verification then runs unchanged: chart identity, units, brute-force counterfactual values, LP bracket (Codex's results/leduc-ranks/lp13 reference).",
+   "seconds": 6.16,
+   "status": "no native adapter"
+  },
+  "lp3": {
+   "brute_force_cfv_max_abs": 5.551115123125783e-17,
+   "chart_identical": {
+    "chance": true,
+    "counts": true,
+    "depth": true,
+    "feature_indices": true,
+    "feature_offsets": true,
+    "legal": true,
+    "parent": true,
+    "row_obs": true,
+    "row_rank": true,
+    "scale": true,
+    "seat": true,
+    "vocabulary": true
+   },
+   "controller_chart": {
+    "public_states": 96,
+    "rows": 288,
+    "scale": 6.5,
+    "types": 3,
+    "width": 3
+   },
+   "label": "LP3",
+   "lp": {
+    "bracket_violation": -2.4795571880453782e-08,
+    "reference_exploit": 2.570922866956815e-08,
+    "reference_exploit_recorded": 2.570922866956815e-08,
+    "value": -0.042803212039000164
+   },
+   "native": "leduc",
+   "passed": true,
+   "seconds": 3.57,
+   "status": "verified",
+   "units_max_abs": 0.0
+  },
+  "mia": {
+   "controller_chart": "unavailable: ValueError: unknown game",
+   "label": "Mia",
+   "native": null,
+   "requirement": "Mia is a signalling game solved by its own native turn solver (research/calibration-controller cpp/include/negamix/mia.hpp, training/mia_*.py), not an extensive-form chart: `NNUELoop` has no Mia game. The depth-limited engine needs either a `GameRules` encoding of Mia (21 throw types, claims, rerolls, challenges; a DAG, so information-set closure across converging paths must be re-verified) or S0 for Mia must use the Mia solver. The controller currently blocks Mia before A (G2 above the gate).",
+   "seconds": 2.23,
+   "status": "no native adapter"
+  }
+ }
+}

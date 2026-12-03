@@ -6,6 +6,7 @@ checkout's `training/` directory only. Nothing here imports this repository's tr
 its game chart built and its reference outputs computed by the controller's own implementation (read-only).
 
     python -I s0_export.py CONTROLLER_TRAINING CHECKPOINT OUTPUT.npz
+    python -I s0_export.py CONTROLLER_TRAINING --chart GAME OUTPUT.npz      (chart only, no checkpoint)
 
 The export holds:
   * the network weights (NegamixNNUE state dict, float64) and the architecture read from their shapes;
@@ -94,5 +95,34 @@ def main(controller, checkpoint, output):
         **({'chance_factors_0': factors[0], 'chance_factors_1': factors[1]} if factors is not None else {}))
 
 
+CHART_CFG = dict(seed=0, mode='sparse', steps=128, batch=17, topology='materialized', adam='persistent')
+CHART_SETUP = dict(phase='E', recipe='equal')
+
+
+def chart(controller, game_name, output):
+    """Chart-only export (no checkpoint): the fingerprint and the test-profile exploitabilities of `game_name` as the
+    controller's code builds it (S0 verification of a game adapter before any network exists)."""
+    sys.path.insert(0, str(controller))
+    import numpy as np
+    from closed_loop_cfr import Experiment
+    from nnue_loop import NNUELoop, Setup
+
+    game = NNUELoop(Experiment(game=game_name, **CHART_CFG), Setup(**CHART_SETUP)).game
+    counts = np.asarray(game.game.counts)
+    profiles = [np.zeros((len(counts), game.width)) for _ in range(3)]
+    for k, p in enumerate(profiles):
+        g = np.random.default_rng(k)
+        for i, c in enumerate(counts):
+            p[i, :c] = 1./c if k == 0 else g.dirichlet(np.ones(c))
+    np.savez_compressed(output, row_obs=game.row_obs, row_rank=game.row_rank, seat=game.seat, parent=game.parent,
+                        depth=game.depth, legal=game.legal, chance=game.chance, counts=counts,
+                        feature_indices=game.features.indices.numpy(), feature_offsets=game.features.offsets.numpy(),
+                        vocabulary=np.int64(len(game.features.vocabulary)), scale=np.float64(game.scale),
+                        profiles=np.stack(profiles), exploits=np.array([game.exploit(p) for p in profiles]))
+
+
 if __name__ == '__main__':
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
+    if sys.argv[2] == '--chart':
+        chart(Path(sys.argv[1]), sys.argv[3], Path(sys.argv[4]))
+    else:
+        main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
