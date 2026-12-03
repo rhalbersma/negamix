@@ -12,7 +12,7 @@ import torch
 from native_search import load
 from neural_boundary import BASES, CHECKPOINTS, FrozenNetwork
 from decompose_deployed_loss import continuation_regions
-from s7_followup import ContinuationGame, candidate, fade_weights, region_split
+from s7_followup import ContinuationGame, candidate, fade_weights, gain_by_round, region_split, round_attribution
 from search_diagnostics import Diagnostics
 
 ns = load()
@@ -118,6 +118,36 @@ class SplitTest(unittest.TestCase):
         self.assertAlmostEqual(split['total'], split['nashconv'], delta=1e-12)
         parts = sum(split['prefix_total']) + sum(sum(v) for v in split['states'].values())
         self.assertAlmostEqual(parts, split['total'], delta=1e-12)
+
+
+class RoundAttributionTest(unittest.TestCase):
+    def test_round_contributions_telescope_to_the_average_and_split_the_prefix_gain(self):
+        # a short cold Leduc d2 run stepped one round at a time: the per-round contributions of the prefix average
+        # numerator sum to it, are nonnegative, and their gain split sums to the performance-difference prefix gain
+        search = ns.Search('leduc', 'materialized', 'd2', 'nested', nested_iterations=32,
+                           adaptive=dict(rule=0, low=16, check=16, tolerance=1e-2, reuse=False, forget=True))
+        active = np.flatnonzero(np.asarray(search.info()['active']))
+        averages = []
+        for _ in range(6):
+            search.advance(1)
+            averages.append(np.asarray(search.state()['average'])[active])
+        weighted, raw = round_attribution(np.stack(averages))
+        np.testing.assert_allclose(weighted.sum(0), averages[-1], atol=1e-13)
+        self.assertGreaterEqual(raw.min(), -1e-13)
+        policy = search.stitch_accumulated()
+        reference = np.load(ROOT/'results'/'native-search'/'reference'/'leduc.npz')['policy']
+        diag = Diagnostics('leduc', reference)
+        info = ns.Search('leduc', 'procedural', 'd2', 'profile').info()
+        split = region_split(ns, 'leduc', diag, policy, np.asarray(info['active']),
+                             continuation_regions(ns.game_info('leduc'), info))
+        own = ns.reach_statistics('leduc', np.ascontiguousarray(policy))['own']
+        full = np.zeros((len(weighted),) + policy.shape)
+        full[:, active] = weighted
+        for seat in (0, 1):
+            _, q = diag.best_response(policy, seat)
+            rows = [i for i in active if diag.seats[i] == seat]
+            self.assertAlmostEqual(float(gain_by_round(full, policy, own, q, rows, diag.counts).sum()),
+                                   split['prefix_total'][seat], delta=1e-12)
 
 
 class FadeTest(unittest.TestCase):

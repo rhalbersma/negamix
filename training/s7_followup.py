@@ -563,11 +563,175 @@ def f3(args):
     (out/'f3.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
 
 
+def round_attribution(averages, fade_exponent=5):
+    """Exact per-round decomposition of a running PDCFR+ average numerator: with A_t = f_t A_{t-1} + c_t and
+    f_t = ((t - 1)/t)^5, A_T = sum_t (prod_{s > t} f_s) c_t. `averages` [T, rows, width] are the numerators after
+    each round; returns the weighted contributions [T, rows, width] (summing to A_T exactly up to rounding)."""
+    A = np.asarray(averages, float)
+    T = len(A)
+    f = np.array([((t - 1)/t)**fade_exponent for t in range(1, T + 1)])
+    c = A.copy()
+    c[1:] -= f[1:, None, None]*A[:-1]
+    tail = np.array([np.prod(f[t + 1:]) for t in range(T)])
+    return c*tail[:, None, None], c
+
+
+def gain_by_round(contrib, policy, own, q, rows, counts):
+    """Seat gain own(I) (max_a Q(I, a) - sigma_bar(I) . Q(I)) at prefix rows, split over rounds: sigma_bar(I) =
+    A_T(I) / sum_a A_T(I, a) is linear in the per-round contributions, so the gain is a sum over rounds (exact)."""
+    out = np.zeros(len(contrib))
+    for i in rows:
+        n = counts[i]
+        total = contrib[:, i, :n].sum()
+        if total <= 0:
+            continue
+        best = q[i, :n].max()
+        out += own[i]*(contrib[:, i, :n].sum(1)*best - contrib[:, i, :n] @ q[i, :n])/total
+    return out
+
+
+def traced(ns, net, game, horizon, rounds, mode):
+    """One deterministic S7e/S6b-configured run stepped one outer round at a time, with a per-round log."""
+    from neural_boundary import Provider
+    from neural_reconstruction import MODES, settings
+    iterations, low = settings(game)
+    adaptive = dict(rule=0, low=low, check=low, tolerance=TAU, commitments=True)
+    adaptive.update(MODES[mode])
+    search = ns.Search(game, 'materialized', horizon, 'nested', nested_iterations=iterations, adaptive=adaptive)
+    if adaptive.get('neural'):
+        search.set_neural(Provider(net, search))
+    active = np.flatnonzero(np.asarray(search.info()['active']))
+    log = []
+    averages, currents = [], []
+    seen = 0
+    for t in range(1, rounds + 1):
+        search.advance(1)
+        st = search.state()
+        averages.append(np.asarray(st['average'])[active])
+        currents.append(np.asarray(st['current'])[active])
+        ev = search.evaluation_log()
+        new = slice(seen, len(ev['kind']))
+        seen = len(ev['kind'])
+        states = {}
+        for o, k, g, it in zip(ev['observation'][new], ev['kind'][new], ev['gap'][new], ev['iterations'][new]):
+            states.setdefault(int(o), []).append(dict(kind=int(k), gap=float(g), iterations=int(it)))
+        last = {int(e['observation']): dict(mode=int(e['mode']), gap=float(e['gap']), joint=float(e['joint']),
+                                            values0=e['values0'].tolist(), values1=e['values1'].tolist(),
+                                            range0=e['range0'].tolist(), range1=e['range1'].tolist())
+                for e in search.last_evaluations()}
+        log.append(dict(round=t, exploit=float(ns.exploit(game, contiguous(search.stitch_accumulated()))),
+                        evaluations=states, last_update=last))
+    w = search.work()
+    return dict(policy=search.stitch_accumulated(), log=log, active=active, averages=np.stack(averages),
+                currents=np.stack(currents),
+                total_histories=int(w['histories'] + w['nested_histories'] + w['provisional_histories']))
+
+
+def root_round_swaps(ns, game, result, policies, base='compat4', other='init'):
+    """Exact per-round attribution of the seat-0 root average: the base deployment with round t's (or a window's)
+    weighted root contribution replaced by the other run's, renormalized; exploitability of each such profile.
+    Root rows are seat 0's first decisions, so the average there is the fade-weighted mix of the round iterates."""
+    meta = result['runs'][base]['prefix_rows']
+    k = [j for j, s in enumerate(meta['seat']) if s == 0]
+    rows = [meta['rows'][j] for j in k]
+    cb = np.asarray(result['runs'][base]['contribution'])[:, k]
+    co = np.asarray(result['runs'][other]['contribution'])[:, k]
+    T = len(cb)
+
+    def exploit_with(mask):
+        c = np.where(mask[:, None, None], co, cb).sum(0)
+        p = policies[base].copy()
+        p[rows] = c/c.sum(1, keepdims=True)
+        return float(ns.exploit(game, contiguous(p)))
+    single = [exploit_with(np.arange(T) == t) for t in range(T)]
+    windows = {f'{a}-{b}': exploit_with((np.arange(T) >= a - 1) & (np.arange(T) <= b - 1))
+               for a, b in ((1, 8), (9, 16), (17, 24), (25, 32), (1, 16), (17, 32), (1, 32))}
+    cur_b = np.asarray(result['runs'][base]['current'])[:, k]
+    cur_o = np.asarray(result['runs'][other]['current'])[:, k]
+    tv = (.5*np.abs(cur_b - cur_o).sum(-1)).mean(-1)      # mean over root rows (types) of the iterate TV
+    return dict(base=base, other=other, single_round=single, windows=windows, iterate_tv=tv.tolist(),
+                base_exploit=exploit_with(np.zeros(T, bool)))
+
+
+def f1trace(args):
+    """F1 follow-up: the seed-0 LD6 d2 runs re-run deterministically with per-round, per-state logs (outside s7/);
+    which rounds put seat 1's prefix gain at public states 73/85/91 (and seat 0's at the root)."""
+    ns = load()
+    game, horizon, rounds = 'ld6', 'd2', 32
+    net = FrozenNetwork(ROOT/BASES[(game, 0)], playing=ROOT/'results'/'native-search'/'s7'/'s7b'/f'{game}-0-mixed.pt.gz')
+    reference = np.load(ROOT/'results'/'native-search'/'reference'/f'{game}.npz')['policy']
+    diag = Diagnostics(game, reference)
+    archive = {'compat4': ('mixed-warm', 'compat4'), 'init': ('mixed-warm', 'init'), 'compat16': ('mixed-warm', 'compat16'),
+               'check': ('mixed', 'check')}
+    keys = {'seat 1 at 73/85/91': (1, (73, 85, 91)), 'seat 0 at the root': (0, (0,))}
+    result = dict(game=game, horizon=horizon, rounds=rounds, network='ld6-0-mixed', runs={})
+    policies = {}
+    for mode in ('compat4', 'init', 'compat16', 'check'):
+        run = traced(ns, net, game, horizon, rounds, mode)
+        policy = run['policy']
+        tag, key = archive[mode]
+        with np.load(S7C/f'{game}-{horizon}-0-{tag}.npz') as d:
+            stored = d[key]
+        exploit = float(ns.exploit(game, contiguous(policy)))
+        rec = dict(exploit=exploit, total_histories=run['total_histories'],
+                   reproduces_archive=dict(bitwise=bool(np.array_equal(policy, stored)),
+                                           max_abs=float(np.abs(policy - stored).max()),
+                                           archived_exploit=float(ns.exploit(game, contiguous(stored)))))
+        weighted, raw = round_attribution(run['averages'])
+        rec['attribution_residual'] = float(np.abs(weighted.sum(0) - run['averages'][-1]).max())
+        rec['negative_contribution_min'] = float(raw.min())
+        own = ns.reach_statistics(game, contiguous(policy))['own']
+        full = np.zeros((rounds,) + policy.shape)
+        full[:, run['active']] = weighted
+        gains = {}
+        for name, (seat, observations) in keys.items():
+            _, q = diag.best_response(policy, seat)
+            rows = [i for i in run['active'] if diag.seats[i] == seat and int(diag.groups[i, 0]) in observations]
+            g = gain_by_round(full, policy, own, q, rows, diag.counts)
+            per_obs = {int(o): gain_by_round(full, policy, own, q, [i for i in rows if int(diag.groups[i, 0]) == o],
+                                             diag.counts).tolist() for o in observations}
+            gains[name] = dict(total=float(g.sum()), by_round=g.tolist(), by_observation=per_obs)
+        rec['gains'] = gains
+        split = region_split(ns, game, diag, policy, np.asarray(ns.Search(game, 'procedural', horizon, 'profile').info()['active']),
+                             continuation_regions(ns.game_info(game), ns.Search(game, 'procedural', horizon, 'profile').info()))
+        rec['split_check'] = dict(seat1_73_85_91=sum(split['prefix'].get(o, [0, 0])[1] for o in (73, 85, 91)),
+                                  seat0_root=split['prefix'].get(0, [0, 0])[0])
+        rec['log'] = run['log']
+        rec['prefix_rows'] = dict(rows=run['active'].tolist(), observation=[int(diag.groups[i, 0]) for i in run['active']],
+                                  seat=[int(diag.seats[i]) for i in run['active']])
+        rec['current'] = run['currents'].tolist()            # [round, prefix row, action] after each round
+        rec['contribution'] = weighted.tolist()              # weighted per-round average contributions
+        result['runs'][mode] = rec
+        policies[mode] = policy
+        prefix_rows = run['active']
+        print(mode, f"exploit {exploit*1e3:.4f} milli", rec['reproduces_archive'], 'residual', rec['attribution_residual'],
+              {n: round(v['total']*1e3, 3) for n, v in gains.items()}, rec['split_check'], flush=True)
+    # exact prefix-row swaps into the compat-4 deployment: which seat's prefix average carries the excess
+    swaps = {}
+    root = [i for i in prefix_rows if diag.seats[i] == 0]
+    responses = [i for i in prefix_rows if diag.seats[i] == 1 and int(diag.groups[i, 0]) in (73, 85, 91)]
+    seat1 = [i for i in prefix_rows if diag.seats[i] == 1]
+    for other in ('init', 'compat16', 'check'):
+        for name, rows in (('seat-0 root', root), ('seat-1 at 73/85/91', responses), ('all seat-1 prefix', seat1)):
+            p = policies['compat4'].copy()
+            p[rows] = policies[other][rows]
+            q = policies[other].copy()
+            q[rows] = policies['compat4'][rows]
+            swaps[f'{name} from {other}'] = dict(compat4_with_other=float(ns.exploit(game, contiguous(p))),
+                                                 other_with_compat4=float(ns.exploit(game, contiguous(q))))
+    result['swaps'] = swaps
+    result['root_rounds'] = {o: root_round_swaps(ns, game, result, policies, 'compat4', o) for o in ('init', 'check', 'compat16')}
+    for k, v in swaps.items():
+        print(k, {a: round(b*1e3, 3) for a, b in v.items()}, flush=True)
+    out = OUT/'f1'
+    (out/'trace-ld6-d2-0-mixed.json').write_text(json.dumps(result, default=float) + '\n')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('diagnostic', choices=('f1', 'f2', 'f3'))
+    parser.add_argument('diagnostic', choices=('f1', 'f1trace', 'f2', 'f3'))
     args = parser.parse_args()
-    {'f1': f1, 'f2': f2, 'f3': f3}[args.diagnostic](args)
+    {'f1': f1, 'f1trace': f1trace, 'f2': f2, 'f3': f3}[args.diagnostic](args)
 
 
 if __name__ == '__main__':
