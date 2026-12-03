@@ -310,7 +310,38 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 | 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget; the current values are fixed configuration | not started |
 | 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | not started |
 | 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |
-| 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | section 7 (separate engine module, new pin) |
+| 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | LP13 rules done (section 7, new pin); Mia pending |
+| 7 | **Search binding for extension games** (LP13, Mia): either an extension search module or registry-based dispatch in a new engine revision, plus an S0 driver that accepts the new pin | S0 for LP13 and Mia | not started |
+
+## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)
+
+**Layout and pin.**
+- New rules live in `cpp-ext/`, a separate CMake project, never in the pinned `cpp/`. They are compiled against the pinned core headers (`../cpp/include` at 78c19ed, used unchanged), together with their own headers (`cpp-ext/include/negamix_ext/`) and their own Python module, `negamix_ext_cpp`.
+- KP3, KP13, LP3 and LD6 keep engine 78c19ed; the S0 driver's pin check covers `cpp/` and the evaluator modules, which this commit does not touch.
+- LP13 has a **new engine revision**: the core tree `78c19ed:cpp` (`25906e9…`) plus the `cpp-ext` tree of the commit that introduces it. An S0 plan for LP13 must pin that commit, not 78c19ed.
+- Build: `cmake -S cpp-ext -B cpp-ext/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build cpp-ext/build`.
+
+**Rules (`negamix::ext::games::LeducRanks<N>`, LP13 = N = 13).** The pinned Leduc rules are generalized to 2N cards:
+- deal probability 2(2 − [x = y]) / (2N(2N − 1));
+- board probability (2 − [x = r] − [y = r]) / (2N − 2);
+- the same betting (ante 1, raises 2 and 4, two raises per round) and showdown (a pair beats any non-pair, otherwise the higher rank wins);
+- payoff units of 2 chips.
+
+The private deal is two private chance steps (x, then y given x) instead of one N²-way edge. The histories, their order and their absolute chance are unchanged, and a history path then fits the pinned 64-bit path identity (radix 16). A 169-way root would need radix 256, which exhausts 64 bits at LP13's depth. This was written independently from the pinned `games::Leduc`; no controller code was copied.
+
+**Tests** (`cpp-ext/tests/test_ext_games.cpp` via CTest; `training/test_ext_games.py`, 7 s):
+
+| Check | Result |
+| --- | --- |
+| `LeducRanks<3>` = pinned `games::Leduc` | groups, parents, counts, seats, occurrences and public paths identical; seat values and exploitability within 1e-15 |
+| LP13 dimensions | 5,148 rows, 396 public states, 13 channels, width 3, 166,349 histories |
+| LP13 procedural = materialized | seat values, root values and best responses within 1e-12; 4 PDCFR+ rounds within 1e-12 |
+| LP13 = history brute force | counterfactual values within 1e-12 |
+| LP13 = controller chart (`generic_leduc_games.leduc(13)`, read-only) | row public states, ranks, counts, seats and public parents identical; exploitability of three deterministic profiles identical (difference 0), so payoffs, chance and units match |
+
+**Not yet available for LP13.**
+- The pinned search binding (`search_module.cpp`) dispatches over a fixed list of games. A native search for LP13 needs either a search binding in the extension or registry-based dispatch in a new engine revision, and the S0 driver then needs to accept the LP13 pin. This is added to the S8 dependency list.
+- No LP13 search, S0 or certification result is claimed.
 
 ## Interface agreements and open questions for #105
 
