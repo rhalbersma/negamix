@@ -98,3 +98,9 @@ The LD6 mean equal-PV public-trunk policy/value cosine is approximately −0.95 
 At 64 rounds, LD6 equal PV with public sums and exact suffix values reaches 62.09/69.55 milli-native. Its learned counterpart reaches 358.74/234.00. The best two-seed learned LD6 result in this screen is 137.31/140.47 from the public-sum 0.01 arm. All four poker/LD6 cutoff adapters match the source-profile active Q rows exactly in the recorded float64 checks.
 
 The archived endpoint files contain inference weights and checkpoint metadata. The training command with `--save` also emits both Adam states for continuation. Public-sum matrix checkpoints alias their identical row-mean checkpoints.
+
+## Mia completion
+
+Mia's best two-seed direct result at the matched budget is the 0.05 row-mean arm at 17.48/17.86 mBB/hand, compared with 45.56/45.54 for the archived BPV reference. Entry-value MAE decreases to 7.02/6.52 mBB. The equal-PV row-mean models collapse to public and strategic centered rank zero, with activations clipped entirely to 0 or 1. Public-sum 0.05 shows a similar collapse. The 0.01 public-sum arm reaches 10.74/19.07 mBB/hand in direct play.
+
+The 112 correction rows cover all newly fitted endpoints and both boundary modes, with the archived mean-BPV rows retained separately. No jointly trained learned boundary crossed 1 mBB/hand. The independent archival scalar boundary reaches 0.0235/0.0255 at 1,024 rounds under the same frozen policy. No common passing direct-play configuration was identified. Mia #97 and Phase B/E were left at their prior checkpoints.
