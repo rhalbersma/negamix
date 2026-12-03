@@ -30,6 +30,7 @@ C6 interface (not implemented): `CapStore.valid(b, d, sigma)` is where a transpo
 across a defender change (e.g. by a drift bound); here it is exactly V1.
 """
 
+import ctypes
 from dataclasses import dataclass, field
 import time
 
@@ -60,6 +61,10 @@ class Setting:
         self.obs = [int(b['observation']) for b in self.boundary]
         self.index = {p: o for o, p in enumerate(self.paths)}
         self.row_of = {(int(o), int(c)): i for i, (o, c) in enumerate(self.groups)}
+        self.symbols = [list(x) for x in info['symbols']]
+        self.nchan = {}
+        for o, _ in self.groups:
+            self.nchan[int(o)] = self.nchan.get(int(o), 0) + 1
         self.entries = [[self._entries(k, s) for s in (0, 1)] for k in range(len(self.boundary))]
         term = module.terminals(game)
         below = set(int(r) for rows in self.rows for r in rows)
@@ -84,16 +89,27 @@ class Setting:
                        and not (self.parents[i][0] >= 0 and self.trunk[self.parents[i][0]])] for s in (0, 1)]
 
     def _entries(self, k, s):
-        """Seat s's last own trunk sequence (row, action) for every boundary type of state k (constant channels)."""
+        """Seat s's last own trunk sequence (row, action index) for every boundary type of state k, by a walk along
+        the public path. Actions are mapped from path symbols through the engine's per-observation symbol lists.
+        Channels may refine along the path (LD6 rolls): an ancestor observation with n_c channels holds the coarse
+        channel ch // (n_b / n_c) of a boundary channel ch among n_b (mixed-radix, first roll most significant;
+        validated by the trunk max-sum reproducing the engine's best responses, tested). Earlier own sequences
+        follow from the engine's parent pointers."""
         path = self.paths[self.obs[k]]
+        fine = self.boundary[k][f'channels{s}']
         out = []
-        for ch in self.boundary[k][f'channels{s}']:
+        for ch in fine:
             last = None
             for cut in range(len(path)):
                 a = self.index.get(path[:cut])
-                row = None if a is None else self.row_of.get((a, int(ch)))
-                if row is not None and self.seats[row] == s:
-                    last = (row, path[cut])
+                if a is None or a not in self.nchan or self.seats[self.row_of[(a, 0)]] != s:
+                    continue
+                n_c = self.nchan[a]
+                if len(fine) % n_c:
+                    raise ValueError('channel refinement is not a mixed-radix prefix')
+                row = self.row_of.get((a, int(ch)//(len(fine)//n_c)))
+                if row is not None:
+                    last = (row, self.symbols[a].index(path[cut]))
             out.append(last)
         return out
 
@@ -128,7 +144,8 @@ class Setting:
 
     def exact(self, k, x0, x1, cont):
         """Exact typed BR CFVs of both seats at state k (raw ranges) and the visits of the check."""
-        chk = self.local.check(self.obs[k], np.ascontiguousarray(x0), np.ascontiguousarray(x1), np.ascontiguousarray(cont))
+        chk = self.local.check(self.obs[k], np.ascontiguousarray(x0), np.ascontiguousarray(x1),
+                               np.ascontiguousarray(cont))
         m0, m1 = self.raw_mass(k, x0, x1)
         return (np.asarray(chk['values0'])*m0, np.asarray(chk['values1'])*m1), int(chk['histories'])
 
@@ -159,6 +176,42 @@ class Setting:
         return seq.get(None, 0.) + sum(value(i) for i in self.roots[d]), visits[0] + len(self.terminals)
 
 
+# --------------------------------------------------------------------------------------------- native memory
+class Alloc:
+    """Live-byte peaks from the counting allocator of #112 (tools/alloc_counter, loaded with LD_PRELOAD and
+    PYTHONMALLOC=malloc: engine C++ allocations, NumPy buffers and Python objects). Inactive when not preloaded."""
+
+    def __init__(self):
+        try:
+            lib = ctypes.CDLL(None)
+            self.current, self.peak = lib.negamix_alloc_current, lib.negamix_alloc_peak
+            self.reset = lib.negamix_alloc_reset_peak
+            self.current.restype = self.peak.restype = ctypes.c_longlong
+            self.active = True
+        except AttributeError:
+            self.active = False
+        self.process_peak = 0
+
+    def start(self):
+        if not self.active:
+            return None
+        base = self.current()
+        self.process_peak = max(self.process_peak, self.peak())
+        self.reset()
+        return base
+
+    def stop(self, base):
+        """Peak live bytes above `base` since `start` (None when inactive)."""
+        if not self.active:
+            return None
+        top = self.peak()
+        self.process_peak = max(self.process_peak, top)
+        return top - base
+
+
+ALLOC = Alloc()
+
+
 # --------------------------------------------------------------------------------------------- caps
 class CapStore:
     """Range-robust caps per (state, exploiter seat): kappa[t, h] (exploiter type t, defender type h, defender reach
@@ -177,7 +230,9 @@ class CapStore:
         c = self.caps.get((k, d))
         return c is not None and c['defender'] == self.defender_rows(k, d, cont)
 
-    def certify(self, k, d, x0, x1, cont):
+    def certify(self, k, d, x0, x1, cont, at=None):
+        """kappa by nh unit-range checks, plus the certification point (x0, x1). `at` = exact typed values of both
+        seats at (x0, x1) already known (from the search's own check or solve): that check is then not repeated."""
         s = self.s
         b = s.boundary[k]
         nd, nh = b['types'][d], b['types'][1 - d]
@@ -189,8 +244,11 @@ class CapStore:
             vals, n = s.exact(k, r[0], r[1], cont)
             kappa[:, h] = vals[d]
             visits += n
-        vals, n = s.exact(k, x0, x1, cont)
-        visits += n
+        if at is None:
+            vals, n = s.exact(k, x0, x1, cont)
+            visits += n
+        else:
+            vals = at
         w0 = (x1 if d == 0 else x0).copy()
         self.caps[(k, d)] = dict(kappa=kappa, w0=w0, v0=vals[d].copy(), defender=self.defender_rows(k, d, cont),
                                  decisions=0, range_changes=0, last_w=w0.copy(), born=None)
@@ -226,8 +284,9 @@ class Ledger:
     visits: dict = field(default_factory=lambda: dict(full=0, exact=0, envelope=0, certification=0, fallback=0,
                                                      exact_trunk=0, fallback_trunk=0, ranges=0))
     seconds: dict = field(default_factory=lambda: dict(full=0., exact=0., envelope=0.))
+    peaks: dict = field(default_factory=lambda: dict(full=0, exact=0, envelope=0))   # native live-byte peaks
     slack: list = field(default_factory=list)
-    lifetimes: list = field(default_factory=list)   # (decisions, range changes) of each cap when refused
+    lifetimes: list = field(default_factory=list)   # (reuses, range changes, rounds alive) of each cap when refused
     violations: int = 0          # V_hat < exact BR (a cap that is not an upper bound)
     unsafe: int = 0              # accepted although exact BR > V_ref + eps
     records: list = field(default_factory=list)
@@ -254,10 +313,11 @@ JOINT = 'stale-cap+old-reach+stale-leaf'   # all three section 3.3 conditions dr
 
 
 def certify_decision(setting, store, trunk_policy, conts, v_ref, eps, ledger, check_full=True, variant='guarded',
-                     memo=None):
+                     memo=None, round_=None):
     """All three arms for one decision; updates the store and the ledger; returns (full, exact, V_hat, accepted,
-    new v_ref). `variant` drops one validity condition on purpose (adversarial regressions); `memo` carries the
-    previous decision's leaves for 'stale-leaf'. Several variants combine with '+' (e.g. JOINT)."""
+    new v_ref). `round_` is the outer round of the decision (default: the decision count; one decision per round in
+    every trajectory here). `variant` drops one validity condition on purpose (adversarial regressions); `memo`
+    carries the previous decision's leaves for 'stale-leaf'. Several variants combine with '+' (e.g. JOINT)."""
     s = setting
     drops = set(variant.split('+')) - {'guarded'}
     assert drops <= set(VARIANTS), variant
@@ -269,16 +329,21 @@ def certify_decision(setting, store, trunk_policy, conts, v_ref, eps, ledger, ch
     range_cost = sum(s.range_steps(k) for k in range(nb))
     ledger.visits['ranges'] += range_cost
     ledger.decisions += 1
+    now = ledger.decisions if round_ is None else round_
     # (a) full traversal
     t0 = time.perf_counter()
+    mem = ALLOC.start()
     full = None
     if check_full:
         br = s.module.best_responses(s.game, profile_of(s, trunk_policy, conts))
         full = (float(br[0]), float(br[1]))
         ledger.visits['full'] += 2*s.histories
     ledger.seconds['full'] += time.perf_counter() - t0
+    if mem is not None:
+        ledger.peaks['full'] = max(ledger.peaks['full'], ALLOC.stop(mem))
     # (b) exact depth-limited
     t0 = time.perf_counter()
+    mem = ALLOC.start()
     exact_vals, exact_cost = [], 0
     for k in range(nb):
         vals, n = s.exact(k, ranges[k][0], ranges[k][1], conts[k])
@@ -294,8 +359,11 @@ def certify_decision(setting, store, trunk_policy, conts, v_ref, eps, ledger, ch
     ledger.visits['exact'] += exact_cost
     ledger.visits['exact_trunk'] += trunk_cost
     ledger.seconds['exact'] += time.perf_counter() - t0 + range_seconds
+    if mem is not None:
+        ledger.peaks['exact'] = max(ledger.peaks['exact'], ALLOC.stop(mem))
     # (c) envelopes
     t0 = time.perf_counter()
+    mem = ALLOC.start()
     ledger.visits['envelope'] += range_cost
     vhat, accepted = [], []
     new_ref = list(v_ref)
@@ -323,8 +391,9 @@ def certify_decision(setting, store, trunk_policy, conts, v_ref, eps, ledger, ch
                 if (k, d) in store.caps:
                     old = store.caps[(k, d)]
                     ledger.refused += 1
-                    ledger.lifetimes.append((old['decisions'], old['range_changes']))
+                    ledger.lifetimes.append((old['decisions'], old['range_changes'], now - old['born']))
                 ledger.visits['certification'] += store.certify(k, d, ranges[k][0], ranges[k][1], conts[k])
+                store.caps[(k, d)]['born'] = now
                 ledger.certifications += 1
             cap = store.caps[(k, d)]
             if 'old-reach' in drops:
@@ -360,6 +429,8 @@ def certify_decision(setting, store, trunk_policy, conts, v_ref, eps, ledger, ch
         ledger.visits['fallback'] += exact_cost - range_cost        # the ranges are already computed
         ledger.visits['fallback_trunk'] += trunk_cost - range_cost
     ledger.seconds['envelope'] += time.perf_counter() - t0 + range_seconds
+    if mem is not None:
+        ledger.peaks['envelope'] = max(ledger.peaks['envelope'], ALLOC.stop(mem))
     ledger.records.append(dict(exact=exact, vhat=vhat, accepted=accepted, full=full))
     return full, exact, vhat, accepted, new_ref
 
@@ -398,7 +469,10 @@ def trajectory(module, game, horizon, rounds, tau=1e-2, iterations=256, check=16
             if not keep:
                 sol = s.local.solve(s.obs[k], x0, x1, iterations, tau, check)
                 conts[k] = np.asarray(sol['policy'])
-                visits += int(sol['work']['nested_histories'])
+                # every history counter of the solve (boundary_histories as in work_accounting.WORK; 0 for Local)
+                visits += sum(int(sol['work'][key]) for key in ('histories', 'setup_histories', 'boundary_histories',
+                                                                'nested_histories', 'continuation_histories',
+                                                                'provisional_histories'))
                 rows += int(sol['work']['nested_rows_updated'])
             resolved.append(not keep)
         if work is not None:

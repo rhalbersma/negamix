@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: BSL-1.0
-"""Envelope certificates in native depth-limited search, LP3 (Leduc d2; docs/native-envelope.md). Every acceptance
-and every cap evaluation is checked against the exact oracles: the engine's full best responses (arm (a)) and exact
-typed best-response values at every frontier state (Local.check, arm (b)). Seconds."""
+"""Envelope certificates in native depth-limited search, LP3 (Leduc d2) and LD6 (d2, d4, and nested d2-from-d4 caps;
+docs/native-envelope.md). Every acceptance and every cap evaluation is checked against the exact oracles: the
+engine's full best responses (arm (a)) and exact typed best-response values at every frontier state (Local.check,
+arm (b)). Seconds."""
 
 import unittest
 
 import numpy as np
 
 import envelope_native as E
+import envelope_nested as N
+import envelope_screen as S
 from native_search import load
 
 EPS = 1e-3
@@ -65,7 +68,9 @@ class LP3(unittest.TestCase):
         L, _ = self.replay(self.held)
         self.assertGreater(L.reused, 0)
         self.assertGreater(L.refused, 0)
-        self.assertTrue(any(r > 0 for _, r in L.lifetimes))
+        self.assertTrue(any(r > 0 for _, r, _ in L.lifetimes))
+        # one decision per outer round: rounds alive = decisions served = reuses + 1
+        self.assertTrue(all(rounds == reuses + 1 for reuses, _, rounds in L.lifetimes))
         self.assertGreater(sum(L.rejected), 0)
 
     def test_resolve_dynamics_refuse_every_cap(self):
@@ -160,6 +165,106 @@ class LP3(unittest.TestCase):
                 self.assertGreater(abs(s.trunk_value(d, tp, leaf)[0] - float(br[d])), 1e-6)
             finally:
                 s.terminals = saved
+
+
+class LD6(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ns = load()
+        cls.n = N.Nested(cls.ns, 'ld6')
+        cls.traj = list(E.trajectory(cls.ns, 'ld6', 'd4', 6, trunk='current'))
+        cls.P = [E.profile_of(cls.n.i, tp, c) for _, tp, c, _ in cls.traj]
+
+    def test_entry_chains_with_refining_channels(self):
+        """Trunk max-sum over exact frontier values equals the engine's best response at both cuts: the entry chains
+        map path symbols to action slots and coarsen refined roll channels."""
+        for s in (self.n.o, self.n.i):
+            self.assertTrue(all(e is not None for k in range(len(s.boundary)) for x in s.entries[k] for e in x))
+            for P in (self.P[0], self.P[-1]):
+                br = s.module.best_responses(s.game, P)
+                for d in (0, 1):
+                    leaf = {}
+                    for k in range(len(s.boundary)):
+                        vals, _ = s.exact(k, *s.ranges(P, k), np.ascontiguousarray(P[s.rows[k]]))
+                        leaf.update({(k, t): v for t, v in enumerate(vals[d])})
+                    self.assertAlmostEqual(s.trunk_value(d, P, leaf)[0], float(br[d]), delta=TOL)
+
+    def test_flat_guarded_sound(self):
+        s = self.n.i
+        store, L, ref = E.CapStore(s), E.Ledger(), [None, None]
+        for _, tp, conts, _ in self.traj:
+            before = list(ref)
+            full, exact, vhat, acc, ref = E.certify_decision(s, store, tp, conts, ref, EPS, L)
+            for d in (0, 1):
+                self.assertAlmostEqual(exact[d], full[d], delta=TOL)
+                self.assertGreaterEqual(vhat[d], full[d] - TOL)
+                if acc[d]:
+                    self.assertLessEqual(full[d], before[d] + EPS + TOL)
+        self.assertEqual((L.violations, L.unsafe), (0, 0))
+
+    def test_middle_max_sum_is_exact(self):
+        """Lemma 3.1 composition with EXACT inner leaves reproduces Local.check at the outer state, at the deployed and
+        at random defender reach."""
+        n, o, i, rng = self.n, self.n.o, self.n.i, np.random.default_rng(3)
+        P = self.P[-1]
+        for k2 in range(len(o.boundary)):
+            for d in (0, 1):
+                def inner(k4, w4):
+                    x = np.ones(i.boundary[k4]['types'][d])
+                    r = (x, w4) if d == 0 else (w4, x)
+                    return i.exact(k4, r[0], r[1], np.ascontiguousarray(P[i.rows[k4]]))[0][d]
+                for w in (o.ranges(P, k2)[1 - d], rng.random(o.boundary[k2]['types'][1 - d])):
+                    got, _ = n.derive(k2, d, P, w, inner)
+                    x = np.ones(o.boundary[k2]['types'][d])
+                    r = (x, w) if d == 0 else (w, x)
+                    want = o.exact(k2, r[0], r[1], np.ascontiguousarray(P[o.rows[k2]]))[0][d]
+                    np.testing.assert_allclose(got, want, rtol=0, atol=TOL)
+
+    def test_nested_guarded_sound(self):
+        """N1-N3 jointly: every outer cap bounds the exact outer value and every acceptance is safe; outer caps are
+        re-derived from still-valid inner caps (derivations exceed inner certifications)."""
+        n, o = self.n, self.n.o
+        store, L, ref = N.NestedStore(n), N.new_ledger(), [None, None]
+        for P in self.P:
+            before = list(ref)
+            full, exact, vhat, acc, ref = N.decide(n, store, P, ref, EPS, L)
+            for d in (0, 1):
+                self.assertAlmostEqual(exact[d], full[d], delta=TOL)
+                self.assertGreaterEqual(vhat[d], full[d] - TOL)
+                if acc[d]:
+                    self.assertLessEqual(full[d], before[d] + EPS + TOL)
+                for k2 in range(len(o.boundary)):
+                    w = o.ranges(P, k2)[1 - d]
+                    exact2 = o.exact(k2, *o.ranges(P, k2), np.ascontiguousarray(P[o.rows[k2]]))[0][d]
+                    self.assertTrue(np.all(store.value(k2, d, w) >= exact2 - TOL))
+        self.assertEqual((L['violations'], L['unsafe']), (0, 0))
+        self.assertGreater(store.stats['derivations'], store.stats['inner_certifications'] // 2)
+
+    def test_each_nested_condition_is_necessary(self):
+        """Region regressions on one outer state: guarded 0 violations; dropping N1, N2 or N3 (or all) does not."""
+        P = self.P[-1]
+        self.assertEqual(N.region_regressions(self.n, P, 'guarded', states=[STATE])['violations'], 0)
+        for variant in N.NestedStore.VARIANTS[1:] + (N.NestedStore.JOINT,):
+            self.assertGreater(N.region_regressions(self.n, P, variant, states=[STATE])['violations'], 0, variant)
+
+    def test_screened_invocation(self):
+        """Arm (d): cap-screened S4 checks never hold a region the exact check would re-solve (same trajectory as the
+        S4 search), every screen bound is >= the exact gap, and the decision certificates stay sound."""
+        for horizon, rounds in (('d2', 8), ('d4', 4)):
+            L = S.invocation(self.ns, 'ld6', horizon, rounds, certify_after=1)
+            self.assertEqual((L['bound_violations'], L['trajectory_mismatches'], L['decision_violations'],
+                              L['unsafe']), (0, 0, 0, 0))
+            self.assertGreater(L['checks_skipped'], 0)
+            plain = S.invocation(self.ns, 'ld6', horizon, rounds, screen=False)
+            self.assertEqual((plain['checks_skipped'], plain['certification_visits']), (0, 0))
+            self.assertEqual(plain['checks_run'], L['checks_run'] + L['checks_skipped'])
+            self.assertEqual(plain['solves'], L['solves'])
+            work = []
+            traj = list(E.trajectory(self.ns, 'ld6', horizon, rounds, work=work))
+            self.assertEqual(plain['solves'], sum(sum(x[3]) for x in traj))
+
+
+STATE = 2   # outer state (3, 0): two inner regions, small enough for a seconds-long regression
 
 
 if __name__ == '__main__':
