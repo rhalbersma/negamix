@@ -1,0 +1,256 @@
+{
+  "average": 9.825473767932635e-15,
+  "equilibrium": {
+    "exploit_difference": 0.0,
+    "independent_best_responses": [
+      0.3666666666666668,
+      -0.36666666666666664
+    ],
+    "independent_half_nashconv": 8.326672684688674e-17,
+    "max_best_response_difference": 0.0,
+    "repository_best_responses": [
+      0.3666666666666668,
+      -0.36666666666666664
+    ],
+    "repository_exploit": 8.326672684688674e-17,
+    "value": 0.36666666666666664,
+    "value_difference": 5.551115123125783e-17
+  },
+  "schedules": {
+    "b-pdcfr+": {
+      "average_br": [
+        0.36666666666667785,
+        -0.3666666666666582
+      ],
+      "average_exploit": 9.825473767932635e-15,
+      "base_scratch_bytes": 8963160,
+      "base_strategic_bytes": 622080,
+      "budget": [
+        3.150445699142153e-13,
+        3000,
+        3000,
+        [
+          3000,
+          0,
+          0
+        ],
+        1
+      ],
+      "candidate_realization_row_visits": 9720000,
+      "current_br": [
+        0.36666666666666675,
+        -0.3666666666666666
+      ],
+      "current_exploit": 8.326672684688674e-17,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 155632,
+      "game": "ld6",
+      "history_visits": 3176505000,
+      "optimize_seconds": 10.351583661000404,
+      "representation_bytes": 241400,
+      "rounds": 3000,
+      "schedule": "b-pdcfr+",
+      "scoring_seconds": 0.040856219002307625,
+      "setup_seconds": 0.03492770899902098,
+      "state_sha256": [
+        "c3ae545da79ef3d817c16d04fed7a26a4b4737bcdf7c2a0fd43d1577101a40e2",
+        "3bd885c80be6d9084b717c47f85bf9a4e62f6558273bf84364a4bec645242bbf",
+        "fb5df55c5a6c60dc6ac36eded6bdb5d83658241789a0e879b0bad28695d7089a",
+        "5871276b3b247cdfc11751e0935962ad654da8b331a5f3e0cc5d068bfba956d8"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 21542605
+    },
+    "bh-pdcfr+": {
+      "average_br": [
+        0.366666666666674,
+        -0.36666666666666203
+      ],
+      "average_exploit": 5.995204332975845e-15,
+      "base_scratch_bytes": 8963160,
+      "base_strategic_bytes": 622080,
+      "budget": [
+        2.80870175623831e-13,
+        3000,
+        3000,
+        [
+          0,
+          3000,
+          0
+        ],
+        2
+      ],
+      "candidate_realization_row_visits": 9720000,
+      "current_br": [
+        0.3666666666666667,
+        -0.36666666666666664
+      ],
+      "current_exploit": 2.7755575615628914e-17,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 155632,
+      "game": "ld6",
+      "history_visits": 3176505000,
+      "optimize_seconds": 10.370254772002227,
+      "representation_bytes": 241400,
+      "rounds": 3000,
+      "schedule": "bh-pdcfr+",
+      "scoring_seconds": 0.04731247900053859,
+      "setup_seconds": 0.04577095199965697,
+      "state_sha256": [
+        "486989b8e80d2aafc1ac2a64a335d1f5c4a6e89c40d39c411762dfad2e112bd9",
+        "ef3ee18b54349c99bc2743a458506fef2807ac4bf6366ffe0cad5a489fc47180",
+        "769c7318a320410135dc487d5c90988614a3a5c310b4ae030ac41a6cf76baa06",
+        "fa4c7318b6470c9ff324defed74e2b8c41b5ebb303bf0b4dc9e269f320cdd54b"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 21542605
+    },
+    "cfr+": {
+      "average_br": [
+        0.36673932616562804,
+        -0.36665008207738364
+      ],
+      "average_exploit": 4.4622044122200055e-05,
+      "base_scratch_bytes": 8963160,
+      "base_strategic_bytes": 622080,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.36898767564094304,
+        -0.3520441128691127
+      ],
+      "current_exploit": 0.008471781385915172,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "ld6",
+      "history_visits": 4235340000,
+      "optimize_seconds": 12.27076593899983,
+      "representation_bytes": 241400,
+      "rounds": 3000,
+      "schedule": "cfr+",
+      "scoring_seconds": 0.04105255999820656,
+      "setup_seconds": 0.09844586199869809,
+      "state_sha256": [
+        "0e096014b56b491127e9112234a2118e0462f111e91e800db1078ef288aa1d96",
+        "fc1433485515806d4100773e42af15f0462826edf68c3fe7d4450897c1eeded8",
+        "1aa8cb584006eb1527a6c3325e7c596203b25279d3bda10834c22f3c0c184c8d",
+        "b23c585ce4ed5e51218e920a6e8f8e22bdda40192098cd6615da5372c3292fbf"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 21542605
+    },
+    "dcfr+": {
+      "average_br": [
+        0.36673579937302453,
+        -0.3666478952045376
+      ],
+      "average_exploit": 4.395208424345931e-05,
+      "base_scratch_bytes": 8963160,
+      "base_strategic_bytes": 622080,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.3679525924923402,
+        -0.35612305354102414
+      ],
+      "current_exploit": 0.005914769475658027,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "ld6",
+      "history_visits": 4235340000,
+      "optimize_seconds": 12.131034476999048,
+      "representation_bytes": 241400,
+      "rounds": 3000,
+      "schedule": "dcfr+",
+      "scoring_seconds": 0.042236118997607264,
+      "setup_seconds": 0.02635013299914135,
+      "state_sha256": [
+        "93608cd493f7102201a8a8f6ecc44e1e2f41a8a31bc4b6091b46f04d8fa5548c",
+        "a73e1543dad1dc6896d795cb0a3a4fd1f0f6139193058c2291374a36310594cd",
+        "c44b99e29b3183906ccdb8f3f56f9a25e9349f7038dcf5f642fa960867e95bea",
+        "e57d8c822e1475e0e23855ffa87be8bb44549c8be79d659d82e2722b9cd1acc4"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 21542605
+    },
+    "h-pdcfr+": {
+      "average_br": [
+        0.366666666666674,
+        -0.36666666666666203
+      ],
+      "average_exploit": 5.995204332975845e-15,
+      "base_scratch_bytes": 8963160,
+      "base_strategic_bytes": 622080,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.3666666666666667,
+        -0.36666666666666664
+      ],
+      "current_exploit": 2.7755575615628914e-17,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "ld6",
+      "history_visits": 4235340000,
+      "optimize_seconds": 12.429645748999974,
+      "representation_bytes": 241400,
+      "rounds": 3000,
+      "schedule": "h-pdcfr+",
+      "scoring_seconds": 0.046052198000325006,
+      "setup_seconds": 0.04224614300073881,
+      "state_sha256": [
+        "486989b8e80d2aafc1ac2a64a335d1f5c4a6e89c40d39c411762dfad2e112bd9",
+        "ef3ee18b54349c99bc2743a458506fef2807ac4bf6366ffe0cad5a489fc47180",
+        "769c7318a320410135dc487d5c90988614a3a5c310b4ae030ac41a6cf76baa06",
+        "fa4c7318b6470c9ff324defed74e2b8c41b5ebb303bf0b4dc9e269f320cdd54b"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 21542605
+    },
+    "pdcfr+": {
+      "average_br": [
+        0.36666666666667785,
+        -0.3666666666666582
+      ],
+      "average_exploit": 9.825473767932635e-15,
+      "base_scratch_bytes": 8963160,
+      "base_strategic_bytes": 622080,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.36666666666666675,
+        -0.3666666666666666
+      ],
+      "current_exploit": 8.326672684688674e-17,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "ld6",
+      "history_visits": 4235340000,
+      "optimize_seconds": 13.17874300100084,
+      "representation_bytes": 241400,
+      "rounds": 3000,
+      "schedule": "pdcfr+",
+      "scoring_seconds": 0.04163316300036968,
+      "setup_seconds": 0.028597033000551164,
+      "state_sha256": [
+        "c3ae545da79ef3d817c16d04fed7a26a4b4737bcdf7c2a0fd43d1577101a40e2",
+        "3bd885c80be6d9084b717c47f85bf9a4e62f6558273bf84364a4bec645242bbf",
+        "fb5df55c5a6c60dc6ac36eded6bdb5d83658241789a0e879b0bad28695d7089a",
+        "5871276b3b247cdfc11751e0935962ad654da8b331a5f3e0cc5d068bfba956d8"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 21542605
+    }
+  },
+  "selected": "pdcfr+",
+  "sources": [
+    "f09a5cd8851968272f5a7271f7f1d73f42418831",
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc"
+  ],
+  "teacher": {
+    "path": "results/ld6-four-quadrant/q1-pdcfr+/1e-6.npz",
+    "sha256": "7358c47d4a163a3aae4a0fb29eb62d4611e1ebb54c3c3d1bc9af27eca6bde099"
+  },
+  "teacher_exploitability": 9.91768785513214e-07,
+  "units_per_milli": 0.001
+}

@@ -1,0 +1,260 @@
+{
+  "average": 2.2478559916216945e-09,
+  "equilibrium": {
+    "flow_rows": [
+      145,
+      145
+    ],
+    "game_br": [
+      -0.04280321203899955,
+      0.04280321203900049
+    ],
+    "lower": -0.04280321203900017,
+    "payoff_nnz": 966,
+    "payoff_shape": [
+      337,
+      337
+    ],
+    "residual": 1.1102230246251565e-16,
+    "seconds": 3.5192419910017634,
+    "upper": -0.04280321203900044,
+    "value": -0.042803212039000164
+  },
+  "schedules": {
+    "b-pdcfr+": {
+      "average_br": [
+        -0.042803209900613176,
+        0.04280321439632516
+      ],
+      "average_exploit": 2.2478559916216945e-09,
+      "base_scratch_bytes": 69504,
+      "base_strategic_bytes": 27648,
+      "budget": [
+        2.9231909802123638e-05,
+        30000,
+        30000,
+        [
+          30000,
+          0,
+          0
+        ],
+        1
+      ],
+      "candidate_realization_row_visits": 8640000,
+      "current_br": [
+        -0.042803207366668775,
+        0.04280321653394023
+      ],
+      "current_exploit": 4.583635727917201e-09,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 6976,
+      "game": "leduc",
+      "history_visits": 174240000,
+      "optimize_seconds": 0.5958034510040306,
+      "representation_bytes": 20736,
+      "rounds": 30000,
+      "schedule": "b-pdcfr+",
+      "scoring_seconds": 0.0006134449995442992,
+      "setup_seconds": 0.00023935999888635706,
+      "state_sha256": [
+        "112d400513a699f8555fdd52c415f714e4583fbcddd8d070027a45ac65050dc4",
+        "2d6e4b86ce393f0197cccb16c48e71fbb98c1f4bdc2d52680dda5e6ecbcec8bd",
+        "4c2654ba03bf1b9fd99b94923e7e40bda6d3bcbd68c57f542da6e66c7db0aea6",
+        "7fdae877315677550fa0385a95c2c488b2948e0e38da94bfb9efbd47a0405c75"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 142480
+    },
+    "bh-pdcfr+": {
+      "average_br": [
+        -0.0428032118342757,
+        0.04280321228421184
+      ],
+      "average_exploit": 2.2496807194904989e-10,
+      "base_scratch_bytes": 69504,
+      "base_strategic_bytes": 27648,
+      "budget": [
+        2.5487072195580968e-06,
+        30000,
+        30000,
+        [
+          0,
+          30000,
+          0
+        ],
+        2
+      ],
+      "candidate_realization_row_visits": 8640000,
+      "current_br": [
+        -0.04280320468955827,
+        0.04280322595385788
+      ],
+      "current_exploit": 1.0632149806399926e-08,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 6976,
+      "game": "leduc",
+      "history_visits": 174240000,
+      "optimize_seconds": 0.5488581310019072,
+      "representation_bytes": 20736,
+      "rounds": 30000,
+      "schedule": "bh-pdcfr+",
+      "scoring_seconds": 0.0006193339977471624,
+      "setup_seconds": 0.00024857499920472037,
+      "state_sha256": [
+        "674679e1fafa3c5fe93041006af384153380d6b34780b3033f15fc1427c79046",
+        "753a435d64012dc98a9fc7e23293861fd8c6b5d51002254c6c2276d6c1e4ac99",
+        "6656ceaf9cf9b38b467548caf3c09bf521a0cc57c28bcb6dc4bcb3f63a73e259",
+        "e0b9f14681236cbe61886c5a895e2e4f79c8d8921d6227fc38a6b356680a2c33"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 142480
+    },
+    "cfr+": {
+      "average_br": [
+        -0.04280212486580734,
+        0.04280395685480862
+      ],
+      "average_exploit": 9.159945006387282e-07,
+      "base_scratch_bytes": 69504,
+      "base_strategic_bytes": 27648,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        -0.04220188309322494,
+        0.04463284787930262
+      ],
+      "current_exploit": 0.0012154823930388414,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "leduc",
+      "history_visits": 232320000,
+      "optimize_seconds": 0.6863668490004784,
+      "representation_bytes": 20736,
+      "rounds": 30000,
+      "schedule": "cfr+",
+      "scoring_seconds": 0.004853643002206809,
+      "setup_seconds": 0.009458447000724846,
+      "state_sha256": [
+        "61a19bb488315e87ea1e7d9e8ee206f420c17f01e628b3e3ad290a4cec8103fe",
+        "0afde8ca7f7066759d78fc4ae55b224be63140a92d5e638ac13416d2b19355c9",
+        "5e6efb1debfe5cd4f30309781adf5684de8f4efbe575833b83136ff408c79f65",
+        "ef4c9100068740482b2fe1e26545aaf06d2b005571ca0f61c5c031b736902256"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 142480
+    },
+    "dcfr+": {
+      "average_br": [
+        -0.04280020642010959,
+        0.04280502612258241
+      ],
+      "average_exploit": 2.409851236409577e-06,
+      "base_scratch_bytes": 69504,
+      "base_strategic_bytes": 27648,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        -0.040940371831264324,
+        0.04365022822622419
+      ],
+      "current_exploit": 0.0013549281974799335,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "leduc",
+      "history_visits": 232320000,
+      "optimize_seconds": 0.6443584689968702,
+      "representation_bytes": 20736,
+      "rounds": 30000,
+      "schedule": "dcfr+",
+      "scoring_seconds": 0.0006183019977470394,
+      "setup_seconds": 0.0002072020015475573,
+      "state_sha256": [
+        "61f66bc1c23206b834296f12620fb014273b67758b7efee908d826c4e65cbf3a",
+        "e1fb187f2fc6ed1e3ef54a32c6ec77b2bf43da5ab1857ac438eabf6ee23fefb7",
+        "a5919827147a7a90a8c4312b752e27c3e317d4ae14a53ffd42d51338768143a4",
+        "57ef1414c5df8eacbe403e86a1b6f554c481856325c60db5289b27d35925ae19"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 142480
+    },
+    "h-pdcfr+": {
+      "average_br": [
+        -0.0428032118342757,
+        0.04280321228421184
+      ],
+      "average_exploit": 2.2496807194904989e-10,
+      "base_scratch_bytes": 69504,
+      "base_strategic_bytes": 27648,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        -0.04280320468955827,
+        0.04280322595385788
+      ],
+      "current_exploit": 1.0632149806399926e-08,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "leduc",
+      "history_visits": 232320000,
+      "optimize_seconds": 0.6770331549960247,
+      "representation_bytes": 20736,
+      "rounds": 30000,
+      "schedule": "h-pdcfr+",
+      "scoring_seconds": 0.000854305995744653,
+      "setup_seconds": 0.0023499220005760435,
+      "state_sha256": [
+        "674679e1fafa3c5fe93041006af384153380d6b34780b3033f15fc1427c79046",
+        "753a435d64012dc98a9fc7e23293861fd8c6b5d51002254c6c2276d6c1e4ac99",
+        "6656ceaf9cf9b38b467548caf3c09bf521a0cc57c28bcb6dc4bcb3f63a73e259",
+        "e0b9f14681236cbe61886c5a895e2e4f79c8d8921d6227fc38a6b356680a2c33"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 142480
+    },
+    "pdcfr+": {
+      "average_br": [
+        -0.042803209900613176,
+        0.04280321439632516
+      ],
+      "average_exploit": 2.2478559916216945e-09,
+      "base_scratch_bytes": 69504,
+      "base_strategic_bytes": 27648,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        -0.042803207366668775,
+        0.04280321653394023
+      ],
+      "current_exploit": 4.583635727917201e-09,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "leduc",
+      "history_visits": 232320000,
+      "optimize_seconds": 0.734504982996441,
+      "representation_bytes": 20736,
+      "rounds": 30000,
+      "schedule": "pdcfr+",
+      "scoring_seconds": 0.0007249630016303854,
+      "setup_seconds": 0.00020823500017286278,
+      "state_sha256": [
+        "112d400513a699f8555fdd52c415f714e4583fbcddd8d070027a45ac65050dc4",
+        "2d6e4b86ce393f0197cccb16c48e71fbb98c1f4bdc2d52680dda5e6ecbcec8bd",
+        "4c2654ba03bf1b9fd99b94923e7e40bda6d3bcbd68c57f542da6e66c7db0aea6",
+        "7fdae877315677550fa0385a95c2c488b2948e0e38da94bfb9efbd47a0405c75"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 142480
+    }
+  },
+  "selected": "pdcfr+",
+  "sources": [
+    "f09a5cd8851968272f5a7271f7f1d73f42418831",
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc"
+  ],
+  "teacher": {
+    "path": "results/four-quadrant-convergence/q1/leduc/first-micro.pt.gz",
+    "sha256": "d30ba0c2c9d8baf8e69ceedaa717d733c6bff006ab28886eef1154172c8bace7"
+  },
+  "teacher_exploitability": 9.995532175149924e-07,
+  "units_per_milli": 0.001
+}

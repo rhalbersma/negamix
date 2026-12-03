@@ -1,0 +1,59 @@
+{
+  "average": 1.0382261822792366e-05,
+  "equilibrium": {
+    "flow_rows": [
+      2575,
+      2575
+    ],
+    "game_br": [
+      -0.04633695059421105,
+      0.046336950594216
+    ],
+    "lower": -0.04633695059421292,
+    "payoff_nnz": 95056,
+    "payoff_shape": [
+      6007,
+      6007
+    ],
+    "residual": 1.5898393712632242e-13,
+    "seconds": 8.162544946004346,
+    "upper": -0.046336950594211175,
+    "value": -0.04633695059421132
+  },
+  "missing_schedules": [
+    "dcfr+",
+    "h",
+    "b",
+    "bh"
+  ],
+  "schedules": {
+    "cfr+": {
+      "average": 1.631053048780154e-05,
+      "current": 0.0009022703738880734,
+      "elapsed_seconds": 38.17166768400057,
+      "evaluation_history_visits": 13972224,
+      "history_visits": 2725249024,
+      "rounds": 4096,
+      "training_seconds": 37.84605892601394
+    },
+    "pdcfr+": {
+      "average": 1.0382261822792366e-05,
+      "current": 6.396610465694147e-05,
+      "elapsed_seconds": 25.770517186996585,
+      "evaluation_history_visits": 13972224,
+      "history_visits": 2725249024,
+      "rounds": 4096,
+      "training_seconds": 25.651988174009603
+    }
+  },
+  "selected": "pdcfr+",
+  "sources": [
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc"
+  ],
+  "teacher": {
+    "path": "results/leduc-ranks/lp13/equilibrium.npz",
+    "sha256": "6ad07ee0f9e6c29684729306c17d96c2d625265d37a5608e27507f9a40f97f7c"
+  },
+  "teacher_exploitability": 2.473715676742927e-15,
+  "units_per_milli": 0.001
+}

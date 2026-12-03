@@ -1,0 +1,257 @@
+{
+  "average": 2.0539125955565396e-15,
+  "equilibrium": {
+    "lower": 0.49999999999999994,
+    "profile": [
+      [
+        0.14285714285714285,
+        0.42857142857142855,
+        0.42857142857142855
+      ],
+      [
+        0.14285714285714285,
+        0.42857142857142855,
+        0.42857142857142855
+      ]
+    ],
+    "upper": 0.5,
+    "value": 0.5
+  },
+  "schedules": {
+    "b-pdcfr+": {
+      "average_br": [
+        0.500000000000002,
+        -0.4999999999999979
+      ],
+      "average_exploit": 2.0539125955565396e-15,
+      "base_scratch_bytes": 472,
+      "base_strategic_bytes": 192,
+      "budget": [
+        4.2005061283761196e-14,
+        4000,
+        4000,
+        [
+          4000,
+          0,
+          0
+        ],
+        1
+      ],
+      "candidate_realization_row_visits": 8000,
+      "current_br": [
+        0.5,
+        -0.4999999999999998
+      ],
+      "current_exploit": 1.1102230246251565e-16,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 112,
+      "game": "perturbed",
+      "history_visits": 156000,
+      "optimize_seconds": 0.001494686002843082,
+      "representation_bytes": 224,
+      "rounds": 4000,
+      "schedule": "b-pdcfr+",
+      "scoring_seconds": 6.327499977487605e-05,
+      "setup_seconds": 2.680000034160912e-05,
+      "state_sha256": [
+        "9cf48bb38dc1895ca0fe1e8846453dcdff8110378ba049b8a94ef2af29843400",
+        "4d24df62ac96152fa54d828aadd5028879da48c9a98b866cb2788818f55710d6",
+        "92b5b29ffdb2e7b09a874894dda5945b7ddff1222b73daccdfea32e3f8117de6",
+        "a16dbff07db9506430255492ca789e3e69ec7fb897c310e06887020efa8d2842"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 645
+    },
+    "bh-pdcfr+": {
+      "average_br": [
+        0.500000000000002,
+        -0.4999999999999979
+      ],
+      "average_exploit": 2.0539125955565396e-15,
+      "base_scratch_bytes": 472,
+      "base_strategic_bytes": 192,
+      "budget": [
+        4.1683391522266865e-14,
+        4000,
+        4000,
+        [
+          0,
+          4000,
+          0
+        ],
+        2
+      ],
+      "candidate_realization_row_visits": 8000,
+      "current_br": [
+        0.5000000000000002,
+        -0.4999999999999999
+      ],
+      "current_exploit": 1.6653345369377348e-16,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 112,
+      "game": "perturbed",
+      "history_visits": 156000,
+      "optimize_seconds": 0.0014887050001561875,
+      "representation_bytes": 224,
+      "rounds": 4000,
+      "schedule": "bh-pdcfr+",
+      "scoring_seconds": 5.950099694018718e-05,
+      "setup_seconds": 2.7150999812874943e-05,
+      "state_sha256": [
+        "3da82997e0f53b263fc49e0bc12981343878f3851486dddf182fa92a40cf431c",
+        "7fc57c8ab1cdeb96e7441ccc5b9553963050273d571480f51fba731e65fd16d5",
+        "92b5b29ffdb2e7b09a874894dda5945b7ddff1222b73daccdfea32e3f8117de6",
+        "7074fab07e2d22fd901298448e01457cdeb450ae3e259a1ba74df30ef59f8f64"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 645
+    },
+    "cfr+": {
+      "average_br": [
+        0.5000287806152156,
+        -0.4999507554013173
+      ],
+      "average_exploit": 3.901260694916253e-05,
+      "base_scratch_bytes": 472,
+      "base_strategic_bytes": 192,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.5150764190394279,
+        -0.48833203934145825
+      ],
+      "current_exploit": 0.013372189848984833,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "perturbed",
+      "history_visits": 208000,
+      "optimize_seconds": 0.0010648639981809538,
+      "representation_bytes": 224,
+      "rounds": 4000,
+      "schedule": "cfr+",
+      "scoring_seconds": 5.881800097995438e-05,
+      "setup_seconds": 2.7882000722456723e-05,
+      "state_sha256": [
+        "398018061d304e4fe1882e65bd89c875fbe5c20c4fb594ac20b9c7f74ffcbb6d",
+        "2e99bb954f2656f757a826e53dff2cf243f32e6f2e82ca19da44696776237cc7",
+        "8d7e150e1b0e4fd8895ddf356f942ffe8ec6abda72dbd8fcdad11dcacc1642cc",
+        "5d5a0e18536a73f3aa40a5bdc8f73ceee7a26bd95b001c260a904c85edf440cd"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 645
+    },
+    "dcfr+": {
+      "average_br": [
+        0.5000112066152175,
+        -0.49996478938448263
+      ],
+      "average_exploit": 2.320861536742047e-05,
+      "base_scratch_bytes": 472,
+      "base_strategic_bytes": 192,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.5043670602414599,
+        -0.4977175969190638
+      ],
+      "current_exploit": 0.003324731661198066,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "perturbed",
+      "history_visits": 208000,
+      "optimize_seconds": 0.0011969459974352503,
+      "representation_bytes": 224,
+      "rounds": 4000,
+      "schedule": "dcfr+",
+      "scoring_seconds": 5.9600002714432776e-05,
+      "setup_seconds": 2.6249999791616574e-05,
+      "state_sha256": [
+        "e2dad93786135577965f19b600b428f4a95b97587959d3914cfc21f4ab73aad1",
+        "caa2ab9ee03c7579f535d21bc08f45345c5a264e7b22f00193fa6a1ba8016e39",
+        "3d1b35f6e8769f237abe6d8d2d54011427874a28bebc596feb47ec83927b056a",
+        "a3a02f58fc6c6bca5b8287ae1cc7175781a7f9e1f31936656eb3b7ea12e6a867"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 645
+    },
+    "h-pdcfr+": {
+      "average_br": [
+        0.500000000000002,
+        -0.4999999999999979
+      ],
+      "average_exploit": 2.0539125955565396e-15,
+      "base_scratch_bytes": 472,
+      "base_strategic_bytes": 192,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.5000000000000002,
+        -0.4999999999999999
+      ],
+      "current_exploit": 1.6653345369377348e-16,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "perturbed",
+      "history_visits": 208000,
+      "optimize_seconds": 0.001470357001380762,
+      "representation_bytes": 224,
+      "rounds": 4000,
+      "schedule": "h-pdcfr+",
+      "scoring_seconds": 6.504800512630027e-05,
+      "setup_seconds": 2.5428000299143605e-05,
+      "state_sha256": [
+        "3da82997e0f53b263fc49e0bc12981343878f3851486dddf182fa92a40cf431c",
+        "7fc57c8ab1cdeb96e7441ccc5b9553963050273d571480f51fba731e65fd16d5",
+        "92b5b29ffdb2e7b09a874894dda5945b7ddff1222b73daccdfea32e3f8117de6",
+        "7074fab07e2d22fd901298448e01457cdeb450ae3e259a1ba74df30ef59f8f64"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 645
+    },
+    "pdcfr+": {
+      "average_br": [
+        0.500000000000002,
+        -0.4999999999999979
+      ],
+      "average_exploit": 2.0539125955565396e-15,
+      "base_scratch_bytes": 472,
+      "base_strategic_bytes": 192,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.5,
+        -0.4999999999999998
+      ],
+      "current_exploit": 1.1102230246251565e-16,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "perturbed",
+      "history_visits": 208000,
+      "optimize_seconds": 0.0013746239983447595,
+      "representation_bytes": 224,
+      "rounds": 4000,
+      "schedule": "pdcfr+",
+      "scoring_seconds": 6.59990018903045e-05,
+      "setup_seconds": 2.8483000278356485e-05,
+      "state_sha256": [
+        "9cf48bb38dc1895ca0fe1e8846453dcdff8110378ba049b8a94ef2af29843400",
+        "4d24df62ac96152fa54d828aadd5028879da48c9a98b866cb2788818f55710d6",
+        "92b5b29ffdb2e7b09a874894dda5945b7ddff1222b73daccdfea32e3f8117de6",
+        "a16dbff07db9506430255492ca789e3e69ec7fb897c310e06887020efa8d2842"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 645
+    }
+  },
+  "selected": "pdcfr+",
+  "sources": [
+    "f09a5cd8851968272f5a7271f7f1d73f42418831",
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc"
+  ],
+  "teacher": {
+    "path": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+    "sha256": "9fca49d46c653607af616e8f4a67b8912890f93d65f87ea024840387e8539005"
+  },
+  "teacher_exploitability": 9.366509560460035e-07,
+  "units_per_milli": 0.001
+}
