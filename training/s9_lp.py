@@ -290,7 +290,8 @@ def gifts(sf, s, mask, masks, r_inc, split=True):
 class Frontier:
     """Depth-limited problem for searcher s with frontier keys key(p, global_info) -> hashable or None (prefix).
 
-    Types: a top continuation infoset k (prefix parent) defines type (parent sequence, key); descendants inherit
+    Types: a top continuation infoset k (prefix parent) defines type (parent sequence, key, private channel);
+    descendants inherit
     their parent infoset's type. A rival plan of type J is a conditional realization over J's sequences (1 at the
     type's parent sequence). The searcher's continuation is fixed (behaviour rows) or a portfolio mixture."""
 
@@ -306,7 +307,8 @@ class Frontier:
                 par = sf.parent_seq[p][k]
                 pk = sf.local[p][sf.seq_info[p][par]] if par else -1
                 if par == 0 or not self.cont[p][pk]:
-                    self.type[p][k] = (par, key(p, i))
+                    # erratum (c5-procedural-frontier.md 1a): a type includes the owner's private state (channel)
+                    self.type[p][k] = (par, key(p, i), int(sf.groups[i, 1]))
                 else:
                     self.type[p][k] = self.type[p][pk]
         self.types = sorted(set(self.type[self.o].values()), key=repr)
