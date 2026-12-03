@@ -197,6 +197,39 @@ The fixtures are deterministic and take 0.3 s. Golden numbers can be regenerated
   - For each, the prefix rows and the rows of every boundary state's continuation forest partition the game's rows: each row appears exactly once. No information set is split across the frontier.
   - The engine also refuses any horizon that would split one (`Forest::discover`).
 
+## 5. Depth-first selective expansion and re-search interfaces (`training/selective_expansion.py`, `training/test_s0_selective.py`)
+
+These are interfaces only, on the pinned engine. No performance is measured or claimed. `SelectiveSearch(game, horizon, tau, select, reuse)` repeats three steps:
+
+1. **Search.** Run `rounds` outer PDCFR+ rounds of the native depth-limited search (fixed S4 rule, exact nested correction).
+2. **Certify.** For the deployed profile p (`stitch_accumulated`) and every frontier public state, take the entry ranges under p's prefix (`boundary_values`) and compute the exact conditional saddle gap of p's continuation at those ranges (`Local.check`). Each state is then:
+   - `certified` (gap ≤ τ);
+   - `unreached` (zero joint mass: the gap is undefined and the state cannot affect the deployed value);
+   - `uncertified`.
+3. **Expand and re-search.** If any state is uncertified, the selection rule picks exactly one. Its frontier is deepened by one public level (`deepen_at`: only that state), and the prefix is re-searched with its PDCFR+ state carried over (`transfer(old, reuse)`, `compatible` by default).
+
+**No uncertified pruning.**
+- Nothing is skipped, dropped or accepted without its exact check.
+- A run ends in one of two ways:
+  - every frontier state is certified or unreached;
+  - it reaches `max_expansions`, and then lists the uncertified states.
+- An empty frontier (the full game) is certified vacuously.
+
+**Selection rules.**
+- `dfs`: the first uncertified state in the depth-first preorder of public paths.
+- `largest-gap`: the largest exact gap, with ties broken in DFS order.
+
+Both are deterministic search-control heuristics. The only certificate is the exact check.
+
+**Exactness tests (0.4 s).**
+- The DFS order is a preorder: every public ancestor precedes its subtree, independently of the input order.
+- Every frontier state is checked at every step, and only an uncertified state is expanded: the first in DFS order, or the largest gap.
+- The final certificates agree with an independent recomputation (fresh `Local`, ranges from `boundary_values`).
+- With τ = 0 nothing certifies, and expansion reaches the full game (Kuhn13: three expansions, empty frontier). Two runs give identical expansions and bitwise-identical profiles.
+- Starting at the full horizon gives bitwise the plain full-game search.
+
+**Caveat.** Certification calls `boundary_values`, which runs the nested boundary solves at p's ranges. Its cost is not attributed to the search; this is an interface, not a measured method.
+
 ## Interface agreements and open questions for #105
 
 **Agreed (implemented as read):**
