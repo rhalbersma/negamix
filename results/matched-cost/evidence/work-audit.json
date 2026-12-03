@@ -1,0 +1,1955 @@
+{
+ "cases": {
+  "kp13": {
+   "accumulator_rows": {
+    "after_search": 36,
+    "at_construction": 36,
+    "note": "accumulators are built once at construction (setup); no row updates during search"
+   },
+   "checkpoint": {
+    "path": "results/negamix-nnue/q3/E/kuhn13-0/checkpoint.pt.gz",
+    "sha256": "71887bb6a992adce5484653546d3e86bf40dd482ccff1270893f686d12212bca"
+   },
+   "commitments": {
+    "expected_weight": 1.26953125,
+    "max_abs_deviation": 0.0,
+    "passes_per_state_and_seat": 4,
+    "states": 2,
+    "witness": "S5b weight recursion (float; not a counter)"
+   },
+   "config": {
+    "check": 16,
+    "game": "kuhn13",
+    "horizon": "d1",
+    "iterations": 256,
+    "rounds_per_row": 2,
+    "rows": 2,
+    "tau": 0.0002,
+    "topology": "materialized"
+   },
+   "dense_macs": {
+    "h1_dense_macs": 54336,
+    "note": "the native forward applies shared, strategic, value and policy once per public state",
+    "torch_linear_macs": 54336
+   },
+   "problems": [],
+   "rows": [
+    {
+     "engine": {
+      "adaptive_checks": 17,
+      "boundary_calls": 4,
+      "boundary_histories": 1248,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 8,
+      "histories": 1876,
+      "nested_histories": 408408,
+      "nested_iterations": 272,
+      "nested_rows_updated": 6240,
+      "nested_solves": 8,
+      "neural_accepted": 0,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 9984,
+      "provisional_wasted": 9984,
+      "rows_updated": 26,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 0,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 8
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 17,
+       "boundary_calls": 4,
+       "boundary_histories": 1248,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 8,
+       "histories": 1876,
+       "nested_histories": 408408,
+       "nested_iterations": 272,
+       "nested_rows_updated": 6240,
+       "nested_solves": 8,
+       "neural_accepted": 0,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 9984,
+       "provisional_wasted": 9984,
+       "rows_updated": 26,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 0,
+       "boundary": 1248,
+       "certification_evaluation": 9984,
+       "commitment": 4992,
+       "correction": 408408,
+       "history_visits": {
+        "boundary": 1248,
+        "certification_evaluation": 9984,
+        "commitment": 4992,
+        "correction": 408408,
+        "optimization": 1876,
+        "total": 426508
+       },
+       "interventions": 8,
+       "network_evaluations": 12,
+       "optimization": 1876,
+       "public_expansions": 8,
+       "rows_updated": 6266
+      }
+     },
+     "mapped": {
+      "accepted": 0,
+      "boundary": 1248,
+      "certification_evaluation": 9984,
+      "commitment": 4992,
+      "correction": 408408,
+      "history_visits": {
+       "boundary": 1248,
+       "certification_evaluation": 9984,
+       "commitment": 4992,
+       "correction": 408408,
+       "optimization": 1876,
+       "total": 426508
+      },
+      "interventions": 8,
+      "network_evaluations": 12,
+      "optimization": 1876,
+      "public_expansions": 8,
+      "rows_updated": 6266
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      1,
+      2
+     ],
+     "status": "pass"
+    },
+    {
+     "engine": {
+      "adaptive_checks": 17,
+      "boundary_calls": 4,
+      "boundary_histories": 1248,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 8,
+      "histories": 1876,
+      "nested_histories": 408408,
+      "nested_iterations": 272,
+      "nested_rows_updated": 6240,
+      "nested_solves": 8,
+      "neural_accepted": 0,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 9984,
+      "provisional_wasted": 9984,
+      "rows_updated": 26,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 0,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 8
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 17,
+       "boundary_calls": 4,
+       "boundary_histories": 1248,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 8,
+       "histories": 1876,
+       "nested_histories": 408408,
+       "nested_iterations": 272,
+       "nested_rows_updated": 6240,
+       "nested_solves": 8,
+       "neural_accepted": 0,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 9984,
+       "provisional_wasted": 9984,
+       "rows_updated": 26,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 0,
+       "boundary": 1248,
+       "certification_evaluation": 9984,
+       "commitment": 4992,
+       "correction": 408408,
+       "history_visits": {
+        "boundary": 1248,
+        "certification_evaluation": 9984,
+        "commitment": 4992,
+        "correction": 408408,
+        "optimization": 1876,
+        "total": 426508
+       },
+       "interventions": 8,
+       "network_evaluations": 12,
+       "optimization": 1876,
+       "public_expansions": 8,
+       "rows_updated": 6266
+      }
+     },
+     "mapped": {
+      "accepted": 0,
+      "boundary": 1248,
+      "certification_evaluation": 9984,
+      "commitment": 4992,
+      "correction": 408408,
+      "history_visits": {
+       "boundary": 1248,
+       "certification_evaluation": 9984,
+       "commitment": 4992,
+       "correction": 408408,
+       "optimization": 1876,
+       "total": 426508
+      },
+      "interventions": 8,
+      "network_evaluations": 12,
+      "optimization": 1876,
+      "public_expansions": 8,
+      "rows_updated": 6266
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      3,
+      4
+     ],
+     "status": "pass"
+    }
+   ],
+   "setup": {
+    "charged_at_construction": {},
+    "engine_at_construction": 2186,
+    "reference_all_setup_traversals": 3434,
+    "reference_engine_convention": 2186,
+    "unreported_by_convention": 1248
+   },
+   "status": "pass",
+   "structure": {
+    "boundary": {
+     "0": {
+      "continuation": 780,
+      "engine_histories": 156,
+      "histories": 156,
+      "levels": 2,
+      "rows": [
+       13,
+       13
+      ],
+      "subtree": 2
+     },
+     "1": {
+      "continuation": 468,
+      "engine_histories": 156,
+      "histories": 156,
+      "levels": 1,
+      "rows": [
+       0,
+       13
+      ],
+      "subtree": 1
+     }
+    },
+    "engine_histories": 1405,
+    "engine_observations": 4,
+    "engine_rows": 52,
+    "prefix": {
+     "engine_leaves": 312,
+     "engine_rows": 13,
+     "histories": 469,
+     "rows": [
+      13,
+      0
+     ]
+    },
+    "python_histories": 1405,
+    "python_public_decisions": 4,
+    "python_rows": 52
+   }
+  },
+  "kp3": {
+   "accumulator_rows": {
+    "after_search": 36,
+    "at_construction": 36,
+    "note": "accumulators are built once at construction (setup); no row updates during search"
+   },
+   "checkpoint": {
+    "path": "results/negamix-nnue/q3/R-E/kuhn-0/checkpoint.pt.gz",
+    "sha256": "539ef9c9be4b4333a4f2dd0931b771939ac902cfd8c3f092bff2b823ec7a2bf5"
+   },
+   "commitments": {
+    "expected_weight": 1.26953125,
+    "max_abs_deviation": 0.0,
+    "passes_per_state_and_seat": 4,
+    "states": 2,
+    "witness": "S5b weight recursion (float; not a counter)"
+   },
+   "config": {
+    "check": 16,
+    "game": "kuhn",
+    "horizon": "d1",
+    "iterations": 256,
+    "rounds_per_row": 2,
+    "rows": 2,
+    "tau": 0.0002,
+    "topology": "materialized"
+   },
+   "dense_macs": {
+    "h1_dense_macs": 38976,
+    "note": "the native forward applies shared, strategic, value and policy once per public state",
+    "torch_linear_macs": 38976
+   },
+   "problems": [],
+   "rows": [
+    {
+     "engine": {
+      "adaptive_checks": 11,
+      "boundary_calls": 4,
+      "boundary_histories": 48,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 8,
+      "histories": 76,
+      "nested_histories": 9588,
+      "nested_iterations": 176,
+      "nested_rows_updated": 864,
+      "nested_solves": 8,
+      "neural_accepted": 0,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 384,
+      "provisional_wasted": 384,
+      "rows_updated": 6,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 0,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 8
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 11,
+       "boundary_calls": 4,
+       "boundary_histories": 48,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 8,
+       "histories": 76,
+       "nested_histories": 9588,
+       "nested_iterations": 176,
+       "nested_rows_updated": 864,
+       "nested_solves": 8,
+       "neural_accepted": 0,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 384,
+       "provisional_wasted": 384,
+       "rows_updated": 6,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 0,
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "history_visits": {
+        "boundary": 48,
+        "certification_evaluation": 384,
+        "commitment": 192,
+        "correction": 9588,
+        "optimization": 76,
+        "total": 10288
+       },
+       "interventions": 8,
+       "network_evaluations": 12,
+       "optimization": 76,
+       "public_expansions": 8,
+       "rows_updated": 870
+      }
+     },
+     "mapped": {
+      "accepted": 0,
+      "boundary": 48,
+      "certification_evaluation": 384,
+      "commitment": 192,
+      "correction": 9588,
+      "history_visits": {
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "optimization": 76,
+       "total": 10288
+      },
+      "interventions": 8,
+      "network_evaluations": 12,
+      "optimization": 76,
+      "public_expansions": 8,
+      "rows_updated": 870
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      1,
+      2
+     ],
+     "status": "pass"
+    },
+    {
+     "engine": {
+      "adaptive_checks": 11,
+      "boundary_calls": 4,
+      "boundary_histories": 48,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 8,
+      "histories": 76,
+      "nested_histories": 9588,
+      "nested_iterations": 176,
+      "nested_rows_updated": 864,
+      "nested_solves": 8,
+      "neural_accepted": 0,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 384,
+      "provisional_wasted": 384,
+      "rows_updated": 6,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 0,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 8
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 11,
+       "boundary_calls": 4,
+       "boundary_histories": 48,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 8,
+       "histories": 76,
+       "nested_histories": 9588,
+       "nested_iterations": 176,
+       "nested_rows_updated": 864,
+       "nested_solves": 8,
+       "neural_accepted": 0,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 384,
+       "provisional_wasted": 384,
+       "rows_updated": 6,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 0,
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "history_visits": {
+        "boundary": 48,
+        "certification_evaluation": 384,
+        "commitment": 192,
+        "correction": 9588,
+        "optimization": 76,
+        "total": 10288
+       },
+       "interventions": 8,
+       "network_evaluations": 12,
+       "optimization": 76,
+       "public_expansions": 8,
+       "rows_updated": 870
+      }
+     },
+     "mapped": {
+      "accepted": 0,
+      "boundary": 48,
+      "certification_evaluation": 384,
+      "commitment": 192,
+      "correction": 9588,
+      "history_visits": {
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "optimization": 76,
+       "total": 10288
+      },
+      "interventions": 8,
+      "network_evaluations": 12,
+      "optimization": 76,
+      "public_expansions": 8,
+      "rows_updated": 870
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      3,
+      4
+     ],
+     "status": "pass"
+    }
+   ],
+   "setup": {
+    "charged_at_construction": {},
+    "engine_at_construction": 86,
+    "reference_all_setup_traversals": 134,
+    "reference_engine_convention": 86,
+    "unreported_by_convention": 48
+   },
+   "status": "pass",
+   "structure": {
+    "boundary": {
+     "0": {
+      "continuation": 30,
+      "engine_histories": 6,
+      "histories": 6,
+      "levels": 2,
+      "rows": [
+       3,
+       3
+      ],
+      "subtree": 2
+     },
+     "1": {
+      "continuation": 18,
+      "engine_histories": 6,
+      "histories": 6,
+      "levels": 1,
+      "rows": [
+       0,
+       3
+      ],
+      "subtree": 1
+     }
+    },
+    "engine_histories": 55,
+    "engine_observations": 4,
+    "engine_rows": 12,
+    "prefix": {
+     "engine_leaves": 12,
+     "engine_rows": 3,
+     "histories": 19,
+     "rows": [
+      3,
+      0
+     ]
+    },
+    "python_histories": 55,
+    "python_public_decisions": 4,
+    "python_rows": 12
+   }
+  },
+  "kp3-procedural": {
+   "accumulator_rows": {
+    "after_search": 36,
+    "at_construction": 36,
+    "note": "accumulators are built once at construction (setup); no row updates during search"
+   },
+   "checkpoint": {
+    "path": "results/negamix-nnue/q3/R-E/kuhn-0/checkpoint.pt.gz",
+    "sha256": "539ef9c9be4b4333a4f2dd0931b771939ac902cfd8c3f092bff2b823ec7a2bf5"
+   },
+   "commitments": {
+    "expected_weight": 1.26953125,
+    "max_abs_deviation": 0.0,
+    "passes_per_state_and_seat": 4,
+    "states": 2,
+    "witness": "S5b weight recursion (float; not a counter)"
+   },
+   "config": {
+    "check": 16,
+    "game": "kuhn",
+    "horizon": "d1",
+    "iterations": 256,
+    "rounds_per_row": 2,
+    "rows": 2,
+    "tau": 0.0002,
+    "topology": "procedural"
+   },
+   "dense_macs": {
+    "h1_dense_macs": 38976,
+    "note": "the native forward applies shared, strategic, value and policy once per public state",
+    "torch_linear_macs": 38976
+   },
+   "problems": [],
+   "rows": [
+    {
+     "engine": {
+      "adaptive_checks": 11,
+      "boundary_calls": 4,
+      "boundary_histories": 48,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 8,
+      "histories": 76,
+      "nested_histories": 9588,
+      "nested_iterations": 176,
+      "nested_rows_updated": 864,
+      "nested_solves": 8,
+      "neural_accepted": 0,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 384,
+      "provisional_wasted": 384,
+      "rows_updated": 6,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 0,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 8
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 11,
+       "boundary_calls": 4,
+       "boundary_histories": 48,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 8,
+       "histories": 76,
+       "nested_histories": 9588,
+       "nested_iterations": 176,
+       "nested_rows_updated": 864,
+       "nested_solves": 8,
+       "neural_accepted": 0,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 384,
+       "provisional_wasted": 384,
+       "rows_updated": 6,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 0,
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "history_visits": {
+        "boundary": 48,
+        "certification_evaluation": 384,
+        "commitment": 192,
+        "correction": 9588,
+        "optimization": 76,
+        "total": 10288
+       },
+       "interventions": 8,
+       "network_evaluations": 12,
+       "optimization": 76,
+       "public_expansions": 8,
+       "rows_updated": 870
+      }
+     },
+     "mapped": {
+      "accepted": 0,
+      "boundary": 48,
+      "certification_evaluation": 384,
+      "commitment": 192,
+      "correction": 9588,
+      "history_visits": {
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "optimization": 76,
+       "total": 10288
+      },
+      "interventions": 8,
+      "network_evaluations": 12,
+      "optimization": 76,
+      "public_expansions": 8,
+      "rows_updated": 870
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      1,
+      2
+     ],
+     "status": "pass"
+    },
+    {
+     "engine": {
+      "adaptive_checks": 11,
+      "boundary_calls": 4,
+      "boundary_histories": 48,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 8,
+      "histories": 76,
+      "nested_histories": 9588,
+      "nested_iterations": 176,
+      "nested_rows_updated": 864,
+      "nested_solves": 8,
+      "neural_accepted": 0,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 384,
+      "provisional_wasted": 384,
+      "rows_updated": 6,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 0,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 8
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 11,
+       "boundary_calls": 4,
+       "boundary_histories": 48,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 8,
+       "histories": 76,
+       "nested_histories": 9588,
+       "nested_iterations": 176,
+       "nested_rows_updated": 864,
+       "nested_solves": 8,
+       "neural_accepted": 0,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 384,
+       "provisional_wasted": 384,
+       "rows_updated": 6,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 0,
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "history_visits": {
+        "boundary": 48,
+        "certification_evaluation": 384,
+        "commitment": 192,
+        "correction": 9588,
+        "optimization": 76,
+        "total": 10288
+       },
+       "interventions": 8,
+       "network_evaluations": 12,
+       "optimization": 76,
+       "public_expansions": 8,
+       "rows_updated": 870
+      }
+     },
+     "mapped": {
+      "accepted": 0,
+      "boundary": 48,
+      "certification_evaluation": 384,
+      "commitment": 192,
+      "correction": 9588,
+      "history_visits": {
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 9588,
+       "optimization": 76,
+       "total": 10288
+      },
+      "interventions": 8,
+      "network_evaluations": 12,
+      "optimization": 76,
+      "public_expansions": 8,
+      "rows_updated": 870
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      3,
+      4
+     ],
+     "status": "pass"
+    }
+   ],
+   "setup": {
+    "charged_at_construction": {},
+    "engine_at_construction": 67,
+    "reference_all_setup_traversals": 67,
+    "reference_engine_convention": 67,
+    "unreported_by_convention": 0
+   },
+   "status": "pass",
+   "structure": {
+    "boundary": {
+     "0": {
+      "continuation": 30,
+      "engine_histories": 6,
+      "histories": 6,
+      "levels": 2,
+      "rows": [
+       3,
+       3
+      ],
+      "subtree": 2
+     },
+     "1": {
+      "continuation": 18,
+      "engine_histories": 6,
+      "histories": 6,
+      "levels": 1,
+      "rows": [
+       0,
+       3
+      ],
+      "subtree": 1
+     }
+    },
+    "engine_histories": 55,
+    "engine_observations": 4,
+    "engine_rows": 12,
+    "prefix": {
+     "engine_leaves": 12,
+     "engine_rows": 3,
+     "histories": 19,
+     "rows": [
+      3,
+      0
+     ]
+    },
+    "python_histories": 55,
+    "python_public_decisions": 4,
+    "python_rows": 12
+   }
+  },
+  "kp3-tau-3e-2": {
+   "accumulator_rows": {
+    "after_search": 36,
+    "at_construction": 36,
+    "note": "accumulators are built once at construction (setup); no row updates during search"
+   },
+   "checkpoint": {
+    "path": "results/negamix-nnue/q3/R-E/kuhn-0/checkpoint.pt.gz",
+    "sha256": "539ef9c9be4b4333a4f2dd0931b771939ac902cfd8c3f092bff2b823ec7a2bf5"
+   },
+   "commitments": {
+    "expected_weight": 1.26953125,
+    "max_abs_deviation": 0.0,
+    "passes_per_state_and_seat": 4,
+    "states": 2,
+    "witness": "S5b weight recursion (float; not a counter)"
+   },
+   "config": {
+    "check": 16,
+    "game": "kuhn",
+    "horizon": "d1",
+    "iterations": 256,
+    "rounds_per_row": 2,
+    "rows": 2,
+    "tau": 0.03,
+    "topology": "materialized"
+   },
+   "dense_macs": {
+    "h1_dense_macs": 38976,
+    "note": "the native forward applies shared, strategic, value and policy once per public state",
+    "torch_linear_macs": 38976
+   },
+   "problems": [],
+   "rows": [
+    {
+     "engine": {
+      "adaptive_checks": 6,
+      "boundary_calls": 4,
+      "boundary_histories": 48,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 6,
+      "histories": 76,
+      "nested_histories": 4488,
+      "nested_iterations": 96,
+      "nested_rows_updated": 384,
+      "nested_solves": 6,
+      "neural_accepted": 2,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 384,
+      "provisional_wasted": 264,
+      "rows_updated": 6,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 2,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 6,
+       "7": 2
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 6,
+       "boundary_calls": 4,
+       "boundary_histories": 48,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 6,
+       "histories": 76,
+       "nested_histories": 4488,
+       "nested_iterations": 96,
+       "nested_rows_updated": 384,
+       "nested_solves": 6,
+       "neural_accepted": 2,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 384,
+       "provisional_wasted": 264,
+       "rows_updated": 6,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 2,
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 4488,
+       "history_visits": {
+        "boundary": 48,
+        "certification_evaluation": 384,
+        "commitment": 192,
+        "correction": 4488,
+        "optimization": 76,
+        "total": 5188
+       },
+       "interventions": 6,
+       "network_evaluations": 12,
+       "optimization": 76,
+       "public_expansions": 8,
+       "rows_updated": 390
+      }
+     },
+     "mapped": {
+      "accepted": 2,
+      "boundary": 48,
+      "certification_evaluation": 384,
+      "commitment": 192,
+      "correction": 4488,
+      "history_visits": {
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 4488,
+       "optimization": 76,
+       "total": 5188
+      },
+      "interventions": 6,
+      "network_evaluations": 12,
+      "optimization": 76,
+      "public_expansions": 8,
+      "rows_updated": 390
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      1,
+      2
+     ],
+     "status": "pass"
+    },
+    {
+     "engine": {
+      "adaptive_checks": 3,
+      "boundary_calls": 4,
+      "boundary_histories": 48,
+      "boundary_requests": 8,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 3,
+      "histories": 76,
+      "nested_histories": 2244,
+      "nested_iterations": 48,
+      "nested_rows_updated": 192,
+      "nested_solves": 3,
+      "neural_accepted": 5,
+      "neural_calls": 4,
+      "neural_candidates": 8,
+      "neural_queries": 8,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 8,
+      "provisional_histories": 384,
+      "provisional_wasted": 132,
+      "rows_updated": 6,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 5,
+      "candidates": 8,
+      "evaluations": 8,
+      "kinds": {
+       "1": 3,
+       "7": 5
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 3,
+       "boundary_calls": 4,
+       "boundary_histories": 48,
+       "boundary_requests": 8,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 3,
+       "histories": 76,
+       "nested_histories": 2244,
+       "nested_iterations": 48,
+       "nested_rows_updated": 192,
+       "nested_solves": 3,
+       "neural_accepted": 5,
+       "neural_calls": 4,
+       "neural_candidates": 8,
+       "neural_queries": 8,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 8,
+       "provisional_histories": 384,
+       "provisional_wasted": 132,
+       "rows_updated": 6,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 8,
+       "queries": 8,
+       "states_evaluated": 12
+      },
+      "problems": [],
+      "units": {
+       "accepted": 5,
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 2244,
+       "history_visits": {
+        "boundary": 48,
+        "certification_evaluation": 384,
+        "commitment": 192,
+        "correction": 2244,
+        "optimization": 76,
+        "total": 2944
+       },
+       "interventions": 3,
+       "network_evaluations": 12,
+       "optimization": 76,
+       "public_expansions": 8,
+       "rows_updated": 198
+      }
+     },
+     "mapped": {
+      "accepted": 5,
+      "boundary": 48,
+      "certification_evaluation": 384,
+      "commitment": 192,
+      "correction": 2244,
+      "history_visits": {
+       "boundary": 48,
+       "certification_evaluation": 384,
+       "commitment": 192,
+       "correction": 2244,
+       "optimization": 76,
+       "total": 2944
+      },
+      "interventions": 3,
+      "network_evaluations": 12,
+      "optimization": 76,
+      "public_expansions": 8,
+      "rows_updated": 198
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 8,
+      "queries": 8,
+      "states_evaluated": 12
+     },
+     "rounds": [
+      3,
+      4
+     ],
+     "status": "pass"
+    }
+   ],
+   "setup": {
+    "charged_at_construction": {},
+    "engine_at_construction": 86,
+    "reference_all_setup_traversals": 134,
+    "reference_engine_convention": 86,
+    "unreported_by_convention": 48
+   },
+   "status": "pass",
+   "structure": {
+    "boundary": {
+     "0": {
+      "continuation": 30,
+      "engine_histories": 6,
+      "histories": 6,
+      "levels": 2,
+      "rows": [
+       3,
+       3
+      ],
+      "subtree": 2
+     },
+     "1": {
+      "continuation": 18,
+      "engine_histories": 6,
+      "histories": 6,
+      "levels": 1,
+      "rows": [
+       0,
+       3
+      ],
+      "subtree": 1
+     }
+    },
+    "engine_histories": 55,
+    "engine_observations": 4,
+    "engine_rows": 12,
+    "prefix": {
+     "engine_leaves": 12,
+     "engine_rows": 3,
+     "histories": 19,
+     "rows": [
+      3,
+      0
+     ]
+    },
+    "python_histories": 55,
+    "python_public_decisions": 4,
+    "python_rows": 12
+   }
+  },
+  "lp3-round": {
+   "accumulator_rows": {
+    "after_search": 1312,
+    "at_construction": 1312,
+    "note": "accumulators are built once at construction (setup); no row updates during search"
+   },
+   "checkpoint": {
+    "path": "results/quantal-logspace/E-quantal-log-1024/leduc-0/checkpoint.pt.gz",
+    "sha256": "d1836ef950d73a8fd4f00f408481b0f63df6eb7bfd5fdb9225210cad8bf5830f"
+   },
+   "commitments": {
+    "expected_weight": 1.26953125,
+    "max_abs_deviation": 0.0,
+    "passes_per_state_and_seat": 4,
+    "states": 15,
+    "witness": "S5b weight recursion (float; not a counter)"
+   },
+   "config": {
+    "check": 16,
+    "game": "leduc",
+    "horizon": "round",
+    "iterations": 256,
+    "rounds_per_row": 2,
+    "rows": 2,
+    "tau": 0.0002,
+    "topology": "materialized"
+   },
+   "dense_macs": {
+    "h1_dense_macs": 39360,
+    "note": "the native forward applies shared, strategic, value and policy once per public state",
+    "torch_linear_macs": 39360
+   },
+   "problems": [],
+   "rows": [
+    {
+     "engine": {
+      "adaptive_checks": 771,
+      "boundary_calls": 4,
+      "boundary_histories": 480,
+      "boundary_requests": 60,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 13,
+      "histories": 1024,
+      "nested_histories": 3337440,
+      "nested_iterations": 13088,
+      "nested_rows_updated": 235584,
+      "nested_solves": 60,
+      "neural_accepted": 0,
+      "neural_calls": 4,
+      "neural_candidates": 60,
+      "neural_queries": 60,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 60,
+      "provisional_histories": 14400,
+      "provisional_wasted": 14400,
+      "rows_updated": 36,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 0,
+      "candidates": 60,
+      "evaluations": 60,
+      "kinds": {
+       "1": 13,
+       "2": 2,
+       "3": 21,
+       "5": 24
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 771,
+       "boundary_calls": 4,
+       "boundary_histories": 480,
+       "boundary_requests": 60,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 13,
+       "histories": 1024,
+       "nested_histories": 3337440,
+       "nested_iterations": 13088,
+       "nested_rows_updated": 235584,
+       "nested_solves": 60,
+       "neural_accepted": 0,
+       "neural_calls": 4,
+       "neural_candidates": 60,
+       "neural_queries": 60,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 60,
+       "provisional_histories": 14400,
+       "provisional_wasted": 14400,
+       "rows_updated": 36,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 16,
+       "queries": 60,
+       "states_evaluated": 360
+      },
+      "problems": [],
+      "units": {
+       "accepted": 0,
+       "boundary": 480,
+       "certification_evaluation": 14400,
+       "commitment": 7200,
+       "correction": 3337440,
+       "history_visits": {
+        "boundary": 480,
+        "certification_evaluation": 14400,
+        "commitment": 7200,
+        "correction": 3337440,
+        "optimization": 1024,
+        "total": 3360544
+       },
+       "interventions": 60,
+       "network_evaluations": 360,
+       "optimization": 1024,
+       "public_expansions": 60,
+       "rows_updated": 235620
+      }
+     },
+     "mapped": {
+      "accepted": 0,
+      "boundary": 480,
+      "certification_evaluation": 14400,
+      "commitment": 7200,
+      "correction": 3337440,
+      "history_visits": {
+       "boundary": 480,
+       "certification_evaluation": 14400,
+       "commitment": 7200,
+       "correction": 3337440,
+       "optimization": 1024,
+       "total": 3360544
+      },
+      "interventions": 60,
+      "network_evaluations": 360,
+      "optimization": 1024,
+      "public_expansions": 60,
+      "rows_updated": 235620
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 16,
+      "queries": 60,
+      "states_evaluated": 360
+     },
+     "rounds": [
+      1,
+      2
+     ],
+     "status": "pass"
+    },
+    {
+     "engine": {
+      "adaptive_checks": 477,
+      "boundary_calls": 4,
+      "boundary_histories": 480,
+      "boundary_requests": 60,
+      "cache_hits": 0,
+      "continuation_histories": 0,
+      "early_accepted": 37,
+      "histories": 1024,
+      "nested_histories": 2027760,
+      "nested_iterations": 7952,
+      "nested_rows_updated": 143136,
+      "nested_solves": 57,
+      "neural_accepted": 3,
+      "neural_calls": 4,
+      "neural_candidates": 60,
+      "neural_queries": 60,
+      "provisional_accepted": 0,
+      "provisional_evaluations": 60,
+      "provisional_histories": 14400,
+      "provisional_wasted": 13680,
+      "rows_updated": 36,
+      "seat_updates": 4,
+      "tremble_checks": 0
+     },
+     "events": {
+      "accepted": 3,
+      "candidates": 60,
+      "evaluations": 60,
+      "kinds": {
+       "1": 37,
+       "3": 20,
+       "7": 3
+      }
+     },
+     "expected": {
+      "engine": {
+       "adaptive_checks": 477,
+       "boundary_calls": 4,
+       "boundary_histories": 480,
+       "boundary_requests": 60,
+       "cache_hits": 0,
+       "continuation_histories": 0,
+       "early_accepted": 37,
+       "histories": 1024,
+       "nested_histories": 2027760,
+       "nested_iterations": 7952,
+       "nested_rows_updated": 143136,
+       "nested_solves": 57,
+       "neural_accepted": 3,
+       "neural_calls": 4,
+       "neural_candidates": 60,
+       "neural_queries": 60,
+       "provisional_accepted": 0,
+       "provisional_evaluations": 60,
+       "provisional_histories": 14400,
+       "provisional_wasted": 13680,
+       "rows_updated": 36,
+       "seat_updates": 4,
+       "tremble_checks": 0
+      },
+      "native": {
+       "calls": 4,
+       "forwards": 16,
+       "queries": 60,
+       "states_evaluated": 360
+      },
+      "problems": [],
+      "units": {
+       "accepted": 3,
+       "boundary": 480,
+       "certification_evaluation": 14400,
+       "commitment": 7200,
+       "correction": 2027760,
+       "history_visits": {
+        "boundary": 480,
+        "certification_evaluation": 14400,
+        "commitment": 7200,
+        "correction": 2027760,
+        "optimization": 1024,
+        "total": 2050864
+       },
+       "interventions": 57,
+       "network_evaluations": 360,
+       "optimization": 1024,
+       "public_expansions": 60,
+       "rows_updated": 143172
+      }
+     },
+     "mapped": {
+      "accepted": 3,
+      "boundary": 480,
+      "certification_evaluation": 14400,
+      "commitment": 7200,
+      "correction": 2027760,
+      "history_visits": {
+       "boundary": 480,
+       "certification_evaluation": 14400,
+       "commitment": 7200,
+       "correction": 2027760,
+       "optimization": 1024,
+       "total": 2050864
+      },
+      "interventions": 57,
+      "network_evaluations": 360,
+      "optimization": 1024,
+      "public_expansions": 60,
+      "rows_updated": 143172
+     },
+     "mismatches": {},
+     "native": {
+      "calls": 4,
+      "forwards": 16,
+      "queries": 60,
+      "states_evaluated": 360
+     },
+     "rounds": [
+      3,
+      4
+     ],
+     "status": "pass"
+    }
+   ],
+   "setup": {
+    "charged_at_construction": {},
+    "engine_at_construction": 2312,
+    "reference_all_setup_traversals": 4112,
+    "reference_engine_convention": 2312,
+    "unreported_by_convention": 1800
+   },
+   "status": "pass",
+   "structure": {
+    "boundary": {
+     "0.0.0": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.0.1": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.0.2": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.1.1.0": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.1.1.1": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.1.1.2": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.1.2.1.0": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.1.2.1.1": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "0.1.2.1.2": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "1.1.0": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "1.1.1": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "1.1.2": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "1.2.1.0": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "1.2.1.1": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     },
+     "1.2.1.2": {
+      "continuation": 120,
+      "engine_histories": 8,
+      "histories": 8,
+      "levels": 4,
+      "rows": [
+       9,
+       9
+      ],
+      "subtree": 6
+     }
+    },
+    "engine_histories": 1936,
+    "engine_observations": 96,
+    "engine_rows": 288,
+    "prefix": {
+     "engine_leaves": 120,
+     "engine_rows": 18,
+     "histories": 256,
+     "rows": [
+      9,
+      9
+     ]
+    },
+    "python_histories": 1936,
+    "python_public_decisions": 96,
+    "python_rows": 288
+   }
+  },
+  "s4": {
+   "checks": {
+    "cap_decision": {
+     "c5": 9,
+     "recomputed": 0,
+     "reference_histories": 14,
+     "reference_public": 9,
+     "stored_sibling_reads": 2
+    },
+    "certification_envelope": {
+     "c5": 1680,
+     "reference_histories": 3360,
+     "reference_public": 1680
+    },
+    "certification_per_type": {
+     "c5": 1120,
+     "reference_histories": 2240,
+     "reference_public": 1120
+    },
+    "full_best_response": {
+     "c5": 511,
+     "reference_histories": 1022,
+     "reference_public": 511
+    }
+   },
+   "game": {
+    "prior": [
+     0.45,
+     0.55
+    ],
+    "public_length": 8,
+    "seed": 7,
+    "solver_types": 2,
+    "streets": 4
+   },
+   "problems": [],
+   "source": {
+    "blob": "ae8c11e6878f4db2a346f0575e7eee0b735266ea",
+    "commit": "a8afb99b1bcf8bd54b4dbbed89ce1ffd107511e1",
+    "path": "training/c5_caps_native.py"
+   },
+   "status": "pass",
+   "unit": "C5 counts public-node visits of type-vectorized passes; in design 5.2 history units a traversal visit is 2 history visits (one per solver type); a stored sibling value read during a cap decision is a scalar lookup, not a traversal (2 of the 9 decision visits on S(4)). The depth-first engine does not run S(k): this case audits the H3 counter source (P8 adapter)."
+  }
+ },
+ "convention": {
+  "backup": "a seat backup is one traversal of its forest: the materialized forward (reach) and backward (value) sweeps count once, as the procedural recursion that does both in one visit; checked: KP3 materialized and procedural charged counters are equal",
+  "boundary": "the boundary request of each seat update is one pass over the hidden histories of every requested public boundary state (engine boundary_histories; in the S0 driver aggregate since #108 c8163f2)",
+  "check": "a typed best response is one traversal; a candidate check or an in-solve check is two (both seats)",
+  "commitment": "with commitments=True (the S0 configuration, kept by H1) the pinned engine computes one typed best response per requested state after every seat update (S5b bound); no Work field counts it; the H1 adapter adds it as history_visits.commitment = provisional_histories / 2",
+  "not_added": "provisional_wasted is a subset of provisional_histories; deploy_work is untouched by root-mode stitch_accumulated",
+  "setup": "excluded from charged units and split out (not_charged.setup_history_visits = engine setup_histories = discovery walks of the prefix and of every continuation forest, plus the prefix materialization walk when materialized); the continuation forests' materialization walks are not reported by the engine: this difference is the documented setup convention, not a G-WORK disagreement",
+  "unit": "one history visit = one (hidden history, public node) per traversal"
+ },
+ "gate": "G-WORK",
+ "mapping": "matched_cost_h1.work_units + history_visits (H1 worker)",
+ "missing": [],
+ "negative_controls": {
+  "expansions-twice": {
+   "detected": true,
+   "rows_disagreeing": {
+    "kp13": 2,
+    "kp3": 2,
+    "kp3-procedural": 2,
+    "kp3-tau-3e-2": 2,
+    "lp3-round": 2
+   }
+  },
+  "network-calls": {
+   "detected": true,
+   "rows_disagreeing": {
+    "kp13": 2,
+    "kp3": 2,
+    "kp3-procedural": 2,
+    "kp3-tau-3e-2": 2,
+    "lp3-round": 2
+   }
+  },
+  "pre-audit-581228b": {
+   "detected": true,
+   "rows_disagreeing": {
+    "kp13": 2,
+    "kp3": 2,
+    "kp3-procedural": 2,
+    "kp3-tau-3e-2": 2,
+    "lp3-round": 2
+   }
+  },
+  "prefix-rows-only": {
+   "detected": true,
+   "rows_disagreeing": {
+    "kp13": 2,
+    "kp3": 2,
+    "kp3-procedural": 2,
+    "kp3-tau-3e-2": 2,
+    "lp3-round": 2
+   }
+  },
+  "setup-charged": {
+   "detected": true,
+   "rows_disagreeing": {
+    "kp13": 2,
+    "kp3": 2,
+    "kp3-procedural": 2,
+    "kp3-tau-3e-2": 2,
+    "lp3-round": 2
+   }
+  },
+  "wasted-checks-twice": {
+   "detected": true,
+   "rows_disagreeing": {
+    "kp13": 2,
+    "kp3": 2,
+    "kp3-procedural": 2,
+    "kp3-tau-3e-2": 2,
+    "lp3-round": 2
+   }
+  }
+ },
+ "provenance": {
+  "commit": "581228bca8b3b3d5e178bd625485ef63f49f67f5",
+  "core": {
+   "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+   "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+   "pinned_cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559"
+  },
+  "dirty": [
+   "docs/matched-cost-harness-design.md",
+   "results/matched-cost/evidence/",
+   "training/matched_cost_gates.py",
+   "training/matched_cost_h1.py",
+   "training/matched_cost_work_audit.py",
+   "training/test_matched_cost.py",
+   "training/test_matched_cost_work_audit.py"
+  ],
+  "extension": {
+   "binary": "cpp-ext/build/negamix_search_ext.cpython-313-x86_64-linux-gnu.so",
+   "binary_sha256": "ef1c75acd3bd5dad3bcf6fb079f9fba3ef24b5ef2a18f47f6eacf8369b898038",
+   "tree": "4771406bcd74949a205258cc38a499353fe0ae21",
+   "version": "0.2.0"
+  },
+  "files": {
+   "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+   "training/matched_cost_gates.py": "c2e7c814f08740377d0f3bd6e74b737f6719dbf5e1cc3b9dd663b8863727881e",
+   "training/matched_cost_h1.py": "ac0df11b5200ce7598d2b3c0fc8a7e4a6a04dacbe18dc9faf3e3073746e91d62",
+   "training/matched_cost_work_audit.py": "91f74eaaca9e60c64459a7628b915124a024bcdabdb24c5fad79655032f1ac86",
+   "training/native_provider.py": "09ef3efaa7182edc95c4eb7790f5957e562d0b24c5a9d4a14d5d0915307f2b01",
+   "training/negamix_rules.py": "28afccd2907ef83698d0a0d8c25626b0184cbe60bb165eb19b323a4dd5609d84",
+   "training/neural_boundary.py": "f280801482d6bfecb03b3e6d66e7228d14467daf11f69f7d3a59a75463a06216",
+   "training/neural_only.py": "02fa75c1c721463ec3f0a8ee78e66d58458ebfd7d3c9722cf2db46deb4cb044a"
+  },
+  "host": {
+   "nice": 19,
+   "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   }
+  },
+  "mapping_fingerprint": "34ecf82f3a3c21f5ac22459eaf8381cb36a7f52d19463559523c372565240c47"
+ },
+ "required_cases": [
+  "kp3",
+  "lp3-round",
+  "s4"
+ ],
+ "schema": "negamix.matched-cost/work-audit/1",
+ "status": "pass"
+}
