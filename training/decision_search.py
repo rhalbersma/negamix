@@ -5,11 +5,15 @@ A search invocation at a public decision state o is an exact, budgeted correctiv
 explicit entry ranges (x0, x1) (the S1 boundary contract): optionally a network candidate first (accepted only if its
 exact conditional saddle gap <= tau), otherwise the fixed-rule nested PDCFR+ solve (checks every `check` iterations,
 at most `iterations`; S4 rule, satisfied or exhausted). Each invocation is timed and counted on its own, so a budget
-can be applied per public decision while work is also accumulated.
+can be applied per public decision while work is also accumulated: its record carries the histories it visited and
+the regret rows its nested solve updated (`rows_updated`).
 
 `DecisionSearch.deploy(prefix_profile)` composes a full deployed profile: the prefix rows from the given profile, and
 for every frontier public decision state one invocation at the ranges that profile induces there (`entry_ranges`:
-own realization of each type's entry sequence, from the engine's fixed-profile boundary evaluation). Exactness is never assumed: every
+own realization of each type's entry sequence, from the engine's fixed-profile boundary evaluation). The entry-range
+evaluation is itself timed and counted (`entry_cost`: ns and the histories the engine reports for that evaluation,
+including building it), so a caller can charge it; it is computed once for all frontier states, so its full cost is
+an upper bound on what any one decision needs for its own ranges. Exactness is never assumed: every
 continuation carries its exact gap, and the deployed profile's exploitability is computed exactly by the caller.
 
 Re-solving at induced ranges without a gadget is not safe in the subgame-solving sense (the opponent's off-path
@@ -42,8 +46,24 @@ class DecisionSearch:
         self.boundary = {int(b['observation']): b for b in probe.info()['boundary']}
         self.network = network
         self.log = []
+        self.entry_cost = None
+        self.entry_log = []
 
     # ------------------------------------------------------------------------------------------- ranges
+    def timed_entry_ranges(self, profile):
+        """`entry_ranges(profile)` with its cost: ({observation: (r0, r1)}, dict(ns, histories)). The histories are
+        every history count the engine reports for the fixed-profile evaluation (construction included)."""
+        t0 = time.perf_counter_ns()
+        search = self.module.Search(self.game, 'procedural', self.horizon, 'profile', blueprint=profile)
+        out = {int(b['observation']): (np.ascontiguousarray(b['range0']), np.ascontiguousarray(b['range1']))
+               for b in search.boundary_values(profile, 0)}
+        ns = time.perf_counter_ns() - t0
+        w = search.work()
+        histories = int(sum(v for k, v in w.items() if k.endswith('histories')))
+        cost = dict(ns=int(ns), histories=histories, states=len(out))
+        self.entry_log.append(cost)
+        return out, cost
+
     def entry_ranges(self, profile, observation=None):
         """Entry ranges of the frontier states under `profile`: own realization reach of every boundary type of both
         seats (native type order), from the engine's fixed-profile boundary evaluation (no solves). Returns
@@ -78,7 +98,7 @@ class DecisionSearch:
         """One search invocation at a public decision with explicit ranges."""
         t0 = time.perf_counter_ns()
         nnue = 0
-        source, gap, policy, histories = 'solve', None, None, 0
+        source, gap, policy, histories, rows_updated = 'solve', None, None, 0, 0
         if self.network is not None:
             before = self.network.states_evaluated
             state = list(self.boundary).index(observation)
@@ -94,21 +114,24 @@ class DecisionSearch:
             sol = self.local.solve(observation, r0, r1, self.iterations, self.tau, self.check)
             policy, gap = np.asarray(sol['policy']), float(sol['gap'])
             histories += int(sol['work']['nested_histories'])
+            rows_updated = int(sol['work']['nested_rows_updated'] + sol['work']['rows_updated'])
             status = 'satisfied' if np.isfinite(gap) and gap <= self.tau else ('unreached' if not np.isfinite(gap)
                                                                             else 'exhausted')
         else:
             status = 'satisfied'
         record = dict(observation=int(observation), source=source, gap=gap, status=status,
-                      ns=time.perf_counter_ns() - t0, histories=histories, nnue_evaluations=int(nnue),
+                      ns=time.perf_counter_ns() - t0, histories=histories, rows_updated=rows_updated,
+                      nnue_evaluations=int(nnue),
                       intervention=int(self.network is not None and source == 'solve'))
         self.log.append(record)
         return policy, record
 
     def deploy(self, prefix_profile):
-        """Full deployed profile: prefix rows as given, one invocation per frontier public decision."""
+        """Full deployed profile: prefix rows as given, one invocation per frontier public decision. The entry-range
+        evaluation's cost is left in `self.entry_cost` (see the module docstring)."""
         out = np.array(prefix_profile, copy=True)
         records = []
-        ranges = self.entry_ranges(prefix_profile)
+        ranges, self.entry_cost = self.timed_entry_ranges(prefix_profile)
         for o in self.boundary:
             r0, r1 = ranges[o]
             policy, record = self.invoke(o, r0, r1)

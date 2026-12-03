@@ -279,7 +279,17 @@ class Decisions(unittest.TestCase):
                 self.assertLessEqual(r['move_ns'], r['row_ns'])
                 self.assertGreaterEqual(r['move_ns'], r['root_ns'])
                 self.assertEqual(sum(r['decision_status'].values()), r['invocations'] - 1)
+                # resolve-mode costs are charged (#108 review): the entry-range evaluation is in row_ns, in every
+                # frontier decision's charged time and in the histories; the decision solves' rows are in regret_updates
+                self.assertGreater(r['entry_ranges_ns'], 0)
+                self.assertGreater(r['entry_ranges_histories'], 0)
+                self.assertGreaterEqual(r['row_ns'], r['root_ns'] + r['entry_ranges_ns'])
+                self.assertGreaterEqual(r['private_histories'], r['entry_ranges_histories'])
+                self.assertGreaterEqual(r['regret_updates'], r['decision_rows_updated'])
+                if r['decision_status'].get('exhausted', 0) + r['decision_status'].get('satisfied', 0):
+                    self.assertGreaterEqual(r['decision_rows_updated'], 0)
             self.assertEqual(rows[-1]['cumulative_ns'], sum(r['row_ns'] for r in rows))
+            self.assertEqual(rows[-1]['cumulative_regret_updates'], sum(r['regret_updates'] for r in rows))
 
     def test_extension_games_need_an_extension_pin(self):
         with tempfile.TemporaryDirectory() as tmp:

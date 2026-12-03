@@ -77,6 +77,19 @@ class Decisions(unittest.TestCase):
                 prefix[d.rows[o]] = False
             self.assertTrue(np.array_equal(profile[prefix], p[prefix]))     # prefix rows untouched
             self.assertTrue(np.isfinite(module.exploit(game, profile)))
+            # costs are carried: the entry-range evaluation is timed and counted, and every solved decision's record
+            # carries the rows its nested solve updated (equal to an independent re-solve's count: deterministic)
+            self.assertGreater(d.entry_cost['ns'], 0)
+            self.assertGreater(d.entry_cost['histories'], 0)
+            self.assertEqual(d.entry_cost['states'], len(d.boundary))
+            for rec in records:
+                if rec['source'] == 'solve':
+                    o = rec['observation']
+                    r0, r1 = d.entry_ranges(p, o)
+                    sol = d.local.solve(o, r0, r1, d.iterations, d.tau, d.check)
+                    self.assertEqual(rec['rows_updated'], sol['work']['nested_rows_updated'] + sol['work']['rows_updated'])
+                    if rec['status'] != 'unreached':
+                        self.assertGreater(rec['rows_updated'], 0, game)
 
     def test_network_candidates_are_accepted_only_by_the_exact_check(self):
         from neural_boundary import FrozenNetwork
