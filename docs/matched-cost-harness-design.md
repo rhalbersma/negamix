@@ -13,17 +13,35 @@
 
 **Stub schema.** `results/matched-cost/schema/point.schema.json`.
 
+**Review (#112).** The owner approved the six decisions with clarifications. They are folded in below and recorded in section 14:
+- H1 is network **capacity** on the #104 width ladder; deeper architectures are deferred.
+- H2 uses #66 and #76 as pinned, parity-checked **exploratory** networks.
+- #79 stays frozen and H2 stays LP3-only.
+- `cpp-ext` becomes 0.2.0 at its next functional change, pinned by tree hash and binary provenance.
+- The budget is #105's versioned `decision_budget`.
+- Best-first reports per-seed and summed costs, with strict score–cost pairing.
+
+Three refinements were added:
+- absolute and incremental memory (5.5);
+- the H1 confound decomposition (5.6);
+- lifecycle accounting (5.3).
+
 ## 0. Decisions in brief
 
 1. **One hypothesis per comparison, everything else held fixed.** Each comparison varies exactly one factor. A factor that cannot be held fixed with existing artifacts is crossed instead, so its interaction is measured rather than confounded:
-   - **H1 (network size).** Same native depth-first engine, horizon, τ, rule and deployment. Only the checkpoint changes, and the checkpoints share one training recipe.
-   - **H2 (allocation).** A 2 × 2 factorial on LP3: allocation (depth-first, best-first) × network (#66 equilibrium-trained, #76 SoG-trained). Both networks have the same NegamixNNUE W64 architecture. The training distribution is the confounder #78 exposed, so it is crossed rather than fixed.
+   - **H1 (network capacity).** Same native depth-first engine, horizon, τ, rule and deployment. Only the checkpoint changes, along #104's width ladder (accumulator/hidden widths, one training recipe, same layer count). Deeper architectures are deferred. End-to-end differences are decomposed (5.6) into capacity, direct-policy quality, inference cost and exact-correction cost; no pure inference advantage is claimed from an end-to-end comparison.
+   - **H2 (allocation).** A 2 × 2 factorial on LP3 only: allocation (depth-first, best-first) × network (#66 equilibrium-trained, #76 SoG-trained). Both networks have the same NegamixNNUE W64 architecture. The training distribution is the confounder #78 exposed, so it is crossed rather than fixed.
+     - **Status of the networks.** Both are pinned, parity-checked **exploratory** networks, used only after LP3 engine certification. The neural comparison is never described as controller-certified.
+     - **Best-first reference.** #79 stays frozen.
    - **H3 (envelope).** Same engine, network, horizon and τ. Only the acceptance and certification procedure changes. The exhaustive exact check is the control.
-2. **Charge the complete decision cost, itemized.** The components are inference, strategic optimization, allocation (expansion), certification (amortized construction, evaluation and invalidation), correction, stitching or handoff, and binding dispatch. The offline exact score, one-time setup and network training are recorded but never charged.
-3. **Three cost axes, never collapsed into one.** Wall time, total work and peak allocated memory each get their own Pareto curve:
+2. **Charge the complete decision cost, itemized, at the right lifecycle level.** The components are inference, strategic optimization, allocation (expansion), certification (construction, evaluation and invalidation), correction, stitching or handoff, and binding dispatch.
+   - **Lifecycle levels.** Costs are kept separately for one resolve call, for complete-profile construction and for a sequence of repeated decisions. Certificates are charged to the lifecycle in which they are actually built, used and invalidated (5.3).
+   - **Budget versus total.** The per-decision budget (#105's versioned `decision_budget`, `{version, move_budget_ns}`) is distinct from the cost of constructing the complete deployed strategy.
+   - **Not charged.** The offline exact score, one-time setup and network training are recorded but never charged.
+3. **Three cost axes, never collapsed into one.** Wall time, total work and memory each get their own Pareto curve:
    - wall time: single core, pinned, native inference;
    - total work: history visits, network evaluations and rows updated, kept as separate counts;
-   - peak memory: from a counted allocator, with network bytes shown separately.
+   - memory: from a counted allocator, as absolute live allocated memory (including persistent state) and as incremental peak per decision, with network bytes shown separately.
 4. **Full-depth native PDCFR+ is a reference arm in every game and every plot.** It is tractable for all six games: Mia by its native backward induction over the turn DAG, the others by direct solves. The archived evidence says it dominates at these sizes. The harness is designed to locate where that stops being true, if anywhere.
 5. **Native C++ inference on the measured path is required for any performance claim.** No Python crossing per seat update. The current depth-first neural path crosses into Python once per seat update (S6 `Provider`). Building a native evaluator is the main engineering prerequisite (section 13, item P3). NumPy inference remains acceptable for correctness runs only, as agreed on #105.
 6. **Pre-registered predictions, primary endpoints and refutation criteria are fixed in section 11, before any run.** Several predictions expect depth-first *not* to win.
@@ -32,13 +50,13 @@
 
 | | Varied | Held fixed | Primary endpoint |
 | --- | --- | --- | --- |
-| **H1** | Network capacity: a small incremental NNUE against a larger (wider; deeper once one exists) network | Engine and pin, allocation (balanced depth-first), horizon, τ = 1e-2, fixed S4 rule, deployment, training recipe and phase, training seed, inference backend | Wall time to reach the primary accuracy target, paired by training seed |
-| **H2** | Allocation: depth-first (balanced native depth-limited PDCFR+ with exact acceptance) against best-first (SoG–PDCFR+ growing tree, #79) | Game (LP3), checkpoint bytes, inference implementation (one native NNUE for both, item P4), optimizer family (PDCFR+), exact beliefs, exact scorer | Wall time to target, per network and per training seed; the allocation × network interaction |
+| **H1** | Network capacity: the small incremental NNUE (#104 128/32) against wider members of the same family (256/64; 512/128 where it exists) | Engine and pin, allocation (balanced depth-first), horizon, τ = 1e-2, fixed S4 rule, deployment, training recipe and phase, training seed, layer count, inference backend | Wall time to reach the primary accuracy target, paired by training seed, with the 5.6 decomposition as its mandatory explanation |
+| **H2** | Allocation: depth-first (balanced native depth-limited PDCFR+ with exact acceptance) against best-first (SoG–PDCFR+ growing tree, #79, frozen) | Game (LP3 only), checkpoint bytes (exploratory, pinned, parity-checked), inference implementation (one native NNUE for both, item P4), optimizer family (PDCFR+), exact beliefs, exact scorer | Cost to target, per network and per training seed, with the score–cost pairing of 5.4; the allocation × training-distribution interaction |
 | **H3** | Certification: envelope-enabled acceptance (C5 trunk margins plus nested sublinear-envelope caps, guarded) against ordinary depth-first acceptance (exhaustive exact check at every frontier state) | Engine, network (or exact nested boundary), horizon, τ, selection rule, deployment | Certification work (history visits) at matched certified exploitability, with zero unsafe acceptances |
 
-**Wording.** H1 is phrased as "capacity", not "depth".
-- **What exists.** The compatible checkpoint families differ in accumulator and hidden width: #104's 128/32, 128/64, 256/32, 256/64 and 512/128. All have the same NegamixNNUE layer count.
-- **What is missing.** No network with more dense layers exists in a chart-compatible format. The "deeper network" arm is a prerequisite (P9, open question Q1).
+**Wording (decided on #112).** H1 is "network capacity", never "network depth".
+- **What it uses.** The existing #104 width ladder: 128/32, 128/64, 256/32, 256/64 and 512/128. These differ in accumulator and hidden width, and all have the same NegamixNNUE layer count.
+- **Deferred.** Deeper architectures (more dense layers). None exists in a chart-compatible format. P9 is deferred, and nothing in H1 depends on it.
 - **CVPN.** The #70 CVPN in the best-first reference is not a deeper network. It is a non-incremental MLP of about 11.7k parameters at width 64 (computed from `sog_selfplay_leduc.CVPN`; verify against the checkpoint). Its inputs are normalized range factors rather than chart features. It enters only as a best-first anchor to #79, as H1-BF in section 9.
 
 ## 2. Prior evidence the harness must preserve
@@ -61,9 +79,9 @@ The harness does not re-litigate these results. It reproduces each as a **contro
 | Component | What it is | Where (pin) | Status for the harness |
 | --- | --- | --- | --- |
 | Core engine | Native depth-limited recursive PDCFR+, exact beliefs, nested equilibrium boundary, S4 fixed rule, running commitments, `stitch_accumulated` | `cpp/` at 78c19ed (tree 25906e9), engine 0.1.0 | exists; parity evidence in S1–S7 |
-| Extension engine | LP13 rules (`LeducRanks<13>`), Mia (`MiaTurn`), generated search binding `negamix_search_ext`, `NativeNNUE`, streaming checks | `cpp-ext/` (0.1.0 pin: tree ce261dc at e7cfc5f; current tree 392f7bd at 0fa825f, same version string; see Q4) | exists; verified; no certification |
+| Extension engine | LP13 rules (`LeducRanks<13>`), Mia (`MiaTurn`), generated search binding `negamix_search_ext`, `NativeNNUE`, streaming checks | `cpp-ext/` (0.1.0 pin: tree ce261dc at e7cfc5f; tree 392f7bd at 0fa825f under the same string). **Versioning (decided):** 0.2.0 at the next functional extension change (the P3 native evaluator). Pinned by tree hash plus binary provenance; the version string alone is never sufficient. | exists; verified; no certification |
 | Engine 0.1.1 | Exact rescaling of a subnormal range maximum in `set_ranges` | `claude/engine-subnormal-fix` b9ed664 / 2772904 | **separate, not migrated, not certified.** The harness refuses 0.1.1 until migration is coordinated (G-PIN). On 0.1.0 it counts subnormal-maximum events as a confounder (R10). |
-| Best-first engine | SoG–PDCFR+ growing public tree, PUCT (c = 1.25, 50:50 mixture), continual re-solving with the per-iterate CFV gadget, native frontier, `LeducNNUE` (W64, latent cache per public observation) | `experiments/sog-compiled-reference` 556fb9a (implementation 1f550ca), its own `cpp/` tree 9e8f477 (#73 base, no `search/`), GCC 14.2 `-O3 -ffp-contract=off -fno-fast-math` | exists, **Leduc only** (three ranks hard-coded); frozen; read from a separate detached checkout, never modified |
+| Best-first engine | SoG–PDCFR+ growing public tree, PUCT (c = 1.25, 50:50 mixture), continual re-solving with the per-iterate CFV gadget, native frontier, `LeducNNUE` (W64, latent cache per public observation) | `experiments/sog-compiled-reference` 556fb9a (implementation 1f550ca), its own `cpp/` tree 9e8f477 (#73 base, no `search/`), GCC 14.2 `-O3 -ffp-contract=off -fno-fast-math` | exists, **Leduc only** (three ranks hard-coded); **frozen (decided)**; read from a separate detached checkout, never modified; no port to other games |
 | S0 driver | PLAN/RESULT adapter, pins, export, chart identity, `IncrementalNNUE`, trial rows, itemized `move_ns` | `training/native_s0_driver.py` | reused for its pin, export and parity code paths |
 | Decision re-search | One exact budgeted invocation per public decision at explicit ranges | `training/decision_search.py` | reused for `resolve` deployment |
 | Work accounting | Depth versus local iterations, error sources, `pareto`, `work_at`, `exploit_at` (measured points only) | `training/work_accounting.py` | reused; extended to multi-axis records |
@@ -107,16 +125,33 @@ All paths are relative to the branch that archives them. Every checkpoint is pin
 
 ## 5. Cost model
 
+### 5.0 Budget contract and lifecycle levels
+
+**Per-decision budget.** The harness adopts #105's versioned `decision_budget` contract exactly as #108 implements it at 0fa825f (`native_s0_driver.budget_of`).
+- PLAN carries `decision_budget = {"version": 1, "move_budget_ns": <finite > 0>}`. RESULT echoes it under `budget.plan_field`.
+- Without the key, the driver configuration's value is used, marked `smoke_override: true, certifiable: false`.
+- **The budget bounds one invocation.** It applies to `move_ns`: the wall time of the **longest single search invocation** at one public decision. It never bounds the total cost of building a complete deployed strategy.
+
+**Three lifecycle levels.** These are kept apart in every record (`lifecycle` block):
+
+| Level | Unit | What it contains | Budget relation |
+| --- | --- | --- | --- |
+| **L1, resolve call** | one search invocation at one public decision | the root invocation (outer rounds plus stitch), one `DecisionSearch.invoke`, or one best-first local resolve | bounded by `decision_budget.move_budget_ns` (`per_decision_max`) |
+| **L2, complete-profile construction** | one complete deployed strategy for both seats | every L1 call needed to define the strategy at every public decision: depth-first `root` = one call; `resolve` = root plus one per frontier decision; best-first = one resolve per reached public decision per hero, **per resolver seed** | not bounded by the budget; reported as `complete_profile` cost |
+| **L3, repeated decisions** | a declared sequence of decisions in one deployment lifetime (a trajectory or a block of hands) | the L1 calls actually made, plus state carried between them: commitments, certificates, caches | costed per decision and in total, over the realized sequence |
+
+Every charged quantity carries its level. Totals of one level are never silently presented as another: an L2 construction cost is not a per-decision cost.
+
 ### 5.1 Complete decision cost, itemized
 
-A **decision** is one search invocation at one public decision state, as in the agreed #105 budget definition. Every charged nanosecond and work unit is assigned to exactly one component, and the record checks that the components sum to the total (identity test).
+A **decision** is one L1 search invocation at one public decision state, as in the agreed #105 budget definition. Every charged nanosecond and work unit is assigned to exactly one component, and the record checks that the components sum to the total (identity test). The same itemization is reported at L1 (maximum and per call), L2 (sum over the profile's calls) and L3 (sum over the realized decisions).
 
 | Component | Depth-first | Best-first | Envelope (H3) |
 | --- | --- | --- | --- |
 | `inference` | network forwards: accumulator updates, dense layers, heads | same (`LeducNNUE`) | – |
 | `optimization` | prefix PDCFR+ rounds; nested PDCFR+ solves | strategic rounds over the growing tree | – |
 | `allocation` | horizon bookkeeping; `deepen_at` and selection in selective variants | PUCT simulations, expansion visits | – |
-| `certification.construction_amortized` | – | – | cap and margin construction ÷ the decisions it served (5.3) |
+| `certification.construction` | – | – | cap and margin construction, charged in full to the L1 call where it happens (5.3); the amortized view is derived per L3 lifetime |
 | `certification.evaluation` | exact acceptance checks (`Local.check`, provisional histories) | – (no exact acceptance) | cap evaluations plus trunk incremental passes |
 | `certification.invalidation` | – | – | staleness detection, recomputation of moved siblings, re-certification |
 | `correction` | cold exact corrective solves after rejected candidates; LP gadget repair if used | – | exact checks the caps could not accept |
@@ -148,7 +183,7 @@ Work is a **vector**, never a weighted sum:
 
 **Audit.** The counter mapping is verified on small cases by brute force: count visits with an instrumented reference traversal on KP3, LP3 round and S(4). Disagreement beyond the documented setup convention fails G-WORK.
 
-### 5.3 Certification amortization
+### 5.3 Certification lifecycle accounting
 
 For a certificate c (one region's caps, or one trunk's margins):
 - C_build(c): construction visits;
@@ -156,11 +191,21 @@ For a certificate c (one region's caps, or one trunk's margins):
 - n(c): decisions it served before it was invalidated or the run ended;
 - C_cap(d) and C_full(d): visits of decision d with caps and with the ordinary exact check.
 
-Per-decision charged certification work is
+**Charged to the actual lifecycle.**
+- **One ledger entry per event.** A certificate is built, used and invalidated at specific L1 calls. Each event is charged **in full to the L1 call in which it happens**, in that call's `certification.construction` or `certification.invalidation`. Nothing is pre-amortized inside an L1 record.
+- **L2.** The cost of a complete profile includes every certificate built or invalidated while that profile was constructed.
+- **Persisting certificates.** A certificate that outlives one profile is charged only within a declared L3 lifetime, with its bytes counted as persistent memory.
+- **Never across lifetimes.** It is never amortized across independent deployments, seeds or runs.
 
-  C_cert(d) = C_cap(d) + Σ_{c used by d} (C_build(c) + C_inval(c)) / n(c).
+**Amortized view (derived, labelled).** Over a realized L3 sequence, the per-decision amortized certification work is
 
-The break-even count is N* = C_build / (C_full − C_cap). On S(4) this is 1,680 / 502 = 3.3. Every H3 record reports n(c) quantiles, the invalidation count and N*. Runs are never charged at an assumed n; the realized n is used, and censored runs, where certificates outlive the run, divide by the realized decisions.
+  C_cert(d) = C_cap(d) + Σ_{c used by d} (C_build(c) + C_inval(c)) / n(c),
+
+with n(c) the **realized** number of decisions in that lifetime. It is never an assumed n. A certificate still valid when the lifetime ends divides by the decisions it actually served.
+
+The break-even count is N* = C_build / (C_full − C_cap). On S(4) this is 1,680 / 502 = 3.3. Every H3 record reports:
+- the n(c) quantiles, the invalidation count and N*;
+- the lifecycle level at which each certificate was built (L1-local, L2 profile, L3 persistent).
 
 ### 5.4 Deployed strategy, exactly
 
@@ -172,7 +217,19 @@ The break-even count is N* = C_build / (C_full − C_cap). On S(4) this is 1,680
 | Best-first | for each resolver seed s in the declared set S, the complete two-seat policy built by continual re-solving in breadth-first order. The agent is the uniform mixture over S of **sequence-realization weights**, not behavioural rows (as #79). | exact half-NashConv of the mixture (primary); the mean of individual seed scores (secondary, an upper bound by convexity) |
 | Direct policy | the network's policy head with own propagated ranges, no search | exact |
 
-The set S is fixed before any run: |S| = 8 (seeds 0, 42, 1–6); seeds 0 and 42 reproduce #79. Best-first memory is that of one resolver run, because the mixture is a scoring device. Its construction time is reported per seed and summed over S, labelled. The primary comparison uses **per-seed** construction cost against the mixture score. The summed cost is the honest price of deploying the mixture as built, and is shown as a secondary curve.
+The set S is fixed before any run: |S| = 8 (seeds 0, 42, 1–6); seeds 0 and 42 reproduce #79.
+
+**Best-first score–cost pairing (decided on #112).** Both per-seed and summed costs are always reported. A score is only ever plotted or compared against the cost that produced it:
+
+| Score | Paired cost | Role |
+| --- | --- | --- |
+| exact exploitability of the **mixture** over S | **summed** construction cost over S (wall, work), and the memory of building all of S | **primary** for any mixture claim |
+| exact exploitability of **one** resolver seed's profile | that seed's own construction cost and memory | per-seed curves; their mean is reported with its mean cost |
+| mean of individual seed scores | mean per-seed cost | secondary |
+
+**Never** is the mixture's strength paired with a single seed's cost: that pairing is refused by the record validator (section 6). Depth-first is deterministic, so its single profile is paired with its own cost.
+
+The L1 maximum (`per_decision_max`) is reported per seed. A mixture adds no per-decision cost, because a deployed mixture agent plays one seed's resolves per hand. The L2 and L3 costs of the mixture are summed over S.
 
 ### 5.5 Wall time and memory
 
@@ -181,15 +238,63 @@ The set S is fixed before any run: |S| = 8 (seeds 0, 42, 1–6); seeds 0 and 42 
   - Thread CPU time is recorded next to wall time.
   - Load average is recorded before and after each sample. A sample with a 1-minute load above the gate threshold (planned 1.5, as S6d) is repeated, never dropped silently.
   - The nice level is recorded; it is not used as a correction.
-- **Peak allocated memory (primary).**
-  - A resettable counting allocator, loaded by `LD_PRELOAD` and identical for both engines (P2). It records `malloc/free/realloc/new/delete` current and peak bytes.
-  - The baseline is reset just before the decision; the record is the peak above that baseline.
-  - This covers native and Python allocations on the measured path alike, which the existing `test_streaming_memory` replacement `operator new` cannot do inside a Python extension.
+- **Allocated memory (primary).** A counting allocator, loaded by `LD_PRELOAD` and identical for both engines (P2), records current and peak bytes of `malloc/free/realloc/new/delete`. It covers native and Python allocations on the measured path alike, which the existing `test_streaming_memory` replacement `operator new` cannot do inside a Python extension. Two quantities are recorded, never one in place of the other:
+  - **Absolute live allocated memory, including persistent state.** It is measured against a process baseline B0, taken after interpreter and module import but **before** any engine, chart, network or search object is built. The record gives:
+    - `live_allocated_bytes` at the start and end of each decision;
+    - `absolute_peak_allocated_bytes` over the run.
+
+    It therefore includes everything the method keeps alive: strategic tables, continuation averages, commitments, certificates, network weights, caches and the forest.
+  - **Incremental peak per decision.** `incremental_peak_bytes` = peak during an L1 call minus live bytes at its start: the transient memory of the decision itself.
+  - **Attribution.** Engine-accounted bytes split the absolute figure into persistent, transient and network. Their sum is compared with the counted live bytes; the unattributed remainder is reported, not hidden.
+- **Lifecycle.**
+  - L2 records the peak over the whole profile construction.
+  - L3 records the live bytes after each decision, so that state growing over a lifetime (logs, certificates, caches) is visible.
 - **Engine-accounted bytes (secondary).**
   - Depth-first: `Search.memory()`.
   - Best-first: a `memory()` added in the harness's wrapper (P2) from the frontier and cache sizes. Both are split into persistent and transient.
 - **Network bytes.** Parameter bytes (float64) and the inference workspace are always reported separately. Every memory plot is drawn twice, with and without the network (N3).
 - **Peak RSS** is reported and never used for claims: it is dominated by the interpreter (S1).
+
+### 5.6 H1: separating capacity from its confounds
+
+A checkpoint comparison changes four things at once.
+
+| Factor | Question | Measured by | Isolating measurement |
+| --- | --- | --- | --- |
+| **F1, network capacity** | does the larger family member represent better values and policies at the contexts the search actually queries? | typed value error and policy KL against exact local targets at **recorded search contexts** | fixed-context replay (below): both networks evaluated on the identical request stream |
+| **F2, direct-policy quality** | is one network simply a stronger policy before any search? | exact exploitability of each network's direct policy (zero search, own propagated ranges), in both deployment contexts the controller uses | the direct-policy arm; reported next to every H1 point. A network that is better directly but not under search shows the gap. |
+| **F3, inference cost** | how much does one forward cost? | native ns per forward, dense MACs, accumulator row updates, parameter and workspace bytes | **inference-only microbenchmark**: both networks on one recorded query stream (same public states, same ranges, same order), native path, interleaved repeats. This is the **only** source of any inference-speed claim. |
+| **F4, exact correction cost** | how much search work do rejected candidates cause? | interventions; correction visits and ns; acceptance rate at τ | fixed-context replay: on the identical request stream, each network's acceptance and corrective-solve work |
+
+**Fixed-context replay.** From the trajectory of network a, the harness records every boundary request: public state, both range vectors, the seat and the outer round. It then replays that stream through network b's candidate, exact check and correction **without feeding back into the trajectory**. This is repeated with the roles exchanged. The replay gives F1 and F4 at identical contexts. The end-to-end run additionally contains the **trajectory effect**: different acceptances change later ranges.
+
+**Additive decomposition of the end-to-end difference.** For networks a and b on the same game, seed and target, total wall time is
+
+  T(n) = E(n)·t_inf(n) + K(n)·t_corr(n) + R(n),
+
+where:
+- E is the number of network evaluations;
+- t_inf is the microbenchmark ns per forward;
+- K is the number of interventions;
+- t_corr is the mean correction ns;
+- R is the remainder (prefix optimization, checks, stitching).
+
+The difference T(b) − T(a) splits into:
+- an **inference-price** term, E·Δt_inf;
+- an **evaluation-count** term, ΔE·t_inf;
+- a **correction** term, ΔK·t_corr + K·Δt_corr;
+- a **remainder** term, ΔR.
+
+Each term is evaluated in both orders and averaged (the two-player Shapley split), so the decomposition does not depend on which network is the baseline.
+
+**Claim rules.**
+- **No inference claim from an end-to-end run.** A "pure inference advantage" is claimed only from F3's microbenchmark. An end-to-end H1 difference is reported only with its decomposition.
+- **Correction-driven differences.** If the correction or evaluation-count term exceeds the inference-price term, the result is reported as a correction (F4) or trajectory effect, not an inference effect.
+- **F2 is a covariate, not an outcome of search.** A direct-policy difference alone does not support or refute H1.
+
+**Anchors that bound the terms.**
+- *Exact nested boundary, no network* (stored mode): zero inference, all correction.
+- *Snapshot continuation* (the checkpoint's teacher continuation as candidate, S6a "perfect imitation"): the acceptance ceiling at zero capacity error.
 
 ## 6. Measurement schema
 
@@ -206,12 +311,15 @@ One JSON record per measured point (`results/matched-cost/schema/point.schema.js
 | `provenance` | `core_pin`, `extension_pin`, `best_first_pin`, `engine_version`, `search_backend`, `inference_backend` (`native_cpp`, `python_dispatch_per_call`), `harness`; each with commit, tree hash, binary SHA-256 and build inputs |
 | `gates` | gate id → {status, evidence}. A record is written only if every gate its hypothesis requires passed. |
 | `seeds` | `training_seed`, `resolver_seeds`, `pair_key` |
-| `budget` | `kind` (`wall-ceiling-ns`, `history-visits`, `rounds`, `simulations`, `trajectory-row`), `value`, `schedule_source`, `per_decision_budget_ns` |
-| `deployed` | `definition`, `exploitability`, `exploitability_individual`, `exploitability_mean_individual`, `error_sources` (S8b: outer, deployment, local, leaf), `unchecked_network_values_deployed` |
-| `cost.wall_ns` | `total`, `per_decision_max`, `inference`, `optimization`, `allocation`, `certification{construction_amortized, evaluation, invalidation}`, `correction`, `stitching`, `dispatch`, `other` |
+| `budget` | `decision_budget` (`{version: 1, move_budget_ns}`, #105/#108 contract), `source` (`plan` or `smoke_override`), `certifiable`, `kind` (`wall-ceiling-ns`, `history-visits`, `rounds`, `simulations`, `trajectory-row`) and `value` of the **complete-profile** budget ladder, `schedule_source` |
+| `lifecycle` | `level` of the score's cost (`L1`, `L2`, `L3`); `L1{calls, max_ns, per_call_ns quantiles}`; `L2{calls, total_ns, total_work}`; `L3{decisions, sequence, total_ns, live_bytes_after_each}` |
+| `deployed` | `definition`, `exploitability`, `score_kind` (`single` or `mixture`), `exploitability_individual`, `exploitability_mean_individual`, `error_sources` (S8b: outer, deployment, local, leaf), `unchecked_network_values_deployed` |
+| `cost.wall_ns` | `total`, `per_decision_max`, `inference`, `optimization`, `allocation`, `certification{construction, evaluation, invalidation}`, `correction`, `stitching`, `dispatch`, `other`. For a mixture: `per_seed{seed: …}` and `summed` |
 | `cost.cpu_ns` | thread CPU time |
 | `cost.work` | `history_visits{total, components}`, `network_evaluations`, `accumulator_row_updates`, `dense_macs`, `rows_updated`, `row_actions_updated`, `public_expansions`, `resolves`, `interventions` |
-| `cost.memory` | `peak_allocated_bytes`, `engine_accounted`, `persistent_bytes`, `certificate_bytes`, `network_parameter_bytes`, `inference_workspace_bytes`, `peak_rss_bytes` |
+| `cost.memory` | `live_allocated_bytes{start, end}`, `absolute_peak_allocated_bytes`, `incremental_peak_bytes`, `baseline` (B0 definition), `engine_accounted{persistent, transient, network, unattributed}`, `persistent_bytes`, `certificate_bytes`, `network_parameter_bytes`, `inference_workspace_bytes`, `peak_rss_bytes` |
+| `cost.pairing` | `score_kind` and `cost_kind` (`single-seed` or `summed-over-S`). The validator refuses `mixture` with a single-seed cost. |
+| `h1_decomposition` (H1 only) | `inference_price`, `evaluation_count`, `correction`, `remainder` (ns, Shapley-averaged); `replay{acceptance, correction_visits}` per network on each stream; `microbenchmark{ns_per_forward, macs, accumulator_updates}`; `direct_policy_exploitability` |
 | `certification` | `certificates_built`, `construction_visits`, `decisions_served`, `invalidations`, `recertification_visits`, `break_even_decisions`, `accepted`, `rejected_unsafe`, `rejected_conservative`, `oracle_verified`, `unsafe_acceptances` |
 | `not_charged` | `score_ns`, `setup_ns`, `setup_history_visits`, `process_warmup_ns`, `training` |
 | `host` | `cpu_affinity`, `nice`, `load_before`, `load_after`, `threads`, `repeat`, `interleave_position` |
@@ -220,7 +328,9 @@ One JSON record per measured point (`results/matched-cost/schema/point.schema.js
 - the components sum to `total` within 1%;
 - every counter is finite and nonnegative;
 - the pins equal the plan's;
-- the record's gates pass.
+- the record's gates pass;
+- the score–cost pairing is legal (5.4);
+- every charged quantity carries a lifecycle level (5.0).
 
 On failure, exit code 5 and no record. A refusal (gate not passed) exits with code 3 and a machine-readable reason, as the S0 contract does.
 
@@ -232,7 +342,7 @@ The controller status is from #105's archived dashboards: the primary `report/ma
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | KP3 | certified | **certified** (A–E) | **blocked**: native S8 evaluation not run | core 78c19ed | NumPy and C++ ≤ 1e-12 (S0 §13) | ready after S0 + P3; pair 128/32 vs 256/64 exists | no best-first engine | tabular H3a after P8; game too small to be informative (only d1 and d2 exist) |
 | KP13 | certified | **certified** | **blocked**: S0 not run | core | ≤ 1e-12 | ready after S0 + P3 | no best-first engine | H3a after P8 (first native game); H3b after S0 |
-| LP3 | certified | A certified, **B failed gate** | blocked (requires E) | core (`leduc`); best-first #79 | depth-first ≤ 1e-12; best-first `LeducNNUE` ≈ 6e-15 values, 4.1e-9 deployed policy; cross-engine parity not yet tested | inactive (neural prerequisite) | **inactive** (S0, G-CHART, G-INF-X, P3, P4) | H3a after P8; H3b inactive |
+| LP3 | certified | A certified, **B failed gate** | blocked (requires E) | core (`leduc`); best-first #79 | depth-first ≤ 1e-12; best-first `LeducNNUE` ≈ 6e-15 values, 4.1e-9 deployed policy; cross-engine parity not yet tested | inactive (neural prerequisite) | **inactive** (S0, G-CHART, G-INF-X, P3, P4); networks exploratory | H3a after P8; H3b inactive |
 | LP13 | certified | **A failed gate** | blocked | extension (separate pin), `negamix_search_ext` | random-weight smoke ≤ 1e-8 only | inactive; the capacity ladder exists but is Phase A only | no best-first engine | H3a after P8 |
 | LD6 | certified | A, B certified; **C failed gate** (ld6-phase-c) | blocked | core (`ld6`) | NumPy path verified; C++ not tested on LD6 checkpoints | inactive; only one #104 width | no best-first engine | H3a after P8 (largest frontier subtrees: max_b/B ≈ 0.7) |
 | Mia | certified (DAG interval) | **A failed gate** (G2 direct above 1 mBB) | blocked | extension `MiaTurn`; turn-DAG search in Python; no S0 route | no NegamixNNUE export (separate `mia_nnue` stack) | inactive | no best-first engine | inactive (a turn-DAG cap design would be new research) |
@@ -245,9 +355,10 @@ A gate checker (P11) evaluates every gate from archived evidence and writes its 
 
 | Gate | Condition | Evidence |
 | --- | --- | --- |
-| **G-PIN** | The core engine paths are byte-identical to 78c19ed, with binary SHA-256, configured-from and up-to-date build evidence (as `engine_pin`). Extension games pin the extension tree (not the version string). The best-first engine runs from a detached checkout of 556fb9a with tree 9e8f477. Engine 0.1.1 is refused. | S0 `engine_pin`, `extension_pin`, plus a new `best_first_pin` |
+| **G-PIN** | The core engine paths are byte-identical to 78c19ed, with binary SHA-256, configured-from and up-to-date build evidence (as `engine_pin`). Extension games pin the extension **tree hash plus binary provenance**. The version string (0.2.0 from P3 on) is recorded but never sufficient. The best-first engine runs from a detached checkout of 556fb9a with tree 9e8f477. Engine 0.1.1 is refused. | S0 `engine_pin`, `extension_pin`, plus a new `best_first_pin` |
 | **G-S0(g)** | #105 reports S0 **Certified** for game g (which requires A–E on both seeds) | controller certificate files |
-| **G-NET(n)** | Checkpoint n is frozen with its SHA-256, and has a controller A–E certificate on both seeds, **or** is declared exploratory, in which case its records are excluded from primary endpoints | controller stage IDs; #104 manifests |
+| **G-NET(n)** | Checkpoint n is frozen with its SHA-256, and has a controller A–E certificate on both seeds, **or** is declared **exploratory**: pinned, parity-checked (G-INF), never described as controller-certified, and labelled as such in every record and plot | controller stage IDs; #104 manifests |
+| **G-LADDER(g)** (H1) | The H1 checkpoints of game g are reachable read-only, their SHA-256 match the plan, they come from one #104 recipe and phase, differ only in widths, and export to the engine's chart exactly (the S0 export and chart identity) | #104 archive; `s0_export` chart identity |
 | **G-INF(n)** | Native C++ inference of n matches the verified NumPy path and the PyTorch full recompute to ≤ 1e-12 at every public state and range probe (including exact zeros and 1e-12) | `test_native_inference`-style export parity |
 | **G-INF-X** (H2) | For each H2 checkpoint, depth-first `NativeNNUE` and best-first `LeducNNUE` agree to ≤ 1e-12 in values and policies on all 96 observations and probes, with identical belief inputs or a documented, tested difference | P4 cross-parity test |
 | **G-CHART** (H2) | `Benchmark('leduc')` and the `nnue_loop` Leduc chart are field-identical | P4 chart test |
@@ -261,9 +372,9 @@ A gate checker (P11) evaluates every gate from archived evidence and writes its 
 
 | Hypothesis | Required gates |
 | --- | --- |
-| H1 on g | G-PIN, **G-S0(g)**, G-NET (both networks, or the second declared exploratory), G-INF (both), G-SCORE, G-WORK, G-NATIVE, G-TIME |
+| H1 on g | G-PIN, **G-S0(g)**, **G-LADDER(g)**, G-NET (both networks, or the second declared exploratory), G-INF (both), G-SCORE, G-WORK, G-NATIVE, G-TIME |
 | H1-BF (LP3 best-first, CVPN vs #76) | G-PIN, G-S0(LP3), G-INF (NNUE side), G-SCORE, G-WORK, G-NATIVE, G-TIME. CVPN is exploratory, not a NegamixNNUE checkpoint. |
-| H2 (LP3) | G-PIN, **G-S0(LP3)**, G-INF and **G-INF-X** for #66 and #76, **G-CHART**, G-SCORE, G-WORK, G-NATIVE, G-TIME |
+| H2 (LP3 only) | G-PIN, **G-S0(LP3)** (engine certification), G-NET-exploratory for #66 and #76, G-INF and **G-INF-X** for both, **G-CHART**, G-SCORE, G-WORK, G-NATIVE, G-TIME. Its neural comparison is exploratory and is never described as controller-certified. |
 | H3a, tabular (exact nested boundary, no network) on g | G-PIN, **G-ORACLE(g)**, G-SCORE, G-WORK, G-TIME. Not neural, so G-S0 does not apply. Performance claims are about certification work only. |
 | H3b, neural, on g | everything in H3a, plus G-S0(g), G-NET, G-INF, G-NATIVE |
 | REF (full depth) | G-PIN, G-SCORE, G-TIME. It runs alongside every active pair. |
@@ -277,11 +388,12 @@ Budgets are fixed by a **separate timing calibration** that is never scored. As 
 | Factor | Levels |
 | --- | --- |
 | Game | KP3, KP13 (first); LP3, LP13, LD6 when gated |
-| Network | small: #104 128/32; baseline: 256/64; large: 512/128 (exists only for LP13); deeper: P9 (if built). All from one recipe (`negamix-equal`), phase E (A for an exploratory LP13 run), the same lane. |
+| Network | the #104 width ladder only: small 128/32; baseline 256/64; large 512/128 (exists only for LP13). All from one recipe (`negamix-equal`), phase E (A for an exploratory LP13 run), the same lane. Deeper architectures are deferred. |
 | Training seed | 0, 42 |
 | Search | S0 defaults: KP d1 (256 / 16 nested iterations), LP3 and LP13 round, LD6 d2 (32 / 4); τ = 1e-2; fixed S4 rule; `forget`; materialized |
 | Deployment | `root` (primary); `resolve` (secondary) |
-| Anchors | REF full depth; depth-limited stored mode (no network); direct policy of each network; the S6 checkpoints (`q3` lineage) as a cross-lineage check |
+| Anchors | REF full depth; depth-limited stored mode (no network); direct policy of each network (F2); snapshot-continuation candidate (acceptance ceiling); the S6 checkpoints (`q3` lineage) as a cross-lineage check |
+| Decomposition | per pair: the inference-only microbenchmark (F3), fixed-context replay both ways (F1, F4), the Shapley split of 5.6 |
 | Size | per game: 3 networks (KP: 2) × 2 seeds × 2 modes × ~12 trajectory rows × 5 repeats, plus anchors |
 
 ### H1-BF: network in best-first (LP3, anchor to #79)
@@ -292,12 +404,13 @@ The SoG-trained NNUE W64 #76 against CVPN #70 in the **same native frontier**. #
 
 | Factor | Levels |
 | --- | --- |
-| Allocation | depth-first `root`; depth-first `resolve`; best-first SoG–PDCFR+ (#79 defaults: c = 1.25, 50:50 mixture, per-iterate CFV handoff) |
-| Network | #66 `E-quantal-log-1024` (equilibrium-trained); #76 `nnue-512` (SoG-trained). Same NegamixNNUE W64 architecture, one native inference implementation (G-INF-X). |
+| Allocation | depth-first `root`; depth-first `resolve`; best-first SoG–PDCFR+ (frozen #79, its defaults: c = 1.25, 50:50 mixture, per-iterate CFV handoff) |
+| Network | #66 `E-quantal-log-1024` (equilibrium-trained); #76 `nnue-512` (SoG-trained). Same NegamixNNUE W64 architecture, one native inference implementation (G-INF-X). Both **exploratory**: pinned and parity-checked, not controller-certified. |
 | Training seed | 0, 42 (both exist for both checkpoints) |
 | Resolver seeds (best-first) | S = {0, 42, 1, …, 6} |
 | Budgets | wall ceilings as above; work ladders; simulations {0, 33, 100, 300, 1,000, 3,000}; outer rounds to 4,096 |
 | Anchors | REF full depth; direct policy; CVPN best-first; simultaneous-RM+ best-first; tabular best-first (#79's tabular control) |
+| Pairing | mixture scores against summed costs over S (primary); per-seed scores against per-seed costs (5.4). Wall ceilings apply per seed. The summed-cost curve is therefore drawn at |S| × the ceiling's realized cost, never at the ceiling. |
 | Size | 3 allocations × 2 networks × 2 seeds × 7 ceilings × (8 resolver seeds for best-first) × 5 repeats. Roughly 1–2 CPU-hours at ≤ 10 s per point, plus exact scoring. |
 
 ### H3: envelope versus ordinary acceptance
@@ -354,8 +467,8 @@ Each prediction states where and why, what supports it and what refutes it. It a
 
 | # | Prediction | Supports | Refutes | Mechanism diagnostic |
 | --- | --- | --- | --- | --- |
-| P1.1 | Per evaluation, on the native path, 128/32 costs less than 256/64 by roughly the dense-MAC ratio (KP3 13,240 vs 44,888 parameters) | inference-only time ratio ≥ 1.5 | ratio ≤ 1.1: dispatch- or accumulator-bound | `inference` ns per `network_evaluations`; `dense_macs`; `accumulator_row_updates` |
-| P1.2 | KP3/KP13 (low rejection in S6; KP13 0.03): the small network dominates end to end at every target, because exact acceptance rarely converts its extra error into corrections | lower wall time to 1 milli in both seeds | 256/64 reaches 1 milli at ≤ the small network's wall time in either seed | `interventions` and `correction` share per network |
+| P1.1 | Per evaluation, on the native path, 128/32 costs less than 256/64 by roughly the dense-MAC ratio (KP3 13,240 vs 44,888 parameters). Measured **only** by the F3 microbenchmark on a shared query stream. | microbenchmark ns ratio ≥ 1.5 | ratio ≤ 1.1: dispatch- or accumulator-bound | `ns_per_forward`; `dense_macs`; `accumulator_row_updates` |
+| P1.2 | KP3/KP13 (low rejection in S6; KP13 0.03): the small network dominates end to end at every target. The 5.6 split attributes the win mainly to the inference-price term, because exact acceptance rarely converts its extra error into corrections. | lower wall time to 1 milli in both seeds, **and** the inference-price term is the largest term of the split | 256/64 reaches 1 milli at ≤ the small network's wall time in either seed; or the small network wins but the split attributes it to correction or evaluation count (then it is reported as such, not as an inference advantage) | the 5.6 split; replay acceptance per network |
 | P1.3 | LP3/LP13 (S6 Leduc rejection 0.57–0.92 across cuts, 0.92 at the round cut) and LD6 (0.23–0.43, but its largest subtree is never accepted): the end-to-end difference between networks is ≤ 1.2× either way, because cost is dominated by exact corrections (nested solves), not inference. Both lose to REF at every target ≤ 10 units. | `correction` share ≥ 60% for both networks, and |log cost ratio| ≤ log 1.2 | the larger network cuts interventions by ≥ 30% and total wall time by ≥ 1.5×: capacity, not inference cost, is the bottleneck, and "small suffices" is refuted for that game | the S8b error sources; intervention rate against network value error at the queried ranges |
 | P1.4 | Memory: the small network lowers peak memory, but in every game the network alone stays ≥ the full-depth strategic table (N3). Depth-limited plus network does not beat full depth in peak memory. | the network-included memory Pareto is dominated by REF | some network arm's peak allocated memory < REF's at a matched target | `network_parameter_bytes` against the full-depth table bytes |
 
@@ -372,6 +485,7 @@ Each prediction states where and why, what supports it and what refutes it. It a
 - **"Depth-first allocation has an advantage on LP3"** is supported only if its frontier dominates best-first at ≥ 2 of the 5 targets **with both networks**.
 - **Refuted** if best-first dominates at all targets with both networks.
 - **Anything else** is reported as conditional on the network's training distribution, which is the expected outcome (P2.1).
+- **Matched cost.** "Matched wall" and "matched work" use the 5.4 pairing: summed costs over S for best-first mixture scores, per-seed costs for per-seed scores. Every H2 verdict is stated for exploratory networks, never as a controller-certified neural comparison.
 
 ### H3: envelope-enabled versus ordinary depth-first
 
@@ -393,6 +507,8 @@ Across KP3 → KP13 and LP3 → LP13, REF is predicted to dominate depth-limited
 | --- | --- | --- |
 | R1 | The network's training distribution matches one allocator (#76 is SoG-trained; #66 equilibrium-trained) | H2 is a 2 × 2 factorial; the interaction is a primary readout |
 | R2 | Two different native NNUE implementations (latent cache per observation against incremental parent deltas) | G-INF-X; per-evaluation microbenchmark of both on identical queries; inference itemized; preferably one shared implementation (P4) |
+| R2b | H1 conflates capacity, direct-policy quality, inference cost and correction cost | the 5.6 decomposition: microbenchmark-only inference claims, fixed-context replay, direct-policy covariate, Shapley split |
+| R2c | Best-first mixture strength paired with single-seed cost | the validator refuses the pairing; mixture scores use summed costs (5.4) |
 | R3 | Python dispatch dominates depth-first neural wall time (S6: provider share 71–97% in KP and Leduc) while best-first runs one bulk C++ call | G-NATIVE blocks performance claims until P3; `dispatch` is itemized in every record |
 | R4 | Hidden setup costs counted on one side only (materialized history counts include setup, S1) | setup split out on both sides; G-WORK audit |
 | R5 | Unit errors (milli-chips against mBB; Mia cash) | `units` in every record; G-SCORE; conversions recorded |
@@ -406,7 +522,8 @@ Across KP3 → KP13 and LP3 → LP13, REF is predicted to dominate depth-limited
 | R13 | Checkpoint lane mismatch: the certified lane against capacity-ladder lanes | G-NET records the controller stage ID; uncertified arms marked exploratory |
 | R14 | Memory measurement differences between engines | one `LD_PRELOAD` counter for both; engine-accounted bytes secondary; RSS never used |
 | R15 | Garden of forking paths in hyperparameters | equal pre-registered grids; tuning/evaluation split by seed; defaults always reported; whole cloud plotted |
-| R16 | Extension version string unchanged (0.1.0) while its tree moved (ce261dc → 392f7bd) | pin by tree hash (G-PIN); see Q4 |
+| R16 | Extension version string unchanged (0.1.0) while its tree moved (ce261dc → 392f7bd) | pin by tree hash plus binary provenance (G-PIN); 0.2.0 at P3 (decided) |
+| R17 | Lifecycle mixing: an L2 profile cost presented as a per-decision cost, or certificates amortized over decisions that never happened | lifecycle level on every charged quantity; certificate events charged in full where they occur; amortization only over realized L3 sequences (5.0, 5.3) |
 
 ## 13. Implementation plan
 
@@ -417,25 +534,31 @@ Effort is in focused engineer-days and excludes compute. Ordering follows the ga
 | P0 | Schema finalization; record writer with validation, atomic write and exit codes 3/5 | – | 0.5 d |
 | P1 | Counter adapters (depth-first `Work` and driver rows; #79 `work` dicts) into section 5.2's units; brute-force audit tests (G-WORK) | P0 | 1.5 d |
 | P2 | `LD_PRELOAD` allocation counter with reset/peak entry points; best-first `memory()` wrapper; tests against `test_streaming_memory` numbers | – | 1.5 d |
-| P3 | **Native evaluator:** `NativeNNUE` as a C++ `RangeEvaluator` in the extension's generated search binding, so no Python runs per seat update; bitwise or ≤ 1e-12 parity with the `Provider` path on KP3/KP13/LP3; new extension version (core pin unchanged) | – | 3–4 d |
+| P3 | **Native evaluator:** `NativeNNUE` as a C++ `RangeEvaluator` in the extension's generated search binding, so no Python runs per seat update; ≤ 1e-12 parity with the NumPy incremental path and PyTorch on KP3/KP13/LP3; extension **0.2.0**, new tree hash recorded; `cpp/` byte-identical to 78c19ed | – | 3–4 d |
 | P4 | #76 checkpoint exporter into the S0 export format; G-CHART and G-INF-X tests (`NativeNNUE` against `LeducNNUE`); `LeducNNUE` accumulator counters, added in a harness-side copy, never on the frozen branch | P3 | 2 d |
 | P5 | Depth-first runner: budgets (wall ceilings, work ladders), `root` / `resolve`, itemized timers, S8b error split | P0–P3 | 2 d |
 | P6 | Best-first runner: drives #79 from a detached read-only checkout at 556fb9a; seed-mixture scoring; schema records | P0–P2, P4 | 2 d |
 | P7 | REF runner (all games, both topologies; Mia backward induction) | P0 | 0.5 d |
 | P8 | **Envelope for native boundary states.** Caps in counterfactual units per boundary type; trunk margins over the prefix best response; nested envelope; guards; exhaustive oracle post-check; F2/F3 and ST1–ST5 ported per game; the S(k) scaling harness (H3-0) | P1 | 6–9 d (research-grade) |
-| P9 | Deeper-network variant: architecture option and controller training with the identical recipe (owned by the controller; certification through #105) | Q1 | 2 d code; training compute separate |
+| P9 | **Deferred (#112).** Deeper-network variant: architecture option and controller training with the identical recipe | – | not scheduled |
 | P10 | Report: three Pareto plots per game (wall, work, memory, with and without the network), matched-target tables with censoring, paired statistics, itemized stacked bars, prediction verdict table | P5–P7 | 2 d |
 | P11 | Gate checker: reads controller certificates and matrices, pins, parity outputs; refuses activation | P0 | 1 d |
 
-The total is about **24–28 engineer-days**. The KP3/KP13 H1 path (P0–P3, P5, P7, P10, P11) is about 12 days. It can be built now and stays inactive until KP S0 is certified.
+The total is about **22–26 engineer-days** without P9. The KP3/KP13 H1 path (P0–P3, P5, P7, P10, P11, plus the 5.6 replay and microbenchmark) is about 13 days. It can be built now and stays inactive until KP S0 is certified.
 
-## 14. Open questions
+## 14. Decisions on the open questions (#112) and remaining questions
 
-1. **Q1, the deeper network.** Should "deeper" mean extra dense layers in NegamixNNUE, trained by the controller with the identical recipe (P9)? Or is the existing width ladder (128/32 → 256/64 → 512/128) the intended H1 contrast? Today no deeper chart-compatible checkpoint exists.
-2. **Q2, H2's networks.** #66 and #76 are not controller-certified (#76's direct policy is 233–347 mBB). Is it acceptable that H2 requires G-S0(LP3) for the engine, and treats both H2 networks as frozen, pinned and parity-checked but exploratory under G-NET?
-3. **Q3, best-first beyond LP3.** H2 exists only on LP3. Is a best-first port to KP13 or LP13 in scope? It would break #79's freeze, so it would have to be a new reference with its own parity.
-4. **Q4, extension versioning.** The extension's tree moved after e7cfc5f (NativeNNUE, streaming, binding), but its version string is still 0.1.0. Should P3's evaluator bump the extension version, with plans pinning the tree?
-5. **Q5, the per-decision budget.** The #105 `decision_budget` PLAN key is still a proposal. Should the harness adopt the same versioned key for its per-decision ceiling, so that records and S0 RESULTs share one budget definition?
-6. **Q6, best-first cost.** For a seed-mixture deployment, should the primary cost be per seed (proposed) or summed over S?
+| # | Question | Decision |
+| --- | --- | --- |
+| Q1 | Deeper network or the width ladder? | H1 uses the existing #104 width ladder and is labelled network **capacity**. Deeper architectures are deferred (P9). |
+| Q2 | Status of H2's networks | #66 and #76 are pinned, parity-checked **exploratory** networks, used after LP3 engine certification (G-S0(LP3)). The neural comparison is never described as controller-certified. The allocation × training-distribution interaction stays. |
+| Q3 | Best-first beyond LP3 | No. #79 stays frozen; H2 is LP3-only. |
+| Q4 | Extension versioning | `cpp-ext` becomes 0.2.0 at its next functional change (P3). Pins are by tree hash plus binary provenance; the version string alone is not sufficient. |
+| Q5 | Per-decision budget | Adopt #105's versioned `decision_budget = {version, move_budget_ns}` as implemented in #108 at 0fa825f. It bounds one L1 call and is distinct from the complete-profile (L2) cost. |
+| Q6 | Best-first cost for a seed mixture | Report both per-seed and summed costs. Mixture exploitability is paired with the summed construction cost (primary); individual-seed scores with individual-seed costs. Never mixture strength with single-seed cost. |
+
+**Remaining.**
+- **R-a.** Where should the KP3/KP13 S0 certificate be read from once it exists? The harness reads #105's archived certificate files by stage ID. Which path and format will the controller publish for S0?
+- **R-b.** Does the certified KP lane use the 256/64 or the 128/32 checkpoint? Until confirmed, H1 treats the uncertified member of the pair as exploratory (G-NET).
 
 Boost Software License 1.0.
