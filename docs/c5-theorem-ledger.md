@@ -126,6 +126,7 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 |---|---|---|
 | F41–F48 | decomposition exactness; joint transaction; omitted assumptions; additive composition; deepening and margins; perfect-information reduction; safe stagnation; closure | search transactions |
 | F49–F51 | range-change bound; VOI bound; allocation | information allocation |
+| F95–F104 | Brown retention parity; pruning divergence; weighted-bound failures; catch-up; stale state; rollback; matched-work loss | predictive regret pruning |
 | F81–F94 | warm starts; transport ledger; BRP; clipping/prediction; portfolio exclusion; deadlines | warm start, transport, pruning |
 | F68–F80 | augmented game; parity; ledger; mixtures; warm starts; schedules; pricing; static relevance | procedural frontier |
 | F52–F67 | RPS+/RPS*; gadgets; gifts; multi-valued frontiers; constraint generation; own portfolio; anytime rules; nested re-solving; audit counterexamples | safe blueprint improvement |
@@ -321,3 +322,24 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | P5 | Portfolio exclusion with drift budget; invalidation list | T, E | Lipschitz prices | temporary | prices | — | stale after witness addition (F93) | S10e |
 | D1 | Deadline fairness ⇒ convergence of the selective controller | T | finite; exact oracles; bounded deadlines | asymptotic | — | — | permanent pruning: RPS* 0.488 (F94) | S10f |
 | D2 | Relevance-driven deadlines without fixed bounds | J | — | — | — | — | drift not bounded a priori | — |
+
+## 13. Negative-regret retention and predictive pruning (round after `2006e42`)
+
+**Corrections to §12.**
+* P2's clipped "deadline 0" applies to storage A and side ledger B, not to Brown's C.
+* DCFR deadline: ⌊log₂(|R|/(2Δ) + 1)⌋.
+
+| # | Result | Label | Assumptions and domain | Guarantee | Oracle | Cost | Counterexample / caveat | Implementation |
+|---|---|---|---|---|---|---|---|---|
+| N1 | [R̃]₊ = Q for retention with reset (any d ≥ 0, ν ≥ 0); floating-point exact | T, E | — | exact | — | none | — | F95 |
+| N2 | the whole #88 / R-PDCFR+ trajectory (prediction, fallback, averages, guard) is identical | T, E | Corollary 1 | exact | — | — | — | F96 |
+| N3 | R̃ ≤ 0 ⇒ Z_{t+1} = 0 under #88; unplayed also needs Σ_{b≠a} Z > 0 | T | #88 recurrence | — | — | — | uniform fallback plays a | F98 |
+| N4 | pruned C diverges exactly at the first positive in-window regret; catch-up reconstructs the history "a absent, D = BR" | T, E | — | — | BR pass | one pass per window | events 2 / 3 / 6 / 11 | F97 |
+| N5 | uniform averaging: CFR rate survives pruning | T | RM+, uniform | O(1/√T) | — | — | — | — |
+| N6 | weighted: Σ w g ≤ w_T Q_T + Σ_windows Σ w [g]₊ (local excess) | T | nondecreasing w | finite | — | — | the excess need not vanish with t⁵ | F99 |
+| N7 | exact weighted ledger with BR completion certifies any pruned run (R-PDCFR+) | T, E | weighted faced sums | finite | BR pass | 2 accumulators per player | unweighted catch-up invalid (F100) | S10d′ |
+| N8 | pruning excess enters inside the normalized ledger with transport | T | — | — | — | — | — | — |
+| N9 | guard evaluable on the pruned traversal; transactional rollback exact | T, E | — | exact | — | fallback re-traversal | — | F103 |
+| N10 | retained regrets and deadlines are versioned history statistics | T, E | — | — | replay | — | range change / continuation replaced (F101–F102) | S10d′ |
+| N11 | pruning gain per work: KP13 −19% to −21% with an identical trajectory; Leduc 200 iterations: none or negative | E | short horizons | — | — | — | F104 | — |
+| N12 | rate for pruned C-PDCFR+ with t⁵ averaging without a budget | J (open) | — | — | — | — | — | — |

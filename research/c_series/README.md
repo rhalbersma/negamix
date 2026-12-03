@@ -85,3 +85,6 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   `docs/c5-strategy-warm-start.md` and `docs/c5-regret-transport.md` (about 10 s).
 * `c5/c5_prune.py`: best-response pruning reproduction, clipping and prediction counterexamples, permanent-pruning
   fairness, and portfolio exclusion. See `docs/c5-strategic-pruning.md` (about 2 min).
+* `c5/c5_pred_prune.py`: Brown's negative-regret retention for CFR+ / PDCFR+ / R-PDCFR+. Covers exact unpruned parity,
+  reactivation events, the P0–P8 pruning matrix, certificates under pruning, transactional rollback, stale state, and
+  F92/F94 (see `docs/c5-predictive-regret-pruning.md`; about 8 min).

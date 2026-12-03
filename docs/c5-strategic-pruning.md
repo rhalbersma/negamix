@@ -1,6 +1,15 @@
 <!-- SPDX-License-Identifier: BSL-1.0 -->
 # Strategic pruning, temporary reductions and the S10 contract (S10, part 3)
 
+> **Follow-up** (`docs/c5-predictive-regret-pruning.md`):
+> * **Clipped-optimizer conclusion qualified.** The "window 0 for clipped optimizers" conclusion applies to clipped
+>   *storage* (mechanism A) and to signed side ledgers (B). Brown's retention with reset (C) reproduces CFR+,
+>   PDCFR+ and R-PDCFR+ **exactly** when unpruned, and admits RBP windows. Its pruned runs are certified by the exact
+>   weighted ledger.
+> * **Erratum, DCFR(β = 0) deadline:** m = ⌊log₂(|R|/(2Δ) + 1)⌋ (verified 18/18), not ⌈·⌉ − 1.
+> * **F92 and F94 are now executed.**
+> * **S10d is superseded by S10d′.**
+
 On #95. Companion notes: `docs/c5-strategy-warm-start.md`, `docs/c5-regret-transport.md`.
 
 **Executable:** `research/c_series/c5/c5_prune.py`, output `c5_prune_out.txt` (about 2 min).
