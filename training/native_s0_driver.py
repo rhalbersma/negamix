@@ -53,6 +53,7 @@ EXTENSION_GAMES = {'lp13'}              # rules in cpp-ext, searched through neg
 CONTRACT = dict(
     on_refusal='exit',            # question 1: 'exit' (no RESULT, nonzero exit) | 'blocked' (RESULT, backend 'none')
     warmup_rows=None,             # question 2: rows before the window; None = one window
+    inference_backend='numpy',    # owner decision: NumPy for certification; 'cpp' (native) for performance runs
     decision_mode='root',         # question 2: 'root' (one invocation serves every decision) | 'resolve' (one per
                                   #   frontier public decision, explicit ranges)
     budget_declared_by='driver configuration',   # question 3
@@ -324,6 +325,35 @@ class IncrementalNNUE:
         return values, policy
 
 
+class NativeIncrementalNNUE(IncrementalNNUE):
+    """The same model evaluated by the extension's native C++ inference (cpp-ext negamix_ext_inference::Nnue,
+    module negamix_ext_cpp.NativeNNUE): incremental accumulators and the dense layers in C++, float64. Valid for
+    performance comparisons of inference; correctness certification uses the NumPy path, against which it is tested."""
+
+    def __init__(self, export):
+        self.meta = json.loads(str(export['meta']))
+        self.w = {k: export[f'w:{k}'] for k in export['weight_names']}
+        self.T, self.A = self.meta['types'], self.meta['actions']
+        self.joint_input, self.independent = self.meta['joint_input'], self.meta['independent_chance']
+        sys.path.insert(0, str(ROOT/'cpp-ext'/'build'))
+        import negamix_ext_cpp
+        self.native = negamix_ext_cpp.NativeNNUE(
+            {k: np.ascontiguousarray(v, dtype=np.float64) for k, v in self.w.items()},
+            export['feature_indices'].astype(np.int64), export['feature_offsets'].astype(np.int64),
+            export['parent'][:, 0].astype(np.int64), export['depth'].astype(np.int64), self.T, self.A,
+            self.joint_input, self.independent)
+        self.acc = self.native.accumulators()
+        self.updates = int(self.native.updates)
+        self.module = str(negamix_ext_cpp.__file__)
+
+    def forward(self, obs, ranges, compat, type_mask, legal):
+        obs = np.asarray(obs, dtype=np.int64)
+        compat = tuple(np.ascontiguousarray(c, dtype=np.float64) for c in compat) if isinstance(compat, tuple) \
+            else np.ascontiguousarray(compat, dtype=np.float64)
+        return self.native.forward(obs, np.ascontiguousarray(ranges, dtype=np.float64), compat,
+                                   np.ascontiguousarray(type_mask, dtype=bool), np.ascontiguousarray(legal, dtype=bool))
+
+
 def multiset_difference(a, b):
     """Elements of sorted a not matched in sorted b (with multiplicity)."""
     out, j = [], 0
@@ -335,6 +365,33 @@ def multiset_difference(a, b):
         else:
             out.append(x)
     return np.asarray(out, dtype=np.int64)
+
+
+def inference_provenance(backend):
+    if backend == 'numpy':
+        return dict(INFERENCE)
+    sys.path.insert(0, str(ROOT/'cpp-ext'/'build'))
+    import negamix_ext_cpp
+    return dict(path='cpp-float64-incremental', native_cpp=True, backend='negamix_ext_cpp.NativeNNUE (C++, float64)',
+                module=str(negamix_ext_cpp.__file__), module_sha256=digest(negamix_ext_cpp.__file__),
+                verified_against="the controller's PyTorch full recompute and the NumPy incremental path",
+                valid_for='native performance comparisons of inference; certification relies on the same exact gates')
+
+
+def cross_parity(a, b, export):
+    """Maximum absolute differences between two inference implementations on the export's probes."""
+    mask, legal = export['type_mask'], export['legal']
+    obs = np.arange(len(mask))
+    compat = ((export['chance_factors_0'], export['chance_factors_1']) if 'chance_factors_0' in export.files
+              else export['chance'])
+    out = dict(accumulator_max_abs=float(np.abs(np.asarray(a.acc) - np.asarray(b.acc)).max()), policy_max_abs=0.,
+               value_max_abs=0.)
+    for r in export['probes']:
+        va, pa = a.forward(obs, r, compat, mask, legal)
+        vb, pb = b.forward(obs, r, compat, mask, legal)
+        out['policy_max_abs'] = max(out['policy_max_abs'], float(np.abs(pa - pb).max()))
+        out['value_max_abs'] = max(out['value_max_abs'], float((np.abs(va - vb)*mask).max()))
+    return out
 
 
 def parity(model, export):
@@ -356,7 +413,7 @@ def parity(model, export):
 
 
 # --------------------------------------------------------------------------------------------- engine network
-def engine_network(export, native, module=None):
+def engine_network(export, native, module=None, backend='numpy'):
     """FrozenNetwork (the engine's S6 evaluator) on this repository's chart for `native`, with the checkpoint's
     weights and IncrementalNNUE as its forward; refuses unless the chart equals the checkpoint's."""
     import torch
@@ -385,7 +442,9 @@ def engine_network(export, native, module=None):
     if native not in EXTENSION_GAMES and (float(game.scale) != meta['scale']
                                           or len(game.features.vocabulary) != int(export['vocabulary'])):
         raise Refusal('chart scale or feature vocabulary differs')
-    model = IncrementalNNUE(export)
+    if backend not in ('numpy', 'cpp'):
+        raise Refusal(f'unknown inference backend {backend}')
+    model = NativeIncrementalNNUE(export) if backend == 'cpp' else IncrementalNNUE(export)
 
     class Network(FrozenNetwork):
         def __init__(self):            # FrozenNetwork's attributes, without its checkpoint loader
@@ -558,8 +617,10 @@ def run(plan_path, result_path):
                             str(path), str(out)], check=True)
             with np.load(out, allow_pickle=False) as data:
                 export = Export({k: data[k] for k in data.files})
-            net, model = engine_network(export, native, ns)
+            net, model = engine_network(export, native, ns, contract['inference_backend'])
             p = parity(model, export)
+            if contract['inference_backend'] == 'cpp':      # the native path against the verified NumPy path too
+                p['cpp_vs_numpy'] = cross_parity(model, IncrementalNNUE(export), export)
             units = max(abs(float(ns.exploit(native, export['test_uniform'])) - float(export['exploit_uniform'])),
                         abs(float(ns.exploit(native, export['test_dirichlet'])) - float(export['exploit_dirichlet'])))
             p['exploit_units_max_abs'] = units
@@ -579,7 +640,7 @@ def run(plan_path, result_path):
                     per_decision='move_ns = longest single invocation of the row',
                     cumulative='cumulative_* keys and cumulative_ns: all work so far'),
         contract=dict(contract, provisional=True, pending='#105 questions 1, 2, 3 and 7'),
-        inference=INFERENCE, engine=engine,
+        inference=inference_provenance(contract['inference_backend']), engine=engine,
         trials=trials, game=plan['game'], native_game=native, configuration=conf, tau=TAU, engine_pin=engine['core'],
         checkpoints=exports, peak_rss_bytes=int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024),
         semantics=dict(

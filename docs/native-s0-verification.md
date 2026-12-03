@@ -416,6 +416,28 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
 - There is no S0 driver route for Mia. #105 stops Mia before A, and an S0 plan for Mia would carry a Mia checkpoint, not a NegamixNNUE chart checkpoint.
 - The interface is ready for that route when the contract defines it.
 
+## 13. Native C++ NNUE inference (`cpp-ext/include/negamix_ext/inference/nnue.hpp`, `negamix_ext_cpp.NativeNNUE`)
+
+**What it is.**
+- A float64 C++ implementation of the NegamixNNUE forward pass with explicit ranges. It is the S0 adapter's NumPy path in native code:
+  - feature-transformer accumulators maintained incrementally along public parent edges;
+  - CReLU layers;
+  - normalized ranges;
+  - joint or factored beliefs;
+  - masked softmax.
+- The belief head is not held: with explicit ranges it is never read.
+- The driver selects it with `contract.inference_backend = 'cpp'`. The default stays `numpy`, per the owner's decision. RESULT `inference` then records the backend, the module and its sha256. Its parity block also carries `cpp_vs_numpy`.
+
+**What it is valid for.**
+- Native performance comparisons of the inference step only.
+- Certification is unchanged: the same exact gates, and the NumPy path remains the verified reference.
+- No timing is claimed here.
+
+**Tests** (`training/test_native_inference.py`, 19 s):
+- **Numerical parity.** For Kuhn, Kuhn13 and Leduc checkpoints, native accumulators, values and policies agree with the NumPy incremental path and with the PyTorch full recompute, at every public state and range probe, to 1e-12.
+- **Bookkeeping.** Feature-update counts and parameter bytes (without the belief head) match.
+- **Driver run.** A Kuhn driver run with the C++ backend records it in RESULT.
+
 ## Transport parity is not convergence
 
 - **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
@@ -460,7 +482,7 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 | # | Dependency | Needed for | Status |
 | --- | --- | --- | --- |
 | 1 | **Per-public-decision search invocation:** a search rooted at any public decision with explicit entry ranges | per-decision budgets applied to every decision actually played | implemented and verified (section 10); in the driver behind `decision_mode` (integration-dependent: question 2); depth-limited windows inside an invocation: S7d prototype only |
-| 2 | **Native C++ NNUE inference** with incremental accumulators | native performance comparisons (`move_ns`, `nnue_evaluations` cost); not needed for correctness | not started (NumPy path verified) |
+| 2 | **Native C++ NNUE inference** with incremental accumulators | native performance comparisons (`move_ns`, `nnue_evaluations` cost); not needed for correctness | implemented and verified (section 13; parity ≤ 1e-12 against NumPy and PyTorch); selectable in the driver; no performance claim |
 | 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget; the current values are fixed configuration | not started |
 | 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | not started |
 | 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |

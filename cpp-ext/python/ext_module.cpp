@@ -18,6 +18,7 @@
 #include <negamix/search/diagnostics.hpp>
 #include <negamix_ext/games/leduc_ranks.hpp>
 #include <negamix_ext/games/mia_turn.hpp>
+#include <negamix_ext/inference/nnue.hpp>
 
 namespace py = pybind11;
 using namespace negamix;
@@ -169,6 +170,85 @@ private:
     AnyEngine engine_;
 };
 
+using Bool = py::array_t<bool, py::array::c_style | py::array::forcecast>;
+using Index = py::array_t<std::int64_t, py::array::c_style | py::array::forcecast>;
+using Doubles = py::array_t<double, py::array::c_style | py::array::forcecast>;
+
+std::vector<double> flat(const py::dict& w, const char* key) {
+    const auto a = w[key].cast<Doubles>();
+    return std::vector<double>(a.data(), a.data() + a.size());
+}
+
+ext::inference::Dense dense(const py::dict& w, const std::string& name) {
+    const auto a = w[(name + ".weight").c_str()].cast<Doubles>();
+    if (a.ndim() != 2) throw std::invalid_argument(name + ".weight must be 2-d");
+    return {static_cast<std::size_t>(a.shape(0)), static_cast<std::size_t>(a.shape(1)),
+            std::vector<double>(a.data(), a.data() + a.size()), flat(w, (name + ".bias").c_str())};
+}
+
+class NativeNNUE {
+public:
+    NativeNNUE(const py::dict& w, const Index& indices, const Index& offsets, const Index& parent, const Index& depth,
+               int types, int actions, bool joint_input, bool independent) {
+        const auto t = w["transform.weight"].cast<Doubles>();
+        nnue_ = std::make_unique<ext::inference::Nnue>(
+            static_cast<std::size_t>(t.shape(0)), static_cast<std::size_t>(t.shape(1)), flat(w, "transform.weight"),
+            flat(w, "transform_bias"), dense(w, "shared"), dense(w, "strategic"), dense(w, "value"), dense(w, "policy"),
+            types, actions, joint_input, independent, std::span(indices.data(), indices.size()),
+            std::span(offsets.data(), offsets.size()), std::span(parent.data(), parent.size()),
+            std::span(depth.data(), depth.size()));
+        types_ = types;
+        actions_ = actions;
+        states_ = parent.size();
+        acc_ = static_cast<std::size_t>(t.shape(1));
+    }
+    Doubles accumulators() const {
+        Doubles out({static_cast<py::ssize_t>(states_), py::ssize_t{2}, static_cast<py::ssize_t>(acc_)});
+        std::copy(nnue_->accumulators().begin(), nnue_->accumulators().end(), out.mutable_data());
+        return out;
+    }
+    // obs [n]; ranges [n, 2, T]; compat [n, T, T] or (c0 [n, T], c1 [n, T]); type_mask [n, 2, T]; legal [n, A]
+    py::tuple forward(const Index& obs, const Doubles& ranges, const py::object& compat, const Bool& mask,
+                      const Bool& legal) {
+        const auto n = static_cast<std::size_t>(obs.size());
+        const auto T = static_cast<std::size_t>(types_), A = static_cast<std::size_t>(actions_);
+        if (static_cast<std::size_t>(ranges.size()) != n * 2 * T || static_cast<std::size_t>(mask.size()) != n * 2 * T ||
+            static_cast<std::size_t>(legal.size()) != n * A)
+            throw std::invalid_argument("forward shapes");
+        Doubles joint, c0, c1;
+        const bool factored = py::isinstance<py::tuple>(compat);
+        if (factored) {
+            const auto t = compat.cast<py::tuple>();
+            c0 = t[0].cast<Doubles>();
+            c1 = t[1].cast<Doubles>();
+        } else {
+            joint = compat.cast<Doubles>();
+        }
+        Doubles values({static_cast<py::ssize_t>(n), py::ssize_t{2}, static_cast<py::ssize_t>(T)});
+        Doubles policy({static_cast<py::ssize_t>(n), py::ssize_t{2}, static_cast<py::ssize_t>(T), static_cast<py::ssize_t>(A)});
+        std::vector<std::uint8_t> m(mask.size()), l(legal.size());
+        std::copy(mask.data(), mask.data() + mask.size(), m.begin());
+        std::copy(legal.data(), legal.data() + legal.size(), l.begin());
+        {
+            py::gil_scoped_release release;
+            for (std::size_t k = 0; k < n; ++k)
+                nnue_->forward(static_cast<std::size_t>(obs.data()[k]), ranges.data() + k * 2 * T,
+                               factored ? nullptr : joint.data() + k * T * T, factored ? c0.data() + k * T : nullptr,
+                               factored ? c1.data() + k * T : nullptr, m.data() + k * 2 * T, l.data() + k * A,
+                               values.mutable_data() + k * 2 * T, policy.mutable_data() + k * 2 * T * A);
+        }
+        return py::make_tuple(values, policy);
+    }
+    std::uint64_t updates() const { return nnue_->updates(); }
+    std::size_t parameter_bytes() const { return nnue_->parameter_bytes(); }
+    std::size_t workspace_bytes() const { return nnue_->workspace_bytes(); }
+
+private:
+    std::unique_ptr<ext::inference::Nnue> nnue_;
+    int types_ = 0, actions_ = 0;
+    std::size_t states_ = 0, acc_ = 0;
+};
+
 }  // namespace
 
 PYBIND11_MODULE(negamix_ext_cpp, m) {
@@ -195,5 +275,15 @@ PYBIND11_MODULE(negamix_ext_cpp, m) {
                         "mia-turn");
         },
         py::arg("previous"), py::arg("throws"), py::arg("continuation"), py::arg("topology") = "materialized");
+    py::class_<NativeNNUE>(m, "NativeNNUE")
+        .def(py::init<const py::dict&, const Index&, const Index&, const Index&, const Index&, int, int, bool, bool>(),
+             py::arg("weights"), py::arg("indices"), py::arg("offsets"), py::arg("parent"), py::arg("depth"),
+             py::arg("types"), py::arg("actions"), py::arg("joint_input"), py::arg("independent"))
+        .def("accumulators", &NativeNNUE::accumulators)
+        .def("forward", &NativeNNUE::forward, py::arg("obs"), py::arg("ranges"), py::arg("compat"), py::arg("type_mask"),
+             py::arg("legal"))
+        .def_property_readonly("updates", &NativeNNUE::updates)
+        .def_property_readonly("parameter_bytes", &NativeNNUE::parameter_bytes)
+        .def_property_readonly("workspace_bytes", &NativeNNUE::workspace_bytes);
     m.attr("games") = py::make_tuple("lp13", "lp3-ranks", "leduc", "mia_turn(previous, throws, continuation)");
 }
