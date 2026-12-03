@@ -1,0 +1,6 @@
+(1) weight-change bound: max violation 0.0e+00 (<= 0)
+(2) reveal bound 0 <= VOI <= (span/2) m E||b_o-b|| <= U m sqrt(2I): max violation 1.7e-16; tightness VOI / U m sqrt(2I): median 0.105, max 0.756
+E1: full reveal of 8 equiprobable states (I = 2.08 nats), state-independent values: VOI = 0.0e+00
+E2: knife-edge prior (rival indifferent), tiny reveal: I=8.2e-02: VOI=4.0e-01 (VOI/I=5); I=8.0e-04: VOI=4.0e-02 (VOI/I=50); I=8.0e-06: VOI=4.0e-03 (VOI/I=500); I=8.0e-08: VOI=4.0e-04 (VOI/I=5000)
+E3: rare reveal (prob 0.01), span 200: I = 0.007 nats, VOI = 1.00 (bound 11.82)
+E4: 64 chance outcomes, certify residual <= 5% of initial: priority sensitivity*gap/cost expands 17 outcomes at cost 162; uniform deepening of all outcomes costs 717

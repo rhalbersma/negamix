@@ -1,0 +1,24 @@
+P. Best-response pruning (BRP) on exact full-depth games: work = terminal histories touched (partial pruning included in every variant) + BR catch-up work
+   KP13 cfr : no prune: work to NC<=0.003 326652, final NC 2.60e-03 at work 375324 | BRP: work to NC<=0.003 262817, final NC 2.60e-03 at work 297706, windows 1705 (median 3)
+   KP13 rm+ : no prune: work to NC<=0.003 249276, final NC 1.80e-03 at work 413364 | BRP: work to NC<=0.003 211917, final NC 1.80e-03 at work 332706, windows 1763 (median 3)
+   KP13 cfr+: no prune: work to NC<=0.003 35652, final NC 3.03e-05 at work 413364 | BRP: work to NC<=0.003 35074, final NC 3.03e-05 at work 332706, windows 1763 (median 3)
+   Leduc cfr : no prune: work to NC<=0.03 None, final NC 7.10e-02 at work 1116952 | BRP: work to NC<=0.03 None, final NC 7.14e-02 at work 1194500, windows 13724 (median 1)
+   Leduc rm+ : no prune: work to NC<=0.03 None, final NC 4.61e-02 at work 1833810 | BRP: work to NC<=0.03 None, final NC 4.57e-02 at work 1758960, windows 12294 (median 1)
+   Leduc cfr+: no prune: work to NC<=0.03 553890, final NC 4.56e-03 at work 1833810 | BRP: work to NC<=0.03 556060, final NC 1.28e-02 at work 1758960, windows 12294 (median 1)
+
+C. Compatibility counterexamples
+   (a) CFR+ clipping: instantaneous regrets -10 x 20 then +1 -> clipped Q = 1 > 0 at step 20 (action played again) while the signed sum is -199: the RBP window from Q is 0, and a window from the signed sum (|-199|/1 = 199 steps) would withhold an action CFR+ plays.
+   (b) prediction with SIGNED regrets (Brown 2015 RBP-style CFR+ variant + #88 prediction): R_(t-1) = -10, r_t = 9 -> R_t = -0.95 < 0 but Z_(t+1) = d R_t + r_t = 8.05 > 0: an action with negative cumulative regret is played; the RBP window must be shortened by the prediction (deadline below).
+   (c) negative result for the hypothesized clipped-regret failure: with the #88 recurrence, Q_t = 0 implies r_t <= 0 and hence Z_(t+1) = [d*0 + r_t]_+ = 0. KP13, 200 PDCFR+ iterations: 0 of 6944 entries with Q = 0 had Z > 0. The clipped failure is (a): Q can turn positive on the very next instantaneous regret, so every window is 0.
+   (d) DCFR(beta = 0): R_- <- R_-/2 + r, |r| <= Delta  =>  sign stays negative for at most k < log2(|R| / (2 Delta)) + 1 iterations (logarithmic windows); DCFR(beta > 0) and vanilla CFR give linear windows.
+
+S. Fairness: pruning without reactivation
+   KP13, BRP with reactivation                           : NC after 400 = 2.60e-03
+   KP13, BRP-condition actions pruned forever after t=20 : NC after 400 = 2.60e-03
+   RPS*, negative-regret actions at t=5 pruned forever (no BR condition, no deadline): NC after 400 = 4.88e-01 (masked 1 actions) vs unpruned 1.82e-03
+   KP13, negative-regret actions at t=20 pruned forever (no BR condition, no deadline): NC after 400 = 2.60e-03 (masked 43 actions) vs unpruned 2.60e-03
+
+Q. Portfolio pruning (RPS* matrix): searcher plans = rows, rival witnesses = columns
+   witnesses {R}: restricted value 1.000; row prices vs rival mixture: R -0.500, P +0.000, S -1.000 -> S excluded (price < 0)
+   after adding witness P: value 0.500; prices R -0.500, P +0.000, S +0.167 -> the exclusion certificate for S is stale (price now positive)
+   full game equilibrium row mixture [0.143 0.429 0.429]: S is essential (weight 0.429) although it is in no pure best response to the rival's first witness

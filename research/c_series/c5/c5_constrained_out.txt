@@ -1,0 +1,72 @@
+== W4(a): one shared parameter, deterrence threshold a/(1+a)
+  W4(a=2): exact capacity-limited optimum theta = (0.67,), dNC = 0.1005
+    S_str >= dNC on all 401 grid points: True; max gap 0.000
+    S_pd  >= dNC: True; max gap 0.000
+    constrained by S_pd, eps = min + 1e-3: theta = (0.66,)  dNC = 0.1013
+    fixed uniform              theta = (0.62,)  dNC = 0.1125  S_str = 0.1125
+    fixed on-policy reach      theta = (0.5,)  dNC = 0.1500  S_str = 0.1500
+    fixed rival-agnostic       theta = (0.56,)  dNC = 0.1313  S_str = 0.1313
+    fixed cap-filtered         theta = (0.75,)  dNC = 0.1500  S_str = 0.1500
+    fixed span x cap-filtered  theta = (0.8,)  dNC = 0.1800  S_str = 0.1800
+    constrained eps=0.102: theta = (0.66,)  dNC = 0.1013  L_mass = 0.5654 | dual ascent: theta = (0.66,), lambda = 1.11, dNC = 0.1028, S = 0.1028
+    constrained eps=0.151: theta = (0.56,)  dNC = 0.1313  L_mass = 0.5483 | dual ascent: theta = (0.56,), lambda = 0.00, dNC = 0.1313, S = 0.1313
+  W4(a=3): exact capacity-limited optimum theta = (0.75,), dNC = 0.1500
+    S_str >= dNC on all 401 grid points: True; max gap 0.000
+    S_pd  >= dNC: True; max gap 0.000
+    constrained by S_pd, eps = min + 1e-3: theta = (0.75,)  dNC = 0.1500
+    fixed uniform              theta = (0.62,)  dNC = 0.2250  S_str = 0.2250
+    fixed on-policy reach      theta = (0.5,)  dNC = 0.3000  S_str = 0.3000
+    fixed rival-agnostic       theta = (0.56,)  dNC = 0.2625  S_str = 0.2625
+    fixed cap-filtered         theta = (0.75,)  dNC = 0.1500  S_str = 0.1500
+    fixed span x cap-filtered  theta = (0.83,)  dNC = 0.1995  S_str = 0.1995
+    constrained eps=0.151: theta = (0.75,)  dNC = 0.1500  L_mass = 0.6147 | dual ascent: theta = (0.75,), lambda = 1.32, dNC = 0.1515, S = 0.1515
+    constrained eps=0.200: theta = (0.67,)  dNC = 0.1995  L_mass = 0.5673 | dual ascent: theta = (0.67,), lambda = 0.62, dNC = 0.2010, S = 0.2010
+  W4(a=4): exact capacity-limited optimum theta = (0.8,), dNC = 0.1800
+    S_str >= dNC on all 401 grid points: True; max gap 0.000
+    S_pd  >= dNC: True; max gap 0.000
+    constrained by S_pd, eps = min + 1e-3: theta = (0.8,)  dNC = 0.1800
+    fixed uniform              theta = (0.62,)  dNC = 0.3375  S_str = 0.3375
+    fixed on-policy reach      theta = (0.5,)  dNC = 0.4500  S_str = 0.4500
+    fixed rival-agnostic       theta = (0.56,)  dNC = 0.3938  S_str = 0.3938
+    fixed cap-filtered         theta = (0.75,)  dNC = 0.2250  S_str = 0.2250
+    fixed span x cap-filtered  theta = (0.86,)  dNC = 0.2145  S_str = 0.2145
+    constrained eps=0.181: theta = (0.8,)  dNC = 0.1800  L_mass = 0.6637 | dual ascent: theta = (0.8,), lambda = 1.31, dNC = 0.1800, S = 0.1800
+    constrained eps=0.230: theta = (0.74,)  dNC = 0.2295  L_mass = 0.6107 | dual ascent: theta = (0.74,), lambda = 0.84, dNC = 0.2295, S = 0.2295
+  W4(a=6): exact capacity-limited optimum theta = (0.86,), dNC = 0.2145
+    S_str >= dNC on all 401 grid points: True; max gap 0.000
+    S_pd  >= dNC: True; max gap 0.000
+    constrained by S_pd, eps = min + 1e-3: theta = (0.86,)  dNC = 0.2145
+    fixed uniform              theta = (0.62,)  dNC = 0.5625  S_str = 0.5625
+    fixed on-policy reach      theta = (0.5,)  dNC = 0.7500  S_str = 0.7500
+    fixed rival-agnostic       theta = (0.56,)  dNC = 0.6563  S_str = 0.6563
+    fixed cap-filtered         theta = (0.75,)  dNC = 0.3750  S_str = 0.3750
+    fixed span x cap-filtered  theta = (0.89,)  dNC = 0.2340  S_str = 0.2340
+    constrained eps=0.216: theta = (0.86,)  dNC = 0.2145  L_mass = 0.7511 | dual ascent: theta = (0.85,), lambda = 1.46, dNC = 0.2175, S = 0.2175
+    constrained eps=0.265: theta = (0.83,)  dNC = 0.2625  L_mass = 0.6966 | dual ascent: theta = (0.82,), lambda = 0.96, dNC = 0.2663, S = 0.2663
+== W5: two shared parameters, nested entry K1 > K2, competing constraint E on p0, mixing rows A, C
+  W5 (ranges r1): exact capacity-limited optimum theta = (0.6, 0.5), dNC = 0.0500
+    S_str >= dNC on all 2601 grid points: True; max gap 0.525
+    S_pd  >= dNC: True; max gap 0.000
+    constrained by S_pd, eps = min + 1e-3: theta = (0.6, 0.5)  dNC = 0.0500
+    fixed uniform              theta = (0.5, 0.74)  dNC = 0.2075  S_str = 0.4700
+    fixed on-policy reach      theta = (0.5, 0.5)  dNC = 0.0875  S_str = 0.3500
+    fixed rival-agnostic       theta = (0.64, 0.5)  dNC = 0.0700  S_str = 0.2240
+    fixed cap-filtered         theta = (0.64, 0.5)  dNC = 0.0700  S_str = 0.2240
+    fixed span x cap-filtered  theta = (0.7, 0.5)  dNC = 0.1150  S_str = 0.1850
+    constrained eps=0.168: theta = (0.74, 0.5)  dNC = 0.1530  L_mass = 0.6868 | dual ascent: theta = (0.72, 0.5), lambda = 0.83, dNC = 0.1340, S = 0.1760
+    constrained eps=0.217: theta = (0.66, 0.5)  dNC = 0.0800  L_mass = 0.6673 | dual ascent: theta = (0.66, 0.5), lambda = 0.05, dNC = 0.0800, S = 0.2060
+== W5 with changed ranges (chance shifts toward K and E) and changed a1: warm-started dual vs fresh
+  W5 (ranges r2): exact capacity-limited optimum theta = (0.5, 0.5), dNC = 0.0000
+    S_str >= dNC on all 2601 grid points: True; max gap 0.900
+    S_pd  >= dNC: True; max gap 0.000
+    constrained by S_pd, eps = min + 1e-3: theta = (0.5, 0.5)  dNC = 0.0000
+    fixed uniform              theta = (0.5, 0.74)  dNC = 0.0720  S_str = 0.5220
+    fixed on-policy reach      theta = (0.5, 0.5)  dNC = 0.0000  S_str = 0.4500
+    fixed rival-agnostic       theta = (0.62, 0.5)  dNC = 0.0360  S_str = 0.2700
+    fixed cap-filtered         theta = (0.62, 0.5)  dNC = 0.0360  S_str = 0.2700
+    fixed span x cap-filtered  theta = (0.68, 0.5)  dNC = 0.0640  S_str = 0.1900
+    constrained eps=0.146: theta = (0.74, 0.5)  dNC = 0.1270  L_mass = 0.6999 | dual ascent: theta = (0.74, 0.5), lambda = 0.67, dNC = 0.1270, S = 0.1450
+    constrained eps=0.195: theta = (0.68, 0.5)  dNC = 0.0640  L_mass = 0.6768 | dual ascent: theta = (0.68, 0.5), lambda = 0.20, dNC = 0.0640, S = 0.1900
+    r1 constrained fit (0.68, 0.5) reused under r2: dNC = 0.0640, S_str = 0.1900 (eps2 = 0.1650)
+    15 dual steps under r2: warm (lambda0 = 0.46) -> dNC 0.1060, S 0.1600; cold -> dNC 0.0850, S 0.1750
+    W5 active set at the r1 optimum (rows with positive coefficient for the maximizing rival plan): {'A': 0.5, 'B1': np.float64(1.4), 'C': 0.5}

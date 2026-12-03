@@ -1,0 +1,16 @@
+A1/A2: CReLU unit saturated on heavy rows, linear on a tiny row of mass M; tiny target 0.1 vs 0.9; K = 400 steps
+   M        | Adam |d theta|  Adam max d policy (deploy)  | SGD |d theta|  SGD max d policy
+      1e-02 |    1.055e+00                 4.254e-01  |    9.892e-01     4.576e-01
+      1e-04 |    6.943e-01                 3.192e-01  |    3.351e-02     1.796e-02
+      1e-06 |    6.571e-01                 2.875e-01  |    3.388e-04     1.817e-04
+      1e-08 |    3.129e-01                 1.641e-01  |    3.388e-06     1.817e-06
+      1e-10 |    6.477e-03                 3.443e-03  |    3.388e-08     1.817e-08
+A3: |d theta_K| actual 5.930e-02; first-order tangent 5.991e-02; a-posteriori recursion bound 1.004e+64; a-priori (1/eps) bound inf
+A4: global-norm clipping, max |clip(g)-clip(h)| / |g-h| over 1e4 pairs = 0.9988 (<= 1)
+A5: double well, Adam lr 1e-3, targets 0.5 +- 1e-6, |d theta_K|: K=10: 1.8e-02, K=50: 1.2e-01, K=100: 2.7e-01, K=200: 6.0e-01, K=400: 1.2e+00, K=800: 1.9e+00, K=1600: 2.0e+00
+A5: double well, SGD lr 1e-2, targets 0.5 +- 1e-6, |d theta_K|: K=10: 2.4e-08, K=50: 3.1e-07, K=100: 2.5e-06, K=200: 1.3e-04, K=400: 3.2e-01, K=800: 2.0e+00, K=1600: 2.0e+00
+A6: shared trunk, policy + value heads; policy target of the tiny row (mass 1e-8) flipped; K = 300
+   policy weighting uniform Adam: heavy rows max |d value| 3.33e-02, max |d policy| 1.69e-01
+   policy weighting uniform SGD : heavy rows max |d value| 7.20e-01, max |d policy| 1.94e-01
+   policy weighting mass    Adam: heavy rows max |d value| 4.57e-10, max |d policy| 2.02e-09
+   policy weighting mass    SGD : heavy rows max |d value| 6.38e-09, max |d policy| 2.13e-09

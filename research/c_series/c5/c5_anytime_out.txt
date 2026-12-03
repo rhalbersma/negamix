@@ -1,0 +1,33 @@
+Exact capacity-limited floors (tied class): r1 -> (np.float64(0.05287499999999998), (np.float64(0.59), np.float64(0.49))) ; r2 -> (np.float64(0.00539980000000001), (np.float64(0.51), np.float64(0.49)))
+2b. Effect of scaling weights on 20-step updates (|delta theta_0| under dual weight lam; |delta b| under L-row scale s)
+   Adam           lam=0: 0.275  lam=1: 0.392  lam=10: 0.404  lam=100: 0.406   |   s=1: 3.17e-01  s=0.001: 2.15e-03  s=1e-06: 2.16e-06
+   SGD            lam=0: 0.130  lam=1: 0.536  lam=10: 1.279  lam=100: 2.733   |   s=1: 2.83e-07  s=0.001: 2.83e-10  s=1e-06: 2.83e-13
+   Adam eps=1e-3  lam=0: 0.273  lam=1: 0.390  lam=10: 0.404  lam=100: 0.406   |   s=1: 2.17e-05  s=0.001: 2.17e-08  s=1e-06: 2.17e-11
+2c. Controllers x optimizers (gate S_pd). Phases: r1 eps .10 | r2 (moved teacher/ranges) eps .02 | r1 eps .03 (below floor) | r1 eps .10
+    per phase end: exact dNC of the accepted network (its S_pd <= eps unless flagged); acc/rej/evals/stall; L_sup at end
+   Adam                      accept-all  dNC: 0.060 | 0.054* | 0.060* | 0.060   acc 60 rej  0 evals 128 stall  0 flagged 0 L_end 0.627
+   Adam                      reject      dNC: 0.060 | 0.009 | 0.090* | 0.060   acc 30 rej 30 evals 181 stall 20 flagged 3 L_end 0.627
+   Adam                      reject+shrink dNC: 0.060 | 0.019 | 0.077* | 0.060   acc 32 rej 28 evals 192 stall 12 flagged 3 L_end 0.627
+   Adam                      interp      dNC: 0.060 | 0.020 | 0.074* | 0.060   acc 32 rej 28 evals 294 stall 18 flagged 3 L_end 0.627
+   Adam                      primal-dual dNC: 0.060 | 0.002 | 0.077* | 0.060   acc 33 rej 27 evals 208 stall 10 flagged 3 L_end 0.627
+   Adam                      auglag      dNC: 0.060 | 0.002 | 0.077* | 0.060   acc 33 rej 27 evals 208 stall 10 flagged 3 L_end 0.627
+   SGD                       reject+shrink dNC: 0.060 | 0.016 | 0.088* | 0.060   acc 31 rej 29 evals 186 stall 15 flagged 3 L_end 0.627
+   SGD                       primal-dual dNC: 0.060 | 0.018 | 0.077* | 0.060   acc 31 rej 29 evals 161 stall 16 flagged 3 L_end 0.627
+   SGD                       auglag      dNC: 0.060 | 0.018 | 0.077* | 0.060   acc 31 rej 29 evals 161 stall 16 flagged 3 L_end 0.627
+   Adam eps=1e-3             reject+shrink dNC: 0.060 | 0.017 | 0.082* | 0.060   acc 32 rej 28 evals 151 stall 11 flagged 3 L_end 0.627
+   Adam eps=1e-3             primal-dual dNC: 0.060 | 0.003 | 0.077* | 0.069   acc 31 rej 29 evals 164 stall 10 flagged 3 L_end 0.627
+   Adam eps=1e-3             auglag      dNC: 0.060 | 0.003 | 0.077* | 0.070   acc 31 rej 29 evals 164 stall 10 flagged 3 L_end 0.627
+   Adam frozen-v             reject+shrink dNC: 0.060 | 0.019 | 0.077* | 0.060   acc 32 rej 28 evals 192 stall 12 flagged 3 L_end 0.627
+   Adam frozen-v             primal-dual dNC: 0.060 | 0.002 | 0.077* | 0.060   acc 33 rej 27 evals 208 stall 10 flagged 3 L_end 0.627
+   Adam frozen-v             auglag      dNC: 0.060 | 0.002 | 0.077* | 0.060   acc 33 rej 27 evals 208 stall 10 flagged 3 L_end 0.627
+   Adam split states         reject+shrink dNC: 0.060 | 0.019 | 0.077* | 0.060   acc 32 rej 28 evals 192 stall 12 flagged 3 L_end 0.627
+   Adam split states         primal-dual dNC: 0.060 | 0.002 | 0.077* | 0.060   acc 33 rej 27 evals 208 stall 10 flagged 3 L_end 0.627
+   Adam split states         auglag      dNC: 0.060 | 0.002 | 0.077* | 0.060   acc 33 rej 27 evals 208 stall 10 flagged 3 L_end 0.627
+   Adam + update projection  reject+shrink dNC: 0.060 | 0.019 | 0.077* | 0.060   acc 32 rej 28 evals 192 stall 12 flagged 3 L_end 0.627
+   Adam + update projection  primal-dual dNC: 0.060 | 0.020 | 0.054* | 0.060   acc 33 rej 27 evals 190 stall 13 flagged 3 L_end 0.627
+   Adam + update projection  auglag      dNC: 0.060 | 0.020 | 0.054* | 0.060   acc 33 rej 27 evals 190 stall 13 flagged 3 L_end 0.627
+    (* = accepted network violates the phase budget: infeasible budget detected and previous network retained)
+2c. Gate choice (Adam, primal-dual): S_str vs S_pd vs exact dNC
+   gate str  : dNC 0.134 | 0.080 | 0.134 | 0.134   acc 0 rej 60 evals 160
+   gate pd   : dNC 0.060 | 0.002 | 0.077 | 0.060   acc 33 rej 27 evals 208
+   gate exact: dNC 0.060 | 0.002 | 0.077 | 0.060   acc 33 rej 27 evals 208

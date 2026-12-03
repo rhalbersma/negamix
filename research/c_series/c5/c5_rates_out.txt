@@ -1,0 +1,7 @@
+(a) R-PDCFR+ with Played insertions every 17 rounds, D_s = 0.5 s^-kappa; NC * sqrt(T):
+   kappa=none:  T=500: NC 7.31e-10, NC*sqrtT 1.63e-08 | T=2000: NC 1.79e-13, NC*sqrtT 8.02e-12 | T=8000: NC 5.55e-16, NC*sqrtT 4.97e-14
+   kappa=0.0:  T=500: NC 1.53e-02, NC*sqrtT 3.42e-01 | T=2000: NC 6.59e-03, NC*sqrtT 2.95e-01 | T=8000: NC 4.04e-03, NC*sqrtT 3.61e-01
+   kappa=0.25:  T=500: NC 1.00e-03, NC*sqrtT 2.24e-02 | T=2000: NC 2.27e-04, NC*sqrtT 1.01e-02 | T=8000: NC 1.52e-04, NC*sqrtT 1.36e-02
+   kappa=0.5:  T=500: NC 1.33e-04, NC*sqrtT 2.97e-03 | T=2000: NC 2.50e-05, NC*sqrtT 1.12e-03 | T=8000: NC 1.17e-05, NC*sqrtT 1.05e-03
+   kappa=1.0:  T=500: NC 4.29e-06, NC*sqrtT 9.60e-05 | T=2000: NC 3.64e-07, NC*sqrtT 1.63e-05 | T=8000: NC 1.34e-07, NC*sqrtT 1.20e-05
+(b) carried zero-prediction state, 1000 cases: uncharged inequality violated 346 times; charged inequality violated 0 times

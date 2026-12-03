@@ -1,0 +1,13 @@
+1. trunk pass over exact region interfaces = full-game NashConv: max |diff| over 300 random games/profiles = 4.4e-16
+2. joint-improvement instance (trial 239): NC teacher 0.561, prefix only 0.648, continuation only 0.756, joint 0.497
+   prefix only        certified dNC <= +0.087   exact +0.086   decision nodes traversed 3 of 15
+   continuation only  certified dNC <= +0.195   exact +0.195   decision nodes traversed 7 of 15
+   joint              certified dNC <= -0.063   exact -0.065   decision nodes traversed 7 of 15
+   joint transaction accepted at budget dNC <= 0: True; intermediate states never deployed
+3. omitted assumptions: (a) envelope reused after an internal change underestimates in 554/2000; (d) stale interface value at old entry weights underestimates in 986/2000
+4. nested excess: max excess / (entry mass x (d_K1 + d_K2)) = 1.000 (<= 1: additive over levels, no amplification)
+5. certified NC bound of a fixed deployed profile as depth grows: depth0 1.821 >= depth1 1.504 >= depth2 0.561 (= exact 0.561)
+   unbalanced: leaving K2_U at a trivial cap costs +0.584, K2_D +0.884
+   R-side margins of K2_U/K2_D (per unit mass looseness absorbed at zero cost), 400 random instances: zero in 48% of regions, positive in 52% (median positive 0.33)
+   -> a reduced region with looseness <= its margin needs no re-search; looseness > margin is the re-search trigger
+6. perfect information: interval certificate [L,U] of alpha-beta's policies with trivial [-1,1] at pruned nodes: max |L - minimax|, |U - minimax| = 0.0e+00; leaves visited 110 of 256

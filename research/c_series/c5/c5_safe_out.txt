@@ -1,0 +1,57 @@
+1. RPS+ (Brown, Sandholm, Amos 2018, Section 2) and Negamix RPS* (games/matrix.hpp "perturbed")
+   RPS+: equilibrium P0 [0.4 0.4 0.2], value 0.0000; single-valued leaves [-0.  0.  0.] (every P0 mixture solves the leaf game)
+      exploitability of single-valued solutions: vertex [1. 0. 0.] -> 1.0000; pure rows [1. 2. 2.]
+      multi-valued (P1 chooses among its 3 pure continuations): [0.4 0.4 0.2], exploitability 5.6e-17
+      constraint generation from {uniform}: it 0: |T|=1 gap 1.33 expl 1; it 1: |T|=2 gap 1 expl 0.8; it 2: |T|=3 gap 5.55e-17 expl 5.55e-17
+   RPS*: equilibrium P0 [0.1429 0.4286 0.4286], value 0.5000; single-valued leaves [0.5 0.5 0.5] (every P0 mixture solves the leaf game)
+      exploitability of single-valued solutions: vertex [1. 0. 0.] -> 0.5000; pure rows [0.5    0.1667 0.5   ]
+      multi-valued (P1 chooses among its 3 pure continuations): [0.1429 0.4286 0.4286], exploitability 0.0e+00
+      constraint generation from {uniform}: it 0: |T|=1 gap 0.278 expl 0.167; it 1: |T|=2 gap 0.25 expl 0.179; it 2: |T|=3 gap -5.55e-17 expl 0
+   Note: both games are antisymmetric 3x3 with a hidden first move; RPS* has a different matrix, equilibrium (1/7, 3/7, 3/7) and value 1/2 in [0,1] units.
+
+2. Safe re-solving in Kuhn: searcher P1, regions after P0's first action; E = P0's BR value against P1 (P1's exploitability term)
+   KP3 weak (uniform), regions c: mean/worst dE: unsafe +0.0000/+0.0000, resolve +0.0000/+0.0000, maxmargin +0.0000/+0.0000, resolve+best +0.0000/+0.0000, joint +0.0000/+0.0000; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 1/1; E_bp 0.5000, full-depth E* -0.0556
+   KP3 weak (uniform), regions c+b: mean/worst dE: unsafe -0.4444/-0.4444, resolve -0.1667/-0.1667, maxmargin -0.4167/-0.4167, resolve+best -0.3333/-0.3333, joint -0.5556/-0.5556; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 1/1; E_bp 0.5000, full-depth E* -0.0556
+   KP3 moderate (eps 0.3), regions c: mean/worst dE: unsafe -0.0290/+0.0000, resolve -0.0127/+0.0000, maxmargin -0.0127/+0.0000, resolve+best -0.0290/+0.0000, joint -0.0290/+0.0000; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp 0.1001, full-depth E* -0.0556
+   KP3 moderate (eps 0.3), regions c+b: mean/worst dE: unsafe -0.0334/+0.0718, resolve -0.0307/+0.0000, maxmargin -0.0881/-0.0316, resolve+best -0.1079/-0.0185, joint -0.1556/-0.0458; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp 0.1001, full-depth E* -0.0556
+   KP3 strong (eps 0.03), regions c: mean/worst dE: unsafe -0.0049/-0.0013, resolve -0.0013/+0.0000, maxmargin -0.0013/+0.0000, resolve+best -0.0049/-0.0013, joint -0.0049/-0.0013; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp -0.0418, full-depth E* -0.0556
+   KP3 strong (eps 0.03), regions c+b: mean/worst dE: unsafe +0.1085/+0.1572, resolve -0.0013/+0.0000, maxmargin -0.0070/-0.0032, resolve+best -0.0110/-0.0028, joint -0.0138/-0.0046; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp -0.0418, full-depth E* -0.0556
+   KP13 weak (uniform), regions c: mean/worst dE: unsafe +0.0000/+0.0000, resolve +0.0000/+0.0000, maxmargin +0.0000/+0.0000, resolve+best +0.0000/+0.0000, joint +0.0000/+0.0000; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 1/1; E_bp 0.5000, full-depth E* -0.0641
+   KP13 weak (uniform), regions c+b: mean/worst dE: unsafe -0.4829/-0.4829, resolve -0.4359/-0.4359, maxmargin -0.3926/-0.3926, resolve+best -0.4647/-0.4647, joint -0.5641/-0.5641; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 1/1; E_bp 0.5000, full-depth E* -0.0641
+   KP13 moderate (eps 0.3), regions c: mean/worst dE: unsafe -0.0029/+0.0002, resolve -0.0026/+0.0000, maxmargin -0.0027/+0.0000, resolve+best -0.0027/+0.0000, joint -0.0029/+0.0000; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp 0.0928, full-depth E* -0.0641
+   KP13 moderate (eps 0.3), regions c+b: mean/worst dE: unsafe -0.0696/-0.0081, resolve -0.1134/-0.0646, maxmargin -0.0921/-0.0507, resolve+best -0.1133/-0.0640, joint -0.1569/-0.0921; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp 0.0928, full-depth E* -0.0641
+   KP13 strong (eps 0.03), regions c: mean/worst dE: unsafe -0.0020/-0.0011, resolve -0.0007/-0.0000, maxmargin -0.0008/-0.0001, resolve+best -0.0018/-0.0007, joint -0.0020/-0.0012; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp -0.0521, full-depth E* -0.0641
+   KP13 strong (eps 0.03), regions c+b: mean/worst dE: unsafe +0.0566/+0.1155, resolve -0.0070/-0.0038, maxmargin -0.0060/-0.0037, resolve+best -0.0097/-0.0068, joint -0.0120/-0.0080; Maxmargin optimum t* = 0 (pinned by an unimprovable root) in 20/20; E_bp -0.0521, full-depth E* -0.0641
+
+3. Gift splitting (Brown & Sandholm 2017, Section 5): P0 alternative "g" is terminal; regions A, B after chance
+   split   : safety violations 0/300, mean dE -0.0481, best -0.3490
+   unsplit : safety violations 2/300, mean dE -0.0509, best -0.3490
+   joint   : safety violations 0/300, mean dE -0.0612, best -0.3490
+
+4. Depth-limited search with the searcher's own continuation fixed (frontier: KP after the searcher's first action, Leduc after round 1).
+   E = rival BR value against the searcher (its exploitability term); dE vs blueprint; NC = E_0 + E_1
+   KP3 weak: NC_bp 1.1634; mean dNC: single -0.5797; single_eq -0.7189; bias -0.8531; cg -1.0635; exact -1.0635; own_portfolio -1.1312; exact_eq -1.1634; full -1.1634
+      single-valued candidate worse than blueprint (would be rejected): 1/6; constraint generation iterations / witnesses added: [(3, 10), (2, 3), (3, 9), (2, 3), (3, 10), (2, 3)]
+   KP3 moderate: NC_bp 0.2946; mean dNC: single +0.2923; single_eq +0.1499; bias -0.2248; cg -0.2358; exact -0.2358; own_portfolio -0.2922; exact_eq -0.2946; full -0.2946
+      single-valued candidate worse than blueprint (would be rejected): 5/6; constraint generation iterations / witnesses added: [(3, 11), (2, 3), (3, 11), (2, 3), (3, 10), (2, 3)]
+   KP3 strong: NC_bp 0.0302; mean dNC: single +0.4192; single_eq +0.4143; bias -0.0224; cg -0.0231; exact -0.0231; own_portfolio -0.0300; exact_eq -0.0302; full -0.0302
+      single-valued candidate worse than blueprint (would be rejected): 6/6; constraint generation iterations / witnesses added: [(2, 6), (2, 3), (2, 6), (2, 3), (2, 6), (2, 3)]
+   KP13 weak: NC_bp 0.6744; mean dNC: single -0.4205; single_eq -0.6103; bias -0.5593; cg -0.6320; exact -0.6320; own_portfolio -0.6668; exact_eq -0.6744; full -0.6744
+      single-valued candidate worse than blueprint (would be rejected): 0/6; constraint generation iterations / witnesses added: [(3, 44), (2, 13), (3, 43), (2, 13), (3, 45), (2, 13)]
+   KP13 moderate: NC_bp 0.1866; mean dNC: single +0.0028; single_eq -0.1225; bias -0.1335; cg -0.1584; exact -0.1584; own_portfolio -0.1852; exact_eq -0.1866; full -0.1866
+      single-valued candidate worse than blueprint (would be rejected): 3/6; constraint generation iterations / witnesses added: [(3, 33), (2, 13), (3, 43), (2, 13), (3, 33), (2, 13)]
+   KP13 strong: NC_bp 0.0176; mean dNC: single +0.1607; single_eq +0.0465; bias +0.0151; cg -0.0137; exact -0.0137; own_portfolio -0.0174; exact_eq -0.0176; full -0.0176
+      single-valued candidate worse than blueprint (would be rejected): 6/6; constraint generation iterations / witnesses added: [(3, 32), (2, 13), (3, 33), (2, 13), (3, 32), (2, 13)]
+   Leduc weak: NC_bp 5.9156; mean dNC: single -0.9724; single_eq -4.6124; bias -1.5823; cg -2.3515; exact -2.3515; own_portfolio -4.0118; exact_eq -5.9156; full -5.9156
+      single-valued candidate worse than blueprint (would be rejected): 1/6; constraint generation iterations / witnesses added: [(5, 95), (3, 86), (5, 91), (4, 85), (4, 84), (4, 89)]
+   Leduc moderate: NC_bp 2.1366; mean dNC: single +0.3745; single_eq -0.8334; bias -0.5985; cg -0.9361; exact -0.9361; own_portfolio -1.8377; exact_eq -2.1366; full -2.1366
+      single-valued candidate worse than blueprint (would be rejected): 3/6; constraint generation iterations / witnesses added: [(5, 83), (6, 83), (4, 81), (5, 80), (4, 80), (4, 78)]
+   Leduc strong: NC_bp 0.2267; mean dNC: single +0.6231; single_eq +1.0765; bias +0.0030; cg -0.0601; exact -0.0601; own_portfolio -0.2097; exact_eq -0.2267; full -0.2267
+      single-valued candidate worse than blueprint (would be rejected): 6/6; constraint generation iterations / witnesses added: [(5, 80), (5, 79), (5, 86), (4, 74), (4, 79), (5, 72)]
+
+5. Anytime acceptance (Leduc, searcher P0): incumbent = blueprint certified with trivial caps on half the rival types; lower bound from the blueprint witness plans
+   candidates 18: rule U_c <= U_inc accepts 18, of which 1 are truly worse; rule U_c <= L_inc accepts 0 (worse: 0), misses 17 true improvements; with the lower bound refined by generated witnesses it accepts 15 (worse: 0)
+
+6. Nested safe re-solving along a trajectory (Leduc, searcher P1): step 1 re-solves the region after P0 checks; step 2 re-solves the nested round-2 region after check-check with a range-fitting (unsafe) objective under Resolve caps from the incumbent or from the blueprint
+   caps from the current profile: E_bp 0.9369 -> E_1 0.5908 -> E_2 0.5908; E_2 > E_1 in 0/8, E_2 > E_bp in 0/8
+   caps from the stale   profile: E_bp 0.9369 -> E_1 0.5908 -> E_2 0.5920; E_2 > E_1 in 1/8, E_2 > E_bp in 0/8

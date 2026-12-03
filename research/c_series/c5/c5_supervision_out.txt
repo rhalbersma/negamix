@@ -1,0 +1,28 @@
+1. max TV / (||dN||_1 / max(M,M')) over 2000 cases = 0.985 (<= 1); own reach 7.6e-9 with ||dN||_1 = 1.5e-08: conditional TV = 0.987
+2. perturb one row of mass 7.6e-9 (conditional TV 0.63):
+   uniform conditional CE: |d grad| = 1.863 (|grad| = 11.578; bound ||Phi|| sum ||dp||_1 = 6.191)
+   realization CE:         |d grad| = 1.42e-08 (|grad| = 0.511; bound 2||Phi|| ||dN||_1 = 9.41e-08)
+3. strongly convex (L2 mu >= 0.05): |d theta*| = 0.195 <= |d grad|/mu = 2.025
+   double well, target p = 0.499: theta* = +1.000, shared-row policy sigmoid(3 theta) = 0.953
+   double well, target p = 0.501: theta* = -1.000, shared-row policy sigmoid(3 theta) = 0.047
+4. Fixture W4: one shared parameter p over rows A,B,C,D (prob of the first action)
+   target at C = 1.0  (teacher NC = 0.0e+00); weighted-CE fit of the shared p:
+     uniform                    p = 0.6250   dNC = 0.2250
+     on-policy reach            p = 0.5000   dNC = 0.3000
+     counterfactual             p = 0.7000   dNC = 0.1800
+     own-gap x reach            p = 1.0000   dNC = 0.3000
+     rival-agnostic (Lemma 1)   p = 0.5625   dNC = 0.2625
+     strategic (cap-filtered)   p = 0.7500   dNC = 0.1500
+   target at C = 0.01  (teacher NC = 2.0e-07); weighted-CE fit of the shared p:
+     uniform                    p = 0.3775   dNC = 0.5205
+     on-policy reach            p = 0.5000   dNC = 0.3000
+     counterfactual             p = 0.3040   dNC = 0.6528
+     own-gap x reach            p = 0.0100   dNC = 1.1820
+     rival-agnostic (Lemma 1)   p = 0.5625   dNC = 0.2625
+     strategic (cap-filtered)   p = 0.7500   dNC = 0.1500
+   admission metrics at p = 0.50: Lemma-1 (2U) 1.500, span-weighted 0.700, margin-aware 0.3000; exact dNC 0.3000
+   admission metrics at p = 0.75: Lemma-1 (2U) 1.800, span-weighted 0.600, margin-aware 0.1500; exact dNC 0.1500
+   admission metrics at p = 0.90: Lemma-1 (2U) 1.980, span-weighted 0.540, margin-aware 0.2400; exact dNC 0.2400
+   over 201 values of p: min(metric - dNC) = -3.3e-16 (sound); max |margin-aware - dNC| = 3.3e-16
+   best single shared p (grid): p = 0.750, NC = 0.1500
+5. Kuhn, 150 random pairs: max(dNC - 2U*S_rival-agnostic) = 0.00e+00 (<= 0); Omega(Lemma 1)/S median 0.90, min 0.63

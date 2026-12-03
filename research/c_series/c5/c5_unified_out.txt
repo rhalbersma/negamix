@@ -1,0 +1,38 @@
+== Bilinear, matched work (EFG-equivalent units); NC of the accumulated (seat-1-faced) average
+  rand6x6    work   600: sim:8.7e-04  alt:2.1e-05  H:1.4e-05  B:7.1e-05  BH:2.4e-05  R:2.1e-05  B+R:7.1e-05
+  rand6x6    work  6000: sim:4.0e-11  alt:1.1e-11  H:2.3e-08  B:2.9e-11  BH:4.3e-08  R:1.1e-11  B+R:2.9e-11
+  rand30x30  work   600: sim:1.2e-02  alt:5.0e-03  H:3.2e-03  B:6.5e-03  BH:3.3e-03  R:5.0e-03  B+R:6.5e-03
+  rand30x30  work  6000: sim:4.1e-05  alt:1.7e-05  H:6.1e-06  B:3.1e-05  BH:1.2e-05  R:1.7e-05  B+R:3.1e-05
+  rps        work   600: sim:0.0e+00  alt:0.0e+00  H:0.0e+00  B:0.0e+00  BH:0.0e+00  R:0.0e+00  B+R:0.0e+00
+  rps        work  6000: sim:0.0e+00  alt:0.0e+00  H:0.0e+00  B:0.0e+00  BH:0.0e+00  R:0.0e+00  B+R:0.0e+00
+  biased-rps work   600: sim:7.0e-02  alt:9.0e-08  H:1.7e-07  B:2.2e-07  BH:4.1e-07  R:9.0e-08  B+R:2.2e-07
+  biased-rps work  6000: sim:6.7e-03  alt:9.2e-14  H:1.7e-13  B:2.3e-13  BH:4.3e-13  R:9.2e-14  B+R:2.3e-13
+  pennies    work   600: sim:7.7e-02  alt:1.2e-07  H:2.2e-05  B:3.0e-07  BH:8.6e-05  R:1.2e-07  B+R:3.0e-07
+  pennies    work  6000: sim:9.6e-03  alt:1.2e-13  H:1.6e-11  B:3.1e-13  BH:3.9e-11  R:1.2e-13  B+R:3.1e-13
+  perturbed  work   600: sim:6.0e-02  alt:6.7e-08  H:5.9e-09  B:1.7e-07  BH:1.5e-08  R:6.7e-08  B+R:1.7e-07
+  perturbed  work  6000: sim:4.0e-03  alt:6.8e-14  H:6.1e-15  B:1.7e-13  BH:1.5e-14  R:6.8e-14  B+R:1.7e-13
+  (fN = simultaneous fallbacks of the realized guard, pN = prediction rejections of B/BH)
+== Bilinear with Played proposals (every 17 rounds, 30% random vertex) and with carried state
+  rand6x6    alt : proposals NC 2.4e-03 (fallbacks 0: 0/0 first/second half, budget/W +2.4e-03, cert 2.4e-03)   carried NC 3.6e-08 (fallbacks 0, zero-mass 0)
+  rand6x6    B   : proposals NC 2.8e-03 (fallbacks 0: 0/0 first/second half, budget/W +3.1e-03, cert 2.8e-03)   carried NC 1.2e-07 (fallbacks 0, zero-mass 0)
+  rand6x6    R   : proposals NC 2.4e-03 (fallbacks 1: 1/0 first/second half, budget/W +2.5e-03, cert 2.4e-03)   carried NC 3.8e-08 (fallbacks 1, zero-mass 0)
+  rand6x6    B+R : proposals NC 2.9e-03 (fallbacks 1: 1/0 first/second half, budget/W +3.2e-03, cert 2.9e-03)   carried NC 1.2e-07 (fallbacks 0, zero-mass 0)
+  rand30x30  alt : proposals NC 9.8e-03 (fallbacks 0: 0/0 first/second half, budget/W +3.1e-03, cert 9.8e-03)   carried NC 7.1e-04 (fallbacks 0, zero-mass 0)
+  rand30x30  B   : proposals NC 8.2e-03 (fallbacks 0: 0/0 first/second half, budget/W +3.7e-03, cert 8.2e-03)   carried NC 1.1e-03 (fallbacks 0, zero-mass 0)
+  rand30x30  R   : proposals NC 9.8e-03 (fallbacks 3: 3/0 first/second half, budget/W +3.1e-03, cert 9.8e-03)   carried NC 7.1e-04 (fallbacks 0, zero-mass 0)
+  rand30x30  B+R : proposals NC 8.3e-03 (fallbacks 3: 3/0 first/second half, budget/W +3.8e-03, cert 8.3e-03)   carried NC 1.1e-03 (fallbacks 0, zero-mass 0)
+  rps        alt : proposals NC 2.9e-03 (fallbacks 0: 0/0 first/second half, budget/W +3.6e-03, cert 2.9e-03)   carried NC 4.0e-09 (fallbacks 0, zero-mass 0)
+  rps        B   : proposals NC 3.6e-03 (fallbacks 0: 0/0 first/second half, budget/W +3.9e-03, cert 3.6e-03)   carried NC 9.6e-09 (fallbacks 0, zero-mass 0)
+  rps        R   : proposals NC 2.9e-03 (fallbacks 0: 0/0 first/second half, budget/W +3.6e-03, cert 2.9e-03)   carried NC 4.0e-09 (fallbacks 0, zero-mass 0)
+  rps        B+R : proposals NC 3.6e-03 (fallbacks 0: 0/0 first/second half, budget/W +3.9e-03, cert 3.6e-03)   carried NC 9.6e-09 (fallbacks 0, zero-mass 0)
+== Subgame trunk G2, matched work (units: 1 per exact boundary solve, 1 per BR pass)
+  work  1200 sim : NC 1.394e-02  rounds  200  alternations    0  fallbacks   0 (0/0)  prediction rejections   0  J0>0 but r<0: 0
+  work  1200 alt : NC 2.292e-02  rounds  200  alternations  200  fallbacks   0 (0/0)  prediction rejections   0  J0>0 but r<0: 37
+  work  1200 B   : NC 2.292e-02  rounds  200  alternations  200  fallbacks   0 (0/0)  prediction rejections   0  J0>0 but r<0: 37
+  work  1200 R   : NC 1.435e-02  rounds  197  alternations  178  fallbacks  19 (12/7)  prediction rejections   0  J0>0 but r<0: 29
+  work  1200 B+R : NC 1.435e-02  rounds  197  alternations  178  fallbacks  19 (12/7)  prediction rejections   0  J0>0 but r<0: 29
+  work  3000 sim : NC 9.070e-03  rounds  500  alternations    0  fallbacks   0 (0/0)  prediction rejections   0  J0>0 but r<0: 0
+  work  3000 alt : NC 1.738e-02  rounds  500  alternations  500  fallbacks   0 (0/0)  prediction rejections   0  J0>0 but r<0: 89
+  work  3000 B   : NC 1.738e-02  rounds  500  alternations  500  fallbacks   0 (0/0)  prediction rejections   0  J0>0 but r<0: 89
+  work  3000 R   : NC 8.713e-03  rounds  494  alternations  453  fallbacks  41 (22/19)  prediction rejections   0  J0>0 but r<0: 56
+  work  3000 B+R : NC 8.713e-03  rounds  494  alternations  453  fallbacks  41 (22/19)  prediction rejections   0  J0>0 but r<0: 56

@@ -1,0 +1,15 @@
+T(4): 511 public nodes
+  family A mag 0.3  : visits full      511  incr       25  screen       7  hierarchy       19  | sound True  decisions {'accept@screen': 12, 'accept@exact': 6, 'reject@exact': 2}
+  family A mag 0.05 : visits full      511  incr       25  screen       7  hierarchy       10  | sound True  decisions {'accept@screen': 18, 'accept@exact': 1, 'reject@exact': 1}
+  family B mag 0.002: visits full      511  incr      511  screen     212  hierarchy      723  | sound True  decisions {'accept@screen': 0, 'accept@exact': 19, 'reject@exact': 1}
+  family B mag 0.05 : visits full      511  incr      511  screen     212  hierarchy      723  | sound True  decisions {'accept@screen': 0, 'accept@exact': 12, 'reject@exact': 8}
+T(6): 8191 public nodes
+  family A mag 0.3  : visits full     8191  incr       28  screen      11  hierarchy       17  | sound True  decisions {'accept@screen': 17, 'accept@exact': 2, 'reject@exact': 1}
+  family A mag 0.05 : visits full     8191  incr       25  screen      11  hierarchy       11  | sound True  decisions {'accept@screen': 20, 'accept@exact': 0, 'reject@exact': 0}
+  family B mag 0.002: visits full     8191  incr     8191  screen    3412  hierarchy    11603  | sound True  decisions {'accept@screen': 0, 'accept@exact': 20, 'reject@exact': 0}
+  family B mag 0.05 : visits full     8191  incr     8191  screen    3412  hierarchy    11603  | sound True  decisions {'accept@screen': 0, 'accept@exact': 9, 'reject@exact': 11}
+T(8): 131071 public nodes
+  family A mag 0.3  : visits full   131071  incr       32  screen      15  hierarchy       17  | sound True  decisions {'accept@screen': 19, 'accept@exact': 1, 'reject@exact': 0}
+  family A mag 0.05 : visits full   131071  incr       32  screen      15  hierarchy       15  | sound True  decisions {'accept@screen': 20, 'accept@exact': 0, 'reject@exact': 0}
+  family B mag 0.002: visits full   131071  incr   131071  screen   54612  hierarchy   185683  | sound True  decisions {'accept@screen': 0, 'accept@exact': 20, 'reject@exact': 0}
+  family B mag 0.05 : visits full   131071  incr   131071  screen   54612  hierarchy   185683  | sound True  decisions {'accept@screen': 0, 'accept@exact': 7, 'reject@exact': 13}

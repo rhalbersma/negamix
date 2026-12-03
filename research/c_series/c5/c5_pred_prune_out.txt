@@ -1,0 +1,68 @@
+1. Unpruned parity: Brown retention (C) vs clipped storage (A); policies, predictions, Q, averages, guard decisions compared with == at every iteration
+   MP: cfr+/dneg 1: EXACT; cfr+/dneg 0.5: EXACT; pdcfr+/dneg 1: EXACT; pdcfr+/dneg 0.5: EXACT; pdcfr++guard/dneg 1: EXACT; pdcfr++guard/dneg 0.5: EXACT  (retained negative entries at T: 0)
+   RPS: cfr+/dneg 1: EXACT; cfr+/dneg 0.5: EXACT; pdcfr+/dneg 1: EXACT; pdcfr+/dneg 0.5: EXACT; pdcfr++guard/dneg 1: EXACT; pdcfr++guard/dneg 0.5: EXACT  (retained negative entries at T: 0)
+   RPS*: cfr+/dneg 1: EXACT; cfr+/dneg 0.5: EXACT; pdcfr+/dneg 1: EXACT; pdcfr+/dneg 0.5: EXACT; pdcfr++guard/dneg 1: EXACT; pdcfr++guard/dneg 0.5: EXACT  (retained negative entries at T: 0)
+   KP3: cfr+/dneg 1: EXACT; cfr+/dneg 0.5: EXACT; pdcfr+/dneg 1: EXACT; pdcfr+/dneg 0.5: EXACT; pdcfr++guard/dneg 1: EXACT; pdcfr++guard/dneg 0.5: EXACT  (retained negative entries at T: 7)
+   KP13: cfr+/dneg 1: EXACT; cfr+/dneg 0.5: EXACT; pdcfr+/dneg 1: EXACT; pdcfr+/dneg 0.5: EXACT; pdcfr++guard/dneg 1: EXACT; pdcfr++guard/dneg 0.5: EXACT  (retained negative entries at T: 35)
+
+2. Four reactivation events (one action, instantaneous regrets g_t, |g| <= Delta = 3, retained R_0 = -20)
+   RM+ reactivates (Q > 0)                          iteration 2
+   Brown retention recovers (R > 0)                 iteration 2
+   predictive policy positive (Z_{t+1} > 0), #88    iteration 3
+   RBP deadline floor(|R_0| / Delta)                iteration 6
+   signed sum recovers                              iteration 11
+   => unpruned, RM+ and Brown retention coincide (2) and both policies follow at 3; a pruned action is withheld until the RBP deadline (6) although it would have been played from 3; the signed sum that pruned retention reconstructs recovers only at 11
+
+3. Pruning matrix (work = terminal histories touched + catch-up + guard evaluations)
+   KP13 (400 iterations; work to NC <= 0.001):
+      P0 CFR                           NC avg 2.60e-03 cur 6.75e-06; work    375324 (catch-up 0, guard 0); to target None; rows 20800; ledger cert 3.82e-03
+      P1 CFR+                          NC avg 3.03e-05 cur 5.90e-03; work    413364 (catch-up 0, guard 0); to target 59388; rows 20800; ledger cert 9.96e-05
+      P2 C-CFR+                        NC avg 3.03e-05 cur 5.90e-03; work    413364 (catch-up 0, guard 0); to target 59388; rows 20800; ledger cert 9.96e-05
+      P3 C-CFR+ RBP (linear avg)       NC avg 3.03e-05 cur 5.90e-03; work    325789 (catch-up 41160, guard 0); to target 57726; rows 20800; windows 2527 median 2 max 124; reactivations 2494; ledger cert 9.96e-05
+      P3u C-CFR+ RBP (uniform avg)     NC avg 1.80e-03 cur 5.90e-03; work    325789 (catch-up 41160, guard 0); to target None; rows 20800; windows 2527 median 2 max 124; reactivations 2494; ledger cert 3.72e-03
+      P1u CFR+ (uniform avg)           NC avg 1.80e-03 cur 5.90e-03; work    413364 (catch-up 0, guard 0); to target None; rows 20800; ledger cert 3.72e-03
+      P4 PDCFR+                        NC avg 3.24e-11 cur 5.55e-17; work    414204 (catch-up 0, guard 0); to target 25140; rows 20800; ledger cert 7.14e-11
+      P5 C-PDCFR+                      NC avg 3.24e-11 cur 5.55e-17; work    414204 (catch-up 0, guard 0); to target 25140; rows 20800; ledger cert 7.14e-11
+      P6 C-PDCFR+ RBP                  NC avg 3.24e-11 cur 5.55e-17; work    336515 (catch-up 40440, guard 0); to target 24972; rows 20800; windows 2501 median 2 max 161; reactivations 2467; ledger cert 7.14e-11
+      P6w C-PDCFR+ weighted deadline   NC avg 3.24e-11 cur 5.55e-17; work    403066 (catch-up 35676, guard 0); to target 25140; rows 20800; windows 2560 median 1 max 23; reactivations 2536; ledger cert 7.14e-11
+      P7 guarded P6w (R-PDCFR+)        NC avg 3.00e-11 cur 5.55e-17; work    403066 (catch-up 35676, guard 0); to target 25140; rows 20800; windows 2560 median 1 max 23; reactivations 2536; fallbacks 0; ledger cert 7.14e-11
+      P7u R-PDCFR+ unpruned            NC avg 3.00e-11 cur 5.55e-17; work    414204 (catch-up 0, guard 0); to target 25140; rows 20800; fallbacks 0; ledger cert 7.14e-11
+      P8 signed predictive DCFR        NC avg 3.16e-11 cur 1.67e-16; work    413496 (catch-up 0, guard 0); to target 25464; rows 20800; ledger cert 1.25e-10
+   Leduc (200 iterations; work to NC <= 0.02):
+      P0 CFR                           NC avg 1.08e-01 cur 1.95e+00; work    754494 (catch-up 0, guard 0); to target None; rows 57600; ledger cert 4.31e-01
+      P1 CFR+                          NC avg 9.85e-03 cur 7.91e-02; work   1211122 (catch-up 0, guard 0); to target 771270; rows 57600; ledger cert 2.65e-02
+      P2 C-CFR+                        NC avg 9.85e-03 cur 7.91e-02; work   1211122 (catch-up 0, guard 0); to target 771270; rows 57600; ledger cert 2.65e-02
+      P3 C-CFR+ RBP (linear avg)       NC avg 3.32e-02 cur 1.00e-01; work   1206152 (catch-up 255628, guard 0); to target None; rows 55154; windows 12497 median 1 max 35; reactivations 12348; ledger cert 5.73e-02
+      P3u C-CFR+ RBP (uniform avg)     NC avg 6.89e-02 cur 1.00e-01; work   1206152 (catch-up 255628, guard 0); to target None; rows 55154; windows 12497 median 1 max 35; reactivations 12348; ledger cert 2.45e-01
+      P1u CFR+ (uniform avg)           NC avg 6.92e-02 cur 7.91e-02; work   1211122 (catch-up 0, guard 0); to target None; rows 57600; ledger cert 2.45e-01
+      P4 PDCFR+                        NC avg 1.49e-02 cur 1.46e-01; work   1190466 (catch-up 0, guard 0); to target 852418; rows 57600; ledger cert 3.49e-02
+      P5 C-PDCFR+                      NC avg 1.49e-02 cur 1.46e-01; work   1190466 (catch-up 0, guard 0); to target 852418; rows 57600; ledger cert 3.49e-02
+      P6 C-PDCFR+ RBP                  NC avg 1.17e-02 cur 1.31e-01; work   1172862 (catch-up 135644, guard 0); to target 990156; rows 56564; windows 6941 median 1 max 32; reactivations 6820; ledger cert 3.27e-02
+      P6w C-PDCFR+ weighted deadline   NC avg 1.50e-02 cur 1.44e-01; work   1190054 (catch-up 6496, guard 0); to target 852398; rows 57587; windows 638 median 1 max 4; reactivations 624; ledger cert 3.47e-02
+      P7 guarded P6w (R-PDCFR+)        NC avg 1.52e-02 cur 1.44e-01; work   1190054 (catch-up 6496, guard 0); to target 852398; rows 57587; windows 638 median 1 max 4; reactivations 624; fallbacks 0; ledger cert 3.47e-02
+      P7u R-PDCFR+ unpruned            NC avg 1.52e-02 cur 1.46e-01; work   1190466 (catch-up 0, guard 0); to target 852418; rows 57600; fallbacks 0; ledger cert 3.49e-02
+      P8 signed predictive DCFR        NC avg 1.03e-02 cur 1.61e-01; work   1155168 (catch-up 0, guard 0); to target 767194; rows 57600; ledger cert 3.36e-02
+
+4. Certificates under pruning (KP13, 300 iterations)
+   C-CFR+ unpruned   : NC 5.280e-05; Q-based linear bound w_T sum max Q / W = 1.113e-02; exact weighted ledger 1.266e-04
+   C-CFR+ RBP        : NC 5.280e-05; Q-based linear bound w_T sum max Q / W = 1.113e-02; exact weighted ledger 1.266e-04
+   R-PDCFR+ pruned, weighted   catch-up into the weighted ledger: NC 1.684e-10, ledger 3.999e-10
+   R-PDCFR+ pruned, unweighted catch-up into the weighted ledger: NC 1.684e-10, ledger 3.999e-10
+
+5. Transactional speculation (KP13, R-PDCFR+): every speculative pruned round is rolled back and redone unpruned
+   64 speculative rounds rejected; committed state identical to the unpruned run: True
+
+6. Stale retained state and deadlines after problem changes (vanilla-sum replay as the oracle)
+   range change (KP13): 6 retained-negative entries are positive in the replayed history; 26 infosets whose per-step bound Delta grew (old deadlines too long)
+   continuation evaluation replaced (KP13, payoffs +0.6 noise): 2 retained-negative entries are positive in the replayed history; 52 infosets whose per-step bound Delta grew (old deadlines too long)
+   portfolio expansion (adding a rival witness): past searcher regrets stay exact (the new plan had zero probability in the history) and worst-case RBP deadlines stay valid; average-based (BRP) conditions and exclusion prices do not (F93).
+
+7. Outstanding S10 checks
+   F92: DCFR(beta=0) deadline closed form vs simulation, max |difference| over 18 cases = 0
+   F94: RPS*, negative-regret actions at t=5 pruned forever          : NC after 400 = 4.88e-01
+   F94: RPS*, negative-regret actions at t=5 deadline 25 iterations  : NC after 400 = 1.81e-02
+
+8. Weighted-averaging failures (scalar witnesses and Leduc)
+   linear w_t = t    : true weighted regret 84.5; unpruned bound w_T Q_T = 180; pruned w_T Q_T = 0 (INVALID); ledger with unweighted catch-up -46 (INVALID: sign flipped)
+   PDCFR+ w_t = t^5  : true weighted regret 1.068e+07; unpruned bound w_T Q_T = 2.88e+07; pruned w_T Q_T = 0 (INVALID); ledger with unweighted catch-up -2.208e+05 (INVALID: sign flipped)
+   Leduc, C-CFR+ with linear averaging, 200 iterations: infosets with weighted regret > w_T max Q: pruned 2, unpruned 0

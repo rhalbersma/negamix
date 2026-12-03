@@ -1,0 +1,42 @@
+W. Strategy-based warm starting (matched work: warm-start construction charged as one traversal per player)
+   KP13 weak blueprint (CFR avg after 3): NC 0.2900, Brown weight T_w 302.5; after 20 iterations avg/cur: cfr: W0 0.0521/0.0000, W1 0.0353/0.0851, W2 0.2744/0.2821, W3 0.0453/0.0000, W5 0.0467/0.1063 | pdcfr+: W0 0.0024/0.0008, W1 0.0024/0.0026, W2 0.2504/0.2361, W4 0.2504/0.2361
+   KP13 moderate blueprint (CFR avg after 30): NC 0.0347, Brown weight T_w 44712.0; after 20 iterations avg/cur: cfr: W0 0.0521/0.0000, W1 0.0135/0.0970, W2 0.0347/0.0256, W3 0.0208/0.0000, W5 0.0367/0.0218 | pdcfr+: W0 0.0024/0.0008, W1 0.0036/0.0032, W2 0.0346/0.0292, W4 0.0346/0.0292
+   KP13 strong blueprint (CFR avg after 300): NC 0.0035, Brown weight T_w 4760734.2; after 20 iterations avg/cur: cfr: W0 0.0521/0.0000, W1 0.0002/0.0000, W2 0.0035/0.0000, W3 0.0033/0.0000, W5 0.0156/0.0336 | pdcfr+: W0 0.0024/0.0008, W1 0.0047/0.0059, W2 0.0035/0.0000, W4 0.0035/0.0000
+   Leduc weak blueprint (CFR avg after 3): NC 3.5976, Brown weight T_w 548.4; after 20 iterations avg/cur: cfr: W0 0.9063/2.3298, W1 0.8171/1.2517, W2 3.5842/3.7059, W3 0.8255/1.9215, W5 0.8424/2.0819 | pdcfr+: W0 0.3052/0.4610, W1 0.3099/0.4741, W2 3.2708/2.8880, W4 3.2708/2.8880
+   Leduc moderate blueprint (CFR avg after 30): NC 0.6218, Brown weight T_w 826.0; after 20 iterations avg/cur: cfr: W0 0.9063/2.3298, W1 0.6493/1.5618, W2 0.6060/2.4573, W3 0.3782/0.7650, W5 0.4040/1.1945 | pdcfr+: W0 0.3052/0.4610, W1 0.3676/0.3939, W2 0.6250/1.8026, W4 0.6250/1.8026
+   Leduc strong blueprint (CFR avg after 300): NC 0.0710, Brown weight T_w 1931.9; after 20 iterations avg/cur: cfr: W0 0.9063/2.3298, W1 0.6523/1.8610, W2 0.0816/2.2327, W3 0.0645/1.3622, W5 0.1233/2.0356 | pdcfr+: W0 0.3052/0.4610, W1 0.4028/0.5165, W2 0.1018/1.2783, W4 0.1018/1.2783
+
+W-weight. Effective historical weight: CFR, 20 iterations after a Brown warm start with T = f * T_w (Eq. 3.6)
+   weak    : bp NC 0.9359, T_w 73.8; cold 0.0521; projection T 0.8 0.0541, 0.01x 0.0541, 0.1x 0.2661, 1x 0.7419, 10x 0.9119, 100x 0.9335
+   moderate: bp NC 0.1883, T_w 314.8; cold 0.0521; projection T 5.4 0.0582, 0.01x 0.0418, 0.1x 0.1348, 1x 0.1795, 10x 0.1874, 100x 0.1882
+   strong  : bp NC 0.0151, T_w 483.7; cold 0.0521; projection T 104.5 0.0130, 0.01x 0.0164, 0.1x 0.0128, 1x 0.0158, 10x 0.0150, 100x 0.0151
+
+H. Identical current policies, different optimizer histories (RPS*, CFR): R and 100 R give the same policy
+   scale 1: policy [0.667 0.333 0.   ], [0.    0.333 0.667] -> after 10 iterations current NC 0.2566, avg NC 0.3627
+   scale 100: policy [0.667 0.333 0.   ], [0.    0.333 0.667] -> after 10 iterations current NC 0.4913, avg NC 0.4996
+
+T. Regret transport (vanilla CFR, 200 iterations on the old problem, 50 on the new one). Certificate = sum_I max_a R^+ / W from the INTERNAL regrets; the true NC must not exceed a valid certificate
+   A payoff change (KP13, theta 0 -> 0.6):
+      restart: after 50 NC 0.0209
+      naive: at transfer NC 0.0586 cert 0.0076 INVALID; after 50 NC 0.0503 cert 0.0066 INVALID
+      exact: at transfer NC 0.0586 cert 0.0673; after 50 NC 0.0489 cert 0.0527
+      exact-weighted (w 1): at transfer NC 0.0586 cert 0.0673; after 50 NC 0.0489 cert 0.0527
+      exact x0.1 (w 0.1): at transfer NC 0.0586 cert 0.0673; after 50 NC 0.0180 cert 0.0209
+      exact x0.01 (w 0.01): at transfer NC 0.0586 cert 0.0673; after 50 NC 0.0037 cert 0.0083
+   B range change (KP13, P0 card distribution):
+      restart: after 50 NC 0.0234
+      naive: at transfer NC 0.1848 cert 0.0085 INVALID; after 50 NC 0.1703 cert 0.0083 INVALID
+      exact: at transfer NC 0.1848 cert 0.1886; after 50 NC 0.1468 cert 0.1498
+      exact-weighted (w 1): at transfer NC 0.1848 cert 0.1886; after 50 NC 0.1468 cert 0.1498
+      exact x0.1 (w 0.1): at transfer NC 0.1848 cert 0.1886; after 50 NC 0.0495 cert 0.0554
+      exact x0.01 (w 0.01): at transfer NC 0.1848 cert 0.1886; after 50 NC 0.0158 cert 0.0463
+
+D. Adding an action (RPS*, column player restricted to {R, P}; S added after 200 CFR iterations)
+   zero         : at insertion NC 0.1718, internal certificate 0.0248  (INVALID: NC > certificate); after 50 more: NC 0.1457, certificate 0.0191
+   reconstructed: at insertion NC 0.1718, internal certificate 0.1903; after 50 more: NC 0.1329, certificate 0.1477
+   restart      : at insertion NC None, internal certificate None; after 50 more: NC 0.0119, certificate 0.0421
+
+F. Physical expansion with transport (KP13, searcher-agnostic: both players' continuations below the frontier fixed to a blueprint during the depth-limited phase)
+   restart   : at expansion NC nan certificate nan; after 50 more: NC 0.0208, certificate 0.0305
+   naive     : at expansion NC 0.1842 certificate 0.0005 INVALID; after 50 more: NC 0.1533, certificate 0.0048
+   consistent: at expansion NC 0.1842 certificate 0.3094; after 50 more: NC 0.1521, certificate 0.2478

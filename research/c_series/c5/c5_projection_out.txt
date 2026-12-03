@@ -1,0 +1,18 @@
+1. dilated-entropy Bregman divergence = teacher-reach-weighted KL: max |difference| over 400 cases = 1.8e-15
+2. Kuhn, 300 random teacher/fit pairs: max(dNC - U sum sqrt(2 d D_chance)) = -1.77e-01 (<= 0); tightness dNC/bound median 0.060 (chance-weighted), 0.035 (own-only), max 0.340
+3. Own-realization-weighted projection vs exact capacity-limited optimum
+   W4(a=1)          own-realization: theta=(np.float64(0.5),) dNC=0.0000  own x chance: theta=(np.float64(0.563),) dNC=0.0375  optimum: theta=(0.5,) dNC=0.0000
+   W4(a=2)          own-realization: theta=(np.float64(0.5),) dNC=0.1500  own x chance: theta=(np.float64(0.563),) dNC=0.1313  optimum: theta=(0.67,) dNC=0.1005
+   W4(a=3)          own-realization: theta=(np.float64(0.5),) dNC=0.3000  own x chance: theta=(np.float64(0.563),) dNC=0.2625  optimum: theta=(0.75,) dNC=0.1500
+   W4(a=6)          own-realization: theta=(np.float64(0.5),) dNC=0.7500  own x chance: theta=(np.float64(0.563),) dNC=0.6562  optimum: theta=(0.86,) dNC=0.2160
+   W5 r1            own-realization: theta=(0.5, np.float64(0.5)) dNC=0.0875  own x chance: theta=(0.633, np.float64(0.5)) dNC=0.0667  optimum: theta=(0.6, 0.5) dNC=0.0500
+   W5 r2            own-realization: theta=(0.5, np.float64(0.5)) dNC=0.0000  own x chance: theta=(0.618, np.float64(0.5)) dNC=0.0353  optimum: theta=(0.5, 0.5) dNC=0.0000
+4. W5 (tied): teacher- vs candidate-reach weighting (targets smoothed to [0.02, 0.98])
+   teacher-weighted forward KL (M-projection)       theta=(0.50, 0.50)  dNC=0.0875
+   candidate-weighted reverse KL (I-projection)     theta=(0.53, 0.78)  dNC=0.2162
+   candidate-weighted forward KL (full gradient)    theta=(0.53, 0.65)  dNC=0.1512
+   candidate-weighted forward KL (stop-gradient fixed point) theta=(0.50, 0.66)  dNC=0.1675
+5. Value head, infoset of counterfactual mass 1e-8, numerator change 1e-8 (conditional target moves by 1.0):
+   uniform conditional MSE                              |d gradient| = 2.0e+00
+   mass-weighted conditional MSE (= cf-mass weighted)   |d gradient| = 2.0e-08
+   unnormalized cfv MSE (weight m^2)                    |d gradient| = 2.0e-16
