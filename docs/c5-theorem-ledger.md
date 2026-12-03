@@ -358,3 +358,21 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | U7 | R-PDCFR+ guard on pruned iterates = full-game guard; certifies W NC ≤ R_x + R_y; completions enter only the decomposition | T | — | exact | — | none extra | — | — |
 | U8 | signed predictive DCFR: modest Leduc gain; removing the #88 prediction is 3× better on Leduc at 800 iterations, 10³–10¹⁰× worse on KP13 | E | ≤ 2000 iterations | — | — | — | — | #88 investigation (not here) |
 | U9 | PDCFR+ interval bound from an arbitrary nonnegative start | J | — | — | — | — | — | open |
+
+## 15. Initialization and prediction (consolidation round after `d48b987`)
+
+Details: `c5-initialization-and-prediction.md`. Executable: `c5/c5_adapt.py`.
+
+| # | Result | Label | Assumptions and domain | Guarantee | Counterexample / caveat |
+|---|---|---|---|---|---|
+| V1 | Lemma A1: Σ_{(t₀,T]} w g(a) ≤ w_T Q_T(a) − w_{t₀+1} d_{t₀} Q₀(a) | T | exact #88 recurrence; any Q₀ ≥ 0, any policy rule; w_{t+1}d_t ≥ w_t (holds for α ≥ 1, γ = 5) | interval bound | F107(ii) |
+| V2 | Lemma A2: ‖Q_t‖² ≤ d²‖Q_{t−1}‖² + ‖g‖² + ½‖g − m‖²; unrolled with c_T(t₀)‖Q₀‖² | T | ⟨x_t, g_t⟩ = 0; any past-measurable m | potential | F107(iii) |
+| V3 | the initialization penalty is erased by a clock reset (d₀ = 0), not by discounting: c(t₀) = 0.92 at t₀ = 10 | T, E | — | O(‖Q₀‖/T) extra NC | KP13: 7 orders at 200 iterations (F115) |
+| V4 | U9 → T; U3 → T for R-PDCFR+ (the guard is blind to Q₀); plain alternation as #88 | T | V1 | rate | — |
+| V5 | noncircular θ-budget: M_T ≤ A_T/(1−θ), charges at creation | T | A_T nondecreasing | C_T ≤ A_T/((1−θ)W_T) | old step circular (erratum) |
+| V6 | U5 erratum: public actions do not close D; exact only without opponent decisions in D | T, E | — | exact for leaf windows | Leduc 0.28 (F110) |
+| V7 | prediction mechanism: Kuhn accuracy (λ* = 1); matrix games alternation stabilization (λ* < 0 yet λ > 0 wins by 10¹⁰); Leduc support and reach churn | E | ≤ 1000 iterations | — | — |
+| V8 | LS-adaptive λ: undiscounted bound T; comparator O(G² log T) C; #88 C | T / C | ridge/VAW for the comparator | — | F121: error-optimal adaptation picks the worst λ on MP/RPS/RPS* |
+| V9 | S11 adaptive prediction stage proposed (stability-aware criterion, λ_min > 0, depth bands, ≥ 10⁴ iterations) | R | — | — | no adoption from short horizons |
+
+U9 in §14 is superseded by V1/V4; U3, U4 and U5 are amended by V4, V5 and V6.

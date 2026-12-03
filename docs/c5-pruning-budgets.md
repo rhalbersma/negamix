@@ -61,6 +61,11 @@ excess E_c is 0 here: E_pp does not enter the certificate.
 **Unweighted deadlines.** E_c can be positive. *Witness (F99):* L ends at **+84.5** (linear weights) or **+1.07e7**
 (t⁵), against a pruned bound of 0.
 
+**Update (consolidation round):** proved. Lemma A1 of `c5-initialization-and-prediction.md` gives the interval bound
+for the exact #88 recurrence from any nonnegative start, and F107 executes it. Weighted deadlines therefore preserve
+the PDCFR+ certificate bound (T). The rate holds for R-PDCFR+, and for plain alternation under the #88 alternation
+condition. If T lies inside a window, L_T counts as a window end. The original paragraph follows.
+
 **PDCFR+ — C.** Theorem 1 needs only an *interval bound*: for any start state with Q ≥ 0, the optimizer's weighted
 regret over (τ, T] is ≤ B(T).
 * RM+ and CFR+ satisfy it.
@@ -86,6 +91,11 @@ Let B(T) be the unpruned interval bound and E(T) = Σ_{(I,a)} E_c(I,a) the cumul
 * It is zero up to the weighted deadline.
 
 ## 4. Budgets, replenishment, correction, shortening — T, R, E
+
+**Erratum (consolidation round):** the derivation below solves C_T ≤ B/W + θ C_T for C_T. That step is circular,
+because the budget is enforced at window creation against the then-current certificate, which itself contains the
+pruning excess. The noncircular statement charges worst-case excess at creation and bounds M_T = max_s C_s W_s ≤
+A_T/(1−θ). It is in `c5-initialization-and-prediction.md` §3; the conclusion is unchanged.
 
 **Self-normalizing budget — T.** Extend windows beyond the weighted deadline only while E(T) ≤ θ·C_T·W(T). Then
 C_T ≤ B/W + θ C_T, so
@@ -119,6 +129,13 @@ saving. The saving must come from cheaper completion (§5), from longer horizons
 games with deep dominated subtrees.
 
 ## 5. Incremental completion, without a separate catch-up (useful return) — T, E
+
+**Erratum (consolidation round, F110 executed):** the first disjunct of condition (i), "a is observed", is false.
+* An opponent infoset reached after p's public action a also contains histories with p's other private states.
+* For those, a is not pruned, so the infoset keeps positive cf weight and a moving policy.
+* Measured: exact (≤ 1e‑16) when D has no decisions; up to 0.28 on Leduc when it does.
+* Correct condition: D contains no opponent decision, or every opponent infoset meeting D lies inside D. See
+  `c5-initialization-and-prediction.md` §4.
 
 **Condition (closed window).**
 * (i) Every opponent infoset that intersects D(I,a) lies inside D: a is observed, or D is information-closed for the
@@ -225,10 +242,10 @@ investigation, which is unchanged here; it is not a reason to switch optimizers.
 |---|---|---|
 | F105 | weighted deadline ≤ unweighted deadline; measured ratio ≤ 1/6 on KP13 and Leduc | E |
 | F106 | weighted-deadline runs: every window ends with L(a) ≤ 0; E_c = 0 | spec, checked by construction |
-| F107 | Theorem 1 inequality on random RM+ sequences with windows | spec (**not yet executed**) |
+| F107 | Theorem 1 inequality on random RM+ sequences with windows | **E, passes** (`c5_adapt.py`) |
 | F108 | budget rule: C_T ≤ (B/W)/(1−θ); P6b = P6w when C_T is tiny (KP13) | E |
 | F109 | Leduc: unweighted pruning 44% *more* work to 1e‑2; weighted −3% | E |
-| F110 | incremental completion: exact per-step g(a) on closed windows; reactivation identical to unpruned | spec (**not yet executed**); cost estimates E |
+| F110 | incremental completion: exact per-step g(a) on closed windows; reactivation identical to unpruned | **E: exact without decisions in D; erratum otherwise** (`c5_adapt.py`) |
 | F111 | opponent-plan addition: existing coordinates bit-identical; new coordinate needs completion | spec |
 | F112 | signed predictive DCFR family table (part C) | E |
 
@@ -283,4 +300,4 @@ investigation, which is unchanged here; it is not a reason to switch optimizers.
 | R-PDCFR+ guard under pruning = full-game guard on played iterates | T |
 | Leduc: pruning gains small or negative at ≤ 800 iterations; KP13 −19% to −31% | E |
 | Signed predictive DCFR: modest gain; the prediction is the larger factor on Leduc | E |
-| PDCFR+ interval bound | J |
+| PDCFR+ interval bound | **T** (Lemma A1, consolidation) |

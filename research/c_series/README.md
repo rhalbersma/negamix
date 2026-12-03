@@ -90,3 +90,5 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   F92/F94 (see `docs/c5-predictive-regret-pruning.md`; about 8 min).
 * `c5/c5_budget.py`: weighted-domain deadlines, certified pruning budgets at longer horizons, and the
   signed-predictive-DCFR decomposition (see `docs/c5-pruning-budgets.md`; about 25 min).
+* `c5/c5_adapt.py`: F107/F110, nonzero initialization of the #88 recurrence, and the prediction mechanism with fixed
+  and least-squares-adaptive coefficient λ (see `docs/c5-initialization-and-prediction.md`; about 2 min).
