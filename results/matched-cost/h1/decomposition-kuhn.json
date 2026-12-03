@@ -1,0 +1,326 @@
+{
+ "schema": "negamix.matched-cost/h1-decomposition/1",
+ "game": "kuhn",
+ "target": 1.0,
+ "definition": "design 5.6: T(n) = E t_inf + K t_corr + R; t_inf from the F3 microbenchmark (mean over both recorded streams), K = interventions, t_corr = correction wall / K, T = median end-to-end wall over repeats at the first row reaching the target",
+ "per_seed": {
+  "0": {
+   "status": "measured",
+   "target_rows": {
+    "128-32-certified": 21,
+    "256-64-ladder": 19
+   },
+   "stream_requests": {
+    "128-32-certified": 21504,
+    "256-64-ladder": 19456
+   },
+   "microbenchmark": {
+    "128-32-certified": {
+     "128-32-certified": {
+      "ns_per_forward": 5387.642206101191,
+      "samples": [
+       6041.383494543651,
+       6176.221013144841,
+       5271.994047619048,
+       5285.611607142857,
+       5387.642206101191
+      ],
+      "forwards_per_pass": 32256
+     },
+     "256-64-ladder": {
+      "ns_per_forward": 22696.77576264881,
+      "samples": [
+       21858.866381448413,
+       23858.725539434523,
+       22413.986359126986,
+       25293.451047867064,
+       22696.77576264881
+      ],
+      "forwards_per_pass": 32256
+     }
+    },
+    "256-64-ladder": {
+     "128-32-certified": {
+      "ns_per_forward": 5322.560307017544,
+      "samples": [
+       5255.443153782895,
+       5249.491399396929,
+       5322.560307017544,
+       5438.374040570176,
+       5764.466008771929
+      ],
+      "forwards_per_pass": 29184
+     },
+     "256-64-ladder": {
+      "ns_per_forward": 22157.393503289473,
+      "samples": [
+       22157.393503289473,
+       22424.794339364034,
+       22086.22765899123,
+       21426.58747944079,
+       24446.834052905702
+      ],
+      "forwards_per_pass": 29184
+     }
+    }
+   },
+   "replay": {
+    "128-32-certified@128-32-certified": {
+     "requests": 21504,
+     "accepted": 204,
+     "check_histories": 1032192,
+     "correction_histories": 29412264,
+     "correction_ns": 598091360,
+     "unreached": 0,
+     "acceptance": 0.009486607142857142
+    },
+    "256-64-ladder@128-32-certified": {
+     "requests": 21504,
+     "accepted": 232,
+     "check_histories": 1032192,
+     "correction_histories": 29394120,
+     "correction_ns": 600695910,
+     "unreached": 0,
+     "acceptance": 0.010788690476190476
+    },
+    "128-32-certified@256-64-ladder": {
+     "requests": 19456,
+     "accepted": 158,
+     "check_histories": 933888,
+     "correction_histories": 26628120,
+     "correction_ns": 533357890,
+     "unreached": 0,
+     "acceptance": 0.008120888157894737
+    },
+    "256-64-ladder@256-64-ladder": {
+     "requests": 19456,
+     "accepted": 190,
+     "check_histories": 933888,
+     "correction_histories": 26607384,
+     "correction_ns": 548825219,
+     "unreached": 0,
+     "acceptance": 0.009765625
+    }
+   },
+   "inputs": {
+    "128-32-certified": {
+     "E": 32256,
+     "t_inf": 5355.101256559367,
+     "K": 21300,
+     "t_corr": 11319.414929577464,
+     "R": 34334061.86842108,
+     "T": 448171746,
+     "target_row": 21,
+     "wall_repeats": [
+      436143772,
+      414556531,
+      458798727,
+      487652550,
+      448171746
+     ]
+    },
+    "256-64-ladder": {
+     "E": 29184,
+     "t_inf": 22427.08463296914,
+     "K": 19266,
+     "t_corr": 11575.686546247274,
+     "R": 30068130.071428537,
+     "T": 907597345,
+     "target_row": 19,
+     "wall_repeats": [
+      907597345,
+      871072181,
+      924974598,
+      922267735,
+      879839901
+     ]
+    }
+   },
+   "shapley": {
+    "inference_price": 524451329.3233083,
+    "evaluation_count": -42673437.526315786,
+    "correction": -18086361.000000004,
+    "remainder": -4265931.79699254,
+    "difference": 459425599.0,
+    "sum": 459425598.99999994,
+    "a": "128-32-certified",
+    "b": "256-64-ladder",
+    "largest_term": "inference_price"
+   },
+   "mac_ratio": 3.794392523364486,
+   "ns_ratio": 4.187833776651009
+  },
+  "42": {
+   "status": "measured",
+   "target_rows": {
+    "128-32-certified": 19,
+    "256-64-ladder": 19
+   },
+   "stream_requests": {
+    "128-32-certified": 19456,
+    "256-64-ladder": 19456
+   },
+   "microbenchmark": {
+    "128-32-certified": {
+     "128-32-certified": {
+      "ns_per_forward": 5477.189487390351,
+      "samples": [
+       5817.958573190789,
+       5209.639973958333,
+       5286.738315515351,
+       5492.364446271929,
+       5477.189487390351
+      ],
+      "forwards_per_pass": 29184
+     },
+     "256-64-ladder": {
+      "ns_per_forward": 22215.847553453947,
+      "samples": [
+       22215.847553453947,
+       20949.583675986843,
+       21383.957305372805,
+       22419.159950657893,
+       22678.016618695176
+      ],
+      "forwards_per_pass": 29184
+     }
+    },
+    "256-64-ladder": {
+     "128-32-certified": {
+      "ns_per_forward": 5844.327645285088,
+      "samples": [
+       5844.327645285088,
+       5769.060958059211,
+       6380.7592173793855,
+       5851.905770285088,
+       5383.024979440789
+      ],
+      "forwards_per_pass": 29184
+     },
+     "256-64-ladder": {
+      "ns_per_forward": 22345.927905701756,
+      "samples": [
+       22094.93667763158,
+       22777.70511239035,
+       22345.927905701756,
+       22036.460663377195,
+       22516.188870614034
+      ],
+      "forwards_per_pass": 29184
+     }
+    }
+   },
+   "replay": {
+    "128-32-certified@128-32-certified": {
+     "requests": 19456,
+     "accepted": 172,
+     "check_histories": 933888,
+     "correction_histories": 26619048,
+     "correction_ns": 499196147,
+     "unreached": 0,
+     "acceptance": 0.00884046052631579
+    },
+    "256-64-ladder@128-32-certified": {
+     "requests": 19456,
+     "accepted": 186,
+     "check_histories": 933888,
+     "correction_histories": 26609976,
+     "correction_ns": 544751628,
+     "unreached": 0,
+     "acceptance": 0.009560032894736841
+    },
+    "128-32-certified@256-64-ladder": {
+     "requests": 19456,
+     "accepted": 172,
+     "check_histories": 933888,
+     "correction_histories": 26619048,
+     "correction_ns": 502728191,
+     "unreached": 0,
+     "acceptance": 0.00884046052631579
+    },
+    "256-64-ladder@256-64-ladder": {
+     "requests": 19456,
+     "accepted": 190,
+     "check_histories": 933888,
+     "correction_histories": 26607384,
+     "correction_ns": 541159382,
+     "unreached": 0,
+     "acceptance": 0.009765625
+    }
+   },
+   "inputs": {
+    "128-32-certified": {
+     "E": 29184,
+     "t_inf": 5660.7585663377195,
+     "K": 19284,
+     "t_corr": 12122.00591163659,
+     "R": 33218729.0,
+     "T": 432183069,
+     "target_row": 19,
+     "wall_repeats": [
+      432183069,
+      455131014,
+      461521887,
+      422099570,
+      413003117
+     ]
+    },
+    "256-64-ladder": {
+     "E": 29184,
+     "t_inf": 22280.88772957785,
+     "K": 19266,
+     "t_corr": 11562.850773383161,
+     "R": 37189503.50000003,
+     "T": 910204814,
+     "target_row": 19,
+     "wall_repeats": [
+      892428014,
+      910204814,
+      883164513,
+      936388582,
+      985943024
+     ]
+    }
+   },
+   "shapley": {
+    "inference_price": 485041849.50000006,
+    "evaluation_count": 0.0,
+    "correction": -10990879.000000022,
+    "remainder": 3970774.50000003,
+    "difference": 478021745.0,
+    "sum": 478021745.00000006,
+    "a": "128-32-certified",
+    "b": "256-64-ladder",
+    "largest_term": "inference_price"
+   },
+   "mac_ratio": 3.794392523364486,
+   "ns_ratio": 3.939795578058158
+  }
+ },
+ "harness": {
+  "commit": "3fc2b7135f42810bebaa20ae75cd2ee4bc17277d",
+  "files": {
+   "training/matched_cost_h1.py": "9447c108f5b8dba459fe53269ef1f762df7a455958860e2effda88b8e6648606",
+   "training/matched_cost_gates.py": "c2e7c814f08740377d0f3bd6e74b737f6719dbf5e1cc3b9dd663b8863727881e",
+   "training/matched_cost_ladder.py": "830058e60afcc23fb4d2c1594a9c6ee62c89e002fa968267f05944bb70bc50af",
+   "training/matched_cost_lifecycle.py": "5db5bbf0ddb0adb4a7aa0ecfc5b546da8272425e808b8ce5b98497ef9ec625a8",
+   "training/matched_cost_memory.py": "c44664eb4d753332614b7aac8c911ce6c7645320997e90dc8f18348916533344",
+   "training/matched_cost_schema.py": "326b62e51d0ed82bd3c8be721d16a0a3679ce17f97dfdacd75b5f655d8a2825f",
+   "training/matched_cost_decompose.py": "9dcfdc31eb747c0000e17897bbca9c6ab0c0db9729369eb55453a66a055abf0b",
+   "training/matched_cost_work_audit.py": "91f74eaaca9e60c64459a7628b915124a024bcdabdb24c5fad79655032f1ac86",
+   "training/native_provider.py": "09ef3efaa7182edc95c4eb7790f5957e562d0b24c5a9d4a14d5d0915307f2b01",
+   "training/matched_cost_h1_analysis.py": "af0c61ecc3cdc7bdd57a159f90ad98221d2a919168d8a0985bd1e0845cfcac8f"
+  }
+ },
+ "host": {
+  "cpu_affinity": [
+   3
+  ],
+  "nice": 19,
+  "load": [
+   0.83349609375,
+   0.57080078125,
+   0.76416015625
+  ]
+ }
+}

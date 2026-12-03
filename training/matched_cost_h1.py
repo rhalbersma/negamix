@@ -46,7 +46,8 @@ GAMES = {'kuhn': ('milli-native', 1e-3), 'kuhn13': ('milli-native', 1e-3)}
 RECORD_GAME = {'kuhn': 'kp3', 'kuhn13': 'kp13'}       # schema (controller) names
 HARNESS = ('training/matched_cost_h1.py', 'training/matched_cost_gates.py', 'training/matched_cost_ladder.py',
            'training/matched_cost_lifecycle.py', 'training/matched_cost_memory.py', 'training/matched_cost_schema.py',
-           'training/matched_cost_decompose.py', 'training/matched_cost_work_audit.py', 'training/native_provider.py')
+           'training/matched_cost_decompose.py', 'training/matched_cost_work_audit.py', 'training/native_provider.py',
+           'training/matched_cost_h1_analysis.py')
 
 
 def load_plan(path):
@@ -161,7 +162,7 @@ def gate_matrix(plan_path, scratch=None):
 
 
 # --------------------------------------------------------------------------------------------- parent process
-def run(plan_path, out_dir, smoke=False, scratch=None, counter=None):
+def run(plan_path, out_dir, smoke=False, scratch=None, counter=None, repeats=1):
     plan = load_plan(plan_path)
     game, controller = plan['game'], plan.get('controller')
     matrix = gates_mod.load_matrix(controller) if controller else None
@@ -209,19 +210,34 @@ def run(plan_path, out_dir, smoke=False, scratch=None, counter=None):
     env.setdefault('OPENBLAS_NUM_THREADS', '1')
     env.setdefault('OMP_NUM_THREADS', '1')
     written = []
-    for k, spec in enumerate(specs):
-        spec.update(plan=plan, gates=gates, smoke=smoke, interleave_position=k,
-                    pins=dict(core=gates['G-PIN']['evidence'].get('core'),
-                              extension=gates['G-PIN']['evidence'].get('extension')))
-        spec_path = scratch/f'spec-{k}.json'
-        spec_path.write_text(json.dumps(spec, default=str))
-        rows_path = scratch/f'rows-{k}.json'
-        subprocess.run([sys.executable, str(Path(__file__)), '--worker', str(spec_path), str(rows_path)], check=True,
-                       env=env, cwd=str(ROOT/'training'))
-        for r, record in enumerate(json.loads(rows_path.read_text())):
-            name = f"h1-{game}-{spec['network']['id']}-{spec['seed']}-{r + 1:04d}.json"
-            written.append(write_record(Path(out_dir)/name, record))
+    for rep, order in enumerate(interleaving(specs, repeats)):
+        for k, spec in enumerate(order):
+            spec = dict(spec, plan=plan, gates=gates, smoke=smoke, interleave_position=k, repeat=rep,
+                        pins=dict(core=gates['G-PIN']['evidence'].get('core'),
+                                  extension=gates['G-PIN']['evidence'].get('extension')))
+            tag = f"{spec['network']['id']}-{spec['seed']}" + (f'-r{rep}' if repeats > 1 else '')
+            spec_path = scratch/f'spec-{tag}.json'
+            spec_path.write_text(json.dumps(spec, default=str))
+            rows_path = scratch/f'rows-{tag}.json'
+            subprocess.run([sys.executable, str(Path(__file__)), '--worker', str(spec_path), str(rows_path)],
+                           check=True, env=env, cwd=str(ROOT/'training'))
+            for r, record in enumerate(json.loads(rows_path.read_text())):
+                written.append(write_record(Path(out_dir)/f'h1-{game}-{tag}-{r + 1:04d}.json', record))
     return written
+
+
+def interleaving(specs, repeats):
+    """Design 9: interleaved repeats in ABBA order across arms. Per repeat, the (network, seed) trajectories of each
+    seed run consecutively with the network order reversed on odd repeats."""
+    seeds = list(dict.fromkeys(s['seed'] for s in specs))
+    out = []
+    for rep in range(repeats):
+        order = []
+        for seed in seeds:
+            arms = [s for s in specs if s['seed'] == seed]
+            order += arms if rep % 2 == 0 else arms[::-1]
+        out.append(order)
+    return out
 
 
 # --------------------------------------------------------------------------------------------- work mapping
@@ -452,7 +468,7 @@ def record(spec, plan, game, units, per_milli, budget, lifetime, profile, fit, e
         host=dict(cpu_affinity=sorted(os.sched_getaffinity(0)), nice=os.nice(0), load_before=load_before,
                   load_after=list(os.getloadavg()),
                   threads={k: os.environ.get(k) for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS')},
-                  repeat=0, interleave_position=int(spec['interleave_position']),
+                  repeat=int(spec.get('repeat', 0)), interleave_position=int(spec['interleave_position']),
                   allocation_counter=meter.available),
         h1_decomposition=None)
 
@@ -464,6 +480,7 @@ def main(argv=None):
     p.add_argument('out', nargs='?')
     p.add_argument('--smoke', action='store_true')
     p.add_argument('--gates-only', action='store_true', help='evaluate and write every gate (OUT is a JSON file)')
+    p.add_argument('--repeats', type=int, default=1, help='interleaved timing repeats (ABBA order across networks)')
     args = p.parse_args(argv)
     if args.worker:
         worker(*args.worker)
@@ -474,7 +491,7 @@ def main(argv=None):
         print(json.dumps(report['status'], sort_keys=True))
         return 0 if report['all_pass'] else 3
     try:
-        run(args.plan, args.out, smoke=args.smoke)
+        run(args.plan, args.out, smoke=args.smoke, repeats=args.repeats)
     except driver.Refusal as exc:
         print(json.dumps({'matched_cost': 'refused', 'exit': 3, 'reason': str(exc)}), file=sys.stderr)
         return 3

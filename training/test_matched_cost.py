@@ -26,6 +26,7 @@ import numpy as np
 
 import matched_cost_gates as gates
 import matched_cost_h1 as h1
+import matched_cost_h1_analysis as analysis
 import matched_cost_report as report
 import native_provider
 from matched_cost_decompose import direct_policy, microbenchmark, record_stream, replay, shapley
@@ -313,6 +314,49 @@ class ControllerRoute(unittest.TestCase):
             for name in ('G-LADDER', 'G-INF', 'G-SCORE', 'G-NET', 'G-NATIVE'):
                 self.assertEqual(g[name]['status'], 'pass', name)
             self.assertEqual(g['G-S0']['status'], 'fail')
+
+
+class H1Protocol(unittest.TestCase):
+    """Design 9 (H1): interleaved repeats in ABBA order, the zero-search point on every curve, target crossings on
+    measured rows only, and the full-depth / stored-mode anchors on the pinned engine."""
+
+    def test_abba_interleaving(self):
+        specs = [dict(network=dict(id=n), seed=s) for n in ('a', 'b') for s in (0, 42)]
+        order = [[(x['network']['id'], x['seed']) for x in rep] for rep in h1.interleaving(specs, 4)]
+        self.assertEqual(order[0], [('a', 0), ('b', 0), ('a', 42), ('b', 42)])
+        self.assertEqual(order[1], [('b', 0), ('a', 0), ('b', 42), ('a', 42)])
+        self.assertEqual(order[2], order[0])
+        self.assertEqual(order[3], order[1])
+
+    def test_zero_search_point_and_crossing(self):
+        def rec(row, nc):
+            return dict(budget=dict(value=row), arm=dict(hyperparameters=dict(rounds_per_row=256)),
+                        deployed=dict(exploitability=nc, delta_search=dict(value=nc - .02)),
+                        cost=dict(wall_ns=dict(total=row*10), work=dict(history_visits=dict(total=row*100),
+                                                                       interventions=row, public_expansions=row),
+                                  memory=dict(absolute_peak_allocated_bytes=1)))
+        rs = [rec(1, 5.), rec(2, .9), rec(3, .5)]
+        direct = dict(exploitability=.02, construction_ns=7, network_evaluations=4)
+        pts = analysis.curve(rs, direct)
+        self.assertEqual(pts[0]['row'], 0)
+        self.assertEqual((pts[0]['exploitability'], pts[0]['history_visits'], pts[0]['delta_search']), (.02, 0, 0.))
+        self.assertEqual([p['row'] for p in pts], [0, 1, 2, 3])
+        self.assertEqual(analysis.crossing(rs, 1.), 2)
+        self.assertIsNone(analysis.crossing(rs, .1))                   # censored: no interpolation
+
+    def test_anchors_on_the_pinned_engine(self):
+        ns = native_provider.load_module()
+        conf = dict(horizon='d1', iterations=256, check=16, tau=2e-4, rounds_per_row=64, rows=1)
+        ref = analysis.anchor_search(ns, 'kuhn', conf, 'ref-full-depth')
+        ref.advance(64)
+        self.assertIsNone(ref.stitch_accumulated())                    # full depth deploys its own average
+        self.assertLess(float(ns.exploit('kuhn', ref.stitch(True))), 1e-3)
+        stored = analysis.anchor_search(ns, 'kuhn', conf, 'stored-nested')
+        stored.advance(64)
+        w = stored.work()
+        self.assertGreater(w['nested_histories'], 0)
+        self.assertEqual(w['neural_calls'], 0)                         # no network: zero inference
+        self.assertTrue(np.isfinite(float(ns.exploit('kuhn', stored.stitch_accumulated()))))
 
 
 if __name__ == '__main__':
