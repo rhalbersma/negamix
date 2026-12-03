@@ -1,0 +1,72 @@
+{
+ "schema": "negamix.matched-cost/plan/1",
+ "hypothesis": "H1",
+ "game": "kuhn13",
+ "controller": "/home/user/negamix/.worktrees/codex-s0",
+ "s8_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+ "extension_revision": "820e7b3dc10419ad9bea175b7b398ad97fb0882b",
+ "extension_tree": "4771406bcd74949a205258cc38a499353fe0ae21",
+ "seeds": [
+  0,
+  42
+ ],
+ "search": {
+  "horizon": "d1",
+  "iterations": 256,
+  "check": 16,
+  "tau": 0.0002,
+  "rounds_per_row": 256,
+  "rows": 64
+ },
+ "networks": [
+  {
+   "id": "128-32-certified",
+   "status": "certified",
+   "width": [
+    128,
+    32
+   ],
+   "seeds": {
+    "0": {
+     "kind": "resume-zip",
+     "archive": "results/calibration/report/primary/kuhn13-resume.zip",
+     "member": "kuhn13/b7295932a653e87b/E/0/resume.pt.gz",
+     "sha256": "76d5b86a510ea36020e03f222e8947bafc5cba9c323836c8e8111bd9eea34ce0"
+    },
+    "42": {
+     "kind": "resume-zip",
+     "archive": "results/calibration/report/primary/kuhn13-resume.zip",
+     "member": "kuhn13/b7295932a653e87b/E/42/resume.pt.gz",
+     "sha256": "b0b8b1929b10fe7f2055259be8ba082e3c4dc15edfc251b9fe65d3d6fca62ff7"
+    }
+   }
+  },
+  {
+   "id": "256-64-ladder",
+   "status": "exploratory",
+   "width": [
+    256,
+    64
+   ],
+   "seeds": {
+    "0": {
+     "kind": "capacity-pack",
+     "archive": "results/nnue-capacity/checkpoints/kuhn13-negamix-equal-256-64-0-E-f000064.zip",
+     "archive_sha256": "592d2903bc27c090e9a6e1b04d71634e51cee130b627a7a90e6bd6c9616380ca",
+     "member": "kuhn13/negamix-equal/256-64/0/E/000064.pt.gz"
+    },
+    "42": {
+     "kind": "capacity-pack",
+     "archive": "results/nnue-capacity/checkpoints/kuhn13-negamix-equal-256-64-42-E-f000064.zip",
+     "archive_sha256": "1cf4e76fccb0e83e61833dbe11fb63d1476c38318e22f9c69881d6fb00531ff2",
+     "member": "kuhn13/negamix-equal/256-64/42/E/000064.pt.gz"
+    }
+   }
+  }
+ ],
+ "decision_budget": {
+  "version": 1,
+  "move_budget_ns": 5000000000.0
+ },
+ "schedule_source": "#105 certified S0 configuration (4ffdf2b): 256 rounds/invocation, 64 rows, tau 2e-4"
+}

@@ -1,0 +1,72 @@
+{
+ "schema": "negamix.matched-cost/plan/1",
+ "hypothesis": "H1",
+ "game": "kuhn",
+ "controller": "/home/user/negamix/.worktrees/codex-s0",
+ "s8_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+ "extension_revision": "820e7b3dc10419ad9bea175b7b398ad97fb0882b",
+ "extension_tree": "4771406bcd74949a205258cc38a499353fe0ae21",
+ "seeds": [
+  0,
+  42
+ ],
+ "search": {
+  "horizon": "d1",
+  "iterations": 256,
+  "check": 16,
+  "tau": 0.0002,
+  "rounds_per_row": 256,
+  "rows": 64
+ },
+ "networks": [
+  {
+   "id": "128-32-certified",
+   "status": "certified",
+   "width": [
+    128,
+    32
+   ],
+   "seeds": {
+    "0": {
+     "kind": "resume-zip",
+     "archive": "results/calibration/report/primary/kuhn-resume.zip",
+     "member": "kuhn/3885cff60772745d/E/0/resume.pt.gz",
+     "sha256": "5bbf7fded425075318adefc2fa52bbab2a2fa8fe8e0c4a1db65ebb9a1f53ce91"
+    },
+    "42": {
+     "kind": "resume-zip",
+     "archive": "results/calibration/report/primary/kuhn-resume.zip",
+     "member": "kuhn/3885cff60772745d/E/42/resume.pt.gz",
+     "sha256": "03bfa21871cbdebf84f7d7291c348e2e6d2e548f9044eb51d72597e22b065b31"
+    }
+   }
+  },
+  {
+   "id": "256-64-ladder",
+   "status": "exploratory",
+   "width": [
+    256,
+    64
+   ],
+   "seeds": {
+    "0": {
+     "kind": "capacity-pack",
+     "archive": "results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-0-E-f000064.zip",
+     "archive_sha256": "a70bc0544ba3105f3529a4b087273c8ad6a8cd55df2caf711c2b2f273d441685",
+     "member": "kuhn/negamix-equal/256-64/0/E/000064.pt.gz"
+    },
+    "42": {
+     "kind": "capacity-pack",
+     "archive": "results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-42-E-f000064.zip",
+     "archive_sha256": "2fef3a57a4cd4500bf161d4f3ce8c4d55ba831d8d7f4779a6f48a24a7ad60d2e",
+     "member": "kuhn/negamix-equal/256-64/42/E/000064.pt.gz"
+    }
+   }
+  }
+ ],
+ "decision_budget": {
+  "version": 1,
+  "move_budget_ns": 2000000000.0
+ },
+ "schedule_source": "#105 certified S0 configuration (4ffdf2b): 256 rounds/invocation, 64 rows, tau 2e-4"
+}
