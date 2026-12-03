@@ -1,0 +1,66 @@
+{
+  "0": {
+    "adam_steps": 20480,
+    "contexts": {
+      "autonomous_learned": {
+        "endpoint": 1.6618957257400202,
+        "maximum": 3.390057287357029,
+        "median": 2.281998586641354
+      },
+      "autonomous_own": {
+        "endpoint": 3.0345508620966966,
+        "maximum": 5.343518559843052,
+        "median": 3.8258325806943687
+      },
+      "teacher_conditioned": {
+        "endpoint": 1.6609089178021008,
+        "maximum": 3.384242222361028,
+        "median": 2.28009696410017
+      }
+    },
+    "endpoint": 3.0345508620966966,
+    "first_fit": 97,
+    "fit_seconds": 1133.9850325039952,
+    "last_fit": 128,
+    "observations": 32,
+    "passed": false,
+    "rounds": 132,
+    "training_passes": 0,
+    "training_seconds": 0.0,
+    "window_max": 5.343518559843052,
+    "window_median": 3.8258325806943687,
+    "worst_context": "autonomous_own"
+  },
+  "42": {
+    "adam_steps": 20480,
+    "contexts": {
+      "autonomous_learned": {
+        "endpoint": 1.52349552049022,
+        "maximum": 3.0300711813770476,
+        "median": 2.1144853810538407
+      },
+      "autonomous_own": {
+        "endpoint": 1.5367775973330888,
+        "maximum": 3.0700058118336147,
+        "median": 2.139890201790881
+      },
+      "teacher_conditioned": {
+        "endpoint": 1.5241478141114762,
+        "maximum": 3.03686966234068,
+        "median": 2.113707105130522
+      }
+    },
+    "endpoint": 1.5367775973330888,
+    "first_fit": 97,
+    "fit_seconds": 1119.3739146059888,
+    "last_fit": 128,
+    "observations": 32,
+    "passed": false,
+    "rounds": 132,
+    "training_passes": 0,
+    "training_seconds": 0.0,
+    "window_max": 3.0700058118336147,
+    "window_median": 2.139890201790881,
+    "worst_context": "autonomous_own"
+  }
+}
