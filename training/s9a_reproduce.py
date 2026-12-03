@@ -551,9 +551,20 @@ def proc_cd(eq='ours'):
         pf = F.solve(None, None, own=cond(F, 0, splans)).fun
         rec = dict(E_bp=E_bp, E_star=V_star, fixed_continuation_optimum=fixed, bias_portfolio_LP=pf,
                    bias_relative=(E_bp - pf) / (E_bp - V_star), fixed_relative=(E_bp - fixed) / (E_bp - V_star))
+        # C5's static relevance set (c5_proc part D): searcher types reached by the blueprint whose frontier key
+        # carries rival realization under y0 = rival blueprint prefix + its exact BR continuation against the blueprint
+        br = sf.best_response(1, sf.realization(0, bp))
+        ch = np.array(bp, copy=True)
+        rows_o = [sf.isets[1][k] for k in F.type[1]]
+        ch[rows_o] = br.policy[rows_o]
+        y0, reach = sf.realization(1, ch), sf.realization(0, bp)
+        keys = {J2[1] for k, J2 in F.type[1].items() if any(y0[sq] > 1e-9 for sq in sf.iset_seqs[1][k])}
+        static = {J for J in F.stypes if reach[J[0]] > 1e-9 and J[1] in keys}
+        rec['static_types'] = len(static)
         for sgen, sp in (('none', {J: [bp] for J in F.stypes}), ('none+bias', splans),
-                         ('pricing', {J: [bp] for J in F.stypes}), ('all', {J: [bp] for J in F.stypes})):
-            r = double_oracle(sf, F, bp, sp, A.single_witnesses(F, bp), sgen=sgen.split('+')[0])
+                         ('pricing', {J: [bp] for J in F.stypes}), ('all', {J: [bp] for J in F.stypes}),
+                         ('static', {J: [bp] for J in F.stypes})):
+            r = double_oracle(sf, F, bp, sp, A.single_witnesses(F, bp), sgen=sgen.split('+')[0], static=static)
             rec[sgen] = dict(E=r['E'], relative=(E_bp - r['E']) / (E_bp - V_star), rounds=r['rounds'],
                              searcher_plans_added=r['searcher_plans_added'], witnesses_added=r['witnesses_added'],
                              rho_min=r['rho_min'], equals_V_star=abs(r['E'] - V_star))
@@ -842,6 +853,18 @@ def fixture_table(r):
         add('F78', f'{key} LP double oracle with pricing terminates at E = V*', 0., cd[key]['pricing']['equals_V_star'],
             1e-9)
         add('F78', f'{key} reduced costs >= 0', 'ok', 'ok' if cd[key]['pricing']['rho_min'] >= -1e-12 else 'NEG', 0)
+    d_target = {'KP13 s=0 eps=0.3': dict(none=.08788, **{'none+bias': .06505}, all=.06411, pricing=.06411,
+                                          static=.06411),
+                'KP13 s=0 eps=0.03': dict(none=.06788, **{'none+bias': .06431}, all=.06410, pricing=.06410,
+                                           static=.06410)}
+    bound = {'none': 'fixed_continuation_optimum', 'none+bias': 'bias_portfolio_LP'}
+    for key, tg in d_target.items():
+        for m, t in tg.items():
+            lb = cd[key][bound[m]] if m in bound else cd[key]['E_star']
+            add('D', f'{key} {m}: C5 iterative E_inc >= exact LP bound of the method class', 'ok',
+                'ok' if t >= lb - 5e-6 else 'VIOLATED', 0,
+                note=f'C5 E_inc {t:.5f} (PDCFR+, 5 decimals); LP bound {lb:.6f}; our LP double oracle E '
+                     f'{cd[key][m]["E"]:.6f}' + ('; KP13 P0 blueprint: finding F-eq' if m in bound else ''))
     add('C', 'KP13 s=0 strong exact fixed-continuation optimum', .0679,
         cd['KP13 s=0 eps=0.03']['fixed_continuation_optimum'], PRINT_TOL, note='KP13 P0 blueprint: finding F-eq')
     pe = r['procE']
@@ -1060,6 +1083,32 @@ def merge_c5(rows, rows_c5):
     return rows
 
 
+def meta_rows(eqs, vr):
+    """Fixture rows for F-EQ (equilibrium vectors) and F-VR (vertex robustness)."""
+    rows = []
+
+    def add(fid, what, ok, ours, note=''):
+        rows.append(dict(id=fid, what=what, target='ok', ours=ours, diff=None, tol=1e-12,
+                         status='reproduced' if ok else 'finding', note=note, ours_c5=None, diff_c5=None,
+                         status_c5=None))
+    for g, rec in eqs.items():
+        g_err = max(max(v['err_ours'], v['err_repo']) for v in rec['guarantee'].values())
+        nc = max(max(v['ours'], v['repo']) for v in rec['nashconv'].values())
+        add('F-EQ', f'{g}: each vector (ours, C5) guarantees the value', g_err <= 1e-12, f'{g_err:.1e}')
+        add('F-EQ', f'{g}: NashConv of (ours, C5, mixed) pairs <= 1e-12', nc <= 1e-12, f'{nc:.1e}')
+        ext = all(v['extreme_point'] and v['minimax_lp']['basic'] for v in rec['vertex'].values())
+        add('F-EQ', f'{g}: both vectors are LP basic solutions and extreme points of the maximin set', ext,
+            'yes' if ext else 'no',
+            note='; '.join(f"{p}: {len(d['infosets'])} infosets differ" for p, d in rec['differences'].items()))
+    sm = vr['summary']
+    add('F-VR', 'must-agree quantities and invariants under both equilibrium vectors', sm['must_agree_failures'] == 0,
+        f"{sm['must_agree_failures']} failures / {sm['must_agree']}",
+        note=f"selection-dependent rows {sm['selection_dependent_rows']} ({sm['selection_dependent_rows_differing']} "
+             f"differ); qualitative flips {sm['qualitative_flips']}/{sm['qualitative']} (work counters and an "
+             f"unstated 6e-4 comparison; docs section 4b)")
+    return rows
+
+
 def run_suite(eq, store):
     res = {}
     for name, fn in (('part1', part1), ('part2', lambda: part2(store=store, eq=eq)),
@@ -1086,6 +1135,7 @@ def main():
     rows_c5 = fixture_table(res_c5)
     res['fixtures'] = merge_c5(fixture_table(res), rows_c5)
     res['vertex_robustness'] = vertex_robustness(res, res_c5, res['fixtures'])
+    res['fixtures'] += meta_rows(res['equilibria'], res['vertex_robustness'])
     res['c5_vector_run'] = {k: res_c5[k] for k in EQ_DEPENDENT}
     res['seconds'] = time.perf_counter() - t0
     (OUT / 'fixtures.json').write_text(json.dumps(res, indent=1, default=lambda v: v.tolist() if hasattr(v, 'tolist')
