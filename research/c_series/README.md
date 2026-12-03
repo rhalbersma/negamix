@@ -28,3 +28,7 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   super-additive pairs, budget allocation, drift under trunk change), nested compositional caps with
   sublinear envelopes, and acceptance without visiting certified descendants. Output is in
   `c5/c5_caps_out.txt` (about 7 s).
+* `c5/c5_proposal.py`: external replacement of the current policy (see
+  `docs/c5-proposal-replacement.md`). A 6×6 matrix fixture compares the shadow, played and state
+  mechanisms under finite and persistent proposal error, with the ledger guard and diminishing
+  mixing. Output is in `c5/c5_proposal_out.txt` (about 5 s).
