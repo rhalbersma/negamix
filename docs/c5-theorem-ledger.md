@@ -126,6 +126,7 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 |---|---|---|
 | F41–F48 | decomposition exactness; joint transaction; omitted assumptions; additive composition; deepening and margins; perfect-information reduction; safe stagnation; closure | search transactions |
 | F49–F51 | range-change bound; VOI bound; allocation | information allocation |
+| F52–F67 | RPS+/RPS*; gadgets; gifts; multi-valued frontiers; constraint generation; own portfolio; anytime rules; nested re-solving; audit counterexamples | safe blueprint improvement |
 | F29–F32 | dilated identity; Pinsker-dilated bound; projection success and failure; weighting geometry | realization projection |
 | F33–F34 | rate audit; zero-mass charge | unified optimizer, Audit |
 | F35–F38 | augmented = enumeration; ordering counterexample; single-layer exactness; joint improvement | frontier certificates |
@@ -252,3 +253,26 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | I1 | Range change ≤ U(\|Δm\| + m√(2KL)) | T, E | fixed continuation | finite | — | — | pure mass changes invisible to KL | mass and posterior tracked separately |
 | I2 | VOI of a hidden reveal ≤ U m √(2I) (suspense); a sound correction for coarse frontiers | T, E | fixed continuation; exact chance model | finite | I from the enumerated chance model | O(#outcomes·#types) | re-solved regions (class (c)) | the only certificate use of information |
 | I3 | Allocation rule: correctness, then s·λ/c, then s·β/c | R, E | — | — | — | — | E1–E3: information and significance decoupled | suspense is a predictor, not a certificate |
+
+## 10. Safe blueprint improvement (round after `0bdabc4`)
+
+**Corrections to §9.**
+* X1 is split: soundness needs closure for the changed player; equality also needs closure for the best responder,
+  or shared plan variables.
+* X6's static selective sufficiency is **withdrawn**. The replacement is the argmax-plan rule (S4).
+* X7 is **withdrawn as stated**; it was vacuous under rejection. The replacements are Theorem B (S5) and Conjecture R.
+* X8 is qualified: exact leaves only; root-ex-ante certification, not subgame perfection.
+* I2 is qualified: shared structure is required.
+
+| # | Result | Label | Assumptions and domain | Guarantee | Oracle | Cost | Counterexample if an assumption fails | Implementation |
+|---|---|---|---|---|---|---|---|---|
+| S1 | Resolve caps = the opponent-typed interfaces B^o_{K,J}(w_inc) | T, E [O] | exact incumbent interfaces | exact gadget; with envelopes, relaxed by T(Û) − T(B) | trunk pass | none beyond the certified pass | stale caps undo earlier gains (1/8) | build gadgets from the interface store |
+| S2 | Joint gift allocation: min T_o over region changes; safe set {T_o ≤ T_o(inc)} is the largest region-restricted safe set | T, E [O] | other regions at interfaces | non-increase, and the best region-restricted improvement | LP or R-PDCFR+ on trunk + region | region + trunk | unsplit gifts unsafe 2/300; Maxmargin degenerate 164/164 | replaces per-root Resolve, Maxmargin and Reach constraints |
+| S3 | Separability: NC = BR₁(σ₀) + BR₀(σ₁); one-player improvements commute and add | T | 2p0s | exact | — | — | — | certify per player |
+| S4 | Argmax-plan rule: exact certification after finitely many expansions | T, E | finite trunk | exact | interfaces | ≤ #regions rounds | static rule fails 76/400 | the re-search trigger |
+| S5 | Theorem B (baseline convergence) | T | finite; eventual full expansion; generator ε_k → 0; exact certification; rule A or B | asymptotic | — | — | vacuous fairness under rejection (Leduc); prefix-optimal stall | progress measured on proposals |
+| S6 | Two-sided frontier L_T ≤ B_c ≤ U; Brown Prop. 1 as c = σ* | T, E [O] | fixed defender continuation c | exact when T is BR-closed | local BR in the continuation | one pass per witness | vectors stale after c changes | witnesses are reusable across range changes |
+| S7 | Finite constraint generation; L_k non-decreasing; deployed iterates not monotone | T, E | finite | optimal for c | local BR | 2–7 iterations | RPS* 0.167 → 0.179 | accept only certified |
+| S8 | Own portfolio + exact rival is safe and recovers 92–99% of full depth on strong blueprints | T, E [O] | the blueprint is a portfolio member | non-increase | exact rival BR | LP / R-PDCFR+ | fixed continuation stalls at 26% | Pluribus leaf, safe form |
+| S9 | Anytime rule (B): U(cand) ≤ L(inc) certifies a true non-increase | T, E [O] | witnesses evaluated against the incumbent | non-increase of actual exploitability | witnesses | trunk passes | rule (A) accepted a worse candidate (1/18) | default for genuine-improvement claims |
+| S10 | Single-valued depth-limited search worsens strong blueprints | E [P mechanism] | — | — | — | — | 18/18 strong candidates worse | negative control S9.1 and S9.2 |

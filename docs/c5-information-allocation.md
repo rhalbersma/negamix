@@ -51,8 +51,20 @@ gain).
 reveal **hidden** from the rival underestimates the true interface by exactly VOI. Adding
 U·m·√(2I) restores soundness without expanding the reveal.
 
+*Qualification (next round, `c5-safe-blueprint-improvement.md` §4.5).* The hidden and revealed games must share:
+* action sets;
+* later observations (apart from o);
+* defender behaviour.
+
+That is, revealing o must only **refine the rival's information**. Counterexamples where this fails, with VOI = 1.0
+at I = 0:
+* a reveal that unlocks an action;
+* a defender continuation that conditions on the reveal.
+
+Structural differences need exact evaluation or a trivial cap.
+
 This is the one place where an information-theoretic quantity is a **certificate term**. It has
-three conditions:
+three conditions (in addition to the shared structure above):
 * a fixed continuation;
 * I computed exactly from the chance model and the entry posterior, with chance fully enumerated;
 * the reveal being the only hidden structure.
@@ -113,6 +125,6 @@ every type.
 | Result | Label |
 |---|---|
 | Theorem 1 (mass plus posterior bound) | T, E |
-| Theorem 2 (VOI ≤ U m √(2I); a sound correction for hidden reveals) | T, E |
+| Theorem 2 (VOI ≤ U m √(2I); a sound correction for hidden reveals) | T, E (when revealing only refines the rival's information; qualified next round) |
 | Information measures cannot certify re-solved regions | T (class (c)) |
 | Surprise and suspense as allocation signals; generic priority rule | R, E |

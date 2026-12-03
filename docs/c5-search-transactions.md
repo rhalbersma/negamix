@@ -91,9 +91,15 @@ Let T_i(Û) be i's max–sum over the trunk with the leaf values Û at its child
 
 **Theorem 1 (compositional transaction certificate) — T, E.** Under (G), (H) and (C):
 
-  NC(σ′) ≤ T_0(Û^0) + T_1(Û^1),
+  NC(σ′) ≤ T_0(Û^0) + T_1(Û^1).
 
-with **equality** when every envelope used is tight at its evaluation point.
+**Equality** additionally requires two things:
+* every envelope used is tight at its evaluation point;
+* closure for each **best responder**, or shared plan variables across the cut.
+
+Without the second, independent regional maximization is an information relaxation. *Correction (next round,
+`c5-safe-blueprint-improvement.md` §4.1):* the earlier statement claimed equality from tightness alone. Public-state
+hierarchies satisfy both closures.
 
 *Proof.*
 1. **Exact decomposition.** Under perfect recall, i's best response at a region boundary depends
@@ -218,9 +224,16 @@ For region K, define:
 | **2. too loose** | T > target, s_K > 0, and λ_K > μ_K | **certification** | expand K. Only these regions can lower T |
 | **3. resource** | valid, and T ≤ target | **allocation** | optional; priority by expected strategic improvement per unit cost (`c5-information-allocation.md`) |
 
-**Selective sufficiency — T.** If every region with λ_K > μ_K at σ′ is expanded exactly, then
-T(Û) equals the exact NashConv of σ′. Margins are evaluated jointly by the single trunk pass, which
-already accounts for super-additivity. Regions within their margins are never expanded.
+**Selective sufficiency — WITHDRAWN** (`c5-safe-blueprint-improvement.md` §4.2). The static rule "expand every region
+with λ_K > μ_K" is not exact in 76/400 random trunks:
+* ties;
+* regions that become relevant after another is tightened;
+* margins that move jointly.
+
+Two further corrections:
+* The priority s_K·λ_K counted mass twice; use λ_K.
+* The **replacement** is the iterative argmax-plan rule: repeatedly expand the loose regions on a maximizing plan of
+  T(Û). It is exact in 400/400.
 * *E:* in 400 random instances, 52% of the K2 regions carry a positive R-side margin (median 0.33
   per unit mass). A reduced search there costs nothing in certification.
 
@@ -230,8 +243,13 @@ already accounts for super-additivity. Regions within their margins are never ex
 1. Search a selected region K at **reduced depth**. Its interface is a cap: trivial caps at its own
    reduced frontier, or envelopes.
 2. Compute T for the complete transaction.
-3. **Re-search trigger (fail-high analogue):** re-search K at full depth iff
-   T > target ∧ s_K > 0 ∧ λ_K > 0.
+3. **Re-search trigger (fail-high analogue), corrected:** after every tightening, re-search K at full depth iff:
+   * T > target;
+   * K lies on the **current** maximizing plan of T(Û);
+   * λ_K > 0.
+
+   This is the argmax-plan rule of `c5-safe-blueprint-improvement.md` §4.2. The earlier static form missed ties and
+   late relevance.
 4. Accept only the complete certified transaction.
 
 **Special cases.**
@@ -256,7 +274,13 @@ already accounts for super-additivity. Regions within their margins are never ex
 3. The deployed strategy (the certified bound).
 4. The neural approximation (realizability; `c5-learning-controller.md`).
 
-**Theorem 3 (relevance-fair anytime convergence) — T (finite games; proof sketch).** Assume:
+**Theorem 3 (relevance-fair anytime convergence) — WITHDRAWN as stated.**
+* Fairness over *accepted* transactions is vacuous when every proposal is rejected. *Counterexample:* the
+  single-valued Leduc generator proposes the same rejected candidate forever (`c5-safe-blueprint-improvement.md`
+  §4.3).
+* The replacement is the baseline Theorem B there (T) and Conjecture R (J).
+
+The original statement is kept below for the record. Assume:
 * (A) a finite game, with a hierarchy refining to terminals, and permanent expansions;
 * (B) on each expanded game, with unexpanded regions held at their fixed policies (their exact
   fixed-policy values are linear in w and serve as leaf payoffs), the R-PDCFR+ certificate → 0;
@@ -307,7 +331,7 @@ With singleton private ranges, every entry type is a single history.
 | Search concept | In this framework |
 |---|---|
 | negamax value | a zero-width interval (L = U) at optimal policies |
-| alpha-beta bounds | interfaces; a cutoff is **zero sensitivity**. *E:* alpha-beta's pruned nodes given trivial intervals [−1, 1] still certify the root exactly (\|L − mm\| = \|U − mm\| = 0 on 200 depth-8 trees) |
+| alpha-beta bounds | interfaces; a cutoff is **zero sensitivity**. *E:* alpha-beta's pruned nodes given trivial intervals [−1, 1] still certify the root exactly (\|L − mm\| = \|U − mm\| = 0 on 200 depth-8 trees). *Qualified next round:* this needs exact terminal values; the certificate is ex ante at the root only (root-unexploitable, not subgame-perfect); heuristic bounds are not value bounds. See `c5-safe-blueprint-improvement.md` §4.4 |
 | iterative deepening | the depth step of §2a. Heuristic evaluations are estimates, not intervals; ID's value is ordering and warm start |
 | PVS null-window search | a check that s_child = 0 (U_child ≤ α); **fail-high = the re-search trigger** |
 | late-move reductions | reduced-depth interfaces justified iff within margin (§2c) |
@@ -375,7 +399,8 @@ perfect information it reduces to interval negamax, with alpha-beta cutoffs as z
 | Omitted-assumption counterexamples | E, T |
 | Layered telescoping is no computational saving | T |
 | Iterative deepening specification; survival table; monotone accepted bound | T, E |
-| Reasons 1, 2, 3; selective sufficiency; LMR rule and re-search trigger | T, R, E |
+| Reasons 1, 2, 3; LMR rule | T, R, E |
+| Selective sufficiency (static); Theorem 3 as stated | **withdrawn** → argmax-plan rule, Theorem B (next round) |
 | Theorem 3 (relevance-fair convergence); safe stagnation without fairness | T (sketch), E |
 | Perfect-information reduction (interval negamax; cutoffs = zero sensitivity) | T, E |
 | Efficiency of ordering and allocation | open (heuristic) |

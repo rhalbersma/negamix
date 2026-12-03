@@ -71,3 +71,9 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   deepening and margins, and the perfect-information alpha-beta interval check (about 2 s).
 * `c5/c5_info.py`: information versus certificate deterioration (see
   `docs/c5-information-allocation.md`). Covers the range-change and VOI bounds and E1–E4 (< 1 s).
+* `c5/c5_efg.py`: exact sequence-form engine for RPS+, RPS*, Kuhn with n cards and Leduc, with LP gadgets.
+* `c5/c5_safe.py`: safe blueprint improvement (see `docs/c5-safe-blueprint-improvement.md`). Covers RPS+/RPS*,
+  Kuhn gadgets, gift splitting, multi-valued frontiers and constraint generation, anytime acceptance, and nested
+  re-solving (about 11 s).
+* `c5/c5_audit2.py`: audit counterexamples: closure, selective sufficiency, stagnation, perfect information and VOI
+  (about 3 s).

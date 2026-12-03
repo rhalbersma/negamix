@@ -1,0 +1,18 @@
+4a closure: per-region best responses with a cut best-responder infoset are upper bounds, strictly loose in 439/500 (mean gap 0.151); a shared plan variable recovers the exact value in 500/500
+   matching-pennies witness: p = (1/2, 1/2), V = I: independent 1.0, exact 0.5
+4b selective sufficiency on 400 random trunks (2524 loose regions):
+   static rule (looseness > margin at the initial caps): not exact in 76/400, 1565 expansions
+   iterative argmax-plan rule: exact in 400/400, 1489 expansions
+   ties: caps (1, 1), exact (0.5, 0.5): lowering either cap alone leaves T = 1; T(caps) = 1, T(exact) = 0.5
+   late relevance: caps A = 1 (exact 0.2), C = 0.8 (exact 0.7, lower bound 0.7, margin 0.2): after expanding A only, T = 0.8 vs exact 0.7
+   zero sensitivity, large potential: exact values A = 1 (on the plan), B = 0.9 (margin 0.1): improving A alone to 0 lowers T by 0.1; improving A and B lowers it by 1.0
+4c convergence with rejected proposals (Leduc, searcher P0, strong blueprint, seed 0):
+   single-valued generator: incumbent 0.2152; proposals 0.2183 rejected, 0.2183 rejected, 0.2183 rejected (the same proposal every round: no transaction is ever accepted, so fairness over accepted transactions is vacuous)
+   exact multi-valued generator with the own continuation fixed: 0.1598 accepted, 0.1598 no gain, 0.1598 no gain -> stagnates above E* = 0.0856 (prefix-optimal; the continuation must also change)
+   own continuation chosen from a Pluribus-style portfolio (blueprint + 3 biased), rival exact: 0.0952
+   full depth (continuation free): 0.0856
+4d perfect information: depth-4 alpha-beta with a noisy evaluation returns a value different from the minimax value in 200/200 trees (above 98, below 102): heuristic bounds are not value bounds.
+   exact alpha-beta: the root certificate holds for any completion off the proof trees, yet the completion is suboptimal in some unvisited subtree in 200/200 trees (root-unexploitable, not subgame-perfect).
+4e VOI: (i) uninformative reveal (I = 0) that also unlocks an action worth U: VOI = 1.00 > U m sqrt(2I) = 0  (plan classes differ)
+   (ii) the defender's continuation differs after the reveal: hidden 0.00, revealed 1.00 with I = 0 (o uninformative about x) -> the bound needs identical payoff vectors
+   (iii) identical plan classes and payoff vectors: max of VOI - U sqrt(2I) over 2000 cases = -0.043 (no violation)
