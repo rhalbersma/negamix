@@ -1,20 +1,23 @@
 # SPDX-License-Identifier: BSL-1.0
-"""S7 follow-up: the F2 candidate against `FrozenNetwork.reconstruct` and the F1 performance-difference split against
-NashConv."""
+"""S7 follow-up: the exact torch continuation-game gap (F3 objective) against the native check and brute force, the
+F2 candidate against `FrozenNetwork.reconstruct`, and the F1 performance-difference split against NashConv."""
 
+from itertools import product
 import unittest
 from pathlib import Path
 
 import numpy as np
+import torch
 
 from native_search import load
 from neural_boundary import BASES, CHECKPOINTS, FrozenNetwork
 from decompose_deployed_loss import continuation_regions
-from s7_followup import candidate, fade_weights, region_split
+from s7_followup import ContinuationGame, candidate, fade_weights, region_split
 from search_diagnostics import Diagnostics
 
 ns = load()
 ROOT = Path(__file__).resolve().parent.parent
+torch.set_default_dtype(torch.float64)
 
 
 def setting(game, cut, checkpoint):
@@ -22,6 +25,67 @@ def setting(game, cut, checkpoint):
     local = ns.Local(game, cut)
     boundary = {b['observation']: b for b in ns.Search(game, 'procedural', cut, 'profile').info()['boundary']}
     return net, local, boundary
+
+
+def random_policy(g, rng):
+    p = rng.dirichlet(np.ones(g.A), g.n)*g.legal.numpy()
+    return p/p.sum(1, keepdims=True)
+
+
+def brute_gap(g):
+    """(max over pure strategies of seat 0 + max over pure strategies of seat 1) / joint mass, by enumeration."""
+    def value(policy, s):
+        sign = 1. if s == 0 else -1.
+        return float((g.chance*g.realization(policy, 0)*g.realization(policy, 1)*sign*g.payoff).sum())
+
+    def best(policy, s):
+        mine = [j for j in range(g.n) if g.seats[j] == s]
+        out = -np.inf
+        for choice in product(*[range(int(g.counts[j])) for j in mine]):
+            q = policy.clone()
+            for j, a in zip(mine, choice):
+                q[j] = 0.
+                q[j, a] = 1.
+            out = max(out, value(q, s))
+        return out
+    return lambda policy: (best(policy, 0) + best(policy, 1))/g.Z
+
+
+class ContinuationGameTest(unittest.TestCase):
+    def test_kuhn_gap_equals_brute_force_and_native_check(self):
+        net, local, boundary = setting('kuhn', 'd1', CHECKPOINTS['kuhn'][0])
+        rng = np.random.default_rng(0)
+        for r in local.rows():
+            o, rows = int(r['observation']), np.asarray(r['rows'])
+            for _ in range(5):
+                ranges = rng.uniform(0., 1., (2, net.T))*net.type_mask[o]
+                g = ContinuationGame(ns, 'kuhn', rows, ranges, net.game.row_rank)
+                brute = brute_gap(g)
+                native = [np.ascontiguousarray(ranges[s, np.asarray(boundary[o][f'channels{s}'])]) for s in (0, 1)]
+                for _ in range(4):
+                    p = random_policy(g, rng)
+                    mine = float(g.gap(torch.tensor(p)))
+                    self.assertAlmostEqual(mine, brute(torch.tensor(p)), delta=1e-12)
+                    self.assertAlmostEqual(mine, local.check(o, *native, np.ascontiguousarray(p))['gap'], delta=1e-12)
+
+    def test_leduc_gap_equals_native_check_and_its_gradient_is_a_derivative(self):
+        net, local, boundary = setting('leduc', 'd2', BASES[('leduc', 0)])
+        rng = np.random.default_rng(1)
+        for r in local.rows()[:4]:
+            o, rows = int(r['observation']), np.asarray(r['rows'])
+            ranges = rng.uniform(0., 1., (2, net.T))*net.type_mask[o]
+            g = ContinuationGame(ns, 'leduc', rows, ranges, net.game.row_rank)
+            native = [np.ascontiguousarray(ranges[s, np.asarray(boundary[o][f'channels{s}'])]) for s in (0, 1)]
+            p = random_policy(g, rng)
+            self.assertAlmostEqual(float(g.gap(torch.tensor(p))), local.check(o, *native, np.ascontiguousarray(p))['gap'],
+                                   delta=1e-12)
+            logits = torch.tensor(rng.normal(size=(g.n, g.A)), requires_grad=True)
+            g.gap(g.policy(logits)).backward()
+            direction = torch.tensor(rng.normal(size=(g.n, g.A)))*g.legal
+            h = 1e-6
+            with torch.no_grad():
+                fd = (g.gap(g.policy(logits + h*direction)) - g.gap(g.policy(logits - h*direction)))/(2*h)
+            self.assertAlmostEqual(float(fd), float((logits.grad*direction).sum()), delta=1e-6)
 
 
 class CandidateTest(unittest.TestCase):

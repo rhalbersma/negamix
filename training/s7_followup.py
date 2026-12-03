@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSL-1.0
-"""S7 follow-up diagnostics (F1-F2 here, F3 follows; F4 is docs only). PDCFR+ (alpha 2.3, beta 0, gamma 5, alternating) is unchanged,
+"""S7 follow-up diagnostics (F1-F3; F4 is docs only). PDCFR+ (alpha 2.3, beta 0, gamma 5, alternating) is unchanged,
 tau = 1e-2 throughout; every number is exact (native best responses, `Local.check`). No search run and no training
-is done here: F1 reads the archived deployed profiles, F2 uses a small fixed context subset.
+is done here: F1 reads the archived deployed profiles, F2 and F3 use small fixed context subsets.
 
 F1  static anatomy of the archived S7e in-search deployments (LD6, seed 0; `s7/s7c/profiles`, S6 cold from
     `s6/s6b/profiles`), to explain the 7.86-milli deployment of d2 mixed compat k = 4:
@@ -25,6 +25,18 @@ F2  teacher-propagated against network-propagated beliefs. For a held-out S7a co
     drift (total variation between the per-seat normalized ranges of (a) and (b), mean over public states below the
     boundary). A small fixed subset (rng 17): LD6 d2 and d4 (16 contexts at obs 2 / obs 4 and 16 elsewhere per cut),
     Leduc 16 per cut; networks: original and mixed, seed 0.
+
+F3  is the S7b memorization failure a representation / objective problem or are the targets inconsistent? On S7b's
+    40-context fixture (the first 40 train contexts of Leduc d2, `selection_diagnostic.memorize`), one free logit
+    vector per (context, row) of the boundary state's continuation, no parameter sharing, optimized with Adam on
+      imitation  the S7b policy loss: mean over the continuation rows of KL(target || softmax(logits));
+      direct     the exact conditional saddle gap itself (`ContinuationGame`: an exact torch evaluation of the
+                 continuation game at the context's ranges; its value is checked against `Local.check`, and against
+                 brute force over pure strategies on Kuhn in `test_s7_followup`), minimized by its subgradient,
+                 from uniform logits and from the imitation point at the S7b memorization KL (0.007).
+    Reported along each path: mean KL, gap median and acceptance at tau. Target consistency for a shared
+    representation is measured separately: rows of different contexts whose network inputs coincide (same public
+    state and identical normalized ranges of both seats) and the total variation between their targets.
 """
 
 from argparse import ArgumentParser
@@ -32,6 +44,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import torch
 
 from decompose_deployed_loss import continuation_regions
 from native_search import contiguous, load
@@ -309,11 +322,252 @@ def f2(args):
     (out/'f2.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
 
 
+class ContinuationGame:
+    """The continuation game of one boundary state at fixed entry ranges, exact and differentiable in torch.
+
+    Terminals below the boundary state come from `ns.terminals` (chance, player-0 payoff in rule units, each seat's
+    last own sequence); a seat's realization weight of a terminal is its entry range of the type of its first row
+    below the boundary (chart rank = channel; Leduc and Kuhn have no type-prefix map) times its own action
+    probabilities along its sequence chain inside the subtree. Typed best responses are computed by backward
+    induction over the best-responding seat's rows. gap = (BR_0 + BR_1) / sum_h c x_0 x_1, the S1-S7 acceptance
+    quantity (`Local.check`)."""
+
+    def __init__(self, ns, game, rows, ranges, rank):
+        info = ns.game_info(game)
+        term = ns.terminals(game)
+        self.counts = np.asarray(info['counts'])[rows]
+        self.seats = np.asarray(info['seats'])[rows]
+        parents = np.asarray(info['parents'])
+        self.A = int(info['width'])
+        self.n = len(rows)
+        local = {int(r): j for j, r in enumerate(rows)}
+        self.local = local
+        seq = term['seq']
+        inside = np.isin(seq[:, :, 0], rows).any(1)
+        H = np.flatnonzero(inside)
+        x = np.asarray(ranges, float)
+        chains, entry, last = [[], []], np.zeros((len(H), 2)), np.full((len(H), 2), -1)
+        for k, h in enumerate(H):
+            for s in (0, 1):
+                row, a = int(seq[h, s, 0]), int(seq[h, s, 1])
+                chain = []
+                top = row
+                while row >= 0 and row in local:
+                    chain.append(local[row]*self.A + a)
+                    top = row
+                    row, a = int(parents[row, 0]), int(parents[row, 1])
+                if row < 0 and not chain and top < 0:
+                    raise ValueError('a seat without any own sequence on a terminal below the boundary')
+                entry[k, s] = x[s, int(rank[top])]
+                chains[s].append(chain)
+                last[k, s] = chain[0] if chain else -1
+        L = max(1, max(len(c) for cs in chains for c in cs))
+        pad = self.n*self.A
+        self.idx = [torch.tensor([c + [pad]*(L - len(c)) for c in chains[s]]) for s in (0, 1)]
+        self.entry = torch.tensor(entry)
+        self.last = torch.tensor(last)
+        self.chance = torch.tensor(term['chance'][H])
+        self.payoff = torch.tensor(term['payoff'][H])
+        # rows of each seat by depth (deepest first) with their parent sequence inside the subtree (or -1: a root,
+        # whose entry range multiplies its best value)
+        depth = {}
+        for r in rows:
+            d, row = 0, int(r)
+            while int(parents[row, 0]) in local:
+                row = int(parents[row, 0])
+                d += 1
+            depth[local[int(r)]] = d
+        self.levels = []
+        for s in (0, 1):
+            mine = [j for j in range(self.n) if self.seats[j] == s]
+            out = []
+            for d in sorted({depth[j] for j in mine}, reverse=True):
+                js = [j for j in mine if depth[j] == d]
+                par = []
+                weight = []
+                for j in js:
+                    pr, pa = int(parents[rows[j], 0]), int(parents[rows[j], 1])
+                    par.append(local[pr]*self.A + pa if pr in local else -1)
+                    weight.append(0. if pr in local else x[s, int(rank[rows[j]])])
+                out.append((torch.tensor(js), torch.tensor(par), torch.tensor(weight)))
+            self.levels.append(out)
+        legal = np.zeros((self.n, self.A), bool)
+        for j, c in enumerate(self.counts):
+            legal[j, :c] = True
+        self.legal = torch.tensor(legal)
+        # joint entry mass sum_h c(h) x_0 x_1 over the boundary state's hidden histories: the terminal sum of
+        # c r_0 r_1 under any complete continuation profile (action probabilities sum to one below each history)
+        u = torch.tensor(legal/legal.sum(1, keepdims=True))
+        self.Z = float((self.chance*self.realization(u, 0)*self.realization(u, 1)).sum())
+
+    def policy(self, logits):
+        return torch.softmax(logits.masked_fill(~self.legal, -torch.inf), -1)
+
+    def realization(self, policy, s):
+        flat = torch.cat([policy.reshape(-1), torch.ones(1, dtype=policy.dtype)])
+        return self.entry[:, s]*flat[self.idx[s]].prod(1)
+
+    def best_response(self, policy, s):
+        """Seat s's best-response counterfactual value sum_t x_s(t) B_s(t) (seat-s payoff) against policy."""
+        sign = 1. if s == 0 else -1.
+        opp = self.realization(policy, 1 - s)
+        own = self.chance*opp*sign*self.payoff
+        q = torch.zeros(self.n*self.A + 1, dtype=policy.dtype)
+        last = self.last[:, s]
+        inside = last >= 0
+        q = q.index_add(0, last[inside], own[inside])
+        total = (own[~inside]*self.entry[~inside, s]).sum()
+        for js, par, w in self.levels[s]:
+            Q = q[:-1].reshape(self.n, self.A)[js].masked_fill(~self.legal[js], -torch.inf)
+            best = Q.max(1).values
+            nested = par >= 0
+            q = q.index_add(0, par[nested], best[nested])
+            total = total + (w[~nested]*best[~nested]).sum()
+        return total
+
+    def gap(self, policy):
+        return (self.best_response(policy, 0) + self.best_response(policy, 1))/self.Z
+
+
+def fixture(ns):
+    """S7b's memorization fixture: the first 40 train-split (non-equilibrium) contexts of Leduc d2."""
+    from search_training import train_select
+    d = load_contexts('leduc', ['d2'])['d2']
+    keep = np.flatnonzero(train_select(d))[:40]
+    net = FrozenNetwork(ROOT/BASES[('leduc', 0)])
+    ctx = Context(ns, 'leduc')
+    items = []
+    for k in keep:
+        o = int(d['observation'][k])
+        state = list(ctx.boundary['d2']).index(o)
+        rows = ctx.rows['d2'][state]
+        off = d['policy_offset']
+        trow = d['policy_rows'][off[k]:off[k + 1]]
+        tpol = d['policy'][off[k]:off[k + 1]].astype(float)
+        at = {int(r): j for j, r in enumerate(trow)}
+        target = np.stack([tpol[at[int(r)]] for r in rows])
+        target /= target.sum(1, keepdims=True)   # float32 storage; the native check normalizes rows the same way
+        r0, r1 = ctx.native('d2', o, d['range'][k])
+        items.append(dict(k=int(k), observation=o, rows=rows, target=target, native=(r0, r1),
+                          range=d['range'][k], game=ContinuationGame(ns, 'leduc', rows, d['range'][k], net.game.row_rank)))
+    return items, ctx, net, d
+
+
+def kl(target, policy, legal):
+    t = torch.as_tensor(target)
+    return torch.where((t > 0) & legal, t*(torch.log(t.clamp_min(1e-300)) - torch.log(policy.clamp_min(1e-300))), 0.).sum(1).mean()
+
+
+def collisions(items, net):
+    """Rows of different contexts with identical network inputs (public state, normalized ranges of both seats, with
+    ranges propagated by the exact targets as in the S7b training rows) and the TV between their targets."""
+    from search_training import context_rows
+    seen = {}
+    for c, it in enumerate(items):
+        rows = it['rows']
+        dummy = np.zeros((2, net.T))
+        for r in context_rows(net, it['observation'], it['range'], rows, it['target'], dummy, dummy):
+            rr = r['ranges']
+            tot = rr.sum(1, keepdims=True)
+            norm = np.divide(rr, tot, out=np.zeros_like(rr), where=tot > 0)
+            key = (r['obs'], np.round(norm, 12).tobytes())
+            seen.setdefault(key, []).append((c, r['policy'], r['pweight'], rr))
+    tv = []
+    groups = 0
+    for key, v in seen.items():
+        cs = {c for c, *_ in v}
+        if len(cs) < 2:
+            continue
+        groups += 1
+        for a in range(len(v)):
+            for b in range(a + 1, len(v)):
+                if v[a][0] == v[b][0]:
+                    continue
+                actor = int(net.game.seat[key[0]])
+                m = (v[a][2] > 0) & (v[a][3][actor] > 0)
+                if m.any():
+                    tv.append(float(.5*np.abs(v[a][1][m] - v[b][1][m]).sum(1).max()))
+    return dict(input_groups_shared_by_contexts=groups, pairs=len(tv),
+                tv_max=max(tv) if tv else None, tv_mean=float(np.mean(tv)) if tv else None)
+
+
+def evaluate_items(items, logits, ctx):
+    gaps, kls = [], []
+    for it, lg in zip(items, logits):
+        g = it['game']
+        with torch.no_grad():
+            pol = g.policy(lg)
+            kls.append(float(kl(it['target'], pol, g.legal)))
+        chk = ctx.local['d2'].check(it['observation'], *it['native'], np.ascontiguousarray(pol.numpy()))
+        gaps.append(float(chk['gap']))
+    gaps = np.array(gaps)
+    return dict(kl=float(np.mean(kls)), gap_q50=float(np.median(gaps)), gap_q90=float(np.quantile(gaps, .9)),
+                gap_max=float(gaps.max()), accepted=float(np.mean(gaps <= TAU)))
+
+
+def optimize(items, ctx, logits, objective, steps, lr, record, stop_kl=None):
+    logits = [lg.clone().requires_grad_(True) for lg in logits]
+    opt = torch.optim.Adam(logits, lr=lr)
+    path = []
+    for step in range(1, steps + 1):
+        opt.zero_grad()
+        loss = 0.
+        for it, lg in zip(items, logits):
+            g = it['game']
+            pol = g.policy(lg)
+            loss = loss + (kl(it['target'], pol, g.legal) if objective == 'imitation' else g.gap(pol))
+        (loss/len(items)).backward()
+        opt.step()
+        if step in record:
+            path.append(dict(step=step, **evaluate_items(items, logits, ctx)))
+            print(objective, path[-1], flush=True)
+            if stop_kl is not None and path[-1]['kl'] <= stop_kl:
+                break
+    return [lg.detach() for lg in logits], path
+
+
+def f3(args):
+    torch.set_num_threads(1)
+    torch.set_default_dtype(torch.float64)
+    ns = load()
+    items, ctx, net, d = fixture(ns)
+    # the torch evaluation is exact: it equals Local.check on the targets and on random policies
+    rng = np.random.default_rng(3)
+    worst = 0.
+    for it in items:
+        g = it['game']
+        for pol in (it['target'], None):
+            if pol is None:
+                pol = rng.dirichlet(np.ones(g.A), g.n)*g.legal.numpy()
+                pol /= pol.sum(1, keepdims=True)
+            ref = ctx.local['d2'].check(it['observation'], *it['native'], np.ascontiguousarray(pol))['gap']
+            worst = max(worst, abs(float(g.gap(torch.tensor(pol))) - ref))
+    result = dict(fixture=dict(game='leduc', cut='d2', contexts=[it['k'] for it in items]), tau=TAU,
+                  torch_vs_check_max_abs=worst, collisions=collisions(items, net))
+    tg = np.array([float(d['target_gap'][it['k']]) for it in items])
+    result['targets'] = dict(gap_q50=float(np.median(tg)), gap_max=float(tg.max()), accepted=float(np.mean(tg <= TAU)))
+    print('exactness', worst, result['collisions'], result['targets'], flush=True)
+    uniform = [torch.zeros(it['game'].n, it['game'].A) for it in items]
+    rec = {1, 10, 30, 100, 200, 300, 500, 700, 1000, 1500, 2000, 3000}
+    imit, path_i = optimize(items, ctx, uniform, 'imitation', 3000, .05, rec | set(range(50, 3001, 50)), stop_kl=0.007)
+    result['imitation_to_0.007'] = path_i
+    deep, path_d = optimize(items, ctx, imit, 'imitation', 3000, .05, rec, stop_kl=1e-4)
+    result['imitation_to_1e-4'] = path_d
+    # direct steps cost ~0.6 s over the fixture (exact best responses of 40 continuation games): 300 steps per path
+    _, path_g0 = optimize(items, ctx, uniform, 'direct', 300, .1, {1, 10, 30, 60, 100, 150, 200, 300})
+    result['direct_from_uniform'] = path_g0
+    _, path_g1 = optimize(items, ctx, imit, 'direct', 300, .1, {1, 10, 30, 60, 100, 150, 200, 300})
+    result['direct_from_imitation_0.007'] = path_g1
+    out = OUT/'f3'
+    out.mkdir(parents=True, exist_ok=True)
+    (out/'f3.json').write_text(json.dumps(result, indent=1, default=float) + '\n')
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('diagnostic', choices=('f1', 'f2'))
+    parser.add_argument('diagnostic', choices=('f1', 'f2', 'f3'))
     args = parser.parse_args()
-    {'f1': f1, 'f2': f2}[args.diagnostic](args)
+    {'f1': f1, 'f2': f2, 'f3': f3}[args.diagnostic](args)
 
 
 if __name__ == '__main__':

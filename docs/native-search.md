@@ -1869,7 +1869,7 @@ These diagnostics are on branch `claude/native-search-s7-followup`, created from
 - Results: `results/native-search/s7-followup/{f1,f2,f3}/*.json`.
 - PDCFR+ (α 2.3, β 0, γ 5, alternating) is unchanged and τ = 1e-2. Every gap and exploitability is exact (native best responses, `Local.check`).
 
-**Scope under CPU constraints.** The machine was shared with other jobs, so these diagnostics ran without any new search run and without any network training. Each computation took at most a few minutes, single-threaded, under `nice -n 19`. F1 is a static analysis of the archived S7e deployments, and F2 uses a small fixed subset of held-out contexts. What was deferred, and its cost, is listed at the end. F4 (documentation reconciliation) is commit 80abb2e; its corrections are listed in that commit message.
+**Scope under CPU constraints.** The machine was shared with other jobs, so these diagnostics ran without any new search run and without any network training. Each computation took at most a few minutes, single-threaded, under `nice -n 19`. F1 is a static analysis of the archived S7e deployments, F2 uses a small fixed subset of held-out contexts, and F3 uses S7b's 40-context memorization fixture. What was deferred, and its cost, is listed at the end. F4 (documentation reconciliation) is commit 80abb2e; its corrections are listed in that commit message.
 
 ### F1. The 7.86-milli LD6 d2 compat-4 deployment (`f1/f1.json`)
 
@@ -1966,6 +1966,54 @@ These diagnostics are on branch `claude/native-search-s7-followup`, created from
 - **Value errors match as well:** within 0.001, except LD6 original obs 4 (on-policy 0.019 teacher against 0.008 network).
 - **Caveat.** 16–64 contexts per group, seed 0 only (about 1 minute per 64 contexts).
 
+### F3. Is the saddle gap a representation problem? (`f3/f3.json`)
+
+**Fixture.** S7b's memorization set: the first 40 train contexts of Leduc d2. One free logit vector is used per (context, information-set row) of the continuation: no parameter sharing, 1,260 rows in total.
+
+**The exact objective, `ContinuationGame`.** A torch evaluation of each context's continuation game at its ranges, with typed best responses by backward induction.
+- It equals `Local.check` to 8.9e-16 on the targets and on random policies.
+- `test_s7_followup` checks it against brute force over pure strategies on Kuhn d1 and against `Local.check` on Leduc, with a finite-difference check of its gradient.
+
+**Arms** (Adam):
+- **imitation:** S7b's policy loss, the mean KL(target ‖ π) over rows; lr 0.05, from uniform logits.
+- **direct:** the exact conditional saddle gap, minimized by its subgradient; lr 0.1, 300 steps, from uniform and from the imitation point.
+
+**Targets themselves.** Gap q50 2.8e-6, max 1.7e-5, 100% accepted.
+
+**Target consistency for a shared representation.** No row of one context has the same network input as a row of another context (same public state, identical normalized ranges of both seats; 0 shared inputs).
+
+| Free logits, 40 contexts | Steps | Mean KL to target | Gap q50 | Gap q90 | Gap max | Accepted at τ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| imitation | 100 | 0.0136 | 0.068 | 0.096 | 0.103 | 0.000 |
+| imitation | 150 | 0.0080 | 0.040 | 0.058 | 0.062 | 0.000 |
+| imitation (S7b memorization level) | 200 | 0.0054 | 0.026 | 0.039 | 0.042 | 0.025 |
+| imitation | +10 | 0.0021 | 0.011 | 0.015 | 0.022 | 0.450 |
+| imitation | +30 | 0.00054 | 0.0028 | 0.0044 | 0.0063 | 1.000 |
+| imitation | +100 | 0.00012 | 0.00071 | 0.0010 | 0.0013 | 1.000 |
+| direct, from uniform | 100 | 0.344 | 0.019 | 0.042 | 0.079 | 0.125 |
+| direct, from uniform | 300 | 0.326 | 0.0046 | 0.017 | 0.072 | 0.650 |
+| direct, from imitation (KL 0.0054) | 10 | 0.013 | 0.0070 | 0.043 | 0.087 | 0.625 |
+| direct, from imitation | 100 | 0.070 | 0.00036 | 0.0084 | 0.019 | 0.925 |
+| direct, from imitation | 300 | 0.089 | 0.000093 | 0.0087 | 0.025 | 0.925 |
+| S7b shared NNUE, memorized (archived) | 3,000 | 0.0071 | 0.196 | – | – | 0.075 |
+
+**F3 findings.**
+- **Representation (parameter sharing).**
+  - At the memorization KL (≈ 0.005–0.008), free logits have median gaps of 0.026–0.040, against 0.196 for the shared network at KL 0.007.
+  - At equal average imitation loss, the shared network places its error where the gap is 5–7× larger.
+- **Objective (imitation vs saddle gap).** Even without sharing, KL 0.007 is not accurate enough for τ: 0–2.5% are accepted. On this fixture the gap is roughly 5 × KL. Acceptance needs KL ≲ 0.002 (45%), and KL ≈ 5e-4 for all 40.
+- **Optimizing the gap directly reaches acceptance far from the targets.**
+  - From uniform: 65% accepted at KL 0.33 in 300 steps.
+  - From the imitation point: 92.5% accepted after 100 steps, with KL rising to 0.07.
+  - Many acceptable continuations lie far from the selected ε-equilibrium. Imitating one selection is a strictly harder goal than being acceptable.
+  - The subgradient path is not monotone (82.5–92.5% between steps 100 and 300), and it did not converge in this budget.
+- **The targets are not inconsistent.** Each passes at ≤ 1.7e-5, and no two contexts collide on a network input.
+- **Answer.** The S7b failure is a representation and objective problem.
+  - The imitation loss is about 10× too coarse a proxy for the τ-acceptance region.
+  - Parameter sharing worsens the gap at a given loss by another 5–7×.
+  - A gap-aware (best-response) objective reaches acceptance with free parameters.
+  - Whether a shared NNUE trained on such an objective would also do so is untested: that would need training.
+
 ### Deferred (CPU constraint) and estimated cost
 
 - **F1 seed-42 replication of the S7e in-search runs.**
@@ -1973,6 +2021,11 @@ These diagnostics are on branch `claude/native-search-s7-followup`, created from
   - Cost: the archived runs take 7–12 s each, so 10 runs plus the F1 anatomy (re-solves ≈ 20 s per d2 profile) and per-round exploitability traces (32 × 0.025 s) come to about 5 CPU-minutes single-threaded.
   - Needs a driver that writes outside the archived `s7/s7c/`; `s7_repeat.py` writes there.
 - **F1 traced re-run of seed-0 d2.** Compat-4 against init and compat-16, with per-round deployed exploitability and the per-state evaluation log, to find which updates moved seat 1's prefix average. About 1 CPU-minute.
+- **F3 at scale.**
+  - A converged direct optimization: about 0.6 s per step for 40 contexts.
+  - A smoothed-BR or LP variant.
+  - Training a shared NNUE on a gap-aware objective. This is training, so it is excluded here: hours.
+- **F2 on seed 42 and on more contexts.** About 1 minute per 64 contexts.
 
 ## Reproduce
 
@@ -2016,6 +2069,7 @@ for g in leduc ld6; do for a in original mixed; do python training/s7_repeat.py 
 python training/report_native_search_s7.py "$out"        # s7/report.md
 python training/s7_followup.py f1   # S7 follow-up F1: static anatomy of the archived LD6 deployments (minutes)
 python training/s7_followup.py f2   # F2: teacher- vs network-propagated beliefs (about 1 minute)
+python training/s7_followup.py f3   # F3: free-logit imitation vs direct exact-gap optimization (about 7 minutes)
 (cd training && python -m unittest test_s7_followup)
 (cd training && python -m unittest test_s7)
 ```
