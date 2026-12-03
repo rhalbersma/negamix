@@ -24,6 +24,12 @@ Selection rules (deterministic, ties by depth-first public order):
   dfs          the first uncertified state in depth-first preorder of public paths;
   largest-gap  the uncertified state with the largest exact gap.
 These are search-control heuristics. The certificate is only the exact check of step 2; nothing else is claimed.
+
+This exhaustive frontier check is the CORRECTNESS ORACLE for future selective search: keep it; any selective variant
+(reductions, skipped or deferred checks, unbalanced schedules) must be differentially tested against it on the same
+game, horizon and seed (it may only deploy profiles whose frontier the oracle certifies, and must report the oracle's
+verdict for every state it leaves uncertified). Carried PDCFR+ state (`transfer`) is transport only, not a convergence
+guarantee after expansion.
 """
 
 import numpy as np

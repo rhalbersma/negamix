@@ -87,6 +87,11 @@ class GrowingTree(unittest.TestCase):
 
 
 class StateReuse(unittest.TestCase):
+    """Optimizer-state TRANSPORT parity only: bitwise carry under tree expansion and bitwise export/resume. Transport
+    parity does not imply convergence: nothing here shows that PDCFR+ still converges (or how fast) after the tree
+    changed under carried regrets, averages and clocks. Correctness rests on exact checks of the deployed result
+    (brackets, exploitability), which hold for any profile."""
+
     def search(self, name, horizon='d1'):
         return ns.Search(name, 'procedural', horizon, 'nested', nested_iterations=64)
 
@@ -135,7 +140,8 @@ class StateReuse(unittest.TestCase):
 
     def test_grown_search_converges_to_the_lp_value(self):
         """Exact nested frontier, grown once with compatible reuse: the deployed profile's BR bracket contains the
-        LP value and its exploitability decreases with rounds."""
+        LP value (exact, holds for any profile). The observed decrease of exploitability is a sanity check of this
+        instance, not a convergence guarantee under expansion."""
         value = lp_value('kuhn13')
         old = self.search('kuhn13')
         old.advance(32)
