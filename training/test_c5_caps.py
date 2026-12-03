@@ -119,5 +119,20 @@ class F3(unittest.TestCase):
         self.assertEqual(visits, 7)
 
 
+class Measurements(unittest.TestCase):
+    def test_storage_visits_and_amortization_accounting(self):
+        from c5_caps_measure import measure
+        m = measure(SGame(), n=40)
+        self.assertEqual(m['certificate envelope']['bytes'], 80*40)            # kappa (2) + w0 (2) + V(w0), float64
+        self.assertEqual(m['certificate per-type']['bytes'], 80*16)
+        self.assertEqual(m['certificate envelope']['construction_visits'], 1680)
+        self.assertEqual(m['certificate per-type']['construction_visits'], 1120)
+        d, full = m['decision envelope'], m['full traversal']
+        self.assertEqual((d['visits_per_decision'], full['visits_per_decision']), (9., 511.))
+        self.assertEqual(d['avoided_visits_per_decision'], 502.)
+        self.assertAlmostEqual(m['amortization']['decisions_to_break_even'], 1680/502)
+        self.assertLess(m['cap evaluation']['closed_form_seconds'], m['cap evaluation']['lp_seconds'])
+
+
 if __name__ == '__main__':
     unittest.main()

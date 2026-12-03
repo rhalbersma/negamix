@@ -128,4 +128,48 @@ Example (seed 7): regions (1,1,0,0) and (1,1,1,1) with δ = 0.082 and 0.041 insi
 - **Zero, tiny and subnormal reaches** are handled: the closed form declines to the per-type plane when λ* is not finite.
 - **Super-additive interaction** is real (Prop 2.3) and caught by both the joint rule and the allocation rule.
 
+## 3. Measurements (`training/c5_caps_measure.py`, `results/c5-caps/measurements.json`)
+
+**Setup.** S(4) seed 7, F3 configuration.
+- Visits count public nodes touched and are deterministic.
+- Seconds are medians over repeats of this pure-Python implementation, single-threaded at nice 19. They are comparable only to each other.
+- Certificates are float64.
+
+| Quantity | Per-type caps | Sublinear envelope |
+| --- | ---: | ---: |
+| storage per region | 16 B (κ_0, κ_1) | 40 B (κ, w0, V(w0)) |
+| storage, all 80 R2 + R3 regions | 1,280 B | 3,200 B |
+| storage, the 4 R2 caps a decision at R1 reads | 64 B | 160 B |
+| construction (R3, then R2 from R3 caps) | 1,120 visits, 6.3 ms | 1,680 visits, 6.0 ms |
+| evaluation per decision (R1 change) | 9 visits, 51 µs | 9 visits, 98 µs |
+| full best-response traversal per decision | 511 visits, 712 µs | 511 visits, 712 µs |
+| avoided traversal | 502 visits (98.2%), 14× faster | 502 visits (98.2%), 7.3× faster |
+| acceptance (400 changes, ε = 0.002) | 0% | **81.75%** |
+| certification amortized after | – | 3.3 decisions (1,680 / 502 visits) |
+
+**Other costs.**
+- **Trunk margins (§2).** Storage is 128 B of margins plus 248 B of stored trunk values, for exact incremental recomputation. Construction is one 31-visit trunk pass (13 µs) given frontier values. The frontier values themselves cost 496 visits (0.6 ms) if computed exactly.
+- **Cap evaluation.** The closed form takes 9 µs, against 1.3 ms for the LP form (HiGHS): about 140× faster, with the same value to 1e-9.
+- **Evaluation time.** The envelope decision is slower than the per-type one mainly because of the validity guard. Each cap use compares the solver strategy inside the region by value; this is a fixed cost that a hash or version stamp would remove.
+
+**Where the costs move under stress** (section 2):
+- Upstream range changes add the moved siblings: 29 visits per decision through their caps, or 389 if recomputed exactly.
+- Interacting regions cost 57 visits with the joint incremental rule, or 26 with allocated slacks (and no trunk pass).
+- Nested replacement re-certifies 21 visits (an R2) or 42 visits (an R3 and its R2) per change.
+
+## Summary
+
+**F2 and F3 reproduce independently**, matching every comparable number of the reference output:
+- Prop 2.2 is exact for δ ≥ 0 and bracketed for δ < 0;
+- the super-additive pair gives +0.0181;
+- Thm 2.4 holds;
+- the drift ratio is 0.074;
+- the decisions split 327/4/69, with 0 unsafe acceptances and 9 against 511 visits.
+
+**Under stress there is no counterexample.**
+- With the stated validity conditions, every acceptance is safe against the exact oracle, including zero, tiny and subnormal reaches, upstream range changes, interacting and super-additive regions, nested replacement and repeated reuse.
+- Each validity condition was violated on purpose once. The guarded procedure declined every time, and the unguarded shortcut produced unsafe acceptances. The conditions in §2.3 and §3.3 are necessary, not just sufficient, on these fixtures.
+
+**Not shown:** anything beyond S(4) with two seeds; the acceptance and cost numbers are fixture properties, not general claims.
+
 Boost Software License 1.0.
