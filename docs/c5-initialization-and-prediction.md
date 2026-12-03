@@ -353,6 +353,9 @@ is the constrained minimizer. It is past-measurable.
 
 ## 6. Proposed separate stage: S11 adaptive prediction
 
+> **Deferred at closure (`f40bd78`).** The full specification is `docs/s11-adaptive-prediction.md`: results,
+> proof obligations O1–O7, protocol and entry criteria. No S11 experiments until its entry criteria are met.
+
 Adaptive prediction needs machinery beyond this note: a criterion that sees the stabilization effect. Proposal (R),
 kept separate from S9 and S10:
 

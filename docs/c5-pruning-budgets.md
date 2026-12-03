@@ -273,6 +273,10 @@ investigation, which is unchanged here; it is not a reason to switch optimizers.
 * *Oracle:* an exact best response.
 * *Acceptance:* a certificate check at every checkpoint.
 * *Failure:* a certificate below NC.
+* *Closure amendments:*
+  * incremental completion only when D has no opponent decisions, or with versioned straddling policies (F110,
+    `c5-s10-closure.md` §2);
+  * U9 is resolved, so catch-ups need no extra assumption for PDCFR+.
 
 **S10d′.4 — convergence-preserving budgets.**
 * *Inputs:* weighted-domain deadlines + the θ-budget (θ ∈ {0, 0.1, 0.5}; θ = 0 means weighted deadlines only).

@@ -376,3 +376,20 @@ Details: `c5-initialization-and-prediction.md`. Executable: `c5/c5_adapt.py`.
 | V9 | S11 adaptive prediction stage proposed (stability-aware criterion, λ_min > 0, depth bands, ≥ 10⁴ iterations) | R | — | — | no adoption from short horizons |
 
 U9 in §14 is superseded by V1/V4; U3, U4 and U5 are amended by V4, V5 and V6.
+
+## 16. Closure of C5 / S10 at `f40bd78`
+
+* **Stage closed.** See `c5-s10-closure.md`. No further broad rounds, no changes to #88, calibration or S9, and no
+  optimizer adoption. All negative results are retained.
+* **General warning (F110, T + counterexample).** Public-tree closure does not imply information-set closure.
+  * Incremental, cached or skipped computation over a public subtree is reusable only if every straddling infoset is
+    inside it, or is versioned in the cache key.
+  * Applies to pruning completion, selective deepening, continuation and price caches, and transposition-style reuse.
+* **Contract amendments** (S10b, S10c, S10d′.3–.4, S10e, S10f), from Theorem A:
+  * a clock reset makes reused regrets a no-op after one update;
+  * a continuing clock pays c(t₀)‖Q₀‖², not removed by discounting;
+  * certificates stay sound under any reuse;
+  * average reuse is the cheap channel.
+* **S11 adaptive prediction: deferred.** Specification in `s11-adaptive-prediction.md`. It separates prediction
+  accuracy from alternation stabilization; preserves results V7–V8 and F118–F122; lists obligations O1–O7.
+* **Project priority.** Experiments A–E on LP3 and LP13. Mathematical work supports that milestone only.

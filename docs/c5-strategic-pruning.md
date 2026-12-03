@@ -233,6 +233,10 @@ negative. This is unproven: drift rates of PDCFR+ iterates are not bounded a pri
 
 ## 8. S10 implementation contract (for Claude Code; independent of S9)
 
+> **Closure amendments (`f40bd78`):** `docs/c5-s10-closure.md` §3 amends S10b, S10c, S10e and S10f for #88
+> optimizer-state reuse (a clock reset erases reused regrets; a continuing clock pays c(t₀)‖Q₀‖²; certificates stay
+> sound) and §2 adds the rule that public-tree closure does not imply information-set closure.
+
 **S10a — original-paper reproduction.**
 * *Inputs:* KP3, KP13, Leduc; vanilla CFR, RM+, CFR+, DCFR.
 * *Outputs:* RBP / BRP windows and work; warm-start curves (Brown construction and projection).
@@ -290,6 +294,9 @@ negative. This is unproven: drift rates of PDCFR+ iterates are not bounded a pri
 * *Oracle:* exact.
 * *Acceptance:* F94; no accepted worsening.
 * *Failure:* a reduced item without a deadline.
+* *Closure amendments:*
+  * restart the clock at each deepening step and carry the average (with its measured e₀);
+  * skipped public subtrees keep their values only under the information-closure rule (`c5-s10-closure.md` §2–3.2).
 
 ## 9. Status
 
