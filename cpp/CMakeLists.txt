@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: BSL-1.0
 cmake_minimum_required(VERSION 3.25)
-project(negamix_cpp VERSION 0.1.0 DESCRIPTION "Negamix procedural and materialized CFR backend" LANGUAGES CXX)
+project(negamix_cpp VERSION 0.1.1 DESCRIPTION "Negamix procedural and materialized CFR backend" LANGUAGES CXX)
 
 option(NEGAMIX_BUILD_TESTS "Build the C++ unit tests (CTest)" ${PROJECT_IS_TOP_LEVEL})
 option(NEGAMIX_BUILD_BENCHMARKS "Build the benchmark driver" ${PROJECT_IS_TOP_LEVEL})

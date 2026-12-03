@@ -399,6 +399,9 @@ public:
 
     // Solve at ranges x_0, x_1 (per type of this boundary state). Returns the conditional gap (NaN if the
     // public state has zero joint mass).
+    // Ranges are rescaled per seat by their maximum. A positive maximum, however small (subnormal included), is a
+    // reached seat with well-defined, scale-invariant values; only an all-zero range is the unreached convention.
+    // Under DAZ (denormals-are-zero) a subnormal range reads as zero and therefore follows the zero-range convention.
     void set_ranges(const double* x0, const double* x1) {
         const BoundaryState& b = *state_;
         const double* x[2] = {x0, x1};
@@ -406,9 +409,15 @@ public:
             double top = 0.;
             for (std::int32_t t = 0; t < b.types[s]; ++t) top = std::max(top, x[s][t]);
             const double scale = top > 0. ? 1. / top : 0.;
-            for (std::int32_t t = 0; t < b.types[s]; ++t) range_[s][static_cast<std::size_t>(t)] = x[s][t] * scale;
-            for (std::size_t h = 0; h < b.histories(); ++h)
-                entry_[2 * h + static_cast<std::size_t>(s)] = x[s][b.history_type[s][h]] * scale;
+            if (std::isfinite(scale)) {  // engine 0.1.0 path, bitwise unchanged whenever 1 / top is finite
+                for (std::int32_t t = 0; t < b.types[s]; ++t) range_[s][static_cast<std::size_t>(t)] = x[s][t] * scale;
+                for (std::size_t h = 0; h < b.histories(); ++h)
+                    entry_[2 * h + static_cast<std::size_t>(s)] = x[s][b.history_type[s][h]] * scale;
+            } else {  // 0.1.1: top < 1 / DBL_MAX (subnormal), 1 / top overflows; x / top is exact and in [0, 1]
+                for (std::int32_t t = 0; t < b.types[s]; ++t) range_[s][static_cast<std::size_t>(t)] = x[s][t] / top;
+                for (std::size_t h = 0; h < b.histories(); ++h)
+                    entry_[2 * h + static_cast<std::size_t>(s)] = x[s][b.history_type[s][h]] / top;
+            }
         }
     }
 

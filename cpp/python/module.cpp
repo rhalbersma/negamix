@@ -342,6 +342,7 @@ private:
 }  // namespace
 
 PYBIND11_MODULE(negamix_cpp, m) {
+    m.attr("engine_version") = std::string(negamix::engine_version);
     m.doc() = "Negamix C++ strategic backend (procedural and materialized CFR, best response, belief targets)";
     py::class_<Game>(m, "Game")
         .def(py::init<const std::string&, const std::string&>(), py::arg("name"), py::arg("topology") = "procedural")

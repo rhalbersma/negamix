@@ -861,6 +861,7 @@ private:
 }  // namespace
 
 PYBIND11_MODULE(negamix_search, m) {
+    m.attr("engine_version") = std::string(negamix::engine_version);
     m.doc() = "Native depth-limited recursive PDCFR+ search with exact boundaries";
 
     py::class_<Local>(m, "Local")
