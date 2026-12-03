@@ -142,11 +142,13 @@ def summary(gaps, kls=None):
     return out
 
 
-def fit(representation, objective, items, ctx, frozen, shared, steps, record):
-    """One arm. Returns its trace (exact evaluations at the record steps) and work."""
+def fit(representation, objective, items, ctx, frozen, shared, steps, record, mix=0.):
+    """One arm. Returns its trace (exact evaluations at the record steps) and work. mix > 0 (diagnostic only)
+    starts free logits from the base policy mixed with mix x uniform over legal actions."""
     if representation == 'free':
         with torch.no_grad():
-            start = [logits_of(p.detach()) for p in shared.policies()]
+            start = [logits_of((1 - mix)*p.detach() + mix*it['game'].legal/it['game'].legal.sum(1, keepdim=True))
+                     for it, p in zip(items, shared.policies())]
         params = [x.clone().requires_grad_(True) for x in start]
         lr0, lr1 = .1, .001
     else:
@@ -241,12 +243,89 @@ def run(steps=1000, record=(25, 50, 100, 200, 400, 600, 800, 1000), sizes=(40, 1
     return out
 
 
+def diagnose(steps=1000):
+    """Mechanism checks on the 40-context fixture (not part of the matched factorial):
+    D1 saturation: for every context the free gap-exact arm leaves above tau, the base policy's smallest probability on
+       the actions an exact solution uses, and the same arm restarted from a desaturated start (1% uniform mixed in);
+    D2 convergence: the three shared arms with 4x the steps each (matched to each other, not to the 1x factorial);
+    D3 the base network's own acceptance (fitted and deployed candidates, and on the held-out contexts)."""
+    torch.set_num_threads(1)
+    torch.set_default_dtype(torch.float64)
+    ns = load()
+    d = load_contexts('leduc', ['d2'])['d2']
+    ctx = Context(ns, 'leduc')
+    base = ROOT/BASES[('leduc', 0)]
+    probe = FrozenNetwork(base)
+    fixture = contexts(ns, d, np.flatnonzero(train_select(d))[:40], probe, ctx)
+    reached = np.isfinite(d['target_gap'])
+    held = np.flatnonzero((d['split'] == SPLITS.index('heldout')) & reached & ~duplicates(d))[:40]
+    held_items = contexts(ns, d, held, probe, ctx)
+    out = {}
+    shared = Shared(probe, d, fixture)
+    with torch.no_grad():
+        base_pols = [p.detach().clone() for p in shared.policies()]
+    out['D3_base'] = dict(fitted=summary(check(ctx, fixture, [p.numpy() for p in base_pols])),
+                          deployed=summary(check(ctx, fixture, deployed(probe, ctx, fixture))),
+                          heldout_deployed=summary(check(ctx, held_items, deployed(probe, ctx, held_items))))
+    # D1
+    frozen = FrozenNetwork(base)
+    sh = Shared(frozen, d, fixture)
+    trace, _ = fit('free', 'gap-exact', fixture, ctx, frozen, sh, steps, {steps})
+    with torch.no_grad():
+        start = [logits_of(p) for p in base_pols]
+    # rerun to read the final policies (fit returns traces only): replay the identical deterministic arm
+    params = [x.clone().requires_grad_(True) for x in start]
+    opt = torch.optim.Adam(params, lr=.1)
+    for step in range(1, steps + 1):
+        frac = (step - 1)/max(steps - 1, 1)
+        opt.param_groups[0]['lr'] = .001 + (.1 - .001)*.5*(1 + cos(pi*frac))
+        opt.zero_grad()
+        loss = sum(it['game'].gap(it['game'].policy(x)) for it, x in zip(fixture, params))/len(fixture)
+        loss.backward()
+        opt.step()
+    final = [it['game'].policy(x).detach() for it, x in zip(fixture, params)]
+    gaps = check(ctx, fixture, [p.numpy() for p in final])
+    stuck = []
+    for c in np.flatnonzero(gaps > TAU):
+        it = fixture[c]
+        sol = ctx.local['d2'].solve(it['observation'], *it['native'], 8192, 1e-9, 32)
+        need = (sol['policy'] > 1e-3) & it['game'].legal.numpy()
+        stuck.append(dict(context=int(c), k=it['k'], final_gap=float(gaps[c]), solution_gap=float(sol['gap']),
+                          base_min_prob_on_needed=float(base_pols[c].numpy()[need].min()),
+                          final_min_prob_on_needed=float(final[c].numpy()[need].min()),
+                          final_legal_logit_spread=float(params[c].detach()[it['game'].legal].max()
+                                                         - params[c].detach()[it['game'].legal].min())))
+    frozen = FrozenNetwork(base)
+    sh = Shared(frozen, d, fixture)
+    mixed, _ = fit('free', 'gap-exact', fixture, ctx, frozen, sh, steps, {steps}, mix=.01)
+    out['D1_saturation'] = dict(replay_matches_factorial=summary(gaps) == {k: v for k, v in trace[-1]['fitted'].items()
+                                                                      if k != 'kl_mean'},
+                                stuck=stuck, desaturated_start=mixed[-1]['fitted'], base_start=trace[-1]['fitted'])
+    # D2: every shared arm at 4x the steps (the three are matched to each other at 4x)
+    out['D2_shared_4x'] = {}
+    for objective in ('imitation', 'gap-exact', 'gap-smoothed'):
+        frozen = FrozenNetwork(base)
+        sh = Shared(frozen, d, fixture)
+        long, work = fit('shared', objective, fixture, ctx, frozen, sh, 4*steps, {steps, 2*steps, 4*steps})
+        out['D2_shared_4x'][objective] = dict(trace=long, work=work, heldout_deployed=summary(
+            check(ctx, held_items, deployed(frozen, ctx, held_items))))
+    for k, v in out.items():
+        print(k, json.dumps(v, default=float)[:800], flush=True)
+    return out
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--steps', type=int, default=1000)
-    parser.add_argument('--output', default=str(OUT/'factorial.json'))
+    parser.add_argument('--output', default=None)
+    parser.add_argument('--diagnose', action='store_true')
     args = parser.parse_args()
-    out = run(args.steps)
+    if args.diagnose:
+        out = diagnose(args.steps)
+        args.output = args.output or str(OUT/'diagnostics.json')
+    else:
+        out = run(args.steps)
+        args.output = args.output or str(OUT/'factorial.json')
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(out, indent=1, default=float) + '\n')
 

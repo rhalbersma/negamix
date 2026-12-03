@@ -69,5 +69,20 @@ class GapAware(unittest.TestCase):
         self.assertEqual(work['best_response_passes'], 0)
 
 
+    def test_desaturated_start_floors_every_legal_action(self):
+        # D1's control: the base policy mixed with 1% uniform; zero steps leave the start unchanged
+        trace, _ = G.fit('free', 'imitation', self.items, self.ctx, self.frozen, self.shared, 0, set(), mix=.01)
+        with torch.no_grad():
+            base = self.shared.policies()
+        kls = []
+        for it, p in zip(self.items, base):
+            legal = it['game'].legal
+            start = (.99*p + .01*legal/legal.sum(1, keepdim=True))
+            self.assertGreaterEqual(float(start[legal].min()), .01/3 - 1e-15)
+            kls.append(float(G.kl(it['target'], start, legal)))
+        self.assertEqual(trace[0]['step'], 0)
+        self.assertAlmostEqual(trace[0]['fitted']['kl_mean'], float(np.mean(kls)), delta=1e-10)   # fit starts there
+
+
 if __name__ == '__main__':
     unittest.main()

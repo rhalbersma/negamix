@@ -1,0 +1,354 @@
+{
+ "D3_base": {
+  "fitted": {
+   "accepted": 1,
+   "contexts": 40,
+   "acceptance": 0.025,
+   "gap_median": 1.0295802145322446,
+   "gap_worst": 4.896133535613971
+  },
+  "deployed": {
+   "accepted": 1,
+   "contexts": 40,
+   "acceptance": 0.025,
+   "gap_median": 1.0239640631431688,
+   "gap_worst": 4.895858501837587
+  },
+  "heldout_deployed": {
+   "accepted": 1,
+   "contexts": 40,
+   "acceptance": 0.025,
+   "gap_median": 0.7010815085092319,
+   "gap_worst": 6.784761598694727
+  }
+ },
+ "D1_saturation": {
+  "replay_matches_factorial": true,
+  "stuck": [
+   {
+    "context": 0,
+    "k": 880,
+    "final_gap": 0.010830241546013438,
+    "solution_gap": 8.924996430345069e-10,
+    "base_min_prob_on_needed": 8.073728661427352e-08,
+    "final_min_prob_on_needed": 1.007881209376843e-07,
+    "final_legal_logit_spread": 23.15931344872278
+   },
+   {
+    "context": 2,
+    "k": 882,
+    "final_gap": 0.05023188390980015,
+    "solution_gap": 7.66260684619874e-10,
+    "base_min_prob_on_needed": 5.7542389007688004e-08,
+    "final_min_prob_on_needed": 5.7542388984369094e-08,
+    "final_legal_logit_spread": 27.935005752019187
+   },
+   {
+    "context": 3,
+    "k": 883,
+    "final_gap": 0.012670858166776286,
+    "solution_gap": 9.331053395948254e-10,
+    "base_min_prob_on_needed": 1.38573726261456e-05,
+    "final_min_prob_on_needed": 2.773216473045754e-07,
+    "final_legal_logit_spread": 19.827627805740477
+   },
+   {
+    "context": 25,
+    "k": 905,
+    "final_gap": 1.1880730678985771,
+    "solution_gap": 6.819037611575044e-10,
+    "base_min_prob_on_needed": 1.920580210254224e-06,
+    "final_min_prob_on_needed": 5.2271868769511245e-09,
+    "final_legal_logit_spread": 20.461303436663837
+   }
+  ],
+  "desaturated_start": {
+   "accepted": 39,
+   "contexts": 40,
+   "acceptance": 0.975,
+   "gap_median": 0.0006659080201739306,
+   "gap_worst": 0.047295464655054166,
+   "kl_mean": 0.7765161973511912
+  },
+  "base_start": {
+   "accepted": 36,
+   "contexts": 40,
+   "acceptance": 0.9,
+   "gap_median": 0.0006632572535948514,
+   "gap_worst": 1.1880730678985771,
+   "kl_mean": 1.661846977747788
+  }
+ },
+ "D2_shared_4x": {
+  "imitation": {
+   "trace": [
+    {
+     "step": 0,
+     "fitted": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 1.0295802145322446,
+      "gap_worst": 4.896133535613971,
+      "kl_mean": 2.28563121439385
+     },
+     "deployed": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 1.0239640631431688,
+      "gap_worst": 4.895858501837587
+     }
+    },
+    {
+     "step": 1000,
+     "fitted": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 0.14900564085293344,
+      "gap_worst": 0.7441894106955883,
+      "kl_mean": 0.05322883542878706
+     },
+     "deployed": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 0.17061595487027537,
+      "gap_worst": 1.7336194266753002
+     }
+    },
+    {
+     "step": 2000,
+     "fitted": {
+      "accepted": 3,
+      "contexts": 40,
+      "acceptance": 0.075,
+      "gap_median": 0.06512779640374788,
+      "gap_worst": 0.4965938531563317,
+      "kl_mean": 0.026193947140158203
+     },
+     "deployed": {
+      "accepted": 3,
+      "contexts": 40,
+      "acceptance": 0.075,
+      "gap_median": 0.08301005565476163,
+      "gap_worst": 1.7726652713696684
+     }
+    },
+    {
+     "step": 4000,
+     "fitted": {
+      "accepted": 10,
+      "contexts": 40,
+      "acceptance": 0.25,
+      "gap_median": 0.040840148264253265,
+      "gap_worst": 0.4736978383022879,
+      "kl_mean": 0.019281153144003402
+     },
+     "deployed": {
+      "accepted": 10,
+      "contexts": 40,
+      "acceptance": 0.25,
+      "gap_median": 0.053378404741585686,
+      "gap_worst": 1.6177171853040837
+     }
+    }
+   ],
+   "work": {
+    "steps": 4000,
+    "gradient_evaluations": 160000,
+    "best_response_passes": 0,
+    "evaluation_checks": 320,
+    "seconds": 44.01986668298923
+   },
+   "heldout_deployed": {
+    "accepted": 1,
+    "contexts": 40,
+    "acceptance": 0.025,
+    "gap_median": 0.43665188799562726,
+    "gap_worst": 2.428496885193961
+   }
+  },
+  "gap-exact": {
+   "trace": [
+    {
+     "step": 0,
+     "fitted": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 1.0295802145322446,
+      "gap_worst": 4.896133535613971,
+      "kl_mean": 2.28563121439385
+     },
+     "deployed": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 1.0239640631431688,
+      "gap_worst": 4.895858501837587
+     }
+    },
+    {
+     "step": 1000,
+     "fitted": {
+      "accepted": 14,
+      "contexts": 40,
+      "acceptance": 0.35,
+      "gap_median": 0.07907102456636433,
+      "gap_worst": 1.7655144005691887,
+      "kl_mean": 1.82719488290418
+     },
+     "deployed": {
+      "accepted": 10,
+      "contexts": 40,
+      "acceptance": 0.25,
+      "gap_median": 0.16836895635583737,
+      "gap_worst": 1.9201847229267024
+     }
+    },
+    {
+     "step": 2000,
+     "fitted": {
+      "accepted": 12,
+      "contexts": 40,
+      "acceptance": 0.3,
+      "gap_median": 0.0517014454771481,
+      "gap_worst": 1.6398780101803703,
+      "kl_mean": 1.8264165277651465
+     },
+     "deployed": {
+      "accepted": 10,
+      "contexts": 40,
+      "acceptance": 0.25,
+      "gap_median": 0.10995109054960842,
+      "gap_worst": 3.6173717155117275
+     }
+    },
+    {
+     "step": 4000,
+     "fitted": {
+      "accepted": 19,
+      "contexts": 40,
+      "acceptance": 0.475,
+      "gap_median": 0.01471577699130712,
+      "gap_worst": 1.6331417894929443,
+      "kl_mean": 1.8283230007893458
+     },
+     "deployed": {
+      "accepted": 14,
+      "contexts": 40,
+      "acceptance": 0.35,
+      "gap_median": 0.04511442752499369,
+      "gap_worst": 3.6528781737404548
+     }
+    }
+   ],
+   "work": {
+    "steps": 4000,
+    "gradient_evaluations": 160000,
+    "best_response_passes": 320000,
+    "evaluation_checks": 320,
+    "seconds": 182.27678066802218
+   },
+   "heldout_deployed": {
+    "accepted": 1,
+    "contexts": 40,
+    "acceptance": 0.025,
+    "gap_median": 0.6265412400946526,
+    "gap_worst": 3.927359837202941
+   }
+  },
+  "gap-smoothed": {
+   "trace": [
+    {
+     "step": 0,
+     "fitted": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 1.0295802145322446,
+      "gap_worst": 4.896133535613971,
+      "kl_mean": 2.28563121439385
+     },
+     "deployed": {
+      "accepted": 1,
+      "contexts": 40,
+      "acceptance": 0.025,
+      "gap_median": 1.0239640631431688,
+      "gap_worst": 4.895858501837587
+     }
+    },
+    {
+     "step": 1000,
+     "fitted": {
+      "accepted": 13,
+      "contexts": 40,
+      "acceptance": 0.325,
+      "gap_median": 0.044456358411056995,
+      "gap_worst": 1.4780125462195417,
+      "kl_mean": 1.3576052535728216
+     },
+     "deployed": {
+      "accepted": 12,
+      "contexts": 40,
+      "acceptance": 0.3,
+      "gap_median": 0.049833042528947144,
+      "gap_worst": 1.9439750572560905
+     }
+    },
+    {
+     "step": 2000,
+     "fitted": {
+      "accepted": 17,
+      "contexts": 40,
+      "acceptance": 0.425,
+      "gap_median": 0.013567366644045353,
+      "gap_worst": 1.4736835843632565,
+      "kl_mean": 1.4127032740165955
+     },
+     "deployed": {
+      "accepted": 16,
+      "contexts": 40,
+      "acceptance": 0.4,
+      "gap_median": 0.023687585458743526,
+      "gap_worst": 2.0921170627314245
+     }
+    },
+    {
+     "step": 4000,
+     "fitted": {
+      "accepted": 25,
+      "contexts": 40,
+      "acceptance": 0.625,
+      "gap_median": 0.006195581235343164,
+      "gap_worst": 1.261716162569278,
+      "kl_mean": 1.4642768381095628
+     },
+     "deployed": {
+      "accepted": 19,
+      "contexts": 40,
+      "acceptance": 0.475,
+      "gap_median": 0.014654376082906054,
+      "gap_worst": 2.1188106603157437
+     }
+    }
+   ],
+   "work": {
+    "steps": 4000,
+    "gradient_evaluations": 160000,
+    "best_response_passes": 320000,
+    "evaluation_checks": 320,
+    "seconds": 242.80273616799877
+   },
+   "heldout_deployed": {
+    "accepted": 1,
+    "contexts": 40,
+    "acceptance": 0.025,
+    "gap_median": 0.758416337245045,
+    "gap_worst": 3.0092618051492477
+   }
+  }
+ }
+}
