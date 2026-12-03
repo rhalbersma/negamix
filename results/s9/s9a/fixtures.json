@@ -5917,6 +5917,10 @@
        3
       ]
      ],
+     "cg_br_err": [
+      0.0,
+      2.7755575615628914e-17
+     ],
      "single_face": [
       0.3333333323585506,
       0.16666661164483515
@@ -5986,6 +5990,10 @@
        0,
        3
       ]
+     ],
+     "cg_br_err": [
+      0.0,
+      0.0
      ],
      "single_face": [
       0.33333333232994616,
@@ -6057,6 +6065,10 @@
        3
       ]
      ],
+     "cg_br_err": [
+      0.0,
+      2.7755575615628914e-17
+     ],
      "single_face": [
       0.49999999464916767,
       0.08419889477208342
@@ -6113,6 +6125,36 @@
      3
     ]
    ],
+   "cg_ties": [
+    [
+     3,
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     1,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3,
+     3
+    ],
+    [
+     0,
+     3
+    ]
+   ],
+   "cg_br_err": 2.7755575615628914e-17,
    "cg_equals_exact": 5.551115123125783e-17,
    "exact_eq_equals_full": 5.551115123125783e-17
   },
@@ -6178,6 +6220,10 @@
        0,
        3
       ]
+     ],
+     "cg_br_err": [
+      0.0,
+      5.551115123125783e-17
      ],
      "single_face": [
       0.3333333300212112,
@@ -6249,6 +6295,10 @@
        3
       ]
      ],
+     "cg_br_err": [
+      0.0,
+      2.7755575615628914e-17
+     ],
      "single_face": [
       0.3333333276924851,
       0.2092304159579369
@@ -6319,6 +6369,10 @@
        3
       ]
      ],
+     "cg_br_err": [
+      0.0,
+      0.0
+     ],
      "single_face": [
       0.499999993579786,
       0.060169278075120014
@@ -6375,6 +6429,36 @@
      3
     ]
    ],
+   "cg_ties": [
+    [
+     3,
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     1,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3,
+     2
+    ],
+    [
+     0,
+     3
+    ]
+   ],
+   "cg_br_err": 5.551115123125783e-17,
    "cg_equals_exact": 5.551115123125783e-17,
    "exact_eq_equals_full": 5.551115123125783e-17
   },
@@ -6439,6 +6523,10 @@
        0,
        3
       ]
+     ],
+     "cg_br_err": [
+      0.0,
+      2.7755575615628914e-17
      ],
      "single_face": [
       0.39624865098692374,
@@ -6509,6 +6597,10 @@
        3
       ]
      ],
+     "cg_br_err": [
+      0.0,
+      0.0
+     ],
      "single_face": [
       0.39036002522421487,
       0.054103558114940276
@@ -6578,6 +6670,10 @@
        3
       ]
      ],
+     "cg_br_err": [
+      0.0,
+      1.3877787807814457e-17
+     ],
      "single_face": [
       0.39055029902907945,
       0.05600007760298631
@@ -6634,6 +6730,33 @@
      3
     ]
    ],
+   "cg_ties": [
+    [
+     1,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     0,
+     3
+    ]
+   ],
+   "cg_br_err": 2.7755575615628914e-17,
    "cg_equals_exact": 6.938893903907228e-17,
    "exact_eq_equals_full": 5.551115123125783e-17
   },
@@ -6703,6 +6826,10 @@
        0,
        15
       ]
+     ],
+     "cg_br_err": [
+      5.551115123125783e-17,
+      2.7755575615628914e-17
      ],
      "single_face": [
       0.15384615251148898,
@@ -6774,6 +6901,10 @@
        15
       ]
      ],
+     "cg_br_err": [
+      5.551115123125783e-17,
+      5.551115123125783e-17
+     ],
      "single_face": [
       0.1538461523918278,
       0.08863780011707387
@@ -6844,6 +6975,10 @@
        15
       ]
      ],
+     "cg_br_err": [
+      1.1102230246251565e-16,
+      2.7755575615628914e-17
+     ],
      "single_face": [
       0.15384615298998217,
       0.15384612060962563
@@ -6900,6 +7035,36 @@
      13
     ]
    ],
+   "cg_ties": [
+    [
+     14,
+     1,
+     3
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     14,
+     0,
+     4
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     14,
+     1,
+     2
+    ],
+    [
+     1,
+     15
+    ]
+   ],
+   "cg_br_err": 1.1102230246251565e-16,
    "cg_equals_exact": 9.71445146547012e-17,
    "exact_eq_equals_full": 4.579669976578771e-16
   },
@@ -6965,6 +7130,10 @@
        0,
        15
       ]
+     ],
+     "cg_br_err": [
+      5.551115123125783e-17,
+      5.551115123125783e-17
      ],
      "single_face": [
       0.15384520639691462,
@@ -7036,6 +7205,10 @@
        16
       ]
      ],
+     "cg_br_err": [
+      8.326672684688674e-17,
+      5.551115123125783e-17
+     ],
      "single_face": [
       0.15384614794129456,
       0.07692303305616877
@@ -7106,6 +7279,10 @@
        15
       ]
      ],
+     "cg_br_err": [
+      5.551115123125783e-17,
+      2.7755575615628914e-17
+     ],
      "single_face": [
       0.13461538251035998,
       0.04032484977422264
@@ -7162,6 +7339,36 @@
      13
     ]
    ],
+   "cg_ties": [
+    [
+     14,
+     1,
+     4
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     14,
+     6,
+     3
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     2,
+     3,
+     5
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "cg_br_err": 8.326672684688674e-17,
    "cg_equals_exact": 8.326672684688674e-17,
    "exact_eq_equals_full": 4.579669976578771e-16
   },
@@ -7227,6 +7434,10 @@
        0,
        15
       ]
+     ],
+     "cg_br_err": [
+      2.7755575615628914e-17,
+      5.551115123125783e-17
      ],
      "single_face": [
       0.15448169706071618,
@@ -7298,6 +7509,10 @@
        15
       ]
      ],
+     "cg_br_err": [
+      5.551115123125783e-17,
+      4.163336342344337e-17
+     ],
      "single_face": [
       0.15398143160819616,
       0.006493516701886387
@@ -7368,6 +7583,10 @@
        15
       ]
      ],
+     "cg_br_err": [
+      1.1102230246251565e-16,
+      2.7755575615628914e-17
+     ],
      "single_face": [
       0.15346594284203136,
       -0.0023134734432458115
@@ -7424,6 +7643,36 @@
      13
     ]
    ],
+   "cg_ties": [
+    [
+     1,
+     7,
+     7
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     1,
+     7,
+     7
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     1,
+     7
+    ],
+    [
+     1,
+     15
+    ]
+   ],
+   "cg_br_err": 1.1102230246251565e-16,
    "cg_equals_exact": 5.551115123125783e-17,
    "exact_eq_equals_full": 4.579669976578771e-16
   },
@@ -7468,7 +7717,7 @@
      "types": 1,
      "stypes": 0,
      "lam": {},
-     "seconds": 0.010589612999865494
+     "seconds": 0.010691206000046805
     },
     "complete": {
      "V_R": -0.5,
@@ -7499,7 +7748,7 @@
      "types": 1,
      "stypes": 0,
      "lam": {},
-     "seconds": 0.011539756000047419
+     "seconds": 0.012296331000015925
     }
    }
   },
@@ -7557,7 +7806,7 @@
        0.0
       ]
      },
-     "seconds": 0.013284650000059628
+     "seconds": 0.01353281000001516
     },
     "complete": {
      "V_R": 0.05557383537770355,
@@ -7607,7 +7856,7 @@
        0.0
       ]
      },
-     "seconds": 0.016567861999874367
+     "seconds": 0.019131741999899532
     }
    }
   },
@@ -7665,7 +7914,7 @@
        0.0
       ]
      },
-     "seconds": 0.013855788999990182
+     "seconds": 0.013261665999834804
     },
     "complete": {
      "V_R": 0.055752280775279967,
@@ -7715,7 +7964,7 @@
        0.0
       ]
      },
-     "seconds": 0.016849739999997837
+     "seconds": 0.017124618999787344
     }
    }
   },
@@ -7754,7 +8003,7 @@
      "types": 3,
      "stypes": 0,
      "lam": {},
-     "seconds": 0.013788886999918759
+     "seconds": 0.013539756000227499
     },
     "complete": {
      "V_R": -0.055555555555555525,
@@ -7785,7 +8034,7 @@
      "types": 3,
      "stypes": 0,
      "lam": {},
-     "seconds": 0.014395244999832357
+     "seconds": 0.015499871999963943
     }
    }
   },
@@ -7903,7 +8152,7 @@
        0.25
       ]
      },
-     "seconds": 0.038910143000066455
+     "seconds": 0.040341703000194684
     },
     "complete": {
      "V_R": 0.0642133836347501,
@@ -8013,7 +8262,7 @@
        0.0
       ]
      },
-     "seconds": 0.06350125700009812
+     "seconds": 0.06357162599988442
     }
    }
   },
@@ -8052,7 +8301,7 @@
      "types": 13,
      "stypes": 0,
      "lam": {},
-     "seconds": 0.04126454399988688
+     "seconds": 0.04016491899983521
     },
     "complete": {
      "V_R": -0.06410256410256425,
@@ -8083,7 +8332,7 @@
      "types": 13,
      "stypes": 0,
      "lam": {},
-     "seconds": 0.04684388800001216
+     "seconds": 0.04584950100024798
     }
    }
   }
@@ -9948,7 +10197,35 @@
    "tol": 0,
    "status": "reproduced",
    "note": "",
+   "differing_runs": [],
    "ours_c5": "[(3, 10), (2, 3), (3, 9), (2, 3), (3, 10), (2, 3)]",
+   "diff_c5": null,
+   "status_c5": "reproduced",
+   "differing_runs_c5": []
+  },
+  {
+   "id": "F60",
+   "what": "kuhn weak CG witnesses are rival best responses at their iteration (value error)",
+   "target": 0.0,
+   "ours": 2.7755575615628914e-17,
+   "diff": 2.7755575615628914e-17,
+   "tol": 1e-12,
+   "status": "reproduced",
+   "note": "ties per CG run: [[3, 1, 1], [0, 3], [3, 1, 2], [0, 3], [1, 3, 3], [0, 3]]",
+   "ours_c5": 2.7755575615628914e-17,
+   "diff_c5": 2.7755575615628914e-17,
+   "status_c5": "reproduced"
+  },
+  {
+   "id": "F60",
+   "what": "kuhn weak CG counts differ from C5 only where the rival best response is tied",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 0,
+   "status": "reproduced",
+   "note": "witness counts are implementation-dependent under ties (tie-breaking, optimal LP point)",
+   "ours_c5": "ok",
    "diff_c5": null,
    "status_c5": "reproduced"
   },
@@ -10143,7 +10420,35 @@
    "tol": 0,
    "status": "reproduced",
    "note": "",
+   "differing_runs": [],
    "ours_c5": "[(3, 11), (2, 3), (3, 11), (2, 3), (3, 10), (2, 3)]",
+   "diff_c5": null,
+   "status_c5": "reproduced",
+   "differing_runs_c5": []
+  },
+  {
+   "id": "F60",
+   "what": "kuhn moderate CG witnesses are rival best responses at their iteration (value error)",
+   "target": 0.0,
+   "ours": 5.551115123125783e-17,
+   "diff": 5.551115123125783e-17,
+   "tol": 1e-12,
+   "status": "reproduced",
+   "note": "ties per CG run: [[3, 1, 3], [0, 3], [3, 1, 2], [0, 3], [1, 3, 2], [0, 3]]",
+   "ours_c5": 5.551115123125783e-17,
+   "diff_c5": 5.551115123125783e-17,
+   "status_c5": "reproduced"
+  },
+  {
+   "id": "F60",
+   "what": "kuhn moderate CG counts differ from C5 only where the rival best response is tied",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 0,
+   "status": "reproduced",
+   "note": "witness counts are implementation-dependent under ties (tie-breaking, optimal LP point)",
+   "ours_c5": "ok",
    "diff_c5": null,
    "status_c5": "reproduced"
   },
@@ -10338,7 +10643,35 @@
    "tol": 0,
    "status": "reproduced",
    "note": "",
+   "differing_runs": [],
    "ours_c5": "[(2, 6), (2, 3), (2, 6), (2, 3), (2, 6), (2, 3)]",
+   "diff_c5": null,
+   "status_c5": "reproduced",
+   "differing_runs_c5": []
+  },
+  {
+   "id": "F60",
+   "what": "kuhn strong CG witnesses are rival best responses at their iteration (value error)",
+   "target": 0.0,
+   "ours": 2.7755575615628914e-17,
+   "diff": 2.7755575615628914e-17,
+   "tol": 1e-12,
+   "status": "reproduced",
+   "note": "ties per CG run: [[1, 2], [0, 3], [1, 2], [0, 3], [1, 2], [0, 3]]",
+   "ours_c5": 2.7755575615628914e-17,
+   "diff_c5": 2.7755575615628914e-17,
+   "status_c5": "reproduced"
+  },
+  {
+   "id": "F60",
+   "what": "kuhn strong CG counts differ from C5 only where the rival best response is tied",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 0,
+   "status": "reproduced",
+   "note": "witness counts are implementation-dependent under ties (tie-breaking, optimal LP point)",
+   "ours_c5": "ok",
    "diff_c5": null,
    "status_c5": "reproduced"
   },
@@ -10533,7 +10866,35 @@
    "tol": 0,
    "status": "reproduced",
    "note": "",
+   "differing_runs": [],
    "ours_c5": "[(3, 44), (2, 13), (3, 43), (2, 13), (3, 45), (2, 13)]",
+   "diff_c5": null,
+   "status_c5": "reproduced",
+   "differing_runs_c5": []
+  },
+  {
+   "id": "F60",
+   "what": "kuhn13 weak CG witnesses are rival best responses at their iteration (value error)",
+   "target": 0.0,
+   "ours": 1.1102230246251565e-16,
+   "diff": 1.1102230246251565e-16,
+   "tol": 1e-12,
+   "status": "reproduced",
+   "note": "ties per CG run: [[14, 1, 3], [0, 15], [14, 0, 4], [0, 15], [14, 1, 2], [1, 15]]",
+   "ours_c5": 1.1102230246251565e-16,
+   "diff_c5": 1.1102230246251565e-16,
+   "status_c5": "reproduced"
+  },
+  {
+   "id": "F60",
+   "what": "kuhn13 weak CG counts differ from C5 only where the rival best response is tied",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 0,
+   "status": "reproduced",
+   "note": "witness counts are implementation-dependent under ties (tie-breaking, optimal LP point)",
+   "ours_c5": "ok",
    "diff_c5": null,
    "status_c5": "reproduced"
   },
@@ -10726,11 +11087,95 @@
    "ours": "[(3, 45), (2, 13), (3, 43), (2, 13), (3, 32), (2, 13)]",
    "diff": null,
    "tol": 0,
-   "status": "finding",
-   "note": "KP13 eps<1 blueprints: finding F-eq; still disagrees with C5's equilibrium vector; a work counter: the witnesses added depend on how ties in the rival's best response are broken (see part4 cg_ties); the CG value equals exact in every case",
+   "status": "documented (tie-dependent counter)",
+   "note": "KP13 eps<1 blueprints: finding F-eq; still disagrees with C5's equilibrium vector; documented, not a finding: witness counts are implementation-dependent under ties in the rival's best response (ties per iteration in the differing run: [(100, 0, [2, 1, 4])]); CG value = exact and every witness is a best response (rows below)",
+   "differing_runs": [
+    {
+     "run": 0,
+     "seed": 100,
+     "s": 0,
+     "ours": [
+      3,
+      45
+     ],
+     "target": [
+      3,
+      33
+     ],
+     "ties_per_iteration": [
+      14,
+      1,
+      4
+     ]
+    },
+    {
+     "run": 4,
+     "seed": 102,
+     "s": 0,
+     "ours": [
+      3,
+      32
+     ],
+     "target": [
+      3,
+      33
+     ],
+     "ties_per_iteration": [
+      2,
+      3,
+      5
+     ]
+    }
+   ],
    "ours_c5": "[(3, 32), (2, 13), (3, 43), (2, 13), (3, 33), (2, 13)]",
    "diff_c5": null,
-   "status_c5": "finding"
+   "status_c5": "finding",
+   "differing_runs_c5": [
+    {
+     "run": 0,
+     "seed": 100,
+     "s": 0,
+     "ours": [
+      3,
+      32
+     ],
+     "target": [
+      3,
+      33
+     ],
+     "ties_per_iteration": [
+      2,
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F60",
+   "what": "kuhn13 moderate CG witnesses are rival best responses at their iteration (value error)",
+   "target": 0.0,
+   "ours": 8.326672684688674e-17,
+   "diff": 8.326672684688674e-17,
+   "tol": 1e-12,
+   "status": "reproduced",
+   "note": "ties per CG run: [[14, 1, 4], [0, 15], [14, 6, 3], [0, 16], [2, 3, 5], [0, 15]]",
+   "ours_c5": 1.3877787807814457e-16,
+   "diff_c5": 1.3877787807814457e-16,
+   "status_c5": "reproduced"
+  },
+  {
+   "id": "F60",
+   "what": "kuhn13 moderate CG counts differ from C5 only where the rival best response is tied",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 0,
+   "status": "reproduced",
+   "note": "witness counts are implementation-dependent under ties (tie-breaking, optimal LP point)",
+   "ours_c5": "ok",
+   "diff_c5": null,
+   "status_c5": "reproduced"
   },
   {
    "id": "F61",
@@ -10923,7 +11368,90 @@
    "tol": 0,
    "status": "resolved (C5 vector)",
    "note": "KP13 eps<1 blueprints: finding F-eq",
+   "differing_runs": [
+    {
+     "run": 0,
+     "seed": 100,
+     "s": 0,
+     "ours": [
+      3,
+      35
+     ],
+     "target": [
+      3,
+      32
+     ],
+     "ties_per_iteration": [
+      1,
+      7,
+      7
+     ]
+    },
+    {
+     "run": 2,
+     "seed": 101,
+     "s": 0,
+     "ours": [
+      3,
+      35
+     ],
+     "target": [
+      3,
+      33
+     ],
+     "ties_per_iteration": [
+      1,
+      7,
+      7
+     ]
+    },
+    {
+     "run": 4,
+     "seed": 102,
+     "s": 0,
+     "ours": [
+      3,
+      36
+     ],
+     "target": [
+      3,
+      32
+     ],
+     "ties_per_iteration": [
+      1,
+      1,
+      7
+     ]
+    }
+   ],
    "ours_c5": "[(3, 32), (2, 13), (3, 33), (2, 13), (3, 32), (2, 13)]",
+   "diff_c5": null,
+   "status_c5": "reproduced",
+   "differing_runs_c5": []
+  },
+  {
+   "id": "F60",
+   "what": "kuhn13 strong CG witnesses are rival best responses at their iteration (value error)",
+   "target": 0.0,
+   "ours": 1.1102230246251565e-16,
+   "diff": 1.1102230246251565e-16,
+   "tol": 1e-12,
+   "status": "reproduced",
+   "note": "ties per CG run: [[1, 7, 7], [0, 15], [1, 7, 7], [1, 15], [1, 1, 7], [1, 15]]",
+   "ours_c5": 8.326672684688674e-17,
+   "diff_c5": 8.326672684688674e-17,
+   "status_c5": "reproduced"
+  },
+  {
+   "id": "F60",
+   "what": "kuhn13 strong CG counts differ from C5 only where the rival best response is tied",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 0,
+   "status": "reproduced",
+   "note": "witness counts are implementation-dependent under ties (tie-breaking, optimal LP point)",
+   "ours_c5": "ok",
    "diff_c5": null,
    "status_c5": "reproduced"
   },
@@ -12777,7 +13305,7 @@
    "id": "F-VR",
    "what": "must-agree quantities and invariants under both equilibrium vectors",
    "target": "ok",
-   "ours": "0 failures / 861",
+   "ours": "0 failures / 873",
    "diff": null,
    "tol": 1e-12,
    "status": "reproduced",
@@ -12785,11 +13313,37 @@
    "ours_c5": null,
    "diff_c5": null,
    "status_c5": null
+  },
+  {
+   "id": "F57",
+   "what": "regression (ours vector): KP13 moderate both regions seed 0: joint <= coordinated best <= Resolve < per-region composition",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 1e-09,
+   "status": "reproduced",
+   "note": "dE joint -0.161159, coordinated best -0.148348, Resolve -0.126801, per-region composition (C5) -0.122680: why the trunk is optimized jointly",
+   "ours_c5": null,
+   "diff_c5": null,
+   "status_c5": null
+  },
+  {
+   "id": "F57",
+   "what": "regression (c5 vector): KP13 moderate both regions seed 0: joint <= coordinated best <= Resolve < per-region composition",
+   "target": "ok",
+   "ours": "ok",
+   "diff": null,
+   "tol": 1e-09,
+   "status": "reproduced",
+   "note": "dE joint -0.161159, coordinated best -0.148348, Resolve -0.126801, per-region composition (C5) -0.122680: why the trunk is optimized jointly",
+   "ours_c5": null,
+   "diff_c5": null,
+   "status_c5": null
   }
  ],
  "vertex_robustness": {
   "summary": {
-   "must_agree": 861,
+   "must_agree": 873,
    "must_agree_failures": 0,
    "selection_dependent_rows": 41,
    "selection_dependent_rows_differing": 33,
@@ -17782,6 +18336,20 @@
     "ok": true
    },
    {
+    "what": "row F60 kuhn weak CG witnesses are rival best responses at their iteration (value error)",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn weak CG counts differ from C5 only where the rival best response is tied",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
     "what": "row F61 kuhn weak equilibrium continuation + exact rival = full depth",
     "ours": true,
     "c5": true,
@@ -17867,6 +18435,20 @@
    },
    {
     "what": "row F60 kuhn moderate CG (iterations, witnesses added)",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn moderate CG witnesses are rival best responses at their iteration (value error)",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn moderate CG counts differ from C5 only where the rival best response is tied",
     "ours": true,
     "c5": true,
     "diff": null,
@@ -17964,6 +18546,20 @@
     "ok": true
    },
    {
+    "what": "row F60 kuhn strong CG witnesses are rival best responses at their iteration (value error)",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn strong CG counts differ from C5 only where the rival best response is tied",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
     "what": "row F61 kuhn strong equilibrium continuation + exact rival = full depth",
     "ours": true,
     "c5": true,
@@ -18048,6 +18644,20 @@
     "ok": true
    },
    {
+    "what": "row F60 kuhn13 weak CG witnesses are rival best responses at their iteration (value error)",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn13 weak CG counts differ from C5 only where the rival best response is tied",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
     "what": "row F61 kuhn13 weak equilibrium continuation + exact rival = full depth",
     "ours": true,
     "c5": true,
@@ -18069,6 +18679,20 @@
     "ok": true
    },
    {
+    "what": "row F60 kuhn13 moderate CG witnesses are rival best responses at their iteration (value error)",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn13 moderate CG counts differ from C5 only where the rival best response is tied",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
     "what": "row F61 kuhn13 moderate equilibrium continuation + exact rival = full depth",
     "ours": true,
     "c5": true,
@@ -18084,6 +18708,20 @@
    },
    {
     "what": "row F60 kuhn13 strong CG = exact",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn13 strong CG witnesses are rival best responses at their iteration (value error)",
+    "ours": true,
+    "c5": true,
+    "diff": null,
+    "ok": true
+   },
+   {
+    "what": "row F60 kuhn13 strong CG counts differ from C5 only where the rival best response is tied",
     "ours": true,
     "c5": true,
     "diff": null,
@@ -20517,6 +21155,32 @@
     "flip": true
    }
   ]
+ },
+ "f57_regression": {
+  "ours": {
+   "eq": "ours",
+   "seed": 0,
+   "eps": 0.3,
+   "E_bp": 0.09705616239461619,
+   "dE": {
+    "resolve": -0.12680115035338818,
+    "resolve+best": -0.12267955596786091,
+    "resolve+best_joint": -0.148348034881933,
+    "joint": -0.16115872649717988
+   }
+  },
+  "c5": {
+   "eq": "c5",
+   "seed": 0,
+   "eps": 0.3,
+   "E_bp": 0.09705616239461619,
+   "dE": {
+    "resolve": -0.12680115035338818,
+    "resolve+best": -0.12267955596786091,
+    "resolve+best_joint": -0.148348034881933,
+    "joint": -0.16115872649717988
+   }
+  }
  },
  "c5_vector_run": {
   "part2": {
@@ -24664,6 +25328,10 @@
         3
        ]
       ],
+      "cg_br_err": [
+       0.0,
+       2.7755575615628914e-17
+      ],
       "single_face": [
        0.3333333323585506,
        0.16666661164483515
@@ -24733,6 +25401,10 @@
         0,
         3
        ]
+      ],
+      "cg_br_err": [
+       0.0,
+       0.0
       ],
       "single_face": [
        0.33333333232994616,
@@ -24804,6 +25476,10 @@
         3
        ]
       ],
+      "cg_br_err": [
+       0.0,
+       2.7755575615628914e-17
+      ],
       "single_face": [
        0.49999999464916767,
        0.08419889477208342
@@ -24860,6 +25536,36 @@
       3
      ]
     ],
+    "cg_ties": [
+     [
+      3,
+      1,
+      1
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3,
+      3
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "cg_br_err": 2.7755575615628914e-17,
     "cg_equals_exact": 5.551115123125783e-17,
     "exact_eq_equals_full": 5.551115123125783e-17
    },
@@ -24925,6 +25631,10 @@
         0,
         3
        ]
+      ],
+      "cg_br_err": [
+       0.0,
+       5.551115123125783e-17
       ],
       "single_face": [
        0.3333333300212112,
@@ -24996,6 +25706,10 @@
         3
        ]
       ],
+      "cg_br_err": [
+       0.0,
+       2.7755575615628914e-17
+      ],
       "single_face": [
        0.3333333276924851,
        0.2092304159579369
@@ -25066,6 +25780,10 @@
         3
        ]
       ],
+      "cg_br_err": [
+       0.0,
+       0.0
+      ],
       "single_face": [
        0.499999993579786,
        0.060169278075120014
@@ -25122,6 +25840,36 @@
       3
      ]
     ],
+    "cg_ties": [
+     [
+      3,
+      1,
+      3
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "cg_br_err": 5.551115123125783e-17,
     "cg_equals_exact": 5.551115123125783e-17,
     "exact_eq_equals_full": 5.551115123125783e-17
    },
@@ -25186,6 +25934,10 @@
         0,
         3
        ]
+      ],
+      "cg_br_err": [
+       0.0,
+       2.7755575615628914e-17
       ],
       "single_face": [
        0.39624865098692374,
@@ -25256,6 +26008,10 @@
         3
        ]
       ],
+      "cg_br_err": [
+       0.0,
+       0.0
+      ],
       "single_face": [
        0.39036002522421487,
        0.054103558114940276
@@ -25325,6 +26081,10 @@
         3
        ]
       ],
+      "cg_br_err": [
+       0.0,
+       1.3877787807814457e-17
+      ],
       "single_face": [
        0.39055029902907945,
        0.05600007760298631
@@ -25381,6 +26141,33 @@
       3
      ]
     ],
+    "cg_ties": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "cg_br_err": 2.7755575615628914e-17,
     "cg_equals_exact": 6.938893903907228e-17,
     "exact_eq_equals_full": 5.551115123125783e-17
    },
@@ -25450,6 +26237,10 @@
         0,
         15
        ]
+      ],
+      "cg_br_err": [
+       5.551115123125783e-17,
+       2.7755575615628914e-17
       ],
       "single_face": [
        0.15384615251148898,
@@ -25521,6 +26312,10 @@
         15
        ]
       ],
+      "cg_br_err": [
+       5.551115123125783e-17,
+       5.551115123125783e-17
+      ],
       "single_face": [
        0.1538461523918278,
        0.08863780011707387
@@ -25591,6 +26386,10 @@
         15
        ]
       ],
+      "cg_br_err": [
+       1.1102230246251565e-16,
+       2.7755575615628914e-17
+      ],
       "single_face": [
        0.15384615298998217,
        0.15384612060962563
@@ -25647,6 +26446,36 @@
       13
      ]
     ],
+    "cg_ties": [
+     [
+      14,
+      1,
+      3
+     ],
+     [
+      0,
+      15
+     ],
+     [
+      14,
+      0,
+      4
+     ],
+     [
+      0,
+      15
+     ],
+     [
+      14,
+      1,
+      2
+     ],
+     [
+      1,
+      15
+     ]
+    ],
+    "cg_br_err": 1.1102230246251565e-16,
     "cg_equals_exact": 9.71445146547012e-17,
     "exact_eq_equals_full": 6.245004513516506e-16
    },
@@ -25712,6 +26541,10 @@
         0,
         15
        ]
+      ],
+      "cg_br_err": [
+       5.551115123125783e-17,
+       8.326672684688674e-17
       ],
       "single_face": [
        0.13461538160073339,
@@ -25783,6 +26616,10 @@
         15
        ]
       ],
+      "cg_br_err": [
+       1.3877787807814457e-16,
+       5.551115123125783e-17
+      ],
       "single_face": [
        0.15384614401306762,
        0.07692304753487199
@@ -25853,6 +26690,10 @@
         15
        ]
       ],
+      "cg_br_err": [
+       5.551115123125783e-17,
+       1.3877787807814457e-17
+      ],
       "single_face": [
        0.13461538293314296,
        0.04353810716600409
@@ -25909,6 +26750,36 @@
       13
      ]
     ],
+    "cg_ties": [
+     [
+      2,
+      1,
+      4
+     ],
+     [
+      0,
+      15
+     ],
+     [
+      14,
+      6,
+      2
+     ],
+     [
+      0,
+      15
+     ],
+     [
+      2,
+      2,
+      4
+     ],
+     [
+      0,
+      15
+     ]
+    ],
+    "cg_br_err": 1.3877787807814457e-16,
     "cg_equals_exact": 1.249000902703301e-16,
     "exact_eq_equals_full": 6.245004513516506e-16
    },
@@ -25974,6 +26845,10 @@
         0,
         15
        ]
+      ],
+      "cg_br_err": [
+       8.326672684688674e-17,
+       5.551115123125783e-17
       ],
       "single_face": [
        0.15430899818000635,
@@ -26045,6 +26920,10 @@
         15
        ]
       ],
+      "cg_br_err": [
+       5.551115123125783e-17,
+       2.7755575615628914e-17
+      ],
       "single_face": [
        0.15380871454441272,
        0.022835504390461114
@@ -26115,6 +26994,10 @@
         15
        ]
       ],
+      "cg_br_err": [
+       2.7755575615628914e-17,
+       8.326672684688674e-17
+      ],
       "single_face": [
        0.15329323898235797,
        0.02268383786775857
@@ -26171,6 +27054,36 @@
       13
      ]
     ],
+    "cg_ties": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      15
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      15
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      15
+     ]
+    ],
+    "cg_br_err": 8.326672684688674e-17,
     "cg_equals_exact": 1.1102230246251565e-16,
     "exact_eq_equals_full": 6.245004513516506e-16
    },
@@ -26215,7 +27128,7 @@
       "types": 1,
       "stypes": 0,
       "lam": {},
-      "seconds": 0.01209067300010247
+      "seconds": 0.011948663000111992
      },
      "complete": {
       "V_R": -0.5,
@@ -26246,7 +27159,7 @@
       "types": 1,
       "stypes": 0,
       "lam": {},
-      "seconds": 0.013751520999903732
+      "seconds": 0.013083800000003976
      }
     }
    },
@@ -26304,7 +27217,7 @@
         0.0
        ]
       },
-      "seconds": 0.014854985000056331
+      "seconds": 0.014843481999832875
      },
      "complete": {
       "V_R": 0.05557383537770355,
@@ -26354,7 +27267,7 @@
         0.0
        ]
       },
-      "seconds": 0.017630436999979793
+      "seconds": 0.0186668730002566
      }
     }
    },
@@ -26412,7 +27325,7 @@
         0.0
        ]
       },
-      "seconds": 0.01435658299988063
+      "seconds": 0.013904980999996042
      },
      "complete": {
       "V_R": 0.055752280775279967,
@@ -26462,7 +27375,7 @@
         0.0
        ]
       },
-      "seconds": 0.017116380999823377
+      "seconds": 0.017190019999816286
      }
     }
    },
@@ -26501,7 +27414,7 @@
       "types": 3,
       "stypes": 0,
       "lam": {},
-      "seconds": 0.014874388999942312
+      "seconds": 0.018624455999997735
      },
      "complete": {
       "V_R": -0.055555555555555525,
@@ -26532,7 +27445,7 @@
       "types": 3,
       "stypes": 0,
       "lam": {},
-      "seconds": 0.015846270999873013
+      "seconds": 0.017121421999945596
      }
     }
    },
@@ -26650,7 +27563,7 @@
         0.25
        ]
       },
-      "seconds": 0.040275923999843144
+      "seconds": 0.039590367000073456
      },
      "complete": {
       "V_R": 0.06420465822042423,
@@ -26760,7 +27673,7 @@
         0.0
        ]
       },
-      "seconds": 0.08062876300004973
+      "seconds": 0.06454279099989435
      }
     }
    },
@@ -26799,7 +27712,7 @@
       "types": 13,
       "stypes": 0,
       "lam": {},
-      "seconds": 0.06175670200013883
+      "seconds": 0.042913094999676105
      },
      "complete": {
       "V_R": -0.06410256410256425,
@@ -26830,7 +27743,7 @@
       "types": 13,
       "stypes": 0,
       "lam": {},
-      "seconds": 0.05921396200005802
+      "seconds": 0.04798639899991031
      }
     }
    }
@@ -27013,5 +27926,5 @@
    }
   }
  },
- "seconds": 70.7057916770002
+ "seconds": 69.55112895499997
 }

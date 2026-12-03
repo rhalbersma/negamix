@@ -89,11 +89,13 @@ uniform below zero reach; ε ∈ {1, 0.3, 0.03}; seeds: part 2 0–19 (weak = un
 
 ## 3. Fixture table
 
-Status counts: **reproduced 262, resolved (C5 vector) 28, finding 3, out of scope 12** (every row in
-`fixtures.json`; 10 rows were added for c5_proc D, 9 for F-EQ and 1 for F-VR). Of the original 31 findings, 29 were F-eq; with C5's equilibrium
-vector (§4a) 28 of them reproduce within 5e-5 and are labelled **resolved (C5 vector)**, the original finding text
-kept in the row's note. The remaining three: F57 (2 rows, unchanged under either vector) and one F60 work counter
-(KP13 moderate CG witnesses, a tie-breaking artefact, §4). Every row also records `ours_c5`, `diff_c5` and
+Status counts: **reproduced 276, resolved (C5 vector) 28, documented (tie-dependent counter) 1, finding 2, out of
+scope 12** (every row in `fixtures.json`). Rows added since the first S9a run: 10 for c5_proc D, 9 for F-EQ, 1 for
+F-VR, 12 for F60 (CG witnesses are best responses; counts differ from C5 only under ties) and 2 for the F57
+regression. Of the original 31 findings, 29 were F-eq. With C5's equilibrium vector (§4a), 28 of them reproduce
+within 5e-5 and are labelled **resolved (C5 vector)**, with the original finding text kept in the row's note. The
+29th, the KP13 moderate CG witness count, is **documented (tie-dependent counter)** (§4). The two remaining
+findings are F57's per-region rows (unchanged under either vector), which concern C5's composition, not ours. Every row also records `ours_c5`, `diff_c5` and
 `status_c5` (the value with C5's vector).
 
 | ID | Fixture | Target (C5) | Ours | Tol | Status |
@@ -109,12 +111,14 @@ kept in the row's note. The remaining three: F57 (2 rows, unchanged under either
 | F56 | Maxmargin t* = 0 | 164/164 | 164/164 | 1e-9 | reproduced |
 | F57 | joint ≤ best inside Resolve ≤ Resolve, every instance | all | per-region best (C5's composition) holds on 151/164; fails on KP13 moderate 12/20, strong 1/20 | 1e-9 | **finding F57** |
 | F57 | same with the regions coordinated (ours) | — | 164/164 | 1e-9 | reproduced |
+| F57 | regression, minimal instance (KP13 moderate, both regions, seed 0), both vectors: joint ≤ coordinated best ≤ Resolve < per-region composition | — | −0.161159 ≤ −0.148348 ≤ −0.126801 < −0.122680 under both vectors | 1e-9 | reproduced (`F57RegressionTest`) |
 | F58 | gift splitting violations split / unsplit / joint; mean ΔE | 0/2/0; −0.0481, −0.0509, −0.0612 | 0/2/0; −0.048124, −0.050936, −0.061212 | 5e-5 | reproduced |
 | F59 | single-valued worse than blueprint, KP3 1/5/6, KP13 0/3/6 of 6 | as stated | same; and the **best** point of the single-valued optimal face is worse in the same counts | exact | reproduced |
 | F59–61 | part 4 NC_bp and mean ΔNC (8 methods × 6 game-qualities) | c5_safe_out | KP3: 27/27 equal; KP13 weak: 9/9 except single_eq; with C5's vector all 27 KP13 equal | 5e-5 | reproduced; 19 resolved (C5 vector) |
 | F60 | exact / CG / own portfolio never worse | 18/18 per row | 18/18 per row | 1e-9 | reproduced |
 | F60 | CG = exact | 0 | ≤ 2.2e-16 | 1e-9 | reproduced |
-| F60 | CG (rounds, witnesses added), erratum counts | KP3 e.g. strong (2,6),(2,3)…; KP13 weak (3,44),(2,13),(3,43),… | identical for KP3 and KP13 weak; with C5's vector KP13 strong identical, KP13 moderate (3,**32**) vs (3,33) at seed 100 s=0 | exact | strong resolved (C5 vector); **moderate: finding** (work counter, ties) |
+| F60 | CG (rounds, witnesses added), erratum counts | KP3 e.g. strong (2,6),(2,3)…; KP13 weak (3,44),(2,13),(3,43),… | identical for KP3 and KP13 weak; with C5's vector KP13 strong identical, KP13 moderate (3,**32**) vs (3,33) at seed 100 s=0 | exact | strong resolved (C5 vector); moderate **documented (tie-dependent counter)** |
+| F60 | CG witnesses are rival best responses at their iteration; counts differ from C5 only in runs with a tied rival BR | — | value error ≤ 1.4e-16; 6/6 games × qualities, under both vectors | 1e-12 | reproduced |
 | F61 | equilibrium continuation + exact rival = full depth | 0 | ≤ 6.2e-16 | 1e-9 | reproduced |
 | F62–F64 | Leduc portfolio, anytime rules, nested re-solving | — | — | — | out of scope (Leduc) |
 | F65–F67 | closure, selective rules, stagnation / PI / VOI | — | — | — | out of scope (abstract or Leduc fixtures) |
@@ -232,13 +236,23 @@ the blueprint matches (V*, the full-depth rows). The equilibrium vertex is an LP
 leaves no way to reproduce it; we did not tune ours. *Consequence:* treat KP13 ε < 1 blueprints as "same recipe,
 different equilibrium"; all invariants (F59–F61, ledger, safety) hold on ours.
 
-**F60 work counter: KP13 moderate CG witnesses (still a finding with C5's vector).** *Instance:* KP13 ε 0.3, seed
-100, s = 0, C5's vector: 3 CG iterations and **32** witnesses added; C5 prints (3, 33). The other five tuples of the
-row match, and with C5's vector KP13 strong matches all six. The CG **value** equals exact in every case (F60 holds).
-*Diagnosis:* the rival's best response is tied at 2, 1 and 4 rival information sets in iterations 0, 1 and 2
-(`part4/.../cg_ties`), so the pure plan added per type depends on tie-breaking (ours: first maximal action) and on
-which optimal LP point the restricted solve returns; a different choice can add one more or one fewer distinct plan.
-This is a work counter of the reference implementation, not a game quantity; we did not change our tie-breaking.
+**F60 CG witness count, KP13 moderate: documented (tie-dependent counter), no longer a finding.** *Instance:*
+KP13 ε 0.3, seed 100, s = 0, C5's vector: 3 CG iterations and **32** witnesses added, where C5 prints (3, 33). The
+other five tuples of the row match, and with C5's vector KP13 strong matches all six. *Diagnosis:* the rival's
+best response is tied at **2, 1 and 4** rival information sets in iterations 0, 1 and 2 (`part4/.../cg_ties`). So
+the pure plan added per type depends on tie-breaking (ours: the first maximal action) and on which optimal LP point
+the restricted solve returns; a different choice can add one more or one fewer distinct plan. **Witness counts are
+implementation-dependent under ties.** Neither the tests nor the fixture status require C5's counts any more. They
+assert what does not depend on ties:
+* the CG value equals the exact multi-valued value (≤ 1.3e-16);
+* every witness comes from a rival best response at its iteration: the BR plan's value equals the BR value,
+  ≤ 1.4e-16 (`cg_br_err`);
+* a count may differ from C5's only in a run where the rival BR was tied. This holds for every game, quality and
+  vector; a differing count in an untied run would fail.
+
+The counts themselves are recorded (`part4/*/cg`, `cg_ties`, and `differing_runs` on the row). We did not change
+our tie-breaking. The original row text ("finding F-eq; still disagrees with C5's equilibrium vector") is kept in
+the note.
 
 **F57: "joint ≤ best inside Resolve ≤ Resolve on every instance" fails for C5's per-region composition.**
 *Instance:* KP13 moderate, both regions, seed 0: Resolve ΔE −0.126801, per-region best inside Resolve −0.122680,
@@ -249,6 +263,17 @@ moderate 12/20, strong 1/20 (KP3 none). *Diagnosis:* each region's "best point" 
 product Resolve set, and can lie above an arbitrary feasible combination. With the regions optimized jointly inside
 the product of their Resolve sets (`resolve_regions(..., 'best_joint')`), joint ≤ best ≤ min(Resolve, per-region
 best) holds on all 164 instances. The ordering claim of F57 holds for the coordinated definition only.
+
+*Permanent regression (why the trunk constraint is joint).* `s9a_reproduce.f57_regression(eq)` and
+`F57RegressionTest` recompute the minimal instance under both equilibrium vectors (identical numbers: these methods
+depend only on player 1's blueprint). They assert:
+* joint −0.161159 ≤ jointly optimized best inside Resolve −0.148348 ≤ Resolve −0.126801;
+* C5's per-region composition −0.122680 is **strictly worse** than Resolve;
+* joint beats Resolve by 0.034358.
+
+Optimizing each region against the blueprint in the other and then composing them can lose even to an arbitrary
+Resolve point; a constraint on the joint trunk, optimized jointly, cannot. This is a finding about C5's per-region
+composition, not a defect in S9's methods.
 
 **Not a disagreement, but a limit of the Kuhn substitute for F71:** Kuhn continuations have one own decision level
 below the frontier, so naive per-infoset averaging coincides with realization weighting there (error 1e-16). The

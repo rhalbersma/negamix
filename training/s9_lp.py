@@ -521,6 +521,7 @@ class Frontier:
         plans = {J: list(v) for J, v in start.items()}
         log = []
         self.cg_ties = []          # per iteration: rival infosets whose best response is tied (top two q within 1e-12)
+        self.cg_br_err = 0.        # max |value of the plan the witnesses come from - BR value| (witnesses are BRs)
         for it in range(max_iter):
             sol = self.solve(cont, plans)
             pol = self.deploy(sol.r, cont)
@@ -528,6 +529,8 @@ class Frontier:
             br = sf.best_response(o, x)
             self.cg_ties.append(sum(1 for seqs in sf.iset_seqs[o] if len(seqs) > 1 and
                                     np.diff(np.sort(br.q[seqs]))[-1] <= 1e-12))
+            self.cg_br_err = max(self.cg_br_err,
+                                 abs(float(sf.realization(o, br.policy) @ sf.payoff_vec(o, x)) - br.value))
             log.append((it, sum(len(v) for v in plans.values()), sol.fun, br.value))
             if br.value - sol.fun < tol:
                 break

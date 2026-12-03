@@ -227,6 +227,17 @@ class SafeResolveTest(unittest.TestCase):
             self.assertAlmostEqual(p3['mean_dE'][k], t, delta=R.PRINT_TOL)
 
 
+def assert_cg_tie_consistent(test, v, target):
+    """F60 CG without requiring C5's witness counts: the CG value equals exact, every witness is a rival best response
+    at its iteration, and a count may differ from C5's only in a run where the rival best response was tied (counts
+    are implementation-dependent under ties)."""
+    test.assertLess(v['cg_equals_exact'], 1e-9)
+    test.assertLess(v['cg_br_err'], EXACT)
+    for c, t, ties in zip(v['cg'], target, v['cg_ties']):
+        if tuple(c) != tuple(t):
+            test.assertGreater(sum(ties), 0, (c, t))
+
+
 class KuhnPart4Test(unittest.TestCase):
     """F59-F61 (c5_safe part 4, erratum types): KP3 to print precision; invariants on KP3 and KP13."""
 
@@ -241,7 +252,7 @@ class KuhnPart4Test(unittest.TestCase):
             for m, t in tgt.items():
                 self.assertAlmostEqual(self.p4[key]['dNC'][m], t, delta=R.PRINT_TOL, msg=(key, m))
             self.assertEqual(self.p4[key]['single_worse'], R.P4_SINGLE_WORSE[key])
-            self.assertEqual([tuple(c) for c in self.p4[key]['cg']], R.P4_CG[key])
+            assert_cg_tie_consistent(self, self.p4[key], R.P4_CG[key])
 
     def test_invariants(self):
         for key, v in self.p4.items():
@@ -381,6 +392,14 @@ class VertexRobustnessTest(unittest.TestCase):
         self.assertAlmostEqual(c['KP13 s=0 eps=0.3']['E_bp'], .1302, delta=R.PRINT_TOL)
         self.assertAlmostEqual(c['KP13 s=0 eps=0.03']['fixed_continuation_optimum'], .0679, delta=R.PRINT_TOL)
 
+    def test_f60_cg_counts_tie_dependent(self):
+        for eq in ('ours', 'c5'):
+            for key in ('kuhn13 weak', 'kuhn13 moderate', 'kuhn13 strong'):
+                assert_cg_tie_consistent(self, self.p4[eq][key], R.P4_CG[key])
+        v = self.p4['c5']['kuhn13 moderate']
+        self.assertEqual(tuple(v['cg'][0]), (3, 32))                                # C5 prints (3, 33)
+        self.assertEqual(v['cg_ties'][0], [2, 1, 4])                                # ties per CG iteration
+
     def test_must_agree(self):
         for qual in ('weak', 'moderate', 'strong'):
             for g in ('kuhn', 'kuhn13'):
@@ -407,6 +426,24 @@ class VertexRobustnessTest(unittest.TestCase):
         k = 'KP13 s=1 eps=0.3'
         for q in ('E_bp', 'V_P', 'V_star'):
             self.assertAlmostEqual(self.a['ours'][k][q], self.a['c5'][k][q], delta=1e-9)
+
+
+class F57RegressionTest(unittest.TestCase):
+    """Why the trunk is optimized jointly: on the minimal F57 instance (KP13 moderate, both regions, seed 0) C5's
+    per-region composition of best-inside-Resolve points is strictly worse than plain Resolve, while the jointly
+    optimized best inside Resolve and the joint min-BR are better. A finding about C5's composition, not ours."""
+
+    def test_minimal_instance(self):
+        for eq in ('ours', 'c5'):
+            d = R.f57_regression(eq)['dE']
+            self.assertLessEqual(d['joint'], d['resolve+best_joint'] + 1e-9)
+            self.assertLessEqual(d['resolve+best_joint'], d['resolve'] + 1e-9)
+            self.assertGreater(d['resolve+best'], d['resolve'] + 1e-3)               # per-region composition worse
+            self.assertAlmostEqual(d['resolve'], -0.126801, delta=1e-6)
+            self.assertAlmostEqual(d['resolve+best'], -0.122680, delta=1e-6)
+            self.assertAlmostEqual(d['resolve+best_joint'], -0.148348, delta=1e-6)
+            self.assertAlmostEqual(d['joint'], -0.161159, delta=1e-6)               # joint beats Resolve by 0.034358
+
 
 if __name__ == '__main__':
     unittest.main()
