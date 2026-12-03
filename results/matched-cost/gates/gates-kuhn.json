@@ -1,5 +1,5 @@
 {
- "all_pass": false,
+ "all_pass": true,
  "game": "kuhn",
  "gates": {
   "G-INF": {
@@ -91,7 +91,7 @@
      "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
      "extension": "/home/user/negamix/.worktrees/mcdesign/cpp/build/gcc-release/negamix_search.cpython-313-x86_64-linux-gnu.so",
      "extension_sha256": "aa0536a0d63a9219be3a3ed890c0b0d68eac715dab01cbf24cd722e8ff40f598",
-     "head": "820e7b3dc10419ad9bea175b7b398ad97fb0882b",
+     "head": "524684f1f727cef0e320247ce877f249f2d02ca0",
      "source_equal": true
     },
     "extension": {
@@ -120,7 +120,7 @@
      "extension_version": "0.2.0",
      "module": "/home/user/negamix/.worktrees/mcdesign/cpp-ext/build/negamix_search_ext.cpython-313-x86_64-linux-gnu.so",
      "module_sha256": "ef1c75acd3bd5dad3bcf6fb079f9fba3ef24b5ef2a18f47f6eacf8369b898038",
-     "revision": "820e7b3dc10419ad9bea175b7b398ad97fb0882b",
+     "revision": "524684f1f727cef0e320247ce877f249f2d02ca0",
      "source_equal": true
     }
    },
@@ -202,34 +202,37 @@
     ],
     "limit": 1.5,
     "load": [
-     1.62548828125,
-     1.365234375,
-     1.083984375
+     0.75634765625,
+     0.9248046875,
+     1.00537109375
     ],
     "threads": {
      "OMP_NUM_THREADS": "1",
      "OPENBLAS_NUM_THREADS": "1"
     }
    },
-   "status": "fail"
+   "status": "pass"
   },
   "G-WORK": {
    "evidence": {
-    "reason": "the counter-mapping audit (design P1) has no evidence yet"
+    "audit": "/home/user/negamix/.worktrees/mcdesign/results/matched-cost/evidence/work-audit.json",
+    "commit": "581228bca8b3b3d5e178bd625485ef63f49f67f5",
+    "mapping_fingerprint": "34ecf82f3a3c21f5ac22459eaf8381cb36a7f52d19463559523c372565240c47"
    },
-   "status": "fail"
+   "status": "pass"
   }
  },
  "harness": {
-  "commit": "820e7b3dc10419ad9bea175b7b398ad97fb0882b",
+  "commit": "524684f1f727cef0e320247ce877f249f2d02ca0",
   "files": {
    "training/matched_cost_decompose.py": "9dcfdc31eb747c0000e17897bbca9c6ab0c0db9729369eb55453a66a055abf0b",
-   "training/matched_cost_gates.py": "c0a4f3df6f3360e0a9c83a847b3c19c81d35f58f404dc2dca4bf14e0d171da23",
-   "training/matched_cost_h1.py": "a1036e24c2470ccbc7ae313b25b8f7c472448a092dbb2b8dd2a905a277c81f40",
+   "training/matched_cost_gates.py": "c2e7c814f08740377d0f3bd6e74b737f6719dbf5e1cc3b9dd663b8863727881e",
+   "training/matched_cost_h1.py": "ac0df11b5200ce7598d2b3c0fc8a7e4a6a04dacbe18dc9faf3e3073746e91d62",
    "training/matched_cost_ladder.py": "830058e60afcc23fb4d2c1594a9c6ee62c89e002fa968267f05944bb70bc50af",
    "training/matched_cost_lifecycle.py": "5db5bbf0ddb0adb4a7aa0ecfc5b546da8272425e808b8ce5b98497ef9ec625a8",
    "training/matched_cost_memory.py": "c44664eb4d753332614b7aac8c911ce6c7645320997e90dc8f18348916533344",
    "training/matched_cost_schema.py": "326b62e51d0ed82bd3c8be721d16a0a3679ce17f97dfdacd75b5f655d8a2825f",
+   "training/matched_cost_work_audit.py": "91f74eaaca9e60c64459a7628b915124a024bcdabdb24c5fad79655032f1ac86",
    "training/native_provider.py": "09ef3efaa7182edc95c4eb7790f5957e562d0b24c5a9d4a14d5d0915307f2b01"
   }
  },
@@ -335,7 +338,7 @@
    "move_budget_ns": 2000000000.0,
    "version": 1
   },
-  "extension_revision": "820e7b3dc10419ad9bea175b7b398ad97fb0882b",
+  "extension_revision": "524684f1f727cef0e320247ce877f249f2d02ca0",
   "extension_tree": "4771406bcd74949a205258cc38a499353fe0ae21",
   "game": "kuhn",
   "hypothesis": "H1",
@@ -410,7 +413,7 @@
   "G-PIN": "pass",
   "G-S0": "pass",
   "G-SCORE": "pass",
-  "G-TIME": "fail",
-  "G-WORK": "fail"
+  "G-TIME": "pass",
+  "G-WORK": "pass"
  }
 }
