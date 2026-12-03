@@ -35,24 +35,25 @@ def kuhn():
     return compile_tree(root, np.eye(4), 1.)
 
 
-def leduc():
-    from strategic_acceleration import GameChart
+LEDUC_RANKS = {'leduc': 3, 'lp3': 3, 'lp13': 13}
 
-    chart = GameChart('leduc', include_face=False)
-    game = chart.game
-    chart_features = Features(chart).static[game.ids]
+
+def leduc(rank_count=3):
+    game = standard(rank_count)
+    chart_features = Features.encode_public(game, rank_count)[0][game.ids]
     public = {h:i for i,h in enumerate(game.ids)}
-    deals = chance(-1)
+    mass_by_board = {board: chance(board, rank_count) for board in range(-1, rank_count)}
+    deals = mass_by_board[-1]
 
     def descend(h, cards):
         seat = game.owner[h]
         if seat == -1:
-            mass = chance(game.pub[h])[cards]
+            mass = mass_by_board[game.pub[h]][cards]
             return Node(-1, payoff=game.term[h][cards] / mass)
         if seat == -2:
             branches = []
             for child in game.ch[h]:
-                mass = chance(game.pub[child])[cards]
+                mass = mass_by_board[game.pub[child]][cards]
                 if mass > 0.:
                     branches.append((mass/deals[cards],descend(child,cards)))
             return Node(-2, tuple(branches))
@@ -60,7 +61,7 @@ def leduc():
         options = tuple((1.,descend(c,cards)) for c in game.ch[h])
         return Node(seat, options, info=(h,rank), observation=public[h], channel=rank)
 
-    root = Node(-2,tuple((deals[cards],descend(0,cards)) for cards in np.ndindex(3,3)))
+    root = Node(-2,tuple((deals[cards],descend(0,cards)) for cards in np.ndindex(rank_count, rank_count)))
     return compile_tree(root, chart_features, 2.)
 
 
@@ -70,6 +71,6 @@ GAMES_ORDER = ('pennies', 'rps', 'perturbed', 'kuhn', 'leduc')
 def load_game(name):
     if name == 'kuhn':
         return kuhn()
-    if name == 'leduc':
-        return leduc()
+    if name in LEDUC_RANKS:
+        return leduc(LEDUC_RANKS[name])
     return matrix(name)

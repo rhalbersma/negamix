@@ -49,6 +49,7 @@ class ImplicitGame:
     """Only rules, public decision labels and policy coordinates persist."""
 
     path_radix = 16
+    wide_deal_root = False
 
     def __init__(self, source):
         self.rules = rules(source) if isinstance(source, str) else source
@@ -124,9 +125,13 @@ class ImplicitGame:
         if actor >= 0:
             action = (self.info(ctx), a)
             seq = (action, seq[1]) if actor == 0 else (seq[0], action)
-        if a >= self.path_radix - 1:
-            raise ValueError(f'path encoding allows a maximum of {self.path_radix - 1} actions')
-        path = ctx.path * self.path_radix + a + 1
+        if self.wide_deal_root and ctx.path == 0:
+            # Reserve digit zero as a delimiter for the wide initial private deal.
+            path = (a + 1) * self.path_radix
+        else:
+            if a >= self.path_radix - 1:
+                raise ValueError(f'path encoding allows a maximum of {self.path_radix - 1} actions')
+            path = ctx.path * self.path_radix + a + 1
         if path >= 2**63:
             raise ValueError('path encoding exhausted signed 64-bit identity')
         return Context(state, path, ctx.chance * probability, seq)
@@ -135,6 +140,9 @@ class ImplicitGame:
         moves = []
         while path:
             path, action = divmod(int(path), self.path_radix)
+            if self.wide_deal_root and action == 0:
+                moves.append(path - 1)
+                break
             moves.append(action - 1)
         ctx = self.root
         for a in reversed(moves):

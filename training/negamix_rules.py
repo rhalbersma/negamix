@@ -71,7 +71,11 @@ class Kuhn:
 class Leduc:
     units = 2.
     root = State(-2)
-    masses = {board: chance(board) for board in (-1, 0, 1, 2)}
+    def __init__(self, rank_count=3):
+        if rank_count not in (3, 13):
+            raise ValueError('supported Leduc variants are LP3 and LP13')
+        self.rank_count = rank_count
+        self.masses = {board: chance(board, rank_count) for board in range(-1, rank_count)}
 
     def edges(self, state, public_only=False):
         if state.actor == -1:
@@ -79,13 +83,13 @@ class Leduc:
         if not state.data:
             deals = ((None, 1.),) if public_only else (
                 ((a, b), float(self.masses[-1][a, b]))
-                for a in range(3) for b in range(3))
+                for a in range(self.rank_count) for b in range(self.rank_count))
             for cards, weight in deals:
                 yield weight, State(0, cards=cards, data=(0, (1, 1), 0, False, -1))
             return
         round_, chips, raises, checked, board = state.data
         if state.actor == -2:
-            for rank in range(3):
+            for rank in range(self.rank_count):
                 weight = 1. if public_only else (
                     self.masses[rank][state.cards] / self.masses[-1][state.cards])
                 if weight > 0.:
@@ -105,7 +109,7 @@ class Leduc:
                 moves.append((-2, tuple(paid), 0, False, 0.))
             else:
                 strength = [] if state.cards is None else [
-                    rank + 3 * (rank == board) for rank in state.cards]
+                    rank + self.rank_count * (rank == board) for rank in state.cards]
                 sign = (int(strength[0] > strength[1]) -
                         int(strength[0] < strength[1])) if strength else 0
                 moves.append((-1, tuple(paid), 0, False, paid[0] * sign))
@@ -124,6 +128,8 @@ def rules(name):
         return Kuhn()
     if name == 'kuhn13':
         return Kuhn(13)
-    if name == 'leduc':
+    if name in ('leduc', 'lp3'):
         return Leduc()
+    if name == 'lp13':
+        return Leduc(13)
     return Matrix(name)
