@@ -49,3 +49,12 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   `docs/c5-constrained-supervision.md`). Covers the S_str and S_pd certificates, the W4(a) family,
   nested W5 and range changes (about 27 s).
 * The theorem ledger and fixture index are in `docs/c5-theorem-ledger.md`.
+* `c5/c5_unified.py`: Track 1 unified optimizer (see `docs/c5-unified-optimizer.md`). Compares
+  sim, alt, H, B, BH, R and B+R at matched work on matrix games and G2, with proposals and carried
+  state (about 45 s).
+* `c5/c5_anytime.py`: Track 2 anytime constrained fitting (see `docs/c5-anytime-fitting.md`). W6
+  with CReLU, a value head, carried Adam, a moving teacher and an infeasible phase; six controllers,
+  six optimizer variants and three gates (about 65 s).
+* `c5/c5_incremental.py`: Track 3 incremental verification cost (see `docs/c5-procedural-spd.md`).
+  Families A and B on T(4), T(6) and T(8) (about 60 s).
+* The end-to-end model is in `docs/c5-learning-controller.md`.

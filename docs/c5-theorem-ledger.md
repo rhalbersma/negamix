@@ -124,6 +124,10 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 
 | ID | Fixture | Note |
 |---|---|---|
+| F17–F19 | joint decomposition; B in the trunk; transactional fallback | unified optimizer |
+| F20–F24 | W6 safety; loose-gate stagnation; surrogate mismatch; Adam dual cancellation; deterministic rejection loop | anytime fitting §4 |
+| F25–F27 | augmented-pass S_pd; incremental family A; global family B | procedural S_pd |
+| F28 | end-to-end toy controller | learning controller §7 |
 | F1–F4 | cross accumulation; trunk caps; nested caps; proposal mechanisms | followups §4, proposal §7 |
 | F5–F7 | W4; gradient perturbation; double well | supervision §6 |
 | F8–F10 | Adam exclusive channel; Adam sign response; tangent tightness | Adam §4 |
@@ -141,3 +145,44 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 * **Codex:** the empirical LD6 target-head factorial, which decides S15.
 * **Claude Code:** gap-aware fitting experiments. S8–S11 give the certificate side, and
   constrained §2's active-set method is a specification, not an experiment.
+
+## 6. Tracks 1–4: additions to the ledger
+
+| # | Result | Label | Note |
+|---|---|---|---|
+| U1 | Joint decomposition (all prediction rules, schedules, insertions, carried state, solve gaps) | T | unified Theorem 1.1 |
+| U2 | Certification table: sim, B (bilinear) and R certified; B (trunk) not; alternating only given Γ | T | unified Corollary 1.2 |
+| U3 | B and R control the same (alternation) channel; redundant in bilinear games; B inactive or wrong in the trunk | T, E | unified Proposition 1.3 |
+| U4 | Transactional contract; algebraically versus computationally free fallback | T | unified §1b |
+| U5 | Default R-PDCFR+ | T (certificate), R (choice) | unified, "Recommended default" |
+| A1 | Anytime safety of constrained fitting | T | anytime Theorem 1.1 |
+| A2 | Smoothed certificate is an upper bound (restoration and penalties) | T | anytime Theorem 1.2 |
+| A3 | Adam cancels dual scale; ε cutoff; only the deployed-policy gate is sound | T, E | anytime §2 |
+| A4 | Loose gate stalls; surrogate must match the gate; nonsmooth stall; rejection loop | E (negative) | anytime §3 |
+| P1 | S_pd as one augmented best-response pass; dependency table; composition rules | T | procedural Theorem 1 |
+| P2 | Full S_pd not cheaper than exact verification | T | procedural Theorem 2 |
+| P3 | Incremental cost; family A pays (10⁴× at T(8)) | T, E | procedural Theorem 3 |
+| P4 | Global changes need Θ(rows) (lower bound); family B cannot pay | T, E | procedural Theorem 4 |
+| P5 | Anytime monotone verification hierarchy | T | procedural Theorem 5 |
+| L1 | Telescoping deployment bound; no-double-counting rules | T | controller Theorem 2.1 |
+| L2 | Safety of every deployment | T | controller Theorem 3.1 |
+| L3 | Optimizer convergence despite rejected proposals | T | controller Proposition 3.2 |
+| L4 | Decreasing budgets; no permanent stall | C | controller Propositions 3.3–3.4 |
+| L5 | End-to-end convergence | J (with necessary conditions) | controller Conjecture 3.5 |
+
+## 7. Theorem audit (assumptions, quantifiers, guarantees, oracles, cost, failure, implications)
+
+| Result | Exact assumptions | Quantifiers and domain | Finite-time or asymptotic | Oracle needed | Cost | Minimal counterexample when an assumption fails | Implementation implication |
+|---|---|---|---|---|---|---|---|
+| **U1 / U5** (R certificate) | two-player zero-sum, perfect recall; per-row gains ≤ G; admissible predictions (‖Ẑ − b‖ ≤ G except at insertions and carried rounds); pairing convention; typed best-response CFVs (trunk); w_{t+1}d_t ≥ w_t (α, γ ≥ 1) | for **every** T ≥ 1, every game in the domain, every schedule chosen by the guard | **finite-time** bound at every T; the O(T^{−1/2}) rate is asymptotic | exact r_t (bilinear: J; trunk: seat 1's best-response pass at the candidate range); solve gaps γ_t | 0 extra (bilinear); +1 pass per fallback (trunk, unless the solver exposes duals) | mixed accumulation conventions → certificate invalid (followups own-mode Δ ≈ 0.15·W); selected-equilibrium values → "≤" fails (parent part 1, Game D); non-vanishing insertion angles → linear regret (proposal §2) | enforce the transactional contract; log γ; budget the insertions |
+| **"unconditional"** | as U1 | no Γ, no Lemma 2, no curvature or selection continuity, no game restriction | — | — | — | it is **not** assumption-free: exact r_t, the pairing rule and bounded gains are required | do not advertise as assumption-free |
+| **Zero mass and carried state** | carried R, Z finite; the clock either carried or reset | for every admissible carried state | finite one-time terms ‖R_{t_0}‖ and √(2G V̄) | — | — | #88 §3a's ω = 0 drops a negative J at zero-mass rounds after carried or inserted states (ledger §3.2); irrelevant under U1 | prefer U1 certificates; if Γ is used, add the zero-mass charge |
+| **Adam Theorem 1.1** (finite-step continuity) | ε > 0; piecewise C² loss; bounded gradients; fixed masks | fixed K; continuity holds **off** the set of data at which some pre-activation or mask crosses a region boundary along the trajectory | finite K only; constants grow like Π(1 + ηH/ε) | — | — | **across activation-region changes:** a CReLU pre-activation exactly at a boundary; an arbitrarily small target change decides the side and causes an O(η(1−β_1)F/ε) jump per step. Also mask changes (support switch) | treat flip counts as the discontinuity diagnostic; guard by the post-fit gate, not by continuity |
+| **Constrained Theorem 1.1** (S_pd soundness), general domain | finite two-player zero-sum, perfect recall (performance difference); only the fitted seat changes, per application (apply per seat and sum for two-seat fits, since NC = BR_0 + BR_1); spans over the explicit region; frontier subtrees only through sound caps | every candidate in the same game and information structure as the teacher | exact inequality (no rate) | teacher reaches; the rival's continuation values below each P row; candidate TV | one augmented pass (procedural Theorem 1) | imperfect recall (no performance difference); rival information structure changed by learned beliefs (different game); unsound frontier caps (supervision §5.1: intervals are not certificates) | certify each seat separately; never use network value intervals as frontier caps |
+| **Feasibility under changing teacher or ranges** | — | an acceptance is valid only for the teacher version it was certified against | — | re-certification | one pass (screen first if the change is local) | W6 r1 → r2: the accepted network becomes infeasible (flagged in every controller); W5: an r1 fit violates the r2 budget (constrained §4) | store the teacher version with D_fit; re-certify on every change; restore or retain |
+| **Compositional bounds: useful versus merely sound** | — | "useful" means the certificate gap < budget slack on the candidates the fitter produces | measured, not proved | — | — | S_str: sound, gap up to 0.9 on W5, **0 of 60 acceptances** (anytime F21); envelope or per-type caps: sound but 0/400 acceptances (followups §3) | report the certificate gap with every gate decision; escalate verification when gap > slack |
+| **A1** (anytime safety) | the gate is a sound certificate; re-certification on change | every acceptance, any optimizer | finite-time | the gate's oracle | one gate pass per proposal, plus interpolation trials | gate on a surrogate (smoothed S_β) instead of S: still sound (A2), but looser | gate on S_pd (or exact), never on the training surrogate's value minus slack |
+| **A3** (Adam dual cancellation) | Adam with |λ g_j| ≫ ε | coordinates dominated by the penalty | per step | — | — | SGD scales with λ (the cancellation is optimizer-specific) | control magnitude by step size or the gate, not by λ |
+| **P2 / P4** (cost) | full evaluation; global changes | every verifier that may accept (adversary argument) | — | — | Θ(N) | family B: the hierarchy costs 1.42× full | gate screens on change locality |
+| **L2** (safety) | sound C_opt (measured γ) and sound D (incl. frontier caps); re-certification on change | every deployment | finite-time | as above | as above | unsound frontier caps → the bound fails silently | frontier caps are the critical dependency (C6) |
+| **L5** (end-to-end) | realizability, optimization, sound caps, drift slower than fitting | asymptotic | — | — | — | finite capacity → residual floor (W6: 0.053 at ε = 0.03 is infeasible) | escalation is heuristic; log the evidence |
