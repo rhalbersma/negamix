@@ -1,0 +1,419 @@
+{
+ "all_pass": true,
+ "game": "kuhn",
+ "gates": {
+  "G-INF": {
+   "evidence": {
+    "limit": 1e-12,
+    "worst": {
+     "native_accumulator_max_abs": 1.1102230246251565e-16,
+     "native_policy_max_abs": 2.220446049250313e-16,
+     "native_reconstructor_accumulator": 1.1102230246251565e-16,
+     "native_value_max_abs": 3.3306690738754696e-16,
+     "numpy_accumulator": 1.1102230246251565e-16,
+     "numpy_policy": 2.220446049250313e-16,
+     "numpy_value": 6.661338147750939e-16
+    }
+   },
+   "status": "pass"
+  },
+  "G-LADDER": {
+   "evidence": {
+    "recipe": [
+     "kuhn",
+     "E",
+     "equal",
+     true,
+     false
+    ],
+    "widths": [
+     [
+      128,
+      32
+     ],
+     [
+      256,
+      64
+     ]
+    ]
+   },
+   "status": "pass"
+  },
+  "G-NATIVE": {
+   "evidence": {
+    "extension_version": "0.2.0"
+   },
+   "status": "pass"
+  },
+  "G-NET": {
+   "evidence": {
+    "networks": {
+     "128-32-certified": {
+      "stage": "E",
+      "status": "certified",
+      "width": [
+       128,
+       32
+      ]
+     },
+     "256-64-ladder": {
+      "note": "pinned and parity-checked; not controller-certified",
+      "status": "exploratory"
+     }
+    }
+   },
+   "status": "pass"
+  },
+  "G-PIN": {
+   "evidence": {
+    "core": {
+     "binary": {
+      "build_graph_up_to_date": true,
+      "build_tree": "/home/user/negamix/.worktrees/mcdesign/cpp/build/gcc-release",
+      "configured_from": "/home/user/negamix/.worktrees/mcdesign/cpp",
+      "module": "/home/user/negamix/.worktrees/mcdesign/cpp/build/gcc-release/negamix_search.cpython-313-x86_64-linux-gnu.so",
+      "pinned": false,
+      "sha256": "aa0536a0d63a9219be3a3ed890c0b0d68eac715dab01cbf24cd722e8ff40f598",
+      "toolchain": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER": "/usr/bin/g++",
+       "CMAKE_CXX_COMPILER_ID": "GNU",
+       "CMAKE_CXX_COMPILER_VERSION": "13.3.0",
+       "CMAKE_CXX_FLAGS": "",
+       "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+       "CMAKE_GENERATOR": "Ninja",
+       "Python_EXECUTABLE": null,
+       "numpy": "2.5.3",
+       "python": "3.13.18"
+      }
+     },
+     "cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+     "engine_ref": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+     "extension": "/home/user/negamix/.worktrees/mcdesign/cpp/build/gcc-release/negamix_search.cpython-313-x86_64-linux-gnu.so",
+     "extension_sha256": "aa0536a0d63a9219be3a3ed890c0b0d68eac715dab01cbf24cd722e8ff40f598",
+     "head": "524684f1f727cef0e320247ce877f249f2d02ca0",
+     "source_equal": true
+    },
+    "extension": {
+     "binary": {
+      "build_graph_up_to_date": true,
+      "build_tree": "/home/user/negamix/.worktrees/mcdesign/cpp-ext/build",
+      "configured_from": "/home/user/negamix/.worktrees/mcdesign/cpp-ext",
+      "module": "/home/user/negamix/.worktrees/mcdesign/cpp-ext/build/negamix_search_ext.cpython-313-x86_64-linux-gnu.so",
+      "pinned": false,
+      "sha256": "ef1c75acd3bd5dad3bcf6fb079f9fba3ef24b5ef2a18f47f6eacf8369b898038",
+      "toolchain": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER": "/usr/bin/c++",
+       "CMAKE_CXX_COMPILER_ID": "GNU",
+       "CMAKE_CXX_COMPILER_VERSION": "13.3.0",
+       "CMAKE_CXX_FLAGS": "",
+       "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+       "CMAKE_GENERATOR": "Ninja",
+       "Python_EXECUTABLE": null,
+       "numpy": "2.5.3",
+       "python": "3.13.18"
+      }
+     },
+     "core_cpp_tree": "25906e9a5899541b0b86a5b141a78e5136406559",
+     "extension_tree": "4771406bcd74949a205258cc38a499353fe0ae21",
+     "extension_version": "0.2.0",
+     "module": "/home/user/negamix/.worktrees/mcdesign/cpp-ext/build/negamix_search_ext.cpython-313-x86_64-linux-gnu.so",
+     "module_sha256": "ef1c75acd3bd5dad3bcf6fb079f9fba3ef24b5ef2a18f47f6eacf8369b898038",
+     "revision": "524684f1f727cef0e320247ce877f249f2d02ca0",
+     "source_equal": true
+    }
+   },
+   "status": "pass"
+  },
+  "G-S0": {
+   "evidence": {
+    "s0": {
+     "artifact": {
+      "member": "kuhn-result.json",
+      "path": "results/calibration/native-root-s0/certified.tar.gz",
+      "sha256": "d7e253b8dd570c2b45a9bebbbd0b9bbf0f343456e6a87f94a31b16691d8d7bce"
+     },
+     "decision_budget": {
+      "applies_to": "one search invocation at a public decision (move_ns per invocation; cumulative work in the rows)",
+      "certifiable": true,
+      "certification": "requires the PLAN-declared real budget (source plan); a driver-configuration budget is a smoke-test override",
+      "decision_cost": "search (outer rounds with the exact safety checks and corrections) + stitching of the deployed strategy (+ decision re-searches in resolve mode): move_ns, with search_ns and stitch_ns itemized for the root invocation",
+      "measured_max_move_ns": 110811633,
+      "move_budget_ns": 2000000000.0,
+      "offline_measurement": "score_ns: the exact exploitability score of each row, itemized, not charged",
+      "plan_field": {
+       "move_budget_ns": 2000000000,
+       "version": 1
+      },
+      "smoke_override": false,
+      "source": "plan",
+      "version": 1,
+      "within_budget": true
+     },
+     "engine_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+     "gate": {
+      "passed": true,
+      "seeds": {
+       "0": {
+        "final": {
+         "exact_deployed": 0.0005670583889947067
+        },
+        "first": 33,
+        "last": 64,
+        "passed": true,
+        "worst": {
+         "exact_deployed": 0.0007931307240961472
+        }
+       },
+       "42": {
+        "final": {
+         "exact_deployed": 0.0005656817676824161
+        },
+        "first": 33,
+        "last": 64,
+        "passed": true,
+        "worst": {
+         "exact_deployed": 0.0007879246882571203
+        }
+       }
+      }
+     },
+     "parent": "6cec19e69be829f0094ab4289f5c10ac9da19a05a6fd865deeaabb8fadf6522c",
+     "reason": "Native root-mode PDCFR+ paired deployment with reconciled counters",
+     "scope": "root-mode",
+     "status": "Certified",
+     "summary": "results/calibration/native-root-s0/summary.json"
+    }
+   },
+   "status": "pass"
+  },
+  "G-SCORE": {
+   "evidence": {
+    "exploit_units_max_abs": 0.0,
+    "limit": 1e-12
+   },
+   "status": "pass"
+  },
+  "G-TIME": {
+   "evidence": {
+    "affinity": [
+     3
+    ],
+    "limit": 1.5,
+    "load": [
+     0.75634765625,
+     0.9248046875,
+     1.00537109375
+    ],
+    "threads": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1"
+    }
+   },
+   "status": "pass"
+  },
+  "G-WORK": {
+   "evidence": {
+    "audit": "/home/user/negamix/.worktrees/mcdesign/results/matched-cost/evidence/work-audit.json",
+    "commit": "581228bca8b3b3d5e178bd625485ef63f49f67f5",
+    "mapping_fingerprint": "34ecf82f3a3c21f5ac22459eaf8381cb36a7f52d19463559523c372565240c47"
+   },
+   "status": "pass"
+  }
+ },
+ "harness": {
+  "commit": "524684f1f727cef0e320247ce877f249f2d02ca0",
+  "files": {
+   "training/matched_cost_decompose.py": "9dcfdc31eb747c0000e17897bbca9c6ab0c0db9729369eb55453a66a055abf0b",
+   "training/matched_cost_gates.py": "c2e7c814f08740377d0f3bd6e74b737f6719dbf5e1cc3b9dd663b8863727881e",
+   "training/matched_cost_h1.py": "ac0df11b5200ce7598d2b3c0fc8a7e4a6a04dacbe18dc9faf3e3073746e91d62",
+   "training/matched_cost_ladder.py": "830058e60afcc23fb4d2c1594a9c6ee62c89e002fa968267f05944bb70bc50af",
+   "training/matched_cost_lifecycle.py": "5db5bbf0ddb0adb4a7aa0ecfc5b546da8272425e808b8ce5b98497ef9ec625a8",
+   "training/matched_cost_memory.py": "c44664eb4d753332614b7aac8c911ce6c7645320997e90dc8f18348916533344",
+   "training/matched_cost_schema.py": "326b62e51d0ed82bd3c8be721d16a0a3679ce17f97dfdacd75b5f655d8a2825f",
+   "training/matched_cost_work_audit.py": "91f74eaaca9e60c64459a7628b915124a024bcdabdb24c5fad79655032f1ac86",
+   "training/native_provider.py": "09ef3efaa7182edc95c4eb7790f5957e562d0b24c5a9d4a14d5d0915307f2b01"
+  }
+ },
+ "networks": {
+  "128-32-certified/0": {
+   "exploit_units_max_abs": 0.0,
+   "meta": {
+    "accumulator": 128,
+    "width": 32
+   },
+   "parameters": 13042,
+   "parity": {
+    "native_accumulator_max_abs": 1.1102230246251565e-16,
+    "native_policy_max_abs": 1.6653345369377348e-16,
+    "native_reconstructor_accumulator": 1.1102230246251565e-16,
+    "native_value_max_abs": 3.3306690738754696e-16,
+    "numpy_accumulator": 1.1102230246251565e-16,
+    "numpy_policy": 2.220446049250313e-16,
+    "numpy_value": 6.661338147750939e-16
+   },
+   "provenance": {
+    "archive": "results/calibration/report/primary/kuhn-resume.zip",
+    "archive_sha256": "4ee3e10e3ea99708113683e22d0b91b58d15492337d1455de0e986acbd3dfa2e",
+    "kind": "resume-zip",
+    "member": "kuhn/3885cff60772745d/E/0/resume.pt.gz",
+    "sha256": "5bbf7fded425075318adefc2fa52bbab2a2fa8fe8e0c4a1db65ebb9a1f53ce91"
+   }
+  },
+  "128-32-certified/42": {
+   "exploit_units_max_abs": 0.0,
+   "meta": {
+    "accumulator": 128,
+    "width": 32
+   },
+   "parameters": 13042,
+   "parity": {
+    "native_accumulator_max_abs": 1.1102230246251565e-16,
+    "native_policy_max_abs": 2.220446049250313e-16,
+    "native_reconstructor_accumulator": 1.1102230246251565e-16,
+    "native_value_max_abs": 3.3306690738754696e-16,
+    "numpy_accumulator": 1.1102230246251565e-16,
+    "numpy_policy": 2.220446049250313e-16,
+    "numpy_value": 6.661338147750939e-16
+   },
+   "provenance": {
+    "archive": "results/calibration/report/primary/kuhn-resume.zip",
+    "archive_sha256": "4ee3e10e3ea99708113683e22d0b91b58d15492337d1455de0e986acbd3dfa2e",
+    "kind": "resume-zip",
+    "member": "kuhn/3885cff60772745d/E/42/resume.pt.gz",
+    "sha256": "03bfa21871cbdebf84f7d7291c348e2e6d2e548f9044eb51d72597e22b065b31"
+   }
+  },
+  "256-64-ladder/0": {
+   "exploit_units_max_abs": 0.0,
+   "meta": {
+    "accumulator": 256,
+    "width": 64
+   },
+   "parameters": 44498,
+   "parity": {
+    "native_accumulator_max_abs": 1.1102230246251565e-16,
+    "native_policy_max_abs": 2.220446049250313e-16,
+    "native_reconstructor_accumulator": 8.326672684688674e-17,
+    "native_value_max_abs": 3.3306690738754696e-16,
+    "numpy_accumulator": 8.326672684688674e-17,
+    "numpy_policy": 2.220446049250313e-16,
+    "numpy_value": 6.661338147750939e-16
+   },
+   "provenance": {
+    "archive": "results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-0-E-f000064.zip",
+    "archive_sha256": "a70bc0544ba3105f3529a4b087273c8ad6a8cd55df2caf711c2b2f273d441685",
+    "kind": "capacity-pack",
+    "member": "kuhn/negamix-equal/256-64/0/E/000064.pt.gz"
+   }
+  },
+  "256-64-ladder/42": {
+   "exploit_units_max_abs": 0.0,
+   "meta": {
+    "accumulator": 256,
+    "width": 64
+   },
+   "parameters": 44498,
+   "parity": {
+    "native_accumulator_max_abs": 1.1102230246251565e-16,
+    "native_policy_max_abs": 2.220446049250313e-16,
+    "native_reconstructor_accumulator": 8.326672684688674e-17,
+    "native_value_max_abs": 3.3306690738754696e-16,
+    "numpy_accumulator": 6.938893903907228e-17,
+    "numpy_policy": 2.220446049250313e-16,
+    "numpy_value": 6.661338147750939e-16
+   },
+   "provenance": {
+    "archive": "results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-42-E-f000064.zip",
+    "archive_sha256": "2fef3a57a4cd4500bf161d4f3ce8c4d55ba831d8d7f4779a6f48a24a7ad60d2e",
+    "kind": "capacity-pack",
+    "member": "kuhn/negamix-equal/256-64/42/E/000064.pt.gz"
+   }
+  }
+ },
+ "plan": {
+  "controller": "/home/user/negamix/.worktrees/codex-s0",
+  "decision_budget": {
+   "move_budget_ns": 2000000000.0,
+   "version": 1
+  },
+  "extension_revision": "524684f1f727cef0e320247ce877f249f2d02ca0",
+  "extension_tree": "4771406bcd74949a205258cc38a499353fe0ae21",
+  "game": "kuhn",
+  "hypothesis": "H1",
+  "networks": [
+   {
+    "id": "128-32-certified",
+    "seeds": {
+     "0": {
+      "archive": "results/calibration/report/primary/kuhn-resume.zip",
+      "kind": "resume-zip",
+      "member": "kuhn/3885cff60772745d/E/0/resume.pt.gz",
+      "sha256": "5bbf7fded425075318adefc2fa52bbab2a2fa8fe8e0c4a1db65ebb9a1f53ce91"
+     },
+     "42": {
+      "archive": "results/calibration/report/primary/kuhn-resume.zip",
+      "kind": "resume-zip",
+      "member": "kuhn/3885cff60772745d/E/42/resume.pt.gz",
+      "sha256": "03bfa21871cbdebf84f7d7291c348e2e6d2e548f9044eb51d72597e22b065b31"
+     }
+    },
+    "status": "certified",
+    "width": [
+     128,
+     32
+    ]
+   },
+   {
+    "id": "256-64-ladder",
+    "seeds": {
+     "0": {
+      "archive": "results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-0-E-f000064.zip",
+      "archive_sha256": "a70bc0544ba3105f3529a4b087273c8ad6a8cd55df2caf711c2b2f273d441685",
+      "kind": "capacity-pack",
+      "member": "kuhn/negamix-equal/256-64/0/E/000064.pt.gz"
+     },
+     "42": {
+      "archive": "results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-42-E-f000064.zip",
+      "archive_sha256": "2fef3a57a4cd4500bf161d4f3ce8c4d55ba831d8d7f4779a6f48a24a7ad60d2e",
+      "kind": "capacity-pack",
+      "member": "kuhn/negamix-equal/256-64/42/E/000064.pt.gz"
+     }
+    },
+    "status": "exploratory",
+    "width": [
+     256,
+     64
+    ]
+   }
+  ],
+  "s8_revision": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+  "schedule_source": "#105 certified S0 configuration (4ffdf2b): 256 rounds/invocation, 64 rows, tau 2e-4",
+  "schema": "negamix.matched-cost/plan/1",
+  "search": {
+   "check": 16,
+   "horizon": "d1",
+   "iterations": 256,
+   "rounds_per_row": 256,
+   "rows": 64,
+   "tau": 0.0002
+  },
+  "seeds": [
+   0,
+   42
+  ]
+ },
+ "schema": "negamix.matched-cost/gates/1",
+ "status": {
+  "G-INF": "pass",
+  "G-LADDER": "pass",
+  "G-NATIVE": "pass",
+  "G-NET": "pass",
+  "G-PIN": "pass",
+  "G-S0": "pass",
+  "G-SCORE": "pass",
+  "G-TIME": "pass",
+  "G-WORK": "pass"
+ }
+}
