@@ -28,7 +28,7 @@ def summarize(result, storage, multiplier=1000):
                           passed=evidence['gate']['passed'],
                           first_fit=rows[0]['fit'], last_fit=row['fit'],
                           **{k: row[k] for k in ('adam_steps','fit_seconds','training_seconds',
-                                                 'training_passes','rounds') if k in row})
+                                                 'training_passes','rounds','seconds') if k in row})
     return data
 
 

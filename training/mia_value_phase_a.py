@@ -132,6 +132,8 @@ def train(encoder, target, reference, seed, args):
     checkpoints = {start_step, 128, 512, 1024, 2048, 8192, args.steps}
     if start_step:
         checkpoints.add((start_step + args.steps) // 2)
+    if args.evaluate_every:
+        checkpoints.update(range(start_step, args.steps + 1, args.evaluate_every))
     elapsed = 0.
     started = perf_counter()
     for step in range(start_step, args.steps+1):
@@ -202,6 +204,8 @@ def main():
     parser.add_argument('--explicit', action='store_true')
     parser.add_argument('--width', type=int, default=64)
     parser.add_argument('--steps', type=int, default=2048)
+    parser.add_argument('--evaluate-every', type=int, default=0,
+                        help='additional independently evaluated Adam-step interval')
     parser.add_argument('--save', type=Path)
     parser.add_argument('--checkpoints', nargs='+', type=Path)
     parser.add_argument('--resume-checkpoints', nargs=2, type=Path,
@@ -218,6 +222,8 @@ def main():
         args.resume_checkpoints = {state['seed']: state for state in saved}
         if set(args.resume_checkpoints) != {0, 42}:
             parser.error('resume requires one checkpoint per seed (0, 42)')
+    if args.evaluate_every < 0:
+        parser.error('evaluation interval must be nonnegative')
     if args.steps < 1 or args.width < 1:
         parser.error('steps and width must be positive')
     if not np.isfinite(args.policy_coefficient) or args.policy_coefficient <= 0.:
