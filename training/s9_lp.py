@@ -173,13 +173,16 @@ def region_roots(sf, s, mask, r_inc, x_o=None, gifts=None):
 
 
 def resolve(sf, s, mask, r_inc, mode='feasible', x_o=None, gifts=None, roots=None):
-    """Re-solve region K (mask) for searcher s, other sequences at the incumbent r_inc.
+    """Re-solve region K (a mask, or a list of masks solved simultaneously) for searcher s, other sequences at
+    the incumbent r_inc.
 
     mode: 'feasible' (Resolve; zero objective), 'best' (min BR_o inside the Resolve set), 'maxmargin',
           'unsafe' (no caps, min sum_sigma x_o[sigma] q^K_sigma)."""
     o = 1 - s
-    roots = region_roots(sf, s, mask, r_inc, x_o, gifts) if roots is None else roots
-    free = set(sf.region_sequences(mask, s))
+    masks = mask if isinstance(mask, list) else [mask]
+    if roots is None:
+        roots = [rt for m in masks for rt in region_roots(sf, s, m, r_inc, x_o, gifts)]
+    free = set().union(*[set(sf.region_sequences(m, s)) for m in masks])
     prog = Program()
     R = searcher_plan(prog, sf, s, free, r_inc)
     Z, zi, top = opponent_dual(prog, sf, s, R)
@@ -215,7 +218,10 @@ def resolve(sf, s, mask, r_inc, mode='feasible', x_o=None, gifts=None, roots=Non
 
 def resolve_regions(sf, s, masks, r_inc, mode, x_o=None, gifts=None):
     """Independent per-region solves against the incumbent, combined (regions have disjoint free sequences).
-    mode 'joint' solves all regions at once with min_br."""
+    mode 'joint' solves all regions at once with min_br; 'best_joint' minimizes BR_o over the product of the
+    regions' Resolve sets at once (the best point inside Resolve, regions coordinated)."""
+    if mode == 'best_joint':
+        return resolve(sf, s, list(masks), r_inc, 'best', x_o), {}
     if mode == 'joint':
         free = set().union(*[set(sf.region_sequences(m, s)) for m in masks])
         return min_br(sf, s, free, r_inc), {}
