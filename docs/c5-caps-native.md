@@ -61,4 +61,71 @@ This branch, `claude/c5-caps-native`, starts from the #109 head (c9c22fe). The e
 
 Every number comparable with the reference output is reproduced. The randomized checks agree up to summation-order rounding: Theorem 2.4's excess is 1.5e-16 here against 1.7e-16.
 
+## 2. Stress tests (`training/c5_caps_stress.py`, `results/c5-caps/stress.json`)
+
+**Setup.** S(4) with seeds 7 and 11, deterministic, about 8 s in all. Every decision is checked against the exhaustive oracle: a full best-response traversal of the changed game, or, for trunk claims, the trunk max–sum over exact frontier values. Throughout, ε = 0.002.
+- **Rows marked "guarded"** respect the spec's validity conditions; the code enforces them.
+- **Rows marked "unguarded"** violate a stated condition on purpose. They are not counterexamples to the spec; they show that the condition is needed, and the guarded procedure declines in exactly these cases.
+
+Entries read seed 7 · seed 11, as accepted/decisions, unsafe acceptances, soundness violations (V_true > V̂), and visits per decision against a full traversal of 511.
+
+**ST1, changing upstream ranges.** Each decision changes the solver's root strategy and its strategy at R1 together. The R1 reach then moves, and so do both stored siblings on the root path.
+
+| Procedure | Result |
+| --- | --- |
+| guarded: caps at the new reach; moved siblings re-evaluated through their own (valid) R2 caps | 115/300 · 77/300, **0 unsafe, 0 violations**, 29 visits |
+| guarded: moved siblings recomputed exactly | 207/300 · 128/300, 0 unsafe, 0 violations, 389 visits |
+| unguarded: stored sibling values reused although their reach moved (§3.3 violated) | 15 · 17 unsafe, 29 · 63 violations, cap below the true value by up to 0.060 |
+| unguarded: degree-1 caps (typed BR values of the plan chosen at the certification reach, parent class (b)) | 3 · 0 unsafe, 36 · 32 violations, cap below the true value by up to 0.064 |
+
+**ST2, zero, tiny and subnormal reach.** The solver's strategy is edited at certification so that R2 certification reaches contain:
+- exact zeros;
+- 6.7e-302;
+- subnormal entries (4.5e-311);
+- both types subnormal (4.5e-313).
+
+New reaches include 1e-300, 5e-324 and 0.
+
+| Case | Decisions | Cap evaluations against the exact value |
+| --- | --- | --- |
+| zero (2 zero w0 entries) | 75/200 · 126/200, 0 unsafe, 0 violations | 800 · 800, 0 violations |
+| tiny (1e-300 strategy, w0 down to 6.7e-302) | 195/200 · 179/200, 0 unsafe, 0 violations | 0 violations |
+| subnormal (2 subnormal w0 entries) | 195/200 · 179/200, 0 unsafe, 0 violations | 0 violations |
+| both types subnormal (λ* overflows, so the cap falls back to the per-type plane) | 200/200 · 200/200, 0 unsafe, 0 violations | 0 violations; 100 fall-backs |
+
+- **Rounding.** The smallest V̂ − V_true is −1.1e-16 (rounding; the tolerance is 1e-12).
+- **Why the closed form stays safe.** Its error is bounded by λ* times the rounding of the excess. It declines whenever λ* or λ*·excess is not finite, so a subnormal certification reach cannot produce a large negative correction.
+- **The reference's LP form** (HiGHS) was also probed at certification reaches scaled by 1e-8 to 1e-300: 160 cases, 0 violations.
+
+**ST3, multiple interacting regions.** The regions are the 16 length-4 subtrees (frontier F = 4). Region values are capped through the R3 caps, which stay valid: a change edits only the region-root solver strategies. There are 300 random multi-region changes, plus 46 adversarial pairs split at a solver node; each region's change in a pair is the one that raises its exact value most while staying within its margin.
+
+| Rule | Result |
+| --- | --- |
+| joint incremental decision (Prop 2.1) | 206/346 · 186/346, **0 unsafe, 0 violations**, 57 visits |
+| independent acceptance by allocated slacks (Thm 2.4, random λ) | 136/346 · 119/346, **0 unsafe** |
+| per-region margin rule δ_p ≤ μ_p + ε (unsound by Prop 2.3) | 4 · 3 unsafe acceptances, all super-additive pairs |
+
+Example (seed 7): regions (1,1,0,0) and (1,1,1,1) with δ = 0.082 and 0.041 inside margins of 0.090 each give a joint ΔV = +0.032 > ε. Prop 2.3 predicts this; the allocation rule rejects such changes.
+
+**ST4, nested replacement.** The solver strategy changes inside one R2 (at its root) or one R3, together with R1.
+
+| Case | Result |
+| --- | --- |
+| guarded: stale cap refused (it raises), then re-certified bottom up (R3, then its R2: Lemma 3.1) | refused 120/120 in all four runs; then 84/120 · 90/120 (R2) and 98/120 · 96/120 (R3) accepted, **0 unsafe, 0 violations**; re-certification costs 21 (R2) and 42 (R3) visits per change |
+| unguarded: stale caps used (validity condition violated) | R2: 10 · 2 unsafe, 12 · 4 violations; R3: 1 · 2 unsafe, 1 · 4 violations |
+
+**ST5, repeated certificate reuse.**
+
+| Case | Result |
+| --- | --- |
+| one certificate reused across a 300-step random walk of the R1 strategy; accepted steps become the baseline; threshold V_0 + ε | 277/300 · 284/300, **0 unsafe, 0 violations**, 0 re-certifications, 9 visits |
+| trunk margins reused after a defender-trunk change, accepting δ ≤ μ_old − 2U Σ‖Δw‖₁ (Prop 2.6) | 115 · 54 accepted, **0 unsafe** (ΔV exact at the new trunk) |
+| unguarded: stale margins δ ≤ μ_old (validity condition violated) | 249 · 360 unsafe of 3200 |
+
+**Stress findings.**
+- **No counterexample.** Every acceptance by a procedure that respects the stated validity conditions is safe against the exact oracle, and no cap is violated under its conditions. Each condition was violated on purpose once, and each time the guarded procedure declined (stale caps refused, moved siblings recomputed). The unguarded shortcut failed in every case, so the guards matter.
+- **Upstream range changes.** Upstream changes are absorbed by the range-robust envelope. The binding cost is the siblings whose reach moved: re-evaluating them through their own valid caps is sound at 29 visits, at a lower acceptance than exact recomputation (389 visits).
+- **Zero, tiny and subnormal reaches** are handled: the closed form declines to the per-type plane when λ* is not finite.
+- **Super-additive interaction** is real (Prop 2.3) and caught by both the joint rule and the allocation rule.
+
 Boost Software License 1.0.

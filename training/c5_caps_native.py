@@ -218,11 +218,12 @@ class NestedCaps:
         return sum(8*(2 + (3 if c['v0'] is not None else 0)) for c in self.caps.values())
 
 
-def decide(game, sig_new, sig_old, region, caps, stored, v_old, eps):
+def decide(game, sig_new, sig_old, region, caps, stored, v_old, eps, sibling_caps=None):
     """Cap-based decision for a solver change confined to `region`'s own decisions above certified regions:
     best response over the region down to certified roots (caps evaluated at the NEW reach), then recombination
-    up the root path with stored sibling values, used only if the sibling's reach is unchanged (else declined:
-    the sibling is recomputed exactly and counted). Returns (V_hat, visits, recomputed_siblings)."""
+    up the root path with stored sibling values, used only if the sibling's reach is unchanged. Otherwise the
+    stored value is declined and the sibling is recomputed: through `sibling_caps` (valid certified caps below it,
+    evaluated at its new reach) if given, else exactly; both are counted. Returns (V_hat, visits, recomputed)."""
     stop, leaf = caps.stop_leaf(sig_new)
     v, visits, _ = best_response(game, sig_new, region, reach(game, sig_new, region), leaf, stop)
     p, recomputed = region, 0
@@ -233,7 +234,11 @@ def decide(game, sig_new, sig_old, region, caps, stored, v_old, eps):
             s = stored[sib]
             visits += 1
         else:                                   # validity condition violated for the stored value: recompute
-            s, n, _ = best_response(game, sig_new, sib)
+            if sibling_caps is not None:
+                st, lf = sibling_caps.stop_leaf(sig_new)
+                s, n, _ = best_response(game, sig_new, sib, reach(game, sig_new, sib), lf, st)
+            else:
+                s, n, _ = best_response(game, sig_new, sib)
             visits += n
             recomputed += 1
         v = v + s if len(q) % 2 == 0 else max(v, s)

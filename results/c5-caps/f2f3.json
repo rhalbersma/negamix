@@ -19,7 +19,7 @@
    0.14077007862886667,
    0.19277224558053457
   ],
-  "margin_seconds": 0.0017705509999927926,
+  "margin_seconds": 0.0008209179999312255,
   "prop22": {
    "increase_max_error": 2.220446049250313e-16,
    "decrease_outside_bracket": 0,
@@ -59,7 +59,7 @@
  "F3": {
   "certification": {
    "visits": 1680,
-   "seconds": 0.007523966000007931,
+   "seconds": 0.007776750999937576,
    "bytes": 3200
   },
   "r2_soundness": [
@@ -75,7 +75,7 @@
    "soundness_violations": 0,
    "visits_per_decision": 9.0,
    "full_visits_per_decision": 511.0,
-   "seconds_per_decision": 0.00011007204000073046,
+   "seconds_per_decision": 8.621795250093101e-05,
    "min_cap_minus_true": 0.005134896692327029
   },
   "envelope": {
@@ -86,7 +86,7 @@
    "soundness_violations": 0,
    "visits_per_decision": 9.0,
    "full_visits_per_decision": 511.0,
-   "seconds_per_decision": 0.00010600848500118332,
+   "seconds_per_decision": 0.00011411656499717538,
    "min_cap_minus_true": 0.0
   }
  }
