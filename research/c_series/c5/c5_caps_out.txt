@@ -1,0 +1,21 @@
+== Follow-up 2: trunk margins on S(4), trunk = 2 streets, 16 frontier regions
+  exploiter BR value V = 0.57849; margins (sorted): 0.000 0.000 0.000 0.000 0.010 0.010 0.025 0.059 0.060 0.068 0.090 0.090 0.106 0.118 0.141 0.193
+  (i) single region, delta >= 0: max |dV - [delta-mu]_+| over 320 cases = 2.22e-16 (exact); delta < 0: 0/320 outside [delta, 0]
+  (ii) regions (1, 1, 0, 0) and (1, 1, 1, 1) split at a solver node: delta = 0.6 mu each (each alone: dV = 0), jointly dV = 0.0181 > 0
+  (iii) allocated slacks, 2000 random allocations/perturbations: max(dV - eps) = 1.72e-16 (<= 0)
+  (iv) trunk change: max |d mu| / (2U sum ||dw||_1) = 0.074 (<= 1); 6 (trial, region) pairs where a margin halved -> a cap at the old trunk would be stale
+  cost: margins for all 16 regions = one trunk pass (31 public nodes, given frontier values) + one top-down pass; full BR traversal = 511 public nodes
+== Follow-up 3: nested regions R0 (root) > R1 (after street 1 = (0,1)) > R2 (street 3-4 subtrees) > R3 (street 4)
+  certification (R3 caps, then R2 caps from R3 caps): 1680 node visits; R2 envelope cap - exact BR value over random reaches in [-5.6e-17, 0.164] (>= 0: sound)
+  [per-type caps only] V_old = 0.57849, eps = 0.002, 400 random changes of the solver strategy at R1:
+    soundness violations (V_true > V_cap): 0; unsafe acceptances: 0
+    accept                  0
+    reject-unsafe           4   e.g. t=0.90: V_true-V_old=+0.0237, V_cap-V_old=+0.0529
+    reject-conservative   396   e.g. t=0.81: V_true-V_old=+0.0000, V_cap-V_old=+0.0283
+    node visits per decision: cap-based 9 (incl. LP cap evaluations at 4 R2 roots), full 511
+  [sublinear envelope (per-type + certification reach)] V_old = 0.57849, eps = 0.002, 400 random changes of the solver strategy at R1:
+    soundness violations (V_true > V_cap): 0; unsafe acceptances: 0
+    accept                327   e.g. t=0.29: V_true-V_old=+0.0000, V_cap-V_old=+0.0000
+    reject-unsafe           4   e.g. t=0.90: V_true-V_old=+0.0237, V_cap-V_old=+0.0421
+    reject-conservative    69   e.g. t=0.81: V_true-V_old=+0.0000, V_cap-V_old=+0.0080
+    node visits per decision: cap-based 9 (incl. LP cap evaluations at 4 R2 roots), full 511

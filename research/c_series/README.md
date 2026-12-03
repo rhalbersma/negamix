@@ -20,3 +20,11 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   substitution step.
 * `c5/cfrd_alternation.py`: own-solve versus cross accumulation in a minimal alternating CFR-D cut
   (§6.2).
+* `c5/c5_cross.py`: follow-up 1 (see `docs/c5-followups.md` §1). Fixture G2 compares own, cross,
+  shared and shared-cross accumulation with exact LP continuation solves. It checks the certificate
+  with the exact mismatch Δ and the alternation identity. Optional arguments are T values; output is
+  in `c5/c5_cross_out.txt` (about 90 s).
+* `c5/c5_caps.py`: follow-ups 2 and 3 (§2 and §3). Fixture S(4) covers trunk margins (exactness,
+  super-additive pairs, budget allocation, drift under trunk change), nested compositional caps with
+  sublinear envelopes, and acceptance without visiting certified descendants. Output is in
+  `c5/c5_caps_out.txt` (about 7 s).
