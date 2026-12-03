@@ -37,8 +37,8 @@ def write_scores(rows, path):
                'teacher_conditioned', 'autonomous_own', 'autonomous_learned', 'deployed',
                'typed_rmse_fit_context', 'cfv_rmse_fit_context', 'rank', 'effective_rank',
                'training_passes', 'fit_seconds', 'eval_seconds')
-    with path.open('w') as stream:
-        writer = csv.DictWriter(stream, fieldnames=columns, extrasaction='ignore')
+    with path.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=columns, extrasaction='ignore', lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 
