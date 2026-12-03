@@ -1,0 +1,48 @@
+{
+  "certification_window": false,
+  "sampling_interval_adam_steps": 512,
+  "seeds": {
+    "0": {
+      "adam_steps": 32768,
+      "batch_fit_seconds": 249.23549755800923,
+      "contexts": {
+        "own": {
+          "endpoint": 4.6967731742541545,
+          "maximum": 5.642651282721206,
+          "median": 4.82969267598031
+        },
+        "teacher": {
+          "endpoint": 3.2522743310917646,
+          "maximum": 6.607263490524873,
+          "median": 4.1004179130693235
+        }
+      },
+      "endpoint": 4.6967731742541545,
+      "observations": 32,
+      "window_max": 6.607263490524873,
+      "window_median": 4.862089929123876,
+      "worst_context": "teacher"
+    },
+    "42": {
+      "adam_steps": 32768,
+      "batch_fit_seconds": 256.14126298899646,
+      "contexts": {
+        "own": {
+          "endpoint": 6.648159028053074,
+          "maximum": 6.78423919932264,
+          "median": 5.8600245155962245
+        },
+        "teacher": {
+          "endpoint": 2.3759766736506926,
+          "maximum": 4.02337291007937,
+          "median": 2.7825264432331522
+        }
+      },
+      "endpoint": 6.648159028053074,
+      "observations": 32,
+      "window_max": 6.78423919932264,
+      "window_median": 5.8600245155962245,
+      "worst_context": "own"
+    }
+  }
+}
