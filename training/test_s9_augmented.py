@@ -168,7 +168,9 @@ class ParityTests(unittest.TestCase):
     def _run(self, label, name, s, eps, which, T):
         from s9b_parity import Instance, evaluate
         inst = Instance(label, name, s, eps)
-        V_R = inst.V_R(which)
+        V_R, V_R_frontier = inst.V_R(which)
+        self.assertLess(abs(V_R - V_R_frontier), 1e-9)
+        self.assertLess(inst.blueprint_agreement, 1e-12)
         rules = AugmentedRules(inst.F, s, inst.portfolio, inst.witnesses(which))
         game = AugmentedGame(rules)
         state = run(game, 'pdcfr+', T)

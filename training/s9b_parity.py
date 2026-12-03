@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+import s9_augmented_lp
+import s9_blueprints
 import s9_lp
 from s9_augmented import (AugmentedGame, AugmentedRules, BaseGame, Counters, Frontier, TreeMap, augmented_behaviour,
                           best_response, blueprint, deploy, kuhn_labels, matrix_labels, normalized, run, sequence_lp)
@@ -55,13 +57,25 @@ class Instance:
         self.own_A = self.A.plan_sets(s, self.A.biased(s, self.bpp))
         self.V_star = s9_lp.minimax(sf, s).fun
         self.V_P = self.A.solve(self.bpp, None, self.own_A).fun
+        # agent A's own blueprints (s9_blueprints) must equal ours
+        bpA = s9_blueprints.profile(sf, eps, 100)
+        rows = [r for r in range(len(sf.counts))]
+        self.blueprint_agreement = float(max(np.abs(bpA[r, :sf.counts[r]] - self.bpp[r, :sf.counts[r]]).max()
+                                             for r in rows))
+        self.sf = sf
+        self.splans_A = s9_augmented_lp.bias_portfolio(self.A, s, self.bpp)
 
     def witnesses(self, which):
         return self.F.single(self.o, self.bp[self.o]) if which == '{bp}' else self.F.complete(self.o)
 
     def V_R(self, which):
+        """Agent A's augmented-game LP (s9_augmented_lp.augmented_lp: primary) and its restricted-frontier LP
+        (s9_lp.Frontier.solve: secondary)."""
+        W = (s9_augmented_lp.single_witnesses(self.A, self.bpp) if which == '{bp}'
+             else s9_augmented_lp.complete_witnesses(self.A, self.bpp))
+        sol = s9_augmented_lp.augmented_lp(self.sf, self.A, self.splans_A, W)
         W_A = self.A.plan_sets(self.o, [self.bpp]) if which == '{bp}' else None
-        return self.A.solve(self.bpp, W_A, self.own_A).fun
+        return sol.V_R, self.A.solve(self.bpp, W_A, self.own_A).fun
 
 
 def evaluate(inst, rules, game, state, V_R):
@@ -77,6 +91,10 @@ def evaluate(inst, rules, game, state, V_R):
         xc, _ = deploy(rules, augmented_behaviour(game, cur, inst.s), inst.bp[inst.s])
         E = best_response(inst.base, x, inst.o)[0]
         E_repo = float(inst.M.best_responses(x, inst.bp[inst.o])[inst.o])
+        pol = inst.bpp.copy()
+        for k, b in x.items():
+            pol[inst.M.row[k], :len(b)] = b
+        E_A = s9_augmented_lp.exact_E(inst.sf, inst.s, pol)
         E_cur = best_response(inst.base, xc, inst.o)[0]
     finally:
         rules.c = rules.value.c = saved
@@ -85,7 +103,7 @@ def evaluate(inst, rules, game, state, V_R):
                   portfolio=inst.V_P - inst.V_star)
     closure = (E - inst.V_star) - (ledger['certification'] + ledger['missing'] + ledger['optimization']
                                    - ledger['rival_optimism'] + ledger['portfolio'])
-    return dict(R_avg=R - V_R, R_cur=Rc - V_R, E_avg=E, E_avg_repo_check=abs(E - E_repo), E_cur=E_cur,
+    return dict(R_avg=R - V_R, R_cur=Rc - V_R, E_avg=E, E_avg_repo_check=abs(E - E_repo), E_avg_A_check=abs(E - E_A), E_cur=E_cur,
                 zero_reach_completed=len(completed), ledger=ledger, ledger_closure=closure)
 
 
@@ -93,11 +111,13 @@ def run_instance(label, name, s, eps, checkpoints, log=print):
     inst = Instance(label, name, s, eps)
     out = []
     for which in ('{bp}', 'complete'):
-        V_R = inst.V_R(which)
+        V_R, V_R_frontier = inst.V_R(which)
         rules0 = AugmentedRules(inst.F, s, inst.portfolio, inst.witnesses(which))
         V_R_ours = sequence_lp(BaseGame(rules0), s)['value']
         rec = dict(instance=f'{label} s={s} eps={eps}', game=name, searcher=s, eps=eps, witnesses=which,
-                   V_R=V_R, V_R_ours=V_R_ours, V_R_agreement=abs(V_R - V_R_ours), V_P=inst.V_P, V_star=inst.V_star,
+                   V_R=V_R, V_R_ours=V_R_ours, V_R_A_frontier=V_R_frontier,
+                   V_R_agreement=max(abs(V_R - V_R_ours), abs(V_R - V_R_frontier)),
+                   blueprint_agreement=inst.blueprint_agreement, V_P=inst.V_P, V_star=inst.V_star,
                    E_bp=inst.E_bp, portfolio_sizes=sorted({len(v) for v in inst.portfolio.values()}),
                    witness_sizes=sorted({len(v) for v in inst.witnesses(which).values()}), runs={})
         for algo in ALGOS:
