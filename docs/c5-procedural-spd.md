@@ -82,8 +82,9 @@ That is one depth-first pass with:
 over all candidates against the same teacher). For a candidate differing from σ on a row set C:
 * **exact incremental:** O(|∪_{p∈C} subtree(p)| + |∪_{p∈C} path(p)|) node visits. Type weights
   change below each changed row, so the rival's maxima there must be recomputed;
-* **screen:** per changed row, the first-order increment bound π_c π_P^σ(p)·span(p)·TV(p) (sound
-  by Lemma 1). Propagate it through the cached trunk gaps by the incremental max–sum. That costs
+* **screen:** per changed row, the **decoupling (S_str-type)** increment bound π_c π_P^σ(p)·span(p)·TV(p).
+  It is sound by Lemma 1's decoupling argument for arbitrary nested changes, with no coupling term
+  (`c5-frontier-certificates.md` §3a). It is not a first-order S_pd quantity. Propagate it through the cached trunk gaps by the incremental max–sum. That costs
   O(|C|·depth) and reads no subtree.
 
 *E (T(k), binary public tree with private P types; 20 candidates per row, ε = 1e‑3).* Visits are
@@ -124,7 +125,7 @@ nodes touched. "Screen accepts" counts candidates accepted at the screen stage.
 ## 3c. Cost hierarchy (anytime)
 
 **The stages.**
-1. **Screen:** the first-order row bounds with cached trunk gaps, O(|C|·depth).
+1. **Screen:** the decoupling row bounds with cached trunk gaps, O(|C|·depth).
 2. **S_pd pass**, restricted to dirty subtrees: augmented incremental.
 3. **Selective exact:** exact incremental best response on dirty subtrees.
 4. **Full exact** best response.

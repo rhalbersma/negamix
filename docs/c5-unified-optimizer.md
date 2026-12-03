@@ -256,3 +256,98 @@ This is finite-time and holds at every T. It is computable online from optimizer
 | Transactional table; algebraic versus computational freeness | T |
 | Matched-work comparisons | E |
 | Fallback frequency → 0 | J (not pursued) |
+
+---
+
+## Audit (round after `eb59e6f`): independent rederivation, error terms, rates
+
+**Executable:** `research/c_series/c5/c5_rates.py` (< 1 s). Output is in `c5_rates_out.txt`.
+
+### A1. Rederivation
+
+1. **Exact identity.** For each round t, both seats' weighted regrets are measured against the
+   profile actually faced. Summing gives, exactly (bilinear) or as "≤" (trunk; typed
+   best-response CFVs are upper bounds):
+
+     W_T·NC(σ̄) ≤ R̂_0 + R̂_1 − Σ_{t∈Alt} w_t r_t + Σ_t w_t γ_t + E_fb.
+
+   Here R̂_i are regrets computed with the **values used**, and E_fb is the approximate-feedback
+   term below.
+2. **Signed accumulator recursion.** Per row, from #88 §1's projection inequality:
+
+     ‖R_t‖² ≤ ‖R_{t−1}‖² + ‖g_t‖² + 2⟨b_t − Ẑ_t, g_t⟩.
+
+   This is the **signed** form; earlier notes used the absolute bound. The baseline recurrence
+   gives ⟨b − Ẑ, g⟩ ≤ G² (prediction = last gain).
+3. The signed ledger Σ_t w_t g_t ≤ w_T R_T needs w_{t+1}d_t ≥ w_t (α, γ ≥ 1). Hence
+   R̂_i ≤ w_T·max_z Σ_I z(I)‖R_T(I)‖.
+
+### A2. Baseline rate versus every additional term
+
+**Normal form of the bound.** With w_T/W_T ≈ (γ+1)/T and P the plan factor max_z Σ_I z(I):
+
+  NC(σ̄_T) ≤ (γ+1)P/T · √(3G²T + 2Σ_t ξ_t) + (Σ_t w_t γ_t)/W + E_fb/W + ‖R_{t_0}‖(γ+1)P/T,
+
+where ξ_t = ⟨b_t − Ẑ_t, g_t⟩ − G² (the **excess** over the baseline, zero for admissible
+recurrence rounds).
+
+| Term | Source | Vanishes (asymptotic convergence) if | Preserves O(T^{−1/2}) if |
+|---|---|---|---|
+| baseline √(3G²T) | regret matching | always | — (it *is* the rate) |
+| alternation −Σ_Alt w r | schedule | **removed by the realized guard** (B_T ≥ 0) | same |
+| prediction rule (raw / half / mono) | admissible rules keep ‖Ẑ − b‖ ≤ G, so ξ ≤ 0 | always | always |
+| **Played insertions** | ξ_s ≤ G‖V_s‖ ≤ G‖R_{s−1}‖ sin φ_s; signed sum Σ_{s∈S} ξ_s | Σ ξ_s = o(T²); sufficient: Σ_s sin φ_s = o(T) | Σ ξ_s = O(T); sufficient: Σ_s sin φ_s = O(√T); or, for insertion directions conditionally uncorrelated with the next gain, a martingale bound (C) |
+| zero mass from carried or fallback states | ξ_{t_0} = ⟨b − 0, g⟩ − G², which can be large (E: the uncharged inequality fails in 346/1000) | finite count: always | finite count: always (one-time O(1/T)) |
+| carried accumulator ‖R_{t_0}‖ | initial condition | always (O(1/T)) | always |
+| inexact solves | Σ w γ / W | γ_t → 0 (w-Cesàro) | γ_t = O(t^{−1/2}) |
+| approximate feedback (value errors e_t, C4) | E_fb ≤ 2 Σ_t w_t ‖e_t‖_plan | ‖e_t‖ → 0 (w-Cesàro) | ‖e_t‖ = O(t^{−1/2}) |
+
+**Answers to the five qualifications.**
+1. The realized guard controls **only** the alternation term. Prediction admissibility, insertions,
+   inexact solves and approximate feedback each keep their own row. None is controlled by the guard.
+2. **A sublinear insertion penalty gives convergence, not the rate.** The rate needs the stronger
+   column.
+   * *E (insertions every 17 rounds, random-vertex direction, size 0.5 s^{−κ}):* NC·√T is roughly
+     constant for κ ∈ {0.25, 0.5, 1} and also for κ = 0 (0.34 → 0.30 → 0.36).
+   * The deterministic condition (Σ sin φ = O(√T)) is therefore sufficient but not necessary.
+     **Random** insertion directions cancel in the signed sum. **Adversarial** directions do not:
+     the proposal note's adversarial floor of 0.24–0.41.
+   * A theorem covering the random case needs the conditional-uncorrelation assumption (C).
+3. **Carried state** enters explicitly: ‖R_{t_0}‖ and the one-time ξ_{t_0}.
+4. **Zero mass is never silently removed.**
+   * Recurrence-generated zero mass has ξ ≤ 0: Z = 0 forces ‖b‖ ≤ ‖g‖.
+   * Carried or fallback zero mass is charged through ξ_{t_0}. *E:* the charged inequality is never
+     violated in 1000 cases.
+5. **Transactional fallback.** See §1b's contract. Additional invariants:
+   * seat 0's accumulator and clock advance exactly once per round, whatever the decision;
+   * seat 1's advance exactly once, with the faced values;
+   * the averages are written after the decision, with the round's weight;
+   * the realized budget changes only on accepted alternations.
+
+   Violating any of these breaks step 1 of A1.
+
+### A3. B/BH under the actual #88 definitions
+
+* **#88 B** (`research/pdcfr_audit/phaseC/c3_engine.py`) is a seat-0 budget Σ w J ≥ 0 trying raw,
+  then half, then mono, with J = Σ_I r_new(I)·⟨p, g⟩ (own reach of the candidate). This note's
+  fixture reproduces it exactly (matrix case: one row).
+* **"BH" is this note's definition only.** #88's Phase C variants are cfr+, dcfr+, pdcfr+, H, M, B
+  and DB. There is **no BH, budget or half-prediction variant in production** (`git grep` on
+  `origin/main`, `cpp/` and `training/`: no matches).
+
+**The recommendation to disable B/BH under R stands — T, E.**
+1. In bilinear games r = J, so B's budget is R's budget. R enforces it at zero cost by schedule; B
+   enforces it at one extra pass per candidate, by modifying predictions.
+2. In the subgame trunk B budgets J0 ≠ r and certifies nothing.
+3. Matched-work E: B is never faster than R (bilinear), and equals unguarded alternation (G2).
+4. H as a **base prediction** is orthogonal: game-dependent speed, admissible (ξ ≤ 0). It remains
+   optional.
+5. DB (debt-financed, #88) was not evaluated here. Its certificate is #88's and is unaffected by R.
+
+### A4. Fixtures (extending F17–F19)
+
+* **F33 (rate audit).** `c5_rates.py`. Assert NC·√T bounded for κ ≥ 0.5 with random insertions.
+  Pin the κ = 0 random case as "rate preserved empirically" (a fixture fact, not a theorem). Pin the
+  adversarial case (proposal note F4) as a floor.
+* **F34 (zero-mass charge).** Carried Z = 0 with large R. Assert that the uncharged per-step
+  inequality fails and the charged one holds.

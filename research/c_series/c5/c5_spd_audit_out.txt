@@ -1,0 +1,13 @@
+1-2. augmented single pass vs enumeration; soundness; ordering against S_str
+   kuhn               n=150  max|aug - enum| = 4.4e-16  sound 150/150  S_pd > S_str in 0 cases  median gap 0.022
+   kuhn boundary      n=150  max|aug - enum| = 5.6e-16  sound 150/150  S_pd > S_str in 1 cases  median gap 0.122
+   w5 nested          n=100  max|aug - enum| = 3.3e-16  sound 100/100  S_pd > S_str in 0 cases  median gap 0.000
+   w5 random teacher  n=100  max|aug - enum| = 5.6e-16  sound 100/100  S_pd > S_str in 2 cases  median gap 0.000
+3. screen (Lemma-1 decoupling with spans) on nested global changes up to TV 1: unsound in 0/90 cases
+4. joint improvement instance (trial 356): NC teacher 1.579; prefix only 1.630; continuation only 1.632; joint 1.275
+   prefix only        exact dBR +0.051  S_pd +0.051  S_str +1.678
+   continuation only  exact dBR +0.053  S_pd +0.053  S_str +0.535
+   joint              exact dBR -0.304  S_pd +0.540  S_str +2.214
+   nested repair (prefix fixed, continuation re-solved over a 41x41 grid): NC 1.153 (teacher 1.579, joint candidate 1.275)
+   telescoped certificate S_pd(prefix; teacher) + S_pd(repair; prefix) = +0.051 -0.477 = -0.426 (exact -0.426)
+5. single-layer exactness (Kuhn seat 0): max(S_pd - exact dBR) layer-1 only 4.4e-16, layer-2 only 3.3e-16, both layers 1.785

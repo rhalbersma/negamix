@@ -106,19 +106,39 @@ all of:
 * **optimization:** the fitter reaches F_t + o(1);
 * deployment terms → 0, i.e. beliefs and frontier caps converge.
 
-Only the first is a theorem here. With finite capacity:
+Only the first is a theorem here.
 
-  liminf NC(π_dep) ≤ lim C_opt + liminf F_t + (deployment floor),
+**Corrected residual-floor statement (supersedes the earlier "liminf" formula, which mixed lower
+and upper bounds).** Four quantities must be kept apart:
 
-the **residual floor**.
+| Symbol | Meaning | Computable? |
+|---|---|---|
+| F*_t = inf_{θ∈Θ} [BR(π_θ) − BR(𝒯_t)] | best achievable strategic error relative to the teacher in the network class | no (nonconvex infimum) |
+| F^S_t = inf_θ S(π_θ; 𝒯_t) ≥ F*_t | infimum of the conservative certificate | no in general; yes in convex surrogate classes |
+| r_t = S(π_acc,t; 𝒯_t) − F^S_t ≥ 0 | optimization residual of the accepted network (in certificate terms) | no |
+| D_t = S(π_acc,t; 𝒯_t) | certified upper bound actually declared | **yes** |
 
-**Capacity-escalation evidence — R.**
-* *Sufficient for escalation:* restoration fails repeatedly at the current ε_fit while the gate
-  is exact or S_pd is tight (as on W5/W6). With a loose gate, escalate verification first.
-* *Not available:* a **certificate** that F_t > ε. The floor is a nonconvex minimum, and
-  optimization failure is not proof of infeasibility.
-* *Exception:* convex surrogate classes (tied or linear heads, as in W5/W6) have exact floors.
-* Escalation is therefore a heuristic decision backed by measurable evidence, not a theorem.
+The correct asymptotic statements are:
+* **upper bound (T):** limsup_t NC(π_dep,t) ≤ limsup_t C_opt,t + limsup_t D_t + limsup_t (deployment
+  terms). With C_opt → 0: limsup NC ≤ limsup (D_t + deployment terms);
+* **certificate floor (T):** D_t ≥ F^S_t ≥ F*_t for every t. So limsup D_t ≥ liminf F^S_t: the
+  certified bound can never drop below the certificate's infimum, whatever the fitter does;
+* **lower bound on achievable NC (T):** NC(π_dep,t) ≥ inf_{θ∈Θ} NC(π_θ) =: F*_NC for every
+  deployed network in the class. This is a property of the class, not of the controller.
+
+**Capacity insufficiency cannot be inferred from failed restoration or repeated rejection — T.**
+A failure to find θ with S ≤ ε is consistent with three different causes:
+1. optimizer failure (F^S < ε, but not reached);
+2. certificate looseness (F* ≤ ε < F^S);
+3. genuine capacity limits (F* > ε).
+
+The observations do not identify which. Only a **lower bound** on F* would, and none is available
+for nonconvex classes. (Convex surrogate classes, such as the tied or linear heads of W5/W6, are
+the exception: there F^S is computable.)
+
+**R.** Capacity escalation is a resource decision under uncertainty. Take it only after
+optimizer-side remedies (step control, restarts, duals) and verification-side remedies (a tighter
+gate) have been tried, and never as a deduction.
 
 ## 4. Generic controller (game-independent)
 
@@ -130,7 +150,7 @@ it.
 | C_opt dominant | continue strategic optimization (cheap; no best response) |
 | D_fit dominant and the last restoration succeeded | fit: propose constrained updates (primal-dual or augmented Lagrangian, smoothed S_pd), then decrease ε_fit geometrically while feasible |
 | fit stalls; gate is loose (S_str or screen) | **increase verification effort**: escalate the hierarchy |
-| fit stalls; gate is tight; restoration fails | **retain the previous network**; relax ε_fit; log capacity evidence; escalate capacity after N episodes |
+| fit stalls; gate is tight; restoration fails | **retain the previous network**; relax ε_fit; try optimizer remedies (step control, restarts, duals). Capacity escalation is a resource decision, not a deduction (§3) |
 | proposal ledger near budget, or insertion angles not decreasing | **reduce proposal admission** (mixing β ↓, or stop) |
 | active rows of the S_pd subgradient concentrate on a region | **change supervision priorities**: active-set training there |
 | frontier bumps dominate D_dep | **expand the search frontier** there |
@@ -212,3 +232,109 @@ by W6's teacher sequence r1 → r2 → r1. Assert, at every deployment:
 * a retained network is never replaced by an uncertified one.
 
 This is a specification only; composing the scripts is a lightweight follow-up.
+
+
+---
+
+## 8. Round after `eb59e6f`: progress without excessive certification
+
+### 8a. Certification frequency and amortized verification
+
+**Two kinds of network.**
+* **Speculative candidates** may be temporarily infeasible. They are never deployed.
+* **Deployed snapshots** must carry a certificate.
+
+**Theorem 8.1 (drift-composed certificate) — T.** Let π_c be the last network certified against
+teacher 𝒯, with D_c ≥ BR(π_c) − BR(𝒯). For any later network π_n:
+
+  BR(π_n) − BR(𝒯) ≤ D_c + 2U·Σ_I π_c(I)·X^{π_c}(I)·TV(π_c(I), π_n(I))   (per fitted seat).
+
+The second term is Lemma 1 with reference π_c and the rival maximum relaxed (max_τ π^τ ≤ 1). It
+costs **one pass over rows**: π_c's own × chance reach (cached) and the TV to π_n. No best-response
+pass. Its square-root form is U√(2d·D_ψ(X^{π_c}, Y^{π_n})) (Pinsker-dilated,
+`c5-realization-projection.md` Theorem 2).
+
+*Proof.* Telescope BR(π_n) − BR(𝒯) = [BR(π_n) − BR(π_c)] + [BR(π_c) − BR(𝒯)], then apply Lemma 1
+to the first bracket. ∎
+
+**Amortization rule (R, sound).**
+* Deploy π_n on the drift certificate while D_c + drift(π_c → π_n) ≤ ε_fit.
+* Re-certify exactly (min(S_pd, S_str), or exact best response) only when the slack is exhausted.
+  This resets π_c.
+* On a teacher change, add the teacher drift BR(𝒯) − BR(𝒯′), bounded the same way (Lemma 1
+  between teachers), or re-certify.
+
+The number of fitting blocks per exact certification is about slack / (per-block drift bound),
+since the drift bound is subadditive along the chain only through π_c. All of this is **anytime
+safe**.
+
+**Frequency options (conceptual comparison).**
+
+| Option | Cost | Safety | Progress risk |
+|---|---|---|---|
+| exact admission after every Adam step | 1 best-response pass per step | safe | **high**: per-step feasibility with tight budgets and Adam's O(η) sign steps leads to rejection loops. Consistent with the LD6 exact-admission controller that rejected every proposal |
+| admission after a fitting block | 1 pass per block | safe | moderate (the block can overshoot) |
+| periodic certification | 1 pass per period | safe only if non-certified networks are not deployed | low |
+| **adaptive, drift-triggered** (Theorem 8.1) | 1 row pass per block, plus an exact pass when the slack is exhausted | safe | low. **Recommended** |
+| local repair followed by global certification | a transaction (`c5-frontier-certificates.md` §3c) | safe | needed for coordinated changes |
+
+**Why the LD6 exact-admission controller stalled (C: candidate explanations, not diagnosed).**
+* An infeasible starting budget (every candidate is rejected without restoration).
+* A deterministic rejection loop (rollback with identical moments; anytime F24).
+* Per-step admission against a budget tighter than the fit's natural drift.
+
+The drift-composed rule avoids the third by construction.
+
+### 8b. Progress under moving teachers
+
+**Proposition 8.2 (averaged teachers drift slowly in realization space) — T.** For the CFR average
+X̄_t = Σ_{s≤t} w_s X_s / W_t,
+
+  X̄_{t+1} − X̄_t = (w_{t+1}/W_{t+1})·(X_{t+1} − X̄_t),
+
+so every coordinate satisfies |X̄_{t+1}(Ia) − X̄_t(Ia)| ≤ (γ+1)/(t+1) = O(1/t) (ℓ∞; also
+per infoset in ℓ1, since Σ_a |·| ≤ 2(γ+1)/(t+1)). A realization plan is not a probability vector
+across infosets, so a global ℓ1 bound would scale with the number of infosets.
+
+**Proposition 8.3 (tracking the realization-weighted projection) — T under local strong convexity;
+C for NNUE.**
+* Assume:
+  * the projection loss L(θ; X̄) = D_ψ(X̄, Y_θ) + const is linear in X̄ (proper score), with
+    ‖∂_X̄ ∇_θ L‖ ≤ 2G_Φ;
+  * L is locally μ-strongly convex;
+  * each fitting block contracts the distance to the minimizer by ρ < 1.
+* Then the tracking error e_t = ‖θ_t − θ*(X̄_t)‖ satisfies e_{t+1} ≤ ρ e_t + 2G_Φ·O(1/t)/μ, hence
+  e_t = O(1/t).
+* With Theorem 2 of `c5-realization-projection.md`:
+
+    limsup_t [BR(π_θt) − BR(𝒯_t)] ≤ U√(2d·F_D),   F_D = limsup_t inf_θ D_ψ(X̄_t, Y_θ),
+
+  the divergence floor of the class.
+* **The argument needs both ingredients.**
+  * Averaged teachers: a *current-iterate* teacher drifts O(1) per round (Phase E's target).
+  * Unnormalized, mass-weighted targets: normalized conditional targets drift by O(1/mass) at low
+    mass (supervision Lemma 1.1).
+* Neither the drift bound nor the linearity holds for uniform conditional supervision. This is the
+  stronger starting point the LD6 recipe provides.
+
+### 8c. Minimal generic controller
+
+See `docs/c5-default-architecture.md`. The classification:
+
+| Component | Class |
+|---|---|
+| R-PDCFR+ with the transactional contract and seat-1-faced accumulation | **mathematically necessary** (for the optimizer certificate) |
+| deploy only certified snapshots; re-certify on teacher, range or frontier change | **mathematically necessary** (for safety) |
+| drift-composed certification (Theorem 8.1), with exact re-certification when the slack is exhausted | **necessary in form** (some sound certificate); the drift form is the cheapest known |
+| own-realization-weighted policy KL against the **averaged** teacher; mass-weighted belief CE | **empirically supported default** (LD6), with theory (D_ψ geometry, Proposition 8.3) |
+| counterfactual-mass-weighted value MSE | theory-supported; **pending** LD6 certification (no recipe change now) |
+| H prediction; incremental and screened verification; constrained fitting (smoothed S_pd); transactions with nested repair; proposal insertions with ledger | **optional efficiency improvements**, activated by measured failure |
+| Pinsker-dilated drift monitor; √v̂ quantiles; CReLU saturation; flip counts; fallback rate; certificate gap | **diagnostics** |
+| random-insertion rate preservation; fallback rate → 0; LD6 residual channel; frontier caps at scale; capacity triggers | **unresolved research hypotheses** |
+
+## 9. Fixtures for `claude/native-adversarial` (specifications)
+
+* **F39 (drift-composed certificate).** On random Kuhn chains π_c → π_1 → … → π_k, assert
+  BR(π_k) − BR(𝒯) ≤ D_c + drift(π_c → π_k) at every k, with D_c exact.
+* **F40 (averaged-teacher drift).** Under PDCFR+ on Kuhn, assert
+  max_{Ia} |X̄_{t+1}(Ia) − X̄_t(Ia)| ≤ (γ+1)/(t+1). The current-iterate drift has no such bound (report the max).

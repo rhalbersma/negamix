@@ -34,7 +34,13 @@ histories, and I(h) is h's row.
 
 Then maximize over τ and subtract max_τ u_R(σ, τ).
 
-**Theorem 1.1 (soundness) — T, E.** NC(π_θ) − NC(σ) ≤ S_pd ≤ S_str.
+**Theorem 1.1 (soundness) — T, E; corrected after the Track 3 audit.** NC(π_θ) − NC(σ) ≤ S_pd and
+NC(π_θ) − NC(σ) ≤ S_str. Hence also ≤ min(S_pd, S_str).
+
+*Correction:* the earlier claim "S_pd ≤ S_str" is **false**. The second-order coupling term of
+S_pd has no counterpart in S_str, which bounds the same remainder through decoupling with teacher
+reach instead. *E (`c5_spd_audit.py`):* S_pd > S_str in 3 of 500 cases, on boundary or tiny-weight
+teacher policies. Use the minimum.
 
 *Proof.*
 1. The exact performance-difference identity, with fitted reach above h and teacher continuation
@@ -42,7 +48,9 @@ Then maximize over τ and subtract max_τ u_R(σ, τ).
 2. Replace π_P^{π_θ}(h) by π_P^σ(h). The error is ≤ the probability of decoupling at an ancestor,
    Σ_{h′} π_P^σ(h′)·TV_{I(h′)}, times |⟨v_R, Δπ⟩| ≤ span(h)·TV_{I(h)}.
 3. Maximize over τ.
-4. S_pd ≤ S_str because ⟨v_R, Δπ⟩ ≤ span·TV. ∎
+4. S_str is sound independently. Decouple the two plays at the first P deviation along the path: the
+   probability of decoupling at h is at most π_c π^τ π_P^σ(h)·TV, and after decoupling the payoffs
+   differ by at most span(h) (supervision §5). ∎
 
 *E.* Soundness holds on all 401 grid points of each W4(a) and all 2601 of each W5.
 * **S_pd is exact on every fixture here.** Every nested P row's actions lead directly to terminals,
@@ -230,7 +238,7 @@ one is regret, the other is deployment.
 
 | Result | Label |
 |---|---|
-| Theorem 1.1 (S_pd ≤ S_str, both sound) | T, E |
+| Theorem 1.1 (S_pd and S_str both sound; use their minimum; the ordering claim was withdrawn) | T, E |
 | S_pd exact on W4/W5 (structural) | E |
 | Proposition 2.1 (convexity in policy space; S_pd second order not convex) | T |
 | Propositions 2.2, 2.3 (active sets, local margin inactivity) | T |

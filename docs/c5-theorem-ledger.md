@@ -43,7 +43,7 @@ This is the consolidated ledger for the C5 notes on #95 (state after the commit 
 | **S5** | **Adam undoes mass weighting on exclusive coordinates; CReLU saturation channel** | **T, E** | free diagnostic from Adam state | **flag + per-coordinate v̂ floor (R)** | Adam Propositions 2.1–2.2 |
 | S6 | Clipping nonexpansive; shared-head interference bounds | T, E | — | — | Adam §2 |
 | S7 | Rigorous recursion bounds vacuous; tangent accurate; twin exact | E, T | tangent ≈ 1 HVP/step; twin 2× | attribution only | Adam §3 |
-| S8 | S_pd ≤ S_str, both sound deployment certificates | T, E | one rival BR pass | **fit admission (ε_fit)** | constrained §1 |
+| S8 | S_pd and S_str both sound; use min(S_pd, S_str). The earlier claim "S_pd ≤ S_str" is **withdrawn**: 3/500 counterexamples, `c5_spd_audit.py` | T, E | one rival BR pass | **fit admission (ε_fit)** | constrained §1 |
 | S9 | Margin-local inactivity; active sets = subgradient support | T | one rival pass per refresh | active-set training | constrained §2 |
 | S10 | No reach/mass/target/margin-only weighting is capacity-optimal | T, E | — | use constrained fitting | constrained Proposition 3.1 |
 | S11 | A sound certificate is not an optimal objective (S_str-constrained ≠ optimum) | T, E | — | use the tightest certificate | constrained Proposition 3.2 |
@@ -124,6 +124,10 @@ Played insertions add only the O2 regret penalty. Carried state adds §3.3's fin
 
 | ID | Fixture | Note |
 |---|---|---|
+| F29–F32 | dilated identity; Pinsker-dilated bound; projection success and failure; weighting geometry | realization projection |
+| F33–F34 | rate audit; zero-mass charge | unified optimizer, Audit |
+| F35–F38 | augmented = enumeration; ordering counterexample; single-layer exactness; joint improvement | frontier certificates |
+| F39–F40 | drift-composed certificate; averaged-teacher drift | learning controller §9 |
 | F17–F19 | joint decomposition; B in the trunk; transactional fallback | unified optimizer |
 | F20–F24 | W6 safety; loose-gate stagnation; surrogate mismatch; Adam dual cancellation; deterministic rejection loop | anytime fitting §4 |
 | F25–F27 | augmented-pass S_pd; incremental family A; global family B | procedural S_pd |
@@ -186,3 +190,32 @@ All are deterministic. Seeds and expected values are in the cited notes and in e
 | **P2 / P4** (cost) | full evaluation; global changes | every verifier that may accept (adversary argument) | — | — | Θ(N) | family B: the hierarchy costs 1.42× full | gate screens on change locality |
 | **L2** (safety) | sound C_opt (measured γ) and sound D (incl. frontier caps); re-certification on change | every deployment | finite-time | as above | as above | unsound frontier caps → the bound fails silently | frontier caps are the critical dependency (C6) |
 | **L5** (end-to-end) | realizability, optimization, sound caps, drift slower than fitting | asymptotic | — | — | — | finite capacity → residual floor (W6: 0.053 at ε = 0.03 is infeasible) | escalation is heuristic; log the evidence |
+
+## 8. Round after `eb59e6f` (projection, audit, frontier certificates, minimal controller)
+
+**Corrections made this round.**
+1. "S_pd ≤ S_str" is withdrawn (3/500 counterexamples). Use min(S_pd, S_str); both are sound.
+2. The incremental screen is an S_str-type (decoupling) bound, not first-order S_pd.
+3. The residual-floor formula in the controller note is replaced by the
+   F* / F^S / r_t / D_t limsup statements.
+4. Capacity insufficiency is no longer inferred from restoration failure.
+5. The insertion penalty is restated in signed form, with separate convergence and
+   rate-preservation conditions.
+
+| # | Result | Label | Assumptions and domain | Guarantee | Oracle | Cost | Counterexample when assumptions fail | Implementation |
+|---|---|---|---|---|---|---|---|---|
+| R1 | Own-realization-weighted KL = dilated-entropy Bregman divergence D_ψ(X̄, Y) | T, E | perfect recall; unit dilation weights | identity | teacher realization plan | — | — | supervision is an M-projection; weights fixed |
+| R2 | Teacher-reach forward KL (fixed weights) vs candidate-reach variants (I-projection must differentiate the weights; stop-gradient is no objective) | T, E | — | — | — | — | W5: candidate-weighted variants ΔNC 0.15–0.22 vs 0.088 | use teacher reach, never differentiate |
+| R3 | Pinsker-dilated bound NC(σ′) − NC(σ) ≤ U Σ_j √(2 d_j D_j) | T, E | finite two-player zero-sum, perfect recall; d_j own depth; D_j teacher-weighted forward KL (own or own × chance) | finite, exact inequality | teacher reach; row KLs | one row pass (the loss) | looseness: median 6% tightness on Kuhn | drift monitor and amortized certificate, not a tight gate |
+| R4 | Common unnormalized representation (public, own and counterfactual masses); value-head conditioning | T, E | proper scores; mass > 0 or weight 0 | Lipschitz in numerators | — | — | uniform conditional value MSE: O(1) gradient from a 1e‑8-mass change | value objective change deferred until LD6 certification |
+| R5 | Projection succeeds without binding capacity kinks; must fail at kinks and for learned-belief deployment | T, E | capacity-limited classes | — | — | — | W4(a ≥ 2), W5 r1; part 1 Game D | strategic correction only on measured stall |
+| U6 | Rederived ledger in signed form; baseline separated from every additional term | T | as U1 | finite-time; convergence and rate conditions per term | as U1 | — | adversarial insertions give a floor (proposal note); carried zero mass: the uncharged inequality fails 346/1000 | log ξ_t (insertion excess), γ_t, e_t |
+| U7 | Rate preservation needs Σ ξ_s = O(T); sufficient: Σ sin φ_s = O(√T) | T (sufficient), C (random-direction martingale), E | — | O(T^{−1/2}) | — | — | E: random insertions at κ = 0 still at rate (not covered by the theorem) | prefer decaying insertion size; budget the angles |
+| U8 | B/BH disabled under R; BH exists only in this research | T, E | #88 Phase C definitions | — | — | — | — | do not implement B or BH budgets with R |
+| F1 | Exact remainder bound; augmented single pass = enumeration; single-layer exactness | T, E | perfect recall; binary or multi-action rows; boundary and tiny weights | exact | teacher and candidate rows; rival values | one augmented pass | two-layer changes: S_pd − exact up to 1.79 | use layered certification for coordinated changes |
+| F2 | Three certificate kinds; minimum region interface; envelopes valid only for fixed internal policy | T, R | — | — | — | certification pass per region | kind (ii) used as a cap (class (c) discontinuity) | frontier contract for #115 and C6 |
+| F3 | Region-wise acceptance rejects jointly improving changes; transactional acceptance with layered certificate; nested repair | T, E | — | exact (layered) | — | one pass per layer plus repair | joint S_pd +0.54 vs exact −0.30 | deepening transactions |
+| L6 | Drift-composed certificate (Theorem 8.1) | T | Lemma 1 with reference π_c | finite, per deployment | π_c's reach (cached) | one row pass | — | default deployment certification |
+| L7 | Averaged teachers drift O(1/t) per coordinate | T | CFR averaging with w = t^γ | — | — | — | current-iterate teachers: O(1) drift | supervise the average |
+| L8 | Tracking the projection; limsup ΔBR ≤ U√(2d F_D) | T (local strong convexity, contraction), C (NNUE) | — | asymptotic | — | — | uniform conditional targets drift O(1/mass) | the LD6 recipe is the right starting point |
+| L9 | Corrected floor and capacity statements | T | — | limsup upper, pointwise lower | — | — | restoration failure is consistent with three causes | escalation is a resource decision |

@@ -58,3 +58,11 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
 * `c5/c5_incremental.py`: Track 3 incremental verification cost (see `docs/c5-procedural-spd.md`).
   Families A and B on T(4), T(6) and T(8) (about 60 s).
 * The end-to-end model is in `docs/c5-learning-controller.md`.
+* `c5/c5_projection.py`: realization-weighted projection (see `docs/c5-realization-projection.md`).
+  Covers the dilated Bregman identity, the Pinsker-dilated bound, success and failure, the weighting
+  geometry and value conditioning (about 15 s).
+* `c5/c5_rates.py`: rate audit of the R-PDCFR+ ledger and the zero-mass charge (< 1 s).
+* `c5/c5_spd_audit.py`: S_pd audit (augmented single pass vs enumeration, ordering, screen,
+  single-layer exactness) and the joint-improvement example (see `docs/c5-frontier-certificates.md`,
+  about 10 s).
+* The default architecture is in `docs/c5-default-architecture.md`.
