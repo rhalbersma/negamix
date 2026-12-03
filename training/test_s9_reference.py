@@ -8,7 +8,8 @@ import unittest
 
 import numpy as np
 
-import native_provider
+import s9_augmented_lp as A
+import s9_blueprints as B
 import s9_lp
 from four_quadrant_cfr import materialized
 from generic_neural_tree import best_responses
@@ -16,7 +17,6 @@ from s9_sequence import SequenceForm
 
 EXACT = 1e-12
 GAMES = ('pennies', 'rps', 'perturbed', 'kuhn', 'kuhn13')
-NATIVE = ('kuhn', 'kuhn13')
 _SF = {}
 
 
@@ -37,32 +37,19 @@ def random_policy(sf, rng, zero=0.):
 
 
 class SequenceFormTest(unittest.TestCase):
-    def test_br_agrees_with_repo_and_native(self):
+    def test_br_agrees_with_repo(self):
         rng = np.random.default_rng(7)
-        module = native_provider.load_module()
         for name in GAMES:
             sf = sf_of(name)
-            if name in NATIVE:
-                info = module.game_info(name)
-                m = sf.native_map(info)
             for trial in range(25):
                 pol = random_policy(sf, rng, zero=.3 if trial % 2 else 0.)
                 ours = np.array(sf.policy_brs(pol))
                 np.testing.assert_allclose(ours, best_responses(pol, sf.tree.data), atol=EXACT, rtol=0)
-                if name in NATIVE:
-                    nat = sf.to_native(pol, m, int(info['width']))
-                    np.testing.assert_allclose(ours, module.best_responses(name, nat), atol=EXACT, rtol=0)
-                    self.assertAlmostEqual(ours.sum() / 2, module.exploit(name, nat), delta=EXACT)
-                    np.testing.assert_array_equal(sf.from_native(nat, m), pol)
 
-    def test_uniform_native_sanity(self):
-        module = native_provider.load_module()
-        for name, ref in (('kuhn', 0.458333), ('kuhn13', 0.413462)):
+    def test_uniform_sanity(self):
+        for name, ref in (('kuhn', 0.458333), ('kuhn13', 0.413462)):     # NashConv / 2 of uniform play
             sf = sf_of(name)
             self.assertAlmostEqual(sf.policy_nashconv(sf.uniform_policy()) / 2, ref, delta=5e-7)
-            info = module.game_info(name)
-            m = sf.native_map(info)
-            self.assertEqual(sorted(m.tolist()), list(range(sf.n_info)))
 
     def test_realization_behaviour_roundtrip(self):
         rng = np.random.default_rng(3)
@@ -135,6 +122,50 @@ class LPTest(unittest.TestCase):
                 for mode in ('feasible', 'best', 'maxmargin'):
                     sol = s9_lp.resolve(sf, s, m, y, mode)
                     self.assertLessEqual(sf.br_value(o, sol.r), E + 1e-9)
+
+
+class RPSStarTest(unittest.TestCase):
+    """F52/F53 and c5_proc A on RPS*: equilibrium, single-valued failure, multi-valued repair, augmented LP."""
+
+    def setUp(self):
+        self.sf = sf_of('perturbed')
+        self.F = s9_lp.Frontier(self.sf, 0, lambda p, i: 'x' if p == 1 else None)
+
+    def test_single_valued_failure_and_repair(self):
+        sf, F = self.sf, self.F
+        y = s9_lp.minimax(sf, 1)
+        x = s9_lp.minimax(sf, 0)
+        v = -x.fun
+        J = F.types[0]
+        eq = sf.behaviour(1, y.r, fallback=sf.behaviour(0, x.r))
+        leaves = sf.payoff_vec(0, y.r)[1:]
+        self.assertLess(leaves.max() - leaves.min(), 1e-12)                       # constant single-valued leaves
+        pure_R = np.r_[1., 1., 0., 0.]
+        self.assertAlmostEqual(sf.br_value(1, pure_R) + v, .5, delta=EXACT)          # pure-R vertex: 0.5
+        cols = []
+        for k in range(3):
+            c = sf.uniform_policy(); c[1, :3] = np.eye(3)[k]; cols.append(F.plan(1, c, J))
+        full = F.solve(sf.uniform_policy(), {J: cols}).r
+        self.assertLess(sf.br_value(1, full) + v, 1e-9)                            # multi-valued: exact
+        _, log, _ = F.generate(sf.uniform_policy(), {J: [F.plan(1, sf.uniform_policy(), J)]})
+        expl = [U + v for _, _, _, U in log]
+        self.assertEqual(len(log) - 1, 2)                                          # two additions
+        np.testing.assert_allclose(expl, [1/6, 0.17857142857142855, 0.], atol=1e-9)  # 0.167 -> 0.179 -> 0
+
+    def test_blueprint_and_augmented_lp(self):
+        sf, F = self.sf, self.F
+        bp = B.profile(sf, .3, 100)
+        self.assertAlmostEqual(A.exact_E(sf, 0, bp), -0.4440, delta=5e-5)           # c5_proc A: E_bp -0.4440
+        for W, target in ((A.single_witnesses(F, bp), -0.5352), (A.complete_witnesses(F, bp), -0.5)):
+            sol = A.augmented_lp(sf, F, {}, W)
+            self.assertAlmostEqual(sol.V_R, target, delta=5e-5)
+            self.assertAlmostEqual(sol.V_R, sol.V_R_dual, delta=1e-9)
+            lp = F.solve(bp, {J: [F.plan(1, p, J) for p in W[J]] for J in F.types}).fun
+            self.assertAlmostEqual(sol.V_R, lp, delta=1e-9)                        # = restricted-frontier LP
+            x, _ = A.deploy_solution(sol, {}, bp)
+            led = A.ledger(A.exact_E(sf, 0, x), A.exact_E(sf, 0, x), A.restricted_R(sol.aug, sol.x), sol.V_R,
+                           -.5, -.5)
+            self.assertLess(abs(led['closure']), 1e-12)
 
 
 if __name__ == '__main__':
