@@ -6,7 +6,7 @@ import numpy as np
 from numba import njit
 import torch
 
-from generic_leduc_games import load_game, GAMES_ORDER
+from generic_leduc_games import load_game, GAMES_ORDER, LEDUC_RANKS
 from kuhn13_uniform import kuhn13
 from generic_neural_tree import best_responses, forward
 from negamix_b import PublicFeatures
@@ -72,11 +72,11 @@ class Targets:
 
 class Benchmark:
     def __init__(self, name):
-        if name not in (*GAMES_ORDER,'kuhn13'):
+        if name not in (*GAMES_ORDER, 'kuhn13', *LEDUC_RANKS):
             raise ValueError('unknown game')
         self.name = name
         self.game = game = kuhn13() if name=='kuhn13' else load_game(name)
-        self.channels=13 if name=='kuhn13' else 3
+        self.channels = 13 if name == 'kuhn13' else LEDUC_RANKS.get(name, 3)
         self.tree = game.data
         self.width = game.data[-1]
         self.matrix = name in GAMES_ORDER[:3]

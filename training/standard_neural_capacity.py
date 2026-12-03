@@ -19,21 +19,26 @@ class Features:
     def __init__(self, chart):
         self.chart = chart
         game = chart.game
+        self.static, self.paths = self.encode_public(game)
+        self.mask = chart.legal_tree[game.ids,0,:3]
+        self.mask = np.broadcast_to(self.mask,(len(game.ids),3)).copy()
+
+    @staticmethod
+    def encode_public(game, rank_count=3):
         paths = [()] * game.N
+        slots = 3 + rank_count
         for parent, kids in enumerate(game.ch):
             for a,k in enumerate(kids):
                 token = a+3 if game.owner[parent]==-2 else a
                 paths[k] = (*paths[parent],token)
         depth = max(map(len,paths))
-        self.static = np.zeros((game.N,depth*6+2))
+        static = np.zeros((game.N,depth*slots+2))
         for h,path in enumerate(paths):
-            self.static[h,6*np.arange(len(path),dtype=int)+np.array(path,dtype=int)] = 1.
+            static[h,slots*np.arange(len(path),dtype=int)+np.array(path,dtype=int)] = 1.
             owner = game.owner[h]
             if owner>=0:
-                self.static[h,-2+owner] = 1.
-        self.paths = paths
-        self.mask = chart.legal_tree[game.ids,0,:3]
-        self.mask = np.broadcast_to(self.mask,(len(game.ids),3)).copy()
+                static[h,-2+owner] = 1.
+        return static, paths
 
     def input(self, ids, reach, beliefs):
         if not beliefs:

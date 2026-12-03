@@ -1,0 +1,37 @@
+{
+  "game": "lp13",
+  "optimizer": "pdcfr+",
+  "max_iterations": 1,
+  "checks": [
+    {
+      "iteration": 1,
+      "max_errors": {
+        "current": 3.3306690738754696e-16,
+        "regret": 2.0816681711721685e-17,
+        "average": 0.0,
+        "innovation": 2.7755575615628914e-17
+      },
+      "bitwise": {
+        "current": false,
+        "regret": false,
+        "average": true,
+        "innovation": false
+      },
+      "seat_values_bitwise": true,
+      "seat_values_q1": [
+        1.0583137464387464,
+        1.380940170940171
+      ],
+      "seat_values_q2": [
+        1.0583137464387464,
+        1.380940170940171
+      ],
+      "q1_seconds": 3.5336709569965024,
+      "q2_seconds": 1.3891925720017753,
+      "q2_training_edges": 332670,
+      "q2_evaluation_edges": 166335,
+      "q1_training_passes": 4,
+      "q2_training_passes": 2
+    }
+  ]
+}

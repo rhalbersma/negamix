@@ -14,8 +14,14 @@ from capped import children, build, solve
 R=3; A=6; D=83; SCALE=8.
 X,Y=np.indices((R,R)); PRIOR=2*(2-(X==Y))/30
 
-def chance(pub):
-    return PRIOR if pub<0 else PRIOR*(2-(X==pub).astype(int)-(Y==pub).astype(int))/4
+def chance(pub, rank_count=3):
+    """Absolute chance mass of each ordered private deal, optionally with a public rank."""
+    if rank_count == 3:
+        return PRIOR if pub < 0 else PRIOR*(2-(X==pub).astype(int)-(Y==pub).astype(int))/4
+    x, y = np.indices((rank_count, rank_count))
+    cards = 2*rank_count
+    prior = 2*(2-(x == y))/(cards*(cards - 1))
+    return prior if pub < 0 else prior*(2-(x == pub).astype(int)-(y == pub).astype(int))/(cards - 2)
 
 def encode(s,r,m):
     street,actor,c0,c1,raise_,bets,checks,pub=s; c=[c0,c1]; z=np.zeros((2,D),np.float32)

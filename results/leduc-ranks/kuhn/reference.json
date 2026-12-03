@@ -1,0 +1,287 @@
+{
+  "game": "kuhn",
+  "histories": 55,
+  "infosets": 12,
+  "public_states": 4,
+  "topology_bytes": 6960,
+  "setup_seconds": 0.0006130239999038167,
+  "lp": {
+    "value": -0.055555555555555525,
+    "lower": -0.05555555555555558,
+    "upper": -0.05555555555555558,
+    "residual": 5.551115123125783e-17,
+    "game_br": [
+      -0.055555555555555525,
+      0.05555555555555558
+    ],
+    "payoff_shape": [
+      13,
+      13
+    ],
+    "payoff_nnz": 30,
+    "flow_rows": [
+      7,
+      7
+    ],
+    "seconds": 4.175799188997189
+  },
+  "traces": {
+    "cfr+": [
+      {
+        "rounds": 0,
+        "current": 0.4583333333333333,
+        "average": 0.4583333333333333,
+        "training_seconds": 5.818998033646494e-06,
+        "elapsed_seconds": 2.9533999622799456e-05,
+        "history_visits": 0,
+        "evaluation_history_visits": 330
+      },
+      {
+        "rounds": 1,
+        "current": 0.25,
+        "average": 0.4583333333333333,
+        "training_seconds": 1.4921999536454678e-05,
+        "elapsed_seconds": 8.874299965100363e-05,
+        "history_visits": 220,
+        "evaluation_history_visits": 660
+      },
+      {
+        "rounds": 2,
+        "current": 0.13111888111888115,
+        "average": 0.2638888888888889,
+        "training_seconds": 1.9337996491231024e-05,
+        "elapsed_seconds": 0.00010952400043606758,
+        "history_visits": 440,
+        "evaluation_history_visits": 990
+      },
+      {
+        "rounds": 4,
+        "current": 0.05937236258621517,
+        "average": 0.10014430014430012,
+        "training_seconds": 2.5036999431904405e-05,
+        "elapsed_seconds": 0.00015622500359313563,
+        "history_visits": 880,
+        "evaluation_history_visits": 1320
+      },
+      {
+        "rounds": 8,
+        "current": 0.08692493791944621,
+        "average": 0.027794111052289967,
+        "training_seconds": 3.380000271135941e-05,
+        "elapsed_seconds": 0.00017927899898495525,
+        "history_visits": 1760,
+        "evaluation_history_visits": 1650
+      },
+      {
+        "rounds": 16,
+        "current": 0.05493699389744297,
+        "average": 0.009371620356748815,
+        "training_seconds": 4.9434005632065237e-05,
+        "elapsed_seconds": 0.00020833300368394703,
+        "history_visits": 3520,
+        "evaluation_history_visits": 1980
+      },
+      {
+        "rounds": 32,
+        "current": 0.047237849140124584,
+        "average": 0.004278205831339081,
+        "training_seconds": 7.599400851177052e-05,
+        "elapsed_seconds": 0.0002480429975548759,
+        "history_visits": 7040,
+        "evaluation_history_visits": 2310
+      },
+      {
+        "rounds": 64,
+        "current": 0.04594680823262652,
+        "average": 0.0019803446826168677,
+        "training_seconds": 0.0001300550065934658,
+        "elapsed_seconds": 0.00031520400079898536,
+        "history_visits": 14080,
+        "evaluation_history_visits": 2640
+      },
+      {
+        "rounds": 128,
+        "current": 0.03286996203046972,
+        "average": 0.0007617847345534126,
+        "training_seconds": 0.00023994100774871185,
+        "elapsed_seconds": 0.0004376580036478117,
+        "history_visits": 28160,
+        "evaluation_history_visits": 2970
+      },
+      {
+        "rounds": 256,
+        "current": 0.032710673307483326,
+        "average": 0.00037081796493004804,
+        "training_seconds": 0.0004478940099943429,
+        "elapsed_seconds": 0.000658761004160624,
+        "history_visits": 56320,
+        "evaluation_history_visits": 3300
+      },
+      {
+        "rounds": 512,
+        "current": 0.015215389802989115,
+        "average": 0.0002234726977164564,
+        "training_seconds": 0.0008941750056692399,
+        "elapsed_seconds": 0.0011194039980182424,
+        "history_visits": 112640,
+        "evaluation_history_visits": 3630
+      },
+      {
+        "rounds": 1024,
+        "current": 0.019296155286568216,
+        "average": 6.758024443880017e-05,
+        "training_seconds": 0.0017407890118192881,
+        "elapsed_seconds": 0.0019936800017603673,
+        "history_visits": 225280,
+        "evaluation_history_visits": 3960
+      },
+      {
+        "rounds": 2048,
+        "current": 0.01884190416589393,
+        "average": 5.00694064003715e-05,
+        "training_seconds": 0.0034603470121510327,
+        "elapsed_seconds": 0.0037306529993657023,
+        "history_visits": 450560,
+        "evaluation_history_visits": 4290
+      },
+      {
+        "rounds": 4096,
+        "current": 0.017284371960935893,
+        "average": 3.3529706299377515e-05,
+        "training_seconds": 0.0068162770112394355,
+        "elapsed_seconds": 0.007108035999408457,
+        "history_visits": 901120,
+        "evaluation_history_visits": 4620
+      }
+    ],
+    "pdcfr+": [
+      {
+        "rounds": 0,
+        "current": 0.4583333333333333,
+        "average": 0.4583333333333333,
+        "training_seconds": 2.744003722909838e-06,
+        "elapsed_seconds": 1.602400152478367e-05,
+        "history_visits": 0,
+        "evaluation_history_visits": 330
+      },
+      {
+        "rounds": 1,
+        "current": 0.25,
+        "average": 0.4583333333333333,
+        "training_seconds": 2.970500645460561e-05,
+        "elapsed_seconds": 6.396599928848445e-05,
+        "history_visits": 220,
+        "evaluation_history_visits": 660
+      },
+      {
+        "rounds": 2,
+        "current": 0.14458064830359613,
+        "average": 0.2512626262626263,
+        "training_seconds": 3.430200013099238e-05,
+        "elapsed_seconds": 8.243399497587234e-05,
+        "history_visits": 440,
+        "evaluation_history_visits": 990
+      },
+      {
+        "rounds": 4,
+        "current": 0.06938151229034525,
+        "average": 0.11123478848039571,
+        "training_seconds": 4.07920015277341e-05,
+        "elapsed_seconds": 0.00014567899779649451,
+        "history_visits": 880,
+        "evaluation_history_visits": 1320
+      },
+      {
+        "rounds": 8,
+        "current": 0.057351900861834615,
+        "average": 0.026060519780931907,
+        "training_seconds": 5.1178001740481704e-05,
+        "elapsed_seconds": 0.0001704969981801696,
+        "history_visits": 1760,
+        "evaluation_history_visits": 1650
+      },
+      {
+        "rounds": 16,
+        "current": 0.025732761284761846,
+        "average": 0.004778108969728405,
+        "training_seconds": 6.874400423839688e-05,
+        "elapsed_seconds": 0.00020146300084888935,
+        "history_visits": 3520,
+        "evaluation_history_visits": 1980
+      },
+      {
+        "rounds": 32,
+        "current": 0.0008197695175259714,
+        "average": 9.505452822905491e-05,
+        "training_seconds": 0.00010040100460173562,
+        "elapsed_seconds": 0.0002465610014041886,
+        "history_visits": 7040,
+        "evaluation_history_visits": 2310
+      },
+      {
+        "rounds": 64,
+        "current": 1.396217117158316e-06,
+        "average": 1.5548054310907111e-06,
+        "training_seconds": 0.00015802700363565236,
+        "elapsed_seconds": 0.0003172770011588,
+        "history_visits": 14080,
+        "evaluation_history_visits": 2640
+      },
+      {
+        "rounds": 128,
+        "current": 7.302401738851216e-12,
+        "average": 2.5288231335351963e-08,
+        "training_seconds": 0.00027356100326869637,
+        "elapsed_seconds": 0.0004466319951461628,
+        "history_visits": 28160,
+        "evaluation_history_visits": 2970
+      },
+      {
+        "rounds": 256,
+        "current": 8.326672684688674e-17,
+        "average": 3.997510378273006e-10,
+        "training_seconds": 0.0004985900013707578,
+        "elapsed_seconds": 0.0006849609999335371,
+        "history_visits": 56320,
+        "evaluation_history_visits": 3300
+      },
+      {
+        "rounds": 512,
+        "current": 4.85722573273506e-17,
+        "average": 6.2828561797623195e-12,
+        "training_seconds": 0.0009696690030978061,
+        "elapsed_seconds": 0.0011713929998222739,
+        "history_visits": 112640,
+        "evaluation_history_visits": 3630
+      },
+      {
+        "rounds": 1024,
+        "current": 1.1102230246251565e-16,
+        "average": 9.815759316467165e-14,
+        "training_seconds": 0.0019362330058356747,
+        "elapsed_seconds": 0.0021613220014842227,
+        "history_visits": 225280,
+        "evaluation_history_visits": 3960
+      },
+      {
+        "rounds": 2048,
+        "current": 9.020562075079397e-17,
+        "average": 1.429412144204889e-15,
+        "training_seconds": 0.003734529011126142,
+        "elapsed_seconds": 0.00398586799565237,
+        "history_visits": 450560,
+        "evaluation_history_visits": 4290
+      },
+      {
+        "rounds": 4096,
+        "current": 9.71445146547012e-17,
+        "average": 9.853229343548264e-16,
+        "training_seconds": 0.007358533010119572,
+        "elapsed_seconds": 0.007632144996023271,
+        "history_visits": 901120,
+        "evaluation_history_visits": 4620
+      }
+    ]
+  },
+  "peak_rss_bytes": 440889344
+}

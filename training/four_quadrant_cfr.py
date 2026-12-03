@@ -21,7 +21,7 @@ ALGORITHMS = ('cfr+', 'pdcfr+')
 THRESHOLDS = (('100-mbb', 1e-1), ('10-mbb', 1e-2), ('1-mbb', 1e-3),
               ('100-ubb', 1e-4), ('10-ubb', 1e-5), ('1-ubb', 1e-6))
 # LD6 is outside GAMES, whose six entries the neural harnesses label one by one.
-EXACT_GAMES = GAMES + ('ld6',)
+EXACT_GAMES = GAMES + ('ld6', 'lp3', 'lp13')
 NATIVE_THRESHOLDS = (('1e-2', 1e-2), ('1e-3', 1e-3), ('1e-4', 1e-4),
                      ('1e-5', 1e-5), ('1e-6', 1e-6))
 
@@ -29,6 +29,11 @@ NATIVE_THRESHOLDS = (('1e-2', 1e-2), ('1e-3', 1e-3), ('1e-4', 1e-4),
 class Kuhn13Procedural(ImplicitGame):
     """Use wider history IDs for the 156-outcome private deal."""
     path_radix = 256
+
+
+class LP13Procedural(ImplicitGame):
+    """Keep 169 root deals and up to 13 later chance outcomes in 64-bit path IDs."""
+    wide_deal_root = True
 
 
 def materialized(name):
@@ -40,7 +45,11 @@ def materialized(name):
 def procedural(name):
     if name == 'ld6':
         return LD6Procedural()
-    return Kuhn13Procedural(name) if name == 'kuhn13' else ImplicitGame(name)
+    if name == 'kuhn13':
+        return Kuhn13Procedural(name)
+    if name == 'lp13':
+        return LP13Procedural(name)
+    return ImplicitGame(name)
 
 
 def thresholds(name):

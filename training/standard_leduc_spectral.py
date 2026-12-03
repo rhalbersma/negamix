@@ -17,27 +17,29 @@ from spectral_control import coupled, kuhn_face, mode_radius
 from tabular_leduc import best_response, cfr_step, critic, realization, sequence_arrays, tree_arrays, uniform
 
 
-def standard():
+def standard(rank_count=3):
+    if rank_count not in (3, 13):
+        raise ValueError("supported Leduc variants are LP3 and LP13")
     game = Game.__new__(Game)
     game.ch, game.owner, game.pub, game.term = [], [], [], []
     game.groups = [[], []]
-    game.seq = [3, 3]
+    game.seq = [rank_count, rank_count]
     entries = []
-    ranks = np.arange(3)
+    ranks = np.arange(rank_count)
 
     def visit(round_, actor, chips, raises, checked, board, seq, terminal=None):
         h = len(game.ch)
         game.ch.append([])
         game.owner.append(actor)
         game.pub.append(board)
-        game.term.append(np.zeros((3, 3)))
+        game.term.append(np.zeros((rank_count, rank_count)))
         if actor == -1:
             if terminal == 'show':
-                strength = ranks + 3*(ranks == board)
+                strength = ranks + rank_count*(ranks == board)
                 payoff = chips[0] * np.sign(strength[:,None] - strength[None,:])
             else:
-                payoff = np.full((3,3),min(chips)*(1 if terminal==1 else -1))
-            values = chance(board)*payoff
+                payoff = np.full((rank_count, rank_count),min(chips)*(1 if terminal==1 else -1))
+            values = chance(board, rank_count)*payoff
             game.term[h] = values
             entries.extend((seq[0]+x,seq[1]+y,values[x,y]) for x,y in zip(*np.nonzero(values)))
             return h
@@ -63,7 +65,7 @@ def standard():
             child_seq=list(seq)
             child_seq[actor]=game.seq[actor]
             starts.append(game.seq[actor])
-            game.seq[actor]+=3
+            game.seq[actor]+=rank_count
             game.ch[h].append(visit(round_,seat,c,k,check,board,child_seq,end))
         game.groups[actor].append((seq[actor],starts,h))
         return h
@@ -76,14 +78,14 @@ def standard():
     game.matrix=coo_matrix((v,(i,j)),shape=game.seq).tocsr()
     game.E,game.b=[],[]
     for seat,groups in enumerate(game.groups):
-        rows,cols,values=list(ranks),list(ranks),[1.]*3
+        rows,cols,values=list(ranks),list(ranks),[1.]*rank_count
         for h,(parent,starts,_) in enumerate(groups,1):
             for r in ranks:
                 for index,coeff in [(parent,-1),*[(start,1) for start in starts]]:
-                    rows.append(3*h+r);cols.append(index+r);values.append(coeff)
-        size=3*(1+len(groups))
+                    rows.append(rank_count*h+r);cols.append(index+r);values.append(coeff)
+        size=rank_count*(1+len(groups))
         game.E.append(coo_matrix((values,(rows,cols)),shape=(size,game.seq[seat])).tocsr())
-        game.b.append(np.r_[np.ones(3),np.zeros(size-3)])
+        game.b.append(np.r_[np.ones(rank_count),np.zeros(size-rank_count)])
     return game
 
 
