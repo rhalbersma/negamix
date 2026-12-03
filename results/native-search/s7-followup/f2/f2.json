@@ -1,0 +1,5578 @@
+{
+ "tau": 0.01,
+ "selection": "held-out, reached, not coinciding with train; rng 17",
+ "games": {
+  "leduc": [
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4354,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 9.841943809545894e-06,
+    "teacher": {
+     "gap": 0.006155025791010445,
+     "accepted": true,
+     "onpolicy_error": 0.2464636305441532,
+     "br_error": 0.24996824565058684
+    },
+    "network": {
+     "gap": 0.006124095556063713,
+     "accepted": true,
+     "onpolicy_error": 0.2464781776382686,
+     "br_error": 0.24998687336011272
+    },
+    "range_drift": 0.10707577266047148
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4354,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 9.841943809545894e-06,
+    "teacher": {
+     "gap": 0.09121859352645002,
+     "accepted": false,
+     "onpolicy_error": 0.22027076151262928,
+     "br_error": 0.23493076174631564
+    },
+    "network": {
+     "gap": 0.044369504393912025,
+     "accepted": false,
+     "onpolicy_error": 0.22181941275239433,
+     "br_error": 0.22003392770784513
+    },
+    "range_drift": 0.11356119322413782
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4548,
+    "observation": 8,
+    "arm": "original",
+    "target_gap": 6.201049034472697e-06,
+    "teacher": {
+     "gap": 0.12579572815158,
+     "accepted": false,
+     "onpolicy_error": 0.1215653055908612,
+     "br_error": 0.12391206138646244
+    },
+    "network": {
+     "gap": 0.11067687982080177,
+     "accepted": false,
+     "onpolicy_error": 0.11327902911438308,
+     "br_error": 0.11470449768327112
+    },
+    "range_drift": 0.17134191784289476
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4548,
+    "observation": 8,
+    "arm": "mixed",
+    "target_gap": 6.201049034472697e-06,
+    "teacher": {
+     "gap": 0.0799764888408183,
+     "accepted": false,
+     "onpolicy_error": 0.0829362849416252,
+     "br_error": 0.08872077509085341
+    },
+    "network": {
+     "gap": 0.08733628624587664,
+     "accepted": false,
+     "onpolicy_error": 0.08239438794643109,
+     "br_error": 0.0856916716506007
+    },
+    "range_drift": 0.15784574433357929
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3650,
+    "observation": 8,
+    "arm": "original",
+    "target_gap": 9.422084726756443e-06,
+    "teacher": {
+     "gap": 0.1655477924868667,
+     "accepted": false,
+     "onpolicy_error": 0.14355491422569336,
+     "br_error": 0.15094719097089004
+    },
+    "network": {
+     "gap": 0.16388737428717084,
+     "accepted": false,
+     "onpolicy_error": 0.15089758857847616,
+     "br_error": 0.15428817691565874
+    },
+    "range_drift": 0.074553943876554
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3650,
+    "observation": 8,
+    "arm": "mixed",
+    "target_gap": 9.422084726756443e-06,
+    "teacher": {
+     "gap": 0.08381006429730213,
+     "accepted": false,
+     "onpolicy_error": 0.07311161736344897,
+     "br_error": 0.08039487373727196
+    },
+    "network": {
+     "gap": 0.09209941138077309,
+     "accepted": false,
+     "onpolicy_error": 0.07492704322492001,
+     "br_error": 0.08667733750378474
+    },
+    "range_drift": 0.04826125143420763
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4936,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 4.409354831397265e-06,
+    "teacher": {
+     "gap": 0.19070825440873454,
+     "accepted": false,
+     "onpolicy_error": 0.5630190627228276,
+     "br_error": 0.3925135317753273
+    },
+    "network": {
+     "gap": 0.19069821237927212,
+     "accepted": false,
+     "onpolicy_error": 0.5630296348487817,
+     "br_error": 0.39254202455453385
+    },
+    "range_drift": 0.24723727695424894
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4936,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 4.409354831397265e-06,
+    "teacher": {
+     "gap": 0.25619941378204075,
+     "accepted": false,
+     "onpolicy_error": 0.514720622437849,
+     "br_error": 0.37735726001332043
+    },
+    "network": {
+     "gap": 0.23445985347699688,
+     "accepted": false,
+     "onpolicy_error": 0.512895967615913,
+     "br_error": 0.35131259024611344
+    },
+    "range_drift": 0.09194808031061949
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3356,
+    "observation": 52,
+    "arm": "original",
+    "target_gap": 1.0501911512816561e-06,
+    "teacher": {
+     "gap": 1.9999979065307212,
+     "accepted": false,
+     "onpolicy_error": 1.9251963792248865,
+     "br_error": 0.9147190041760365
+    },
+    "network": {
+     "gap": 1.999997754711941,
+     "accepted": false,
+     "onpolicy_error": 1.9246162290585507,
+     "br_error": 0.9147189738122805
+    },
+    "range_drift": 0.030698867193094725
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3356,
+    "observation": 52,
+    "arm": "mixed",
+    "target_gap": 1.0501911512816561e-06,
+    "teacher": {
+     "gap": 1.2799472174404052,
+     "accepted": false,
+     "onpolicy_error": 1.4638920445476542,
+     "br_error": 0.7392166635448262
+    },
+    "network": {
+     "gap": 1.258301909778895,
+     "accepted": false,
+     "onpolicy_error": 1.4458324922692332,
+     "br_error": 0.7348876020125241
+    },
+    "range_drift": 0.047328235774476986
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4040,
+    "observation": 40,
+    "arm": "original",
+    "target_gap": 8.032105005737836e-05,
+    "teacher": {
+     "gap": 0.09482113728013987,
+     "accepted": false,
+     "onpolicy_error": 0.006712778021891279,
+     "br_error": 0.039206643531155605
+    },
+    "network": {
+     "gap": 0.1049827278144405,
+     "accepted": false,
+     "onpolicy_error": 0.006678529821919947,
+     "br_error": 0.04199674188888225
+    },
+    "range_drift": 0.1575397071103556
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4040,
+    "observation": 40,
+    "arm": "mixed",
+    "target_gap": 8.032105005737836e-05,
+    "teacher": {
+     "gap": 0.28608637947770976,
+     "accepted": false,
+     "onpolicy_error": 0.03125393181431202,
+     "br_error": 0.1228673404632623
+    },
+    "network": {
+     "gap": 0.07349223141438971,
+     "accepted": false,
+     "onpolicy_error": 0.10757422948326985,
+     "br_error": 0.11295934920369465
+    },
+    "range_drift": 0.20613011909444964
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4801,
+    "observation": 71,
+    "arm": "original",
+    "target_gap": 1.6805394317200947e-06,
+    "teacher": {
+     "gap": 1.086719608311705,
+     "accepted": false,
+     "onpolicy_error": 0.6837863895781497,
+     "br_error": 0.7962160412832713
+    },
+    "network": {
+     "gap": 1.5959281288600402,
+     "accepted": false,
+     "onpolicy_error": 0.7755112077637843,
+     "br_error": 1.108518540489058
+    },
+    "range_drift": 0.24926336851661843
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4801,
+    "observation": 71,
+    "arm": "mixed",
+    "target_gap": 1.6805394317200947e-06,
+    "teacher": {
+     "gap": 1.5260847939574849,
+     "accepted": false,
+     "onpolicy_error": 0.6374736217051112,
+     "br_error": 0.8451926569537709
+    },
+    "network": {
+     "gap": 1.1874653734071723,
+     "accepted": false,
+     "onpolicy_error": 0.6002681178088684,
+     "br_error": 0.633581576996163
+    },
+    "range_drift": 0.20354491648581458
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4311,
+    "observation": 52,
+    "arm": "original",
+    "target_gap": 1.5260328413677441e-06,
+    "teacher": {
+     "gap": 1.8889096337640499,
+     "accepted": false,
+     "onpolicy_error": 1.118162196827817,
+     "br_error": 0.8291527828672122
+    },
+    "network": {
+     "gap": 2.2616303097531607,
+     "accepted": false,
+     "onpolicy_error": 1.3032534118752965,
+     "br_error": 0.9249149441620363
+    },
+    "range_drift": 0.14146969054704225
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4311,
+    "observation": 52,
+    "arm": "mixed",
+    "target_gap": 1.5260328413677441e-06,
+    "teacher": {
+     "gap": 0.9369511421165444,
+     "accepted": false,
+     "onpolicy_error": 0.3376325917412692,
+     "br_error": 0.3988558330689648
+    },
+    "network": {
+     "gap": 0.7332961451454827,
+     "accepted": false,
+     "onpolicy_error": 0.3188387744395398,
+     "br_error": 0.3557335997462634
+    },
+    "range_drift": 0.08300993274416495
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4219,
+    "observation": 71,
+    "arm": "original",
+    "target_gap": 1.2510172483627879e-06,
+    "teacher": {
+     "gap": 0.8121462240920202,
+     "accepted": false,
+     "onpolicy_error": 0.3111126443890981,
+     "br_error": 0.42614025131306504
+    },
+    "network": {
+     "gap": 1.312861687000493,
+     "accepted": false,
+     "onpolicy_error": 0.39153541882569637,
+     "br_error": 0.8115223083838258
+    },
+    "range_drift": 0.39242248632513693
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4219,
+    "observation": 71,
+    "arm": "mixed",
+    "target_gap": 1.2510172483627879e-06,
+    "teacher": {
+     "gap": 0.9214738458500996,
+     "accepted": false,
+     "onpolicy_error": 0.26716508304945635,
+     "br_error": 0.4879134781298615
+    },
+    "network": {
+     "gap": 0.6414097481555249,
+     "accepted": false,
+     "onpolicy_error": 0.4780420923418948,
+     "br_error": 0.5602845720263838
+    },
+    "range_drift": 0.34028844148193976
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3562,
+    "observation": 52,
+    "arm": "original",
+    "target_gap": 7.834136948879042e-06,
+    "teacher": {
+     "gap": 2.9143278240538777,
+     "accepted": false,
+     "onpolicy_error": 0.8592130490874235,
+     "br_error": 1.651112136145395
+    },
+    "network": {
+     "gap": 3.060533565178208,
+     "accepted": false,
+     "onpolicy_error": 1.0222567330475787,
+     "br_error": 1.7273467096402042
+    },
+    "range_drift": 0.19265849945485194
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3562,
+    "observation": 52,
+    "arm": "mixed",
+    "target_gap": 7.834136948879042e-06,
+    "teacher": {
+     "gap": 1.765494978951394,
+     "accepted": false,
+     "onpolicy_error": 0.3779192248935892,
+     "br_error": 0.9539438720901213
+    },
+    "network": {
+     "gap": 1.344085934676435,
+     "accepted": false,
+     "onpolicy_error": 0.39459517658814763,
+     "br_error": 0.7785787490113266
+    },
+    "range_drift": 0.1782762513565653
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3475,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 3.0832670444013014e-06,
+    "teacher": {
+     "gap": 0.2206939939528901,
+     "accepted": false,
+     "onpolicy_error": 0.3246764389897306,
+     "br_error": 0.4118559871447686
+    },
+    "network": {
+     "gap": 0.22068649825481373,
+     "accepted": false,
+     "onpolicy_error": 0.324686954884604,
+     "br_error": 0.41186940374883135
+    },
+    "range_drift": 0.08529947204479554
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3475,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 3.0832670444013014e-06,
+    "teacher": {
+     "gap": 0.2677549955584761,
+     "accepted": false,
+     "onpolicy_error": 0.27091739787899827,
+     "br_error": 0.35355395325678424
+    },
+    "network": {
+     "gap": 0.24628342326179214,
+     "accepted": false,
+     "onpolicy_error": 0.28663249221876813,
+     "br_error": 0.3729551866212211
+    },
+    "range_drift": 0.08572558390260317
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3897,
+    "observation": 33,
+    "arm": "original",
+    "target_gap": 2.032279331081931e-05,
+    "teacher": {
+     "gap": 0.06281153867110228,
+     "accepted": false,
+     "onpolicy_error": 0.01911728393673519,
+     "br_error": 0.03837091134954229
+    },
+    "network": {
+     "gap": 0.08937178165066319,
+     "accepted": false,
+     "onpolicy_error": 0.0227335246080361,
+     "br_error": 0.06309544816557923
+    },
+    "range_drift": 0.021840514698424858
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3897,
+    "observation": 33,
+    "arm": "mixed",
+    "target_gap": 2.032279331081931e-05,
+    "teacher": {
+     "gap": 0.07885081494274233,
+     "accepted": false,
+     "onpolicy_error": 0.07182294066474432,
+     "br_error": 0.060939567448963984
+    },
+    "network": {
+     "gap": 0.12844627933957356,
+     "accepted": false,
+     "onpolicy_error": 0.11595687896646133,
+     "br_error": 0.11562869612735072
+    },
+    "range_drift": 0.06748800171133314
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3996,
+    "observation": 71,
+    "arm": "original",
+    "target_gap": 8.071077046213438e-06,
+    "teacher": {
+     "gap": 0.08190315607482207,
+     "accepted": false,
+     "onpolicy_error": 0.112525699108028,
+     "br_error": 0.14727268953454048
+    },
+    "network": {
+     "gap": 0.07552146272752738,
+     "accepted": false,
+     "onpolicy_error": 0.12257698084883718,
+     "br_error": 0.1560465639960231
+    },
+    "range_drift": 0.07043049576099404
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3996,
+    "observation": 71,
+    "arm": "mixed",
+    "target_gap": 8.071077046213438e-06,
+    "teacher": {
+     "gap": 0.2113870868135671,
+     "accepted": false,
+     "onpolicy_error": 0.055787408364319745,
+     "br_error": 0.16392332540988525
+    },
+    "network": {
+     "gap": 0.0738321378002778,
+     "accepted": false,
+     "onpolicy_error": 0.0867869755480649,
+     "br_error": 0.11898108210308374
+    },
+    "range_drift": 0.05923828858427196
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4510,
+    "observation": 8,
+    "arm": "original",
+    "target_gap": 5.082902203562352e-06,
+    "teacher": {
+     "gap": 0.11091051513678775,
+     "accepted": false,
+     "onpolicy_error": 0.08534817423424994,
+     "br_error": 0.10217522737657188
+    },
+    "network": {
+     "gap": 0.09324245690609187,
+     "accepted": false,
+     "onpolicy_error": 0.10001404799838125,
+     "br_error": 0.11802423015172914
+    },
+    "range_drift": 0.08821378079305363
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4510,
+    "observation": 8,
+    "arm": "mixed",
+    "target_gap": 5.082902203562352e-06,
+    "teacher": {
+     "gap": 0.06838578984527229,
+     "accepted": false,
+     "onpolicy_error": 0.07045440766458197,
+     "br_error": 0.08165738877490418
+    },
+    "network": {
+     "gap": 0.07070326810080663,
+     "accepted": false,
+     "onpolicy_error": 0.05946705758305707,
+     "br_error": 0.08701379844250368
+    },
+    "range_drift": 0.08170954335541339
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3927,
+    "observation": 40,
+    "arm": "original",
+    "target_gap": 9.80133356715402e-06,
+    "teacher": {
+     "gap": 0.12671651928442418,
+     "accepted": false,
+     "onpolicy_error": 0.03497100174604828,
+     "br_error": 0.08101249983215135
+    },
+    "network": {
+     "gap": 0.1416082009530333,
+     "accepted": false,
+     "onpolicy_error": 0.03490760496312707,
+     "br_error": 0.08624014500146408
+    },
+    "range_drift": 0.09411811019471653
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 3927,
+    "observation": 40,
+    "arm": "mixed",
+    "target_gap": 9.80133356715402e-06,
+    "teacher": {
+     "gap": 0.11591851393591919,
+     "accepted": false,
+     "onpolicy_error": 0.057148917949623255,
+     "br_error": 0.08067925929730876
+    },
+    "network": {
+     "gap": 0.2232448997682043,
+     "accepted": false,
+     "onpolicy_error": 0.05604149859387936,
+     "br_error": 0.1379187771007245
+    },
+    "range_drift": 0.11553724932980058
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4678,
+    "observation": 78,
+    "arm": "original",
+    "target_gap": 7.097671336720567e-06,
+    "teacher": {
+     "gap": 0.009460634623180407,
+     "accepted": true,
+     "onpolicy_error": 0.0020495866722931946,
+     "br_error": 0.00498375522637932
+    },
+    "network": {
+     "gap": 0.00652597124538887,
+     "accepted": true,
+     "onpolicy_error": 0.0021539738877713877,
+     "br_error": 0.004233988019207898
+    },
+    "range_drift": 0.08382460691617778
+   },
+   {
+    "game": "leduc",
+    "cut": "round",
+    "k": 4678,
+    "observation": 78,
+    "arm": "mixed",
+    "target_gap": 7.097671336720567e-06,
+    "teacher": {
+     "gap": 0.11323728977932955,
+     "accepted": false,
+     "onpolicy_error": 0.038620325940303034,
+     "br_error": 0.06591597208890947
+    },
+    "network": {
+     "gap": 0.05076068705649387,
+     "accepted": false,
+     "onpolicy_error": 0.06469425557383184,
+     "br_error": 0.06698181259229759
+    },
+    "range_drift": 0.13292744109222837
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2324,
+    "observation": 65,
+    "arm": "original",
+    "target_gap": 8.25493477052407e-06,
+    "teacher": {
+     "gap": 1.232289901333348,
+     "accepted": false,
+     "onpolicy_error": 0.4557119315446925,
+     "br_error": 0.6427762637648623
+    },
+    "network": {
+     "gap": 1.1769509097081263,
+     "accepted": false,
+     "onpolicy_error": 0.662974058894363,
+     "br_error": 0.6159572505790841
+    },
+    "range_drift": 0.23280452712330096
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2324,
+    "observation": 65,
+    "arm": "mixed",
+    "target_gap": 8.25493477052407e-06,
+    "teacher": {
+     "gap": 0.37324145834044115,
+     "accepted": false,
+     "onpolicy_error": 0.2575715377511756,
+     "br_error": 0.2813086557686134
+    },
+    "network": {
+     "gap": 0.26719403092037314,
+     "accepted": false,
+     "onpolicy_error": 0.24628590140266238,
+     "br_error": 0.2619897443948952
+    },
+    "range_drift": 0.09682197938058323
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2425,
+    "observation": 71,
+    "arm": "original",
+    "target_gap": 9.689171920197035e-06,
+    "teacher": {
+     "gap": 0.46968216398006835,
+     "accepted": false,
+     "onpolicy_error": 0.17373768414439392,
+     "br_error": 0.33960882976541024
+    },
+    "network": {
+     "gap": 0.6329018629011502,
+     "accepted": false,
+     "onpolicy_error": 0.2039550701211904,
+     "br_error": 0.4694565804422388
+    },
+    "range_drift": 0.12406313756727465
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2425,
+    "observation": 71,
+    "arm": "mixed",
+    "target_gap": 9.689171920197035e-06,
+    "teacher": {
+     "gap": 0.504761452529521,
+     "accepted": false,
+     "onpolicy_error": 0.05076296025571192,
+     "br_error": 0.20913117768601008
+    },
+    "network": {
+     "gap": 0.44374843847480894,
+     "accepted": false,
+     "onpolicy_error": 0.04537061903274823,
+     "br_error": 0.20286108093494515
+    },
+    "range_drift": 0.0867431134876618
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1951,
+    "observation": 14,
+    "arm": "original",
+    "target_gap": 4.9969754200437255e-06,
+    "teacher": {
+     "gap": 0.050105389179539495,
+     "accepted": false,
+     "onpolicy_error": 0.02456525782304064,
+     "br_error": 0.039620773685080664
+    },
+    "network": {
+     "gap": 0.049755826526927734,
+     "accepted": false,
+     "onpolicy_error": 0.01020744820252705,
+     "br_error": 0.025138242457545073
+    },
+    "range_drift": 0.11277080342879449
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1951,
+    "observation": 14,
+    "arm": "mixed",
+    "target_gap": 4.9969754200437255e-06,
+    "teacher": {
+     "gap": 0.07566347779035547,
+     "accepted": false,
+     "onpolicy_error": 0.0283950961912167,
+     "br_error": 0.05291675346512711
+    },
+    "network": {
+     "gap": 0.0710320255851213,
+     "accepted": false,
+     "onpolicy_error": 0.04601005042169864,
+     "br_error": 0.06931294686920414
+    },
+    "range_drift": 0.1829166748186935
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2160,
+    "observation": 8,
+    "arm": "original",
+    "target_gap": 8.259351049454048e-06,
+    "teacher": {
+     "gap": 0.03692511948805091,
+     "accepted": false,
+     "onpolicy_error": 0.10468578306436278,
+     "br_error": 0.1133146535381986
+    },
+    "network": {
+     "gap": 0.023558060702723885,
+     "accepted": false,
+     "onpolicy_error": 0.11153738753032882,
+     "br_error": 0.11867806393410026
+    },
+    "range_drift": 0.030271680373867925
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2160,
+    "observation": 8,
+    "arm": "mixed",
+    "target_gap": 8.259351049454048e-06,
+    "teacher": {
+     "gap": 0.09292590516400645,
+     "accepted": false,
+     "onpolicy_error": 0.09055287635069141,
+     "br_error": 0.1116567244665967
+    },
+    "network": {
+     "gap": 0.0842071028071118,
+     "accepted": false,
+     "onpolicy_error": 0.0805680899726005,
+     "br_error": 0.08957163995132113
+    },
+    "range_drift": 0.06555603102730831
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1795,
+    "observation": 71,
+    "arm": "original",
+    "target_gap": 1.0216886115039053e-05,
+    "teacher": {
+     "gap": 2.988993774016519,
+     "accepted": false,
+     "onpolicy_error": 0.9474471990309749,
+     "br_error": 1.2672598442279968
+    },
+    "network": {
+     "gap": 5.681297930144624,
+     "accepted": false,
+     "onpolicy_error": 1.6015696548289835,
+     "br_error": 1.9162490030617405
+    },
+    "range_drift": 0.6403399207035502
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1795,
+    "observation": 71,
+    "arm": "mixed",
+    "target_gap": 1.0216886115039053e-05,
+    "teacher": {
+     "gap": 2.940311234141425,
+     "accepted": false,
+     "onpolicy_error": 0.5925072962253748,
+     "br_error": 0.9209005169853502
+    },
+    "network": {
+     "gap": 1.277142074999321,
+     "accepted": false,
+     "onpolicy_error": 0.43318233822329644,
+     "br_error": 0.5292804538866679
+    },
+    "range_drift": 0.362554921304219
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2159,
+    "observation": 59,
+    "arm": "original",
+    "target_gap": 8.959822679122032e-06,
+    "teacher": {
+     "gap": 0.15705610112943685,
+     "accepted": false,
+     "onpolicy_error": 0.15494990905843078,
+     "br_error": 0.22115477678458195
+    },
+    "network": {
+     "gap": 0.13747513146796478,
+     "accepted": false,
+     "onpolicy_error": 0.15459131141283436,
+     "br_error": 0.18826778368763838
+    },
+    "range_drift": 0.20376224878058843
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2159,
+    "observation": 59,
+    "arm": "mixed",
+    "target_gap": 8.959822679122032e-06,
+    "teacher": {
+     "gap": 0.13824379203663278,
+     "accepted": false,
+     "onpolicy_error": 0.21210580549096028,
+     "br_error": 0.2084116918774337
+    },
+    "network": {
+     "gap": 0.14730770424249184,
+     "accepted": false,
+     "onpolicy_error": 0.18548119026005674,
+     "br_error": 0.20891346096706273
+    },
+    "range_drift": 0.2212155151993731
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2563,
+    "observation": 65,
+    "arm": "original",
+    "target_gap": 9.856590101461219e-06,
+    "teacher": {
+     "gap": 0.09350357658402583,
+     "accepted": false,
+     "onpolicy_error": 0.033377565529020436,
+     "br_error": 0.05203997377315658
+    },
+    "network": {
+     "gap": 0.08261380539034234,
+     "accepted": false,
+     "onpolicy_error": 0.05333830406865812,
+     "br_error": 0.07779051933997666
+    },
+    "range_drift": 0.020014577065262086
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2563,
+    "observation": 65,
+    "arm": "mixed",
+    "target_gap": 9.856590101461219e-06,
+    "teacher": {
+     "gap": 0.06540838686929605,
+     "accepted": false,
+     "onpolicy_error": 0.04342956695855216,
+     "br_error": 0.06687213556463588
+    },
+    "network": {
+     "gap": 0.055570889915296,
+     "accepted": false,
+     "onpolicy_error": 0.0478996857117566,
+     "br_error": 0.0526993097613598
+    },
+    "range_drift": 0.037232550478177126
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2301,
+    "observation": 14,
+    "arm": "original",
+    "target_gap": 9.727017650418108e-06,
+    "teacher": {
+     "gap": 0.03360433371032827,
+     "accepted": false,
+     "onpolicy_error": 0.09478358807702307,
+     "br_error": 0.08947533119807179
+    },
+    "network": {
+     "gap": 0.03374427814497259,
+     "accepted": false,
+     "onpolicy_error": 0.09503600502865166,
+     "br_error": 0.09004847548360784
+    },
+    "range_drift": 0.18674347545970976
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2301,
+    "observation": 14,
+    "arm": "mixed",
+    "target_gap": 9.727017650418108e-06,
+    "teacher": {
+     "gap": 0.14736072971623052,
+     "accepted": false,
+     "onpolicy_error": 0.08680973829402028,
+     "br_error": 0.1235787339935603
+    },
+    "network": {
+     "gap": 0.05646838191079605,
+     "accepted": false,
+     "onpolicy_error": 0.09080633650249499,
+     "br_error": 0.09565027798687427
+    },
+    "range_drift": 0.16124290921656925
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2249,
+    "observation": 59,
+    "arm": "original",
+    "target_gap": 1.6440137809123282e-06,
+    "teacher": {
+     "gap": 0.1710104640240029,
+     "accepted": false,
+     "onpolicy_error": 0.8479346829951732,
+     "br_error": 0.47483056763699977
+    },
+    "network": {
+     "gap": 0.17593075996348698,
+     "accepted": false,
+     "onpolicy_error": 0.8528082676232018,
+     "br_error": 0.4755692696881426
+    },
+    "range_drift": 0.20271164232466013
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2249,
+    "observation": 59,
+    "arm": "mixed",
+    "target_gap": 1.6440137809123282e-06,
+    "teacher": {
+     "gap": 0.17427412233986006,
+     "accepted": false,
+     "onpolicy_error": 0.3897864951797719,
+     "br_error": 0.24528090478780343
+    },
+    "network": {
+     "gap": 0.19495620276733108,
+     "accepted": false,
+     "onpolicy_error": 0.6263702180896339,
+     "br_error": 0.4530440044264285
+    },
+    "range_drift": 0.06706897228761405
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1904,
+    "observation": 65,
+    "arm": "original",
+    "target_gap": 7.805321633103369e-06,
+    "teacher": {
+     "gap": 0.7685220152955117,
+     "accepted": false,
+     "onpolicy_error": 0.7220211299751828,
+     "br_error": 0.6007235122383021
+    },
+    "network": {
+     "gap": 1.064810018358312,
+     "accepted": false,
+     "onpolicy_error": 0.7674880164240746,
+     "br_error": 0.7812532524735613
+    },
+    "range_drift": 0.21977166987891095
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1904,
+    "observation": 65,
+    "arm": "mixed",
+    "target_gap": 7.805321633103369e-06,
+    "teacher": {
+     "gap": 0.6432433019867275,
+     "accepted": false,
+     "onpolicy_error": 0.8578765791197683,
+     "br_error": 0.5100372220297891
+    },
+    "network": {
+     "gap": 0.6279635425150768,
+     "accepted": false,
+     "onpolicy_error": 0.6423636153568985,
+     "br_error": 0.4085751956388049
+    },
+    "range_drift": 0.19352305230062933
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1857,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 5.933462892784759e-06,
+    "teacher": {
+     "gap": 0.12259794674065946,
+     "accepted": false,
+     "onpolicy_error": 0.10715226156499376,
+     "br_error": 0.14817952088529893
+    },
+    "network": {
+     "gap": 0.12259608008080211,
+     "accepted": false,
+     "onpolicy_error": 0.10715292942875054,
+     "br_error": 0.14818479562580927
+    },
+    "range_drift": 0.08891704058986676
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 1857,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 5.933462892784759e-06,
+    "teacher": {
+     "gap": 0.1534445806823372,
+     "accepted": false,
+     "onpolicy_error": 0.11134094976363484,
+     "br_error": 0.1421042026031865
+    },
+    "network": {
+     "gap": 0.15175184714954248,
+     "accepted": false,
+     "onpolicy_error": 0.08604337377760025,
+     "br_error": 0.12419207669497757
+    },
+    "range_drift": 0.07812874431957019
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2083,
+    "observation": 65,
+    "arm": "original",
+    "target_gap": 5.4169933729186674e-06,
+    "teacher": {
+     "gap": 0.24493457630389107,
+     "accepted": false,
+     "onpolicy_error": 0.08652977149976915,
+     "br_error": 0.13012508716104496
+    },
+    "network": {
+     "gap": 0.21600531622064215,
+     "accepted": false,
+     "onpolicy_error": 0.07534298450234618,
+     "br_error": 0.1390463349811182
+    },
+    "range_drift": 0.050202202952583264
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2083,
+    "observation": 65,
+    "arm": "mixed",
+    "target_gap": 5.4169933729186674e-06,
+    "teacher": {
+     "gap": 0.163733149517604,
+     "accepted": false,
+     "onpolicy_error": 0.043505005235719894,
+     "br_error": 0.09222753204267314
+    },
+    "network": {
+     "gap": 0.12503592324887983,
+     "accepted": false,
+     "onpolicy_error": 0.028742669777577574,
+     "br_error": 0.058058225047530776
+    },
+    "range_drift": 0.04911250396681589
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2137,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 9.742598447775838e-06,
+    "teacher": {
+     "gap": 8.12842937600057e-05,
+     "accepted": true,
+     "onpolicy_error": 6.563235992255538e-05,
+     "br_error": 3.3621009758293595e-05
+    },
+    "network": {
+     "gap": 8.302870613474327e-05,
+     "accepted": true,
+     "onpolicy_error": 6.779273151997593e-05,
+     "br_error": 3.4504352879475654e-05
+    },
+    "range_drift": 0.020158047249174516
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2137,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 9.742598447775838e-06,
+    "teacher": {
+     "gap": 0.06038830886373325,
+     "accepted": false,
+     "onpolicy_error": 0.053135310262535894,
+     "br_error": 0.027226040240355798
+    },
+    "network": {
+     "gap": 0.06088017567760428,
+     "accepted": false,
+     "onpolicy_error": 0.05064690276309689,
+     "br_error": 0.026821332808424244
+    },
+    "range_drift": 0.013103666991366844
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2403,
+    "observation": 65,
+    "arm": "original",
+    "target_gap": 8.377969419977921e-06,
+    "teacher": {
+     "gap": 0.6379620821647934,
+     "accepted": false,
+     "onpolicy_error": 0.174162910553499,
+     "br_error": 0.2688424265411704
+    },
+    "network": {
+     "gap": 0.7957252927888725,
+     "accepted": false,
+     "onpolicy_error": 0.3480150731458916,
+     "br_error": 0.4249902862720621
+    },
+    "range_drift": 0.07532146818380629
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2403,
+    "observation": 65,
+    "arm": "mixed",
+    "target_gap": 8.377969419977921e-06,
+    "teacher": {
+     "gap": 0.3589861990396065,
+     "accepted": false,
+     "onpolicy_error": 0.13246355237346372,
+     "br_error": 0.15695726374994146
+    },
+    "network": {
+     "gap": 0.3595292490607027,
+     "accepted": false,
+     "onpolicy_error": 0.14643377957984727,
+     "br_error": 0.15581228001355651
+    },
+    "range_drift": 0.07000059527648281
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2100,
+    "observation": 8,
+    "arm": "original",
+    "target_gap": 7.998648348848362e-06,
+    "teacher": {
+     "gap": 0.046983680983474156,
+     "accepted": false,
+     "onpolicy_error": 0.10220769118081825,
+     "br_error": 0.09881703297314337
+    },
+    "network": {
+     "gap": 0.02767645942338877,
+     "accepted": false,
+     "onpolicy_error": 0.1010532282300806,
+     "br_error": 0.10523559271815745
+    },
+    "range_drift": 0.07579058272260544
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2100,
+    "observation": 8,
+    "arm": "mixed",
+    "target_gap": 7.998648348848362e-06,
+    "teacher": {
+     "gap": 0.05157433803585808,
+     "accepted": false,
+     "onpolicy_error": 0.09381231374110348,
+     "br_error": 0.09683746257538062
+    },
+    "network": {
+     "gap": 0.05101572993857989,
+     "accepted": false,
+     "onpolicy_error": 0.1052005977576051,
+     "br_error": 0.10494327990330694
+    },
+    "range_drift": 0.07884316098541458
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2493,
+    "observation": 65,
+    "arm": "original",
+    "target_gap": 8.614527530576028e-06,
+    "teacher": {
+     "gap": 0.17438701631105213,
+     "accepted": false,
+     "onpolicy_error": 0.07194386389404915,
+     "br_error": 0.11122296250014109
+    },
+    "network": {
+     "gap": 0.18623297316305096,
+     "accepted": false,
+     "onpolicy_error": 0.11331037884932281,
+     "br_error": 0.15125796939244426
+    },
+    "range_drift": 0.01959924733452562
+   },
+   {
+    "game": "leduc",
+    "cut": "d2",
+    "k": 2493,
+    "observation": 65,
+    "arm": "mixed",
+    "target_gap": 8.614527530576028e-06,
+    "teacher": {
+     "gap": 0.12446928627272696,
+     "accepted": false,
+     "onpolicy_error": 0.06923083222306431,
+     "br_error": 0.09427376074811324
+    },
+    "network": {
+     "gap": 0.1167201395499614,
+     "accepted": false,
+     "onpolicy_error": 0.04442837270493886,
+     "br_error": 0.06905452281367623
+    },
+    "range_drift": 0.0277638947858605
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7810,
+    "observation": 85,
+    "arm": "original",
+    "target_gap": 8.843839319447116e-07,
+    "teacher": {
+     "gap": 0.5330809336399358,
+     "accepted": false,
+     "onpolicy_error": 0.23589892932160597,
+     "br_error": 0.40719511894487753
+    },
+    "network": {
+     "gap": 0.17004878757776634,
+     "accepted": false,
+     "onpolicy_error": 0.3039619682204985,
+     "br_error": 0.24380801111778114
+    },
+    "range_drift": 0.21730172731565586
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7810,
+    "observation": 85,
+    "arm": "mixed",
+    "target_gap": 8.843839319447116e-07,
+    "teacher": {
+     "gap": 0.5688333114032227,
+     "accepted": false,
+     "onpolicy_error": 0.2614182131813059,
+     "br_error": 0.45759337468699995
+    },
+    "network": {
+     "gap": 0.2008878265678283,
+     "accepted": false,
+     "onpolicy_error": 0.29677391176614176,
+     "br_error": 0.23051613231625045
+    },
+    "range_drift": 0.26404763725705427
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8163,
+    "observation": 16,
+    "arm": "original",
+    "target_gap": 1.554994115251185e-07,
+    "teacher": {
+     "gap": 2.320019115171595e-06,
+     "accepted": true,
+     "onpolicy_error": 0.060473836524982484,
+     "br_error": 0.06046762987019721
+    },
+    "network": {
+     "gap": 2.3008813341854834e-06,
+     "accepted": true,
+     "onpolicy_error": 0.06047403726732619,
+     "br_error": 0.06046759765970101
+    },
+    "range_drift": 0.05433315781434941
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8163,
+    "observation": 16,
+    "arm": "mixed",
+    "target_gap": 1.554994115251185e-07,
+    "teacher": {
+     "gap": 0.03709493119357691,
+     "accepted": false,
+     "onpolicy_error": 0.12152900590923299,
+     "br_error": 0.1172549058143681
+    },
+    "network": {
+     "gap": 0.061034961754961245,
+     "accepted": false,
+     "onpolicy_error": 0.1439700847695876,
+     "br_error": 0.15754799213102294
+    },
+    "range_drift": 0.10811684397459619
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6525,
+    "observation": 13,
+    "arm": "original",
+    "target_gap": 1.184194382302916e-08,
+    "teacher": {
+     "gap": 0.30836905226413047,
+     "accepted": false,
+     "onpolicy_error": 0.6285927190370252,
+     "br_error": 0.4602007741175645
+    },
+    "network": {
+     "gap": 0.30836905226413047,
+     "accepted": false,
+     "onpolicy_error": 0.6285927190370252,
+     "br_error": 0.4602007741175645
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6525,
+    "observation": 13,
+    "arm": "mixed",
+    "target_gap": 1.184194382302916e-08,
+    "teacher": {
+     "gap": 1.0825315900287367,
+     "accepted": false,
+     "onpolicy_error": 1.0092907993029376,
+     "br_error": 0.44349538779464054
+    },
+    "network": {
+     "gap": 1.0825315900287367,
+     "accepted": false,
+     "onpolicy_error": 1.0092907993029376,
+     "br_error": 0.44349538779464054
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7210,
+    "observation": 73,
+    "arm": "original",
+    "target_gap": 5.436637055529393e-07,
+    "teacher": {
+     "gap": 0.5231208824185776,
+     "accepted": false,
+     "onpolicy_error": 0.9094510729984903,
+     "br_error": 0.6960316839760899
+    },
+    "network": {
+     "gap": 0.5231208905932738,
+     "accepted": false,
+     "onpolicy_error": 0.9094510817836072,
+     "br_error": 0.6960316977672182
+    },
+    "range_drift": 0.0010958691592281675
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7210,
+    "observation": 73,
+    "arm": "mixed",
+    "target_gap": 5.436637055529393e-07,
+    "teacher": {
+     "gap": 0.5516030972652542,
+     "accepted": false,
+     "onpolicy_error": 0.8466400832504671,
+     "br_error": 0.6596093530145367
+    },
+    "network": {
+     "gap": 0.5546039692204958,
+     "accepted": false,
+     "onpolicy_error": 0.8568188795775953,
+     "br_error": 0.6646719765011333
+    },
+    "range_drift": 0.046280781447765845
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6018,
+    "observation": 61,
+    "arm": "original",
+    "target_gap": 2.2886373554787853e-08,
+    "teacher": {
+     "gap": 0.8295585165090797,
+     "accepted": false,
+     "onpolicy_error": 1.740687785248597,
+     "br_error": 1.5954622543235846
+    },
+    "network": {
+     "gap": 0.8322837449649342,
+     "accepted": false,
+     "onpolicy_error": 1.7426140219961617,
+     "br_error": 1.5970410874345398
+    },
+    "range_drift": 0.08933549796412432
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6018,
+    "observation": 61,
+    "arm": "mixed",
+    "target_gap": 2.2886373554787853e-08,
+    "teacher": {
+     "gap": 1.055552096218231,
+     "accepted": false,
+     "onpolicy_error": 1.4686697947584568,
+     "br_error": 1.4484609991288087
+    },
+    "network": {
+     "gap": 1.0261511318902723,
+     "accepted": false,
+     "onpolicy_error": 1.4280914407754635,
+     "br_error": 1.386872887223653
+    },
+    "range_drift": 0.05048329456461456
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7212,
+    "observation": 85,
+    "arm": "original",
+    "target_gap": 7.885724261421666e-06,
+    "teacher": {
+     "gap": 0.1700324409005472,
+     "accepted": false,
+     "onpolicy_error": 0.09871393226646591,
+     "br_error": 0.10118909231220462
+    },
+    "network": {
+     "gap": 0.17406509071740328,
+     "accepted": false,
+     "onpolicy_error": 0.0870143630317927,
+     "br_error": 0.08833385562150618
+    },
+    "range_drift": 0.09906431487025869
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7212,
+    "observation": 85,
+    "arm": "mixed",
+    "target_gap": 7.885724261421666e-06,
+    "teacher": {
+     "gap": 0.04035216607335623,
+     "accepted": false,
+     "onpolicy_error": 0.050239281480601326,
+     "br_error": 0.027432916815383162
+    },
+    "network": {
+     "gap": 0.0338512594930595,
+     "accepted": false,
+     "onpolicy_error": 0.03759964137620513,
+     "br_error": 0.016878781737765598
+    },
+    "range_drift": 0.03371400398358577
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8597,
+    "observation": 79,
+    "arm": "original",
+    "target_gap": 6.408716147292605e-07,
+    "teacher": {
+     "gap": 2.0657024414182524e-05,
+     "accepted": true,
+     "onpolicy_error": 0.28274772003743004,
+     "br_error": 0.28274871185392025
+    },
+    "network": {
+     "gap": 1.9523185963399904e-05,
+     "accepted": true,
+     "onpolicy_error": 0.28274951662115627,
+     "br_error": 0.2827497607658847
+    },
+    "range_drift": 0.23249365285073575
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8597,
+    "observation": 79,
+    "arm": "mixed",
+    "target_gap": 6.408716147292605e-07,
+    "teacher": {
+     "gap": 0.030591777472746922,
+     "accepted": false,
+     "onpolicy_error": 0.2276518230106304,
+     "br_error": 0.22416389812447154
+    },
+    "network": {
+     "gap": 0.03656573355955348,
+     "accepted": false,
+     "onpolicy_error": 0.22681013672304184,
+     "br_error": 0.22404924229996326
+    },
+    "range_drift": 0.0794230804042249
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7736,
+    "observation": 52,
+    "arm": "original",
+    "target_gap": 5.9232771875544754e-06,
+    "teacher": {
+     "gap": 2.386096797459452,
+     "accepted": false,
+     "onpolicy_error": 0.5875219376973756,
+     "br_error": 0.92582696575488
+    },
+    "network": {
+     "gap": 2.42420305567823,
+     "accepted": false,
+     "onpolicy_error": 0.53704813881793,
+     "br_error": 0.971656442446753
+    },
+    "range_drift": 0.1586531285891832
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7736,
+    "observation": 52,
+    "arm": "mixed",
+    "target_gap": 5.9232771875544754e-06,
+    "teacher": {
+     "gap": 0.9311797131016991,
+     "accepted": false,
+     "onpolicy_error": 0.3626934620422764,
+     "br_error": 0.4257843021890834
+    },
+    "network": {
+     "gap": 1.1113595951438366,
+     "accepted": false,
+     "onpolicy_error": 0.4909532413453755,
+     "br_error": 0.5077946189595647
+    },
+    "range_drift": 0.14241885213622107
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7551,
+    "observation": 25,
+    "arm": "original",
+    "target_gap": 8.956716399036499e-06,
+    "teacher": {
+     "gap": 2.143614949768779,
+     "accepted": false,
+     "onpolicy_error": 2.20760109296645,
+     "br_error": 1.1168573027932458
+    },
+    "network": {
+     "gap": 2.1436481442692803,
+     "accepted": false,
+     "onpolicy_error": 2.2076078338202163,
+     "br_error": 1.11692490141578
+    },
+    "range_drift": 0.2974977078997866
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7551,
+    "observation": 25,
+    "arm": "mixed",
+    "target_gap": 8.956716399036499e-06,
+    "teacher": {
+     "gap": 0.7265322554569635,
+     "accepted": false,
+     "onpolicy_error": 0.8450476009500768,
+     "br_error": 0.4850671413032215
+    },
+    "network": {
+     "gap": 0.7202506357497541,
+     "accepted": false,
+     "onpolicy_error": 0.8491685246490362,
+     "br_error": 0.46905245876786433
+    },
+    "range_drift": 0.04744158724608359
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6373,
+    "observation": 76,
+    "arm": "original",
+    "target_gap": 1.3065763710348225e-08,
+    "teacher": {
+     "gap": 0.5001719221847918,
+     "accepted": false,
+     "onpolicy_error": 0.906592930366578,
+     "br_error": 0.5872576772364063
+    },
+    "network": {
+     "gap": 0.5001719221847918,
+     "accepted": false,
+     "onpolicy_error": 0.906592930366578,
+     "br_error": 0.5872576772364063
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6373,
+    "observation": 76,
+    "arm": "mixed",
+    "target_gap": 1.3065763710348225e-08,
+    "teacher": {
+     "gap": 0.2519771882904137,
+     "accepted": false,
+     "onpolicy_error": 0.23042600713563363,
+     "br_error": 0.10156760093909534
+    },
+    "network": {
+     "gap": 0.2519771882904137,
+     "accepted": false,
+     "onpolicy_error": 0.23042600713563363,
+     "br_error": 0.10156760093909534
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6228,
+    "observation": 31,
+    "arm": "original",
+    "target_gap": 3.589355652493291e-06,
+    "teacher": {
+     "gap": 2.0257901820581483,
+     "accepted": false,
+     "onpolicy_error": 1.878126020955743,
+     "br_error": 0.996662449151461
+    },
+    "network": {
+     "gap": 2.0257933683023026,
+     "accepted": false,
+     "onpolicy_error": 1.8781258009619926,
+     "br_error": 0.9966673701145442
+    },
+    "range_drift": 0.13417021832740755
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6228,
+    "observation": 31,
+    "arm": "mixed",
+    "target_gap": 3.589355652493291e-06,
+    "teacher": {
+     "gap": 0.9477428494544929,
+     "accepted": false,
+     "onpolicy_error": 1.0457944876076468,
+     "br_error": 0.6638105860809487
+    },
+    "network": {
+     "gap": 0.9414543849036004,
+     "accepted": false,
+     "onpolicy_error": 1.0418042129974612,
+     "br_error": 0.6597198066355148
+    },
+    "range_drift": 0.060286602646188736
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6965,
+    "observation": 31,
+    "arm": "original",
+    "target_gap": 6.856851439614392e-08,
+    "teacher": {
+     "gap": 0.40218581017670196,
+     "accepted": false,
+     "onpolicy_error": 0.5556088029770592,
+     "br_error": 0.4296285374531002
+    },
+    "network": {
+     "gap": 0.4021851091217983,
+     "accepted": false,
+     "onpolicy_error": 0.5556070347099784,
+     "br_error": 0.42962704613996777
+    },
+    "range_drift": 0.0279649062409538
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 6965,
+    "observation": 31,
+    "arm": "mixed",
+    "target_gap": 6.856851439614392e-08,
+    "teacher": {
+     "gap": 0.3384756301771102,
+     "accepted": false,
+     "onpolicy_error": 0.44386594703070514,
+     "br_error": 0.3489167827729069
+    },
+    "network": {
+     "gap": 0.3443871254194991,
+     "accepted": false,
+     "onpolicy_error": 0.46072386972988305,
+     "br_error": 0.3614919611844321
+    },
+    "range_drift": 0.037630548172016796
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7135,
+    "observation": 34,
+    "arm": "original",
+    "target_gap": 1.1403331666330425e-06,
+    "teacher": {
+     "gap": 0.10004234905573545,
+     "accepted": false,
+     "onpolicy_error": 0.140587836411005,
+     "br_error": 0.16800017745652218
+    },
+    "network": {
+     "gap": 0.0744997129156023,
+     "accepted": false,
+     "onpolicy_error": 0.11451336299485593,
+     "br_error": 0.12975061363585844
+    },
+    "range_drift": 0.06639896544679937
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7135,
+    "observation": 34,
+    "arm": "mixed",
+    "target_gap": 1.1403331666330425e-06,
+    "teacher": {
+     "gap": 0.08684090760001272,
+     "accepted": false,
+     "onpolicy_error": 0.1382938201414142,
+     "br_error": 0.1378472403295232
+    },
+    "network": {
+     "gap": 0.10949030905413841,
+     "accepted": false,
+     "onpolicy_error": 0.16995105770137564,
+     "br_error": 0.12588798183032487
+    },
+    "range_drift": 0.1352938272756759
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8098,
+    "observation": 19,
+    "arm": "original",
+    "target_gap": 1.578705735115464e-08,
+    "teacher": {
+     "gap": 0.011255810452922971,
+     "accepted": false,
+     "onpolicy_error": 0.028677840147852973,
+     "br_error": 0.011329026934824219
+    },
+    "network": {
+     "gap": 0.011255810452922971,
+     "accepted": false,
+     "onpolicy_error": 0.028677840147852973,
+     "br_error": 0.011329026934824219
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8098,
+    "observation": 19,
+    "arm": "mixed",
+    "target_gap": 1.578705735115464e-08,
+    "teacher": {
+     "gap": 0.26092972385138674,
+     "accepted": false,
+     "onpolicy_error": 0.20566916349927847,
+     "br_error": 0.10254053989358103
+    },
+    "network": {
+     "gap": 0.26092972385138674,
+     "accepted": false,
+     "onpolicy_error": 0.20566916349927847,
+     "br_error": 0.10254053989358103
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7017,
+    "observation": 22,
+    "arm": "original",
+    "target_gap": 5.853474252265797e-06,
+    "teacher": {
+     "gap": 0.06400230886710645,
+     "accepted": false,
+     "onpolicy_error": 0.2528191560279235,
+     "br_error": 0.2249879793970145
+    },
+    "network": {
+     "gap": 0.06400414478204024,
+     "accepted": false,
+     "onpolicy_error": 0.2528328691661964,
+     "br_error": 0.22499138104274383
+    },
+    "range_drift": 0.23026013444637616
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 7017,
+    "observation": 22,
+    "arm": "mixed",
+    "target_gap": 5.853474252265797e-06,
+    "teacher": {
+     "gap": 0.17562561399623958,
+     "accepted": false,
+     "onpolicy_error": 0.1980791534886662,
+     "br_error": 0.22012189239341606
+    },
+    "network": {
+     "gap": 0.07203748155267356,
+     "accepted": false,
+     "onpolicy_error": 0.2539145438975058,
+     "br_error": 0.2398016798184571
+    },
+    "range_drift": 0.30943547676619304
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8390,
+    "observation": 25,
+    "arm": "original",
+    "target_gap": 2.0317274645795197e-06,
+    "teacher": {
+     "gap": 1.3214573177185787,
+     "accepted": false,
+     "onpolicy_error": 1.6784821723698737,
+     "br_error": 1.2390764830484333
+    },
+    "network": {
+     "gap": 1.3214725069512452,
+     "accepted": false,
+     "onpolicy_error": 1.6784654225308948,
+     "br_error": 1.2391232439305149
+    },
+    "range_drift": 0.41076763381689574
+   },
+   {
+    "game": "leduc",
+    "cut": "d4",
+    "k": 8390,
+    "observation": 25,
+    "arm": "mixed",
+    "target_gap": 2.0317274645795197e-06,
+    "teacher": {
+     "gap": 0.7997729276631017,
+     "accepted": false,
+     "onpolicy_error": 0.9856384849208696,
+     "br_error": 0.7500603289767902
+    },
+    "network": {
+     "gap": 0.7350736804356696,
+     "accepted": false,
+     "onpolicy_error": 0.989063790209685,
+     "br_error": 0.7353935657258468
+    },
+    "range_drift": 0.0866436309129508
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7424,
+    "observation": 47,
+    "arm": "original",
+    "target_gap": 8.62551916130036e-07,
+    "teacher": {
+     "gap": 1.108096695579476,
+     "accepted": false,
+     "onpolicy_error": 0.378119467384935,
+     "br_error": 1.047281469709591
+    },
+    "network": {
+     "gap": 0.6941961858603253,
+     "accepted": false,
+     "onpolicy_error": 0.41246298409067705,
+     "br_error": 0.3772776789619386
+    },
+    "range_drift": 0.2862964702681269
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7424,
+    "observation": 47,
+    "arm": "mixed",
+    "target_gap": 8.62551916130036e-07,
+    "teacher": {
+     "gap": 0.6754944155028619,
+     "accepted": false,
+     "onpolicy_error": 0.37768759626603066,
+     "br_error": 0.6114398368403454
+    },
+    "network": {
+     "gap": 0.31332748434769825,
+     "accepted": false,
+     "onpolicy_error": 0.29332725714751495,
+     "br_error": 0.21580007550329672
+    },
+    "range_drift": 0.23201962831788253
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7763,
+    "observation": 41,
+    "arm": "original",
+    "target_gap": 1.9093751927856956e-06,
+    "teacher": {
+     "gap": 6.599756311031538e-06,
+     "accepted": true,
+     "onpolicy_error": 0.09168340581190515,
+     "br_error": 0.09168097037238598
+    },
+    "network": {
+     "gap": 6.111287425394816e-06,
+     "accepted": true,
+     "onpolicy_error": 0.0920720721443824,
+     "br_error": 0.09206945752720673
+    },
+    "range_drift": 0.05217946496382427
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7763,
+    "observation": 41,
+    "arm": "mixed",
+    "target_gap": 1.9093751927856956e-06,
+    "teacher": {
+     "gap": 0.06462481297876939,
+     "accepted": false,
+     "onpolicy_error": 0.2444481500207445,
+     "br_error": 0.23904191874800862
+    },
+    "network": {
+     "gap": 0.03612080703200326,
+     "accepted": false,
+     "onpolicy_error": 0.2432133161822392,
+     "br_error": 0.2363630136498823
+    },
+    "range_drift": 0.0962306235249836
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6239,
+    "observation": 83,
+    "arm": "original",
+    "target_gap": 1.973987299621449e-08,
+    "teacher": {
+     "gap": 0.12119654275237829,
+     "accepted": false,
+     "onpolicy_error": 0.14412569791978494,
+     "br_error": 0.10378986518724138
+    },
+    "network": {
+     "gap": 0.12119654275237829,
+     "accepted": false,
+     "onpolicy_error": 0.14412569791978494,
+     "br_error": 0.10378986518724138
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6239,
+    "observation": 83,
+    "arm": "mixed",
+    "target_gap": 1.973987299621449e-08,
+    "teacher": {
+     "gap": 0.15189656906699053,
+     "accepted": false,
+     "onpolicy_error": 0.1745739947950565,
+     "br_error": 0.08853115125269458
+    },
+    "network": {
+     "gap": 0.15189656906699053,
+     "accepted": false,
+     "onpolicy_error": 0.1745739947950565,
+     "br_error": 0.08853115125269458
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6884,
+    "observation": 32,
+    "arm": "original",
+    "target_gap": 5.097592448469937e-09,
+    "teacher": {
+     "gap": 3.484754274003186e-05,
+     "accepted": true,
+     "onpolicy_error": 1.0927799232125264,
+     "br_error": 1.0927677121081647
+    },
+    "network": {
+     "gap": 3.484754274003186e-05,
+     "accepted": true,
+     "onpolicy_error": 1.0927799232125264,
+     "br_error": 1.0927677121081647
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6884,
+    "observation": 32,
+    "arm": "mixed",
+    "target_gap": 5.097592448469937e-09,
+    "teacher": {
+     "gap": 0.06249864870015229,
+     "accepted": false,
+     "onpolicy_error": 1.0452157807200122,
+     "br_error": 1.0258016226336957
+    },
+    "network": {
+     "gap": 0.06249864870015229,
+     "accepted": false,
+     "onpolicy_error": 1.0452157807200122,
+     "br_error": 1.0258016226336957
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 5731,
+    "observation": 11,
+    "arm": "original",
+    "target_gap": 1.2567252602074922e-08,
+    "teacher": {
+     "gap": 1.5444727741732864,
+     "accepted": false,
+     "onpolicy_error": 1.7833024764634031,
+     "br_error": 1.2843803243491771
+    },
+    "network": {
+     "gap": 1.5444727741732864,
+     "accepted": false,
+     "onpolicy_error": 1.7833024764634031,
+     "br_error": 1.2843803243491771
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 5731,
+    "observation": 11,
+    "arm": "mixed",
+    "target_gap": 1.2567252602074922e-08,
+    "teacher": {
+     "gap": 0.5285424586294738,
+     "accepted": false,
+     "onpolicy_error": 0.4897171430448066,
+     "br_error": 0.2310336803353423
+    },
+    "network": {
+     "gap": 0.5285424586294738,
+     "accepted": false,
+     "onpolicy_error": 0.4897171430448066,
+     "br_error": 0.2310336803353423
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6886,
+    "observation": 35,
+    "arm": "original",
+    "target_gap": 7.080158241381622e-06,
+    "teacher": {
+     "gap": 0.01375461770297754,
+     "accepted": false,
+     "onpolicy_error": 0.62363116918563,
+     "br_error": 0.6208028701295448
+    },
+    "network": {
+     "gap": 0.0137546173943341,
+     "accepted": false,
+     "onpolicy_error": 0.6236311680888681,
+     "br_error": 0.6208028693367101
+    },
+    "range_drift": 3.151583428879805e-05
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6886,
+    "observation": 35,
+    "arm": "mixed",
+    "target_gap": 7.080158241381622e-06,
+    "teacher": {
+     "gap": 0.03600510128301781,
+     "accepted": false,
+     "onpolicy_error": 0.6824307909998915,
+     "br_error": 0.6681044271638826
+    },
+    "network": {
+     "gap": 0.03845872280047903,
+     "accepted": false,
+     "onpolicy_error": 0.6908951884723277,
+     "br_error": 0.6744072204371868
+    },
+    "range_drift": 0.03728725032231868
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 8180,
+    "observation": 44,
+    "arm": "original",
+    "target_gap": 2.2929206467823595e-08,
+    "teacher": {
+     "gap": 1.3383530070831524,
+     "accepted": false,
+     "onpolicy_error": 0.4950968421911382,
+     "br_error": 0.8466084786506975
+    },
+    "network": {
+     "gap": 3.2641688758828487,
+     "accepted": false,
+     "onpolicy_error": 0.5876397489223154,
+     "br_error": 1.6167145628016162
+    },
+    "range_drift": 0.24070295973361464
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 8180,
+    "observation": 44,
+    "arm": "mixed",
+    "target_gap": 2.2929206467823595e-08,
+    "teacher": {
+     "gap": 0.28780867008871874,
+     "accepted": false,
+     "onpolicy_error": 0.10239015760182475,
+     "br_error": 0.14583322796554768
+    },
+    "network": {
+     "gap": 0.3216133557873622,
+     "accepted": false,
+     "onpolicy_error": 0.10654208622767446,
+     "br_error": 0.17401671834940755
+    },
+    "range_drift": 0.0521938217077399
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7349,
+    "observation": 62,
+    "arm": "original",
+    "target_gap": 1.0542686928865473e-08,
+    "teacher": {
+     "gap": 0.4045241041989145,
+     "accepted": false,
+     "onpolicy_error": 0.3692924106059475,
+     "br_error": 0.25726972477552373
+    },
+    "network": {
+     "gap": 0.4045241041989145,
+     "accepted": false,
+     "onpolicy_error": 0.3692924106059475,
+     "br_error": 0.25726972477552373
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7349,
+    "observation": 62,
+    "arm": "mixed",
+    "target_gap": 1.0542686928865473e-08,
+    "teacher": {
+     "gap": 0.4832406235958797,
+     "accepted": false,
+     "onpolicy_error": 0.4382775420770694,
+     "br_error": 0.2919233397895597
+    },
+    "network": {
+     "gap": 0.4832406235958797,
+     "accepted": false,
+     "onpolicy_error": 0.4382775420770694,
+     "br_error": 0.2919233397895597
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7192,
+    "observation": 83,
+    "arm": "original",
+    "target_gap": 2.324291195374998e-08,
+    "teacher": {
+     "gap": 0.309215247786447,
+     "accepted": false,
+     "onpolicy_error": 0.17351824787543182,
+     "br_error": 0.10875179530171115
+    },
+    "network": {
+     "gap": 0.309215247786447,
+     "accepted": false,
+     "onpolicy_error": 0.17351824787543182,
+     "br_error": 0.10875179530171115
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7192,
+    "observation": 83,
+    "arm": "mixed",
+    "target_gap": 2.324291195374998e-08,
+    "teacher": {
+     "gap": 0.6457028841145587,
+     "accepted": false,
+     "onpolicy_error": 0.37413041918112194,
+     "br_error": 0.22711606240026583
+    },
+    "network": {
+     "gap": 0.6457028841145587,
+     "accepted": false,
+     "onpolicy_error": 0.37413041918112194,
+     "br_error": 0.22711606240026583
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6092,
+    "observation": 53,
+    "arm": "original",
+    "target_gap": 7.64638989290088e-09,
+    "teacher": {
+     "gap": 0.5441231416018829,
+     "accepted": false,
+     "onpolicy_error": 0.6782021316606834,
+     "br_error": 0.4047481024171491
+    },
+    "network": {
+     "gap": 0.5601991910469698,
+     "accepted": false,
+     "onpolicy_error": 0.6872960856532637,
+     "br_error": 0.40796331230616634
+    },
+    "range_drift": 0.06710461006896623
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6092,
+    "observation": 53,
+    "arm": "mixed",
+    "target_gap": 7.64638989290088e-09,
+    "teacher": {
+     "gap": 0.2743507360106044,
+     "accepted": false,
+     "onpolicy_error": 0.5817374715908947,
+     "br_error": 0.3031013415194852
+    },
+    "network": {
+     "gap": 0.2804420415911606,
+     "accepted": false,
+     "onpolicy_error": 0.5841666209227392,
+     "br_error": 0.3043196026355966
+    },
+    "range_drift": 0.03815356556030962
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 5949,
+    "observation": 62,
+    "arm": "original",
+    "target_gap": 1.0172812790555329e-08,
+    "teacher": {
+     "gap": 0.16182547593569205,
+     "accepted": false,
+     "onpolicy_error": 0.5080658037619642,
+     "br_error": 0.46428765449390724
+    },
+    "network": {
+     "gap": 0.16182547593569205,
+     "accepted": false,
+     "onpolicy_error": 0.5080658037619642,
+     "br_error": 0.46428765449390724
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 5949,
+    "observation": 62,
+    "arm": "mixed",
+    "target_gap": 1.0172812790555329e-08,
+    "teacher": {
+     "gap": 0.29190835510036484,
+     "accepted": false,
+     "onpolicy_error": 0.8121468123912847,
+     "br_error": 0.7122484252996442
+    },
+    "network": {
+     "gap": 0.29190835510036484,
+     "accepted": false,
+     "onpolicy_error": 0.8121468123912847,
+     "br_error": 0.7122484252996442
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6649,
+    "observation": 26,
+    "arm": "original",
+    "target_gap": 5.09759308732249e-09,
+    "teacher": {
+     "gap": 1.7580662762698348e-05,
+     "accepted": true,
+     "onpolicy_error": 1.2774512549977715,
+     "br_error": 1.2774299172001888
+    },
+    "network": {
+     "gap": 1.7580662762698348e-05,
+     "accepted": true,
+     "onpolicy_error": 1.2774512549977715,
+     "br_error": 1.2774299172001888
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6649,
+    "observation": 26,
+    "arm": "mixed",
+    "target_gap": 5.09759308732249e-09,
+    "teacher": {
+     "gap": 0.015044880879967472,
+     "accepted": false,
+     "onpolicy_error": 1.326824132535489,
+     "br_error": 1.2103172650801721
+    },
+    "network": {
+     "gap": 0.015044880879967472,
+     "accepted": false,
+     "onpolicy_error": 1.326824132535489,
+     "br_error": 1.2103172650801721
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6812,
+    "observation": 44,
+    "arm": "original",
+    "target_gap": 2.242952003945407e-08,
+    "teacher": {
+     "gap": 1.5959720052002457,
+     "accepted": false,
+     "onpolicy_error": 0.5137887201097295,
+     "br_error": 0.8963214145744051
+    },
+    "network": {
+     "gap": 3.34597472748241,
+     "accepted": false,
+     "onpolicy_error": 0.6012290365125154,
+     "br_error": 1.6154024120846995
+    },
+    "range_drift": 0.23523501076416403
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6812,
+    "observation": 44,
+    "arm": "mixed",
+    "target_gap": 2.242952003945407e-08,
+    "teacher": {
+     "gap": 0.3054814245446949,
+     "accepted": false,
+     "onpolicy_error": 0.10417274925641391,
+     "br_error": 0.12922269446456258
+    },
+    "network": {
+     "gap": 0.3351496282741797,
+     "accepted": false,
+     "onpolicy_error": 0.09822546823486128,
+     "br_error": 0.15349434989036106
+    },
+    "range_drift": 0.0624553874874481
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7703,
+    "observation": 83,
+    "arm": "original",
+    "target_gap": 6.166274197596886e-09,
+    "teacher": {
+     "gap": 0.1855212136900966,
+     "accepted": false,
+     "onpolicy_error": 1.0045772162642672,
+     "br_error": 0.9668120321768156
+    },
+    "network": {
+     "gap": 0.1855212136900966,
+     "accepted": false,
+     "onpolicy_error": 1.0045772162642672,
+     "br_error": 0.9668120321768156
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7703,
+    "observation": 83,
+    "arm": "mixed",
+    "target_gap": 6.166274197596886e-09,
+    "teacher": {
+     "gap": 0.16773146893066213,
+     "accepted": false,
+     "onpolicy_error": 0.8475524522800001,
+     "br_error": 0.796213021389026
+    },
+    "network": {
+     "gap": 0.16773146893066213,
+     "accepted": false,
+     "onpolicy_error": 0.8475524522800001,
+     "br_error": 0.796213021389026
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6699,
+    "observation": 50,
+    "arm": "original",
+    "target_gap": 2.6302996190917168e-06,
+    "teacher": {
+     "gap": 1.6857739303170771,
+     "accepted": false,
+     "onpolicy_error": 0.8852320727279266,
+     "br_error": 1.327139535135845
+    },
+    "network": {
+     "gap": 1.6857743514962216,
+     "accepted": false,
+     "onpolicy_error": 0.8852320593861235,
+     "br_error": 1.3271397300257142
+    },
+    "range_drift": 0.002559552908157775
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 6699,
+    "observation": 50,
+    "arm": "mixed",
+    "target_gap": 2.6302996190917168e-06,
+    "teacher": {
+     "gap": 0.9902146210706146,
+     "accepted": false,
+     "onpolicy_error": 0.49761214291418737,
+     "br_error": 0.689303479535877
+    },
+    "network": {
+     "gap": 0.7889990102380787,
+     "accepted": false,
+     "onpolicy_error": 0.4578001787732478,
+     "br_error": 0.5161636470080118
+    },
+    "range_drift": 0.052986407385716
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7982,
+    "observation": 95,
+    "arm": "original",
+    "target_gap": 5.097593180902749e-09,
+    "teacher": {
+     "gap": 2.4431132915059273e-05,
+     "accepted": true,
+     "onpolicy_error": 3.202539158184692e-05,
+     "br_error": 2.0762130023221914e-05
+    },
+    "network": {
+     "gap": 2.4431132915059273e-05,
+     "accepted": true,
+     "onpolicy_error": 3.202539158184692e-05,
+     "br_error": 2.0762130023221914e-05
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "leduc",
+    "cut": "d5",
+    "k": 7982,
+    "observation": 95,
+    "arm": "mixed",
+    "target_gap": 5.097593180902749e-09,
+    "teacher": {
+     "gap": 0.044459653578098335,
+     "accepted": false,
+     "onpolicy_error": 0.17164041040085873,
+     "br_error": 0.03779070120842931
+    },
+    "network": {
+     "gap": 0.044459653578098335,
+     "accepted": false,
+     "onpolicy_error": 0.17164041040085873,
+     "br_error": 0.03779070120842931
+    },
+    "range_drift": 0.0
+   }
+  ],
+  "ld6": [
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2393,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148659805e-06,
+    "teacher": {
+     "gap": 0.3881797007581969,
+     "accepted": false,
+     "onpolicy_error": 0.14422964845627453,
+     "br_error": 0.2274332060033921
+    },
+    "network": {
+     "gap": 0.38827610385818784,
+     "accepted": false,
+     "onpolicy_error": 0.14425139720542454,
+     "br_error": 0.22748108260251318
+    },
+    "range_drift": 0.2945262484997885
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2393,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148659805e-06,
+    "teacher": {
+     "gap": 0.08000760972368944,
+     "accepted": false,
+     "onpolicy_error": 0.055617077906789186,
+     "br_error": 0.0437067387735958
+    },
+    "network": {
+     "gap": 0.08028473519724585,
+     "accepted": false,
+     "onpolicy_error": 0.05604956872863495,
+     "br_error": 0.043850166710755124
+    },
+    "range_drift": 0.2097221746217147
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2480,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.858971514771314e-06,
+    "teacher": {
+     "gap": 0.3604311856689181,
+     "accepted": false,
+     "onpolicy_error": 0.14587446377488544,
+     "br_error": 0.21355326367707994
+    },
+    "network": {
+     "gap": 0.3602381159534477,
+     "accepted": false,
+     "onpolicy_error": 0.14559852481742067,
+     "br_error": 0.21345672137667349
+    },
+    "range_drift": 0.32458349811421866
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2480,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.858971514771314e-06,
+    "teacher": {
+     "gap": 0.08365526789908762,
+     "accepted": false,
+     "onpolicy_error": 0.020458149272167835,
+     "br_error": 0.05142104754390909
+    },
+    "network": {
+     "gap": 0.08464830788047228,
+     "accepted": false,
+     "onpolicy_error": 0.02137145970387591,
+     "br_error": 0.05240893564187154
+    },
+    "range_drift": 0.20012825083654748
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2019,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148611224e-06,
+    "teacher": {
+     "gap": 0.44462035897869084,
+     "accepted": false,
+     "onpolicy_error": 0.1443804809741294,
+     "br_error": 0.2557326229792291
+    },
+    "network": {
+     "gap": 0.4445821328228499,
+     "accepted": false,
+     "onpolicy_error": 0.1443419695736791,
+     "br_error": 0.25572183388622466
+    },
+    "range_drift": 0.2360883667751903
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2019,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148611224e-06,
+    "teacher": {
+     "gap": 0.16658273107245447,
+     "accepted": false,
+     "onpolicy_error": 0.11548633950980042,
+     "br_error": 0.09041093122443906
+    },
+    "network": {
+     "gap": 0.1649671733255007,
+     "accepted": false,
+     "onpolicy_error": 0.11376524329349247,
+     "br_error": 0.08975459403699108
+    },
+    "range_drift": 0.21028180116356232
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2222,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148630286e-06,
+    "teacher": {
+     "gap": 0.44462044453403493,
+     "accepted": false,
+     "onpolicy_error": 0.1443804806333524,
+     "br_error": 0.2557326661401682
+    },
+    "network": {
+     "gap": 0.4445822180600669,
+     "accepted": false,
+     "onpolicy_error": 0.14434196894802792,
+     "br_error": 0.2557218769534459
+    },
+    "range_drift": 0.236088297872028
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2222,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148630286e-06,
+    "teacher": {
+     "gap": 0.16658290350024335,
+     "accepted": false,
+     "onpolicy_error": 0.11548644779590671,
+     "br_error": 0.09041101662251332
+    },
+    "network": {
+     "gap": 0.16496734341550254,
+     "accepted": false,
+     "onpolicy_error": 0.11376534816258703,
+     "br_error": 0.08975467959924577
+    },
+    "range_drift": 0.21028181506118723
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1873,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715149294974e-06,
+    "teacher": {
+     "gap": 0.3931031689604295,
+     "accepted": false,
+     "onpolicy_error": 0.14440756937542787,
+     "br_error": 0.229898292058891
+    },
+    "network": {
+     "gap": 0.3931695928105592,
+     "accepted": false,
+     "onpolicy_error": 0.14441102895590133,
+     "br_error": 0.22993073405512035
+    },
+    "range_drift": 0.2788521948520617
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1873,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715149294974e-06,
+    "teacher": {
+     "gap": 0.10068186349286344,
+     "accepted": false,
+     "onpolicy_error": 0.06729521427912136,
+     "br_error": 0.05640062203318047
+    },
+    "network": {
+     "gap": 0.1006194463387898,
+     "accepted": false,
+     "onpolicy_error": 0.0677473421912918,
+     "br_error": 0.056393768567509
+    },
+    "range_drift": 0.21104927984336913
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2214,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715149043566e-06,
+    "teacher": {
+     "gap": 0.3909027510739945,
+     "accepted": false,
+     "onpolicy_error": 0.14429411973527706,
+     "br_error": 0.22879590225421997
+    },
+    "network": {
+     "gap": 0.39099088966995227,
+     "accepted": false,
+     "onpolicy_error": 0.14431078999799152,
+     "br_error": 0.2288395709887238
+    },
+    "range_drift": 0.2901898512671678
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2214,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715149043566e-06,
+    "teacher": {
+     "gap": 0.08377358727208677,
+     "accepted": false,
+     "onpolicy_error": 0.05914048714247994,
+     "br_error": 0.04607290811768824
+    },
+    "network": {
+     "gap": 0.08405297713804963,
+     "accepted": false,
+     "onpolicy_error": 0.05957956637757897,
+     "br_error": 0.0462340331820205
+    },
+    "range_drift": 0.21040009817807545
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2674,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148553384e-06,
+    "teacher": {
+     "gap": 0.39301033694728266,
+     "accepted": false,
+     "onpolicy_error": 0.14432558851826124,
+     "br_error": 0.22985060227231038
+    },
+    "network": {
+     "gap": 0.39309243412345246,
+     "accepted": false,
+     "onpolicy_error": 0.14433963265434382,
+     "br_error": 0.22989121541242655
+    },
+    "range_drift": 0.2873717432538662
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2674,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148553384e-06,
+    "teacher": {
+     "gap": 0.08644823659228774,
+     "accepted": false,
+     "onpolicy_error": 0.061666697186523574,
+     "br_error": 0.04774326241047685
+    },
+    "network": {
+     "gap": 0.08646535233325157,
+     "accepted": false,
+     "onpolicy_error": 0.061904898138206155,
+     "br_error": 0.04780505810948262
+    },
+    "range_drift": 0.21063512613270388
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2372,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715149890087e-06,
+    "teacher": {
+     "gap": 0.3938577636555155,
+     "accepted": false,
+     "onpolicy_error": 0.14433600465876864,
+     "br_error": 0.23027469186402383
+    },
+    "network": {
+     "gap": 0.39393705205761936,
+     "accepted": false,
+     "onpolicy_error": 0.14434915718526478,
+     "br_error": 0.23031390019495834
+    },
+    "range_drift": 0.28639299612776054
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2372,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715149890087e-06,
+    "teacher": {
+     "gap": 0.08754247548388408,
+     "accepted": false,
+     "onpolicy_error": 0.06272447642653127,
+     "br_error": 0.04842957924126193
+    },
+    "network": {
+     "gap": 0.08740143510444909,
+     "accepted": false,
+     "onpolicy_error": 0.06279462063083485,
+     "br_error": 0.04841564183065216
+    },
+    "range_drift": 0.21062457804367146
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2308,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148986396e-06,
+    "teacher": {
+     "gap": 0.3949977502355705,
+     "accepted": false,
+     "onpolicy_error": 0.14434851877593163,
+     "br_error": 0.23084521034691474
+    },
+    "network": {
+     "gap": 0.3950730699749022,
+     "accepted": false,
+     "onpolicy_error": 0.14436057393872756,
+     "br_error": 0.23088243452127558
+    },
+    "range_drift": 0.2850704966774623
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2308,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148986396e-06,
+    "teacher": {
+     "gap": 0.08900673862012728,
+     "accepted": false,
+     "onpolicy_error": 0.06412682728890028,
+     "br_error": 0.04934726538492249
+    },
+    "network": {
+     "gap": 0.08885430198135502,
+     "accepted": false,
+     "onpolicy_error": 0.06417562771213393,
+     "br_error": 0.049332359420490746
+    },
+    "range_drift": 0.21062721244023958
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1968,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148695813e-06,
+    "teacher": {
+     "gap": 0.39393969953584224,
+     "accepted": false,
+     "onpolicy_error": 0.14433695904290553,
+     "br_error": 0.23031569681307615
+    },
+    "network": {
+     "gap": 0.3940187013679458,
+     "accepted": false,
+     "onpolicy_error": 0.1443500302414024,
+     "br_error": 0.23035476184240325
+    },
+    "range_drift": 0.2862975699923083
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1968,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148695813e-06,
+    "teacher": {
+     "gap": 0.08764801714181251,
+     "accepted": false,
+     "onpolicy_error": 0.06282598394583291,
+     "br_error": 0.04849575159419948
+    },
+    "network": {
+     "gap": 0.08749386083600304,
+     "accepted": false,
+     "onpolicy_error": 0.06288219480906126,
+     "br_error": 0.04847558713194893
+    },
+    "range_drift": 0.21062428989970822
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1924,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.858971514842545e-06,
+    "teacher": {
+     "gap": 0.39375570872792065,
+     "accepted": false,
+     "onpolicy_error": 0.14433480348800232,
+     "br_error": 0.23022361846123843
+    },
+    "network": {
+     "gap": 0.3938353543130281,
+     "accepted": false,
+     "onpolicy_error": 0.14434805792449187,
+     "br_error": 0.23026300541045738
+    },
+    "range_drift": 0.2865117227676576
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1924,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.858971514842545e-06,
+    "teacher": {
+     "gap": 0.08741095423783375,
+     "accepted": false,
+     "onpolicy_error": 0.06259788912472085,
+     "br_error": 0.048347112319173734
+    },
+    "network": {
+     "gap": 0.0872888223526817,
+     "accepted": false,
+     "onpolicy_error": 0.06268798129242795,
+     "br_error": 0.04834221887761655
+    },
+    "range_drift": 0.21062544923706564
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2142,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148577685e-06,
+    "teacher": {
+     "gap": 0.39417228305326646,
+     "accepted": false,
+     "onpolicy_error": 0.14433962033269962,
+     "br_error": 0.2304320942417515
+    },
+    "network": {
+     "gap": 0.3942504724415417,
+     "accepted": false,
+     "onpolicy_error": 0.14435246264230972,
+     "br_error": 0.23047075302606276
+    },
+    "range_drift": 0.2860261319553879
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2142,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148577685e-06,
+    "teacher": {
+     "gap": 0.0879473572974107,
+     "accepted": false,
+     "onpolicy_error": 0.06311352011966188,
+     "br_error": 0.04868340846850402
+    },
+    "network": {
+     "gap": 0.08779358486625481,
+     "accepted": false,
+     "onpolicy_error": 0.0631681640516105,
+     "br_error": 0.048664382710601195
+    },
+    "range_drift": 0.21062685787951668
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2207,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715149043566e-06,
+    "teacher": {
+     "gap": 0.3909027510739945,
+     "accepted": false,
+     "onpolicy_error": 0.14429411973527706,
+     "br_error": 0.22879590225421997
+    },
+    "network": {
+     "gap": 0.39099088966995227,
+     "accepted": false,
+     "onpolicy_error": 0.14431078999799152,
+     "br_error": 0.2288395709887238
+    },
+    "range_drift": 0.2901898512671678
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2207,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715149043566e-06,
+    "teacher": {
+     "gap": 0.08377358727208677,
+     "accepted": false,
+     "onpolicy_error": 0.05914048714247994,
+     "br_error": 0.04607290811768824
+    },
+    "network": {
+     "gap": 0.08405297713804963,
+     "accepted": false,
+     "onpolicy_error": 0.05957956637757897,
+     "br_error": 0.0462340331820205
+    },
+    "range_drift": 0.21040009817807545
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2436,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.858971514925361e-06,
+    "teacher": {
+     "gap": 0.3989270207213188,
+     "accepted": false,
+     "onpolicy_error": 0.14443410439243423,
+     "br_error": 0.2328138541072835
+    },
+    "network": {
+     "gap": 0.3989742983966484,
+     "accepted": false,
+     "onpolicy_error": 0.1444340072645229,
+     "br_error": 0.23283583670503685
+    },
+    "range_drift": 0.2630797286243809
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2436,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.858971514925361e-06,
+    "teacher": {
+     "gap": 0.13509548812884212,
+     "accepted": false,
+     "onpolicy_error": 0.08305216408254278,
+     "br_error": 0.07663210205333965
+    },
+    "network": {
+     "gap": 0.13569426071148172,
+     "accepted": false,
+     "onpolicy_error": 0.08420688170609349,
+     "br_error": 0.07690069420845799
+    },
+    "range_drift": 0.21489016745570783
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2164,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.8589715148630286e-06,
+    "teacher": {
+     "gap": 0.3604311562385147,
+     "accepted": false,
+     "onpolicy_error": 0.14587447260342454,
+     "br_error": 0.2135532489599162
+    },
+    "network": {
+     "gap": 0.36023808926111084,
+     "accepted": false,
+     "onpolicy_error": 0.14559853392877564,
+     "br_error": 0.21345670802861913
+    },
+    "range_drift": 0.32457049586067205
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2164,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.8589715148630286e-06,
+    "teacher": {
+     "gap": 0.08365545667315771,
+     "accepted": false,
+     "onpolicy_error": 0.020458375704600573,
+     "br_error": 0.051421261477285436
+    },
+    "network": {
+     "gap": 0.08464862808049337,
+     "accepted": false,
+     "onpolicy_error": 0.021371686455334896,
+     "br_error": 0.05240921721971667
+    },
+    "range_drift": 0.20012825309281138
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2538,
+    "observation": 2,
+    "arm": "original",
+    "target_gap": 2.992731312356137e-06,
+    "teacher": {
+     "gap": 0.3202572823779697,
+     "accepted": false,
+     "onpolicy_error": 0.058959441752803626,
+     "br_error": 0.21511797847543926
+    },
+    "network": {
+     "gap": 0.32021997947435166,
+     "accepted": false,
+     "onpolicy_error": 0.058933626466872585,
+     "br_error": 0.21509848532348919
+    },
+    "range_drift": 0.3698753360259328
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2538,
+    "observation": 2,
+    "arm": "mixed",
+    "target_gap": 2.992731312356137e-06,
+    "teacher": {
+     "gap": 0.21428607226176474,
+     "accepted": false,
+     "onpolicy_error": 0.22044277814628555,
+     "br_error": 0.16285825935960074
+    },
+    "network": {
+     "gap": 0.22873049378924856,
+     "accepted": false,
+     "onpolicy_error": 0.22984888888650926,
+     "br_error": 0.16538239159484208
+    },
+    "range_drift": 0.2728706600673355
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1858,
+    "observation": 92,
+    "arm": "original",
+    "target_gap": 0.0,
+    "teacher": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1858,
+    "observation": 92,
+    "arm": "mixed",
+    "target_gap": 0.0,
+    "teacher": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2289,
+    "observation": 50,
+    "arm": "original",
+    "target_gap": 4.761513060392051e-06,
+    "teacher": {
+     "gap": 0.0003662577938619864,
+     "accepted": true,
+     "onpolicy_error": 2.2375149499709313e-05,
+     "br_error": 0.00020285738744486395
+    },
+    "network": {
+     "gap": 0.00036643583716437084,
+     "accepted": true,
+     "onpolicy_error": 2.262639868888065e-05,
+     "br_error": 0.0002033002725398044
+    },
+    "range_drift": 0.24112712181879606
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2289,
+    "observation": 50,
+    "arm": "mixed",
+    "target_gap": 4.761513060392051e-06,
+    "teacher": {
+     "gap": 0.008919973880511835,
+     "accepted": true,
+     "onpolicy_error": 0.02395297488330425,
+     "br_error": 0.01905571314464713
+    },
+    "network": {
+     "gap": 0.009045032491623715,
+     "accepted": true,
+     "onpolicy_error": 0.023659661473426758,
+     "br_error": 0.019094346014084246
+    },
+    "range_drift": 0.16522595930526152
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1887,
+    "observation": 92,
+    "arm": "original",
+    "target_gap": 8.285377405977556e-17,
+    "teacher": {
+     "gap": 8.285377405977556e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 8.285377405977556e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1887,
+    "observation": 92,
+    "arm": "mixed",
+    "target_gap": 8.285377405977556e-17,
+    "teacher": {
+     "gap": 8.285377405977556e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 8.285377405977556e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2382,
+    "observation": 74,
+    "arm": "original",
+    "target_gap": 3.7036622259862016e-06,
+    "teacher": {
+     "gap": 6.125296978141847e-06,
+     "accepted": true,
+     "onpolicy_error": 7.170357129301455e-06,
+     "br_error": 4.429688512869641e-06
+    },
+    "network": {
+     "gap": 6.478311145732322e-06,
+     "accepted": true,
+     "onpolicy_error": 7.11594568051331e-06,
+     "br_error": 4.260544179237695e-06
+    },
+    "range_drift": 0.14312069298241842
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2382,
+    "observation": 74,
+    "arm": "mixed",
+    "target_gap": 3.7036622259862016e-06,
+    "teacher": {
+     "gap": 0.01370366534677869,
+     "accepted": false,
+     "onpolicy_error": 0.03754627028559495,
+     "br_error": 0.010031651051202295
+    },
+    "network": {
+     "gap": 0.013995618217052455,
+     "accepted": false,
+     "onpolicy_error": 0.04017237156427547,
+     "br_error": 0.010266609697977843
+    },
+    "range_drift": 0.16712785525126578
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2375,
+    "observation": 74,
+    "arm": "original",
+    "target_gap": 3.7036622259129904e-06,
+    "teacher": {
+     "gap": 5.9738156826278795e-06,
+     "accepted": true,
+     "onpolicy_error": 7.008718023961944e-06,
+     "br_error": 4.348575334468807e-06
+    },
+    "network": {
+     "gap": 6.330106562768735e-06,
+     "accepted": true,
+     "onpolicy_error": 6.9557358561856304e-06,
+     "br_error": 4.178310887344161e-06
+    },
+    "range_drift": 0.14570034259355474
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2375,
+    "observation": 74,
+    "arm": "mixed",
+    "target_gap": 3.7036622259129904e-06,
+    "teacher": {
+     "gap": 0.022606325899630332,
+     "accepted": false,
+     "onpolicy_error": 0.0437821352499771,
+     "br_error": 0.016337274505210626
+    },
+    "network": {
+     "gap": 0.02391425158859144,
+     "accepted": false,
+     "onpolicy_error": 0.046971765642249384,
+     "br_error": 0.01724829714556204
+    },
+    "range_drift": 0.1886706771190369
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2225,
+    "observation": 74,
+    "arm": "original",
+    "target_gap": 3.7036622260205704e-06,
+    "teacher": {
+     "gap": 7.214201441304914e-06,
+     "accepted": true,
+     "onpolicy_error": 7.847852883576903e-06,
+     "br_error": 4.629831631404573e-06
+    },
+    "network": {
+     "gap": 7.639426680958661e-06,
+     "accepted": true,
+     "onpolicy_error": 7.779474920326447e-06,
+     "br_error": 4.424788491964986e-06
+    },
+    "range_drift": 0.13868118814244884
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2225,
+    "observation": 74,
+    "arm": "mixed",
+    "target_gap": 3.7036622260205704e-06,
+    "teacher": {
+     "gap": 0.015532949684978106,
+     "accepted": false,
+     "onpolicy_error": 0.04016736132150825,
+     "br_error": 0.011172417993650033
+    },
+    "network": {
+     "gap": 0.015880965066169008,
+     "accepted": false,
+     "onpolicy_error": 0.04270715654394058,
+     "br_error": 0.011449910827728357
+    },
+    "range_drift": 0.18521557185822052
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2015,
+    "observation": 74,
+    "arm": "original",
+    "target_gap": 3.70366222597058e-06,
+    "teacher": {
+     "gap": 7.94409754948934e-06,
+     "accepted": true,
+     "onpolicy_error": 8.291101233052581e-06,
+     "br_error": 4.7533452459981584e-06
+    },
+    "network": {
+     "gap": 8.424104750006337e-06,
+     "accepted": true,
+     "onpolicy_error": 8.214194114141449e-06,
+     "br_error": 4.519986673930341e-06
+    },
+    "range_drift": 0.13567497810751186
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2015,
+    "observation": 74,
+    "arm": "mixed",
+    "target_gap": 3.70366222597058e-06,
+    "teacher": {
+     "gap": 0.016675388466712064,
+     "accepted": false,
+     "onpolicy_error": 0.041909069941578996,
+     "br_error": 0.011881305059435784
+    },
+    "network": {
+     "gap": 0.017063428239343027,
+     "accepted": false,
+     "onpolicy_error": 0.044297239507309495,
+     "br_error": 0.012179154426698605
+    },
+    "range_drift": 0.19435685242406936
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2438,
+    "observation": 50,
+    "arm": "original",
+    "target_gap": 4.761513060331282e-06,
+    "teacher": {
+     "gap": 0.0019819171053298518,
+     "accepted": true,
+     "onpolicy_error": 1.981079121307165e-05,
+     "br_error": 0.0010070769644886974
+    },
+    "network": {
+     "gap": 0.0019910784204874013,
+     "accepted": true,
+     "onpolicy_error": 2.0150538302278937e-05,
+     "br_error": 0.0010121462708486129
+    },
+    "range_drift": 0.24532921989412035
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2438,
+    "observation": 50,
+    "arm": "mixed",
+    "target_gap": 4.761513060331282e-06,
+    "teacher": {
+     "gap": 0.01004338826913574,
+     "accepted": false,
+     "onpolicy_error": 0.031392082815976115,
+     "br_error": 0.02471805751110509
+    },
+    "network": {
+     "gap": 0.010426673561258927,
+     "accepted": false,
+     "onpolicy_error": 0.03094320595740695,
+     "br_error": 0.024761884109141402
+    },
+    "range_drift": 0.16962076104177173
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1984,
+    "observation": 50,
+    "arm": "original",
+    "target_gap": 4.7615130603735276e-06,
+    "teacher": {
+     "gap": 0.00025415936173892387,
+     "accepted": true,
+     "onpolicy_error": 2.188095881231848e-05,
+     "br_error": 0.00014611456138675463
+    },
+    "network": {
+     "gap": 0.00025437857763857194,
+     "accepted": true,
+     "onpolicy_error": 2.214642167846596e-05,
+     "br_error": 0.00014659978101672078
+    },
+    "range_drift": 0.2426975693954115
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 1984,
+    "observation": 50,
+    "arm": "mixed",
+    "target_gap": 4.7615130603735276e-06,
+    "teacher": {
+     "gap": 0.009287102719770478,
+     "accepted": true,
+     "onpolicy_error": 0.025765399803768078,
+     "br_error": 0.02049598081941952
+    },
+    "network": {
+     "gap": 0.009460277040985173,
+     "accepted": true,
+     "onpolicy_error": 0.0254329020780404,
+     "br_error": 0.020528392369356108
+    },
+    "range_drift": 0.16666004270446252
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2405,
+    "observation": 86,
+    "arm": "original",
+    "target_gap": 3.539995359938423e-09,
+    "teacher": {
+     "gap": 2.7401627643983965e-06,
+     "accepted": true,
+     "onpolicy_error": 2.64301764297629e-06,
+     "br_error": 1.37346750641217e-06
+    },
+    "network": {
+     "gap": 2.7402713633183233e-06,
+     "accepted": true,
+     "onpolicy_error": 2.6430277936482596e-06,
+     "br_error": 1.3735275215901825e-06
+    },
+    "range_drift": 0.17095974932979127
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2405,
+    "observation": 86,
+    "arm": "mixed",
+    "target_gap": 3.539995359938423e-09,
+    "teacher": {
+     "gap": 0.031029324658355926,
+     "accepted": false,
+     "onpolicy_error": 0.029910275192649508,
+     "br_error": 0.015548603650873525
+    },
+    "network": {
+     "gap": 0.031112088383810164,
+     "accepted": false,
+     "onpolicy_error": 0.02989028788518851,
+     "br_error": 0.015594341499150871
+    },
+    "range_drift": 0.03510569316215655
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2529,
+    "observation": 92,
+    "arm": "original",
+    "target_gap": -3.8983874529118485e-17,
+    "teacher": {
+     "gap": -3.8983874529118485e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -3.8983874529118485e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2529,
+    "observation": 92,
+    "arm": "mixed",
+    "target_gap": -3.8983874529118485e-17,
+    "teacher": {
+     "gap": -3.8983874529118485e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -3.8983874529118485e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2284,
+    "observation": 86,
+    "arm": "original",
+    "target_gap": 3.539995384889027e-09,
+    "teacher": {
+     "gap": 2.586969678090263e-06,
+     "accepted": true,
+     "onpolicy_error": 2.4936607752000053e-06,
+     "br_error": 1.296567281520537e-06
+    },
+    "network": {
+     "gap": 2.587113256863888e-06,
+     "accepted": true,
+     "onpolicy_error": 2.493664126477594e-06,
+     "br_error": 1.2966466276890614e-06
+    },
+    "range_drift": 0.1732283080511412
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2284,
+    "observation": 86,
+    "arm": "mixed",
+    "target_gap": 3.539995384889027e-09,
+    "teacher": {
+     "gap": 0.030666741293754202,
+     "accepted": false,
+     "onpolicy_error": 0.02953436770346181,
+     "br_error": 0.015367535205278421
+    },
+    "network": {
+     "gap": 0.03074834037246639,
+     "accepted": false,
+     "onpolicy_error": 0.029515865420401983,
+     "br_error": 0.015412629432987759
+    },
+    "range_drift": 0.03474340299859567
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2362,
+    "observation": 74,
+    "arm": "original",
+    "target_gap": 3.703662226014052e-06,
+    "teacher": {
+     "gap": 1.4031906239739918e-05,
+     "accepted": true,
+     "onpolicy_error": 1.1974991463571788e-05,
+     "br_error": 5.984890139060227e-06
+    },
+    "network": {
+     "gap": 1.3802546310387962e-05,
+     "accepted": true,
+     "onpolicy_error": 1.211477398421583e-05,
+     "br_error": 6.155495285126155e-06
+    },
+    "range_drift": 0.16660475123841917
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2362,
+    "observation": 74,
+    "arm": "mixed",
+    "target_gap": 3.703662226014052e-06,
+    "teacher": {
+     "gap": 0.1862354197599891,
+     "accepted": false,
+     "onpolicy_error": 0.1762520895784366,
+     "br_error": 0.133741562776074
+    },
+    "network": {
+     "gap": 0.19738016068893743,
+     "accepted": false,
+     "onpolicy_error": 0.18253831024031228,
+     "br_error": 0.14010464576389697
+    },
+    "range_drift": 0.21363459743306704
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2270,
+    "observation": 86,
+    "arm": "original",
+    "target_gap": 3.5399952850163577e-09,
+    "teacher": {
+     "gap": 2.5367718114061094e-06,
+     "accepted": true,
+     "onpolicy_error": 2.4447899489808225e-06,
+     "br_error": 1.2713651800870067e-06
+    },
+    "network": {
+     "gap": 2.5370665466180344e-06,
+     "accepted": true,
+     "onpolicy_error": 2.4447950715914915e-06,
+     "br_error": 1.2715280600742822e-06
+    },
+    "range_drift": 0.1749397050332694
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2270,
+    "observation": 86,
+    "arm": "mixed",
+    "target_gap": 3.5399952850163577e-09,
+    "teacher": {
+     "gap": 0.030543558879443277,
+     "accepted": false,
+     "onpolicy_error": 0.02940819406717263,
+     "br_error": 0.015305965231446136
+    },
+    "network": {
+     "gap": 0.030624786572573517,
+     "accepted": false,
+     "onpolicy_error": 0.02939032092259573,
+     "br_error": 0.015350854219754953
+    },
+    "range_drift": 0.034619509070609095
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2003,
+    "observation": 92,
+    "arm": "original",
+    "target_gap": 1.3419432383899401e-16,
+    "teacher": {
+     "gap": 1.3419432383899401e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 1.3419432383899401e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2003,
+    "observation": 92,
+    "arm": "mixed",
+    "target_gap": 1.3419432383899401e-16,
+    "teacher": {
+     "gap": 1.3419432383899401e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 1.3419432383899401e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2490,
+    "observation": 74,
+    "arm": "original",
+    "target_gap": 3.7036622259581093e-06,
+    "teacher": {
+     "gap": 6.431445116219562e-06,
+     "accepted": true,
+     "onpolicy_error": 7.366869833686531e-06,
+     "br_error": 4.490750935428935e-06
+    },
+    "network": {
+     "gap": 6.802597055812342e-06,
+     "accepted": true,
+     "onpolicy_error": 7.308976425358244e-06,
+     "br_error": 4.312618377234206e-06
+    },
+    "range_drift": 0.14213225879427138
+   },
+   {
+    "game": "ld6",
+    "cut": "d2",
+    "k": 2490,
+    "observation": 74,
+    "arm": "mixed",
+    "target_gap": 3.7036622259581093e-06,
+    "teacher": {
+     "gap": 0.014170990184399195,
+     "accepted": false,
+     "onpolicy_error": 0.03817593585779585,
+     "br_error": 0.010318533096294522
+    },
+    "network": {
+     "gap": 0.014479093264647535,
+     "accepted": false,
+     "onpolicy_error": 0.0407646798775152,
+     "br_error": 0.01056560297280434
+    },
+    "range_drift": 0.1728825086863348
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4338,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045790007807e-06,
+    "teacher": {
+     "gap": 0.2243064849909823,
+     "accepted": false,
+     "onpolicy_error": 0.003274185284377792,
+     "br_error": 0.03579944168938676
+    },
+    "network": {
+     "gap": 0.2246947139292881,
+     "accepted": false,
+     "onpolicy_error": 0.0025969111045999866,
+     "br_error": 0.034548600706509475
+    },
+    "range_drift": 0.35664490900469903
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4338,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045790007807e-06,
+    "teacher": {
+     "gap": 0.020141255920102876,
+     "accepted": false,
+     "onpolicy_error": 0.05476873627334929,
+     "br_error": 0.01879329305406045
+    },
+    "network": {
+     "gap": 0.019437802747270104,
+     "accepted": false,
+     "onpolicy_error": 0.055328910072410246,
+     "br_error": 0.018022869187186166
+    },
+    "range_drift": 0.221307014232603
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4544,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045788762171e-06,
+    "teacher": {
+     "gap": 0.1883450887500535,
+     "accepted": false,
+     "onpolicy_error": 0.03349874770550503,
+     "br_error": 0.06469656407668009
+    },
+    "network": {
+     "gap": 0.18189337763833466,
+     "accepted": false,
+     "onpolicy_error": 0.013323695960103752,
+     "br_error": 0.0394513872594083
+    },
+    "range_drift": 0.41607472113398375
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4544,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045788762171e-06,
+    "teacher": {
+     "gap": 0.07713825045256885,
+     "accepted": false,
+     "onpolicy_error": 0.2024149767579632,
+     "br_error": 0.1853583348628915
+    },
+    "network": {
+     "gap": 0.07205637942294765,
+     "accepted": false,
+     "onpolicy_error": 0.2046102201957878,
+     "br_error": 0.18309880761944133
+    },
+    "range_drift": 0.24757613417735122
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3648,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.83180457887086e-06,
+    "teacher": {
+     "gap": 0.1712842962705185,
+     "accepted": false,
+     "onpolicy_error": 0.026802987176302077,
+     "br_error": 0.05467576807952621
+    },
+    "network": {
+     "gap": 0.1657555049086265,
+     "accepted": false,
+     "onpolicy_error": 0.010856266576646057,
+     "br_error": 0.03442650515722555
+    },
+    "range_drift": 0.40280091436946214
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3648,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.83180457887086e-06,
+    "teacher": {
+     "gap": 0.07724959147707436,
+     "accepted": false,
+     "onpolicy_error": 0.1962893050899014,
+     "br_error": 0.17988155840695233
+    },
+    "network": {
+     "gap": 0.07302095637733762,
+     "accepted": false,
+     "onpolicy_error": 0.1978768631725895,
+     "br_error": 0.1777692817576694
+    },
+    "range_drift": 0.24921432845792646
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4027,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045789881894e-06,
+    "teacher": {
+     "gap": 0.18240126300282536,
+     "accepted": false,
+     "onpolicy_error": 0.031127390310321735,
+     "br_error": 0.06119193298112649
+    },
+    "network": {
+     "gap": 0.17624791390759725,
+     "accepted": false,
+     "onpolicy_error": 0.012436677265829255,
+     "br_error": 0.03766597942448909
+    },
+    "range_drift": 0.4116430473222834
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4027,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045789881894e-06,
+    "teacher": {
+     "gap": 0.07723316640713158,
+     "accepted": false,
+     "onpolicy_error": 0.20041761430725863,
+     "br_error": 0.1836128188253702
+    },
+    "network": {
+     "gap": 0.07238630275777234,
+     "accepted": false,
+     "onpolicy_error": 0.20234524772035395,
+     "br_error": 0.1813164428698177
+    },
+    "range_drift": 0.24812233732991237
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3374,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045791259504e-06,
+    "teacher": {
+     "gap": 0.1967519686551263,
+     "accepted": false,
+     "onpolicy_error": 0.0027933515346943846,
+     "br_error": 0.031324307609628156
+    },
+    "network": {
+     "gap": 0.19679266047299276,
+     "accepted": false,
+     "onpolicy_error": 0.002068468609762729,
+     "br_error": 0.030102614333830838
+    },
+    "range_drift": 0.33833602543707886
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3374,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045791259504e-06,
+    "teacher": {
+     "gap": 0.044513226311451444,
+     "accepted": false,
+     "onpolicy_error": 0.10205389938895976,
+     "br_error": 0.08273989914923106
+    },
+    "network": {
+     "gap": 0.05186918334670419,
+     "accepted": false,
+     "onpolicy_error": 0.10262627032819817,
+     "br_error": 0.08454921785300547
+    },
+    "range_drift": 0.3255991699250221
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4014,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045789881894e-06,
+    "teacher": {
+     "gap": 0.18240126300282536,
+     "accepted": false,
+     "onpolicy_error": 0.031127390310321735,
+     "br_error": 0.06119193298112649
+    },
+    "network": {
+     "gap": 0.17624791390759725,
+     "accepted": false,
+     "onpolicy_error": 0.012436677265829255,
+     "br_error": 0.03766597942448909
+    },
+    "range_drift": 0.4116430473222834
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4014,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045789881894e-06,
+    "teacher": {
+     "gap": 0.07723316640713158,
+     "accepted": false,
+     "onpolicy_error": 0.20041761430725863,
+     "br_error": 0.1836128188253702
+    },
+    "network": {
+     "gap": 0.07238630275777234,
+     "accepted": false,
+     "onpolicy_error": 0.20234524772035395,
+     "br_error": 0.1813164428698177
+    },
+    "range_drift": 0.24812233732991237
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4824,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045788711974e-06,
+    "teacher": {
+     "gap": 0.21611806571631273,
+     "accepted": false,
+     "onpolicy_error": 0.0027922445075365793,
+     "br_error": 0.03405804522149242
+    },
+    "network": {
+     "gap": 0.21642310835441142,
+     "accepted": false,
+     "onpolicy_error": 0.0022609593799317517,
+     "br_error": 0.033036853179885264
+    },
+    "range_drift": 0.34953306960848946
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4824,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045788711974e-06,
+    "teacher": {
+     "gap": 0.01859036065879172,
+     "accepted": false,
+     "onpolicy_error": 0.05353680048474216,
+     "br_error": 0.017657859606712765
+    },
+    "network": {
+     "gap": 0.018004742084472433,
+     "accepted": false,
+     "onpolicy_error": 0.054071130134494334,
+     "br_error": 0.017006302541768097
+    },
+    "range_drift": 0.22024855392067436
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4298,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045788358596e-06,
+    "teacher": {
+     "gap": 0.18679878818905143,
+     "accepted": false,
+     "onpolicy_error": 0.001711944072003502,
+     "br_error": 0.02853233769056513
+    },
+    "network": {
+     "gap": 0.1869423469021391,
+     "accepted": false,
+     "onpolicy_error": 0.0014703494454066709,
+     "br_error": 0.028058494316220144
+    },
+    "range_drift": 0.3297245541478541
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4298,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045788358596e-06,
+    "teacher": {
+     "gap": 0.01544837191335005,
+     "accepted": false,
+     "onpolicy_error": 0.05367425370819259,
+     "br_error": 0.015131486047691258
+    },
+    "network": {
+     "gap": 0.015074741513458792,
+     "accepted": false,
+     "onpolicy_error": 0.053996786735544235,
+     "br_error": 0.014521054294356541
+    },
+    "range_drift": 0.2119856419697686
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4170,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045788083234e-06,
+    "teacher": {
+     "gap": 0.18789636358443493,
+     "accepted": false,
+     "onpolicy_error": 0.03826072135494994,
+     "br_error": 0.06963060410535005
+    },
+    "network": {
+     "gap": 0.18030710957539578,
+     "accepted": false,
+     "onpolicy_error": 0.015197003377695409,
+     "br_error": 0.04097966108017983
+    },
+    "range_drift": 0.42802226450694847
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4170,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045788083234e-06,
+    "teacher": {
+     "gap": 0.0933357891918568,
+     "accepted": false,
+     "onpolicy_error": 0.22295754869992646,
+     "br_error": 0.2026573335093118
+    },
+    "network": {
+     "gap": 0.09369699201901584,
+     "accepted": false,
+     "onpolicy_error": 0.22432124779423074,
+     "br_error": 0.20188530516824132
+    },
+    "range_drift": 0.2395794939622326
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3557,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045789230248e-06,
+    "teacher": {
+     "gap": 0.18700398945019228,
+     "accepted": false,
+     "onpolicy_error": 0.03294717013520508,
+     "br_error": 0.06388719403131404
+    },
+    "network": {
+     "gap": 0.1806199422614328,
+     "accepted": false,
+     "onpolicy_error": 0.013121583355410252,
+     "br_error": 0.03904395859621605
+    },
+    "range_drift": 0.41509357324583235
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3557,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045789230248e-06,
+    "teacher": {
+     "gap": 0.07715990310716896,
+     "accepted": false,
+     "onpolicy_error": 0.20197581949755442,
+     "br_error": 0.1849752717324471
+    },
+    "network": {
+     "gap": 0.07212767384427991,
+     "accepted": false,
+     "onpolicy_error": 0.20411171441457426,
+     "br_error": 0.1827071872679426
+    },
+    "range_drift": 0.24769520292274166
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3478,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045787749482e-06,
+    "teacher": {
+     "gap": 0.2036466008723188,
+     "accepted": false,
+     "onpolicy_error": 0.040081434771002095,
+     "br_error": 0.07416648795187748
+    },
+    "network": {
+     "gap": 0.19628173353654785,
+     "accepted": false,
+     "onpolicy_error": 0.015780414667867684,
+     "br_error": 0.04416150847413897
+    },
+    "range_drift": 0.4274629411237653
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3478,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045787749482e-06,
+    "teacher": {
+     "gap": 0.07686383691038243,
+     "accepted": false,
+     "onpolicy_error": 0.20743774018971547,
+     "br_error": 0.18971172343351905
+    },
+    "network": {
+     "gap": 0.07114349000636443,
+     "accepted": false,
+     "onpolicy_error": 0.21028282112283517,
+     "br_error": 0.1874866540409396
+    },
+    "range_drift": 0.2463691363030038
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3885,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045788439066e-06,
+    "teacher": {
+     "gap": 0.18069396281775885,
+     "accepted": false,
+     "onpolicy_error": 0.030458908422329383,
+     "br_error": 0.06019841316722095
+    },
+    "network": {
+     "gap": 0.1746342460467488,
+     "accepted": false,
+     "onpolicy_error": 0.012190730399813766,
+     "br_error": 0.03716637316822039
+    },
+    "range_drift": 0.4103501183304383
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3885,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045788439066e-06,
+    "teacher": {
+     "gap": 0.0772591151900063,
+     "accepted": false,
+     "onpolicy_error": 0.199833715870578,
+     "br_error": 0.183100941126052
+    },
+    "network": {
+     "gap": 0.07248344278006051,
+     "accepted": false,
+     "onpolicy_error": 0.20168383056232222,
+     "br_error": 0.1807943625693861
+    },
+    "range_drift": 0.2482848066697472
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4000,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045789701293e-06,
+    "teacher": {
+     "gap": 0.21471306837894485,
+     "accepted": false,
+     "onpolicy_error": 0.0026334421896309886,
+     "br_error": 0.0336401050664162
+    },
+    "network": {
+     "gap": 0.21510352498047614,
+     "accepted": false,
+     "onpolicy_error": 0.002180560350955108,
+     "br_error": 0.032789383190979446
+    },
+    "range_drift": 0.35230087777430447
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4000,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045789701293e-06,
+    "teacher": {
+     "gap": 0.01800250389732012,
+     "accepted": false,
+     "onpolicy_error": 0.053204041026614156,
+     "br_error": 0.01718873579705645
+    },
+    "network": {
+     "gap": 0.017430521265763613,
+     "accepted": false,
+     "onpolicy_error": 0.053773076844831985,
+     "br_error": 0.016569197622081415
+    },
+    "range_drift": 0.22212968046280138
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4431,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045789389465e-06,
+    "teacher": {
+     "gap": 0.13370060884613913,
+     "accepted": false,
+     "onpolicy_error": 0.0011420584183478538,
+     "br_error": 0.02019991554069695
+    },
+    "network": {
+     "gap": 0.13371457635265474,
+     "accepted": false,
+     "onpolicy_error": 0.0011731177869200146,
+     "br_error": 0.02023766123952247
+    },
+    "range_drift": 0.28154187439451606
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4431,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045789389465e-06,
+    "teacher": {
+     "gap": 0.08554600582967702,
+     "accepted": false,
+     "onpolicy_error": 0.11672111345614096,
+     "br_error": 0.10330319129686925
+    },
+    "network": {
+     "gap": 0.08659874305831299,
+     "accepted": false,
+     "onpolicy_error": 0.11875901050685114,
+     "br_error": 0.10544083050549992
+    },
+    "range_drift": 0.26663591547740906
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3925,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.831804579010741e-06,
+    "teacher": {
+     "gap": 0.18031944197642666,
+     "accepted": false,
+     "onpolicy_error": 0.030313157362942204,
+     "br_error": 0.059981404106430845
+    },
+    "network": {
+     "gap": 0.17428024061192565,
+     "accepted": false,
+     "onpolicy_error": 0.012137376777935688,
+     "br_error": 0.037057347171758584
+    },
+    "range_drift": 0.41006619961076046
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3925,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.831804579010741e-06,
+    "teacher": {
+     "gap": 0.07726470875274427,
+     "accepted": false,
+     "onpolicy_error": 0.1997056028706694,
+     "br_error": 0.18298853256572736
+    },
+    "network": {
+     "gap": 0.07250461540021218,
+     "accepted": false,
+     "onpolicy_error": 0.201538783070685,
+     "br_error": 0.18067973395055242
+    },
+    "range_drift": 0.24832065912857376
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4659,
+    "observation": 4,
+    "arm": "original",
+    "target_gap": 1.8318045788814213e-06,
+    "teacher": {
+     "gap": 0.2035277875439105,
+     "accepted": false,
+     "onpolicy_error": 0.0021676053927524243,
+     "br_error": 0.03149532753663462
+    },
+    "network": {
+     "gap": 0.2037542566146586,
+     "accepted": false,
+     "onpolicy_error": 0.0018204705066029157,
+     "br_error": 0.03079950705353522
+    },
+    "range_drift": 0.3403077323703865
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4659,
+    "observation": 4,
+    "arm": "mixed",
+    "target_gap": 1.8318045788814213e-06,
+    "teacher": {
+     "gap": 0.01625734089086515,
+     "accepted": false,
+     "onpolicy_error": 0.05165262713294313,
+     "br_error": 0.015919737313656025
+    },
+    "network": {
+     "gap": 0.01583505169069674,
+     "accepted": false,
+     "onpolicy_error": 0.05216921540035358,
+     "br_error": 0.015443477689588588
+    },
+    "range_drift": 0.2190821645271327
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3331,
+    "observation": 70,
+    "arm": "original",
+    "target_gap": -5.221831575547404e-17,
+    "teacher": {
+     "gap": -5.221831575547404e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -5.221831575547404e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3331,
+    "observation": 70,
+    "arm": "mixed",
+    "target_gap": -5.221831575547404e-17,
+    "teacher": {
+     "gap": -5.221831575547404e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -5.221831575547404e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4106,
+    "observation": 40,
+    "arm": "original",
+    "target_gap": 3.5399954474767207e-09,
+    "teacher": {
+     "gap": 0.0005588779356975813,
+     "accepted": true,
+     "onpolicy_error": 0.00026469375865865677,
+     "br_error": 8.401345528998214e-05
+    },
+    "network": {
+     "gap": 0.000558857409695578,
+     "accepted": true,
+     "onpolicy_error": 0.00026468491784858463,
+     "br_error": 8.39940096037463e-05
+    },
+    "range_drift": 0.11988239511750684
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4106,
+    "observation": 40,
+    "arm": "mixed",
+    "target_gap": 3.5399954474767207e-09,
+    "teacher": {
+     "gap": 0.0067754769483678754,
+     "accepted": true,
+     "onpolicy_error": 0.03252565120544236,
+     "br_error": 0.0039444046595913706
+    },
+    "network": {
+     "gap": 0.006771781124126277,
+     "accepted": true,
+     "onpolicy_error": 0.03250561212659978,
+     "br_error": 0.003940903352415259
+    },
+    "range_drift": 0.06663886935497135
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3381,
+    "observation": 64,
+    "arm": "original",
+    "target_gap": 3.5399951840619207e-09,
+    "teacher": {
+     "gap": 3.5499557431567337e-06,
+     "accepted": true,
+     "onpolicy_error": 3.581674066170461e-06,
+     "br_error": 2.4115249850195245e-06
+    },
+    "network": {
+     "gap": 3.549953560668488e-06,
+     "accepted": true,
+     "onpolicy_error": 3.5816716937705654e-06,
+     "br_error": 2.4115229174353255e-06
+    },
+    "range_drift": 0.06795279444562198
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3381,
+    "observation": 64,
+    "arm": "mixed",
+    "target_gap": 3.5399951840619207e-09,
+    "teacher": {
+     "gap": 0.03310152912305824,
+     "accepted": false,
+     "onpolicy_error": 0.07124658790452351,
+     "br_error": 0.02899402009654047
+    },
+    "network": {
+     "gap": 0.03312179825248692,
+     "accepted": false,
+     "onpolicy_error": 0.07127037779441767,
+     "br_error": 0.029013222429683495
+    },
+    "range_drift": 0.15431983548526126
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4253,
+    "observation": 64,
+    "arm": "original",
+    "target_gap": 3.5399954303330323e-09,
+    "teacher": {
+     "gap": 5.7277190938776015e-06,
+     "accepted": true,
+     "onpolicy_error": 5.647302534952275e-06,
+     "br_error": 4.145415163485973e-06
+    },
+    "network": {
+     "gap": 5.727707947240698e-06,
+     "accepted": true,
+     "onpolicy_error": 5.647289461271249e-06,
+     "br_error": 4.1454046036948355e-06
+    },
+    "range_drift": 0.09216679547921622
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4253,
+    "observation": 64,
+    "arm": "mixed",
+    "target_gap": 3.5399954303330323e-09,
+    "teacher": {
+     "gap": 0.018759738092028567,
+     "accepted": false,
+     "onpolicy_error": 0.06018715530656749,
+     "br_error": 0.015507030306024659
+    },
+    "network": {
+     "gap": 0.018787189545757817,
+     "accepted": false,
+     "onpolicy_error": 0.06022310507085922,
+     "br_error": 0.01553303694639969
+    },
+    "range_drift": 0.07114440933714626
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4242,
+    "observation": 76,
+    "arm": "original",
+    "target_gap": 3.5399951258164983e-09,
+    "teacher": {
+     "gap": 7.768425927509809e-07,
+     "accepted": true,
+     "onpolicy_error": 7.731209903634396e-07,
+     "br_error": 3.0752547213503636e-07
+    },
+    "network": {
+     "gap": 7.768426026068145e-07,
+     "accepted": true,
+     "onpolicy_error": 7.73121006264741e-07,
+     "br_error": 3.0752548146090977e-07
+    },
+    "range_drift": 0.08649304300428746
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4242,
+    "observation": 76,
+    "arm": "mixed",
+    "target_gap": 3.5399951258164983e-09,
+    "teacher": {
+     "gap": 0.031180462225415678,
+     "accepted": false,
+     "onpolicy_error": 0.03163438460668574,
+     "br_error": 0.009220553522056332
+    },
+    "network": {
+     "gap": 0.03100637480668448,
+     "accepted": false,
+     "onpolicy_error": 0.03146849323996724,
+     "br_error": 0.009055628599047984
+    },
+    "range_drift": 0.06572524956222321
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3991,
+    "observation": 46,
+    "arm": "original",
+    "target_gap": 0.0,
+    "teacher": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3991,
+    "observation": 46,
+    "arm": "mixed",
+    "target_gap": 0.0,
+    "teacher": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3588,
+    "observation": 46,
+    "arm": "original",
+    "target_gap": 2.8212851001293017e-17,
+    "teacher": {
+     "gap": 2.8212851001293017e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 2.8212851001293017e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3588,
+    "observation": 46,
+    "arm": "mixed",
+    "target_gap": 2.8212851001293017e-17,
+    "teacher": {
+     "gap": 2.8212851001293017e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 2.8212851001293017e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4356,
+    "observation": 46,
+    "arm": "original",
+    "target_gap": 0.0,
+    "teacher": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4356,
+    "observation": 46,
+    "arm": "mixed",
+    "target_gap": 0.0,
+    "teacher": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 0.0,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3532,
+    "observation": 28,
+    "arm": "original",
+    "target_gap": 4.390794087236141e-09,
+    "teacher": {
+     "gap": 0.0007395638738209138,
+     "accepted": true,
+     "onpolicy_error": 0.00033227664441007847,
+     "br_error": 0.00013759435765580541
+    },
+    "network": {
+     "gap": 0.0008359749217675695,
+     "accepted": true,
+     "onpolicy_error": 0.00034376960254724176,
+     "br_error": 0.00021090297777260665
+    },
+    "range_drift": 0.2602902028122581
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3532,
+    "observation": 28,
+    "arm": "mixed",
+    "target_gap": 4.390794087236141e-09,
+    "teacher": {
+     "gap": 0.02130694800360202,
+     "accepted": false,
+     "onpolicy_error": 0.03905219415877048,
+     "br_error": 0.009291659437784663
+    },
+    "network": {
+     "gap": 0.021435554338071632,
+     "accepted": false,
+     "onpolicy_error": 0.03915018488124712,
+     "br_error": 0.009480700123099093
+    },
+    "range_drift": 0.18433440201320955
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4300,
+    "observation": 28,
+    "arm": "original",
+    "target_gap": 4.390794232756624e-09,
+    "teacher": {
+     "gap": 8.04339549358758e-05,
+     "accepted": true,
+     "onpolicy_error": 4.935435360239783e-05,
+     "br_error": 2.6397326292301024e-05
+    },
+    "network": {
+     "gap": 0.00013016600187467189,
+     "accepted": true,
+     "onpolicy_error": 5.523483352649659e-05,
+     "br_error": 6.484797783571488e-05
+    },
+    "range_drift": 0.2557337476020962
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4300,
+    "observation": 28,
+    "arm": "mixed",
+    "target_gap": 4.390794232756624e-09,
+    "teacher": {
+     "gap": 0.017456578899203636,
+     "accepted": false,
+     "onpolicy_error": 0.03917288186043146,
+     "br_error": 0.006299280366386812
+    },
+    "network": {
+     "gap": 0.017569961931032333,
+     "accepted": false,
+     "onpolicy_error": 0.039252839642551364,
+     "br_error": 0.0064373355278106404
+    },
+    "range_drift": 0.17538168940164806
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4548,
+    "observation": 46,
+    "arm": "original",
+    "target_gap": -1.308953758691684e-16,
+    "teacher": {
+     "gap": -1.308953758691684e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -1.308953758691684e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4548,
+    "observation": 46,
+    "arm": "mixed",
+    "target_gap": -1.308953758691684e-16,
+    "teacher": {
+     "gap": -1.308953758691684e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -1.308953758691684e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4096,
+    "observation": 64,
+    "arm": "original",
+    "target_gap": 3.5399953274837264e-09,
+    "teacher": {
+     "gap": 4.194689591077627e-06,
+     "accepted": true,
+     "onpolicy_error": 4.088922797131012e-06,
+     "br_error": 2.8033024975306276e-06
+    },
+    "network": {
+     "gap": 4.194678686563779e-06,
+     "accepted": true,
+     "onpolicy_error": 4.088909243184687e-06,
+     "br_error": 2.803292167000545e-06
+    },
+    "range_drift": 0.1293104859863154
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4096,
+    "observation": 64,
+    "arm": "mixed",
+    "target_gap": 3.5399953274837264e-09,
+    "teacher": {
+     "gap": 0.012422642554608766,
+     "accepted": false,
+     "onpolicy_error": 0.05502289185386071,
+     "br_error": 0.009612230324632693
+    },
+    "network": {
+     "gap": 0.012370951539829625,
+     "accepted": false,
+     "onpolicy_error": 0.054883308074227255,
+     "br_error": 0.00956325988957879
+    },
+    "range_drift": 0.0721479165451784
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4230,
+    "observation": 82,
+    "arm": "original",
+    "target_gap": -1.0015066004426955e-16,
+    "teacher": {
+     "gap": -1.0015066004426955e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -1.0015066004426955e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4230,
+    "observation": 82,
+    "arm": "mixed",
+    "target_gap": -1.0015066004426955e-16,
+    "teacher": {
+     "gap": -1.0015066004426955e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": -1.0015066004426955e-16,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4071,
+    "observation": 64,
+    "arm": "original",
+    "target_gap": 3.539995312067476e-09,
+    "teacher": {
+     "gap": 4.109294630686689e-06,
+     "accepted": true,
+     "onpolicy_error": 4.004762415485816e-06,
+     "br_error": 2.7470159618205237e-06
+    },
+    "network": {
+     "gap": 4.109284400008688e-06,
+     "accepted": true,
+     "onpolicy_error": 4.004749760446101e-06,
+     "br_error": 2.7470062695735187e-06
+    },
+    "range_drift": 0.1283442189553404
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4071,
+    "observation": 64,
+    "arm": "mixed",
+    "target_gap": 3.539995312067476e-09,
+    "teacher": {
+     "gap": 0.012306088649432327,
+     "accepted": false,
+     "onpolicy_error": 0.05503538938393599,
+     "br_error": 0.009472992318286157
+    },
+    "network": {
+     "gap": 0.012257472640571688,
+     "accepted": false,
+     "onpolicy_error": 0.0549036036915058,
+     "br_error": 0.009426935046734015
+    },
+    "range_drift": 0.071446566979242
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3564,
+    "observation": 70,
+    "arm": "original",
+    "target_gap": 4.638250420269953e-17,
+    "teacher": {
+     "gap": 4.638250420269953e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 4.638250420269953e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 3564,
+    "observation": 70,
+    "arm": "mixed",
+    "target_gap": 4.638250420269953e-17,
+    "teacher": {
+     "gap": 4.638250420269953e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "network": {
+     "gap": 4.638250420269953e-17,
+     "accepted": true,
+     "onpolicy_error": 0.0,
+     "br_error": 0.0
+    },
+    "range_drift": 0.0
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4437,
+    "observation": 64,
+    "arm": "original",
+    "target_gap": 3.539995209540377e-09,
+    "teacher": {
+     "gap": 8.678302164453284e-07,
+     "accepted": true,
+     "onpolicy_error": 9.0686662423559e-07,
+     "br_error": 4.6797781327878596e-07
+    },
+    "network": {
+     "gap": 8.678301681659884e-07,
+     "accepted": true,
+     "onpolicy_error": 9.068665589187905e-07,
+     "br_error": 4.679777675851783e-07
+    },
+    "range_drift": 0.1296625042831797
+   },
+   {
+    "game": "ld6",
+    "cut": "d4",
+    "k": 4437,
+    "observation": 64,
+    "arm": "mixed",
+    "target_gap": 3.539995209540377e-09,
+    "teacher": {
+     "gap": 0.004890507248730379,
+     "accepted": true,
+     "onpolicy_error": 0.04339418723333112,
+     "br_error": 0.0025235887733128476
+    },
+    "network": {
+     "gap": 0.004888777839297811,
+     "accepted": true,
+     "onpolicy_error": 0.043384358084200485,
+     "br_error": 0.0025219503854293263
+    },
+    "range_drift": 0.03151559507025478
+   }
+  ]
+ },
+ "summary": {
+  "leduc original all": {
+   "n": 64,
+   "range_drift_mean": 0.11585433252985639,
+   "teacher": {
+    "gap_q50": 0.17995411500057437,
+    "gap_mean": 0.5852809278716679,
+    "accepted": 0.140625,
+    "onpolicy_error": 0.5135974070017861,
+    "br_error": 0.48516560360286365
+   },
+   "network": {
+    "gap_q50": 0.1807259868267918,
+    "gap_mean": 0.704807566936866,
+    "accepted": 0.140625,
+    "onpolicy_error": 0.5434389704929861,
+    "br_error": 0.5274382467595499
+   },
+   "teacher_lower_gap_share": 0.421875
+  },
+  "leduc mixed all": {
+   "n": 64,
+   "range_drift_mean": 0.09026861579899242,
+   "teacher": {
+    "gap_q50": 0.25408830103622726,
+    "gap_mean": 0.4228351286838108,
+    "accepted": 0.0,
+    "onpolicy_error": 0.38118621830737764,
+    "br_error": 0.35150833133725323
+   },
+   "network": {
+    "gap_q50": 0.2120663631680163,
+    "gap_mean": 0.3535599022148218,
+    "accepted": 0.0,
+    "onpolicy_error": 0.3852793547364328,
+    "br_error": 0.32895035424707186
+   },
+   "teacher_lower_gap_share": 0.296875
+  },
+  "ld6 original all": {
+   "n": 64,
+   "range_drift_mean": 0.22027019488598615,
+   "teacher": {
+    "gap_q50": 0.06784126297573449,
+    "gap_mean": 0.14531366290021558,
+    "accepted": 0.5,
+    "onpolicy_error": 0.0396729651697287,
+    "br_error": 0.06983887731313822
+   },
+   "network": {
+    "gap_q50": 0.06785282738657107,
+    "gap_mean": 0.14444337536353297,
+    "accepted": 0.5,
+    "onpolicy_error": 0.03685138282004291,
+    "br_error": 0.06628932457121392
+   },
+   "teacher_lower_gap_share": 0.5
+  },
+  "ld6 original obs 2": {
+   "n": 16,
+   "range_drift_mean": 0.28910715812081567,
+   "teacher": {
+    "gap_q50": 0.3934294388441751,
+    "gap_mean": 0.39100683515884127,
+    "accepted": 0.0,
+    "onpolicy_error": 0.13919689976561594,
+    "br_error": 0.23021055318182215
+   },
+   "network": {
+    "gap_q50": 0.39350247356179363,
+    "gap_mean": 0.391029337140976,
+    "accepted": 0.0,
+    "onpolicy_error": 0.13916453448394675,
+    "br_error": 0.23022240570725963
+   },
+   "teacher_lower_gap_share": 0.6875
+  },
+  "ld6 original obs 4": {
+   "n": 16,
+   "range_drift_mean": 0.38009661685644286,
+   "teacher": {
+    "gap_q50": 0.1874501765173136,
+    "gap_mean": 0.18999431512798884,
+    "accepted": 0.0,
+    "onpolicy_error": 0.019445796184263925,
+    "br_error": 0.049041861364717054
+   },
+   "network": {
+    "gap_q50": 0.18125665994988371,
+    "gap_mean": 0.1864808231250517,
+    "accepted": 0.0,
+    "onpolicy_error": 0.008190703926956894,
+    "br_error": 0.03482448836103805
+   },
+   "teacher_lower_gap_share": 0.4375
+  },
+  "ld6 original other states": {
+   "n": 32,
+   "range_drift_mean": 0.105938502283343,
+   "teacher": {
+    "gap_q50": 3.1450592537775653e-06,
+    "gap_mean": 0.0001267506570160786,
+    "accepted": 1.0,
+    "onpolicy_error": 2.4582364517464982e-05,
+    "br_error": 5.154735300684141e-05
+   },
+   "network": {
+    "gap_q50": 3.1451124619934057e-06,
+    "gap_mean": 0.00013167059405205794,
+    "accepted": 1.0,
+    "onpolicy_error": 2.5146434634008217e-05,
+    "br_error": 5.5202108279004596e-05
+   },
+   "teacher_lower_gap_share": 0.4375
+  },
+  "ld6 mixed all": {
+   "n": 64,
+   "range_drift_mean": 0.15538604146456392,
+   "teacher": {
+    "gap_q50": 0.03060515008659874,
+    "gap_mean": 0.05001483969961191,
+    "accepted": 0.234375,
+    "onpolicy_error": 0.0700900281929826,
+    "br_error": 0.05237387609599922
+   },
+   "network": {
+    "gap_q50": 0.030686563472519954,
+    "gap_mean": 0.049943144047915444,
+    "accepted": 0.234375,
+    "onpolicy_error": 0.07090726662549855,
+    "br_error": 0.05228897766579467
+   },
+   "teacher_lower_gap_share": 0.421875
+  },
+  "ld6 mixed obs 2": {
+   "n": 16,
+   "range_drift_mean": 0.21336975700820573,
+   "teacher": {
+    "gap_q50": 0.08759524631284829,
+    "gap_mean": 0.10775614666685203,
+    "accepted": 0.0,
+    "onpolicy_error": 0.07460205719214658,
+    "br_error": 0.06290338592136116
+   },
+   "network": {
+    "gap_q50": 0.08744764797022606,
+    "gap_mean": 0.10862273128055183,
+    "accepted": 0.0,
+    "onpolicy_error": 0.07530618990732826,
+    "br_error": 0.06314736012651391
+   },
+   "teacher_lower_gap_share": 0.5
+  },
+  "ld6 mixed obs 4": {
+   "n": 16,
+   "range_drift_mean": 0.24439203604980078,
+   "teacher": {
+    "gap_q50": 0.0771490767798689,
+    "gap_mean": 0.058077287082351464,
+    "accepted": 0.0,
+    "onpolicy_error": 0.14481633806636046,
+    "br_error": 0.12166459597205742
+   },
+   "network": {
+    "gap_q50": 0.07209202663361378,
+    "gap_mean": 0.0560035588170276,
+    "accepted": 0.0,
+    "onpolicy_error": 0.14624002348727605,
+    "br_error": 0.1205379479879559
+   },
+   "teacher_lower_gap_share": 0.1875
+  },
+  "ld6 mixed other states": {
+   "n": 32,
+   "range_drift_mean": 0.08189118640012458,
+   "teacher": {
+    "gap_q50": 0.011174738459284034,
+    "gap_mean": 0.017112962524622074,
+    "accepted": 0.46875,
+    "onpolicy_error": 0.030470858756711655,
+    "br_error": 0.012463761245289157
+   },
+   "network": {
+    "gap_q50": 0.011342073100915308,
+    "gap_mean": 0.01757314304704117,
+    "accepted": 0.46875,
+    "onpolicy_error": 0.03104142655369496,
+    "br_error": 0.012735301274354432
+   },
+   "teacher_lower_gap_share": 0.5
+  }
+ }
+}
