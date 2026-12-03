@@ -278,6 +278,65 @@ Their own `test_calibration_native_teacher` passes against their build (10 s).
    - Intended?
 5. **No issue found** in clock handling, resume, the lp3 → leduc mapping, or the PDCFR+ kernel.
 
+## 8. Engine extension: native Mia rules (`cpp-ext/include/negamix_ext/games/mia_turn.hpp`, same new pin as LP13)
+
+**What "Mia" is here.**
+- Two-seat, one-hand cash-game Mia exactly as the controller reduces it (`training/mia.py` on #105): a DAG of public turn states (previous claim c, throws n), 61 states from (−1, 3), linked by scalar continuation values.
+- Within a turn:
+  - the roller (seat 0) rolls privately (21 ranks, probability multiplicity / 36), then claims a higher rank or rerolls, at most n throws;
+  - the receiver (seat 1), seeing the throw index and the claim, challenges or accepts; the top claim (Mia) must be challenged;
+  - a challenge pays ±0.5, or ±1 for Mia, according to the current roll;
+  - an acceptance makes the receiver the next roller of turn (claim, throws used), so the roller gets minus that turn's value.
+- Units: cash (the controller converts 1 cash = 2 BB, `units_per_milli` 0.0005).
+
+**Native rules: `MiaTurn(previous, throws, continuation)`.**
+- Each turn is an extensive-form game for the pinned core (`GameRules`, perfect recall), with the continuation values as accept payoffs.
+- The whole game is the DAG of turns. As one tree it would have astronomically many histories, and the controller does not model it as one either.
+- **Perfect-recall chart difference (documented, by design).**
+  - The controller's reduced roller conditions on the current roll only (21 rows per throw). In a tree, the roller's information set at throw j holds all of this turn's rolls: 21^(j+1) rows, 9,723 at the opening turn.
+  - A reduced strategy with forgotten rolls is imperfect-recall, which the engine's perfect-recall check refuses.
+  - Earlier rolls are payoff-irrelevant, so values and best responses coincide. A reduced strategy maps to the tree by ignoring earlier rolls (`mia_parity.tree_policy`).
+  - Receiver rows (throw, claim) and all public states coincide with the controller's turn structure.
+- **Exact backward induction** (`mia_parity.native_equilibrium`):
+  - Each turn is solved by native PDCFR+ against the continuation of the solved values, in the DAG's backward order.
+  - The resulting profile is bracketed by the global best-response interval over the DAG, as in the controller's `best_response_interval`.
+  - The bracket is a certificate at any iteration count; the iteration count only sets its width.
+
+**Parity** (`training/test_mia_turn.py`, 17 s; `training/mia_parity.py`, `results/native-s0/mia-parity.json`):
+
+| Check | Reference | Result |
+| --- | --- | --- |
+| Layout: rows, public states, channels, action counts (reroll until the last throw, forced challenge of Mia) | closed-form counts | exact for (19, 1), (15, 2), (10, 3) and (−1, 3) (9,786 rows) |
+| Chance and payoffs | multiplicities / 36; a Mia-only turn has value P(Mia) − P(not Mia) | exact (1e-15) |
+| Counterfactual values | procedural = materialized = history brute force | ≤ 1e-13 |
+| Best responses | independent Bellman evaluation of the reduced turn (our own code), random strategies and continuations | ≤ 1e-13 |
+| Controller tables | `PROBABILITIES` and the challenge table | identical |
+| Per-state best-response interval and profile values, all 61 states | controller `best_sender`, `best_receiver`, `profile_values`, for its LP equilibrium and a 30%-uniform perturbation | ≤ 4e-14 |
+| START interval, equilibrium profile | controller: [0.2224503725673593, 0.22245037256735944] | native: [0.2224503725673592, 0.2224503725673598] |
+| Native backward induction, engine only, game-value bracket | controller LP value 0.2224503725673593 | contained at 64 rounds [0.21739, 0.23133], 256 [0.22198, 0.22327] and 1,024 [0.2224243, 0.2224892] |
+
+**Not available for Mia.**
+- **Search binding.** There is no native search binding for MiaTurn or for the turn DAG; see S8 ledger item 7.
+- **S0 driver.** The driver still refuses mia.
+- **Networks.** NNUE checkpoints for Mia use the controller's own Mia stack (`mia_nnue*`), not the NegamixNNUE chart format, so the S0 export path does not apply. An S0 adapter for Mia needs its own export and parity, listed in the ledger.
+- No Mia search, S0 or certification result is claimed.
+
+## Transport parity is not convergence
+
+- **Transport parity** is what is tested: optimizer state carried bitwise under tree expansion (`transfer`), and exported and resumed bitwise (`state` / `set_state`). See section 3 and the Phase B teacher audit.
+- **It does not imply convergence.** Carrying regrets, averages and clocks to a grown tree makes the continued run reproducible and equal to an uninterrupted one. It gives no guarantee that PDCFR+ still converges, or how fast, after the tree changed under it:
+  - newly exposed rows start fresh while carried rows keep a clock and discount history the new problem never had;
+  - the averaged strategy mixes iterates of different games.
+- **Exact checks remain the safeguard.** The only correctness statements are exact checks of the deployed result: best-response brackets, exploitability, exact local gaps. The tests say so: section 3's "grown search" test asserts an LP bracket, which holds for any profile, and treats the observed decrease as a sanity check, not a convergence result.
+
+## Exhaustive frontier checking is the correctness oracle
+
+- `selective_expansion.SelectiveSearch` checks every frontier state exactly at every step (section 5). It is kept as the correctness oracle for future selective search and is not to be replaced.
+- **Any future selective variant must be differentially tested against it.** Reductions, skipped or deferred checks, unbalanced schedules and re-search heuristics all count. On the same game, horizon and seed, a variant must:
+  - deploy only profiles whose frontier states the oracle certifies (certified or unreached at the same τ);
+  - report the oracle's verdict for every state it leaves uncertified.
+- Performance comparisons come second to this differential.
+
 ## Binding decisions (owner, posted on #105)
 
 - **No best-first growing tree.** Negamix targets deterministic depth-first negamax plus CFR, later with selective reductions and re-search. Balanced depth-limited search is the initial reference. S0 is therefore satisfied by the depth-limited recursive engine; "growing tree" in the controller's wording means nothing more than its gates.
@@ -310,8 +369,9 @@ S0 correctness certification needs none of the following for KP3, KP13, LP3 and 
 | 3 | **Depth versus iterations accounting** (S8b) | choosing `horizon` / `iterations` / `rounds_per_row` per game under a budget; the current values are fixed configuration | not started |
 | 4 | **Streaming exact acceptance and memory** (S8c) | any bounded-memory or `peak_bytes` claim beyond engine accounting plus parameters plus workspace | not started |
 | 5 | **Selective reductions and re-search** (S8d) | budgets below the balanced reference's cost; an interface without uncertified pruning exists (section 5) | interface only |
-| 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | LP13 rules done (section 7, new pin); Mia pending |
+| 6 | **LP13 and Mia native rules** | S0 for LP13 and Mia at all | done: LP13 (section 7) and Mia turn rules with exact DAG backward induction (section 8), both with the new pin |
 | 7 | **Search binding for extension games** (LP13, Mia): either an extension search module or registry-based dispatch in a new engine revision, plus an S0 driver that accepts the new pin | S0 for LP13 and Mia | not started |
+| 8 | **Mia network adapter:** export and parity for the controller's Mia NNUE stack (`mia_nnue*`), which does not use the NegamixNNUE chart format, and a DAG-aware search (turn states with scalar continuations) | S0 for Mia | not started |
 
 ## 7. Engine extension: native LP13 rules (`cpp-ext/`, new pin)
 

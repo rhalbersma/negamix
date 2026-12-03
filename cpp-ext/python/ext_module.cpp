@@ -4,6 +4,7 @@
 //   lp13       negamix::ext::games::LeducRanks<13>
 //   lp3-ranks  negamix::ext::games::LeducRanks<3> (parity control against the pinned games::Leduc)
 //   leduc      negamix::games::Leduc (the pinned rules, for the control)
+//   mia_turn(previous, throws, continuation)  negamix::ext::games::MiaTurn, one turn of reduced Mia
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -16,6 +17,7 @@
 #include <negamix/negamix.hpp>
 #include <negamix/search/diagnostics.hpp>
 #include <negamix_ext/games/leduc_ranks.hpp>
+#include <negamix_ext/games/mia_turn.hpp>
 
 namespace py = pybind11;
 using namespace negamix;
@@ -36,7 +38,8 @@ struct Engine {
 };
 
 using AnyEngine = std::variant<std::unique_ptr<Engine<ext::games::LeducRanks<13>>>,
-                               std::unique_ptr<Engine<ext::games::LeducRanks<3>>>, std::unique_ptr<Engine<games::Leduc>>>;
+                               std::unique_ptr<Engine<ext::games::LeducRanks<3>>>, std::unique_ptr<Engine<games::Leduc>>,
+                               std::unique_ptr<Engine<ext::games::MiaTurn>>>;
 
 AnyEngine make(const std::string& name, bool materialized) {
     if (name == "lp13") return std::make_unique<Engine<ext::games::LeducRanks<13>>>(ext::games::LeducRanks<13>(), materialized);
@@ -52,6 +55,7 @@ public:
             throw std::invalid_argument("topology must be 'procedural' or 'materialized'");
         engine_ = make(name, topology == "materialized");
     }
+    Game(AnyEngine engine, std::string name) : name_(std::move(name)), engine_(std::move(engine)) {}
     template <class F>
     decltype(auto) with(F&& f) {
         return std::visit([&](auto& e) -> decltype(auto) { return f(*e); }, engine_);
@@ -97,6 +101,7 @@ public:
             d["paths"] = paths;
             d["histories"] = g.histories();
             d["units"] = g.rules().units();
+            d["max_depth"] = g.max_depth();
             return d;
         });
     }
@@ -167,7 +172,7 @@ private:
 }  // namespace
 
 PYBIND11_MODULE(negamix_ext_cpp, m) {
-    m.doc() = "Negamix engine extension: LP13 rules on the pinned core (78c19ed)";
+    m.doc() = "Negamix engine extension: LP13 and Mia turn rules on the pinned core (78c19ed)";
     py::class_<Game>(m, "Game")
         .def(py::init<const std::string&, const std::string&>(), py::arg("name"), py::arg("topology") = "procedural")
         .def("info", &Game::info)
@@ -178,5 +183,17 @@ PYBIND11_MODULE(negamix_ext_cpp, m) {
              py::arg("schedule") = "pdcfr+")
         .def("best_responses", &Game::best_responses, py::arg("policy"))
         .def("exploit", &Game::exploit, py::arg("policy"));
-    m.attr("games") = py::make_tuple("lp13", "lp3-ranks", "leduc");
+    m.def(
+        "mia_turn",
+        [](int previous, int throws, const Array& continuation, const std::string& topology) {
+            if (continuation.ndim() != 2) throw std::invalid_argument("continuation must be (throws, claims)");
+            std::vector<double> c(continuation.data(), continuation.data() + continuation.size());
+            ext::games::MiaTurn rules(previous, throws, std::move(c));
+            if (continuation.shape(0) != throws || continuation.shape(1) != rules.claims())
+                throw std::invalid_argument("continuation must be (throws, claims)");
+            return Game(std::make_unique<Engine<ext::games::MiaTurn>>(std::move(rules), topology == "materialized"),
+                        "mia-turn");
+        },
+        py::arg("previous"), py::arg("throws"), py::arg("continuation"), py::arg("topology") = "materialized");
+    m.attr("games") = py::make_tuple("lp13", "lp3-ranks", "leduc", "mia_turn(previous, throws, continuation)");
 }

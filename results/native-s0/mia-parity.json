@@ -1,0 +1,46 @@
+{
+ "controller_revision": "69cadce81985f4ea0b9839a4ca03fedbe8911f79",
+ "core": "78c19ed08e9e5faee0ca6f3327a6c627feba3941",
+ "native_equilibrium": [
+  {
+   "iterations": 64,
+   "lower": 0.21739233074381034,
+   "upper": 0.23133199558392573,
+   "value": 0.21922240255598513
+  },
+  {
+   "iterations": 256,
+   "lower": 0.2219800891612816,
+   "upper": 0.22326545663625322,
+   "value": 0.2222956448087878
+  }
+ ],
+ "profiles": {
+  "equilibrium": {
+   "lower_max_abs": 3.219646771412954e-14,
+   "start_controller": [
+    0.2224503725673593,
+    0.22245037256735944
+   ],
+   "start_native": [
+    0.2224503725673592,
+    0.2224503725673598
+   ],
+   "upper_max_abs": 6.661338147750939e-16,
+   "value_max_abs": 3.3306690738754696e-16
+  },
+  "perturbed": {
+   "lower_max_abs": 3.730349362740526e-14,
+   "start_controller": [
+    -0.005808922264636682,
+    0.3619945684952942
+   ],
+   "start_native": [
+    -0.00580892226463613,
+    0.3619945684952938
+   ],
+   "upper_max_abs": 4.468647674116255e-15,
+   "value_max_abs": 5.551115123125783e-16
+  }
+ }
+}

@@ -9,6 +9,7 @@
 
 #include <negamix/negamix.hpp>
 #include <negamix_ext/games/leduc_ranks.hpp>
+#include <negamix_ext/games/mia_turn.hpp>
 
 using namespace negamix;
 
@@ -42,5 +43,14 @@ int main() {
     CHECK(std::abs(total - 1.) < 1e-14);
     std::printf("lp13: %zu rows, %d observations, %llu histories\n", lp13.rows(), lp13.observations(),
                 static_cast<unsigned long long>(lp13.histories()));
+    // Mia: the opening turn (no claim yet, three throws) as a perfect-recall extensive-form game
+    ImplicitGame<ext::games::MiaTurn> mia{ext::games::MiaTurn(-1, 3, std::vector<double>(3 * 21, 0.))};
+    CHECK(mia.rows() == 21 + 441 + 9261 + 3 * 21);
+    CHECK(mia.observations() == 3 + 3 * 21);
+    double roll = 0.;
+    for (int x = 0; x < ext::games::MiaTurn::ranks; ++x) roll += mia.rules().probability(x);
+    CHECK(std::abs(roll - 1.) < 1e-15);
+    CHECK(mia.rules().challenge(20, 20) == 1. && mia.rules().challenge(19, 20) == -1.);
+    CHECK(mia.rules().challenge(5, 5) == .5 && mia.rules().challenge(4, 5) == -.5);
     return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }
