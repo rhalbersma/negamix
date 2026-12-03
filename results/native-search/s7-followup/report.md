@@ -234,9 +234,9 @@ Cold is network-independent and equals the archived S6 cold profile bitwise at b
 | S7b shared NNUE, memorized (archived) | 3,000 | 0.0071 | 0.196 | – | – | 0.075 |
 
 **F3 findings.**
-- **Representation (parameter sharing).**
+- **Shared network against free logits at matched KL** (attained points; separated and qualified in F3c).
   - At the memorization KL (≈ 0.005–0.008), free logits have median gaps of 0.026–0.040, against 0.196 for the shared network at KL 0.007.
-  - At equal average imitation loss, the shared network places its error where the gap is 5–7× larger.
+  - At this accuracy level, the shared network's training result places its error where the gap is 5–7× larger. F3c shows the sign reverses at a coarser level, so this is not a fixed capacity penalty.
 - **Objective (imitation vs saddle gap).** Even without sharing, KL 0.007 is not accurate enough for τ: 0–2.5% are accepted. On this fixture the gap is roughly 5 × KL. Acceptance needs KL ≲ 0.002 (45%), and KL ≈ 5e-4 for all 40.
 - **Optimizing the gap directly reaches acceptance far from the targets.**
   - From uniform: 65% accepted at KL 0.33 in 300 steps.
@@ -244,11 +244,11 @@ Cold is network-independent and equals the archived S6 cold profile bitwise at b
   - Many acceptable continuations lie far from the selected ε-equilibrium. Imitating one selection is a strictly harder goal than being acceptable.
   - The subgradient path is not monotone (82.5–92.5% between steps 100 and 300), and it did not converge in this budget.
 - **The targets are not inconsistent.** Each passes at ≤ 1.7e-5, and no two contexts collide on a network input.
-- **Answer.** The S7b failure is a representation and objective problem.
-  - The imitation loss is about 10× too coarse a proxy for the τ-acceptance region.
-  - Parameter sharing worsens the gap at a given loss by another 5–7×.
-  - A gap-aware (best-response) objective reaches acceptance with free parameters.
-  - Whether a shared NNUE trained on such an objective would also do so is untested: that would need training.
+- **Answer** (the three sources are separated in F3c).
+  - Objective mismatch: at the KL a learner reaches (0.007), the imitation objective does not deliver acceptance, although its optimum would (about 10× more accuracy is needed on the measured path).
+  - Shared-network solutions allocate error differently at matched KL. At the memorization level that costs another 5–7×, but it is not a fixed penalty.
+  - The free-logit optimization failure is a step-size effect (F3d).
+  - A gap-aware (best-response) objective reaches acceptance with free parameters. Whether a shared NNUE trained on it would is untested: that needs training.
 
 ### F3b. The free-logit contexts still rejected, classified (`f3/f3b.json`)
 
@@ -281,42 +281,63 @@ Cold is network-independent and equals the archived S6 cold profile bitwise at b
   - The best iterate per context is accepted for all 40 (maximum 0.0069).
 - **No context is certified infeasible, or can be:** a certified feasible point of gap ≤ 1.7e-5 exists for every context.
 
-### F3c. Three error sources, kept separate (`f3/f3c.json`)
+### F3c. Three error sources, kept separate (`f3/f3c.json`; revised for separation)
 
-Each source is measured on the same fixture against its own exact reference. They are separate questions, not additive terms.
+The three sources answer different questions. Each is measured with the other two held fixed where possible, and against its own exact reference. Where a measurement still mixes sources, it says so. They are not additive terms.
 
-**1. Objective mismatch: imitation (KL) is optimized instead of the gap.**
-- **At the optimum.** Free-logit imitation at KL 0 returns the targets themselves: gap median 2.8e-6, maximum 1.7e-5. The certified gap optimum lies in [0, U], with U at most 1.7e-5. At the optimum the mismatch is ≤ 1.7e-5, negligible against τ.
-- **At finite accuracy it binds.** Along one free-logit imitation path (Adam lr 0.05 from uniform):
-  - KL 0.030 gives a median gap of 0.149 (0% accepted);
+**1. Objective mismatch.**
+- **Question.** Does optimizing imitation (KL to the selected target) instead of the exact gap change what is reached?
+- **Held fixed:** no network (free logits), and no optimizer in (a) and (c).
+- **Exact reference:** the certified gap optimum (F3b), 0 ≤ min ≤ U ≤ 1.7e-5.
+
+Measurements:
+- **(a) Optima, a pure objective property.** The imitation optimum (KL 0) is the target itself, with gap ≤ 1.7e-5 (median 2.8e-6), within 1.7e-5 of the gap optimum. **At the optimum there is no mismatch.**
+- **(b) Level sets, sufficiency, observed along one optimizer path, so mixed with optimization.** Along one free-logit imitation path (Adam lr 0.05 from uniform):
+  - KL 0.030 gives median gap 0.149 (0% accepted);
   - KL 0.0071 gives 0.034 (0%);
   - KL 0.0020 gives 0.0099 (50%);
   - in F3, KL 5.4e-4 gave 100%.
-- **The gap-optimal path is accepted far from the targets:** 92.5% at KL 0.089 (F3). Imitation accuracy is sufficient for acceptance but far from necessary.
 
-**2. Representation: parameter sharing, at matched objective (imitation) and matched KL.** The shared networks are read on the fixture without training. KL is measured on the training rows (teacher-propagated ranges); the gap is that of the deployed candidate (own propagation). Free logits are taken from the same imitation path at the first iterate with KL ≤ the network's:
+  This shows that this imitation path needs KL ≲ 5e-4 to be accepted. It is not a bound over all policies at that KL; such a worst case was not computed.
+- **(c) Level sets, necessity, exact for the points exhibited.** Exactly checked accepted points exist far from the target: 40/40 at mean KL 0.011 (F3d, exact-check stopping) and up to KL 0.33 (F3, from uniform). Acceptance does not require imitation accuracy.
 
-| Shared network | KL to targets | Gap q50, shared | Accepted | Free logits at that KL: step, KL, gap q50 | Accepted |
-| --- | ---: | ---: | ---: | --- | ---: |
-| S7b memorized NNUE (archived, 3,000 full-batch steps on these 40) | 0.00713 | 0.196 | 0.075 | 164, 0.00712, 0.035 | 0.000 |
-| frozen S7b mixed, seed 0 (the fixture is in its train split) | 0.460 | 0.552 | 0.000 | 5, 0.452, 1.672 | 0.000 |
-| frozen original, seed 0 | 2.29 | 1.024 | 0.025 | no matched point: above the uniform policy's KL (0.654) | – |
+Verdict: the mismatch is in the level sets, not the optima. Low KL suffices only at about 5e-4 on the measured path, and acceptable points exist at much higher KL.
 
-- **The sign of the representation effect depends on the accuracy level.**
-  - At the memorization level, the shared network's median gap is 5.6× the free logits' at the same KL. It still accepts 3 of 40, against 0, because its errors fall in different rows.
-  - At the trained mixed network's coarse level it is 3× better than free logits at the same KL.
-- **Why.** Equal average KL does not fix where the error sits. The gap weights rows by reach and best-response sensitivity, while KL weights them uniformly. Parameter sharing is not a fixed penalty factor.
+**2. Shared-representation limitations.**
+- **Question.** At the same objective (imitation) and the same objective value (KL), does a shared network allocate its error differently from free logits?
+- **Not measurable without training:** the representation's capacity (the best gap any shared network could reach). The comparison below is between attained points, the shared network's training result against free logits on one imitation path.
+- **Inputs matched as far as the archive allows.** The frozen networks are compared at the inputs they were trained on (teacher-propagated ranges), which removes the belief-drift effect of F2. The archived memorized network was evaluated only with its own propagation, so its gap includes belief drift; by F2 that is small, but not zero.
 
-**3. Optimization: attained values against certified optima.** The certified optimum lies in [0, U], so the excess lies in [attained − U, attained].
-- **Direct path.** The final excess has median 9.3e-5, q90 0.0087 and maximum 0.025: 3 contexts above τ, all optimization failures by F3b. The best iterate per context has maximum 0.0069, so all 40 are accepted.
-- **Imitation.** The attained KL is 0.0054 after 200 steps and 0.0011 after 600, against an optimum of 0.
+| Shared network (no training here) | KL to targets | Gap q50, teacher-propagated (own propagation) | Accepted | Free logits at the same KL: step, KL, gap q50 | Accepted |
+| --- | ---: | --- | ---: | --- | ---: |
+| S7b memorized NNUE (archived, 3,000 full-batch steps on these 40) | 0.00713 | – (0.196) | 0.075 | 164, 0.00712, 0.035 | 0.000 |
+| frozen S7b mixed, seed 0 (fixture in its train split) | 0.460 | 0.602 (0.552) | 0.000 | 5, 0.452, 1.672 | 0.000 |
+| frozen original, seed 0 | 2.29 | 1.030 (1.024) | 0.025 | none: above the uniform policy's KL (0.654) | – |
+
+Verdict:
+- **At equal imitation loss, the shared solutions allocate their error differently from free logits, in both directions.**
+  - At the memorization level the shared median gap is 5.6× the free logits', yet it accepts 3 of 40 against 0.
+  - At the mixed network's coarse level it is 2.8× lower (teacher-propagated).
+- **This is evidence about where the shared training result puts its error, not a capacity limit.** Equal average KL does not fix the error's location: the gap weights rows by reach and best-response sensitivity, and KL weights them uniformly.
+
+**3. Optimization failure.**
+- **Question.** Given the objective and free logits, does the optimizer reach what the objective allows?
+- **Held fixed:** the objective (exact gap) and free logits.
+- **Exact reference:** the certified optimum in [0, U], so the excess lies in [attained − U, attained].
+
+Measurements:
+- **Direct path, constant lr 0.1 (F3).** The final excess has median 9.3e-5, q90 0.0087 and maximum 0.025. Three contexts end above τ, each certified feasible and each visited acceptable points before leaving them (F3b).
+- **Same objective, decaying lr or exact-check stopping (F3d):** 40/40 accepted, maximum gap 0.0014 or 0.00997.
+- **Imitation as its own optimization problem:** attained KL 0.0054 (200 steps) and 0.0011 (600 steps), against an optimum of 0.
+
+Verdict: for free logits, the optimization failure is a step-size artefact, closed by the method alone (F3d).
 
 **F3c findings.**
-- **The S7b memorization failure has two distinct causes.**
-  - The objective is too coarse at the accuracy reached: KL 0.007 leaves free logits at gap 0.034 and 0% accepted.
-  - Sharing distributes the error badly at that accuracy (0.196 against 0.035).
-- **Optimization error is minor for free logits** (all 40 are reached), and the targets are consistent (F3b certificates).
-- **What remains untested** without training is whether a shared network trained on the gap itself would reach acceptance.
+- **Objective mismatch** lies in the level sets, not the optima: the targets are acceptable, but at the KL a learner reaches (0.007) the imitation path is not.
+- **Shared-representation effects** are real but not of fixed sign at matched KL, and the capacity limit is untested.
+- **Optimization failure** for free logits is fully resolved by method (F3d).
+- **The targets are consistent:** every context is certified feasible (F3b), and no two contexts collide on a network input (F3).
+- **What remains open** requires training: whether a shared network trained on the gap itself reaches acceptance.
 
 ### F3d. Optimization method alone: every context reaches acceptance (`f3/f3d.json`)
 
