@@ -40,3 +40,12 @@ Every script here is stacked on #88 and uses `research/pdcfr_audit/phaseC/safegu
   inverse-mass sensitivity, gradient perturbation under uniform versus realization cross-entropy,
   optimizer stability and the double-well counterexample, fixture W4 (six weightings), and the
   admission metric. Output is in `c5/c5_supervision_out.txt` (about 3 s).
+* `c5/c5_adam.py`: finite-step Adam sensitivity (see `docs/c5-adam-sensitivity.md`). Covers the
+  exclusive-coordinate and CReLU channel, tangent versus bounds, clipping, basin switching and
+  shared heads (< 1 s).
+* `c5/c5_realized.py`: the realized-improvement guard (see `docs/c5-realized-guard.md`). Covers the
+  mixed-schedule identity on matrix games and the G2 subgame trunk (about 27 s).
+* `c5/c5_constrained.py`: strategically constrained supervision (see
+  `docs/c5-constrained-supervision.md`). Covers the S_str and S_pd certificates, the W4(a) family,
+  nested W5 and range changes (about 27 s).
+* The theorem ledger and fixture index are in `docs/c5-theorem-ledger.md`.

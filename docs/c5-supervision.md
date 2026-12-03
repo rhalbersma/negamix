@@ -19,6 +19,44 @@ This note is mathematical research on #95, triggered by Codex's LD6 target-sensi
 **Executable:** `research/c_series/c5/c5_supervision.py` (about 3 s). Output is in
 `c5_supervision_out.txt`.
 
+## Audit qualifications (added after `9514ec5`)
+
+These qualify statements below. Where a statement and a qualification differ, the qualification
+governs.
+
+1. **Gradient stability (Theorem 2.1, item 2) assumes fixed inputs and bounded Jacobians (S1).**
+   * Input changes add L_x‖δN‖_1 when there is no activation flip; flips add jump terms
+     (`c5-adam-sensitivity.md` §2).
+   * Gradient stability **does not transfer to Adam** on coordinates fed only by low-mass rows:
+     Adam's per-coordinate normalization undoes mass weighting there until M·|γ| ≲ ε
+     (`c5-adam-sensitivity.md` Proposition 2.1, E: deployed |Δp| = 0.16 at M = 1e‑8).
+2. **"Unnormalized targets are 1-Lipschitz" (Lemma 1.1) refers to a specified metric:** ℓ1 on the
+   unnormalized numerators N(I, ·), meaning realization-average numerators or reach-weighted
+   posterior masses.
+   * Continuity in the *teacher state* holds because these numerators are linear in the teacher's
+     iterates and reach.
+   * It is not a statement about the regret accumulators R, which enter the targets only through
+     the iterates.
+3. **Counterexample 4.3 concerns converged optimization.**
+   * After a fixed finite number of smooth updates (ε > 0, no flips), the fitted parameters are a
+     continuous function of the targets (`c5-adam-sensitivity.md` Theorem 1.1).
+   * The double well shows discontinuity of the *limit*.
+   * Under Adam the finite-step response at a symmetric point is O(ηK), with no exponential phase
+     (Proposition 2.5 there).
+4. **Margin-filtered training weights (§3) and the margin-aware certificate S_str (§5) are different
+   mathematical objects.**
+   * The former is a heuristic choice of loss weights.
+   * The latter is a sound bound on ΔNC.
+   * The §3 optimum of "strategic (cap-filtered)" on W4 was a coincidence: it is optimal only at
+     a = 3 of the W4(a) family (`c5-constrained-supervision.md` Proposition 3.1).
+   * The §5 statement "S_str equals ΔNC on W4" does not generalize: on nested W5 it is loose by up
+     to 0.9. The tighter certificate S_pd is in `c5-constrained-supervision.md` §1.
+5. **LD6's shared-parameter explanation (§4) is an empirical hypothesis, not a result.**
+   * There are now two candidate channels: uniform-per-row supervision (§2), and Adam's
+     exclusive-coordinate and CReLU-saturation channel (`c5-adam-sensitivity.md` Propositions 2.1
+     and 2.2), which survives mass weighting.
+   * Codex's target-head factorial decides between them.
+
 ## 0. Three different stabilities
 
 Supervision failures are often blamed on "the network". The chain has three links, and each has its

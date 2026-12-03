@@ -98,6 +98,10 @@ Then Σ_t w_t J_t ≥ −Γ̂_T, where
 3. Telescope as in §3a, splitting the coefficient of index s between the played and recurrence
    versions of V_s. ∎
 
+*Audit addendum (zero mass, `c5-theorem-ledger.md` §3.2).* An insertion round can violate #88
+Lemma 2's premise b ≥ κZ, so s_{s+1} = 0 with g_s ≠ 0 is possible. The convention ω = 0 would then
+drop a negative J_s. Add Σ_{s∈S, s_{s+1}=0} w_s[−J_s]_+ to Γ̂. (It did not occur in the E runs.)
+
 *Size of the insertion terms.*
 * The third term is the shadow penalty: it is ≤ 2U·Ω_s (own-reach-weighted TV, Lemma 1.1 of the
   proposal note).

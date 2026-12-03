@@ -1,0 +1,19 @@
+== Bilinear: simultaneous vs alternating vs realized-guarded (fallback = simultaneous round)
+  6x6 seed 11 T=  100: NC sim 8.69e-04 | alt 2.07e-05 | guard 2.07e-05 (fallbacks 0, |identity| 5e-17, guard NC <= regret-only 2.10e-05)
+  6x6 seed 11 T= 1000: NC sim 3.96e-11 | alt 1.15e-11 | guard 1.15e-11 (fallbacks 0, |identity| 2e-16, guard NC <= regret-only 1.17e-11)
+  9x9 seed 1 T=  100: NC sim 1.98e-03 | alt 2.83e-04 | guard 2.83e-04 (fallbacks 0, |identity| 5e-17, guard NC <= regret-only 2.84e-04)
+  9x9 seed 1 T= 1000: NC sim 1.50e-09 | alt 2.33e-12 | guard 2.33e-12 (fallbacks 0, |identity| 3e-16, guard NC <= regret-only 4.02e-12)
+  30x30 seed 2 T=  100: NC sim 1.15e-02 | alt 5.03e-03 | guard 5.03e-03 (fallbacks 0, |identity| 1e-17, guard NC <= regret-only 5.05e-03)
+  30x30 seed 2 T= 1000: NC sim 4.10e-05 | alt 1.68e-05 | guard 1.68e-05 (fallbacks 0, |identity| 7e-17, guard NC <= regret-only 1.68e-05)
+  3x3 seed 3 T=  100: NC sim 1.29e-03 | alt 3.27e-07 | guard 3.27e-07 (fallbacks 0, |identity| 2e-16, guard NC <= regret-only 2.86e-06)
+  3x3 seed 3 T= 1000: NC sim 1.37e-09 | alt 3.35e-13 | guard 3.35e-13 (fallbacks 0, |identity| 4e-16, guard NC <= regret-only 2.93e-12)
+== Subgame trunk G2 (one exact solve per round): simultaneous vs shared-cross vs realized-guarded
+  sim   T=  50: NC 8.472e-02  certificate 1.038e-01 (holds True)  residual/W +5.69e-17  fallbacks 0  solves 200  BR passes 100  rounds with J0>0 but r<0: 0
+  alt   T=  50: NC 4.760e-02  certificate 4.906e-02 (holds True)  residual/W -6.46e-04  fallbacks 0  solves 200  BR passes 100  rounds with J0>0 but r<0: 9
+  guard T=  50: NC 6.991e-02  certificate 1.024e-01 (holds True)  residual/W -2.49e-03  fallbacks 8  solves 200  BR passes 108  rounds with J0>0 but r<0: 13
+  sim   T= 200: NC 1.394e-02  certificate 1.394e-02 (holds True)  residual/W +3.89e-17  fallbacks 0  solves 800  BR passes 400  rounds with J0>0 but r<0: 0
+  alt   T= 200: NC 2.292e-02  certificate 2.393e-02 (holds True)  residual/W +5.90e-03  fallbacks 0  solves 800  BR passes 400  rounds with J0>0 but r<0: 37
+  guard T= 200: NC 1.335e-02  certificate 1.336e-02 (holds True)  residual/W -1.55e-03  fallbacks 19  solves 800  BR passes 419  rounds with J0>0 but r<0: 29
+  sim   T= 400: NC 1.051e-02  certificate 1.051e-02 (holds True)  residual/W +2.13e-17  fallbacks 0  solves 1600  BR passes 800  rounds with J0>0 but r<0: 0
+  alt   T= 400: NC 1.869e-02  certificate 1.901e-02 (holds True)  residual/W +4.70e-03  fallbacks 0  solves 1600  BR passes 800  rounds with J0>0 but r<0: 69
+  guard T= 400: NC 9.367e-03  certificate 9.372e-03 (holds True)  residual/W -5.64e-04  fallbacks 33  solves 1600  BR passes 833  rounds with J0>0 but r<0: 45
