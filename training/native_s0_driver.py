@@ -609,8 +609,21 @@ def engine_network(export, native, module=None, backend='numpy'):
 
 # --------------------------------------------------------------------------------------------- trials
 COUNTERS = ('histories', 'nested_histories', 'provisional_histories', 'continuation_histories', 'boundary_histories',
-            'rows_updated',
+            'provisional_evaluations', 'rows_updated',
             'nested_rows_updated', 'boundary_requests', 'neural_candidates', 'neural_accepted')
+
+
+def commitment_histories(d):
+    """S5b commitment passes, which no engine Work field counts: with commitments on, every boundary request runs one
+    typed best response over its continuation forest (evaluators.hpp, NestedEquilibrium::accumulate ->
+    opponent_values). Under this driver's configuration every request gets exactly one candidate check (two passes
+    over the same forest), so the commitment passes are provisional_histories / 2 (P1 audit, #112 524684f). Refuses
+    (InvalidReport) when that structure does not hold."""
+    requests = d['boundary_requests']
+    if not d['provisional_evaluations'] == d['neural_candidates'] == requests or d['provisional_histories'] % 2:
+        raise InvalidReport(f"commitment accounting: {requests} boundary requests, {d['neural_candidates']} candidates, "
+                            f"{d['provisional_evaluations']} provisional evaluations; needs one candidate check per request")
+    return d['provisional_histories'] // 2
 
 
 def trial(ns, native, net, conf, rows, mode='root', warmup_rounds=0):
@@ -644,7 +657,8 @@ def trial(ns, native, net, conf, rows, mode='root', warmup_rounds=0):
         warmup['ns'] = time.perf_counter_ns() - t0
         w = search.work()
         warmup['private_histories'] = int(w['histories'] + w['nested_histories'] + w['provisional_histories']
-                                          + w['continuation_histories'] + w['boundary_histories'])
+                                          + w['continuation_histories'] + w['boundary_histories']
+                                          + commitment_histories(w))
         warmup['regret_updates'] = int(w['rows_updated'] + w['nested_rows_updated'])
         warmup['nnue_evaluations'] = int(net.states_evaluated)
         before = {k: w[k] for k in COUNTERS}
@@ -698,8 +712,10 @@ def trial(ns, native, net, conf, rows, mode='root', warmup_rounds=0):
             score_ns=int(score_ns),
             public_expansions=int(d['boundary_requests'] + len(invocation_ns) - 1),
             private_histories=int(d['histories'] + d['nested_histories'] + d['provisional_histories']
-                                  + d['continuation_histories'] + d['boundary_histories'] + extra['histories']),
+                                  + d['continuation_histories'] + d['boundary_histories'] + commitment_histories(d)
+                                  + extra['histories']),
             boundary_histories=int(d['boundary_histories']),
+            commitment_histories=int(commitment_histories(d)),
             native_work_delta={k: int(v) for k, v in d.items()},
             regret_updates=int(d['rows_updated'] + d['nested_rows_updated'] + extra['rows_updated']),
             nnue_evaluations=int(nnue),
@@ -883,10 +899,13 @@ def run(plan_path, result_path):
                        'invocation per frontier public decision at explicit ranges'),
             cumulative='cumulative_* keys: work summed over the rows so far, including any declared warm-up',
             public_expansions='boundary public states evaluated (continuations expanded) plus decision invocations',
-            private_histories=('histories visited by the prefix, nested, provisional, continuation, boundary-evaluation '
-                               'and decision passes (resolve mode: plus the entry-range evaluation)'),
+            private_histories=('histories visited by the prefix, nested, provisional, continuation, boundary-evaluation, '
+                               'S5b commitment and decision passes (resolve mode: plus the entry-range evaluation)'),
             native_work_delta=('the root invocation\'s raw native work-counter deltas for the row (search.work()), '
                                'so the aggregates can be reconciled'),
+            commitment_histories=('S5b commitment passes (one typed best response per boundary request, counted by no '
+                                  'engine Work field; provisional_histories / 2 under this configuration; included in '
+                                  'private_histories)'),
             boundary_histories=('histories visited by the boundary evaluations of the root invocation (itemized; '
                                 'included in private_histories, as in work_accounting.WORK)'),
             regret_updates='information-set rows updated (prefix and nested PDCFR+, and resolve-mode decision solves)',
