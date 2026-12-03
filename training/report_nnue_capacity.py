@@ -5,6 +5,7 @@ from collections import defaultdict
 import gzip
 import json
 from pathlib import Path
+from statistics import median
 
 import matplotlib.pyplot as plt
 
@@ -60,17 +61,35 @@ def frontier(rows, fields):
 
 
 
+
+def paired(rows):
+    groups = defaultdict(list)
+    for r in rows:
+        key = r['formulation'], r['arm'], tuple(r['width']), r['phase_fit']
+        groups[key].append(r)
+    losses = ('autonomous_own', 'autonomous_learned', 'typed_rmse_fit_context',
+              'cfv_rmse_fit_context', 'belief_tv_max_teacher')
+    for (form, arm, width, fit), group in groups.items():
+        if {r['seed'] for r in group} != {0, 42}:
+            continue
+        result = dict(formulation=form, arm=arm, width=width, fit=fit, parameters=group[0]['parameters'],
+                      weights_bpv=group[0]['weights_bpv'],
+                      frontier_cpu_ns=group[0]['frontier_cpu_ns'],
+                      timing_source=group[0]['timing_source'])
+        result.update({k: max(r[k] for r in group) for k in losses})
+        yield result
+
 def plot_frontiers(rows, fronts, output):
     fig, axes = plt.subplots(2, 4, figsize=(13, 6), layout='constrained')
     for (game, title), axis in zip(GAMES.items(), axes.flat):
         candidates = [r for r in rows if r['game']==game and r['phase']=='A']
         for width in sorted({tuple(r['width']) for r in candidates}):
             group = [r for r in candidates if tuple(r['width']) == width]
-            axis.scatter([r['cpu_single_state_ns']/1000 for r in group],
+            axis.scatter([r['frontier_cpu_ns']/1000 for r in group],
                          [max(1e-16, r['autonomous_own']*1000) for r in group],
                          alpha=.55, s=12, label=f'{width[0]}/{width[1]}')
-        best = sorted(fronts[game]['direct'], key=lambda r:r['cpu_single_state_ns'])
-        axis.plot([r['cpu_single_state_ns']/1000 for r in best],
+        best = sorted(fronts[game]['direct'], key=lambda r:r['frontier_cpu_ns'])
+        axis.plot([r['frontier_cpu_ns']/1000 for r in best],
                   [max(1e-16, r['autonomous_own']*1000) for r in best], color='black', lw=.8)
         axis.set_yscale('log')
         axis.set_title(title)
@@ -86,25 +105,40 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--bench', type=Path, help='JSONL from dedicated CPU checkpoint timing')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(p.read_bytes()) for p in sorted(args.input.glob('*/*/*/*/[ABCDE]/*.json'))]
+    supplied = [json.loads(line) for line in args.bench.read_text().splitlines()] if args.bench else []
+    by_width = defaultdict(list)
+    for row in rows:
+        by_width[(row['game'], tuple(row['width']))].append(row)
+    for key, group in by_width.items():
+        dedicated = [r['cpu_single_state_thread_ns'] for r in supplied
+                     if (r['game'], tuple(r['width'])) == key]
+        inline = [r['cpu_single_state_thread_ns'] for r in group if 'cpu_single_state_thread_ns' in r]
+        times = dedicated or inline or [r['cpu_single_state_ns'] for r in group]
+        source = 'dedicated thread CPU' if dedicated else 'inline thread CPU' if inline else 'inline wall time'
+        for row in group:
+            row.update(frontier_cpu_ns=median(times), timing_source=source)
     write_trace(rows, args.output/'trace.jsonl.gz')
     gates = {p.relative_to(args.input).parent.as_posix(): json.loads(p.read_bytes())
              for p in sorted(args.input.glob('*/*/*/*/gate.json'))}
     (args.output/'gates.json').write_text(json.dumps(gates, sort_keys=True, indent=2)+'\n')
-    fields = ('autonomous_own','cpu_single_state_ns')
+    fields = ('autonomous_own','frontier_cpu_ns')
     pv = (*fields, 'typed_rmse_fit_context', 'cfv_rmse_fit_context', 'parameters')
-    bpv = (*pv, 'belief_tv_max_teacher')
+    bpv = ('autonomous_learned', *pv[1:], 'belief_tv_max_teacher')
     fronts = {}
     for game in GAMES:
         game_rows = [r for r in rows if r['game']==game and r['phase']=='A']
         if not game_rows:
             continue
+        both = list(paired(game_rows))
         fronts[game] = dict(
             direct=frontier(game_rows, fields),
-            search_explicit_range=frontier([r for r in game_rows if all(r['weights_bpv'][1:])], pv),
-            search_learned_range=frontier([r for r in game_rows if all(r['weights_bpv'])], bpv),
+            paired_direct=frontier(both, fields),
+            search_explicit_range=frontier([r for r in both if all(r['weights_bpv'][1:])], pv),
+            search_learned_range=frontier([r for r in both if all(r['weights_bpv'])], bpv),
         )
     (args.output/'frontiers.json').write_text(json.dumps(fronts, sort_keys=True, indent=2)+'\n')
     figures(rows, args.output)

@@ -7,7 +7,7 @@
     ],
     "gate": 0.001,
     "passed": true,
-    "phase": "A"
+    "phase": "E"
   },
   "kuhn/negamix-equal/128-32/42": {
     "consecutive_measurements": 4,
@@ -17,7 +17,7 @@
     ],
     "gate": 0.001,
     "passed": true,
-    "phase": "A"
+    "phase": "E"
   },
   "kuhn/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
@@ -39,6 +39,84 @@
     "passed": true,
     "phase": "E"
   },
+  "kuhn/negamix-policy10/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn/negamix-policy10/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn/sog-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn/sog-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn/sog-sog-pv/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn/sog-sog-pv/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn/sum-only-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn/sum-only-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
   "kuhn13/negamix-equal/128-32/0": {
     "consecutive_measurements": 4,
     "fields": [
@@ -47,7 +125,7 @@
     ],
     "gate": 0.001,
     "passed": true,
-    "phase": "A"
+    "phase": "E"
   },
   "kuhn13/negamix-equal/128-32/42": {
     "consecutive_measurements": 4,
@@ -57,7 +135,7 @@
     ],
     "gate": 0.001,
     "passed": true,
-    "phase": "A"
+    "phase": "E"
   },
   "kuhn13/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
@@ -78,6 +156,84 @@
     "gate": 0.001,
     "passed": true,
     "phase": "E"
+  },
+  "kuhn13/negamix-policy10/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn13/negamix-policy10/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn13/sog-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn13/sog-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn13/sog-sog-pv/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn13/sog-sog-pv/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn13/sum-only-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "kuhn13/sum-only-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
   },
   "ld6/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
@@ -110,6 +266,46 @@
     "phase": "A"
   },
   "lp13/negamix-equal/128-32/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-equal/128-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-equal/128-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-equal/256-32/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-equal/256-32/42": {
     "consecutive_measurements": 4,
     "fields": [
       "autonomous_own",
@@ -159,6 +355,122 @@
     "passed": false,
     "phase": "A"
   },
+  "lp13/negamix-policy10/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/negamix-policy10/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sog-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sog-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sog-sog-pv/128-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sog-sog-pv/128-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sog-sog-pv/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sog-sog-pv/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sum-only-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp13/sum-only-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/negamix-equal/128-32/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/negamix-equal/128-32/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
   "lp3/negamix-equal/256-64/0": {
     "consecutive_measurements": 4,
     "fields": [
@@ -170,6 +482,84 @@
     "phase": "A"
   },
   "lp3/negamix-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/negamix-policy10/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/negamix-policy10/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/sog-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/sog-equal/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/sog-sog-pv/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/sog-sog-pv/256-64/42": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/sum-only-equal/256-64/0": {
+    "consecutive_measurements": 4,
+    "fields": [
+      "autonomous_own",
+      "autonomous_learned"
+    ],
+    "gate": 0.001,
+    "passed": false,
+    "phase": "A"
+  },
+  "lp3/sum-only-equal/256-64/42": {
     "consecutive_measurements": 4,
     "fields": [
       "autonomous_own",

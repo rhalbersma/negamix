@@ -2,13 +2,24 @@
 """Time the same exact-range public-state CPU forward for frozen capacity checkpoints."""
 import argparse
 import gzip
+from functools import lru_cache
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 
-from nnue_capacity_ladder import cpu_inference, make_run
-from nnue_loop import Experiment, Setup, snapshot_targets
+from belief_bootstrap_game import Benchmark
+from generic_neural_tree import policy
+from ld6_benchmark import LD6Benchmark
+from negamix_nnue import NegamixNNUE
+from nnue_capacity_ladder import cpu_inference
+from nnue_loop import Setup, snapshot_targets
+
+
+@lru_cache(maxsize=1)
+def benchmark_game(name):
+    return LD6Benchmark() if name == 'ld6' else Benchmark(name)
 
 
 def benchmark(checkpoint):
@@ -16,12 +27,16 @@ def benchmark(checkpoint):
         saved = torch.load(stream, weights_only=False)
     progress = saved['progress']
     game, seed = progress['game'], progress['seed']
-    cfg = Experiment(**saved['cfg'])
-    run, _ = make_run(game, seed, tuple(progress['width']), progress['formulation'], progress['arm'], cfg)
-    run.setup = Setup(**saved['setup'])
-    run.state = saved['state']
-    run.playing.load_state_dict(saved['playing'])
-    run.snapshot = snapshot_targets(run.game, run.snapshot_policy(), run.setup.tremble, run.setup)
+    g = benchmark_game(game)
+    setup = Setup(**saved['setup'])
+    accumulator, hidden = progress['width']
+    net = NegamixNNUE(len(g.features.vocabulary), g.channels, g.width,
+                      accumulator=accumulator, width=hidden, joint_input=setup.belief_input == 'joint',
+                      independent_chance=getattr(g, 'independent_chance', False)).double()
+    net.load_state_dict(saved['playing'])
+    strategic = saved['state']
+    sigma = strategic[0] if setup.target_kind() == 'current' else policy(strategic[2], g.game.counts)
+    run = SimpleNamespace(game=g, playing=net, snapshot=snapshot_targets(g, sigma, setup.tremble, setup))
     dense = (run.playing.shared, run.playing.belief, run.playing.strategic, run.playing.value, run.playing.policy)
     return dict(game=game, seed=seed, width=progress['width'], fit=progress['phase_fit'],
                 own_exploitability=progress['autonomous_own'], learned_exploitability=progress['autonomous_learned'],
