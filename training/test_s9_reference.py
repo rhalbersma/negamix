@@ -11,6 +11,7 @@ import numpy as np
 import s9_augmented_lp as A
 import s9_blueprints as B
 import s9_lp
+import s9a_reproduce as R
 from four_quadrant_cfr import materialized
 from generic_neural_tree import best_responses
 from s9_sequence import SequenceForm
@@ -166,6 +167,129 @@ class RPSStarTest(unittest.TestCase):
             led = A.ledger(A.exact_E(sf, 0, x), A.exact_E(sf, 0, x), A.restricted_R(sol.aug, sol.x), sol.V_R,
                            -.5, -.5)
             self.assertLess(abs(led['closure']), 1e-12)
+
+
+class SafeResolveTest(unittest.TestCase):
+    """F54-F58 (c5_safe parts 2 and 3)."""
+
+    def test_part2(self):
+        p2 = R.part2()
+        for key in ('kuhn moderate c+b', 'kuhn strong c+b'):
+            for m, (mean, worst) in R.P2_TARGET[key].items():
+                self.assertAlmostEqual(p2[key]['dE'][m]['mean'], mean, delta=R.PRINT_TOL, msg=(key, m))
+                self.assertAlmostEqual(p2[key]['dE'][m]['worst'], worst, delta=R.PRINT_TOL, msg=(key, m))
+        for key, v in p2.items():
+            if 'scoring' in key:
+                self.assertLess(v['worst'], EXACT)
+                continue
+            self.assertEqual(v['safe_ok'], v['n'])                                  # F54
+            self.assertEqual(v['t_zero'], v['n'])                                   # F56
+            self.assertEqual(v['order_joint_ok'], v['n'])                           # F57, regions coordinated
+        # finding: per-region "best inside Resolve" (C5's composition) is above Resolve on these instances
+        self.assertEqual(p2['kuhn13 moderate c+b']['order_violations'], [0, 1, 5, 6, 7, 8, 9, 11, 13, 15, 17, 18])
+        self.assertEqual(p2['kuhn13 strong c+b']['order_violations'], [9])
+
+    def test_part3_gifts(self):
+        p3 = R.part3()
+        self.assertEqual(p3['violations'], dict(split=0, unsplit=2, joint=0))
+        for k, t in (('split', -.0481), ('unsplit', -.0509), ('joint', -.0612)):
+            self.assertAlmostEqual(p3['mean_dE'][k], t, delta=R.PRINT_TOL)
+
+
+class KuhnPart4Test(unittest.TestCase):
+    """F59-F61 (c5_safe part 4, erratum types): KP3 to print precision; invariants on KP3 and KP13."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.p4 = R.part4()
+
+    def test_kp3_matches_c5(self):
+        for key in ('kuhn weak', 'kuhn moderate', 'kuhn strong'):
+            ncbp, tgt = R.P4_TARGET[key]
+            self.assertAlmostEqual(self.p4[key]['NC_bp'], ncbp, delta=R.PRINT_TOL)
+            for m, t in tgt.items():
+                self.assertAlmostEqual(self.p4[key]['dNC'][m], t, delta=R.PRINT_TOL, msg=(key, m))
+            self.assertEqual(self.p4[key]['single_worse'], R.P4_SINGLE_WORSE[key])
+            self.assertEqual([tuple(c) for c in self.p4[key]['cg']], R.P4_CG[key])
+
+    def test_invariants(self):
+        for key, v in self.p4.items():
+            if 'scoring' in key:
+                self.assertLess(v['worst'], EXACT)                                  # ours = repo BR
+                continue
+            self.assertEqual(v['never_worse']['exact'], v['n'])                     # F60
+            self.assertEqual(v['never_worse']['cg'], v['n'])
+            self.assertLess(v['cg_equals_exact'], 1e-9)
+            self.assertLess(v['exact_eq_equals_full'], 1e-9)                        # F61
+            for r in v['rows']:
+                for s in (0, 1):                                                    # own portfolio <= fixed
+                    self.assertLessEqual(r['m']['own_portfolio'][s], r['m']['exact'][s] + 1e-9)
+            if 'strong' in key:
+                self.assertEqual(v['single_worse'], v['n'])                         # F59: 6/6
+                self.assertEqual(v['single_face_worse'], v['n'])                    # selection-independent
+
+
+class ProcTest(unittest.TestCase):
+    """c5_proc A, B, E and F68, F70-F73, F78, F79."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.a = R.proc_a()
+
+    def test_proc_a_targets_and_cross_checks(self):
+        for key, (vr1, vr2, vp, vs, ebp) in R.PROC_A_TARGET.items():
+            rec = self.a[key]
+            self.assertAlmostEqual(rec['V_star'], vs, delta=R.PRINT_TOL)
+            if not key.startswith('KP13'):                                          # KP13: finding F-eq
+                self.assertAlmostEqual(rec['E_bp'], ebp, delta=R.PRINT_TOL)
+                self.assertAlmostEqual(rec['V_P'], vp, delta=R.PRINT_TOL)
+                self.assertAlmostEqual(rec['witnesses']['{bp}']['V_R'], vr1, delta=R.PRINT_TOL)
+                self.assertAlmostEqual(rec['witnesses']['complete']['V_R'], vr2, delta=R.PRINT_TOL)
+            self.assertAlmostEqual(rec['witnesses']['complete']['V_R'], rec['V_P'], delta=1e-9)
+            for w, d in rec['witnesses'].items():
+                self.assertAlmostEqual(d['V_R'], d['V_R_direct'], delta=1e-9)
+                self.assertAlmostEqual(d['V_R'], d['V_R_dual'], delta=1e-9)
+                self.assertAlmostEqual(d['V_R_fixed'], d['V_R_fixed_lp'], delta=1e-9)
+                self.assertLess(abs(d['ledger']['closure']), 1e-12)                 # F70
+                for t, v in d['ledger']['terms'].items():
+                    self.assertGreaterEqual(v, -1e-9, (key, w, t))                  # no sign flip
+                self.assertLessEqual(rec['V_P'], rec['E_bp'] + 1e-9)                # exact multi-valued <= bp
+
+    def test_f70_missing_gap(self):
+        d = self.a['KP13 s=0 eps=0.03']['witnesses']['{bp}']
+        self.assertGreater(d['ledger']['terms']['missing'], .1)
+        self.assertGreater(d['missing_face_min'], .1)                               # every optimal point
+        self.assertLess(abs(d['ledger']['terms']['optimization']), 1e-9)
+
+    def test_f71_f72_mixtures(self):
+        b = R.proc_b()
+        self.assertAlmostEqual(b['disjoint support']['rw_value'], .75, delta=EXACT)
+        self.assertAlmostEqual(b['disjoint support']['naive_value'], .5, delta=EXACT)
+        self.assertAlmostEqual(b['shared support']['rw_value'], .7, delta=EXACT)
+        self.assertAlmostEqual(b['shared support']['naive_value'], .5, delta=EXACT)
+        for g in ('KP3', 'KP13'):
+            self.assertLess(b[f'{g} 20 rivals']['rw_worst'], EXACT)
+
+    def test_f68_f72_f73_structure(self):
+        st = R.structure()
+        for k, v in st.items():
+            if k.startswith('F72'):
+                self.assertGreater(v['zero_reach_rows'], 0)
+                self.assertLess(v['spread'], EXACT)
+                continue
+            self.assertTrue(v['rival_keys_exclude_k'])
+        self.assertEqual(st['KP3 s=0']['rival_types'], 6)                           # 2 public states x 3 cards
+        self.assertEqual(st['KP13 s=0']['rival_types'], 26)
+
+    def test_f78_f79_double_oracle(self):
+        e = R.proc_e()
+        self.assertAlmostEqual(e['static']['E'], .9, delta=1e-9)
+        self.assertAlmostEqual(e['pricing']['E'], 0., delta=1e-9)
+        self.assertEqual((e['static']['searcher_plans_added'], e['pricing']['searcher_plans_added']), (1, 2))
+        cd = R.proc_cd()
+        for v in cd.values():
+            self.assertLess(v['pricing']['equals_V_star'], 1e-9)
+            self.assertGreaterEqual(v['pricing']['rho_min'], -1e-12)
 
 
 if __name__ == '__main__':
