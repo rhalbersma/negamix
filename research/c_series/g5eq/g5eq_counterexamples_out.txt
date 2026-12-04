@@ -1,0 +1,8 @@
+CE1 r = (1, 1): V = 1.000000; Y* = [0.0000, 1.0000]; typed values at the ends of Y*: (np.float64(0.0), np.float64(1.0)) .. (np.float64(1.0), np.float64(0.0))
+CE1 r = (0.999, 1.001): V = 0.999000; Y* = [1.0000, 1.0000]; typed values at the ends of Y*: (np.float64(1.0), np.float64(0.0)) .. (np.float64(1.0), np.float64(0.0))
+CE1 r = (1.001, 0.999): V = 0.999000; Y* = [0.0000, 0.0000]; typed values at the ends of Y*: (np.float64(0.0), np.float64(1.0)) .. (np.float64(0.0), np.float64(1.0))
+CE1 r = (0, 1): V = 0.000000; Y* = [1.0000, 1.0000]; typed values at the ends of Y*: (np.float64(1.0), np.float64(0.0)) .. (np.float64(1.0), np.float64(0.0))
+CE1 r = (1, 0): V = 0.000000; Y* = [0.0000, 0.0000]; typed values at the ends of Y*: (np.float64(0.0), np.float64(1.0)) .. (np.float64(0.0), np.float64(1.0))
+CE2 r = (0, 1): V = 0.500000; Y* = [0.0000, 1.0000]; typed values at the ends of Y*: (np.float64(0.0), 0.5) .. (np.float64(1.0), 0.5)
+CE2 r = (1e-06, 1): V = 0.500000; Y* = [0.0000, 0.0000]; typed values at the ends of Y*: (np.float64(0.0), 0.5) .. (np.float64(0.0), 0.5)
+CE2 r = (1, 1): V = 0.500000; Y* = [0.0000, 0.0000]; typed values at the ends of Y*: (np.float64(0.0), 0.5) .. (np.float64(0.0), 0.5)

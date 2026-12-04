@@ -1,0 +1,27 @@
+S1 LD4 trajectory regenerated: bit-identical to #139 in all 160 rounds: True
+B2 done: 636 LPs, 26 s
+  rounds 2-40: strategy motion (seat 0 / 1) 39.104 / 54.955; typed motion on reached types: actual 1.873e+00, belief-induced minimum 1.675e+00, selection-induced 1.971e-01; zero-own-reach types 8.322e-01
+  rounds 41-80: strategy motion (seat 0 / 1) 33.821 / 54.417; typed motion on reached types: actual 1.599e+00, belief-induced minimum 1.391e+00, selection-induced 2.083e-01; zero-own-reach types 7.024e-01
+  rounds 81-120: strategy motion (seat 0 / 1) 32.971 / 53.612; typed motion on reached types: actual 1.529e+00, belief-induced minimum 1.341e+00, selection-induced 1.872e-01; zero-own-reach types 6.474e-01
+  rounds 121-160: strategy motion (seat 0 / 1) 32.779 / 54.151; typed motion on reached types: actual 1.494e+00, belief-induced minimum 1.296e+00, selection-induced 1.983e-01; zero-own-reach types 6.823e-01
+  PBS t=1 seat 1 typed values (rival continuation = seat 0): reached types 44, spread per unit mass max 3.33e-01 (median 2.5e-01); zero-own-reach types 0, spread >= 0.000 (median 0.000), selected minus min (max) 0.00e+00; zero-mass 180; equilibrium-set diameter (L1, continuation) >= 7.188; 95 LPs
+  PBS t=1 seat 0 typed values (rival continuation = seat 1): reached types 112, spread per unit mass max 4.14e-02 (median 0.0e+00); zero-own-reach types 0, spread >= 0.000 (median 0.000), selected minus min (max) 0.00e+00; zero-mass 0; equilibrium-set diameter (L1, continuation) >= 27.330; 231 LPs
+    (10 s)
+  PBS t=40 seat 1 typed values (rival continuation = seat 0): reached types 71, spread per unit mass max 9.76e+00 (median 1.0e-05); zero-own-reach types 29, spread >= 9.757 (median 0.500), selected minus min (max) 6.12e-02; zero-mass 124; equilibrium-set diameter (L1, continuation) >= 16.176; 265 LPs
+  PBS t=40 seat 0 typed values (rival continuation = seat 1): reached types 60, spread per unit mass max 1.65e-07 (median 0.0e+00); zero-own-reach types 48, spread >= 0.290 (median 0.000), selected minus min (max) 4.50e-02; zero-mass 4; equilibrium-set diameter (L1, continuation) >= 37.419; 319 LPs
+    (16 s)
+  PBS t=80 seat 1 typed values (rival continuation = seat 0): reached types 65, spread per unit mass max 2.58e+00 (median 4.9e-06); zero-own-reach types 23, spread >= 2.582 (median 0.637), selected minus min (max) 6.07e-02; zero-mass 136; equilibrium-set diameter (L1, continuation) >= 13.748; 229 LPs
+  PBS t=80 seat 0 typed values (rival continuation = seat 1): reached types 58, spread per unit mass max 5.74e-06 (median 0.0e+00); zero-own-reach types 42, spread >= 0.203 (median 0.000), selected minus min (max) 6.78e-02; zero-mass 12; equilibrium-set diameter (L1, continuation) >= 46.230; 291 LPs
+    (14 s)
+  PBS t=120 seat 1 typed values (rival continuation = seat 0): reached types 63, spread per unit mass max 2.09e+00 (median 2.8e-05); zero-own-reach types 17, spread >= 2.092 (median 0.958), selected minus min (max) 6.15e-02; zero-mass 144; equilibrium-set diameter (L1, continuation) >= 15.678; 201 LPs
+  PBS t=120 seat 0 typed values (rival continuation = seat 1): reached types 49, spread per unit mass max 5.93e-05 (median 0.0e+00); zero-own-reach types 51, spread >= 0.488 (median 0.000), selected minus min (max) 1.95e-01; zero-mass 12; equilibrium-set diameter (L1, continuation) >= 57.964; 309 LPs
+    (15 s)
+  PBS t=160 seat 1 typed values (rival continuation = seat 0): reached types 63, spread per unit mass max 1.86e+01 (median 6.3e-06); zero-own-reach types 17, spread >= 18.629 (median 1.000), selected minus min (max) 1.12e-01; zero-mass 144; equilibrium-set diameter (L1, continuation) >= 13.505; 201 LPs
+  PBS t=160 seat 0 typed values (rival continuation = seat 1): reached types 52, spread per unit mass max 4.82e-06 (median 0.0e+00); zero-own-reach types 48, spread >= 0.500 (median 0.000), selected minus min (max) 1.23e-01; zero-mass 12; equilibrium-set diameter (L1, continuation) >= 55.934; 303 LPs
+    (15 s)
+K8 control regenerated: final accepted 4.003436e-02 vs #133 4.003436e-02; target motion (2nd half mean) K8 3.483e-01 vs S1 exact 3.133e+00
+  K8 PBS t=1: L1 distance of K8 targets to the exact equilibrium typed set (reached types), seat 0 / 1: 4.458e-02 / 2.347e-02 (exact-LP selection itself: 4.458e-02 / 1.149e-01; reached cf mass 15.47 / 2.31)
+  K8 PBS t=40: L1 distance of K8 targets to the exact equilibrium typed set (reached types), seat 0 / 1: 7.468e-02 / 1.424e-01 (exact-LP selection itself: 7.468e-02 / 5.125e-01; reached cf mass 11.59 / 2.36)
+  K8 PBS t=80: L1 distance of K8 targets to the exact equilibrium typed set (reached types), seat 0 / 1: 0.000e+00 / 0.000e+00 (exact-LP selection itself: 0.000e+00 / 3.743e-01; reached cf mass 4.51 / 1.38)
+  K8 PBS t=120: L1 distance of K8 targets to the exact equilibrium typed set (reached types), seat 0 / 1: 0.000e+00 / 0.000e+00 (exact-LP selection itself: 0.000e+00 / 3.743e-01; reached cf mass 4.59 / 1.38)
+  K8 PBS t=160: L1 distance of K8 targets to the exact equilibrium typed set (reached types), seat 0 / 1: 0.000e+00 / 0.000e+00 (exact-LP selection itself: 0.000e+00 / 3.743e-01; reached cf mass 4.63 / 1.38)
