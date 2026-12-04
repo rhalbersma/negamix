@@ -6,7 +6,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-import numpy as np
 import torch
 
 from calibration_neural import resume_metadata
@@ -14,7 +13,7 @@ from closed_loop_cfr import ClosedLoop
 from four_quadrant_cfr import initial
 from nnue_capacity_ladder import make_run
 from nnue_loop import Experiment, snapshot_targets
-from unified_calibration import CONTEXTS, Config, calibrate, proposal_scale
+from unified_calibration import CONTEXTS, Config, calibrate, classify_merit, proposal_scale
 
 
 class Adapter:
@@ -96,11 +95,12 @@ class Adapter:
                 r.last_update=r.fitter.fit(target,fit_clock,c.adam_steps)
                 with torch.no_grad():
                     after=float(r.fitter.losses(target)[0])
-                if np.isfinite(after) and (not c.require_monotone_merit or after<=before+32*np.finfo(float).eps*max(1.,abs(before))):
+                verdict=classify_merit(before,after)
+                if verdict!='nonfinite' and (not c.require_monotone_merit or verdict!='increased'):
                     r.fits_done+=1
                     return dict(accepted=True,adam=r.fitter.adam_steps,teacher_rounds=r.rounds,
                                 phase_rounds=self.local_rounds,proposal_alpha=alpha,attempts=attempt+1,
-                                attempted_adam=c.adam_steps*(attempt+1),merit_before=before,merit_after=after,
+                                attempted_adam=c.adam_steps*(attempt+1),merit_before=before,merit_after=after,merit_class=verdict,
                                 attempted_teacher_rounds=(r.rounds-opened_round)*(attempt+1),
                                 committed_passes=r.training_passes-passes,seconds=perf_counter()-elapsed)
             self.restore(file)
@@ -123,13 +123,14 @@ def main():
     parser.add_argument('--through',choices=tuple('ABCDE'),default='E')
     parser.add_argument('--max-fits',type=int,default=Config.max_fits)
     parser.add_argument('--monotone-merit',action='store_true')
+    parser.add_argument('--no-exact-observer',action='store_true')
     args=parser.parse_args()
     torch.set_num_threads(1)
     result=calibrate(lambda seed,c:Adapter(args.game,seed,tuple(args.width),c), args.output,
-                     {'game':args.game,'width':args.width,'adapter_version':1}, .001,observe,
+                     {'game':args.game,'width':args.width,'adapter_version':1}, .001,None if args.no_exact_observer else observe,
                      Config(max_fits=args.max_fits,require_monotone_merit=args.monotone_merit),args.through)
     for k,v in result['phases'].items():
-        print(k,v['status'],v['gates'],flush=True)
+        print(k,v['progress'],result['certification'][k]['status'],flush=True)
 
 
 if __name__=='__main__':

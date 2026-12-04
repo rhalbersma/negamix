@@ -44,7 +44,7 @@ def streak(rows, contexts, threshold, steps):
     if any(b['fit'] != a['fit'] + 1 or b['adam'] != a['adam'] + steps
            for a, b in zip(tail, tail[1:])):
         return None
-    if any(not math.isfinite(r['scores'][k]) or not 0 <= r['scores'][k] < threshold
+    if any(not math.isfinite(r['scores'].get(k,float('nan'))) or not 0 <= r['scores'][k] < threshold
            for r in tail for k in contexts):
         return None
     return dict(first=tail[0]['fit'], last=tail[-1]['fit'],
@@ -60,57 +60,115 @@ def proposal_scale(current, proposal, trust_tv):
     return min(1., trust_tv/worst) if worst else 1.
 
 
-def calibrate(adapter_factory, output, identity, threshold, evaluate, config=Config(), through='E'):
-    """Adapter owns neural and solver state; the journal only names immutable checkpoints.
+@dataclass(frozen=True)
+class ContextContract:
+    version: str
+    required: tuple
 
-    Protocol: enter, fit, save, restore. fit must return accepted, adam and diagnostics.
-    evaluate is an independent, read-only observer. Only its sustained gate promotes a phase.
+    def __post_init__(self):
+        if not self.version or len(self.required)!=len(PHASES) or any(
+                not r or len(set(r))!=len(r) or not set(r)<=set(CONTEXTS) for r in self.required):
+            raise ValueError('invalid phase context contract')
+
+    def at(self, phase):
+        required=self.required[PHASES.index(phase)]
+        return dict(required=list(required),diagnostic=[k for k in CONTEXTS if k not in required])
+
+    def identity(self):
+        return dict(version=self.version,phases={p:self.at(p) for p in PHASES})
+
+
+ALL_CONTEXTS = ContextContract('all-contexts-v1',(CONTEXTS,)*5)
+# Historical LP13 qualification, for reading/reference only. This does not
+# overwrite a certificate or select an LP13 recipe in the training harness.
+LP13_QUALIFICATION = ContextContract('lp13-bc-explicit-reference-v1',
+    ((CONTEXTS[1],),CONTEXTS[:2],CONTEXTS[:2],CONTEXTS,CONTEXTS))
+
+
+def budget_progress(rows, config):
+    return len(rows)==config.max_fits and all(row['accepted'] for row in rows)
+
+
+def calibrate(adapter_factory, output, identity, threshold, evaluate=None, config=Config(), through='E',
+              *, contract=ALL_CONTEXTS, progress=budget_progress, progress_version='fixed-budget-v1'):
+    """Train without consulting the optional external observer.
+
+    Progress receives only training telemetry. Scores are computed on isolated
+    restored adapters after a phase's training ends, for evidence only.
     """
-    if not math.isfinite(threshold) or threshold <= 0 or through not in PHASES:
+    if not math.isfinite(threshold) or threshold<=0 or through not in PHASES:
         raise ValueError('invalid calibration gate')
-    if config.adam_steps != 128 or config.max_fits < 32:
+    if config.adam_steps!=128 or config.max_fits<32:
         raise ValueError('certification requires 128 Adam steps and 32 consecutive fits')
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=True)
-    file = output/'journal.json'
-    key = dict(adapter=identity, config=asdict(config), threshold=threshold, required=list(CONTEXTS))
-    journal = json.loads(file.read_text()) if file.exists() else {'identity':key,'phases':{}}
-    if journal['identity'] != key:
+    output=Path(output)
+    output.mkdir(parents=True,exist_ok=True)
+    file=output/'journal.json'
+    key=dict(adapter=identity,config=asdict(config),threshold=threshold,
+             contexts=contract.identity(),progress=progress_version)
+    journal=json.loads(file.read_text()) if file.exists() else {'identity':key,'phases':{}}
+    if journal['identity']!=key:
         raise ValueError('resume identity mismatch')
-    adapters = {}
+    adapters={}
     for seed in (0,42):
-        adapter = adapters[seed] = adapter_factory(seed,config)
+        adapter=adapters[seed]=adapter_factory(seed,config)
         for previous in reversed(list(journal['phases'].values())):
-            rows = previous['seeds'].get(str(seed),[])
+            rows=previous['seeds'].get(str(seed),[])
             if rows:
-                checkpoint = output/rows[-1]['checkpoint']
-                if digest(checkpoint) != rows[-1]['sha256']:
+                checkpoint=output/rows[-1]['checkpoint']
+                if digest(checkpoint)!=rows[-1]['sha256']:
                     raise ValueError('checkpoint checksum mismatch')
                 adapter.restore(checkpoint)
                 break
     for phase in PHASES:
-        phase_record = journal['phases'].setdefault(phase,{'status':'Running','seeds':{},'gates':{}})
-        if phase_record['status'] != 'Certified':
-            for seed, adapter in adapters.items():
-                rows = phase_record['seeds'].setdefault(str(seed),[])
+        record=journal['phases'].setdefault(phase,{'progress':'Running','seeds':{}})
+        if record['progress']=='Running':
+            ready={}
+            for seed,adapter in adapters.items():
+                rows=record['seeds'].setdefault(str(seed),[])
                 if not rows:
                     adapter.enter(phase)
                 for fit in range(len(rows)+1,config.max_fits+1):
-                    if streak(rows,CONTEXTS,threshold,config.adam_steps) or (rows and not rows[-1]['accepted']):
+                    if (rows and not rows[-1]['accepted']) or progress(rows,config):
                         break
-                    metrics = adapter.fit()
-                    scores = evaluate(adapter)
-                    name = f'{phase}-{seed}-{fit:04}.pt.gz'
+                    metrics=adapter.fit()
+                    name=f'{phase}-{seed}-{fit:04}.pt.gz'
                     adapter.save(output/name)
-                    rows.append(dict(fit=fit, checkpoint=name,sha256=digest(output/name),
-                                     scores=scores,**metrics))
+                    rows.append(dict(fit=fit,checkpoint=name,sha256=digest(output/name),**metrics))
                     write(file,journal)
-                phase_record['gates'][str(seed)] = streak(rows,CONTEXTS,threshold,config.adam_steps)
-            phase_record['status'] = 'Certified' if all(phase_record['gates'].values()) else 'Failed gate'
+                ready[str(seed)]=progress(rows,config)
+            record['progress']='Ready' if all(ready.values()) else 'Stopped'
             write(file,journal)
-        if phase_record['status'] != 'Certified' or phase == through:
+        if record['progress']!='Ready' or phase==through:
             break
-    return journal
+    # Training on all eligible phases has ended. Nothing on the optimizer or
+    # progression path reads this independently replaceable sidecar.
+    evidence={}
+    for phase,record in journal['phases'].items():
+        evidence[phase]={'status':'Unassessed','contexts':contract.at(phase),'seeds':{}}
+        if evaluate is None:
+            continue
+        required=contract.at(phase)['required']
+        gates={}
+        for seed,rows in record['seeds'].items():
+            observer=adapter_factory(int(seed),config)
+            scored=[]
+            for row in rows:
+                checkpoint=output/row['checkpoint']
+                if digest(checkpoint)!=row['sha256']:
+                    raise ValueError('observer checkpoint checksum mismatch')
+                observer.restore(checkpoint)
+                scored.append(dict(row,scores=evaluate(observer)))
+            windows=[streak(scored[:i],required,threshold,config.adam_steps)
+                     for i in range(32,len(scored)+1)]
+            gates[seed]=windows[-1] if windows else None
+            first=next((w for w in windows if w),None)
+            evidence[phase]['seeds'][seed]={
+                'window':gates[seed], 'historical_first_window':first,
+                'historical_first_checkpoint':rows[first['last']-1]['checkpoint'] if first else None,
+                'scores':[r['scores'] for r in scored]}
+        evidence[phase]['status']='Certified' if set(gates)=={'0','42'} and all(gates.values()) else 'Failed gate'
+    write(output/'certification.json',evidence)
+    return dict(journal,certification=evidence)
 
 
 def realization_mix(first, second, parents, fraction):
@@ -135,3 +193,45 @@ def realization_mix(first, second, parents, fraction):
         if mass>0:
             policy[i]=mixed[i]/mass
     return policy,mixed
+
+
+def classify_merit(before, after):
+    """Distinguish a measured regression from a binary64-scale change.
+
+    Unit-scaled envelope is a diagnostic convention for summed/reduced
+    nonnegative losses. It is not a certified forward error bound.
+    """
+    if not math.isfinite(before) or not math.isfinite(after):
+        return 'nonfinite'
+    envelope=32*math.ulp(max(1.,abs(before),abs(after)))
+    delta=after-before
+    if abs(delta)<=envelope:
+        return 'precision-scale'
+    return 'decreased' if delta<0 else 'increased'
+
+
+def transition_supervision(first, second, parents, fraction, contexts):
+    """One decoded plan, reused verbatim as the target in every context."""
+    plan, realization=realization_mix(first,second,parents,fraction)
+    return {k:plan.copy() for k in contexts}, realization.sum(axis=1)
+
+
+def transition_policy_loss(predictions, targets, own_mass):
+    """Own-realization weighted forward cross entropy for a shared plan.
+
+    Predictions come from distinct context forwards. Only positive joint
+    weight contributes. Callers must mask illegal actions before prediction.
+    """
+    import numpy as np
+    if set(predictions)!=set(targets):
+        raise ValueError('prediction contexts do not match transition targets')
+    denominator=float(own_mass.sum())
+    if not denominator:
+        raise ValueError('no supported realization rows')
+    result={}
+    for ctx,target in targets.items():
+        joint=target*own_mass[:,None]
+        mask=joint>0
+        pred=predictions[ctx][mask]
+        result[ctx]=float('inf') if np.any(pred<=0) else -float(joint[mask]@np.log(pred))/denominator
+    return result

@@ -1,0 +1,14 @@
+test_contract_and_no_oracle (test_unified_calibration.TestContracts.test_contract_and_no_oracle) ... ok
+test_distinct_equilibria_transition (test_unified_calibration.TestContracts.test_distinct_equilibria_transition) ... ok
+test_merit_roundoff (test_unified_calibration.TestContracts.test_merit_roundoff) ... ok
+test_observer_cannot_change_training (test_unified_calibration.TestContracts.test_observer_cannot_change_training) ... ok
+test_observer_miss_does_not_change_progression (test_unified_calibration.TestContracts.test_observer_miss_does_not_change_progression) ... ok
+test_pair_resume_and_tamper (test_unified_calibration.TestContracts.test_pair_resume_and_tamper) ... ok
+test_realization_mix_and_zero_reach (test_unified_calibration.TestContracts.test_realization_mix_and_zero_reach) ... ok
+test_strict_window_and_failure_context (test_unified_calibration.TestContracts.test_strict_window_and_failure_context) ... ok
+test_tv_limit (test_unified_calibration.TestContracts.test_tv_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.283s
+
+OK
