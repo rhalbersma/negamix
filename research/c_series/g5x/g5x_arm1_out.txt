@@ -1,0 +1,8 @@
+LP3 br       LP: NC 1.487e-01; certified (D_cum) 2.290e-01, (per-round D) 2.290e-01, accepted 2.283e-01; ledger/W 6.241e-02, Gamma/W 1.666e-01, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 2.491e-16, alternation A/W 1.666e-01; continuation NC of the average C_avg 9.075e-02; moving-range M_bar 1.795e-01
+    prediction error (mean last half) 1.054e+00; target motion 1.952e+00; empirical slopes over [T/2, T]: NC -0.43, bound -0.44, ledger -0.68, Gamma -0.33, D +nan, Dcum +nan
+    work to accepted (0.3, 0.2, 0.1, 0.05): actual 1142k, -, -, -; idealized (CF) 95k, -, -, -; wall 4 s (LP 3 s)
+KP13 br       LP: NC 6.295e-03; certified (D_cum) 1.314e-02, (per-round D) 1.314e-02, accepted 1.313e-02; ledger/W 7.577e-03, Gamma/W 5.561e-03, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 9.085e-17, alternation A/W 5.561e-03; continuation NC of the average C_avg 5.842e-03; moving-range M_bar 8.436e-03
+    prediction error (mean last half) 1.643e-01; target motion 5.385e-02; empirical slopes over [T/2, T]: NC -0.54, bound -0.51, ledger -0.55, Gamma -0.45, D +nan, Dcum +nan
+    work to accepted (0.01, 0.0001, 1e-06): actual -, -, -; idealized (CF) -, -, -; wall 2 s (LP 1 s)
