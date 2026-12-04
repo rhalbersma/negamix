@@ -1,0 +1,542 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,xcolor,geometry,hyperref}
+\geometry{margin=27mm}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={Negamix: Selective Depth-First Search in Imperfect-Information Games},pdfauthor={Rein Halbersma}}
+\setlength{\parskip}{3pt}\setlength{\parindent}{1.2em}\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\NC}{\operatorname{NC}}\newcommand{\BR}{\operatorname{BR}}\newcommand{\RM}{\operatorname{RM}}\newcommand{\TV}{\operatorname{TV}}\newcommand{\spn}{\operatorname{span}}\newcommand{\pos}[1]{[#1]^+}\newcommand{\diag}{\operatorname{diag}}\newcommand{\cfv}{\operatorname{CFV}}\newcommand{\cbr}{\operatorname{CBR}}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\title{\textbf{Negamix: Selective Depth-First Search\\in Imperfect-Information Games}\\[5pt]\large From alpha--beta to counterfactual regret minimization}
+\author{Rein Halbersma}\date{December 4, 2026 --- Research consolidation draft}
+\begin{document}\maketitle
+\begin{abstract}
+Perfect-information search achieves strength by allocating computation unevenly: it expands an unbalanced tree, tests bounds, and revisits only positions that might change the root decision. Equilibrium computation adds a second dimension to this problem: the number of strategic learning updates required at each information set. We derive \emph{negamix}, a public-state depth-first recursion, by replacing scalar negamax values with pairs of counterfactual-value vectors and a greedy maximum with a type-conditioned policy selected by a regret minimizer. Frozen-policy traversals reproduce counterfactual regret minimization (CFR); the greedy perfect-information specialization recovers negamax and alpha--beta. We separate spatial truncation from strategic learning, establish weighted regret certificates for alternating updates on changing public frontiers, and characterize local counterfactual threshold feasibility by convex separation. An exact error decomposition for a fixed profile explains why spatial expansion exposes strategic error, while learning can resolve it. Root-policy security bounds and recursive continuation contracts make it possible to stop before computing an accurate equilibrium everywhere. We propose a game-agnostic controller that balances root-relevant spatial and strategic error, then allocates refinement according to expected error reduction per unit cost. The theory gives conditional soundness and convergence guarantees, not a general speedup theorem. We prove polynomially weighted regret bounds for predictive DCFR+ with the implemented discount and averaging parameters, give a safeguarded alternating variant, and quantify losses from selective feedback and strategic-state eviction. Native search-enhanced NNUE experiments on Leduc and belief diagnostics on Liar's Die motivate the controller. Exact counterfactual completion gives a simultaneous weighted CFR-D reference with convergent realization averages and a boundary-constrained re-solving construction. Small-game tests expose unsafe naive re-solving and non-unique typed equilibrium targets, including at positive reach. Selective search has not yet shown a general matched-cost advantage. Unrestricted alternating convergence, fixed-memory guarantees, neural certification and the integrated recursive self-play engine remain open.
+\end{abstract}
+
+\section{Introduction}
+Classical alpha--beta is an equilibrium algorithm for finite deterministic two-player zero-sum games of perfect information. As a playing engine, however, it is better understood as a decision algorithm: an exact value at every node is unnecessary. A bound that establishes the superiority of the root move suffices. Iterative deepening, aspiration windows, late-move reductions, quiescence and a transposition table make the actual search highly nonuniform \cite{knuth,pearl,plaat}.
+
+Hidden information changes the object being searched. A player acts at an information set, not at an underlying history; its action may reveal information; and an equilibrium may require a nontrivial mixture. The continuation of a public state depends on how the players reached it. Sequence-form linear programming and CFR solve the resulting coupled optimization problem \cite{koller,zinkevich}. Depth-limited solving and continual re-solving already provide ways to play large imperfect-information games \cite{burch14,deepstack,brown17,rebel,kovarik}. The question here is not whether depth-first traversals or subgame solving exist, but whether the selective-search architecture of an alpha--beta engine can be transferred to a public-belief search with strategic learning.
+
+We call the resulting framework \emph{negamix}. Its defining distinction is between two independent controls:
+\begin{itemize}
+\item \textbf{Spatial depth:} how far to expand public actions and observations before evaluating a continuation.
+\item \textbf{Strategic depth:} how many regret updates or other policy-improvement steps to spend at a public state and its information sets.
+\end{itemize}
+A deep continuation may need little learning; a shallow mixing decision may need much more. Both budgets can be reduced and both can be increased on re-search. Retaining earlier work is a third, orthogonal engineering choice.
+
+Our long-term target is an anytime playing engine, rather than an offline equilibrium solver: hundreds of good decisions under a clock, with particular care to prevent severe tactical or informational mistakes. Stratego is a motivating example, but the search mechanisms below are independent of betting rules, cards, piece identities or board geometry. The exact theory concerns finite games with perfect recall and an explicitly represented private information structure. Factored beliefs and neural evaluation are proposed approximations, not covered automatically by tabular CFR guarantees.
+
+The contribution is a synthesis and a set of explicit proof obligations. The recursion is an implementation of established CFR machinery; the threshold and error-control results build on standard regret decomposition, convex minimax and safe resolving. We distinguish algebraic reductions, sufficient convergence conditions and heuristic controls. No general alpha--beta-like node-count bound or superiority over existing algorithms is claimed.
+
+\section{From minimax to negamix}
+\subsection{The perfect-information limit}
+Consider a deterministic finite tree. Let $N(s)$ be the value to the mover. With alternating turns,
+\begin{equation}N(s)=\max_{a\in A(s)}[-N(sa)].\label{eq:nega}\end{equation}
+For consecutive decisions by the same player, omit the sign change. Backward induction proves that the resulting policies are a saddle point. Writing both players' values, the change of perspective is a swap $(v_0,v_1)\mapsto(v_1,v_0)$, not intrinsically a negation. The zero-sum relation holds at every scalar node, so the pair is redundant. This is the representation that generalizes.
+
+For a fixed set of action values $Q_a$, choosing $p\in\Delta(A)$ gives $V=p^\top Q$. The instantaneous external regret is $\max_a Q_a-V$. A greedy policy supported on maximizers sets this regret to zero in one step. In particular a greedy backup is a special policy-improvement operator, not a claim that a single regret-matching iteration solves a decision.
+
+\subsection{Public information and ranges}
+Let $G$ be a finite two-player zero-sum extensive-form game of perfect recall, with terminal rewards $u_0=-u_1$ bounded in magnitude by $U$. For the explicit vector recursion we use a public tree with fixed private types $x_i\in X_i$, initially drawn from a possibly correlated prior; all subsequent actions and observations are public. The state may retain private histories as types. More general games with newly generated private observations can use the same sequence-form arguments below provided the public decomposition and type transitions preserve perfect recall; the simple fixed-type matrix formulas then need appropriate transition operators.
+
+A public node $s$ represents all compatible histories with that public observation history. Player $i$'s augmented information at $s$ is $(s,x_i)$; legal actions can depend on $x_i$. Let $W_s(x_0,x_1)$ include the prior and likelihood of public observations to $s$. Let $r_i(s,x_i)$ be the product of player $i$'s own behavioral action probabilities to $s$, excluding chance and the opponent's actions. The unnormalized joint weight is
+\begin{equation} W_s(x_0,x_1) r_0(s,x_0)r_1(s,x_1). \label{eq:joint}\end{equation}
+Normalization is useful for inference but not necessary for the regret identities. A strategic hidden setup (as in Stratego) must be treated as a private player decision, rather than as an exogenous chance prior; the post-setup search can condition on its resulting ranges. An exact solution of the whole game must also account for the setup policies.
+
+\begin{definition}[Admissible public frontier]
+A frontier is an antichain of public nodes at which the retained trunk ends, together with any terminal nodes reached earlier. Every omitted continuation is complete with respect to both players' augmented information partitions: no information set or shared continuation decision is split across independently solved components. We require that feasible continuation policies at distinct frontier nodes can be glued to the trunk without violating information constraints.
+\end{definition}
+In simultaneous rock--paper--scissors, treating the first move as public would incorrectly allow the second player to best respond to it. A cut between the two hidden simultaneous choices is not a decomposition into three independently solvable subgames. Public information, not the ordering of underlying histories, determines the admissible unit of expansion.
+
+\subsection{Counterfactual vectors}
+For a fixed continuation profile $\sigma$ at $s$, let $M_s^\sigma(x,y)$ be the sum over descendant terminals of player 0's payoff times all chance likelihoods from the root and both players' continuation reaches from $s$. Then
+\begin{equation}V_0^\sigma(s)=M_s^\sigma r_1,\qquad V_1^\sigma(s)=-(M_s^\sigma)^\top r_0.\label{eq:cfv}\end{equation}
+The chance likelihood occurs exactly once. These are unnormalized counterfactual values: they omit the evaluated player's own incoming reach. In particular,
+\begin{equation}r_0^\top V_0+r_1^\top V_1=0.\end{equation}
+There is generally no componentwise relation between the two vectors. A single scalar expectation throws away the type-specific preferences needed for strategic improvement.
+
+Suppose player $i$ moves at $s$, and its policy is $p_a(x_i)$. Write $D_a=\diag(p_a)$. Descend into child $sa$ with $r_i'=D_a r_i$ and $r_j'=r_j$. Returning all vectors in fixed player order, the recursion is
+\begin{align}Q_i(s,a)&=V_i(sa;r_i',r_j),\\
+V_i(s)&=\sum_a D_a Q_i(s,a),& V_j(s)&=\sum_a V_j(sa;r_i',r_j),\label{eq:backup}\\
+g_i(s,x_i,a)&=Q_i(s,a)(x_i)-V_i(s)(x_i).\label{eq:adv}
+\end{align}
+At an observation node both vectors are summed, with observation likelihood included in the child chance weights. If a public action leads to multiple observations, first sum those outcomes. Illegal actions contribute no probability and are excluded from regret matching. With a terminal matrix $W_z\odot u_0(z)$, (\ref{eq:cfv}) supplies the leaf values.
+
+\begin{theorem}[Full traversal equivalence]\label{thm:equiv}
+For any frozen complete behavioral profile, (\ref{eq:backup}) returns its exact counterfactual values and (\ref{eq:adv}) its instantaneous counterfactual regrets. A complete traversal that updates each acting learner's information set once, with the usual regret and average-strategy rules, is a CFR iteration (or half-iteration under alternating updates).
+\end{theorem}
+\begin{proof}
+At a terminal the formula follows from the definition. For a player-0 decision the continuation payoff matrix is $M_s=\sum_a D_a M_{sa}$. Multiplying by $r_1$ gives the first backup; transposing and multiplying by $r_0$ gives the second. The player-1 case is symmetric. Chance branches partition the terminal histories. Induction gives the exact values. Since a counterfactual value excludes own incoming reach, $Q_i$ is the value obtained by forcing $a$ while preserving continuation policies. Subtracting the current mixture gives the CFR advantage. Freeze the learner's policy for the pass, then apply the chosen local regret minimizer. This is precisely the standard CFR update \cite{zinkevich,tammelin,dcfr}.
+\end{proof}
+
+With a singleton private type on each side, normalize by opponent and chance reach (or use local unit ranges for zero-reach branches). Use greedy child-optimal policies rather than regret iteration. The mover's mix is then a pure maximum, the other component is its negative, and induction gives (\ref{eq:nega}). If a child has the same mover, no role swap is needed. This reduction is a specialization of the recursion; it does not assert that ordinary CFR becomes alpha--beta on its first pass.
+
+\subsection{What the recursive interface returns}
+A frozen-profile evaluation and a completed search result have different semantics. The first returns $V^\sigma$ for the profile being evaluated. The second should return a feasible continuation policy $\tau$, its values $V^\tau$, and, where available, certified upper bounds $c_i$ on counterfactual best responses against $\tau_{-i}$. Averages are taken in realization-plan space; averaging the values of the iterates is not generally equivalent to evaluating their average policies.
+\begin{center}\small
+\begin{tabular}{@{}p{.28\linewidth}p{.64\linewidth}@{}}\toprule
+Field & Meaning\\\midrule
+Value & Current or selected feasible policy's CFV pair; used in learning.\\
+Certificate & Upper bounds on each side's deviation value, with range and witness provenance.\\
+Policy witness & Retained strategy or a reconstructible representation supporting the certificate.\\
+Search state & Regrets, averaging data, frontier, local budgets and error estimates.\\\bottomrule
+\end{tabular}\end{center}
+
+\section{Strategic learning on a selective tree}
+We now separate a mathematical solver from its scheduling policy. The latter may change the active public frontier between iterations, but each regret update must have a well-defined payoff model. In particular, a child independently optimized during its parent's frozen-policy pass is not automatically an exact CFR evaluation of that parent profile.
+
+\subsection{A signed regret ledger}
+Let $X_i$ be the compact sequence-form realization polytope of player $i$. For a profile $\sigma^t$ and nonnegative weights $w_t$, write $G_i(I,a)=\sum_t w_t g_{i,t}(I,a)$ for the raw, signed ledger. The external regret, with comparator $z\in X_i$, has the exact performance-difference representation
+\begin{equation}\mathcal R_i=\max_{z\in X_i}\sum_{I,a}z(I,a)G_i(I,a).\label{eq:ledger}\end{equation}
+Here $z(I,a)$ includes the comparator's own realization reach through $a$, not the opponent's. To see this, telescope the payoff difference between a comparator and the current policy, replacing decisions from ancestors to descendants; each replacement is weighted by the comparator's own prefix and the current opponent/chance reach. Sum over iterations and maximize over a single consistent comparator. This is the sequence-form or laminar regret decomposition (cf. \cite{farina19}).
+
+Equation (\ref{eq:ledger}) can be evaluated by a max--sum backup. In the player's information-set forest, let $\mathcal C(I,a)$ be the next own information sets reachable after $a$ without an intervening own choice. With unnormalized regret entries,
+\begin{equation}B(I)=\max_{a\in A(I)}\left(G_i(I,a)+\sum_{J\in\mathcal C(I,a)}B(J)\right).\label{eq:laminar}\end{equation}
+Sum over initial information sets. Negative regret margins can cancel positive descendant contributions. The familiar bound $\sum_I \max_a G_i(I,a)^+$ is safe but less informative. The raw signed ledger is distinct from discounted learning regrets.
+
+\subsection{Capped continuation surrogates}
+For a frozen opponent realization plan $y_t$ and a public frontier $F_t$, suppose the omitted continuations have valid counterfactual best-response caps $c_{i,t}(f,x)$ against \emph{that same} opponent plan. Let $H_{i,t}(z)$ be the expected contribution of terminals inside the trunk. Then the capped surrogate
+\begin{equation}f_{i,t}(z)=H_{i,t}(z)+\sum_{f\in F_t,x}z(f,x)c_{i,t}(f,x)\label{eq:surrogate}\end{equation}
+is linear in the player's retained realization plan and majorizes its true payoff against the frozen opponent. Extend it to the full polytope by ignoring decisions below the frontier. The cap can be obtained by exact search, a feasible opponent witness and a certified bound, or a conservative utility bound; a neural point estimate is not sufficient by itself. The validity follows by decomposing any deviation at the frontier and bounding each continuation payoff. Own reach $z(f,x)$ appears once.
+
+\begin{theorem}[Simultaneous selective regret certificate]\label{thm:sim}
+Let $x_t,y_t$ be complete feasible profiles and $f_{0,t}(x)\ge u(x,y_t)$, $f_{1,t}(y)\ge -u(x_t,y)$ be bounded linear surrogate payoffs of the form (\ref{eq:surrogate}). Define $S_t=f_{0,t}(x_t)+f_{1,t}(y_t)\ge0$. For $W_T=\sum_t w_t>0$, the realization-plan averages satisfy
+\begin{equation}W_T\NC(\bar x,\bar y)\le \mathcal R_0+\mathcal R_1+\sum_t w_tS_t,\label{eq:sim}\end{equation}
+where the regrets are external regrets in the respective surrogate games.
+\end{theorem}
+\begin{proof}
+By bilinearity, $W_T\NC$ is the sum of $\max_x\sum_t w_t u(x,y_t)$ and $\max_y\sum_t -w_tu(x_t,y)$. Majorize both by the corresponding surrogate maxima and subtract and add their played payoffs. The result is (\ref{eq:sim}).
+\end{proof}
+The frontiers can change arbitrarily, including contraction, as long as each surrogate remains valid. Unexpanded rows have zero surrogate advantage. This is a guarantee conditional on bounded regret and cap slack, not a claim that any frontier scheduler makes the slack vanish.
+
+\subsection{Alternating updates and discounted regret matching}
+Practical CFR implementations often alternate players and use discounted regrets. Alternating regret-to-equilibrium conversion requires care \cite{alternating}. Use the order $(x_t,y_t)\to(x'_t,y_t)\to(x'_t,y'_t)$; averages are formed from $(x'_t,y_t)$ with the same weights. Let $f_{0,t}(x)\ge u(x,y_t)$ and $f_{1,t}(y)\ge-u(x'_t,y)$, allowing different frontiers in the half-iterations. Put
+\begin{equation}S_t^\times=f_{0,t}(x'_t)+f_{1,t}(y_t),\quad J_t=f_{0,t}(x'_t)-f_{0,t}(x_t).\end{equation}
+\begin{theorem}[Alternating selective certificate]\label{thm:alt}
+With the above conventions,
+\begin{equation}W_T\NC(\bar x',\bar y)\le \mathcal R_0+\mathcal R_1+\sum_t w_t(S_t^\times-J_t).\label{eq:alt}\end{equation}
+If each first half-update improves its frozen surrogate, $J_t\ge0$ and the improvement credit may be omitted. If $J_t\ge-\xi_t$, replace $-J_t$ by $\xi_t$.
+\end{theorem}
+\begin{proof}
+Repeat the proof of Theorem~\ref{thm:sim}, using the staggered profiles in the maxima. The played surrogate payoffs are $f_{0,t}(x_t)+f_{1,t}(y_t)=S_t^\times-J_t$. The intermediate profile is the same in both terms of $S_t^\times$, so zero sum ensures it is nonnegative. No equality between the end of one iteration and the start of the next is required by this identity.
+\end{proof}
+
+\begin{lemma}[Local improvement]\label{lem:improve}
+Let $p=\RM(R)$, with uniform fallback if $R^+=0$, and let $g=Q-\ip pQ\mathbf 1$. Discount positive and negative regrets by separate nonnegative factors, the positive factor strictly positive whenever a positive entry exists. Then $p'=\RM(d(R)+g)$ satisfies $\ip{p'-p}Q\ge0$.
+\end{lemma}
+\begin{proof}
+Write $z=d(R)$. Discount preserves $p$, hence $\ip{z^+}g=0$. Monotonicity of the positive-part map implies $\ip{(z+g)^+-z^+}g\ge0$. If the new positive part is nonzero, normalize to obtain $\ip{p'}g\ge0$. If it is zero and $z^+\ne0$, every originally positive coordinate would have strictly negative $g$, contradicting $\ip{z^+}g=0$. If both are zero the fallback is unchanged. The result follows. A global exact update improves the frozen surrogate by the same performance-difference identity used in (\ref{eq:ledger}), with nonnegative new own reaches. Unchanged rows cause no loss.
+\end{proof}
+
+\begin{lemma}[Weighted DCFR ledger bound]\label{lem:dcfr}
+For cold-started regret matching with $k$ actions and $|g_t(a)|\le L$, let $R_t=d_t(R_{t-1})+g_t$, where $d_t^+=(t-1)^{3/2}/(1+(t-1)^{3/2})$ and $d_t^-=1/2$. Set $w_t=t^2$; take $p_t=\RM(R_{t-1})$. Then
+\begin{equation}\sum_{t=1}^T t^2g_t(a)\le T^2R_T(a)+7L/4,\qquad \|R_T^+\|_2\le L\sqrt{kT}.\label{eq:dcfr}\end{equation}
+\end{lemma}
+\begin{proof}
+Summation by parts gives the left side as $T^2R_T(a)+\sum_{t<T}(t^2R_t(a)-(t+1)^2d_{t+1}(R_t(a)))$. For positive entries the summand is nonpositive since $(t+1)^2t^{3/2}/(1+t^{3/2})\ge t^2$ for $t\ge1$. For negative entries the coefficient $t^2-(t+1)^2/2$ is nonnegative for $t\ge3$. At $t=1,2$ use $R_1\ge-L$, $R_2\ge-3L/2$ to bound the positive contributions by $L+3L/4$. For the potential, the coordinatewise inequality $\|(z+g)^+\|^2\le\|z^+\|^2+2\ip{z^+}g+\|g\|^2$ and $\ip{z^+}g=0$ give the stated square-root bound. At the initial zero row the discount causes no policy change.
+\end{proof}
+Since $W_T=T(T+1)(2T+1)/6$, the normalized positive local bound is $O(T^{-1/2})$. Summing over finitely many information sets bounds external regret. Discount-only zero-feedback rows can be updated lazily using the global clock. This is the DCFR schedule of \cite{dcfr} with the stated indexing and staggered averaging.
+
+\begin{corollary}[Sufficient convergence condition]\label{cor:converge}
+In a finite game with bounded feedback and persistent learning state, exact alternating updates on frozen capped surrogates with quadratic weights satisfy
+\begin{equation}\NC(\bar x',\bar y)\le O(T^{-1/2})+W_T^{-1}\sum_t t^2(S_t^\times+\xi_t).\label{eq:converge}\end{equation}
+Thus convergence follows if the weighted average of the cap and improvement losses vanishes. No uniform local equilibrium accuracy is required.
+\end{corollary}
+This sufficient condition also supplies a reference scheduler: at iteration $t$, expand or certify enough of the frontier that the cross-profile slack is at most $K/\sqrt t$, and use exact surrogate updates. It can always fall back to full expansion, giving the standard rate; it need not be efficient. Merely running occasional full passes does not establish the condition if inaccurate passes retain substantial averaging weight.
+
+\subsection{Approximation, selective updates and forgetting}
+When a value evaluator is approximate, its action errors matter through their differences, not through a common additive offset. Write $Q=\widehat Q+e$, with $e_a\in[\ell_a,h_a]$. For the same current policy $p$, the exact instantaneous advantage obeys
+\begin{equation}
+g_a\le \widehat g_a+\kappa_a,\qquad
+\kappa_a=(1-p_a)h_a-\sum_{b\ne a}p_b\ell_b.\label{eq:correction}
+\end{equation}
+This is obtained by maximizing $e_a-p^\top e$ over the box. The corrections can be added to the signed ledger before the max--sum backup. In particular they need not be summed over all possible deviations independently. If an approximate update improves $\widehat Q$ then its loss of improvement against $Q$ is at most $\TV(p',p)\spn(e)$, where $\TV=\frac12\|p'-p\|_1$. Summing with new own reaches supplies the $\xi_t$ in Theorem~\ref{thm:alt}. An unchanged policy has no improvement penalty.
+
+Skipping a learner's updates at an omitted continuation can be justified by a deviation cap, not simply by its small reach under its own policy. For a fixed complete profile let $b_i(f,x)=\cbr_i(f,x)-\cfv_i(f,x)\ge0$. The omitted improvement for any comparator is bounded by $\sum_{f,x}z(f,x)b_i(f,x)$, with the comparator's own reaches. This bound is exact for the best continuation deviation at a valid public frontier. If $b_i(f,x)\le K/\sqrt t$ on all omitted rows, the weighted omitted contribution is $O(T^{-1/2})$ in a finite tree. Exact zero-opponent-reach pruning is a special case for the learner: its counterfactual feedback is zero. This need not imply that the other player's values are zero. Averaging and the other player's feedback must still be preserved, including when the learner's own reach is zero in a different pass.
+
+Forgetting changes the learning state but does not erase past proof obligations. If a subtree ledger is replaced by a typewise upper bound on its max--sum contribution, all future global regret backups remain upper bounds, because ancestor realization weights are nonnegative. Adding new feedback after reconstruction is safe by $\max(f+g)\le\max f+\max g$, but loses cancellation across episodes. For an episode from $a$ through $b$ with nonnegative initial seed $R_*$, the argument of Lemma~\ref{lem:dcfr} gives
+\begin{equation}\sum_{t=a}^b t^2g_t\le b^2R_b-a^2d_a(R_*)+C_{a,b}\mathbf 1,\end{equation}
+where $C_{a,b}\le7L/4$ is needed only for the first two global steps. The potential bound becomes $\|R_b^+\|^2\le\|R_*^+\|^2+\sum_{t=a}^b\|g_t\|^2$. For cold-start episodes, $K$ resets over $N$ elapsed update opportunities contribute at most $T^2L\sqrt{kKN}$ plus the early correction, by Cauchy--Schwarz. Thus $K=o(T)$ and $N\le T$ suffice for vanishing normalized regret. Resetting before every update does not in general converge. Perform eviction or warm starts at iteration boundaries where possible; this avoids introducing an additional half-update improvement loss. Arbitrary seed magnitudes and arbitrary forgetting schedules require their own accounting.
+
+\subsection{Predictive discounted regret matching: the implemented schedule}
+Our reference optimizer is predictive DCFR+ (PDCFR+) \cite{pdcfr}, with discount exponent $\alpha=2.3$ and realization-averaging exponent $\gamma=5$. The following elementary argument covers these parameters directly; it does not rely on the sufficient monotonic weight-ratio condition in the published weighted optimistic regret analysis. Distinguish the discount weights $w_t$ in this subsection from the deployment weights $\tau_t=t^\gamma$. At a row with $k$ legal actions let $g_t=Q_t-(p_t^\top Q_t)\mathbf1$, $R_0=g_0=0$, and
+\begin{align}
+ d_t&=t^\alpha/(1+t^\alpha), & R_t&=[d_{t-1}R_{t-1}+g_t]^+,\\
+ p_{t+1}&=\RM(d_tR_t+g_t).\label{eq:pdcfr}
+\end{align}
+Here $d_0=0$ and $\RM$ normalizes the positive part, using the uniform fallback at zero. The prediction is not added permanently to the accumulator. The stored average numerator is updated by $A_t=((t-1)/t)^\gamma A_{t-1}+\pi_i^t(I)p_t$, which equals $t^{-\gamma}\sum_{s\le t}s^\gamma\pi_i^s(I)p_s$. Independent regret and averaging clocks are possible but the theorem below uses the stated schedules.
+
+\begin{lemma}[Polynomially weighted predictive regret]\label{lem:predictive}
+For $\alpha>1$, bounded feedback $\|g_t\|_2\le G$, and any nonnegative nondecreasing weights $\tau_t$, the recurrence (\ref{eq:pdcfr}) satisfies
+\begin{equation}\max_a\sum_{t=1}^T\tau_tg_t(a)\le \sqrt3 C_\alpha G\tau_T\sqrt T,\qquad C_\alpha=\prod_{j\ge1}(1+j^{-\alpha})<\infty.\label{eq:predbound}\end{equation}
+In particular for $\tau_t=t^\gamma$, $\gamma\ge0$, the normalized regret is at most $\sqrt3(\gamma+1)C_\alpha G/\sqrt T$.
+\end{lemma}
+\begin{proof}
+Put $w_1=1$, $w_{t+1}=w_t/d_t$, $B_t=w_tR_t$ and $Z_t=[B_{t-1}+w_tg_{t-1}]^+$. Then $B_t=[B_{t-1}+w_tg_t]^+$, $p_t=\RM(Z_t)$, and $Z_t^\top g_t=0$, including at zero. Nonexpansiveness of projection gives $\|B_{t-1}-Z_t\|\le w_tG$. Hence $\|B_t\|^2\le\|B_{t-1}\|^2+3C_\alpha^2G^2$, so $\|B_t\|\le\sqrt3 C_\alpha G\sqrt t$. Coordinatewise $w_tg_t(a)\le B_t(a)-B_{t-1}(a)$. With $c_t=\tau_t/w_t$, summation by parts bounds the weighted sum by $c_T B_T(a)+\sum_{t<T}(c_t-c_{t+1})B_t(a)$. Because $B_t\ge0$ and $c_T+\sum_{t<T}[c_t-c_{t+1}]^+=c_1+\sum_{t<T}[c_{t+1}-c_t]^+\le\tau_T$ (use monotonicity of $w_t$ and $\tau_t$), the stated bound follows. Finally $\sum_{t=1}^T t^\gamma\ge T^{\gamma+1}/(\gamma+1)$.
+\end{proof}
+
+\begin{theorem}[Uniform depth-first PDCFR+]\label{thm:uniformpred}
+On a finite two-player zero-sum perfect-recall game, full frozen-policy passes with persistent optimizer state, exact chance enumeration and simultaneous updates converge in weighted-average NashConv at rate $O(T^{-1/2})$ for the schedule above.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:equiv} supplies the exact counterfactual advantages. More generally, any local deterministic state transition receives the same inputs as its materialized counterpart; induction on passes proves equality of states, policies and realization accumulators. Apply Lemma~\ref{lem:predictive} at each information set, sum positive local bounds using the regret decomposition, and apply Theorem~\ref{thm:sim} with zero slack. The same proof applies to a fixed truncated game with a genuine fixed zero-sum terminal payoff, but does not identify that game's equilibrium with the original game's equilibrium.
+\end{proof}
+
+\subsection{Alternation: a certificate and a safeguard}
+The improvement lemma for ordinary RM does not transfer to prediction. For example, with two actions, zero initial state and $\alpha=2.3$, the successive payoff vectors $(1,0),(0,1),(0,0.01)$ make the probability of the first action rise on the third update, although it is inferior. Thus one cannot simply drop the signed improvement term in Theorem~\ref{thm:alt}. This is a counterexample to local monotonicity, not to self-play convergence.
+
+For exact full-game passes, let $x_t,y_t$ be the pre-update plans and $x'_t=x_{t+1}$ the first player's new plan. Write $J_t=u(x'_t,y_t)-u(x_t,y_t)$ and $W_T=\sum_t\tau_t$. Theorem~\ref{thm:alt} specializes to the exact identity
+\begin{equation}W_T\NC(\bar x',\bar y)=\mathcal R_0+\mathcal R_1-\sum_t\tau_t J_t.\label{eq:predalt}\end{equation}
+The implemented pre-update average $\bar x$ differs from $\bar x'$ by a telescoping endpoint term: $W_T(\bar x'-\bar x)=\tau_Tx_{T+1}-\tau_1x_1-\sum_{t=2}^T(\tau_t-\tau_{t-1})x_t$. For payoff range $\Delta$, testing against any fixed opponent changes the payoff by at most $\Delta\tau_T/W_T$. The same bound holds for the minimum over opponents. Thus unrestricted alternation has a finite-time upper bound $O(T^{-1/2})+[-\sum_t\tau_t J_t]^+/W_T+\Delta\tau_T/W_T$. Unconditional convergence of this exact unrestricted variant remains open here.
+
+\begin{theorem}[Budgeted alternating PDCFR+]\label{thm:budgetalt}
+Let $H_t$ be nonnegative and nondecreasing, $H_0=0$. Keep the first player's update. Choose $z_t=x'_t$ if the cumulative accepted improvement plus $\tau_t J_t$ is at least $-H_t$; otherwise choose $z_t=x_t$ for the second player's feedback. Average the feasible plans $(z_t,y_t)$, not necessarily the pre-update plans. Then
+\begin{equation}\NC(\bar z,\bar y)\le (\mathcal R_0+\mathcal R_1+H_T)/W_T.\end{equation}
+In particular $H_T=O(T^{\gamma+1/2})$ preserves the $O(T^{-1/2})$ rate on a full fixed tree.
+\end{theorem}
+\begin{proof}
+The two learners see opponent sequences $y_t$ and $z_t$. Their regret sum minus the accepted improvement is exactly $W_T\NC(\bar z,\bar y)$ by bilinearity. The acceptance test and zero-improvement fallback maintain the cumulative lower bound $-H_t$ by induction. Lemma~\ref{lem:predictive} bounds both regrets. A certified lower estimate of $J_t$ suffices if the credit account uses that lower estimate (zero for fallback). For capped surrogates add the cross-profile slack in Theorem~\ref{thm:alt}, evaluating the second surrogate against $z_t$ and using the first surrogate's improvement in the test. The surrogate identity then gives the same inequality plus weighted slack.
+\end{proof}
+The first half-update is never rejected as a learning update. Only the opponent profile used in the second pass changes. A fallback can require an extra traversal and a snapshot of the old policy. Averaging $z_t$ requires coherent realization weights, not a rowwise choice of post-update and pre-update actions. This safeguard is proposed, not benchmarked. It is not a last-iterate theorem. The signed improvement can be audited cheaply using the two root evaluations in the unrestricted exact solver, both in player-0 payoff units.
+
+\subsection{Unified selective-feedback and persistence bound}
+We give an alternative to the cap-surrogate ledger for approximate full-game feedback. It requires a conceptual complete feasible profile on every pass; absent rows have specified continuation policies. At an updated row let $\epsilon_{I,t}=\|Q_{I,t}-\widehat Q_{I,t}\|_\infty$ against the same frozen profile. At a skipped row let $M_{I,t}\ge\max_a[g_{I,t}(a)]^+$. The former may be replaced by half the span of the error for purposes of the regret bound. These quantities must include omitted decisions, not only errors on the active trunk. In contrast, the cap-surrogate route in Theorems~\ref{thm:sim}--\ref{thm:alt} accounts for omitted continuations through cap slack; the two ledgers need not be added for the same error.
+
+A row's local update clock may advance only on visits, while averaging weights remain global. Let $n_I$ be its number of updates and $K_I$ its number of nonempty learning epochs (each starts with zero regret and prediction). Use the same nondecreasing global weights $\tau_t=t^\gamma$ on the subsequence of updates. Within an epoch let the stored transformed accumulator differ from its exact projected update by a vector $\delta_{I,t}$ with norm $b_{I,t}$, and remain nonnegative. Assume predictions are generated consistently from the reconstructed state and preceding bounded feedback.
+
+\begin{theorem}[Selective depth-first predictive regret certificate]\label{thm:selectpred}
+With bounded feedback $G_I$ at each row, and exact full-profile averaging, the simultaneous or budgeted alternating solver satisfies
+\begin{align}
+W_T\NC(\bar\sigma_T)\le {}&\sqrt3 C_\alpha T^\gamma\sum_I G_I\sqrt{K_In_I}\\
+ &+\sum_t\tau_t\sum_I(2\epsilon_{I,t}+M_{I,t})\\
+ &+2T^\gamma\sum_{I,t}b_{I,t}+H_T.\label{eq:selectpred}
+\end{align}
+Only updated rows contribute $\epsilon$; only skipped rows contribute $M$. Set $H_T=0$ for simultaneous updates. For unrestricted alternating updates replace $H_T$ by the negative cumulative improvement bound, and include the endpoint correction if pre-update plans are averaged.
+\end{theorem}
+\begin{proof}
+The exact advantage differs from the approximate one by $e_a-p^\top e$, at most $2\epsilon$. Skipped feedback contributes at most $M$ per action. Within an epoch the potential proof of Lemma~\ref{lem:predictive} gives $\|B_j\|\le \sqrt3 C_\alpha G_I\sqrt j+\sum_{l\le j}b_l$: apply the norm bound before perturbation and then the triangle inequality, inductively. The coordinate inequality now has an extra $b_j$ on its right-hand side. Summation by parts with global weights on the local subsequence bounds the epoch contribution by $T^\gamma(\sqrt3 C_\alpha G_I\sqrt{n_{I,e}}+2\sum_e b)$, where the last sum is over updates in that epoch. Summing epochs uses $\sum_e\sqrt{n_{I,e}}\le\sqrt{K_In_I}$. Sum over information sets by the weighted regret decomposition and apply the simultaneous or budgeted alternating certificate. All bounds refer to the profile actually used for feedback, including the second player's possibly staggered opponent.
+\end{proof}
+For a finite game this proves convergence if $K_I=o(T)$ for each relevant row, the weighted approximation and skipped-update losses vanish, $\sum_{I,t}b_{I,t}=o(T)$, and $H_T=o(W_T)$. A bounded initial transformed regret at a restart adds a term at most $T^\gamma\|B_0\|$ per epoch (the negative initial coordinate term can be dropped); arbitrary policy replacement is not covered. The same reasoning applies to a bounded consistent prediction instead of the previous innovation, with a corresponding potential constant. For cap-surrogate feedback use the analogous regret bound with surrogate advantages and add the cap slack rather than claiming exact-game feedback accuracy.
+
+\paragraph{Iterative deepening and reductions.} In a fixed underlying game, retaining row identities, optimizer state and local clocks across frontiers is allowed by Theorem~\ref{thm:selectpred}. Early approximate passes need not be discarded if their weighted errors vanish. Re-search may replace provisional feedback before commitment; if already committed it is a separate learning update, or must be rolled back together with its clock and averaging state. Extra nested updates require a coherent definition of the global profiles; arbitrary in-place recursive learning is not equivalent to a frozen pass. No selection heuristic, including information-driven LMR, is proved efficient by these statements.
+
+\paragraph{Memory.} The normalized cold restart term is $O(\sqrt{K_I/T})$ per row since $n_I\le T$. Constant, logarithmic and sublinear restart counts are compatible with convergence; linear restart counts need not be. An arbitrary fixed-size cache can thrash and reset every row on every pass. A policy prior alone does not reconstruct the regret magnitude, prediction or average. The perturbation norm is in the transformed coordinates $B$, not arbitrary policy TV. Exact global averages require retention, reconstruction or a separately certified approximation; this theorem does not bound their storage cost. Topology regeneration therefore does not imply a fixed-RAM equilibrium solver.
+
+\paragraph{Anytime output.} If a candidate $p_t$ has a valid certificate $C_t\ge\NC(p_t)$, retaining the candidate with minimal certificate yields a nonincreasing upper bound $\min_{s\le t}C_s$. If some candidate certificates tend to zero, its exploitability tends to zero by squeezing. This applies to weighted averages with exact best-response evaluation or vanishing certified slack, even without raw last-iterate convergence. Actual exploitability need not decrease at every incumbent replacement. A playable witness and its reconstruction cost remain essential.
+
+\paragraph{Learned initial beliefs.} For a fixed continuation game with common feasible strategy sets and true and approximate joint distributions $B,\widehat B$ over private histories, bounded payoff range $\Delta$ gives $|u_B(x,y)-u_{\widehat B}(x,y)|\le\Delta\TV(B,\widehat B)$ for every profile. Taking the two unilateral extrema yields $\NC_B(\sigma)\le\NC_{\widehat B}(\sigma)+2\Delta\TV(B,\widehat B)$. This does not certify independently predicted internal beliefs or resolving caps. They must obey the same reach conventions or be accounted for as feedback or contract errors.
+
+\section{From scalar windows to strategic threshold tests}
+\subsection{What survives alpha--beta?}
+The important property of alpha--beta is that it answers a decision question without computing a precise value. Given a scalar interval $[\alpha,\beta]$, fail-low establishes $V\le\alpha$, fail-high establishes $V\ge\beta$, and an interior exact value resolves the window. Negamax reverses the window to $[-\beta,-\alpha]$. In the greedy singleton-type specialization of Section 2, conventional alpha--beta is recovered verbatim: a lower bound from one child is sufficient for a cutoff when it reaches $\beta$, and upper bounds from all children suffice for fail-low. The proof is the usual monotone max/min interval backup \cite{knuth,pearl,plaat}.
+
+With hidden information, a continuation cannot in general be summarized by a scalar interval independent of ranges and of the policies being combined. A low-probability action may carry important threats or bluffing incentives. A cutoff that preserves a scalar expectation but changes a regret vector can alter the equilibrium. Thus we do not assert a direct generalization of the classical pruning theorem. Instead we ask which vector-valued strategic proposition needs to be established.
+
+\subsection{Feasible continuation caps}
+Fix incoming ranges and the opponent trunk policy. In a frontier continuation $f$, let $y\in Y_f$ be a defending realization plan and $C_x(y)$ the attacker's counterfactual best-response value for private type $x$. Each coordinate is a maximum of linear functions of $y$. The attainable upper-cap region is
+\begin{equation}K_f=\{k:\exists y\in Y_f,\ C_x(y)\le k_x\ \forall x\}.\end{equation}
+It is a closed convex upward-closed polyhedron: the constraints can be expressed as finitely many linear inequalities in $(y,k)$ and projected onto $k$. A parent requests a vector budget $k$, rather than an optimal local equilibrium.
+
+\begin{theorem}[Threshold separation]\label{thm:sep}
+Let $m_f(w)=\min_{y\in Y_f}\sum_xw_xC_x(y)$ for $w\ge0$. For the probability simplex $\Delta$ over private types,
+\begin{equation}\min_y\max_x(C_x(y)-k_x)=\max_{w\in\Delta}[m_f(w)-w^\top k].\label{eq:sep}\end{equation}
+In particular $k\in K_f$ if and only if $w^\top k\ge m_f(w)$ for every $w\in\Delta$.
+\end{theorem}
+\begin{proof}
+Replace the maximum over coordinates by a maximum over $\Delta$. The objective is convex and continuous in $y$, linear in $w$, on compact convex domains, so convex minimax exchanges the extrema. Nonpositive maximum violation is equivalent to feasibility.
+\end{proof}
+A useful local solver returns either a feasible continuation, a separating inequality, or an unresolved interval. The auxiliary zero-sum game lets the attacker choose a type and a contingent deviation, then receives the corresponding counterfactual payoff minus $k_x$. The defender must use one feasible policy across all types. Its value is (\ref{eq:sep}). Regret minimization with exact best responses gives an interval $[L,U]$ containing this value at every checkpoint. For tolerance $\delta>0$, accept when $U\le\delta$ (slack allowed) and reject when $L>\delta/2$. The overlap is intentional; a gap smaller than $\delta/2$ resolves the query. A rejection returns $w^\top k'\ge \underline m(w)$ with $\underline m(w)$ a lower security bound obtained from the attacking witness. Neither response requires local equilibrium convergence. This is the strategic analogue of a threshold search, not a proof that it is always cheaper.
+
+\subsection{Composing the parent query}
+Let $Z$ be the attacking trunk realization polytope, $H(z)$ the terminal-only trunk payoff, and $z_f$ the attacker's own boundary reaches. For a fixed defending trunk policy, its best possible completion security (measured as the attacker's payoff) is
+\begin{align}v_{\rm tr}&=\min_{k_f\in K_f}\max_{z\in Z}\left[H(z)+\sum_f z_f^\top k_f\right]\label{eq:master}\\
+&=\max_{z\in Z}\left[H(z)+\sum_f m_f(z_f)\right].\label{eq:dual}
+\end{align}
+For the first equality, any set of feasible continuations yields its actual typewise best-response caps, and every attainable cap has a continuation witness; independent continuations can be glued at an admissible frontier. Monotonicity in nonnegative $z_f$ makes the two optimizations equal. For the second equality, eliminate $k_f$ in favor of $C_f(y_f)$. The objective is linear in $z$ and convex in the product of compact continuation polytopes, so minimax applies again and the inner minimization separates. The weights are a prospective deviator's own reaches, not the currently played policy's reaches.
+
+Inexact local solves can supply valid lower bounds $\ell_f(w)\le m_f(w)$ and feasible cap vectors $c_f$. With $B(c)=\max_z[H(z)+\sum_f z_f^\top c_f]$, any feasible $z$ gives the gap decomposition
+\begin{equation}\begin{split}
+B(c)-\left[H(z)+\sum_f\ell_f(z_f)\right]
+={}&B(c)-H(z)-\sum_f z_f^\top c_f\\
+&+\sum_f[z_f^\top c_f-\ell_f(z_f)].
+\end{split}\label{eq:mastergap}\end{equation}
+The first term measures the current trunk deviation's suboptimality and the remaining terms weighted local gaps. All are nonnegative. This is a reference for allocating local effort, rather than a requirement to solve a master LP during play.
+
+Retaining separating cuts yields monotone relaxed lower bounds; retaining the best feasible witness yields monotone upper bounds. A tolerant cut-generation procedure terminates under fixed ranges/trunk, a bounded budget domain containing feasible optima, convergent local queries, and retained cuts: each rejected vector has a separating inequality violated by more than $\delta/2$, hence all subsequent feasible master proposals differ from it by more than $\delta/2$ in the sup norm. A bounded finite-dimensional box has only finitely many such separated proposals. If all children accept, the increase of the parent bound is at most $\delta\max_z\sum_{f,x}z(f,x)$. Changes of ranges, arbitrary cut eviction and efficient recursive witness recovery are not covered by this argument.
+
+\section{Spatial and strategic error}
+The preceding certificates are useful for safety; their exact computation can be too expensive for an engine. We now give a diagnostic that distinguishes the two forms of incompleteness and motivates an adaptive search controller. Unlike the historical surrogate slack in Section 3, the following decomposition is a property of one \emph{fixed} complete profile.
+
+\begin{definition}[Restricted deviation]
+For a feasible profile $\sigma$, let $u_i(\sigma)$ be its payoff. Write $B_i(\sigma)=\max_{z_i\in X_i}u_i(z_i,\sigma_{-i})$. At an admissible frontier $F$ define $B_i^F(\sigma)$ by restricting the deviator to follow $\sigma_i$ below $F$, while allowing arbitrary feasible deviations in the trunk.
+\end{definition}
+\begin{theorem}[Exact two-component decomposition]\label{thm:two}
+For a fixed profile and frontier,
+\begin{align}E_s(\sigma,F)&=\sum_i[B_i(\sigma)-B_i^F(\sigma)]\ge0,\\
+E_c(\sigma,F)&=\sum_i[B_i^F(\sigma)-u_i(\sigma)]\ge0,\\
+\NC(\sigma)&=E_s(\sigma,F)+E_c(\sigma,F).\label{eq:decomp}
+\end{align}
+If $F'$ expands $F$ without changing the profile, $E_s(\sigma,F')\le E_s(\sigma,F)$ and $E_c(\sigma,F')\ge E_c(\sigma,F)$, with equal and opposite changes.
+\end{theorem}
+\begin{proof}
+The current strategy belongs to the restricted deviation set, itself contained in the unrestricted set. This gives $u_i\le B_i^F\le B_i$. The sum telescopes. Expanding the frontier enlarges each restricted deviation set, so its maximum is nondecreasing; the unrestricted maxima and played payoffs do not change.
+\end{proof}
+This theorem explains a subtlety of selective learning: spatial expansion alone does not improve the existing strategy. It \emph{exposes} additional strategic freedom, transferring error from one component to the other. Subsequent learning may resolve that error. Even if strategic error currently exceeds spatial error, expanding a group of nodes may be the most productive next step. The components describe the current profile, not the derivative of the learning trajectory. At full depth $E_s=0$; at a frontier at the root $E_c=0$. These extremes are not necessarily desirable: the total is what matters.
+
+A neural prediction error is distinct again. Even a perfect evaluation of a fixed continuation policy need not evaluate the optimal continuation at a new range. A useful learned evaluator must depend on the public state and both ranges, or on sufficient information to reconstruct them. If a predicted best-response value $\widehat C_i$ and played value $\widehat V_i$ have valid error envelopes $\delta_C,\delta_V$, a safe residual bound is
+\begin{equation}b_i\le\widehat C_i-\widehat V_i+\delta_C+\delta_V.\end{equation}
+Statistical calibration or RMS test error alone is not such an envelope. Moreover, for a fixed-profile diagnostic the real frozen continuation must still be specified; an arbitrary neural prediction does not define a feasible witness.
+
+\subsection{Root relevance and interacting refinements}
+The local error of a continuation is not necessarily relevant to the decision at the root. For a fixed opponent, consider an unrestricted or restricted best-response backup on the public tree. At the deviator's nodes it takes a maximum over legal actions by type; at other nodes it sums values with the appropriate opponent/chance reaches already included. Let the baseline child values be $q_a$ and the margin of the path action be $m=\max_bq_b-q_a\ge0$.
+
+\begin{proposition}[Single-coordinate root influence]\label{prop:influence}
+For the fixed-type, unnormalized max--sum backup, change a single frontier coordinate by $b\ge0$, leaving the other entries and all policies fixed. Its effect on the corresponding root best-response coordinate is
+\begin{equation}\Delta B_{\rm root}=\pos{b-\sum_{j\in\mathcal P_{\max}}m_j}.\label{eq:margin}\end{equation}
+Here $\mathcal P_{\max}$ contains the deviator's ancestral decisions on that path and the margins are measured in the original backup.
+\end{proposition}
+\begin{proof}
+A sum node transmits an increment unchanged in these units. A max node transmits $\max(q_a+b,\max_{c\ne a}q_c)-\max_cq_c=\pos{b-m}$. Composition along the unique path gives (\ref{eq:margin}), using $\pos{\pos{x}-m}=\pos{x-m}$ for $m\ge0$. Multiply by the root own reach if forming a scalar aggregate.
+\end{proof}
+For normalized backups the appropriate reach multipliers must also be propagated. The proposition is not a general additive attribution: two increments of $0.6$ beneath the same sum node can jointly overcome an ancestral margin of $1$, while each alone has no effect. Nor does the change in the fixed-profile best-response bound predict exactly how subsequent strategic learning will improve the root policy. We therefore distinguish root relevance from expected improvement due to a refinement.
+
+\section{The adaptive search controller}
+We propose a controller with two budgets per public state: spatial depth $d$ and strategic effort $n$. Both may be varied across children. The objective is not equal local accuracy, but reduced root decision uncertainty per unit computation. At the global level a reasonable first rule is to keep root-relevant spatial and strategic errors comparable. If one error dominates, solving the other to much greater precision is often wasted work. But equality is a heuristic, not an optimum theorem: different refinement costs and interactions matter.
+
+In a separable smooth toy model, minimizing $E_s(d)+E_c(n)$ with cost $K(d,n)=K_d(d)+K_c(n)$ gives equality of marginal improvements per cost at an interior optimum. In a real tree both components depend on both controls, and expansion by itself transfers error. The more appropriate quantity is therefore
+\begin{equation}\operatorname*{arg\,max}_{A,\,a}\frac{\E[\Delta E_{\rm root}\mid A,a,\text{search state}]}{\E[\operatorname{cost}(A,a)\mid\text{search state}]}.\label{eq:controller}\end{equation}
+Here $A$ can be a group of related frontier nodes, and $a$ can be expansion followed by a block of learning, learning alone, or verification. The root loss may be exploitability of the available witness or the security loss of its pinned root policy (Section 7). A learned controller must be trained against actual subsequent improvement, not merely against a local error magnitude.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.27\linewidth}p{.65\linewidth}@{}}\toprule
+Classical search & Negamix analogue\\\midrule
+Iterative deepening & Raise spatial depth and strategic effort separately; retain learning and witnesses.\\
+Move ordering & Policy prior, information relevance, historical root improvement.\\
+Late-move reduction & Smaller $d$ and/or $n$ for less promising branches, not permanent removal from the game.\\
+Aspiration / scout & Ask for a strategic threshold; re-search on a failed or unresolved test.\\
+Quiescence & Stop when further spatial or strategic refinement cannot materially affect the parent's request, or when the accepted tolerance is met.\\
+Transposition table & Reuse range-tagged values, caps, policy seeds and learning state.\\
+Extensions & Allocate effort to forcing sequences, revelations or unresolved mixtures, subject to budget.\\\bottomrule
+\end{tabular}\end{center}
+
+A reference implementation separates frozen-profile evaluation, strategic improvement, and certification. The following is scheduling pseudocode rather than a complete recursive convergence theorem.
+\begin{quote}\small\ttfamily
+search(state, depth, iterations, request, deadline):\\
+\hspace*{1em}incumbent = feasible\_fallback(state)\\
+\hspace*{1em}restore\_compatible\_learning(state)\\
+\hspace*{1em}while time\_remains(deadline):\\
+\hspace*{2em}freeze\_profile\_and\_frontier()\\
+\hspace*{2em}estimate\_root\_relevant\_errors()\\
+\hspace*{2em}if certified(incumbent, request): return incumbent\\
+\hspace*{2em}choose\_refinement(depth, iterations)\\
+\hspace*{2em}expand\_or\_learn\_or\_verify()\\
+\hspace*{2em}publish\_only\_complete\_witnesses(incumbent)\\
+\hspace*{1em}return incumbent
+\end{quote}
+For a sound reference mode, enforce the slack conditions of Corollary~\ref{cor:converge}; full expansion and exact feedback are always an available asymptotic fallback in a finite game. A practical mode may instead estimate error, use depth reductions and selectively re-search critical groups. That mode needs calibration and evaluation, and its heuristic estimates must not be mislabeled as certified bounds. The actual benefits of the adaptive controller remain empirical.
+
+\section{From solving a game to playing a move}
+\subsection{Pin the root policy, not the entire equilibrium}
+Let $p$ be a type-conditioned policy at the root decision of player 0. The constrained realization polytope $X(p)$ imposes the linear equations $x(I,a)=p(a\mid I)x(I)$ on pinned rows. Define
+\begin{equation}v^*=\max_x\min_y u(x,y),\qquad v(p)=\max_{x\in X(p)}\min_y u(x,y).\end{equation}
+Then $\Delta(p)=v^*-v(p)\ge0$ measures how much security has already been sacrificed by committing to $p$, assuming optimal later play. If $L\le v^*\le U$ and $L_p\le v(p)\le U_p$, then
+\begin{equation}\pos{L-U_p}\le\Delta(p)\le U-L_p.\label{eq:pinned}\end{equation}
+Thus the root policy can be accepted, rejected or left unresolved by comparing the bounds with the desired tolerance. A poor particular continuation of $p$ is not enough to reject it: rejection requires an upper bound on the best attainable completion. Acceptance needs a feasible witness. An analogous identity eliminates the unknown equilibrium value if both players' candidate policies are pinned in separate security games: their losses sum to $-v_0(p_0)-v_1(p_1)$, because $v_0^*+v_1^*=0$.
+
+A pinned policy is generally a distribution at each relevant information set, not an individually optimal move for the realized hand. The scalar loss is weighted over private possibilities; it does not certify a small conditional loss at every rare type. An engine concerned with catastrophic losses should monitor additional typewise or tail-risk diagnostics. Those are not implied by a global exploitability threshold.
+
+\subsection{Continual play as a recursive contract}
+A good root policy is useful only if the engine can produce compatible continuations on later moves. The foundations of safe resolving and nested subgame solving \cite{burch14,brown17,deepstack} express this requirement in terms of the opponent's counterfactual values. In our upper-cap convention, carry a vector $c_s$ bounding the opponent's best response, with the ranges and a feasible witness that established it. At a new public state, accept a replacement only if its action policy and outgoing caps satisfy
+\begin{equation}\mathcal B_s(p_s,\{c_{sa}\})\le c_s,\label{eq:contract}\end{equation}
+where $\mathcal B_s$ is the opponent's typewise best-response backup. At our own decision it sums over branches after our action probabilities have been incorporated into our ranges; at an opponent decision it maximizes over legal actions by type; at public chance it sums with likelihoods included once. Terminals return exact counterfactual payoffs. All quantities are in compatible, unnormalized units. This cap convention corresponds to limiting the opponent's improvement in standard safe-resolving gadgets, rather than offering a newly invented independent floor value.
+
+\begin{theorem}[Safe recursive continuation]\label{thm:play}
+Suppose a feasible agent satisfies (\ref{eq:contract}) for every reachable public history, including histories induced by arbitrary opponent deviations, and respects the information structure. Then the eventual complete policy's opponent best-response vector at the initial state is no greater than its initial cap. If each contract permits a nonnegative slack vector $e_s$, the increase in the scalar best-response bound is at most
+\begin{equation}\max_{z\in X_{\rm opp}}\sum_{s,x}z(s,x)e_s(x).\label{eq:playerr}\end{equation}
+\end{theorem}
+\begin{proof}
+For exact contracts, backward induction replaces each child cap by the actual child best-response value; the backup is monotone, and the resulting value is at most the parent cap. For approximate contracts, insert $e_s$ as an additive reward at each visited augmented information state in the same max--sum recursion. Its scalar root value is the maximum over a single consistent opponent realization plan, giving (\ref{eq:playerr}). This bounds the errors on all possible deviations, not only the sampled path.
+\end{proof}
+An anytime implementation must retain a playable incumbent or a reconstruction procedure guaranteed to finish before the deadline. A numerical cap without an attainable witness is insufficient. Independent local re-solving at fixed blueprint ranges can be unsafe even with exact local equilibria; range consistency alone does not enforce the continuation contract. Search control must not leak hidden information by choosing publicly relevant policy parameters as a function of the actual private type unless that dependence is represented within the legitimate behavioral policy. Randomized search requires a corresponding strategy model; reproducible public randomness is a simple reference convention.
+
+\section{Exact continuation search: completion, weighting and deployment}
+\label{sec:completion}
+The fixed-payoff truncated-game argument is not sufficient for a continuation solver whose inputs change with the trunk. The following reference separates the learning recurrence from the continuation contract. Development evidence is indexed in Appendix~\ref{sec:ledgernew}; the recent proof claims are retained as review obligations where their full derivations have not been independently audited.
+
+\subsection{Counterfactual completion}
+At a public boundary let $r_i(h)$ be the entry realization factor of private type $h$, and let $B_i(h;c_{-i})$ denote its unnormalized best-response value against the opponent continuation $c_{-i}$, including chance and opponent reach but excluding own reach. An equilibrium in the range-weighted continuation game need not optimize a type with zero own entry reach. Its on-policy value can therefore be strictly below $B_i$ even when the scalar saddle gap is zero.
+
+\begin{proposition}[Exact-zero completion, fixed continuation game]
+In a finite perfect-recall continuation game, an exact equilibrium can be completed at own-zero-realization information sets so that each player's policy is counterfactually optimal against the other at all information sets with positive opponent/chance mass. The two realization plans and scalar equilibrium value are unchanged.
+\end{proposition}
+\begin{proof}
+Fix the opponent and compute a counterfactual best response by backward induction. At positive own realization, a strictly suboptimal action with positive opponent/chance mass would permit a profitable deviation, contradicting equilibrium. Replace the behavior on zero-own-realization rows by best-response choices, processing descendants consistently. A zero prefix remains zero: the first zero action on any formerly unreachable own sequence is at a positive-realization ancestor and is not changed. Hence the realization plan is unchanged. The other player's counterfactual action values against this plan are unchanged, so the construction can be performed for the other player without invalidating the first. At zero opponent/chance mass every action has zero counterfactual value. Ties need not all receive positive probability.
+\end{proof}
+This is the support condition needed for the zero-error CFR-D argument \cite{burch14}, not a claim that the construction satisfies every stronger definition of a counterfactual best-response policy. In PR 137, independent fixtures on KP13, LP3 and LD4 reduced worst counterfactual regret from 0.99 to $1.4\cdot10^{-16}$; nested zeros, order independence and realization preservation were checked. The exact-zero assumption is essential. A regret floor of $10^{-80}$ is not a structural zero: PR 140 finds residual conditional regret up to 0.12. Threshold completion changes realization and needs a charged error term. PR 142 proposes a threshold allowance of the form $(\delta_0+\delta_1)/\tau+4U\tau K$ per boundary type, with LP errors $\delta_i$ and a fixture-dependent count $K$; its normalization and applicability require review before using it as a numerical certificate. Exact-zero completion remains the reference.
+
+\subsection{Changing continuations and simultaneous learning}
+Use the actual played trunk and complete continuations each round. With exact counterfactual completion, the on-policy leaves equal the typed BR leaves, so the two surrogate played payoffs sum to zero. The simultaneous certificate (\ref{eq:sim}) then contains only the weighted trunk regret. The local predictive regret bound applies to adaptive bounded feedback: no stationarity of the continuation is needed. With $t^5$ weights, fixed trunk, exact leaves and simultaneous predictive discounted updates this gives $O(T^{-1/2})$ weighted-average NashConv in the original game. This follows by applying Lemma~\ref{lem:predictive} to the trunk rows and the simultaneous certificate; it is not a last-iterate result. PR 139 reports a sharper direct potential argument for its S1 recurrence, with bound $12\sqrt5 U\sum_I\sqrt{|A(I)|}/\sqrt T$ in its units. We retain the order result here and leave the precise constant and recurrence indexing for proof review. The reported constant is very loose (675 versus a measured certificate 0.055 on LP3 at $T=200$).
+
+With alternating updates the second seat can face a stale continuation. For an exact reduced-game value $V(x,y)$ and intermediate trunk $x_t^f$, the diagnostic separates the signed reduced-game difference $V(x_t,y_t)-V(x_t^f,y_t)$ from the nonnegative loss of using the old minimizing continuation at the new ranges (with the corresponding seat convention). The reduced value need not be bilinear. Fresh half-step solves remove staleness, not the signed alternation term. PR 136 attributes 98\% (KP13) and 99.7\% (LP3) of its measured alternation term to staleness; cancellation of the remaining term in these trajectories is not a convergence theorem. On-policy learning without completion instead incurs a domination deficit. PRs 134--135 find that this deficit is largely off support and can overwhelm the smaller trunk ledger. Neither exact LP solving alone nor switching to on-policy targets fixes the issue.
+
+\subsection{Memory-efficient deployment by boundary constraints}
+Let $w_t\ge0$, $W=\sum_t w_t$, and store the trunk realization average and, for each boundary type $J$, $\bar B_J=W^{-1}\sum_t w_t B_J(c^t_{-i})$, with the actual opponent entry ranges included in each term. The explicit complete realization average is a feasible witness for the following constraint: at the averaged entry reach, choose a continuation of the opponent such that every rival typed BR is at most $\bar B_J$. Indeed the opponent's realization plan below the boundary is the weighted sum of its entry-scaled plans; a best response is a maximum of linear functions of that plan and hence convex. This proves feasibility by Jensen's inequality, including zero entry factors. Reconstruct each seat's continuation independently under its rival's caps, using a sequence-form LP or a certified equivalent. A trunk deviation then cannot exceed the corresponding capped max--sum backup. Thus the same simultaneous ledger certificate holds with exact BR targets and feasible reconstructed caps, provided all boundary interfaces are information-set closed and use consistent chance factors. If learning leaves differ from the stored BR caps, the appropriate domination deficit must be added. If a gadget has positive slack, its contribution must likewise be backed up over consistent deviations. This argument does not justify fresh equilibrium solving at averaged ranges without caps.
+
+\begin{table}[htbp]\centering\small
+\caption{Deployment reference (PR 141). NashConv in game-native units, not half-NashConv. Simultaneous linear-weight RM reference, not a replication of the S1 predictive rate.}\label{tab:rsnew}
+\begin{tabular}{lrrrr}\toprule Case & Bound & Explicit & Fresh LP & Capped re-solve\\\midrule
+KP3 root, $T=256$ & .0115 & .0064 & .171 & .0064\\
+LD4 root, $T=64$ & .150 & .116 & .363 & .105\\\bottomrule\end{tabular}
+\end{table}
+All 34 reported runs satisfied the measured inequality, with zero reported gadget slack. On one LD4 subgame the stored deployment representation fell from 252 to 164 floats; this is not total peak RAM. The reference actually retains explicit accumulators for comparison. For floor-level reaches the completion identity fails and the separate domination contribution was not measured; these cases are empirical checks, not verification of the zero-deficit theorem. Alternating deployment is outside this result. Independent constraint-residual and adversarial audits remain pending.
+
+\section{Equilibrium selection as a continuation-value problem}
+\label{sec:selectionnew}
+A scalar zero-sum value is unique, but the typed vector needed by a regret update need not be. Fix the opponent entry range and let $\rho$ vary over nonnegative own entry factors. Under the type-separable own realization constraints, write
+\begin{equation} V(\rho)=\min_{y\in Y}\sum_h\rho_h B_h(y).\end{equation}
+Here $B_h$ is the type's optimal counterfactual payoff against $y$ with fixed opponent range; the opponent's feasible behavioral realization set is independent of $\rho$. This is a concave lower envelope of linear functions. At interior points its superdifferential is the convex hull of active typed vectors (under compactness and continuity). On a normalized simplex this statement concerns tangent directions, and at the boundary the relative superdifferential can include normal-cone terms. Thus the statement must specify its domain and cannot identify the entire superdifferential with the raw attainable set. Differentiability implies uniqueness of the relevant gradient; almost-everywhere differentiability in an ambient domain does not imply it on the reachable belief manifold.
+
+For example, with $y\in[0,1]$ and $B(y)=(y,1-y)$, the value is $\min(\rho_1,\rho_2)$. At equal positive reaches the typed vectors vary across equilibria; on opposite sides the minimizing endpoints differ. No exact continuous typed selection exists across this kink. For a third type with constant payoff $c$ and ranges $(0,0,1)$, every $y$ is optimal, but the coordinate minima $(0,0,c)$ cannot be attained together. A one-sided derivative in a positive coordinate direction selects the minimum of that coordinate over the active set, not a jointly realizable vector of all coordinate minima. This example also explains why a continuous neural predictor cannot uniformly approximate a jump of size $\Delta$ with error less than $\Delta/2$ in the same norm. It does not imply that small average prediction error or low strategic loss is impossible. A zero-opponent-mass type has zero unnormalized CFV; a zero-own-reach type with positive opponent mass must not be masked. If a boundary mass depends on an upstream continuation, it must be recomputed against the actual witness.
+
+PRs 140 and 142 document typed-value variation at identical inputs, including reached LD4 types (up to 0.11 counterfactual units at own reach about 0.28). The latter reports that 87--89\% of reached-type motion on its trajectory is forced by changing beliefs, with the remainder attributable to selection. K8 targets move about nine times less than plain LP targets in that diagnostic. The proximal selection chooses an equilibrium close to the previous realization plan, making the target history dependent; a stateless PBS network cannot in general reproduce that selection without additional inputs. A fixed secondary objective is reproducible but not necessarily continuous. Regularization may improve continuity but introduces strategic error that must be charged, not hidden. A jointly feasible stateless selection and its approximation contract are open research questions.
+
+\begin{table}[htbp]\centering\small
+\caption{Equilibrium selection in S1 (PR 142, one deterministic trajectory per arm). Proximal and secondary selections use a $10^{-9}$ value tolerance, with measured deficits charged.}\label{tab:eqnew}
+\begin{tabular}{lrrr}\toprule Selection & LD4 bound & LD4 NC & LP3 bound\\\midrule
+Plain LP & .083 & .075 & .055\\
+Fixed secondary & .080 & .075 & .051\\
+Proximal & .045 & .037 & .056\\
+K8 reference & .040 & .016 & --\\\bottomrule\end{tabular}
+\end{table}
+Proximal selection improves LD4 but not LP3; its LP wall time is about tenfold larger in this implementation. The fitted slope changes from $-0.42$ to $-0.92$, not a proved rate. Neither new selection wins at matched LP wall time. These results motivate target design, not an efficiency claim.
+
+\section{Memory, representation and neural guidance}
+Depth-first order reduces the active traversal storage to the path and its scratch data, but CFR additionally needs regrets, average strategies and proof information. For depth $D$, width $b$ and $m$ private types, a dense path implementation uses roughly $O(Dbm)$ numbers (plus compatibility/transition data). Persistent learning may require storage proportional to the realized public tree. Depth-first traversal alone is not a linear-memory equilibrium-solving theorem.
+
+A transposition entry may contain a public key, compatible ranges and chance state, policy, discounted regrets, averaging data, CFV and BR bounds, and a witness handle. Entries must distinguish identical public boards with different histories or beliefs unless a valid equivalence has been established. Fixed-policy CFVs are linear in the opponent range by (\ref{eq:cfv}); a certificate against the same witness can also be transported conservatively. For example, changing the opponent reach from $r$ to $r'$ changes a type's best-response value by at most $U\sum_y W_s(x,y)|r'(y)-r(y)|$ when the future chance likelihoods are conditional on $s$ and rewards are bounded by $U$. This follows by bounding each fixed deviation and then maximizing. It does not apply without modification when the witness policy itself changes.
+
+A practical table should protect a stable strategic trunk and retain expensive learned continuations according to anticipated reuse, rather than treating every entry as equal. As in MTD($f$), a small table may force repeated re-search. Negamix can lose both spatial work and strategic learning. A turnover of a few table capacities per typical move is a plausible engineering target, not a mathematical minimum-memory guarantee. With ample memory, the first experimental priority is the search controller, not aggressive compression.
+
+For Stratego the exact private type is a whole compatible hidden assignment. A vector of piece-rank marginals is not a vector of exact information sets: correlations matter for both inference and strategic constraints. Marginals and latent features offer a promising compact representation, but ordinary tabular regret matching on those features does not inherit the exact CFR proof. This is a separate approximation problem. Similarly, a shallow incrementally updated neural evaluator (NNUE-style) could predict CFVs, policy priors, uncertainty and the marginal value of additional computation. The algorithm is designed to use such predictions for ordering and effort allocation while reserving certificates for verified claims. Certification of general neural or factored approximations remains open.
+
+\section{Experimental observations and reference implementation}
+The results below are research-prototype measurements, not a demonstration of the proposed selective depth-first controller. The current native playing reference retains Student of Games (SoG) public-tree growth, continual resolving and search-enhanced self-play \cite{sog}, replacing the local optimizer with PDCFR+ and the network with an incremental NNUE. Exact best responses provide offline audits. The experiments distinguish native units of different games, exact resolver-seed mixtures from individual deployments, and matched simulations from matched time. Internal PR numbers refer to the Negamix research repository; the measurements are reported from those development records, not independent replications.
+
+\subsection{Tabular convergence and native procedural traversal}
+The benchmark ladder consists of matching pennies, rock--paper--scissors, nonuniform RPS, three- and thirteen-rank Kuhn poker, Leduc and the six-sided Liar's Die variant LD6. LD6 has 352,945 histories and 3,240 information sets; a sequence-form LP gives value $11/30$ to player 0. Native PDCFR+ reaches exploitability $10^{-6}$ in 132 rounds, whereas CFR+ reaches approximately $3.98\cdot10^{-6}$ after 65,536 rounds. Materialized and procedural tabular iterations agree bitwise in the reported seven-game tests, including average policies and best responses. The C++23 implementation uses static game-rule polymorphism and regenerates histories; Linux GCC/Clang and Windows MSVC CI passed (PR 73). Its persistent strategic arrays remain materialized. In LD6 the measured materialized versus procedural native topology storage was 20.5 MiB versus no stored history topology (236 KiB of public tables); round times were 5.3 versus 17.6 ms on the reported loaded host. This is a storage/work trade-off, not a universal speedup.
+
+\subsection{SoG optimizer and neural substitutions}
+At 300 simulations with the same frozen CVPN, simultaneous RM+, alternating RM+ and PDCFR+ yielded mean exploitabilities of 35.7, 16.0 and 10.9 milli-chips respectively (PR 70). The comparison does not isolate discounting from prediction. PDCFR+ is our empirical incumbent; the safeguard in Theorem~\ref{thm:budgetalt} has not yet been evaluated. The neural replacement uses incremental public accumulators, clipped ReLU layers, a factorized belief head and belief-conditioned value and policy heads. Exact belief overrides remain in the search-trained reference.
+
+Exhaustive equilibrium training alone does not provide suitable continuation values for search. The frozen exhaustive NNUE yielded 1.883 mBB/hand at zero search, 157.837 at 33 simulations and 20.484 at 1,000. At 64 simulations, replacing CVPN values alone worsened exploitability from 44.922 to 144.000 mBB/hand; replacing its policy prior alone gave 39.016 (PR 78). This isolates a substantial value-generalization problem, not an inference implementation error. Search-enhanced training of the unchanged W64 NNUE produced the following results (PR 76):
+\begin{table}[htbp]\centering
+\caption{Exact resolver-mixture exploitability in Leduc, mBB/hand, at 1,000 simulations per resolve. Two independent training seeds; two resolver seeds per cell. The full experiment has 30 training-seed/checkpoint/budget cells.}\label{tab:nnue}
+\begin{tabular}{lrrr}\toprule Training seed & 0 episodes & 128 episodes & 512 episodes\\\midrule 0 & 6.442 & 0.988 & 0.494\\42 & 11.491 & 3.585 & 0.428\\\bottomrule\end{tabular}
+\end{table}
+All four individual final deployments were below 1 mBB/hand. The matched-simulation archived CVPN reference gave mixture exploitabilities 0.824 and 1.073 mBB/hand; these are not matched training work comparisons. The full C++ deployment parity gate subsequently passed, and native decoder cost fell from roughly 178 to 4.2 microseconds per query. At an initial 2.5-second deployment ceiling, native NNUE achieved 1.81 versus materialized CVPN's 2.35 mBB/hand. Further timing schedules and native training-actor integration remain in progress. These comparisons change network and implementation together; they do not prove a traversal-only advantage. Near parity in time with superior memory scaling is an acceptable design objective.
+
+\subsection{Belief amplification and perturbation}
+Let the exact joint posterior be proportional to the chance compatibility tensor times both players' realization factors. For fixed-policy propagation this factorization is exact; it does not imply independence of private histories within a player. In LD6 the compatibility permits a product posterior across players. If a positive unnormalized weight has log error at most $\delta$, normalization can amplify its probability ratio by up to $\exp(2\delta)$, since the normalizer ratio lies in $[\exp(-\delta),\exp(\delta)]$. Small absolute action errors need not imply small log errors. An exact learned posterior need not generalize to a different local search policy: public history alone may not identify the belief when the generating policy varies.
+
+In Leduc and LD6, rare-action leakage produced large relative reach errors and distorted conditional responses. LD6's independence shows that card removal is not necessary for this mechanism. The completed untrembled Phase D controls, with a separate proposal learner and three-headed playing NNUE, give:
+\begin{table}[htbp]\centering
+\caption{LD6 untrembled Phase D at 1,024 fits, exploitability in native units. Teacher-conditioned uses teacher beliefs; own-strategy uses exact propagated beliefs of the network's policy; learned uses the learned posterior.}\label{tab:ld6}
+\begin{tabular}{lrrr}\toprule Seed & Teacher-conditioned & Own-strategy & Learned\\\midrule 0 & $1.1\cdot10^{-5}$ & $2.1\cdot10^{-3}$ & $1.0\cdot10^{-5}$\\42 & $9.1\cdot10^{-6}$ & $2.4\cdot10^{-3}$ & $8.3\cdot10^{-6}$\\\bottomrule\end{tabular}
+\end{table}
+In both runs a single public observation (obs 2, the rare opening claim of 1 followed by acceptance) accounts for over 99\% of the failure by policy substitution. The target claim probabilities were around $10^{-11}$--$10^{-10}$, the leaked probabilities around $10^{-7}$--$10^{-5}$, and maximum log-reach errors 11.6 and 12.8 nats. Posterior TV shifts were 0.37 and 0.48; response shifts 0.07 and 0.13. An independently fitted frozen-teacher run (Phase A, seed 42) failed similarly. A fixed-continuation deterrence diagnostic shrank substantially without crossing zero; substitution gains, not that diagnostic, are the evidence of strategic damage. Two seeds and closely related training protocols do not establish population-level prevalence.
+
+Uniform trembling mixes the strategy with the uniform distribution; quantal perturbation mixes it with a softmax of action values, not an equilibrium of a regularized game. In Leduc the quantal variant was the stronger tested remedy. In LD6 uniform $\varepsilon=2.28\cdot10^{-4}$ and quantal $\varepsilon=1.69\cdot10^{-3}$, temperature 0.069, were calibrated to the same teacher perturbation cost ($1.33\cdot10^{-4}$ native units). At the December 2 intermediate checkpoints, uniform at 338/512 fits had own-strategy exploitability $2.31\cdot10^{-4}$ and $2.16\cdot10^{-4}$; quantal at 267 and 250 fits had $2.67\cdot10^{-4}$ and $3.80\cdot10^{-4}$. Both had substantially closed the own-versus-learned gap. This is an interim comparison at unequal fitting work, not a completed remedy result. Quantal can assign negligible mass to dominated actions, whereas uniform provides a floor; neither is universally superior by the present evidence. Oracle-assisted action values used for calibration and perturbation remain a scalability issue. A learned belief can avoid a particular off-path failure yet be inconsistent with the deployed policy; no resolving guarantee follows from that observation.
+
+\subsection{Paired neural calibration and native gates}
+The A--E ladder isolates frozen-teacher fitting, moving-teacher fitting and increasingly closed-loop proposal/playing-network interaction. These are exhaustive calibration experiments, not sampled recursive self-play. A phase passes when both seeds satisfy the specified contexts for 32 consecutive fits strictly below the game-specific threshold. The contexts are teacher-conditioned, own exact Bayesian and learned belief; the required subset is phase-specific. The following is the consolidated reported state, including overlays rather than silently replacing the base records.
+\begin{table}[htbp]\centering\small
+\caption{Reported A--E calibration snapshot (PRs 105, 125, 128). P: passed required contexts; F: attempted, not passed; --: blocked/not certified.}\label{tab:calnew}
+\begin{tabular}{lccccc}\toprule Game & A & B & C & D & E\\\midrule
+MP & P&P&P&P&P\\ RPS &P&P&P&P&P\\ RPS* &P&P&P&P&P\\ KP3 &P&P&P&P&P\\ KP13 &P&P&P&P&P\\ LP3 &P&P&P&P&P\\ LP13 &P&P&P&P&P\\ LD6 &P&P&P&P&P\\ LD4 &P&P&F&--&--\\ Mia &F&--&--&--&--\\\bottomrule\end{tabular}
+\end{table}
+There are 42 of 50 reported phase passes. LP13 B/C exclude learned-belief evaluation from their gate (observed failures around 59--70 mBB/hand); D/E require all three. LP13 A uses its own-context gate. In LP13 E-avg the two seeds' window maxima are $(.665,.459,.422)$ and $(.796,.410,.454)$ mBB/hand in teacher/own/learned order. LP3 E-current-v2 also passes after extending the abort budget; the transient was present in the exact teacher without neural admission (PR 121). This is not a last-iterate convergence proof. LP13's LP-to-PDCFR+ interpolation peaks at 0.009 mBB along a realization-space path, versus 14.8 and 47.6 along behavior and logit paths (PR 120); equilibrium convexity is in realization space. LD4's initial C transfer fails despite B passing. The Mia frozen-teacher gate remains open. Dice native milli-units and poker mBB are not interchangeable. This snapshot is not a new independent checkpoint replay.
+
+Native S0/S8 work (PRs 107--110) separates interface verification from certification. KP3/KP13 root-only native results do not certify every deployment or larger game. Adversarial tests exposed reciprocal overflow when a positive range maximum is below the reciprocal of the largest finite double. Engine 0.1.1 uses direct division only in that case, preserving the old arithmetic otherwise. Engine 0.1.0 remains the immutable calibration pin; the fix is not a migration or a recertification. Native matched-cost comparisons (PR 112) remain distinct from the gate tests.
+
+\subsection{Selective search economics and diagnostic controls}
+The G-series tests the conditional certificates with exact continuation oracles before introducing neural error. G1 (PR 126) transports signed ledgers across changing cuts; G2 (127) checks joint cap feasibility and the cost of widths along consistent deviation plans; G3 (129) tests deepening and restart; G4 (131) tests closure and typed-interface invalidation. In G3 starting deeper beats the deepening arms at matched work (KP13 2.4-fold, LP3 1.4-fold at the reported targets). Continuing the clock can preserve harmful stale regrets; resetting with zero first discount makes transported optimizer state largely moot. A retained incumbent is distinct from a transported average. G4 finds that information-set closure is essential and that a fixed positive width floor does not cover arbitrary range changes. These are conditional interfaces, not an unconditional reuse theorem.
+
+G5 (PR 133) checks 10,560 round inequalities in 48 runs without violation and retains the incumbent across shrinking and expanding cuts. No selective schedule wins under the measured exact-oracle work model; full depth dominates KP13 and LP3, and shallow depth-limited search wins LD4 within that campaign. Continuation solving accounts for 64--88\% of work. Under an explicitly counterfactual cheap-leaf accounting, KP13 selective schedules can reach a $10^{-6}$ certificate in roughly half the work of full depth. This is not measured runtime. Entry-mass ordering is unreliable. Increasing continuation iterations from 8 to 32 or 128 does not eliminate the observed floors.
+
+\begin{table}[htbp]\centering\small
+\caption{Balanced reference comparisons, reported endpoints (PRs 137, 139). NC is full NashConv in native game units. Different games and horizons are not directly comparable.}\label{tab:g5new}
+\begin{tabular}{lrrrr}\toprule & \multicolumn{2}{c}{LP3} & \multicolumn{2}{c}{LD4}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5} Arm & Bound & NC & Bound & NC\\\midrule
+K8 & .209 & .129 & .040 & .016\\
+Exact LP, old alternating & .228 & .149 & -- & --\\
+S0 simultaneous RM & .103 & .078 & \multicolumn{2}{c}{see range below}\\
+S1 simultaneous predictive & .055 & .052 & .083 & .075\\
+A1 fresh half-step solves & .055 & .052 & \multicolumn{2}{c}{see range below}\\
+Full depth & .030 & .015 & .0027 & .00011\\\bottomrule\end{tabular}
+\end{table}
+LD4 S0/S1/A1 collectively give bounds .077--.083 and NC .059--.075. LP3's second seed regenerates the same deterministic trajectory; it is not independent robustness evidence. S1 removes the measured alternation floor but does not generalize its LP3 advantage to LD4. LP3 full depth reaches a .1 certificate at 1.251 million counted visits versus 2.892 million for S1 plus LP cost; the cheap-leaf counterfactual reverses the comparison by roughly 9--11-fold. The results support investigating inexpensive learned leaves, not claiming a speedup today.
+
+Other negative controls constrain the design. Native envelopes (PR 115) are sound on tested fixtures but do not save net work on realistic LP3 dynamics. Dropping witness/range validity causes violations. Safe blueprint fixtures and augmented procedural parity (117--118) establish reference correctness, not a completed neural blueprint improvement campaign. Brown-style signed negative-regret retention (119) preserves unpruned positive-part trajectories; pruning savings and catch-up costs must be evaluated separately. Adaptive proposal admission (123) has a perturbation ledger and counterexamples: a small global realization mixture can fully replace an own-zero row, and exact proposals can starve the certified recommendation. No tested imperfect-proposal controller robustly beats zero admission at matched work. These results argue for retaining exact reference mechanisms and charging every online verification and repair cost.
+
+\section{From exact continuation oracles to recursive self-play}
+The L-series is an independent reconstruction of ReBeL \cite{rebel} before replacing its components. LD4 is the upstream one-die four-face game (one private die per player, face four wild, increasing quantity/face bids, challenge, payoff $\pm1$). It is not the fresh-roll LD6 benchmark. The independent sequence-form model has 8,177 histories, 256 public decision nodes, 512 information sets per seat and 4,080 nonzero payoff entries; value $1/16$. The upstream pin is \texttt{7960a42} (PR 130). The released CFR-D model's sampled mixture evaluation gives mean .01115 versus the paper's .017; this discrepancy remains unexplained, and sampled mixtures are not certificates. The CPU training smoke test exercises the upstream loop, not a new Negamix training result.
+
+The strategy roles must be explicit. A local solver generates a sequence of played profiles, a realization-weighted average, and averaged typed value targets. A sampled played profile governs action selection and belief propagation; averaging targets is a separate operation. Upstream inclusive sampling can select the final post-update policy which was never evaluated; played-only sampling excludes it. The upstream evaluation uses a separate linear-even sampler. A mixture of complete profiles must be reconstructed using realization weights, not arithmetic means of local behavioral rows. For fixed profiles this follows from linearity of realization plans; recursive sampling and safety require their own argument. PR 138's reduced-scale F9 ($T=64$, 32 repeats) reports mixture exploitabilities .0765/.0906/.0953 for linear-even/played-only/inclusive, respectively. It is not the original full-scale gate and does not rank the methods generally.
+
+The exact-leaf kernel (PRs 138--141) passes Bayes checks on KP3/LD4 to $10^{-15}$, typed on-policy and BR checks, player-1 roots, exact KP3 mixture enumeration, and a $2^{20}$-rollout environment-only chi-square test ($p=.373$). The original F3 bitwise optimizer parity and F10 upstream native-build tolerance remain failed. Matched no-FMA upstream builds agree to $3.8\cdot10^{-13}$ through 1,024 half-steps, with exploitability $5.767\cdot10^{-4}$ rather than the FMA build's $5.153\cdot10^{-4}$. Different summation and update orders account for residual numerical differences; this is evidence for semantic parity, not bitwise equivalence. Full-scale F9 remains unrun. The exact-leaf F5 root NC decreases .0165/.0091/.0054 at $T=16/64/256$; naive re-solving remains near .022. LP solves account for about 90\% of leaf time; proposed caching and warm starts have not been implemented in that reference.
+
+The next learning experiment freezes a versioned PBS-to-typed-value dataset, then compares a small MLP with NNUE at controlled work. A smoke generator exists (76 KP3, 124 LD4 examples). Its provisional LP selector, range normalization, opponent-mass masks and residuals are recorded. Conditional targets are $B_h/M_h$ for $M_h>0$, with $M_h$ the opponent/chance mass, and search reconstructs unnormalized values by multiplication. Raw ranges are retained for auditing; a predictor should not depend spuriously on their scale. Empty ranges are separately flagged, not ordinary beliefs. The current generator draws a uniform acting type at each public decision; this is a coverage sampler, not yet validated as persistent-deal self-play. Trajectory-disjoint splits alone do not ensure disjoint PBS inputs. Both issues require audit before freezing the full dataset. The selected equilibrium and the reported residuals must refer to the same witness.
+
+Evaluation must separate regression error, reached/off-support error, exact leaf-substitution NashConv, per-type deviation loss, inference cost and end-to-end search time. A low regression error does not certify a neural cap. The target-selection problem of Section~\ref{sec:selectionnew} is an explicit gate before full frozen-teacher training. The subsequent stages are exact recursive bootstrapping, ReBeL-style self-play reproduction, policy warm starts, SoG query scheduling and growing trees, NNUE substitution, and finally predictive selective depth-first search. Earlier SoG neural experiments in this paper are separate prototypes; they do not imply this new controlled L-series pipeline is complete. Learned depth and width control, including information-driven reductions, remains a proposal. The ultimate integration is a shared game/belief interface, a replaceable regret optimizer, a frontier evaluator, a certified deployment procedure and a self-play actor/trainer with versioned replay. No large-game strength claim is made.
+
+\subsection{Next controlled comparisons}
+Freeze the native exact-belief SoG reference, then separate learned root beliefs from learned boundary evaluator inputs and exact internal reach accounting. Test MMD independently in the native tabular harness against PDCFR+, including discount-only and prediction-only controls. Compare best-first and depth-first allocation with the same evaluator, strategic optimizer, resolving semantics and initial information. Report exploitability, pinned root security, wall-clock time, strategic work and peak RAM decomposed into topology, strategic state, average/certificate state and scratch space. Vary memory ceilings as well as time ceilings. The earlier Leduc frontier-refinement pilots motivate this comparison but do not establish an online advantage. Exact selective scheduling prototypes now exist, but there is no completed integrated neural selective controller or proof that the actual NNUE supplies valid continuation caps.
+
+\section{Discussion and scope of the guarantees}
+The results separate into three levels. Predictive DCFR+ is the empirical default, with a proved polynomially weighted local regret bound and a budgeted-alternation reference variant. The unrestricted alternating implementation has an explicit finite-time certificate but unconditional convergence and raw last-iterate convergence are not established here. First, the exact recursive kernel is a change of representation of CFR and recovers greedy negamax in the perfect-information limit. Second, the signed ledger, capped surrogate and continuation contracts provide sufficient mathematical conditions for selective updates, interruption and safe re-solving. Third, the proposed error-driven controller seeks to satisfy these conditions economically. Its practical advantage is not a consequence of the first two levels.
+
+In particular, the analysis does not prove that a tiny transposition table suffices for efficient convergence, that a permanently approximate evaluator becomes exact through more strategic iterations, that every spatial reduction preserves regret, or that an arbitrary recursive mix of local solvers is equivalent to a full frozen-policy traversal. These limitations identify the work required to turn the framework into a scalable engine.
+
+The central idea is simple: in perfect information search should be just deep enough to resolve the root decision; in imperfect information it should additionally learn just enough to resolve the strategically significant mixtures. Depth and strategic iteration are coupled through their impact on the root, not through a fixed schedule. Spatial expansion reveals errors; strategic learning resolves them; bounds decide when further effort is unnecessary. A successful negamix engine would exploit all three operations under a common time budget.
+
+\appendix
+\section{Alpha--beta as greedy instantaneous regret minimization}
+The analogy is exact at a single perfect-information decision once its child values are fixed. Let $Q_a=-N(sa)$, with the sign adjusted for consecutive moves by the same player. In a window $[\alpha,\beta]$, define the advantage relative to the incumbent lower bound as $A_\alpha(a)=Q_a-\alpha$. Testing whether a child improves the incumbent is testing $A_\alpha(a)>0$; testing whether it refutes the window is testing $A_\alpha(a)\ge\beta-\alpha$. The update is
+\begin{equation}\alpha' = \alpha+\pos{A_\alpha(a)}.\end{equation}
+The window in advantage coordinates is $[0,\beta-\alpha]$. A greedy choice supported on the exact maximizing action set has instantaneous external regret $\max_aQ_a-p^\top Q=0$. Alpha--beta avoids calculating every $Q_a$ exactly when bounds suffice to decide which choices can matter. Principal variation search tests a narrow advantage window before requesting a more precise value. At a mixed equilibrium there need not be a single greedy action that forms a satisfactory complete strategy: all actions in a mixture may have equal value against a fixed equilibrium opponent, but choosing only one can permit the opponent to adapt. This is why the CFR generalization must retain a strategy and its deviation certificates, not merely replace the maximum by a mean. The correspondence is about greedy instantaneous regret, not cumulative regret or a new derivation of alpha--beta's complexity bound.
+
+\section{Development evidence and review ledger}\label{sec:ledgernew}
+This revision preserves the December 2 mathematical manuscript and adds the December 4 research consolidation. Internal development records are not peer-reviewed sources. The following links identify the evidence families; the claims in the text distinguish proof arguments, reported finite tests and open obligations. The latest draft PRs are not presumed merged. Earlier records are inherited from the baseline unless explicitly revisited.
+\begin{center}\small
+\begin{tabular}{p{.20\linewidth}p{.70\linewidth}}\toprule
+Records & Evidence and remaining review obligations\\\midrule
+\href{https://github.com/rhalbersma/negamix/pull/105}{105}, 120--125, 128 & Calibration gates, realization projection, proposal admission, LP13 overlays and LD4. Verify latest checkpoints and phase-specific contexts before submission.\\
+107--119 & Native contracts, adversarial tests, subnormal fix, matched-cost design, cap and cross-accumulation fixtures, gap fitting, envelopes, safe blueprint and retention. No integrated strength claim.\\
+124, 126--131 & Selective roadmap, changing-cut ledger, joint caps, deepening and closure. Conditional validity, no general efficiency guarantee.\\
+\href{https://github.com/rhalbersma/negamix/pull/133}{133}--136 & Matched-work negative results, domination and staleness. Recheck signed alternation conventions.\\
+\href{https://github.com/rhalbersma/negamix/pull/137}{137}, \href{https://github.com/rhalbersma/negamix/pull/139}{139} & Completion, S1 weighted convergence and S1-RS. Review exact recurrence, constants, units and boundary assumptions.\\
+130, 138, 140, \href{https://github.com/rhalbersma/negamix/pull/141}{141} & Upstream audit, numerical parity, exact-leaf kernel, deployment and dataset smoke tests. Full F9 and original bitwise gates open; floor-case deficit and sampling audit pending.\\
+\href{https://github.com/rhalbersma/negamix/pull/142}{142} & Equilibrium selection and target motion. Review superdifferential domain, joint feasibility, endogenous mass, threshold allowance and continuity claims.\\\bottomrule\end{tabular}
+\end{center}
+The main new exact claims are completion, simultaneous weighted convergence under exact BR-consistent leaves, and capped re-solving under the stated realization and closure assumptions. The counterexamples to naive re-solving and independent coordinate minima delimit those claims. The empirical improvements in LP3 and proximal LD4 are not general convergence or speedup results. Unrestricted alternating convergence, general neural certification, efficient selective search and integrated recursive self-play remain open.
+
+\begin{thebibliography}{99}\small
+\bibitem{pdcfr} Xu et al. Minimizing weighted counterfactual regret with optimistic online mirror descent. In \emph{IJCAI}, 2024.
+\bibitem{sog} M. Schmid et al. Student of Games: A unified learning algorithm for both perfect and imperfect information games. \emph{Science Advances}, 2023.
+\bibitem{knuth} D. E. Knuth and R. W. Moore. An analysis of alpha-beta pruning. \emph{Artificial Intelligence}, 6:293--326, 1975.
+\bibitem{pearl} J. Pearl. SCOUT: A simple game-searching algorithm with proven optimal properties. In \emph{AAAI}, 1980.
+\bibitem{plaat} A. Plaat, J. Schaeffer, W. Pijls, and A. de Bruin. Best-first fixed-depth minimax algorithms. \emph{Artificial Intelligence}, 87:255--293, 1996.
+\bibitem{koller} D. Koller, N. Megiddo, and B. von Stengel. Efficient computation of equilibria for extensive two-person games. \emph{Games and Economic Behavior}, 14:247--259, 1996.
+\bibitem{zinkevich} M. Zinkevich, M. Johanson, M. Bowling, and C. Piccione. Regret minimization in games with incomplete information. In \emph{NeurIPS}, 2007.
+\bibitem{tammelin} O. Tammelin. Solving large imperfect information games using CFR+. arXiv:1407.5042, 2014.
+\bibitem{dcfr} N. Brown and T. Sandholm. Solving imperfect-information games via discounted regret minimization. In \emph{AAAI}, 2019.
+\bibitem{alternating} N. Burch, M. Morav\v{c}\'{i}k, and M. Schmid. Revisiting CFR+ and alternating updates. \emph{Journal of Artificial Intelligence Research}, 64:429--443, 2019.
+\bibitem{burch14} N. Burch, M. Johanson, and M. Bowling. Solving imperfect information games using decomposition. In \emph{AAAI}, 2014.
+\bibitem{brown17} N. Brown and T. Sandholm. Safe and nested subgame solving for imperfect-information games. In \emph{NeurIPS}, 2017.
+\bibitem{deepstack} M. Morav\v{c}\'{i}k et al. DeepStack: Expert-level artificial intelligence in heads-up no-limit poker. \emph{Science}, 356:508--513, 2017.
+\bibitem{rebel} N. Brown, A. Bakhtin, A. Lerer, and Q. Gong. Combining deep reinforcement learning and search for imperfect-information games. In \emph{NeurIPS}, 2020.
+\bibitem{kovarik} V. Kova\v{r}\'{i}k, D. Seitz, V. Lis\'{y}, J. Rudolf, S. Sun, and K. Ha. Value functions for depth-limited solving in zero-sum imperfect-information games. \emph{Artificial Intelligence}, 314:103805, 2023.
+\bibitem{farina19} G. Farina, C. Kroer, and T. Sandholm. Online convex optimization for sequential decision processes and extensive-form games. In \emph{AAAI}, 2019.
+\end{thebibliography}
+\end{document}
