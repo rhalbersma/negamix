@@ -34,6 +34,7 @@ def paired(paths,end,parent_recipe):
 def experiment(parent,record,seed,fits,recipe,resume,stage):
     run,base=cfg_for(record['identity'],seed)
     alpha=1 if recipe=='C-full' else 1/4096
+    target_override='average' if recipe=='E-avg' else ''
     if resume is None:
         run.setup=run.fitter.setup=replace(base,phase=chr(ord(stage)-1))
         source=restore_archived(run,parent['checkpoint'])
@@ -41,7 +42,7 @@ def experiment(parent,record,seed,fits,recipe,resume,stage):
         run.snapshot=phase_snapshot(run)
         measured=evaluate(run)
         assert all(abs(measured[k]-parent[k])<1e-12 for k in CONTEXTS)
-        run.setup=run.fitter.setup=replace(run.setup,phase=stage)
+        run.setup=run.fitter.setup=replace(run.setup,phase=stage,target=target_override)
         bden=float(belief_mass(run.game,run.snapshot).sum())
         pden=float(policy_mass(run.game,run.snapshot).sum())
         progress=dict(checkpoint=parent['checkpoint'],recipe=recipe,seed=seed,parent_fit=parent['fit'],
@@ -49,7 +50,7 @@ def experiment(parent,record,seed,fits,recipe,resume,stage):
                       starting_rounds=run.rounds,baseline=measured,alpha=alpha)
         fit_start=0
     else:
-        run.setup=run.fitter.setup=replace(base,phase=stage)
+        run.setup=run.fitter.setup=replace(base,phase=stage,target=target_override)
         source=restore_archived(run,resume['checkpoint'])
         metadata=source['calibration_experiment']
         progress=metadata['input']
@@ -107,7 +108,7 @@ def experiment(parent,record,seed,fits,recipe,resume,stage):
                  proposal_after=after,raw_proposal_exploit=full,admitted=True,alpha=alpha,
                  admission_tv=float((.5*np.abs(pre-candidate).sum(1)).mean()),
                  teacher_drift_max=float((.5*np.abs(pre-run.state[0]).sum(1)).max()),
-                 elapsed_s=perf_counter()-t)
+                 target_kind=run.setup.target_kind(), elapsed_s=perf_counter()-t)
         if fit in (16,32,fits) and recipe!='C-full':
             row['checkpoint']=archive(run,stage,recipe,row,progress,bden,pden)
         print(json.dumps(row,allow_nan=False),flush=True)
@@ -120,7 +121,7 @@ def main():
     parser.add_argument('--seed',type=int,choices=(0,42),required=True)
     parser.add_argument('--parent-fit',type=int,required=True)
     parser.add_argument('--fits',type=int,default=4)
-    parser.add_argument('--recipes',nargs='+',choices=('C-full','C-tiny','D-tiny','E-tiny'))
+    parser.add_argument('--recipes',nargs='+',choices=('C-full','C-tiny','D-tiny','E-tiny','E-avg'))
     parser.add_argument('--resume-trace',type=Path)
     parser.add_argument('--stage',choices=('C','D','E'),default='C')
     args=parser.parse_args()

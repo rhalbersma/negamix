@@ -36,6 +36,8 @@ def main():
     parser.add_argument('--parent-fit',type=int,required=True)
     parser.add_argument('--fits',type=int,default=16)
     parser.add_argument('--resume-trace',type=Path)
+    parser.add_argument('--warm-teacher-trace',type=Path)
+    parser.add_argument('--warm-at',type=int,default=32)
     args=parser.parse_args()
     torch.set_num_threads(1)
     seed=args.seed
@@ -45,6 +47,18 @@ def main():
     run,base=cfg_for(record['identity'],seed)
     cold=tuple(x.copy() for x in run.state)
     fit_start=0
+    recipe='LP13-BR'
+    teacher_parent=None
+    warm=None
+    if args.warm_teacher_trace is not None:
+        row=next(r for r in map(json.loads,args.warm_teacher_trace.read_text().splitlines())
+                 if r.get('fit')==args.warm_at and r.get('checkpoint'))
+        run.setup=run.fitter.setup=replace(base,phase='B',freeze_teacher=False)
+        restore_archived(run,row['checkpoint'])
+        warm=(tuple(x.copy() for x in run.state),run.rounds)
+        assert abs(evaluate(run)['exact_average']-row['exact_average'])<1e-12
+        teacher_parent=row['checkpoint']
+        recipe='LP13-BR-delayed'
     if args.resume_trace is None:
         run.setup=run.fitter.setup=replace(base,phase='A',freeze_teacher=True)
         source=restore_archived(run,parent['checkpoint'])
@@ -55,12 +69,11 @@ def main():
         denominator=source['calibration_experiment']['policy_denominator']
         # Preserve the established B reset of the independent teacher only.
         run.setup=run.fitter.setup=replace(base,phase='B',freeze_teacher=False)
-        run.state=cold
-        run.rounds=0
+        run.state,run.rounds=(cold,0) if warm is None else warm
         run.snapshot=phase_snapshot(run)
-        progress=dict(game='lp13',recipe='LP13-BR',seed=seed,checkpoint=parent['checkpoint'],
+        progress=dict(game='lp13',recipe=recipe,seed=seed,checkpoint=parent['checkpoint'],
                       parent_fit=parent['fit'],starting_adam=run.fitter.adam_steps,
-                      A_endpoint=parent_score,start=evaluate(run))
+                      A_endpoint=parent_score,start=evaluate(run),teacher_parent=teacher_parent)
     else:
         saved=[r for r in map(json.loads,args.resume_trace.read_text().splitlines()) if r.get('fit') and r.get('checkpoint')]
         row=max(saved,key=lambda r:r['fit'])
@@ -74,6 +87,7 @@ def main():
         progress=meta['input']
         assert progress['checkpoint']==parent['checkpoint']
         denominator=meta['policy_denominator']
+        recipe=meta['recipe']
         random.setstate(meta['rng']['python'])
         np.random.set_state(meta['rng']['numpy'])
         torch.set_rng_state(meta['rng']['torch'])
@@ -99,10 +113,10 @@ def main():
             run.update()
         finally:
             fitter.fit=normal
-        r=dict(**evaluate(run),game='lp13',recipe='LP13-BR',seed=seed,fit=fit,adam=fitter.adam_steps,
+        r=dict(**evaluate(run),game='lp13',recipe=recipe,seed=seed,fit=fit,adam=fitter.adam_steps,
                teacher_rounds=run.rounds,elapsed_s=perf_counter()-t)
         if fit%32==0 or fit==args.fits:
-            r['checkpoint']=archive(run,'B','LP13-BR',r,progress,None,denominator)
+            r['checkpoint']=archive(run,'B',recipe,r,progress,None,denominator)
         print(json.dumps(r,allow_nan=False),flush=True)
 
 

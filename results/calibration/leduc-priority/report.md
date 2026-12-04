@@ -118,6 +118,32 @@ deployed exact window maxima were 0.760/0.665 and the endpoints were
 specified tiny-admission C recipe. The independently preserved full-
 admission arm failed.
 
+## LP3 Phase D and Phase E controls
+
+The tiny-admission D recipe keeps the separate proposal network and
+consumes learned belief inputs in the main fit, with the same own-range
+diagnostic term. Both seeds cleared all 32 fits. The maximum in any
+deployment context was 0.669/0.329, and endpoint maxima were 0.207/0.208.
+Each seed ended with 102,400 lifetime playing Adam steps, 8,192 proposal
+steps and 4,896 teacher rounds.
+
+At E, the playing network becomes the proposal source. The original
+current-target convention failed its four-fit trial at the same admission
+coefficient. The endpoint maxima were 7.647/3.879, and the 4-fit maxima
+were 7.943/6.024. The exact current teacher scores at the endpoint
+were already 5.364/4.237. The run did not continue this failed objective.
+The separate E-avg recipe retains realized-average teacher targets and
+uses the playing network's learned-belief proposal. Both its proposal
+mixture and target convention are logged explicitly.
+
+E-avg completed both 32-fit windows. Its worst-context endpoints were
+0.202 and 0.197 at 106,496 lifetime playing Adam steps and 5,440 teacher
+rounds. Every mixed proposal was admitted, with no rejection or teacher
+freeze. This yields an A–E pass for LP3 using the explicitly versioned
+B3R, C-tiny, D-tiny and E-avg sequence. The E-current objective still
+has a failed transition at the same admission coefficient. None of the
+tiny-admission results establish full proposal replacement.
+
 ## LP13 sustained Phase A and moving teacher entry
 
 A3R passes the 32-fit exact-range window at experiment fits 65–96 on both
