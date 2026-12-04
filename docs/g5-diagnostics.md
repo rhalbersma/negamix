@@ -89,7 +89,7 @@ The averaging effect is read from comparing C_avg with M̄.
 **Reproduction.** The G5 balanced-shallow control is reproduced exactly: accepted bound 8.084e-3 on KP13 and 0.2086
 on LP3, matching #133.
 
-**Certificate checks.** All 6 runs asserted NC ≤ bound (D_cum) ≤ bound (per-round D) in every round, 1,700 rounds in
+**Certificate checks.** All 6 runs asserted NC ≤ bound (D_cum) ≤ bound (per-round D) in every round, 1,500 rounds in
 total, with 0 failures.
 
 **Work accounting.**
