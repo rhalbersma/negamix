@@ -1,0 +1,74 @@
+{
+  "A": {
+    "fits": 8,
+    "endpoint": {
+      "teacher_conditioned": 0.44393671428030745,
+      "autonomous_own": 12.863222314505883,
+      "autonomous_learned": 0.4438249935970716
+    },
+    "maximum": {
+      "teacher_conditioned": 0.4744239310150167,
+      "autonomous_own": 13.269201109628703,
+      "autonomous_learned": 0.4748863321004486
+    },
+    "median": {
+      "teacher_conditioned": 0.4523801942180692,
+      "autonomous_own": 12.997903068979928,
+      "autonomous_learned": 0.4526267117583218
+    },
+    "adam_steps": 1024,
+    "examples": 262144,
+    "work_seconds": 11.401442183967447,
+    "sha256": "442190354c7512da95d3858fb5c077d932e96755f3cdab2390aee975b3127839",
+    "passing_endpoint": false,
+    "path": "results/calibration/ld4/phase-a-range-repair/A/check-008.pt.gz"
+  },
+  "B": {
+    "fits": 8,
+    "endpoint": {
+      "teacher_conditioned": 0.4443437795895143,
+      "autonomous_own": 0.44287164293711767,
+      "autonomous_learned": 0.44466350642973285
+    },
+    "maximum": {
+      "teacher_conditioned": 2.304801718178727,
+      "autonomous_own": 0.47997819051494306,
+      "autonomous_learned": 2.283869467691657
+    },
+    "median": {
+      "teacher_conditioned": 1.1642393819108945,
+      "autonomous_own": 0.4596524376523758,
+      "autonomous_learned": 1.169503077351584
+    },
+    "adam_steps": 1024,
+    "examples": 263168,
+    "work_seconds": 12.236635825043777,
+    "sha256": "64ef4baaeb1f6812f3841914d777928553bab268e7b228ecc3966036c826693b",
+    "passing_endpoint": true,
+    "path": "results/calibration/ld4/phase-a-range-repair/B/check-008.pt.gz"
+  },
+  "C": {
+    "fits": 8,
+    "endpoint": {
+      "teacher_conditioned": 148.83798001201893,
+      "autonomous_own": 146.53377172858106,
+      "autonomous_learned": 148.84773052693228
+    },
+    "maximum": {
+      "teacher_conditioned": 151.24974052281163,
+      "autonomous_own": 146.53377172858106,
+      "autonomous_learned": 151.22246823343949
+    },
+    "median": {
+      "teacher_conditioned": 150.07991893581726,
+      "autonomous_own": 145.8464332830886,
+      "autonomous_learned": 150.09056187813897
+    },
+    "adam_steps": 1024,
+    "examples": 263168,
+    "work_seconds": 11.601064666960156,
+    "sha256": "91d21026aeb4bdc7b72f67924f160b79c870372c4d43f7300899abb5ebb2afc1",
+    "passing_endpoint": false,
+    "path": "results/calibration/ld4/phase-a-range-repair/C/check-008.pt.gz"
+  }
+}
