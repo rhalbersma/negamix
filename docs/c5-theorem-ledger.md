@@ -405,3 +405,13 @@ Details: `g1-depth-limited-certificate.md`. Executable: `g1/g1_depth_limited.py`
 | G1-P | played average: + Σ K\|x̄ − x̄^f\|; a priori ≤ 2(w_T/W)ΣK for a fixed continuation without admission | T, E | the O(Uw_T/W) shift of Thm 6.1 belongs to the played average only |
 | G2 | frontier changes: continuing clock, no transport term; reset with fictitious weight λW_τ, concatenated ledger; ledger-free transport by convexity with NC measured in the current game | T, E | 0 violations in 36 runs; supersedes O2.1 |
 | G2d | final-continuation deployment needs v^t ≥ B(ρ_final) | C | counterexample: KP13 200/200, LP3 8/100 rounds |
+
+## 18. Interface reuse and closure (G4, #124 stage 4)
+
+| id | statement | label | evidence |
+|---|---|---|---|
+| G4-T1 | typed per-rival-type caps Σ_o m′_o t_J(o) bound B_J at every entry range (one history per (J, o)); exact zero at zero mass | T, E | 0 violations under range changes on KP13/LP3/LD4; 741/741 exact zeros |
+| G4-T2 | scalar caps need repair after range changes; typed caps only after continuation replacement or cut change; witnesses are lower bounds always | T, E | scalar 60–100% violated; typed violated only under replacement |
+| G4-T3 | contraction caps are exact by composition through the trunk best response | T, E | max slack 0.0 |
+| G4-T4 | information-set-closed regions keep their interface; public-closed regions need not (F110) | T, E | drift 0.0 vs 0.35–0.87 |
+| G4-N1 | continuation-policy / inner-state transport across deepening does not accelerate | E (negative) | KP13 +6–15% work; LD4 final bound 0.205 vs 0.156; state transport floors KP13 at 7.5e-3 |
