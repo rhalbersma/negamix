@@ -30,3 +30,13 @@ D starts from C-lp1. Each arm changes one factor. Scores are in milli-native (te
 **Candidate next factors**, one at a time and not yet run:
 - a larger λ for the learned-policy term (for example 4);
 - warm-starting the learned-belief fit for a few steps before the first admitted fit.
+
+## D: certified on both seeds (recipe D-lp4)
+D-lp4 is D-lp1 with one change: the learned-policy weight goes from λ = 1 to λ = 4. Both seeds certify under this one recipe, so no per-seed versioning is needed.
+
+| seed | accepted | window max (teacher_conditioned / autonomous_own / autonomous_learned) |
+|---|---|---|
+| 0 | 32/32 | 0.268 / 0.268 / 0.266 |
+| 42 | 32/32 | 0.288 / 0.290 / 0.285 |
+
+The seed-42 blocker above is resolved. D-lp1 stays archived as the failed arm.

@@ -25,6 +25,8 @@ ARMS = {
     'D-v2repro': dict(CONFIG, runner='v2', parent_record='C-selected.json'),
     'D-lp1': dict(CONFIG, runner='v2', learned_policy=1., parent_record='C-selected.json'),
     'D-lr16': dict(CONFIG, runner='v2', lr_clock='x16', parent_record='C-selected.json'),
+    'D-lp4': dict(CONFIG, runner='v2', learned_policy=4., parent_record='C-selected.json'),
+    'E-lp4': dict(CONFIG, runner='v2', learned_policy=4., parent_record='D-selected.json'),
 }
 
 def main():
