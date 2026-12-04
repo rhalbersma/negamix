@@ -258,9 +258,17 @@ This table is the backbone. Every item below must respect it.
 | 8 | O6.1 + G10: realized-surprise triggers | step 5 | C + fixture | allocation refinement |
 | 9 | O3.1, O3.2, O5.3, O5.4 | — | O / J | research-grade; not on the critical path |
 
-**Decision rule (R).** If G5 shows no matched-work gain of selective over balanced search at equal certified bound
-on LP3 and KP13 with exact leaves, steps 6–9 should not proceed until the reason is understood. If it does, steps
-6–8 refine the gain.
+**Decision rule for G5 (R, revised).** A negative G5 result (no matched-work gain of selective over balanced
+search at equal certified bound) triggers **mechanism diagnosis, not abandonment**. Diagnose in this order:
+1. **Depth and branching sufficiency.** LP3 and KP13 may be too shallow and too narrow for selective-search economics.
+   With few regions per level, the argmax-plan rule cannot skip much, so a null result there need not transfer.
+2. **The cost model (O4.3).** Does the pass accounting charge selective search for overheads that scale differently
+   in deep games (trunk passes, interface bookkeeping)?
+3. **Ordering (O3.1).** Was the expansion order poor, as in alpha-beta without move ordering?
+4. **Interface looseness.** Are caps too loose for the argmax-plan rule to settle early?
 
-**Not in scope.** New optimizers; S11 (prediction); proposal-as-prediction (S12 Q7); neural training. Neural
+Only after these are understood, and if the diagnosis points to a structural rather than scale or ordering cause,
+should steps 6–9 be reconsidered. A positive G5 result proceeds to steps 6–8.
+
+**Not in scope.** The proposed sampled-self-play calibration track (kept separate from this roadmap); new optimizers; S11 (prediction); proposal-as-prediction (S12 Q7); neural training. Neural
 components enter only as frontier interfaces under P1's contract.
