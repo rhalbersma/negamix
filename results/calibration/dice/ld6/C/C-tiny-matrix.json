@@ -20,6 +20,11 @@
         "autonomous_own": 0.08985628082980313,
         "autonomous_learned": 0.0845279142392269
       },
+      "worst_context": {
+        "endpoint": 0.07205863170148263,
+        "maximum": 0.2606099573843057,
+        "median": 0.08985628082980313
+      },
       "teacher": {
         "exact_current": 2.8212988073539336e-07,
         "exact_average": 3.4616928483166554e-06,
@@ -44,7 +49,21 @@
       "playing_steps_in_phase": 4096,
       "lifetime_playing_steps": 50176,
       "teacher_rounds_in_phase": 544,
-      "lifetime_teacher_rounds": 1343
+      "lifetime_teacher_rounds": 1343,
+      "admission": {
+        "pre_milli": [
+          1.3877787807814457e-13,
+          0.0003197360824158668
+        ],
+        "after_milli": [
+          0.14272229733869324,
+          0.040488567073698745
+        ],
+        "tv_mean_statistics": [
+          2.5067633469932695e-06,
+          3.29801908503101e-05
+        ]
+      }
     },
     "42": {
       "passed": true,
@@ -63,6 +82,11 @@
         "teacher_conditioned": 0.12547991533362612,
         "autonomous_own": 0.13058507933542962,
         "autonomous_learned": 0.1315208110887478
+      },
+      "worst_context": {
+        "endpoint": 0.08662938461806435,
+        "maximum": 0.534348383300326,
+        "median": 0.1315208110887478
       },
       "teacher": {
         "exact_current": 3.8164346038982444e-07,
@@ -88,7 +112,21 @@
       "playing_steps_in_phase": 4096,
       "lifetime_playing_steps": 40960,
       "teacher_rounds_in_phase": 544,
-      "lifetime_teacher_rounds": 1819
+      "lifetime_teacher_rounds": 1819,
+      "admission": {
+        "pre_milli": [
+          1.1102230246251565e-13,
+          0.0004814373489037127
+        ],
+        "after_milli": [
+          0.1471982879857059,
+          0.0486134606045574
+        ],
+        "tv_mean_statistics": [
+          2.783833627972045e-06,
+          3.276054218825692e-05
+        ]
+      }
     }
   },
   "window": 32,
