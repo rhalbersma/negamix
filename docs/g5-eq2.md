@@ -135,9 +135,12 @@ These can be non-unique on a **positive-measure** set of reachable PBS.
     positive-measure set of reachable PBS.
   * The within-information-set differences of q_σ are unique almost everywhere (EQ2′).
 * **On the S1 trajectory, V itself sits on kinks along reachable directions (E).**
-  * At t = 160, 17 within-information-set q differences are non-unique.
-  * Of these, 3 have stable negative exact second differences: −1.6e-2 to −1.8e-2 at both h = 10⁻² and 10⁻³ times
-    the probability. These are genuine kinks.
+  * At t = 160, 17 within-information-set q differences are non-unique. 8 were inspected with exact second
+    differences:
+    * one is stable (−1.8e-2 at h = 10⁻² and −1.6e-2 at 10⁻³ times the probability), a genuine kink;
+    * one decays (−1.6e-2 → −2.6e-3);
+    * six vanish at the smaller step.
+  * So there is at least one genuine kink in a reachable direction.
   * Random PBS show none: seed 1 has a kink within 10⁻² times the probability but not at the point itself.
 * **(H) Equilibrium-seeking trunk dynamics are attracted to kinks.** At a full-game equilibrium the rival typically
   mixes in its continuation. That requires indifference, which places p's ranges on a non-differentiability set of

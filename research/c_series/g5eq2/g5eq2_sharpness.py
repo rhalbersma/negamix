@@ -47,4 +47,4 @@ for name, tb, cont in cases:
         print(f'{name} seat {p} {kind:4s}: top-5 eps=1e-9 spreads -> fitted exact-set spread s0 (and 1/kappa): ' +
               ', '.join(f'{a:.2e} -> {b:.2e} ({c:.1e})' for a, b, c in fits), flush=True)
     out[name] = res
-import json; json.dump({k: {kk: [list(map(float, f)) for f in vv] for kk, vv in v.items()} for k, v in out.items()}, open(here / 'g5eq2_sharpness.json', 'w'))
+import json; json.dump({k: {kk: [list(map(float, f)) for f in vv] for kk, vv in v.items()} for k, v in out.items()}, open(Path(__file__).resolve().parent / 'g5eq2_sharpness.json', 'w'))
