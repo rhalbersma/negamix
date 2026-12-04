@@ -19,7 +19,11 @@ from mia_value_phase_a import network
 
 def load(path):
     with gzip.open(path) as f:
-        return torch.load(f, weights_only=True)
+        try:
+            return torch.load(f, weights_only=True)
+        except Exception:   # own completion checkpoints carry numpy teacher tables
+            f.seek(0)
+            return torch.load(f, weights_only=False)
 
 
 def save(path, state):
