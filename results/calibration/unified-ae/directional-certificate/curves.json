@@ -1,0 +1,4118 @@
+{
+  "kuhn": {
+    "anchor_amortized": 136.16666666666666,
+    "index_amortized": 11.083333333333334,
+    "exact_references": {
+      "full_useful": 0.010150183426506643,
+      "full_work": 1392,
+      "full_seconds": 0.0003918709990102798,
+      "cached_work": 2238,
+      "cached_seconds": 0.0009276680357288569,
+      "cached_amortized_work": 4005.0
+    },
+    "mass/absolute": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.7420479213946236,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 5198.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 544,
+        "expansions": 53
+      },
+      "8": {
+        "width": 0.2719250430896245,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5438.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.866528765448077e-06,
+        "visits": 596,
+        "expansions": 60
+      }
+    },
+    "mass/signed": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 1.3425925710498792,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 10,
+        "work": 5126.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 484,
+        "expansions": 46
+      },
+      "8": {
+        "width": 0.27192504308962434,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5666.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.7914195952182568e-06,
+        "visits": 596,
+        "expansions": 60
+      }
+    },
+    "mass/width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.7357041011043478,
+        "admits": 0,
+        "rejects": 6,
+        "unresolved": 6,
+        "work": 5206.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 516,
+        "expansions": 41
+      },
+      "8": {
+        "width": 0.4707091048295525,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5408.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.8768830300493052e-06,
+        "visits": 552,
+        "expansions": 49
+      }
+    },
+    "mass/influence-width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 1.0775869182300302,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 5307.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 484,
+        "expansions": 34
+      },
+      "8": {
+        "width": 0.4707091048295525,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5793.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.7521462845687283e-06,
+        "visits": 552,
+        "expansions": 49
+      }
+    },
+    "mass/influence-width-cost": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 1.0775869182300302,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 5307.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 484,
+        "expansions": 34
+      },
+      "8": {
+        "width": 0.4707091048295525,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5793.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.7521462845687283e-06,
+        "visits": 552,
+        "expansions": 49
+      }
+    },
+    "offline-0.1/absolute": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.22071513414079996,
+        "admits": 0,
+        "rejects": 6,
+        "unresolved": 6,
+        "work": 4419.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 368,
+        "expansions": 30
+      },
+      "8": {
+        "width": 0.17928389820231372,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 4641.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 2.1870681806737003e-06,
+        "visits": 416,
+        "expansions": 36
+      }
+    },
+    "offline-0.1/signed": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.24595056501898038,
+        "admits": 0,
+        "rejects": 6,
+        "unresolved": 6,
+        "work": 4433.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 344,
+        "expansions": 27
+      },
+      "8": {
+        "width": 0.17928389820231372,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 4787.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 2.1203642002311767e-06,
+        "visits": 416,
+        "expansions": 36
+      }
+    },
+    "offline-0.1/width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.21807009033200103,
+        "admits": 0,
+        "rejects": 6,
+        "unresolved": 6,
+        "work": 4473.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 364,
+        "expansions": 24
+      },
+      "8": {
+        "width": 0.18224997551525612,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 4692.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 2.163295700448986e-06,
+        "visits": 396,
+        "expansions": 32
+      }
+    },
+    "offline-0.1/influence-width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.25140342376533437,
+        "admits": 0,
+        "rejects": 6,
+        "unresolved": 6,
+        "work": 4458.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 328,
+        "expansions": 18
+      },
+      "8": {
+        "width": 0.18224997551525612,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 4956.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 2.0480596098681684e-06,
+        "visits": 396,
+        "expansions": 32
+      }
+    },
+    "offline-0.1/influence-width-cost": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.25140342376533437,
+        "admits": 0,
+        "rejects": 6,
+        "unresolved": 6,
+        "work": 4458.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 328,
+        "expansions": 18
+      },
+      "8": {
+        "width": 0.18224997551525612,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 4956.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 2.0480596098681684e-06,
+        "visits": 396,
+        "expansions": 32
+      }
+    },
+    "offline-0.5/absolute": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.7235705276409261,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 4743.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 436,
+        "expansions": 39
+      },
+      "8": {
+        "width": 0.5026757612514946,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 4986.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 2.035736748196278e-06,
+        "visits": 488,
+        "expansions": 46
+      }
+    },
+    "offline-0.5/signed": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.8773979774189821,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 4751.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 404,
+        "expansions": 35
+      },
+      "8": {
+        "width": 0.5026757612514946,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5162.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.966327668831198e-06,
+        "visits": 488,
+        "expansions": 46
+      }
+    },
+    "offline-0.5/width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.7117457417341485,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 4753.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 420,
+        "expansions": 30
+      },
+      "8": {
+        "width": 0.5376056826770707,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5048.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 2.0107336423349134e-06,
+        "visits": 468,
+        "expansions": 41
+      }
+    },
+    "offline-0.5/influence-width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.9060627040879692,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 4749.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 376,
+        "expansions": 23
+      },
+      "8": {
+        "width": 0.5376056826770707,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5373.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.8891091432173168e-06,
+        "visits": 468,
+        "expansions": 41
+      }
+    },
+    "offline-0.5/influence-width-cost": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.9060627040879692,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 7,
+        "work": 4749.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 376,
+        "expansions": 23
+      },
+      "8": {
+        "width": 0.5376056826770707,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 5373.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.8891091432173168e-06,
+        "visits": 468,
+        "expansions": 41
+      }
+    },
+    "movement-scan/absolute": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.902440609813047,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 11,
+        "work": 5256.0,
+        "useful": 1.3653003885782944e-07,
+        "useful_per_work": 2.5976034790302405e-11,
+        "visits": 284,
+        "expansions": 16
+      },
+      "8": {
+        "width": 0.1686308379707056,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 6490.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.5639727929902376e-06,
+        "visits": 544,
+        "expansions": 53
+      }
+    },
+    "movement-scan/signed": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.9949996326135923,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 11,
+        "work": 5147.0,
+        "useful": 1.3653003885782944e-07,
+        "useful_per_work": 2.652613927682717e-11,
+        "visits": 244,
+        "expansions": 11
+      },
+      "8": {
+        "width": 0.1686308379707056,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 6694.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.516310640350559e-06,
+        "visits": 544,
+        "expansions": 53
+      }
+    },
+    "movement-scan/width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.903874435453971,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 11,
+        "work": 5023.0,
+        "useful": 1.3653003885782944e-07,
+        "useful_per_work": 2.718097528525372e-11,
+        "visits": 228,
+        "expansions": 7
+      },
+      "8": {
+        "width": 0.22118880015515,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 6394.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.587454398890623e-06,
+        "visits": 488,
+        "expansions": 42
+      }
+    },
+    "movement-scan/influence-width": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.987207768803971,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 11,
+        "work": 5025.0,
+        "useful": 1.3653003885782944e-07,
+        "useful_per_work": 2.7170156986632724e-11,
+        "visits": 220,
+        "expansions": 6
+      },
+      "8": {
+        "width": 0.22118880015515,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 6722.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.5099945591351744e-06,
+        "visits": 488,
+        "expansions": 42
+      }
+    },
+    "movement-scan/influence-width-cost": {
+      "0.25": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.987207768803971,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 11,
+        "work": 5025.0,
+        "useful": 1.3653003885782944e-07,
+        "useful_per_work": 2.7170156986632724e-11,
+        "visits": 220,
+        "expansions": 6
+      },
+      "8": {
+        "width": 0.22118880015515,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 0,
+        "work": 6722.0,
+        "useful": 0.010150183426506643,
+        "useful_per_work": 1.5099945591351744e-06,
+        "visits": 488,
+        "expansions": 42
+      }
+    }
+  },
+  "lp3": {
+    "anchor_amortized": 4643.666666666667,
+    "index_amortized": 387.0833333333333,
+    "exact_references": {
+      "full_useful": 0.05058186316963312,
+      "full_work": 46428,
+      "full_seconds": 0.0031984990055207163,
+      "cached_work": 52034,
+      "cached_seconds": 0.0026091090112458915,
+      "cached_amortized_work": 112403.0
+    },
+    "mass/absolute": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 11.169997942944597,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 91990.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 3192,
+        "expansions": 174
+      },
+      "4": {
+        "width": 1.9240640849850597,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 10,
+        "work": 183620.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 18943,
+        "expansions": 1351
+      },
+      "8": {
+        "width": 0.42029426003696424,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 200455.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.523352531472556e-07,
+        "visits": 21806,
+        "expansions": 1587
+      }
+    },
+    "mass/signed": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 11.169997942944597,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 92356.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 3192,
+        "expansions": 174
+      },
+      "4": {
+        "width": 2.0707916917994695,
+        "admits": 0,
+        "rejects": 1,
+        "unresolved": 11,
+        "work": 184188.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 17814,
+        "expansions": 1265
+      },
+      "8": {
+        "width": 0.4202942600369642,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 209700.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.412106016673015e-07,
+        "visits": 21806,
+        "expansions": 1587
+      }
+    },
+    "mass/width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 9.427626443018319,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 90016.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2754,
+        "expansions": 66
+      },
+      "4": {
+        "width": 2.6599579997804983,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 184795.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 13172,
+        "expansions": 659
+      },
+      "8": {
+        "width": 0.30342688664336204,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 250057.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.0228133253471456e-07,
+        "visits": 19566,
+        "expansions": 1253
+      }
+    },
+    "mass/influence-width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 9.473853235108587,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 90511.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2576,
+        "expansions": 54
+      },
+      "4": {
+        "width": 4.815592111857845,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 183815.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 8559,
+        "expansions": 361
+      },
+      "8": {
+        "width": 1.537752570339695,
+        "admits": 0,
+        "rejects": 3,
+        "unresolved": 9,
+        "work": 359363.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 16149,
+        "expansions": 955
+      }
+    },
+    "mass/influence-width-cost": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 9.473853235108587,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 90514.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2576,
+        "expansions": 54
+      },
+      "4": {
+        "width": 4.886638038882739,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 183348.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 8320,
+        "expansions": 353
+      },
+      "8": {
+        "width": 1.6305594842240971,
+        "admits": 0,
+        "rejects": 3,
+        "unresolved": 9,
+        "work": 359794.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 15768,
+        "expansions": 928
+      }
+    },
+    "offline-0.1/absolute": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 1.1070387879836452,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 92310.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 3192,
+        "expansions": 174
+      },
+      "4": {
+        "width": 0.2600914568972201,
+        "admits": 0,
+        "rejects": 3,
+        "unresolved": 9,
+        "work": 178413.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 17764,
+        "expansions": 1260
+      },
+      "8": {
+        "width": 0.14628819287707065,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 192640.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.625719641280789e-07,
+        "visits": 20203,
+        "expansions": 1451
+      }
+    },
+    "offline-0.1/signed": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 1.1070387879836452,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 92678.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 3192,
+        "expansions": 174
+      },
+      "4": {
+        "width": 0.2959855407525022,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 10,
+        "work": 179337.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 16795,
+        "expansions": 1187
+      },
+      "8": {
+        "width": 0.14628819287707065,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 201205.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.513946630035691e-07,
+        "visits": 20203,
+        "expansions": 1451
+      }
+    },
+    "offline-0.1/width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 0.9902129982641383,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 90536.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2754,
+        "expansions": 66
+      },
+      "4": {
+        "width": 0.3345132411134489,
+        "admits": 0,
+        "rejects": 3,
+        "unresolved": 9,
+        "work": 173262.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 11842,
+        "expansions": 569
+      },
+      "8": {
+        "width": 0.1674856312545709,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 218994.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.309737397811498e-07,
+        "visits": 16262,
+        "expansions": 985
+      }
+    },
+    "offline-0.1/influence-width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 1.0082403920296124,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 91156.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2638,
+        "expansions": 60
+      },
+      "4": {
+        "width": 0.603231084399302,
+        "admits": 0,
+        "rejects": 1,
+        "unresolved": 11,
+        "work": 180609.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 8555,
+        "expansions": 395
+      },
+      "8": {
+        "width": 0.20486017512839338,
+        "admits": 0,
+        "rejects": 4,
+        "unresolved": 8,
+        "work": 333197.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 15984,
+        "expansions": 975
+      }
+    },
+    "offline-0.1/influence-width-cost": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 1.0082403920296124,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 91117.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2638,
+        "expansions": 60
+      },
+      "4": {
+        "width": 0.6080623055555469,
+        "admits": 0,
+        "rejects": 1,
+        "unresolved": 11,
+        "work": 180567.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 8503,
+        "expansions": 392
+      },
+      "8": {
+        "width": 0.21643582800952937,
+        "admits": 0,
+        "rejects": 4,
+        "unresolved": 8,
+        "work": 333788.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 15699,
+        "expansions": 948
+      }
+    },
+    "offline-0.5/absolute": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 5.533680000784979,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 92401.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 3192,
+        "expansions": 174
+      },
+      "4": {
+        "width": 1.0378254831438656,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 10,
+        "work": 184048.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 18723,
+        "expansions": 1336
+      },
+      "8": {
+        "width": 0.32248530497119643,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 201449.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.5109016758401935e-07,
+        "visits": 21655,
+        "expansions": 1572
+      }
+    },
+    "offline-0.5/signed": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 5.537981618746822,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 91820.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 3042,
+        "expansions": 169
+      },
+      "4": {
+        "width": 1.164202487668939,
+        "admits": 0,
+        "rejects": 1,
+        "unresolved": 11,
+        "work": 184662.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 17644,
+        "expansions": 1253
+      },
+      "8": {
+        "width": 0.32248530497119615,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 210646.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.4012733766429517e-07,
+        "visits": 21655,
+        "expansions": 1572
+      }
+    },
+    "offline-0.5/width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.77407912832253,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 90645.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2754,
+        "expansions": 66
+      },
+      "4": {
+        "width": 1.266867013002115,
+        "admits": 0,
+        "rejects": 1,
+        "unresolved": 11,
+        "work": 184324.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 13046,
+        "expansions": 636
+      },
+      "8": {
+        "width": 0.20334722858310592,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 245272.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.0622762960971133e-07,
+        "visits": 18859,
+        "expansions": 1186
+      }
+    },
+    "offline-0.5/influence-width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.922719495465507,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 90365.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2540,
+        "expansions": 55
+      },
+      "4": {
+        "width": 2.3826932971555226,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 183953.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 8564,
+        "expansions": 398
+      },
+      "8": {
+        "width": 0.48199838381169313,
+        "admits": 0,
+        "rejects": 3,
+        "unresolved": 9,
+        "work": 360895.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 17434,
+        "expansions": 1063
+      }
+    },
+    "offline-0.5/influence-width-cost": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 4.922719495465507,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 90373.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 2540,
+        "expansions": 55
+      },
+      "4": {
+        "width": 2.4646393496303403,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 183456.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 8390,
+        "expansions": 392
+      },
+      "8": {
+        "width": 0.5309226244549126,
+        "admits": 0,
+        "rejects": 3,
+        "unresolved": 9,
+        "work": 362116.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 17197,
+        "expansions": 1048
+      }
+    },
+    "movement-scan/absolute": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.5201109155405113,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 11,
+        "work": 179312.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 10854,
+        "expansions": 745
+      },
+      "8": {
+        "width": 0.08928659329617511,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 214286.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.360483800604478e-07,
+        "visits": 16869,
+        "expansions": 1186
+      }
+    },
+    "movement-scan/signed": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.5335042743827696,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 11,
+        "work": 179468.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 10223,
+        "expansions": 705
+      },
+      "8": {
+        "width": 0.0892865932961752,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 221309.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.285576418927071e-07,
+        "visits": 16869,
+        "expansions": 1186
+      }
+    },
+    "movement-scan/width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.1956047417170383,
+        "admits": 3,
+        "rejects": 4,
+        "unresolved": 5,
+        "work": 155626.0,
+        "useful": 2.6296046664806005e-07,
+        "useful_per_work": 1.689694952309126e-12,
+        "visits": 5230,
+        "expansions": 212
+      },
+      "8": {
+        "width": 0.09510987423285161,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 0,
+        "work": 188086.0,
+        "useful": 0.05058186316963312,
+        "useful_per_work": 2.689294427529594e-07,
+        "visits": 8553,
+        "expansions": 467
+      }
+    },
+    "movement-scan/influence-width": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.26480911808924074,
+        "admits": 2,
+        "rejects": 4,
+        "unresolved": 6,
+        "work": 156478.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 4091,
+        "expansions": 131
+      },
+      "8": {
+        "width": 0.11806362544057908,
+        "admits": 5,
+        "rejects": 5,
+        "unresolved": 2,
+        "work": 235490.0,
+        "useful": 0.028329487456490412,
+        "useful_per_work": 1.203001717970632e-07,
+        "visits": 7734,
+        "expansions": 385
+      }
+    },
+    "movement-scan/influence-width-cost": {
+      "0.25": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 13.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 12,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "4": {
+        "width": 0.2847444265816161,
+        "admits": 2,
+        "rejects": 4,
+        "unresolved": 6,
+        "work": 157074.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 4092,
+        "expansions": 132
+      },
+      "8": {
+        "width": 0.12324570706237922,
+        "admits": 4,
+        "rejects": 5,
+        "unresolved": 3,
+        "work": 235644.0,
+        "useful": 4.997766087123934e-07,
+        "useful_per_work": 2.1208968134660478e-12,
+        "visits": 7561,
+        "expansions": 376
+      }
+    }
+  },
+  "ld4": {
+    "anchor_amortized": 8461.75,
+    "index_amortized": 639.03125,
+    "exact_references": {
+      "full_useful": 0.11021034010732401,
+      "full_work": 473920,
+      "full_seconds": 0.026313013047911227,
+      "cached_work": 580940,
+      "cached_seconds": 0.012139851023675874,
+      "cached_amortized_work": 872165.0
+    },
+    "mass/absolute": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 1.980042183169857,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 465128.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 5600,
+        "expansions": 20
+      },
+      "2": {
+        "width": 1.4516672081641009,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 943375.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 79452,
+        "expansions": 4483
+      },
+      "4": {
+        "width": 0.41632113270510773,
+        "admits": 0,
+        "rejects": 6,
+        "unresolved": 26,
+        "work": 1829706.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 219896,
+        "expansions": 13456
+      },
+      "8": {
+        "width": 0.1637156167643901,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1973228.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 5.5852815846584385e-08,
+        "visits": 242844,
+        "expansions": 15074
+      }
+    },
+    "mass/signed": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 1.9667388720465937,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 464912.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 8272,
+        "expansions": 43
+      },
+      "2": {
+        "width": 1.4549296186361398,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 942518.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 75628,
+        "expansions": 4280
+      },
+      "4": {
+        "width": 0.42599884951893163,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 1841249.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 207564,
+        "expansions": 12588
+      },
+      "8": {
+        "width": 0.1637156167643902,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 2090016.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 5.2731816458497935e-08,
+        "visits": 242844,
+        "expansions": 15074
+      }
+    },
+    "mass/width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 1.8175749753411319,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 454671.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 6608,
+        "expansions": 32
+      },
+      "2": {
+        "width": 0.5318955621198951,
+        "admits": 8,
+        "rejects": 6,
+        "unresolved": 18,
+        "work": 840259.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 8.739355775061642e-08,
+        "visits": 52120,
+        "expansions": 1186
+      },
+      "4": {
+        "width": 0.3388849969851892,
+        "admits": 8,
+        "rejects": 8,
+        "unresolved": 16,
+        "work": 1350712.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 5.4366307134293024e-08,
+        "visits": 81312,
+        "expansions": 2831
+      },
+      "8": {
+        "width": 0.13587185630108492,
+        "admits": 12,
+        "rejects": 12,
+        "unresolved": 8,
+        "work": 2130572.0,
+        "useful": 0.10635634567314847,
+        "useful_per_work": 4.991915113553941e-08,
+        "visits": 125144,
+        "expansions": 5428
+      }
+    },
+    "mass/influence-width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 1.8175749753411319,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 455555.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 6608,
+        "expansions": 32
+      },
+      "2": {
+        "width": 0.7558208832225731,
+        "admits": 6,
+        "rejects": 4,
+        "unresolved": 22,
+        "work": 872733.0,
+        "useful": 0.04923666841861317,
+        "useful_per_work": 5.6416645662090434e-08,
+        "visits": 45176,
+        "expansions": 706
+      },
+      "4": {
+        "width": 0.49817223999720034,
+        "admits": 6,
+        "rejects": 7,
+        "unresolved": 19,
+        "work": 1450783.0,
+        "useful": 0.04923666841861317,
+        "useful_per_work": 3.393799652919366e-08,
+        "visits": 69036,
+        "expansions": 1450
+      },
+      "8": {
+        "width": 0.21703628336828168,
+        "admits": 8,
+        "rejects": 10,
+        "unresolved": 14,
+        "work": 2451076.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 2.995958650077566e-08,
+        "visits": 95096,
+        "expansions": 2564
+      }
+    },
+    "mass/influence-width-cost": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 1.8175749753411319,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 457144.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 6656,
+        "expansions": 44
+      },
+      "2": {
+        "width": 0.7492420556322306,
+        "admits": 6,
+        "rejects": 6,
+        "unresolved": 20,
+        "work": 844605.0,
+        "useful": 0.04923666841861317,
+        "useful_per_work": 5.82954972071124e-08,
+        "visits": 39540,
+        "expansions": 779
+      },
+      "4": {
+        "width": 0.45979871271382916,
+        "admits": 6,
+        "rejects": 7,
+        "unresolved": 19,
+        "work": 1411580.0,
+        "useful": 0.04923666841861317,
+        "useful_per_work": 3.488053700010851e-08,
+        "visits": 63804,
+        "expansions": 1588
+      },
+      "8": {
+        "width": 0.1805779920855917,
+        "admits": 8,
+        "rejects": 11,
+        "unresolved": 13,
+        "work": 2384918.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 3.079067013707608e-08,
+        "visits": 90640,
+        "expansions": 2772
+      }
+    },
+    "offline-0.1/absolute": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.18784746781518702,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 462400.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 4896,
+        "expansions": 16
+      },
+      "2": {
+        "width": 0.14530979542473843,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 866798.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 66136,
+        "expansions": 3699
+      },
+      "4": {
+        "width": 0.0635171802591946,
+        "admits": 4,
+        "rejects": 8,
+        "unresolved": 20,
+        "work": 1603901.0,
+        "useful": 0.08093068012834602,
+        "useful_per_work": 5.045865058276416e-08,
+        "visits": 180568,
+        "expansions": 10992
+      },
+      "8": {
+        "width": 0.04244226924068655,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1710881.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 6.441730319485927e-08,
+        "visits": 197248,
+        "expansions": 12138
+      }
+    },
+    "offline-0.1/signed": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.18776900428148627,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 450505.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 5680,
+        "expansions": 23
+      },
+      "2": {
+        "width": 0.14533852959740912,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 862033.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 62676,
+        "expansions": 3539
+      },
+      "4": {
+        "width": 0.06539788005102773,
+        "admits": 4,
+        "rejects": 7,
+        "unresolved": 21,
+        "work": 1617018.0,
+        "useful": 0.08093068012834602,
+        "useful_per_work": 5.004933781092481e-08,
+        "visits": 171192,
+        "expansions": 10344
+      },
+      "8": {
+        "width": 0.042442269240686545,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1805033.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 6.105724388824139e-08,
+        "visits": 197248,
+        "expansions": 12138
+      }
+    },
+    "offline-0.1/width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.17218952686247552,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 451053.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 5820,
+        "expansions": 27
+      },
+      "2": {
+        "width": 0.052152866098939286,
+        "admits": 11,
+        "rejects": 8,
+        "unresolved": 13,
+        "work": 718763.0,
+        "useful": 0.10635626811329757,
+        "useful_per_work": 1.4797126189480755e-07,
+        "visits": 40136,
+        "expansions": 594
+      },
+      "4": {
+        "width": 0.04663239613481983,
+        "admits": 12,
+        "rejects": 10,
+        "unresolved": 10,
+        "work": 1082923.0,
+        "useful": 0.110210262547473,
+        "useful_per_work": 1.0177109780425109e-07,
+        "visits": 59620,
+        "expansions": 1628
+      },
+      "8": {
+        "width": 0.04378357828202317,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1432078.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 7.695833614322964e-08,
+        "visits": 77668,
+        "expansions": 2665
+      }
+    },
+    "offline-0.1/influence-width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.17218952686247552,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 451885.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 5820,
+        "expansions": 27
+      },
+      "2": {
+        "width": 0.05345961442888446,
+        "admits": 10,
+        "rejects": 8,
+        "unresolved": 14,
+        "work": 729651.0,
+        "useful": 0.09862935282751377,
+        "useful_per_work": 1.3517332646362955e-07,
+        "visits": 33172,
+        "expansions": 382
+      },
+      "4": {
+        "width": 0.04384595445164271,
+        "admits": 19,
+        "rejects": 12,
+        "unresolved": 1,
+        "work": 950172.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 1.1598988404975522e-07,
+        "visits": 41716,
+        "expansions": 631
+      },
+      "8": {
+        "width": 0.0435319915907446,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 958468.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 1.1498593600133131e-07,
+        "visits": 41980,
+        "expansions": 640
+      }
+    },
+    "offline-0.1/influence-width-cost": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.17218952686247552,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 451885.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 5820,
+        "expansions": 27
+      },
+      "2": {
+        "width": 0.053357809528104164,
+        "admits": 10,
+        "rejects": 9,
+        "unresolved": 13,
+        "work": 726291.0,
+        "useful": 0.09862935282751377,
+        "useful_per_work": 1.3579867136934613e-07,
+        "visits": 32268,
+        "expansions": 398
+      },
+      "4": {
+        "width": 0.04348117823116704,
+        "admits": 19,
+        "rejects": 12,
+        "unresolved": 1,
+        "work": 931028.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 1.1837489324416023e-07,
+        "visits": 39156,
+        "expansions": 662
+      },
+      "8": {
+        "width": 0.04320843965337423,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 938750.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 1.1740116123283516e-07,
+        "visits": 39408,
+        "expansions": 670
+      }
+    },
+    "offline-0.5/absolute": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.9334542795616623,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 30,
+        "work": 464280.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 5248,
+        "expansions": 18
+      },
+      "2": {
+        "width": 0.6895205541533337,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 30,
+        "work": 914103.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 73800,
+        "expansions": 4145
+      },
+      "4": {
+        "width": 0.21532070943788506,
+        "admits": 0,
+        "rejects": 7,
+        "unresolved": 25,
+        "work": 1753459.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 205228,
+        "expansions": 12509
+      },
+      "8": {
+        "width": 0.09264297066490834,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1900764.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 5.7982127243215896e-08,
+        "visits": 228460,
+        "expansions": 14124
+      }
+    },
+    "offline-0.5/signed": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.9317394954732652,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 30,
+        "work": 454825.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 6400,
+        "expansions": 28
+      },
+      "2": {
+        "width": 0.6896802809230311,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 30,
+        "work": 910474.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 69956,
+        "expansions": 3956
+      },
+      "4": {
+        "width": 0.22583914991917664,
+        "admits": 0,
+        "rejects": 5,
+        "unresolved": 27,
+        "work": 1758199.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 192980,
+        "expansions": 11661
+      },
+      "8": {
+        "width": 0.0926429706649084,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 2010893.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 5.480666554974532e-08,
+        "visits": 228460,
+        "expansions": 14124
+      }
+    },
+    "offline-0.5/width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.8474636192384932,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 30,
+        "work": 453674.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 6256,
+        "expansions": 30
+      },
+      "2": {
+        "width": 0.17352898171293646,
+        "admits": 8,
+        "rejects": 7,
+        "unresolved": 17,
+        "work": 770562.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 9.529826729319016e-08,
+        "visits": 46484,
+        "expansions": 776
+      },
+      "4": {
+        "width": 0.13631282899356698,
+        "admits": 8,
+        "rejects": 8,
+        "unresolved": 16,
+        "work": 1244798.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 5.8992080194517664e-08,
+        "visits": 70692,
+        "expansions": 2144
+      },
+      "8": {
+        "width": 0.08587169838441089,
+        "admits": 19,
+        "rejects": 12,
+        "unresolved": 1,
+        "work": 1834645.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 6.007175235935236e-08,
+        "visits": 101888,
+        "expansions": 3916
+      }
+    },
+    "offline-0.5/influence-width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.8474636192384932,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 30,
+        "work": 454586.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 6256,
+        "expansions": 30
+      },
+      "2": {
+        "width": 0.2148262717946105,
+        "admits": 8,
+        "rejects": 7,
+        "unresolved": 17,
+        "work": 769048.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 9.548587791916135e-08,
+        "visits": 36780,
+        "expansions": 468
+      },
+      "4": {
+        "width": 0.1275001748510764,
+        "admits": 8,
+        "rejects": 8,
+        "unresolved": 16,
+        "work": 1250066.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 5.8743477097989386e-08,
+        "visits": 57648,
+        "expansions": 910
+      },
+      "8": {
+        "width": 0.08132109864781631,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1774257.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 6.211633382724375e-08,
+        "visits": 70012,
+        "expansions": 1405
+      }
+    },
+    "offline-0.5/influence-width-cost": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 0.8474636192384932,
+        "admits": 0,
+        "rejects": 2,
+        "unresolved": 30,
+        "work": 454586.0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 6256,
+        "expansions": 30
+      },
+      "2": {
+        "width": 0.21636395635159522,
+        "admits": 8,
+        "rejects": 7,
+        "unresolved": 17,
+        "work": 776905.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 9.452020960345885e-08,
+        "visits": 36568,
+        "expansions": 493
+      },
+      "4": {
+        "width": 0.13027868481949428,
+        "admits": 8,
+        "rejects": 8,
+        "unresolved": 16,
+        "work": 1246531.0,
+        "useful": 0.0734332234419752,
+        "useful_per_work": 5.891006596865638e-08,
+        "visits": 54432,
+        "expansions": 1016
+      },
+      "8": {
+        "width": 0.0851012445772109,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1808054.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 6.095522595416067e-08,
+        "visits": 69576,
+        "expansions": 1607
+      }
+    },
+    "movement-scan/absolute": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 0.8468308703571058,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 31,
+        "work": 944489.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 12188,
+        "expansions": 127
+      },
+      "4": {
+        "width": 0.3372682248293476,
+        "admits": 1,
+        "rejects": 2,
+        "unresolved": 29,
+        "work": 1851819.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 151532,
+        "expansions": 9124
+      },
+      "8": {
+        "width": 0.08079040968997563,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 2296349.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 4.799372399723388e-08,
+        "visits": 223152,
+        "expansions": 13688
+      }
+    },
+    "movement-scan/signed": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 0.8468308703571057,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 31,
+        "work": 944294.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 13384,
+        "expansions": 240
+      },
+      "4": {
+        "width": 0.3484366415856036,
+        "admits": 1,
+        "rejects": 2,
+        "unresolved": 29,
+        "work": 1853282.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 142352,
+        "expansions": 8457
+      },
+      "8": {
+        "width": 0.08079040968997556,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 2404900.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 4.582741074777497e-08,
+        "visits": 223152,
+        "expansions": 13688
+      }
+    },
+    "movement-scan/width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 0.5530451239310389,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 31,
+        "work": 929987.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 11912,
+        "expansions": 75
+      },
+      "4": {
+        "width": 0.10868179622108301,
+        "admits": 14,
+        "rejects": 9,
+        "unresolved": 9,
+        "work": 1337454.0,
+        "useful": 0.07343322344197531,
+        "useful_per_work": 5.4905232959021624e-08,
+        "visits": 56600,
+        "expansions": 928
+      },
+      "8": {
+        "width": 0.09989584693598672,
+        "admits": 19,
+        "rejects": 13,
+        "unresolved": 0,
+        "work": 1505291.0,
+        "useful": 0.11021034010732401,
+        "useful_per_work": 7.321530528470841e-08,
+        "visits": 65560,
+        "expansions": 1324
+      }
+    },
+    "movement-scan/influence-width": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 0.5525697379457896,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 31,
+        "work": 934020.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 11892,
+        "expansions": 73
+      },
+      "4": {
+        "width": 0.11822087031949736,
+        "admits": 15,
+        "rejects": 11,
+        "unresolved": 6,
+        "work": 1340379.0,
+        "useful": 0.07728721787615074,
+        "useful_per_work": 5.766071974878056e-08,
+        "visits": 44936,
+        "expansions": 538
+      },
+      "8": {
+        "width": 0.10014764533486603,
+        "admits": 18,
+        "rejects": 13,
+        "unresolved": 1,
+        "work": 1458520.0,
+        "useful": 0.1102102625474731,
+        "useful_per_work": 7.556307938696288e-08,
+        "visits": 48592,
+        "expansions": 653
+      }
+    },
+    "movement-scan/influence-width-cost": {
+      "0.25": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "0.5": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "1": {
+        "width": 2.0,
+        "admits": 0,
+        "rejects": 0,
+        "unresolved": 32,
+        "work": 0,
+        "useful": 0,
+        "useful_per_work": 0.0,
+        "visits": 0,
+        "expansions": 0
+      },
+      "2": {
+        "width": 0.5525697379457896,
+        "admits": 1,
+        "rejects": 0,
+        "unresolved": 31,
+        "work": 934020.0,
+        "useful": 0.0,
+        "useful_per_work": 0.0,
+        "visits": 11892,
+        "expansions": 73
+      },
+      "4": {
+        "width": 0.12033883922785335,
+        "admits": 15,
+        "rejects": 11,
+        "unresolved": 6,
+        "work": 1316043.0,
+        "useful": 0.07728721787615074,
+        "useful_per_work": 5.872697007328084e-08,
+        "visits": 40884,
+        "expansions": 562
+      },
+      "8": {
+        "width": 0.103914898007573,
+        "admits": 18,
+        "rejects": 13,
+        "unresolved": 1,
+        "work": 1428614.0,
+        "useful": 0.1102102625474731,
+        "useful_per_work": 7.714488486566218e-08,
+        "visits": 44372,
+        "expansions": 676
+      }
+    }
+  }
+}
