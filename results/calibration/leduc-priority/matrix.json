@@ -558,6 +558,105 @@
         "status": "Certified"
       },
       "C": {
+        "calibration": {
+          "recipe": "C-tiny",
+          "scope": "tiny-admission",
+          "seeds": {
+            "0": {
+              "accepted": 32,
+              "checkpoint": {
+                "blob": "a7f6d72b9654585dc8340d9547d6ed5d8cd7db60",
+                "bytes": 10173392,
+                "fit": 32,
+                "sha256": "097deba861bcb1b7b040f602963dd267b718cc4d4676bf641ff7551fb8720f51"
+              },
+              "endpoint": {
+                "autonomous_learned": 0.06763078915483778,
+                "autonomous_own": 0.07205863170148263,
+                "teacher_conditioned": 0.06913529627233794
+              },
+              "fits": 32,
+              "lifetime_playing_steps": 50176,
+              "lifetime_teacher_rounds": 1343,
+              "maximum": {
+                "autonomous_learned": 0.20539970527475027,
+                "autonomous_own": 0.2606099573843057,
+                "teacher_conditioned": 0.20554366802247315
+              },
+              "median": {
+                "autonomous_learned": 0.0845279142392269,
+                "autonomous_own": 0.08985628082980313,
+                "teacher_conditioned": 0.08810545519456758
+              },
+              "passed": true,
+              "playing_steps": 4096,
+              "playing_steps_in_phase": 4096,
+              "proposal_admitted": 32,
+              "proposal_steps": 4096,
+              "teacher": {
+                "autonomous_learned": 6.763078915483778e-05,
+                "autonomous_own": 7.205863170148263e-05,
+                "exact_average": 3.4616928483166554e-06,
+                "exact_current": 2.8212988073539336e-07,
+                "teacher_average": 3.19787024574969e-05,
+                "teacher_conditioned": 6.913529627233794e-05,
+                "teacher_untrembled": 3.4616928483166554e-06
+              },
+              "teacher_rounds": 544,
+              "teacher_rounds_in_phase": 544,
+              "total_elapsed_s": 537.7160044200282
+            },
+            "42": {
+              "accepted": 32,
+              "checkpoint": {
+                "blob": "6c55f497b255f3016eb3a448d8031c422b1c4c16",
+                "bytes": 10243182,
+                "fit": 32,
+                "sha256": "3da9c0533aa7b7c0c21f26356edd4eda3435d99a6f4fc21a5563fbc8de6b0663"
+              },
+              "endpoint": {
+                "autonomous_learned": 0.08662938461806435,
+                "autonomous_own": 0.08544546772992767,
+                "teacher_conditioned": 0.08279229575375302
+              },
+              "fits": 32,
+              "lifetime_playing_steps": 40960,
+              "lifetime_teacher_rounds": 1819,
+              "maximum": {
+                "autonomous_learned": 0.48378043867497444,
+                "autonomous_own": 0.534348383300326,
+                "teacher_conditioned": 0.4820839747964878
+              },
+              "median": {
+                "autonomous_learned": 0.1315208110887478,
+                "autonomous_own": 0.13058507933542962,
+                "teacher_conditioned": 0.12547991533362612
+              },
+              "passed": true,
+              "playing_steps": 4096,
+              "playing_steps_in_phase": 4096,
+              "proposal_admitted": 32,
+              "proposal_steps": 4096,
+              "teacher": {
+                "autonomous_learned": 8.662938461806435e-05,
+                "autonomous_own": 8.544546772992767e-05,
+                "exact_average": 3.5360886604107744e-06,
+                "exact_current": 3.8164346038982444e-07,
+                "teacher_average": 2.608366624420877e-05,
+                "teacher_conditioned": 8.279229575375302e-05,
+                "teacher_untrembled": 3.5360886604107744e-06
+              },
+              "teacher_rounds": 544,
+              "teacher_rounds_in_phase": 544,
+              "total_elapsed_s": 534.8958430780622
+            }
+          },
+          "status": "Certified",
+          "threshold_milli": 1,
+          "units": "milli-native",
+          "window": 32
+        },
+        "evidence": "results/calibration/dice/ld6/C/C-tiny-matrix.json",
         "new_recipe": "own-realization-policy-mass-belief-v1",
         "new_recipe_evidence": {
           "0": {
@@ -604,6 +703,7 @@
           }
         },
         "new_recipe_status": "Provisional pass",
+        "prior_status": "Failed gate",
         "reason": "window misses gate at work cap",
         "seeds": {
           "0": {
@@ -647,7 +747,7 @@
             }
           }
         },
-        "status": "Failed gate"
+        "status": "Certified"
       },
       "D": {
         "reason": "requires C on both seeds",

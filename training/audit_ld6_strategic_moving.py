@@ -24,7 +24,7 @@ from calibration_state import load, verified
 from nnue_loop import ClosedLoop
 
 
-def archive(run,fit,scores,artifact,mass_denom,policy_denom):
+def archive(run,fit,scores,artifact,mass_denom,policy_denom,recipe="own-realization-policy-mass-belief-v1"):
     """Serialize a standard loop checkpoint plus versioned experiment metadata."""
     from audit_ld6_transition import optimizers
 
@@ -41,7 +41,7 @@ def archive(run,fit,scores,artifact,mass_denom,policy_denom):
                                       training_seconds=run.training_seconds),
                         adam_playing=run.fitter.adam_steps,fits_done=run.fits_done,
                         schedule_rounds=run.schedule_rounds,
-                        experiment=dict(recipe='own-realization-policy-mass-belief-v1',phase='C',
+                        experiment=dict(recipe=recipe,phase=run.setup.phase,
                                         alpha=ALPHA,check_after_fit=fit,threshold=BUDGET,parent=artifact,
                                         belief_denominator=mass_denom,policy_denominator=policy_denom,
                                         random_state=random.getstate(),numpy_state=np.random.get_state(),
