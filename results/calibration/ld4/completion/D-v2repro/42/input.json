@@ -1,0 +1,20 @@
+{
+  "config": {
+    "arm": "equal",
+    "formulation": "negamix",
+    "game": "ld4",
+    "optimizer": "pdcfr+",
+    "parent_record": "C-selected.json",
+    "recipe": "ld6-transfer-v1",
+    "runner": "v2",
+    "width": [
+      256,
+      64
+    ]
+  },
+  "parent": {
+    "path": "C-lp1/42/resume.pt.gz",
+    "sha256": "1311676777e064cadddd3f51371b5f279ceda3c285c9c4e1d42354f4f23af53e"
+  },
+  "seed": 42
+}

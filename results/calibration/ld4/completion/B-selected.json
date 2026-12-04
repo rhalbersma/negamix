@@ -1,0 +1,138 @@
+{
+ "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+ "certification_window": 32,
+ "fit_budget": 96,
+ "identity": {
+  "config": {
+   "arm": "equal",
+   "dependencies": {
+    "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+    "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+    "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+    "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+    "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+    "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+    "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+    "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+    "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+    "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+    "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+    "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+    "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+    "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+   },
+   "formulation": "negamix",
+   "game": "ld6",
+   "optimizer": "pdcfr+",
+   "teacher": {
+    "path": "results/ld6-four-quadrant/q1-pdcfr+/1e-6.npz",
+    "sha256": "7358c47d4a163a3aae4a0fb29eb62d4611e1ebb54c3c3d1bc9af27eca6bde099"
+   },
+   "width": [
+    256,
+    64
+   ]
+  },
+  "parent": "83b047a7018d875f71a9242c02c81311f03e0fa867fff1ac3efddeb9f4fd3e03",
+  "stage": "B",
+  "threshold": 0.001,
+  "window": 32
+ },
+ "reason": "both seeds and all applicable contexts passed",
+ "seeds": {
+  "0": {
+   "artifact": {
+    "path": "ld6/6ceafd466d971fb5/B/0/resume.pt.gz",
+    "sha256": "28947039b565e1ed57595de17f4937956d5ca39c26afde8534109bdec368723a"
+   },
+   "context": [
+    "teacher_conditioned",
+    "autonomous_own",
+    "autonomous_learned"
+   ],
+   "fit": 47,
+   "gate": {
+    "final": {
+     "autonomous_learned": 0.00043887199146719347,
+     "autonomous_own": 0.0004960423335329256,
+     "teacher_conditioned": 0.0004895484598709532
+    },
+    "first": 16,
+    "last": 47,
+    "passed": true,
+    "worst": {
+     "autonomous_learned": 0.0007690265609750502,
+     "autonomous_own": 0.0008092806319581758,
+     "teacher_conditioned": 0.000805367521076461
+    }
+   },
+   "window_artifact": {
+    "path": "ld6/6ceafd466d971fb5/B/0/window.json",
+    "sha256": "09574274f59b17faffd52a5d39447bead8422c69bb08d96410d7e976e07d0b2b"
+   },
+   "work": {
+    "adam_steps": 46080,
+    "cpu_single_state_thread_ns": 387745.421875,
+    "dense_macs": 285696,
+    "fit_seconds": 2300.2052687169416,
+    "parameters": 342784,
+    "proposal_adam_steps": 0,
+    "rounds": 799,
+    "training_passes": 3196,
+    "weight_bytes": 2742272
+   },
+   "checkpoint": {
+    "path": "ld6/6ceafd466d971fb5/B/0/resume.pt.gz",
+    "sha256": "28947039b565e1ed57595de17f4937956d5ca39c26afde8534109bdec368723a"
+   }
+  },
+  "42": {
+   "artifact": {
+    "path": "ld6/6ceafd466d971fb5/B/42/resume.pt.gz",
+    "sha256": "3935650ea1f1dccf598f6e4d2b6b0891972259dc0ab14ea0acbc9bc036118a33"
+   },
+   "context": [
+    "teacher_conditioned",
+    "autonomous_own",
+    "autonomous_learned"
+   ],
+   "fit": 75,
+   "gate": {
+    "final": {
+     "autonomous_learned": 0.0005724325768379224,
+     "autonomous_own": 0.0005790776608823323,
+     "teacher_conditioned": 0.0005715991110138985
+    },
+    "first": 44,
+    "last": 75,
+    "passed": true,
+    "worst": {
+     "autonomous_learned": 0.0009654825122115129,
+     "autonomous_own": 0.0009538190873199515,
+     "teacher_conditioned": 0.0009566917278890363
+    }
+   },
+   "window_artifact": {
+    "path": "ld6/6ceafd466d971fb5/B/42/window.json",
+    "sha256": "03955f2adac476050fb42be2cf20061726041492c488598dd1d548988ffa4265"
+   },
+   "work": {
+    "adam_steps": 36864,
+    "cpu_single_state_thread_ns": 350066.234375,
+    "dense_macs": 285696,
+    "fit_seconds": 1856.9469024680511,
+    "parameters": 342784,
+    "proposal_adam_steps": 0,
+    "rounds": 1275,
+    "training_passes": 5100,
+    "weight_bytes": 2742272
+   },
+   "checkpoint": {
+    "path": "ld6/6ceafd466d971fb5/B/42/resume.pt.gz",
+    "sha256": "3935650ea1f1dccf598f6e4d2b6b0891972259dc0ab14ea0acbc9bc036118a33"
+   }
+  }
+ },
+ "status": "Certified",
+ "wall_seconds": 182.38477332699404
+}

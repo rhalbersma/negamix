@@ -1,0 +1,100 @@
+{
+ "status": "Certified",
+ "recipe": "D-lp4",
+ "seeds": {
+  "0": {
+   "accepted": 32,
+   "artifact": {
+    "path": "D-lp4/0/resume.pt.gz",
+    "sha256": "411082e37d0c8bfa47fd027be7398e9cf2fac6275392e10033e58f8e7c63ace2"
+   },
+   "elapsed_s": 195.74479505399995,
+   "endpoint": {
+    "autonomous_learned": 0.14397065001335585,
+    "autonomous_own": 0.14515662057709364,
+    "teacher_conditioned": 0.14599670148061558
+   },
+   "fit": 32,
+   "fits": 32,
+   "gate": {
+    "final": {
+     "autonomous_learned": 0.00014397065001335585,
+     "autonomous_own": 0.00014515662057709364,
+     "teacher_conditioned": 0.00014599670148061558
+    },
+    "first": 1,
+    "last": 32,
+    "passed": true,
+    "worst": {
+     "autonomous_learned": 0.00026567024909932013,
+     "autonomous_own": 0.00026774059120121194,
+     "teacher_conditioned": 0.00026754243419973775
+    }
+   },
+   "playing_adam_steps": 70272,
+   "proposal_adam_steps": 8192,
+   "teacher_rounds": 3264,
+   "window_max": {
+    "autonomous_learned": 0.26567024909932013,
+    "autonomous_own": 0.26774059120121196,
+    "teacher_conditioned": 0.2675424341997378
+   },
+   "window_median": {
+    "autonomous_learned": 0.18150837263011116,
+    "autonomous_own": 0.18222025415710885,
+    "teacher_conditioned": 0.182784402020986
+   },
+   "checkpoint": {
+    "path": "D-lp4/0/resume.pt.gz",
+    "sha256": "411082e37d0c8bfa47fd027be7398e9cf2fac6275392e10033e58f8e7c63ace2"
+   }
+  },
+  "42": {
+   "accepted": 32,
+   "artifact": {
+    "path": "D-lp4/42/resume.pt.gz",
+    "sha256": "6c8d6d041dd01c48d16fa61d46ea5b6daee297f1fcd38fafcb19ac4315954592"
+   },
+   "elapsed_s": 196.44796493899958,
+   "endpoint": {
+    "autonomous_learned": 0.15027445360753927,
+    "autonomous_own": 0.15069787027999562,
+    "teacher_conditioned": 0.14972343098802743
+   },
+   "fit": 32,
+   "fits": 32,
+   "gate": {
+    "final": {
+     "autonomous_learned": 0.00015027445360753927,
+     "autonomous_own": 0.00015069787027999562,
+     "teacher_conditioned": 0.00014972343098802743
+    },
+    "first": 1,
+    "last": 32,
+    "passed": true,
+    "worst": {
+     "autonomous_learned": 0.0002848053372642191,
+     "autonomous_own": 0.00029008894899137244,
+     "teacher_conditioned": 0.000287573587906053
+    }
+   },
+   "playing_adam_steps": 62976,
+   "proposal_adam_steps": 8192,
+   "teacher_rounds": 3264,
+   "window_max": {
+    "autonomous_learned": 0.2848053372642191,
+    "autonomous_own": 0.29008894899137244,
+    "teacher_conditioned": 0.28757358790605303
+   },
+   "window_median": {
+    "autonomous_learned": 0.1913497022735366,
+    "autonomous_own": 0.19079366651693874,
+    "teacher_conditioned": 0.1910139788630777
+   },
+   "checkpoint": {
+    "path": "D-lp4/42/resume.pt.gz",
+    "sha256": "6c8d6d041dd01c48d16fa61d46ea5b6daee297f1fcd38fafcb19ac4315954592"
+   }
+  }
+ }
+}

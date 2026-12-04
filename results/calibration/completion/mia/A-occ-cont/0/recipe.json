@@ -1,0 +1,8 @@
+{
+ "arm": "dual_value_detached_occupancy",
+ "role_batch": 384,
+ "lr_scale": 1.0,
+ "refresh": 128,
+ "start": "results/calibration/dice/mia/A/checkpoints/dual_value_detached_occupancy-0-11264.pt.gz",
+ "start_sha256": "84dcf20e2ee6223984d0749f47e2e223f1fb5256c8d1c8c29f4abba7abf6dbe2"
+}

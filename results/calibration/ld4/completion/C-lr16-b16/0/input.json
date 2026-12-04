@@ -1,0 +1,21 @@
+{
+  "config": {
+    "arm": "equal",
+    "belief_scale": 16.0,
+    "formulation": "negamix",
+    "game": "ld4",
+    "lr_clock": "x16",
+    "optimizer": "pdcfr+",
+    "recipe": "ld6-transfer-v1",
+    "runner": "v2",
+    "width": [
+      256,
+      64
+    ]
+  },
+  "parent": {
+    "path": "B-dual/0/resume.pt.gz",
+    "sha256": "d0b199dde17cafe51e4f180389251b8b6346b9dadb58bfbefef11c465f28c326"
+  },
+  "seed": 0
+}
