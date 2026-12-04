@@ -153,7 +153,10 @@ def main():
         execute(main_jobs(sel, 'exact', 1, it, warm=True), f'exact-warm-{tag}', a.procs)
     elif a.stage == 'sampled':
         bud = a.budget or 1_000_000
-        rows = execute(tune_jobs(reps, 'sampled', a.B, bud // 10, gm), f'sampled-tune-B{a.B}-{tag}', a.procs)
+        tn = f'sampled-tune-B{a.B}-{tag}'
+        # tuning reads only current/average, so a finished tuning file is reused (its imit column is imitation v1)
+        rows = load(tn) if (ROOT / f'{tn}.json.gz').exists() else execute(
+            tune_jobs(reps, 'sampled', a.B, bud // 10, gm), tn, a.procs)
         sel = select(rows)
         execute(main_jobs(sel, 'sampled', a.B, bud, save='nnue' in reps), f'sampled-main-B{a.B}-{bud}-{tag}', a.procs)
         execute(main_jobs(sel, 'sampled', a.B, bud // 10, warm=True), f'sampled-warm-B{a.B}-{tag}', a.procs)

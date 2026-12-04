@@ -65,6 +65,14 @@ class Imitation(unittest.TestCase):
         self.assertLess(np.abs(K.realization_average(S) - exact).max(), .01)
         self.assertGreater(np.abs(K.realization_average(N) - exact).max(), .03)
 
+    def test_imitation_network_fits_weighted_statistic(self):
+        # the infoset-balanced weighted cross entropy is minimised at the per-infoset normalised statistic
+        G = KP3()
+        L = Learner(G, 'nnue', 'hedge', .1, seed=0)
+        L.S = (K.own_reach(rand_sigma(5))[..., None] * rand_sigma(5)).reshape(12, 2)
+        L.imit_step(3000)
+        np.testing.assert_allclose(L.deploy_imit(), K.realization_average(L.S), atol=.02)
+
     def test_matrix_imitation_unbiased(self):
         G = Matrix('RPS*')
         s = softmax(np.random.default_rng(3).normal(0, 1, (2, 3)))

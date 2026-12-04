@@ -262,7 +262,7 @@ class Learner:
         self.imitate = imitate
         self.imit = make_model(game, rep, seed) if (imitate and rep != 'tabular') else None
         if self.imit is not None:
-            self.imit_opt = torch.optim.Adam(self.imit.parameters(), lr=3e-3)
+            self.imit_opt = torch.optim.Adam(self.imit.parameters(), lr=1e-3)
         self.S = np.zeros((game.n, game.A))         # imitation sufficient statistic (sampled play only)
         self.acc = np.zeros((game.n, game.A))       # (a) observer accumulator
         self.g_prev = np.zeros((game.n, game.A))
@@ -345,10 +345,13 @@ class Learner:
                 self.imit_step()
 
     def imit_loss(self):
-        tot = self.S.sum()
-        if tot <= 0:
+        # infoset-balanced: each infoset's weighted counts normalised by its own total (an infoset-dependent
+        # constant reweighting of the sampled stream; per-infoset CE minimiser unchanged, so contracts A/B/C hold).
+        # Imitation recipe v2; v1 normalised by the global total and stalled at ~150 m on the KP3 NNUE (archived).
+        tot = self.S.sum(1, keepdims=True)
+        if not (tot > 0).any():
             return None
-        W = torch.from_numpy(self.S / tot)
+        W = torch.from_numpy(np.where(tot > 0, self.S / np.where(tot > 0, tot, 1.), 0.) / self.game.n)
         return -(W * torch.log_softmax(self.imit(), -1)).sum()
 
     def imit_step(self, n=1):
