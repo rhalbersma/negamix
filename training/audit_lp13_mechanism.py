@@ -250,6 +250,7 @@ class Tabular:
 
 def run_arm(args, arm, seed):
     torch.manual_seed(seed); np.random.seed(seed); random.seed(seed)
+    parts = set(arm.split('+'))
     path = Path(args.fork) if args.fork.endswith('.pt.gz') else None
     run, row, data = load_run('lp13', args.fork, seed, path=path)
     _, _, ok = parity(run, row)
@@ -271,7 +272,6 @@ def run_arm(args, arm, seed):
         run.snapshot = phase_snapshot(run)
         fit0 = 0
     anchor = own_plan(run) if parts & {'anchored', 'anchored-lr'} else None
-    parts = set(arm.split('+'))
     if 'frozen' in parts:
         run.setup = run.fitter.setup = replace(run.setup, freeze_teacher=True)
     if parts & {'policy-only', 'policy-belief'}:
