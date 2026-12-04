@@ -97,6 +97,7 @@ class Neural:
         lr = eta if lr is None else lr
         self.lr = lr
         self.opt = torch.optim.SGD(P, lr=lr) if opt == 'sgd' else torch.optim.Adam(P, lr=lr)
+        self.polyak = copy.deepcopy(self.model).requires_grad_(False)   # linear-weight parameter average (deploy)
         self.g_prev = np.zeros((4, 3, 2))
         self.acc = np.zeros((4, 3, 2))
         self.t = self.fwd = self.bwd = self.updates = 0
@@ -134,10 +135,32 @@ class Neural:
             self.fwd += 1
         self.opt.zero_grad(); loss.backward(); self.opt.step()
         self.fwd += 1; self.bwd += 1; self.updates += 1
-        if self.magnet is not None:
-            with torch.no_grad():
+        with torch.no_grad():
+            if self.magnet is not None:
                 for pm, p in zip(self.magnet.parameters(), self.model.parameters()):
                     pm += self.gamma * (p - pm)
+            for pa, p in zip(self.polyak.parameters(), self.model.parameters()):
+                pa += 2. / (self.t + 1.) * (p - pa)
+
+    def deploy(self):
+        """Policy of the Polyak (linear-weight) parameter average: the saved neural deployment, no fitting."""
+        with torch.no_grad():
+            return probabilities(self.logits(self.polyak).numpy().reshape(4, 3, 2))
+
+    def warm_start(self, target_logits, steps=4000):
+        """Fit the network to given centred logits [4,3,2] (supervised, before self-play; the 'certified' state),
+        then copy it into the magnet. Returns the max centred-logit error of the fit."""
+        T = torch.from_numpy(target_logits.reshape(12, 2))
+        opt = torch.optim.Adam(self.model.parameters(), lr=1e-2)
+        for _ in range(steps):
+            z = self.logits(); zc = z - z.mean(1, keepdim=True)
+            loss = ((zc - T) ** 2).mean()
+            opt.zero_grad(); loss.backward(); opt.step()
+        if self.magnet is not None:
+            self.magnet.load_state_dict(self.model.state_dict())
+        self.polyak.load_state_dict(self.model.state_dict())
+        with torch.no_grad():
+            z = self.logits(); return float(((z - z.mean(1, keepdim=True)) - T).abs().max())
 
     def average(self):
         return realization_average(self.acc)

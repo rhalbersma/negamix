@@ -245,6 +245,8 @@ def run(learner, estimator, iterations, seed=0, checkpoints=2048, budget_games=N
             rec['seconds'].append(sec)
             rec['current'].append(half_nashconv(learner.sigma()))
             rec['average'].append(half_nashconv(learner.average()))
+            if hasattr(learner, 'deploy'):
+                rec.setdefault('deploy', []).append(half_nashconv(learner.deploy()))
             for k in ('forward', 'backward', 'optimizer_updates'):
                 rec[k].append(c[k])
         if budget_games and games >= budget_games:
@@ -253,6 +255,7 @@ def run(learner, estimator, iterations, seed=0, checkpoints=2048, budget_games=N
 
 
 def summarise(tr, which=('current', 'average')):
+    which = tuple(which) + (('deploy',) if 'deploy' in tr and 'deploy' not in which else ())
     out = dict(final={w: float(tr[w][-1]) for w in which}, iterations=int(tr['iter'][-1]),
                games=int(tr['games'][-1]), terminals=int(tr['terminals'][-1]), seconds=float(tr['seconds'][-1]))
     for w in which:

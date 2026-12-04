@@ -136,6 +136,26 @@ def stage_rep(iters, est='S0', batch=1, reps=('R1', 'R2', 'R3', 'R4'), seeds=(0,
     save('representation-ladder', f'{est}-{"-".join(reps)}-{iters}' + ('-' + '-'.join(arms) if arms else '') + (f'-{games}' if games else ''), rows)
 
 
+def stage_maint(iters=2000, batch=1024, seeds=(0, 1)):
+    """Warm-start maintenance from the LP equilibrium (alpha=1/6; pure actions as centred logits +-8):
+    S0 (systematic drift) vs S3 (sampling fluctuation), two strategic steps (floor scaling with eta)."""
+    from autonomous_kp3 import reference_equilibrium
+    from kp3_fp_neural import Neural
+    s = np.clip(reference_equilibrium(), np.exp(-16.), 1.)
+    T = np.log(s); T = np.clip(T - T.mean(-1, keepdims=True), -8., 8.)
+    rows = []
+    for rep in ('R1', 'R3'):
+        for lab in ('mmd-eta1-clip8', 'mmd-eta.25-clip8'):
+            for est in ('S0', 'S3'):
+                for sd in (seeds if est != 'S0' else (0,)):
+                    def mk():
+                        L = Neural(rep, seed=sd, **REP_ARMS[lab]); L.fit_err = L.warm_start(T); return L
+                    r = one(f'warm-{rep}-{est}-{lab}', mk, Estimator(est, batch, .1), iters, seed=sd,
+                            checkpoints=iters, rep=rep, sampling=est, hyper=REP_ARMS[lab])
+                    rows.append(r)
+    save('maintenance', f'warm-{iters}', rows)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('stage')
@@ -155,6 +175,8 @@ def main():
     elif a.stage == 'rep':
         stage_rep(a.iters, a.est, a.batch, tuple(a.reps.split(',')), games=a.games if a.est != 'S0' else None,
                   arms=a.arms.split(',') if a.arms else None, seeds=tuple(int(x) for x in a.seeds.split(',')))
+    elif a.stage == 'maint':
+        stage_maint(a.iters)
     elif a.stage == 'growth':
         stage_growth(a.games, a.growth)
 
