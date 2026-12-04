@@ -104,14 +104,79 @@ From the same transition, with α the only change. Every proposal was admitted b
 - The transient is fixed in teacher rounds: about 4.5k (seed 0) and 2.4k (seed 42) past entry. Those rounds alone cost about 0.2 s, so the cost is almost entirely the neural fits.
 - Fitting more rounds into each fit would cut the fit count roughly in proportion. It changes the batch and the schedule clock, though, so it would be a new recipe, and it was not tested.
 
-## Prediction strength (observational; the authorized tabular λ diagnostic follows below)
+## Prediction strength (observational)
 
 Two observational readings of the unchanged trajectory point at the predictive step:
 
 - **Consecutive-iterate mean.** The mean of two consecutive iterates scores 0.02–0.07 at entry, and 0.0085 on the 1.8 plateau.
 - **Policy without the prediction term.** The plain regret-matching+ policy of the stored regrets scores 1.5–1.7 at entry. On seed 0 it crosses 1 at about fit 129, against fit 267 for the current iterate.
 
-The cycle therefore looks like a period-2 overshoot around a near-equilibrium centre. The tabular λ comparison (§ "Prediction-strength diagnostic") tests this directly.
+The cycle therefore looks like a period-2 overshoot around a near-equilibrium centre. The authorized tabular λ comparison below tests this directly.
+
+## Prediction-strength diagnostic (authorized; tabular only)
+
+This section is diagnostic only. It promotes no recipe and changes no optimizer: `cfr_optimizer`, `calibration_*`, the native code, #88 and all defaults are untouched.
+
+**Setup.**
+- **Start:** the certified D-tiny fit-32 teacher, at round 4,896.
+- **Policy step:** replaced by p ∝ [d(t)·R + λ·g]⁺ with λ ∈ {1, ¾, ½, ¼, 0}, inside `training/audit_lp3_e_current_prediction.py` only.
+  - d(t) = t^2.3/(t^2.3+1) is the existing predicted fade.
+  - R is the discounted cumulative regret, and g the just-computed instantaneous regret.
+- **Unchanged:** everything else is copied from `cfr_optimizer.apply_seat` (kind 3): the regret recursion, the γ-5 average, the clocks and the seat alternation.
+- **Control check:** λ = 1 equals `cfr_optimizer.advance` bit for bit after every round, and equals the committed `tabular-none` series at all 5,600 fit boundaries. This is asserted in `summary-*.jsonl`, field `lambda1_bitwise`.
+- **Matched work:** every arm runs 95,200 rounds to round 100,096. Each round is 4 tree passes over 1,936 histories (7,744 history visits), with 288 information rows, and is scored exactly.
+- **Settling thresholds:** 0.1 mBB on the amplitude |NC_t − NC_t+1|, and 1e-3 on the largest per-infoset policy TV between consecutive iterates.
+
+| Seed | λ | Last round ≥ 1 | First 32-fit window ends at fit (round) | Rounds < 1 | Amplitude settles | TV settles | Consecutive-mean max | Current at 100,096 | Avg at 7,000 | Avg at 20,000 | Avg at 100,096 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 1 | 9,439 | 299 (9,979) | 95.2% | 7,505 | 10,171 | 0.088 | 4.7e-13 | 1.7e-2 | 6.3e-5 | 4.0e-9 |
+| 0 | ¾ | 4,900 | 32 (5,440) | 100% | 4,903 | 4,904 | 0.958 | 4.2e-12 | 3.0e-3 | 1.3e-5 | 3.4e-10 |
+| 0 | ½ | 4,897 | 32 (5,440) | 100% | 4,903 | 4,899 | 1.466 | 7.7e-9 | 3.1e-3 | 3.8e-5 | 3.2e-10 |
+| 0 | ¼ | 4,898 | 32 (5,440) | 100% | 4,912 | 4,904 | 1.566 | 1.4e-5 | 3.2e-3 | 1.2e-4 | 3.5e-8 |
+| 0 | 0 | never settles | none | 48.4% | never | never | 2.148 | 1.13 | 4.5e-3 | 9.2e-4 | 4.7e-4 |
+| 42 | 1 | 7,301 | 173 (7,837) | 97.5% | 7,570 | 7,896 | 0.023 | 4.2e-13 | 1.0e-2 | 2.2e-5 | 1.4e-9 |
+| 42 | ¾ | 4,899 | 32 (5,440) | 100% | 4,902 | 4,903 | 0.899 | 5.5e-12 | 2.5e-3 | 1.0e-5 | 3.0e-10 |
+| 42 | ½ | 4,897 | 32 (5,440) | 100% | 4,898 | 4,898 | 1.408 | 8.2e-9 | 2.6e-3 | 2.8e-5 | 2.8e-10 |
+| 42 | ¼ | 4,898 | 32 (5,440) | 100% | 4,908 | 4,904 | 1.524 | 1.2e-5 | 2.7e-3 | 8.6e-5 | 6.2e-8 |
+| 42 | 0 | 12,771 | 445 (12,461), then relapses | 96.8% | never | never | 1.918 | 0.375 | 3.2e-3 | 9.1e-4 | 3.6e-4 |
+
+- **Early peaks for λ < 1.** The largest current, amplitude and consecutive-mean values come in the first 1–4 rounds after switching from a mid-cycle λ = 1 state. That is why their consecutive-mean maximum exceeds λ = 1's.
+- **Average.** Its maximum is its entry value, 0.023 / 0.019, for every λ.
+
+**Prediction error.**
+- At λ = 1 the persistence error ‖g_t+1 − g_t‖₂ is 0.013–0.014 (2% of ‖g‖) while the cycle lasts, and it decays with the cycle.
+- At λ ≤ ¾ it is 1e-5 to 2e-5 from the start.
+- At λ = 0 it stays at about 1e-3.
+- The scaled error ‖g_t+1 − λg_t‖ ≈ (1−λ)‖g‖ is dominated by the stationary negative regrets of off-support actions.
+
+**Certificates.**
+- The teacher's certificate, the exact best-response exploitability of the average, is computed every round and holds by construction.
+- R ≥ 0 holds for every λ.
+- The reported regret norms (‖R‖max 1.1, ‖g‖max 0.25) are essentially unchanged across λ.
+- The predictive regret bound holds for any prediction, with a larger error term at λ < 1. The worst-case bound is therefore looser, even though the measured behaviour is better.
+
+**Conclusion.** Full-strength prediction (λ = 1) **causes** the long current-iterate transient. It does not merely amplify it.
+- **The transient is a period-two overshoot.** At λ = 1 the consecutive-iterate mean stays ≤ 0.088 while the iterates themselves score 1.8–5.4. The cycle persists in policy space until round 10,171 (s0) / 7,896 (s42).
+- **At λ ∈ [¼, ¾] the transient vanishes.** The current iterate is below 1 within four rounds of entry and stays there to 10⁵, which gives the earliest possible window at fit 32.
+- **Prediction is still necessary.** At λ = 0 (plain discounted RM+) the current iterate stays near 1 mBB indefinitely, and seed 42 relapses after one window.
+- **Average quality by λ (at 10⁵, relative to λ = 1):**
+  - λ ∈ [½, ¾]: about 10× better, and about 5× better at round 7,000;
+  - λ = ¼: 10–40× worse;
+  - λ = 0: about 10⁵× worse.
+- **λ = 1** keeps the best asymptotic current iterate (4e-13).
+
+**Limits of this result (coordinator's note).**
+- λ < 1 was switched in at E entry from a state built under λ = 1. A λ < 1 teacher run from B onwards, its effect on the B–D trajectories, and any neural fit were **not** tested.
+- E-current-v2 remains certified at λ = 1, and E-avg remains the preferred LP3 E recipe.
+- A recipe at λ ≈ ¾ would be a new optimizer setting. It would need separate authorization, its own versioning, and a check against #88's recurrence, which this diagnostic does not change.
+
+Reproduce from `training/` with `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 nice -n 19`:
+
+```bash
+python audit_lp3_e_current_prediction.py --seed 0 --lambdas 1 0.75 0.5 0.25 0
+```
+
+Use `--seed 42` for the second seed. Each arm takes about 25–36 s. Tests are in `training/test_audit_lp3_e_current_prediction.py`.
 
 ## Reproduction
 
