@@ -19,10 +19,12 @@ G0 validates implementation and parity. G1 validates the exact reference. A–E 
 
 S0 certifies native CPU deployment at a versioned per-decision work and time budget. MP, RPS and RPS* are degenerate search cases. KP3 and KP13 are certified for PDCFR+ root mode, with a separate gate for continual resolving. [Native S0 evidence](../native-root-s0/report.md)
 
-LD6 C–E certify the tiny-admission recipe at α = 1/4096. [LD6 report](ld6/report.md)
+LD6 C–E certify the tiny-admission recipe at α = 1/4096. [LD6 report](../dice/ld6/report.md)
 
-Mia uses the independent whole-game evaluator. [Mia Phase A report](mia/A/report.md)
+Mia uses the independent whole-game evaluator. [Mia Phase A report](../dice/mia/A/report.md)
 
 LP13 B–E entries link to Claude Code’s separate certification. B and C certify explicit ranges. D and E additionally certify learned beliefs. [LP13 evidence](https://github.com/rhalbersma/negamix/pull/122)
 
-LD4 phase evidence is recorded in [the LD4 matrix](matrix.json).
+Certified neural phases across ten games: 42/50.
+
+See [LD4 phase evidence](matrix.json).

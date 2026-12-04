@@ -2,9 +2,6 @@
   "phase": "C",
   "status": "Failed gate",
   "recipe": "ld6-transfer-v1",
-  "hypotheses": [],
-  "next_command": "python training/finish_ld4.py",
-  "last_phase": "C",
   "checkpoint_hashes": {
     "0": "55c845794a77753f283f2781896b5327bfbf0106f5d02fd9abf66eeb4f331a37",
     "42": "1cfbdc420584d919676a7ed949e2e7a1dba47b46025bfd5333dea8f1dd12fb67"
@@ -15,64 +12,64 @@
         "path": "C/0/resume.pt.gz",
         "sha256": "55c845794a77753f283f2781896b5327bfbf0106f5d02fd9abf66eeb4f331a37"
       },
-      "fits": 1,
       "endpoint": {
-        "teacher_conditioned": 0.8291786855841449,
+        "autonomous_learned": 1.9894353599886374,
         "autonomous_own": 0.8292141629134865,
-        "autonomous_learned": 1.9894353599886374
+        "teacher_conditioned": 0.8291786855841449
       },
+      "fits": 1,
+      "playing_adam_steps": 62208,
+      "playing_examples": 32768,
+      "proposal_adam_steps": 128,
+      "proposal_examples": 32768,
+      "strategic_updates": 17,
+      "teacher_average_milli": 0.0005836978634529699,
+      "teacher_rounds": 2193,
+      "weighted_forward_rows": 65536,
       "window_max": {
-        "teacher_conditioned": 0.8291786855841449,
+        "autonomous_learned": 1.9894353599886374,
         "autonomous_own": 0.8292141629134865,
-        "autonomous_learned": 1.9894353599886374
+        "teacher_conditioned": 0.8291786855841449
       },
       "window_median": {
-        "teacher_conditioned": 0.8291786855841449,
+        "autonomous_learned": 1.9894353599886374,
         "autonomous_own": 0.8292141629134865,
-        "autonomous_learned": 1.9894353599886374
-      },
-      "playing_adam_steps": 62208,
-      "proposal_adam_steps": 128,
-      "teacher_rounds": 2193,
-      "strategic_updates": 17,
-      "playing_examples": 32768,
-      "proposal_examples": 32768,
-      "weighted_forward_rows": 65536,
-      "teacher_average_milli": 0.0005836978634529699,
-      "fit_seconds_lifetime": 751.5125356461213,
-      "elapsed_s_lifetime": 901.8282449409598
+        "teacher_conditioned": 0.8291786855841449
+      }
     },
     "42": {
       "checkpoint": {
         "path": "C/42/resume.pt.gz",
         "sha256": "1cfbdc420584d919676a7ed949e2e7a1dba47b46025bfd5333dea8f1dd12fb67"
       },
-      "fits": 3,
       "endpoint": {
-        "teacher_conditioned": 0.7885282615357827,
+        "autonomous_learned": 1.085808701718892,
         "autonomous_own": 1.0150571045518668,
-        "autonomous_learned": 1.085808701718892
+        "teacher_conditioned": 0.7885282615357827
       },
+      "fits": 3,
+      "playing_adam_steps": 55168,
+      "playing_examples": 98304,
+      "proposal_adam_steps": 384,
+      "proposal_examples": 98304,
+      "strategic_updates": 51,
+      "teacher_average_milli": 0.0016697612138204254,
+      "teacher_rounds": 2227,
+      "weighted_forward_rows": 196608,
       "window_max": {
-        "teacher_conditioned": 0.9850335318553616,
+        "autonomous_learned": 1.085808701718892,
         "autonomous_own": 1.0150571045518668,
-        "autonomous_learned": 1.085808701718892
+        "teacher_conditioned": 0.9850335318553616
       },
       "window_median": {
-        "teacher_conditioned": 0.8847912217516476,
+        "autonomous_learned": 0.9797795970358028,
         "autonomous_own": 0.9801551657255894,
-        "autonomous_learned": 0.9797795970358028
-      },
-      "playing_adam_steps": 55168,
-      "proposal_adam_steps": 384,
-      "teacher_rounds": 2227,
-      "strategic_updates": 51,
-      "playing_examples": 98304,
-      "proposal_examples": 98304,
-      "weighted_forward_rows": 196608,
-      "teacher_average_milli": 0.0016697612138204254,
-      "fit_seconds_lifetime": 693.4484103808645,
-      "elapsed_s_lifetime": 822.7553245559975
+        "teacher_conditioned": 0.8847912217516476
+      }
     }
-  }
+  },
+  "hypotheses": [
+    "fit changes learned-belief deployment under a strong exact teacher"
+  ],
+  "next_command": null
 }
