@@ -1,0 +1,102 @@
+kuhn: 12 infosets; NC LP 2.78e-14, pdcfr+ 9.85e-13 (milli units)
+   behaviour: mean TV unweighted 0.080, reach-weighted 0.126; KL(pdcfr+||LP, eps 1e-6) unweighted 0.796, reach-weighted 1.334; reached infosets with TV > 0.1: 3/12
+   support fraction (actions with prob > 1e-9): LP 0.625, pdcfr+ 0.708; pure reached infosets LP 0.750, pdcfr+ 0.583
+   ranges (acting seat, per public state): TV mean 0.164, public-mass-weighted 0.090, max 0.500; public states with TV > 0.1: 1/4
+      chance layer 1: range TV weighted 0.090; behaviour TV reach-weighted 0.126
+   splices (NC): LP with pdcfr+ at chance layer 1: 9.85e-13; LP with pdcfr+ for seat 0 (all layers): 9.85e-13; LP with pdcfr+ for seat 1 (all layers): 2.78e-14
+   interpolation NC: t=0.25: behavioural 2.71e-13, realization 2.98e-13; t=0.5: behavioural 5e-13, realization 5e-13; t=0.75: behavioural 7.49e-13, realization 7.56e-13
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 32.1
+kuhn: 12 infosets; NC LP 2.78e-14, cfr+ 0.0335 (milli units)
+   behaviour: mean TV unweighted 0.093, reach-weighted 0.146; KL(cfr+||LP, eps 1e-6) unweighted 0.936, reach-weighted 1.575; reached infosets with TV > 0.1: 3/12
+   support fraction (actions with prob > 1e-9): LP 0.625, cfr+ 1.000; pure reached infosets LP 0.750, cfr+ 0.000
+   ranges (acting seat, per public state): TV mean 0.172, public-mass-weighted 0.104, max 0.500; public states with TV > 0.1: 2/4
+      chance layer 1: range TV weighted 0.104; behaviour TV reach-weighted 0.146
+   splices (NC): LP with cfr+ at chance layer 1: 0.0335; LP with cfr+ for seat 0 (all layers): 0.0249; LP with cfr+ for seat 1 (all layers): 0.00863
+   interpolation NC: t=0.25: behavioural 0.00839, realization 0.00838; t=0.5: behavioural 0.0168, realization 0.0168; t=0.75: behavioural 0.0252, realization 0.0251
+   random public-state splices (20 draws, half the public states from cfr+): worst NC 37.1
+kuhn: 12 infosets; NC cfr+ 0.0335, pdcfr+ 9.85e-13 (milli units)
+   behaviour: mean TV unweighted 0.012, reach-weighted 0.020; KL(pdcfr+||cfr+, eps 1e-6) unweighted 0.002, reach-weighted 0.003; reached infosets with TV > 0.1: 0/12
+   support fraction (actions with prob > 1e-9): cfr+ 1.000, pdcfr+ 0.708; pure reached infosets cfr+ 0.000, pdcfr+ 0.583
+   ranges (acting seat, per public state): TV mean 0.008, public-mass-weighted 0.007, max 0.016; public states with TV > 0.1: 0/4
+      chance layer 1: range TV weighted 0.007; behaviour TV reach-weighted 0.020
+   splices (NC): cfr+ with pdcfr+ at chance layer 1: 9.85e-13; cfr+ with pdcfr+ for seat 0 (all layers): 0.00863; cfr+ with pdcfr+ for seat 1 (all layers): 0.0249
+   interpolation NC: t=0.25: behavioural 0.0251, realization 0.0251; t=0.5: behavioural 0.0168, realization 0.0168; t=0.75: behavioural 0.00838, realization 0.00838
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 5.01
+kuhn13: 52 infosets; NC LP 3.68e-13, pdcfr+ 2.84e-13 (milli units)
+   behaviour: mean TV unweighted 0.167, reach-weighted 0.184; KL(pdcfr+||LP, eps 1e-6) unweighted 1.556, reach-weighted 2.085; reached infosets with TV > 0.1: 21/52
+   support fraction (actions with prob > 1e-9): LP 0.558, pdcfr+ 0.663; pure reached infosets LP 0.885, pdcfr+ 0.673
+   ranges (acting seat, per public state): TV mean 0.074, public-mass-weighted 0.048, max 0.234; public states with TV > 0.1: 1/4
+      chance layer 1: range TV weighted 0.048; behaviour TV reach-weighted 0.184
+   splices (NC): LP with pdcfr+ at chance layer 1: 2.84e-13; LP with pdcfr+ for seat 0 (all layers): 1.87e-13; LP with pdcfr+ for seat 1 (all layers): 4.65e-13
+   interpolation NC: t=0.25: behavioural 4.11, realization 1.67e-13; t=0.5: behavioural 5.28, realization 1.53e-13; t=0.75: behavioural 3.59, realization 2.57e-13
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 30.8
+kuhn13: 52 infosets; NC LP 3.68e-13, cfr+ 0.00202 (milli units)
+   behaviour: mean TV unweighted 0.183, reach-weighted 0.203; KL(cfr+||LP, eps 1e-6) unweighted 1.735, reach-weighted 2.252; reached infosets with TV > 0.1: 22/52
+   support fraction (actions with prob > 1e-9): LP 0.558, cfr+ 1.000; pure reached infosets LP 0.885, cfr+ 0.000
+   ranges (acting seat, per public state): TV mean 0.075, public-mass-weighted 0.051, max 0.236; public states with TV > 0.1: 1/4
+      chance layer 1: range TV weighted 0.051; behaviour TV reach-weighted 0.203
+   splices (NC): LP with cfr+ at chance layer 1: 0.00202; LP with cfr+ for seat 0 (all layers): 0.000557; LP with cfr+ for seat 1 (all layers): 0.00146
+   interpolation NC: t=0.25: behavioural 5.49, realization 0.000505; t=0.5: behavioural 7.14, realization 0.00101; t=0.75: behavioural 4.93, realization 0.00151
+   random public-state splices (20 draws, half the public states from cfr+): worst NC 37.1
+kuhn13: 52 infosets; NC cfr+ 0.00202, pdcfr+ 2.84e-13 (milli units)
+   behaviour: mean TV unweighted 0.025, reach-weighted 0.034; KL(pdcfr+||cfr+, eps 1e-6) unweighted 0.009, reach-weighted 0.012; reached infosets with TV > 0.1: 4/52
+   support fraction (actions with prob > 1e-9): cfr+ 1.000, pdcfr+ 0.663; pure reached infosets cfr+ 0.000, pdcfr+ 0.673
+   ranges (acting seat, per public state): TV mean 0.015, public-mass-weighted 0.010, max 0.052; public states with TV > 0.1: 0/4
+      chance layer 1: range TV weighted 0.010; behaviour TV reach-weighted 0.034
+   splices (NC): cfr+ with pdcfr+ at chance layer 1: 2.84e-13; cfr+ with pdcfr+ for seat 0 (all layers): 0.00146; cfr+ with pdcfr+ for seat 1 (all layers): 0.000557
+   interpolation NC: t=0.25: behavioural 0.00151, realization 0.00151; t=0.5: behavioural 0.00101, realization 0.00101; t=0.75: behavioural 0.000504, realization 0.000505
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 0.495
+lp3: 288 infosets; NC LP 4.72e-13, pdcfr+ 0.0302 (milli units)
+   behaviour: mean TV unweighted 0.099, reach-weighted 0.005; KL(pdcfr+||LP, eps 1e-6) unweighted 0.385, reach-weighted 0.015; reached infosets with TV > 0.1: 12/225
+   support fraction (actions with prob > 1e-9): LP 0.671, pdcfr+ 0.670; pure reached infosets LP 0.564, pdcfr+ 0.524
+   ranges (acting seat, per public state): TV mean 0.099, public-mass-weighted 0.001, max 0.666; public states with TV > 0.1: 19/96
+      chance layer 1: range TV weighted 0.000; behaviour TV reach-weighted 0.000
+      chance layer 2: range TV weighted 0.003; behaviour TV reach-weighted 0.013
+   splices (NC): LP with pdcfr+ at chance layer 1: 0.0709; LP with pdcfr+ at chance layer 2: 0.116; LP with pdcfr+ for seat 0 (all layers): 0.015; LP with pdcfr+ for seat 1 (all layers): 0.0152
+   interpolation NC: t=0.25: behavioural 0.423, realization 0.00755; t=0.5: behavioural 0.0928, realization 0.0151; t=0.75: behavioural 0.0231, realization 0.0227
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 22.5
+lp3: 288 infosets; NC LP 4.72e-13, cfr+ 0.0111 (milli units)
+   behaviour: mean TV unweighted 0.090, reach-weighted 0.005; KL(cfr+||LP, eps 1e-6) unweighted 0.365, reach-weighted 0.016; reached infosets with TV > 0.1: 47/280
+   support fraction (actions with prob > 1e-9): LP 0.671, cfr+ 1.000; pure reached infosets LP 0.521, cfr+ 0.000
+   ranges (acting seat, per public state): TV mean 0.099, public-mass-weighted 0.001, max 0.663; public states with TV > 0.1: 19/96
+      chance layer 1: range TV weighted 0.000; behaviour TV reach-weighted 0.000
+      chance layer 2: range TV weighted 0.003; behaviour TV reach-weighted 0.013
+   splices (NC): LP with cfr+ at chance layer 1: 0.0924; LP with cfr+ at chance layer 2: 0.0813; LP with cfr+ for seat 0 (all layers): 0.00715; LP with cfr+ for seat 1 (all layers): 0.00391
+   interpolation NC: t=0.25: behavioural 0.959, realization 0.00276; t=0.5: behavioural 1.16, realization 0.00553; t=0.75: behavioural 0.612, realization 0.00829
+   random public-state splices (20 draws, half the public states from cfr+): worst NC 26.2
+lp3: 288 infosets; NC cfr+ 0.0111, pdcfr+ 0.0302 (milli units)
+   behaviour: mean TV unweighted 0.027, reach-weighted 0.001; KL(pdcfr+||cfr+, eps 1e-6) unweighted 0.041, reach-weighted 0.000; reached infosets with TV > 0.1: 4/225
+   support fraction (actions with prob > 1e-9): cfr+ 1.000, pdcfr+ 0.670; pure reached infosets cfr+ 0.000, pdcfr+ 0.524
+   ranges (acting seat, per public state): TV mean 0.031, public-mass-weighted 0.000, max 0.804; public states with TV > 0.1: 9/96
+      chance layer 1: range TV weighted 0.000; behaviour TV reach-weighted 0.000
+      chance layer 2: range TV weighted 0.001; behaviour TV reach-weighted 0.003
+   splices (NC): cfr+ with pdcfr+ at chance layer 1: 0.0891; cfr+ with pdcfr+ at chance layer 2: 0.116; cfr+ with pdcfr+ for seat 0 (all layers): 0.019; cfr+ with pdcfr+ for seat 1 (all layers): 0.0223
+   interpolation NC: t=0.25: behavioural 0.0148, realization 0.0148; t=0.5: behavioural 0.0195, realization 0.0195; t=0.75: behavioural 0.0249, realization 0.0248
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 0.431
+lp13: 5148 infosets; NC LP 2.47e-12, pdcfr+ 0.0104 (milli units)
+   behaviour: mean TV unweighted 0.326, reach-weighted 0.059; KL(pdcfr+||LP, eps 1e-6) unweighted 0.835, reach-weighted 0.328; reached infosets with TV > 0.1: 640/1682
+   support fraction (actions with prob > 1e-9): LP 0.810, pdcfr+ 0.820; pure reached infosets LP 0.701, pdcfr+ 0.534
+   ranges (acting seat, per public state): TV mean 0.319, public-mass-weighted 0.017, max 0.524; public states with TV > 0.1: 304/396
+      chance layer 1: range TV weighted 0.001; behaviour TV reach-weighted 0.032
+      chance layer 2: range TV weighted 0.038; behaviour TV reach-weighted 0.094
+   splices (NC): LP with pdcfr+ at chance layer 1: 45.3; LP with pdcfr+ at chance layer 2: 8.93; LP with pdcfr+ for seat 0 (all layers): 0.00526; LP with pdcfr+ for seat 1 (all layers): 0.00512
+   interpolation NC: t=0.25: behavioural 11, realization 0.0026; t=0.5: behavioural 14.8, realization 0.00519; t=0.75: behavioural 10.2, realization 0.00779
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 47.6
+lp13: 5148 infosets; NC LP 2.47e-12, cfr+ 0.0163 (milli units)
+   behaviour: mean TV unweighted 0.296, reach-weighted 0.061; KL(cfr+||LP, eps 1e-6) unweighted 0.779, reach-weighted 0.325; reached infosets with TV > 0.1: 2227/3580
+   support fraction (actions with prob > 1e-9): LP 0.810, cfr+ 1.000; pure reached infosets LP 0.420, cfr+ 0.000
+   ranges (acting seat, per public state): TV mean 0.322, public-mass-weighted 0.018, max 0.548; public states with TV > 0.1: 302/396
+      chance layer 1: range TV weighted 0.001; behaviour TV reach-weighted 0.035
+      chance layer 2: range TV weighted 0.041; behaviour TV reach-weighted 0.096
+   splices (NC): LP with cfr+ at chance layer 1: 42.4; LP with cfr+ at chance layer 2: 11.9; LP with cfr+ for seat 0 (all layers): 0.00639; LP with cfr+ for seat 1 (all layers): 0.00992
+   interpolation NC: t=0.25: behavioural 10.4, realization 0.00408; t=0.5: behavioural 13.5, realization 0.00816; t=0.75: behavioural 9.79, realization 0.0122
+   random public-state splices (20 draws, half the public states from cfr+): worst NC 47
+lp13: 5148 infosets; NC cfr+ 0.0163, pdcfr+ 0.0104 (milli units)
+   behaviour: mean TV unweighted 0.117, reach-weighted 0.010; KL(pdcfr+||cfr+, eps 1e-6) unweighted 0.184, reach-weighted 0.004; reached infosets with TV > 0.1: 132/1682
+   support fraction (actions with prob > 1e-9): cfr+ 1.000, pdcfr+ 0.820; pure reached infosets cfr+ 0.000, pdcfr+ 0.534
+   ranges (acting seat, per public state): TV mean 0.127, public-mass-weighted 0.004, max 0.849; public states with TV > 0.1: 110/396
+      chance layer 1: range TV weighted 0.000; behaviour TV reach-weighted 0.007
+      chance layer 2: range TV weighted 0.008; behaviour TV reach-weighted 0.015
+   splices (NC): cfr+ with pdcfr+ at chance layer 1: 3.79; cfr+ with pdcfr+ at chance layer 2: 1.23; cfr+ with pdcfr+ for seat 0 (all layers): 0.0152; cfr+ with pdcfr+ for seat 1 (all layers): 0.0115
+   interpolation NC: t=0.25: behavioural 0.224, realization 0.0141; t=0.5: behavioural 0.295, realization 0.0124; t=0.75: behavioural 0.22, realization 0.0111
+   random public-state splices (20 draws, half the public states from pdcfr+): worst NC 3.5
