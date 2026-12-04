@@ -19,6 +19,7 @@ from audit_ld6_belief_conditioning import mass, route
 from audit_ld6_exact_fit_admission import BUDGET,CONTEXTS,fingerprint,realization_weights,restore_slice,snap,strategic_loss
 from audit_ld6_target_sensitivity import ALPHA,teacher_target
 from audit_ld6_transition import digest,metrics,restored
+from calibration_neural import resume_metadata
 from calibration_state import load, verified
 from nnue_loop import ClosedLoop
 
@@ -59,8 +60,10 @@ def main():
     parser.add_argument('matrix',type=Path)
     parser.add_argument('guard',type=Path)
     parser.add_argument('--seed',type=int,choices=(0,42),required=True)
-    parser.add_argument('--fits',type=int,choices=(4,32),default=4)
+    parser.add_argument('--fits',type=int,choices=(4,8,16,32),default=4)
     parser.add_argument('--archive-blobs',action='store_true')
+    parser.add_argument('--resume-checkpoint',type=Path)
+    parser.add_argument('--resume-sha256')
     args=parser.parse_args()
     torch.set_num_threads(1)
     seed=args.seed
@@ -70,16 +73,31 @@ def main():
     path=verified(args.runs,artifact)
     run,_,_=restored(stage['identity']['config'],seed,'C',path)
     initial_round=run.rounds
-    prior=tuple(a.copy() for a in run.state)
-    initial_proposal=run.read(run.current_net)
-    b=teacher_target(run,initial_round,prior,initial_proposal,'exact')
-    mass_denom=float(mass(run.game,b).sum())
-    policy_denom=float(realization_weights(run.game,b.sigma).sum())
-    run.state=tuple(a.copy() for a in prior)
-    run.rounds=initial_round
+    fit_start=0
+    if args.resume_checkpoint is None:
+        prior=tuple(a.copy() for a in run.state)
+        initial_proposal=run.read(run.current_net)
+        b=teacher_target(run,initial_round,prior,initial_proposal,'exact')
+        mass_denom=float(mass(run.game,b).sum())
+        policy_denom=float(realization_weights(run.game,b.sigma).sum())
+        run.state=tuple(a.copy() for a in prior)
+        run.rounds=initial_round
+    else:
+        with args.resume_checkpoint.open('rb') as f:
+            assert hashlib.file_digest(f,'sha256').hexdigest()==args.resume_sha256
+        restored_data=run.restore(args.resume_checkpoint)
+        resume_metadata(run,restored_data['progress'])
+        identity=restored_data['experiment']
+        assert identity['recipe']=='own-realization-policy-mass-belief-v1'
+        assert identity['parent']==artifact and identity['alpha']==ALPHA and identity['threshold']==BUDGET
+        mass_denom,policy_denom=identity['belief_denominator'],identity['policy_denominator']
+        random.setstate(identity['random_state'])
+        np.random.set_state(identity['numpy_state'])
+        torch.set_rng_state(identity['torch_state'])
+        fit_start=identity['check_after_fit']
     grid={r['seed']:r for r in map(json.loads,args.guard.read_text().splitlines())}
     reference=next(x for x in grid[seed]['results']['tests'] if x['alpha']==ALPHA)
-    for fit in range(1,args.fits+1):
+    for fit in range(fit_start+1,args.fits+1):
         begun=perf_counter()
         round0=run.rounds
         proposal=run.read(run.current_net)

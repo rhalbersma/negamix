@@ -558,6 +558,52 @@
         "status": "Certified"
       },
       "C": {
+        "new_recipe": "own-realization-policy-mass-belief-v1",
+        "new_recipe_evidence": {
+          "0": {
+            "accepted": 8,
+            "checkpoint": {
+              "blob": "38e714bfc59420f41ed4be9a136fe420f6f3cc7d",
+              "bytes": 10191062,
+              "fit": 8,
+              "sha256": "f110e706a5036ddbb7b3259a36307629e332af5296ef528ce8bdff77e46b1a84"
+            },
+            "endpoint": {
+              "autonomous_learned": 0.11145418824065612,
+              "autonomous_own": 0.12314241659222569,
+              "teacher_conditioned": 0.1119408203399952
+            },
+            "fits": 8,
+            "new_adam_steps": 1024,
+            "window_max": {
+              "autonomous_learned": 0.20539970527475027,
+              "autonomous_own": 0.2606099573843057,
+              "teacher_conditioned": 0.20554366802247315
+            }
+          },
+          "42": {
+            "accepted": 8,
+            "checkpoint": {
+              "blob": "de1dc69c404f3f020dc8f5c5d14c1c76d51388ff",
+              "bytes": 10275319,
+              "fit": 8,
+              "sha256": "c426744b1b1a11874fdaf424d69f9e8d23559cb010aa8fb92525e220800fc411"
+            },
+            "endpoint": {
+              "autonomous_learned": 0.18530798995441966,
+              "autonomous_own": 0.18686232642486922,
+              "teacher_conditioned": 0.178413633102531
+            },
+            "fits": 8,
+            "new_adam_steps": 1024,
+            "window_max": {
+              "autonomous_learned": 0.48378043867497444,
+              "autonomous_own": 0.534348383300326,
+              "teacher_conditioned": 0.4820839747964878
+            }
+          }
+        },
+        "new_recipe_status": "Provisional pass",
         "reason": "window misses gate at work cap",
         "seeds": {
           "0": {
