@@ -1,0 +1,14 @@
+CE3: V = 0.3; Y* = [0.0, 1.0]; coordinate-wise minima [0.  0.  0.3]; distance of the closest attainable vector to the minima (sup norm) = 0.500; B1 + B2 = 1 on all of Y*: True
+   targets = coordinate-wise minima [0.  0.  0.3]: certificate discrepancy D = min over deployed equilibria of max-plan gap = 1.000
+   targets = LSS selection (y = 1/2) [0.5 0.5 0.3]: certificate discrepancy D = min over deployed equilibria of max-plan gap = 0.000
+CE4: Y* = [0.0, 1.0]; (1, 0, c) and (1, 1, c) attainable: True, True; their midpoint (1, 1/2, c) lies in conv T but its distance to T is 0.250
+CE5: at rho0 = (0,1,1): Y* = [0.0, 1.0], B1 in [0.0, 1.0]
+   eps = 0.01: along e_1, B1 in [0.0, 0.0] (-> min = 0); along (1, -2, 0), B1 in [1.0, 1.0] (-> 1)
+   eps = 0.001: along e_1, B1 in [0.0, 0.0] (-> min = 0); along (1, -2, 0), B1 in [1.0, 1.0] (-> 1)
+   eps = 0.0001: along e_1, B1 in [0.0, 0.0] (-> min = 0); along (1, -2, 0), B1 in [1.0, 1.0] (-> 1)
+CE1 regularized (lam = 0.05): rho = (0.90, 1.10): y = 0.9820, typed values (0.9820, 0.0180), rival exploitability 0.0036 <= lam log 2 = 0.0347
+CE1 regularized (lam = 0.05): rho = (0.99, 1.01): y = 0.5987, typed values (0.5987, 0.4013), rival exploitability 0.0080 <= lam log 2 = 0.0347
+CE1 regularized (lam = 0.05): rho = (1.00, 1.00): y = 0.5000, typed values (0.5000, 0.5000), rival exploitability 0.0000 <= lam log 2 = 0.0347
+CE1 regularized (lam = 0.05): rho = (1.01, 0.99): y = 0.4013, typed values (0.4013, 0.5987), rival exploitability 0.0080 <= lam log 2 = 0.0347
+CE1 regularized (lam = 0.05): rho = (1.10, 0.90): y = 0.0180, typed values (0.0180, 0.9820), rival exploitability 0.0036 <= lam log 2 = 0.0347
+CE1 jump: best constant-near-kink continuous fit error 0.5 (lower bound 1/2 for any continuous f)

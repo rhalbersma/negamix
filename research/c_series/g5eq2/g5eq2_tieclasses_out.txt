@@ -1,0 +1,9 @@
+t=40 seat 0 (classes separated by seat 1 trunk bid (exogenous)): 11 tie classes with >= 2 positive-reach types; max individual spread 7.03e-08 (0/63 > 1e-6); max class-sum spread 7.03e-08 (0/11 > 1e-6)
+t=40 seat 1 (classes separated by seat 0's continuation bid (endogenous)): 45 tie classes with >= 2 positive-reach types; max individual spread 1.13e-01 (32/163 > 1e-6); max class-sum spread 6.12e-02 (11/45 > 1e-6)
+t=160 seat 0 (classes separated by seat 1 trunk bid (exogenous)): 11 tie classes with >= 2 positive-reach types; max individual spread 3.25e-07 (0/62 > 1e-6); max class-sum spread 3.25e-07 (0/11 > 1e-6)
+t=160 seat 1 (classes separated by seat 0's continuation bid (endogenous)): 45 tie classes with >= 2 positive-reach types; max individual spread 1.12e-01 (25/164 > 1e-6); max class-sum spread 5.58e-02 (15/45 > 1e-6)
+--- within-infoset differences of class sums
+t=40 seat 0: 4 trunk infosets; max spread of within-infoset class-sum differences 7.38e-08 (0/7 > 1e-6); max spread of rho-weighted infoset totals 5.97e-09 (0/4 > 1e-6)
+t=40 seat 1: 20 trunk infosets; max spread of within-infoset class-sum differences 6.12e-02 (16/35 > 1e-6); max spread of rho-weighted infoset totals 3.96e-02 (10/20 > 1e-6)
+t=160 seat 0: 4 trunk infosets; max spread of within-infoset class-sum differences 3.25e-07 (0/7 > 1e-6); max spread of rho-weighted infoset totals 2.19e-09 (0/4 > 1e-6)
+t=160 seat 1: 20 trunk infosets; max spread of within-infoset class-sum differences 5.58e-02 (26/35 > 1e-6); max spread of rho-weighted infoset totals 3.35e-02 (11/20 > 1e-6)
