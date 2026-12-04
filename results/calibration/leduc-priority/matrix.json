@@ -616,24 +616,28 @@
     },
     "lp13": {
       "A": {
-        "experimental": {
+        "certification": {
           "0": {
             "applicable": [
               "autonomous_own"
             ],
-            "checkpoint": null,
-            "elapsed_seconds": 44.02752325098845,
-            "eligible_windows": false,
-            "endpoint": {
-              "autonomous_learned": 80.02127890375722,
-              "autonomous_own": 0.6217986399947479,
-              "teacher_conditioned": 0.8858651728715188
+            "checkpoint": {
+              "blob": "01dad85f1a116655663a525cb9a27f04e0b3042c",
+              "bytes": 7212433,
+              "sha256": "d0f798d2dbee31306d02526f4fd468966db91a0784aa5513ec7c1ff2cc891f6a"
             },
-            "local_fit": 77,
-            "passed": false,
+            "elapsed_seconds": 152.16397192097793,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 79.0728215662137,
+              "autonomous_own": 0.5062249923109517,
+              "teacher_conditioned": 0.763658261115914
+            },
+            "local_fit": 96,
+            "passed": true,
             "teacher_rounds": 0,
-            "total_adam_steps": 83584,
-            "window_length": 13,
+            "total_adam_steps": 86016,
+            "window_length": 32,
             "window_max": {
               "autonomous_learned": 80.93889493051032,
               "autonomous_own": 0.787486490036994,
@@ -645,19 +649,23 @@
             "applicable": [
               "autonomous_own"
             ],
-            "checkpoint": null,
-            "elapsed_seconds": 40.8679151149845,
-            "eligible_windows": false,
-            "endpoint": {
-              "autonomous_learned": 96.52302759459933,
-              "autonomous_own": 0.5758293678010257,
-              "teacher_conditioned": 0.9025511196137301
+            "checkpoint": {
+              "blob": "4349ccc15b19dcc17f0b74917cbbced9d990108c",
+              "bytes": 7199731,
+              "sha256": "65cff82ecd804b147f7408648ffe88a99d11262b17fd05461986ce7ec6151976"
             },
-            "local_fit": 76,
-            "passed": false,
+            "elapsed_seconds": 164.52977938999538,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 96.13167629302455,
+              "autonomous_own": 0.4933245441036509,
+              "teacher_conditioned": 0.7814121507872738
+            },
+            "local_fit": 96,
+            "passed": true,
             "teacher_rounds": 0,
-            "total_adam_steps": 83456,
-            "window_length": 12,
+            "total_adam_steps": 86016,
+            "window_length": 32,
             "window_max": {
               "autonomous_learned": 97.09359732980587,
               "autonomous_own": 0.6822535686787194,
@@ -666,7 +674,65 @@
             "window_start": 65
           }
         },
-        "reason": "stalled at bounded work",
+        "experimental": {
+          "0": {
+            "applicable": [
+              "autonomous_own"
+            ],
+            "checkpoint": {
+              "blob": "01dad85f1a116655663a525cb9a27f04e0b3042c",
+              "bytes": 7212433,
+              "sha256": "d0f798d2dbee31306d02526f4fd468966db91a0784aa5513ec7c1ff2cc891f6a"
+            },
+            "elapsed_seconds": 238.34123911095958,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 78.61604777834734,
+              "autonomous_own": 0.45865869226512435,
+              "teacher_conditioned": 0.7052656718300604
+            },
+            "local_fit": 109,
+            "passed": true,
+            "teacher_rounds": 0,
+            "total_adam_steps": 87680,
+            "window_length": 32,
+            "window_max": {
+              "autonomous_learned": 79.95143026449026,
+              "autonomous_own": 0.6141348102584703,
+              "teacher_conditioned": 0.8795629773961435
+            },
+            "window_start": 78
+          },
+          "42": {
+            "applicable": [
+              "autonomous_own"
+            ],
+            "checkpoint": {
+              "blob": "4349ccc15b19dcc17f0b74917cbbced9d990108c",
+              "bytes": 7199731,
+              "sha256": "65cff82ecd804b147f7408648ffe88a99d11262b17fd05461986ce7ec6151976"
+            },
+            "elapsed_seconds": 233.4242587009794,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 96.36251369285365,
+              "autonomous_own": 0.4704892475917849,
+              "teacher_conditioned": 0.7497241279553514
+            },
+            "local_fit": 105,
+            "passed": true,
+            "teacher_rounds": 0,
+            "total_adam_steps": 87168,
+            "window_length": 32,
+            "window_max": {
+              "autonomous_learned": 96.6463072078784,
+              "autonomous_own": 0.5942886209470213,
+              "teacher_conditioned": 0.9204839158770683
+            },
+            "window_start": 74
+          }
+        },
+        "reason": "Paired sustained experimental window",
         "recipe": "A3R",
         "seeds": {
           "0": {
@@ -702,12 +768,63 @@
             }
           }
         },
-        "status": "Failed gate"
+        "status": "Certified"
       },
       "B": {
-        "reason": "requires A on both seeds",
+        "experimental": {
+          "0": {
+            "applicable": [
+              "autonomous_own"
+            ],
+            "checkpoint": null,
+            "elapsed_seconds": 138.3122021429881,
+            "eligible_windows": false,
+            "endpoint": {
+              "autonomous_learned": 84.7883739286927,
+              "autonomous_own": 59.34108348300832,
+              "teacher_conditioned": 57.9296091551088
+            },
+            "local_fit": 9,
+            "passed": false,
+            "teacher_rounds": 153,
+            "total_adam_steps": 87168,
+            "window_length": 9,
+            "window_max": {
+              "autonomous_learned": 183.612143043972,
+              "autonomous_own": 152.56195948200846,
+              "teacher_conditioned": 160.90906461311872
+            },
+            "window_start": 1
+          },
+          "42": {
+            "applicable": [
+              "autonomous_own"
+            ],
+            "checkpoint": null,
+            "elapsed_seconds": 140.97734241903527,
+            "eligible_windows": false,
+            "endpoint": {
+              "autonomous_learned": 67.22358363613264,
+              "autonomous_own": 52.20480871072263,
+              "teacher_conditioned": 53.42222472295392
+            },
+            "local_fit": 10,
+            "passed": false,
+            "teacher_rounds": 170,
+            "total_adam_steps": 87296,
+            "window_length": 10,
+            "window_max": {
+              "autonomous_learned": 210.0522004886958,
+              "autonomous_own": 202.43781353697477,
+              "teacher_conditioned": 188.83703263902152
+            },
+            "window_start": 1
+          }
+        },
+        "reason": "Measured gate miss",
+        "recipe": "LP13-BR",
         "seeds": {},
-        "status": "Blocked"
+        "status": "Failed gate"
       },
       "C": {
         "reason": "requires B on both seeds",
@@ -773,6 +890,68 @@
         "status": "Certified"
       },
       "B": {
+        "certification": {
+          "0": {
+            "applicable": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "checkpoint": {
+              "blob": "a5bfb9efe3e359b3175c0fa3f8df7619d0734e6a",
+              "bytes": 3908774,
+              "sha256": "72f76832dad3ab5a1572b2e29c90a035a6bdabf97abae001cb63371fb53b25e2"
+            },
+            "elapsed_seconds": 160.3522032799665,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 0.21437935735002522,
+              "autonomous_own": 0.2182818753056863,
+              "teacher_conditioned": 0.20917468494575583
+            },
+            "local_fit": 160,
+            "passed": true,
+            "teacher_rounds": 3808,
+            "total_adam_steps": 94208,
+            "window_length": 32,
+            "window_max": {
+              "autonomous_learned": 0.24883469363739738,
+              "autonomous_own": 0.5365437304822134,
+              "teacher_conditioned": 0.24805423013768424
+            },
+            "window_start": 129
+          },
+          "42": {
+            "applicable": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "checkpoint": {
+              "blob": "b88754d9ee80784ad04b0d0669b8d341e4824de9",
+              "bytes": 3898598,
+              "sha256": "46fb48c9e471da0505c750bb9d31291a89401cd37c617c1ec82a029d58cdaffb"
+            },
+            "elapsed_seconds": 175.25507967399608,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 0.230494611772894,
+              "autonomous_own": 0.3544651672756846,
+              "teacher_conditioned": 0.22318295281536366
+            },
+            "local_fit": 160,
+            "passed": true,
+            "teacher_rounds": 3808,
+            "total_adam_steps": 94208,
+            "window_length": 32,
+            "window_max": {
+              "autonomous_learned": 0.27048892289045084,
+              "autonomous_own": 0.35658954625577066,
+              "teacher_conditioned": 0.26224329943488545
+            },
+            "window_start": 129
+          }
+        },
         "experimental": {
           "0": {
             "applicable": [
@@ -835,7 +1014,7 @@
             "window_start": 129
           }
         },
-        "reason": "Paired sustained experimental recipe window",
+        "reason": "Paired sustained experimental window",
         "recipe": "B3R",
         "seeds": {
           "0": {
@@ -882,7 +1061,7 @@
         "status": "Certified"
       },
       "C": {
-        "experimental": {
+        "certification": {
           "0": {
             "applicable": [
               "teacher_conditioned",
@@ -890,22 +1069,22 @@
               "autonomous_learned"
             ],
             "checkpoint": {
-              "blob": "89138208d2b647fa5b7c0cde3053de15e8edbfc1",
-              "bytes": 6167069,
-              "sha256": "a70bffd035345c162f9b252874270496ac12817d3f3bf23267b425fc59055dfb"
+              "blob": "371ed0582c50865443f5a7c06c767bbc88d28582",
+              "bytes": 6226521,
+              "sha256": "6a47c37abdc11b019e27b81e59e54849fa86e987c190595f1ad8c59c5531c7fa"
             },
-            "elapsed_seconds": 8.39072304101137,
-            "eligible_windows": false,
+            "elapsed_seconds": 89.50904818797426,
+            "eligible_windows": true,
             "endpoint": {
-              "autonomous_learned": 0.5360266181982931,
-              "autonomous_own": 0.2983616850129947,
-              "teacher_conditioned": 0.280010960657176
+              "autonomous_learned": 0.2573633548836468,
+              "autonomous_own": 0.20871420917479427,
+              "teacher_conditioned": 0.22259396097805764
             },
-            "local_fit": 4,
-            "passed": false,
-            "teacher_rounds": 3876,
-            "total_adam_steps": 94720,
-            "window_length": 4,
+            "local_fit": 32,
+            "passed": true,
+            "teacher_rounds": 4352,
+            "total_adam_steps": 98304,
+            "window_length": 32,
             "window_max": {
               "autonomous_learned": 0.760014707258512,
               "autonomous_own": 0.45383040124271495,
@@ -920,22 +1099,22 @@
               "autonomous_learned"
             ],
             "checkpoint": {
-              "blob": "82cf32bf5a6a6ea4c0f6a29a14a5528513696738",
-              "bytes": 6151026,
-              "sha256": "28258251f88d129ac17f644096663223c87f4af1ea4dd891d8131300bd9726ec"
+              "blob": "c64e4332e3c448be07abc68950553ac8bc61daae",
+              "bytes": 6207331,
+              "sha256": "2860d6ce6cb569a926e49c765b56fd6fe340a283eb88dc141f4e2b324d1e30b5"
             },
-            "elapsed_seconds": 9.820895110999118,
-            "eligible_windows": false,
+            "elapsed_seconds": 92.14108967597713,
+            "eligible_windows": true,
             "endpoint": {
-              "autonomous_learned": 0.4747068450656755,
-              "autonomous_own": 0.46489636448252686,
-              "teacher_conditioned": 0.24948413025057195
+              "autonomous_learned": 0.3277381260633865,
+              "autonomous_own": 0.5046228503497209,
+              "teacher_conditioned": 0.20007203213299324
             },
-            "local_fit": 4,
-            "passed": false,
-            "teacher_rounds": 3876,
-            "total_adam_steps": 94720,
-            "window_length": 4,
+            "local_fit": 32,
+            "passed": true,
+            "teacher_rounds": 4352,
+            "total_adam_steps": 98304,
+            "window_length": 32,
             "window_max": {
               "autonomous_learned": 0.6645223137522888,
               "autonomous_own": 0.552823941425036,
@@ -944,14 +1123,140 @@
             "window_start": 1
           }
         },
-        "reason": "Bounded transition diagnostic",
+        "experimental": {
+          "0": {
+            "applicable": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "checkpoint": {
+              "blob": "371ed0582c50865443f5a7c06c767bbc88d28582",
+              "bytes": 6226521,
+              "sha256": "6a47c37abdc11b019e27b81e59e54849fa86e987c190595f1ad8c59c5531c7fa"
+            },
+            "elapsed_seconds": 89.50904818797426,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 0.2573633548836468,
+              "autonomous_own": 0.20871420917479427,
+              "teacher_conditioned": 0.22259396097805764
+            },
+            "local_fit": 32,
+            "passed": true,
+            "teacher_rounds": 4352,
+            "total_adam_steps": 98304,
+            "window_length": 32,
+            "window_max": {
+              "autonomous_learned": 0.760014707258512,
+              "autonomous_own": 0.45383040124271495,
+              "teacher_conditioned": 0.3642083292554471
+            },
+            "window_start": 1
+          },
+          "42": {
+            "applicable": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "checkpoint": {
+              "blob": "c64e4332e3c448be07abc68950553ac8bc61daae",
+              "bytes": 6207331,
+              "sha256": "2860d6ce6cb569a926e49c765b56fd6fe340a283eb88dc141f4e2b324d1e30b5"
+            },
+            "elapsed_seconds": 92.14108967597713,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 0.3277381260633865,
+              "autonomous_own": 0.5046228503497209,
+              "teacher_conditioned": 0.20007203213299324
+            },
+            "local_fit": 32,
+            "passed": true,
+            "teacher_rounds": 4352,
+            "total_adam_steps": 98304,
+            "window_length": 32,
+            "window_max": {
+              "autonomous_learned": 0.6645223137522888,
+              "autonomous_own": 0.552823941425036,
+              "teacher_conditioned": 0.31650443018852586
+            },
+            "window_start": 1
+          }
+        },
+        "reason": "Paired sustained experimental window",
+        "recipe": "C-tiny",
         "seeds": {},
-        "status": "Provisional pass"
+        "status": "Certified"
       },
       "D": {
-        "reason": "requires C on both seeds",
+        "experimental": {
+          "0": {
+            "applicable": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "checkpoint": {
+              "blob": "330e2ef18986cf0bb7fccb6156bb2dafb8a1aa41",
+              "bytes": 6225885,
+              "sha256": "9395b977eb88c39e22fdcf4313d7e99f9eef42558158454ed0aa6fe54fce901a"
+            },
+            "elapsed_seconds": 60.40647991903825,
+            "eligible_windows": false,
+            "endpoint": {
+              "autonomous_learned": 0.21768996861208298,
+              "autonomous_own": 0.20241958664448528,
+              "teacher_conditioned": 0.19611870523830038
+            },
+            "local_fit": 22,
+            "passed": false,
+            "teacher_rounds": 4726,
+            "total_adam_steps": 101120,
+            "window_length": 22,
+            "window_max": {
+              "autonomous_learned": 0.339931549075613,
+              "autonomous_own": 0.42130944712411367,
+              "teacher_conditioned": 0.6694854460606269
+            },
+            "window_start": 1
+          },
+          "42": {
+            "applicable": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "checkpoint": {
+              "blob": "a2870dad5d6abe5a2838573165cf809c8c42c84f",
+              "bytes": 6207406,
+              "sha256": "2507500fa5075416610d773824b97d7542efacea97029ce605796efee23a16c9"
+            },
+            "elapsed_seconds": 57.622889610996936,
+            "eligible_windows": true,
+            "endpoint": {
+              "autonomous_learned": 0.2084479389415153,
+              "autonomous_own": 0.18842049000495492,
+              "teacher_conditioned": 0.18996237359731466
+            },
+            "local_fit": 32,
+            "passed": true,
+            "teacher_rounds": 4896,
+            "total_adam_steps": 102400,
+            "window_length": 32,
+            "window_max": {
+              "autonomous_learned": 0.2548801923493854,
+              "autonomous_own": 0.32859174030726995,
+              "teacher_conditioned": 0.24393291274702605
+            },
+            "window_start": 1
+          }
+        },
+        "reason": "Below the threshold; incomplete paired window",
+        "recipe": "D-tiny",
         "seeds": {},
-        "status": "Blocked"
+        "status": "Provisional pass"
       },
       "E": {
         "reason": "requires D on both seeds",
@@ -1800,49 +2105,107 @@
           "applicable": [
             "autonomous_own"
           ],
+          "checkpoint": {
+            "blob": "01dad85f1a116655663a525cb9a27f04e0b3042c",
+            "bytes": 7212433,
+            "sha256": "d0f798d2dbee31306d02526f4fd468966db91a0784aa5513ec7c1ff2cc891f6a"
+          },
+          "elapsed_seconds": 238.34123911095958,
+          "eligible_windows": true,
+          "endpoint": {
+            "autonomous_learned": 78.61604777834734,
+            "autonomous_own": 0.45865869226512435,
+            "teacher_conditioned": 0.7052656718300604
+          },
+          "local_fit": 109,
+          "passed": true,
+          "teacher_rounds": 0,
+          "total_adam_steps": 87680,
+          "window_length": 32,
+          "window_max": {
+            "autonomous_learned": 79.95143026449026,
+            "autonomous_own": 0.6141348102584703,
+            "teacher_conditioned": 0.8795629773961435
+          },
+          "window_start": 78
+        },
+        "42": {
+          "applicable": [
+            "autonomous_own"
+          ],
+          "checkpoint": {
+            "blob": "4349ccc15b19dcc17f0b74917cbbced9d990108c",
+            "bytes": 7199731,
+            "sha256": "65cff82ecd804b147f7408648ffe88a99d11262b17fd05461986ce7ec6151976"
+          },
+          "elapsed_seconds": 233.4242587009794,
+          "eligible_windows": true,
+          "endpoint": {
+            "autonomous_learned": 96.36251369285365,
+            "autonomous_own": 0.4704892475917849,
+            "teacher_conditioned": 0.7497241279553514
+          },
+          "local_fit": 105,
+          "passed": true,
+          "teacher_rounds": 0,
+          "total_adam_steps": 87168,
+          "window_length": 32,
+          "window_max": {
+            "autonomous_learned": 96.6463072078784,
+            "autonomous_own": 0.5942886209470213,
+            "teacher_conditioned": 0.9204839158770683
+          },
+          "window_start": 74
+        }
+      },
+      "LP13-BR": {
+        "0": {
+          "applicable": [
+            "autonomous_own"
+          ],
           "checkpoint": null,
-          "elapsed_seconds": 44.02752325098845,
+          "elapsed_seconds": 138.3122021429881,
           "eligible_windows": false,
           "endpoint": {
-            "autonomous_learned": 80.02127890375722,
-            "autonomous_own": 0.6217986399947479,
-            "teacher_conditioned": 0.8858651728715188
+            "autonomous_learned": 84.7883739286927,
+            "autonomous_own": 59.34108348300832,
+            "teacher_conditioned": 57.9296091551088
           },
-          "local_fit": 77,
+          "local_fit": 9,
           "passed": false,
-          "teacher_rounds": 0,
-          "total_adam_steps": 83584,
-          "window_length": 13,
+          "teacher_rounds": 153,
+          "total_adam_steps": 87168,
+          "window_length": 9,
           "window_max": {
-            "autonomous_learned": 80.93889493051032,
-            "autonomous_own": 0.787486490036994,
-            "teacher_conditioned": 1.041510950332055
+            "autonomous_learned": 183.612143043972,
+            "autonomous_own": 152.56195948200846,
+            "teacher_conditioned": 160.90906461311872
           },
-          "window_start": 65
+          "window_start": 1
         },
         "42": {
           "applicable": [
             "autonomous_own"
           ],
           "checkpoint": null,
-          "elapsed_seconds": 40.8679151149845,
+          "elapsed_seconds": 140.97734241903527,
           "eligible_windows": false,
           "endpoint": {
-            "autonomous_learned": 96.52302759459933,
-            "autonomous_own": 0.5758293678010257,
-            "teacher_conditioned": 0.9025511196137301
+            "autonomous_learned": 67.22358363613264,
+            "autonomous_own": 52.20480871072263,
+            "teacher_conditioned": 53.42222472295392
           },
-          "local_fit": 76,
+          "local_fit": 10,
           "passed": false,
-          "teacher_rounds": 0,
-          "total_adam_steps": 83456,
-          "window_length": 12,
+          "teacher_rounds": 170,
+          "total_adam_steps": 87296,
+          "window_length": 10,
           "window_max": {
-            "autonomous_learned": 97.09359732980587,
-            "autonomous_own": 0.6822535686787194,
-            "teacher_conditioned": 1.0419864869392301
+            "autonomous_learned": 210.0522004886958,
+            "autonomous_own": 202.43781353697477,
+            "teacher_conditioned": 188.83703263902152
           },
-          "window_start": 65
+          "window_start": 1
         }
       }
     },
@@ -2249,22 +2612,22 @@
             "autonomous_learned"
           ],
           "checkpoint": {
-            "blob": "89138208d2b647fa5b7c0cde3053de15e8edbfc1",
-            "bytes": 6167069,
-            "sha256": "a70bffd035345c162f9b252874270496ac12817d3f3bf23267b425fc59055dfb"
+            "blob": "371ed0582c50865443f5a7c06c767bbc88d28582",
+            "bytes": 6226521,
+            "sha256": "6a47c37abdc11b019e27b81e59e54849fa86e987c190595f1ad8c59c5531c7fa"
           },
-          "elapsed_seconds": 8.39072304101137,
-          "eligible_windows": false,
+          "elapsed_seconds": 89.50904818797426,
+          "eligible_windows": true,
           "endpoint": {
-            "autonomous_learned": 0.5360266181982931,
-            "autonomous_own": 0.2983616850129947,
-            "teacher_conditioned": 0.280010960657176
+            "autonomous_learned": 0.2573633548836468,
+            "autonomous_own": 0.20871420917479427,
+            "teacher_conditioned": 0.22259396097805764
           },
-          "local_fit": 4,
-          "passed": false,
-          "teacher_rounds": 3876,
-          "total_adam_steps": 94720,
-          "window_length": 4,
+          "local_fit": 32,
+          "passed": true,
+          "teacher_rounds": 4352,
+          "total_adam_steps": 98304,
+          "window_length": 32,
           "window_max": {
             "autonomous_learned": 0.760014707258512,
             "autonomous_own": 0.45383040124271495,
@@ -2279,26 +2642,88 @@
             "autonomous_learned"
           ],
           "checkpoint": {
-            "blob": "82cf32bf5a6a6ea4c0f6a29a14a5528513696738",
-            "bytes": 6151026,
-            "sha256": "28258251f88d129ac17f644096663223c87f4af1ea4dd891d8131300bd9726ec"
+            "blob": "c64e4332e3c448be07abc68950553ac8bc61daae",
+            "bytes": 6207331,
+            "sha256": "2860d6ce6cb569a926e49c765b56fd6fe340a283eb88dc141f4e2b324d1e30b5"
           },
-          "elapsed_seconds": 9.820895110999118,
-          "eligible_windows": false,
+          "elapsed_seconds": 92.14108967597713,
+          "eligible_windows": true,
           "endpoint": {
-            "autonomous_learned": 0.4747068450656755,
-            "autonomous_own": 0.46489636448252686,
-            "teacher_conditioned": 0.24948413025057195
+            "autonomous_learned": 0.3277381260633865,
+            "autonomous_own": 0.5046228503497209,
+            "teacher_conditioned": 0.20007203213299324
           },
-          "local_fit": 4,
-          "passed": false,
-          "teacher_rounds": 3876,
-          "total_adam_steps": 94720,
-          "window_length": 4,
+          "local_fit": 32,
+          "passed": true,
+          "teacher_rounds": 4352,
+          "total_adam_steps": 98304,
+          "window_length": 32,
           "window_max": {
             "autonomous_learned": 0.6645223137522888,
             "autonomous_own": 0.552823941425036,
             "teacher_conditioned": 0.31650443018852586
+          },
+          "window_start": 1
+        }
+      },
+      "D-tiny": {
+        "0": {
+          "applicable": [
+            "teacher_conditioned",
+            "autonomous_own",
+            "autonomous_learned"
+          ],
+          "checkpoint": {
+            "blob": "330e2ef18986cf0bb7fccb6156bb2dafb8a1aa41",
+            "bytes": 6225885,
+            "sha256": "9395b977eb88c39e22fdcf4313d7e99f9eef42558158454ed0aa6fe54fce901a"
+          },
+          "elapsed_seconds": 60.40647991903825,
+          "eligible_windows": false,
+          "endpoint": {
+            "autonomous_learned": 0.21768996861208298,
+            "autonomous_own": 0.20241958664448528,
+            "teacher_conditioned": 0.19611870523830038
+          },
+          "local_fit": 22,
+          "passed": false,
+          "teacher_rounds": 4726,
+          "total_adam_steps": 101120,
+          "window_length": 22,
+          "window_max": {
+            "autonomous_learned": 0.339931549075613,
+            "autonomous_own": 0.42130944712411367,
+            "teacher_conditioned": 0.6694854460606269
+          },
+          "window_start": 1
+        },
+        "42": {
+          "applicable": [
+            "teacher_conditioned",
+            "autonomous_own",
+            "autonomous_learned"
+          ],
+          "checkpoint": {
+            "blob": "a2870dad5d6abe5a2838573165cf809c8c42c84f",
+            "bytes": 6207406,
+            "sha256": "2507500fa5075416610d773824b97d7542efacea97029ce605796efee23a16c9"
+          },
+          "elapsed_seconds": 57.622889610996936,
+          "eligible_windows": true,
+          "endpoint": {
+            "autonomous_learned": 0.2084479389415153,
+            "autonomous_own": 0.18842049000495492,
+            "teacher_conditioned": 0.18996237359731466
+          },
+          "local_fit": 32,
+          "passed": true,
+          "teacher_rounds": 4896,
+          "total_adam_steps": 102400,
+          "window_length": 32,
+          "window_max": {
+            "autonomous_learned": 0.2548801923493854,
+            "autonomous_own": 0.32859174030726995,
+            "teacher_conditioned": 0.24393291274702605
           },
           "window_start": 1
         }

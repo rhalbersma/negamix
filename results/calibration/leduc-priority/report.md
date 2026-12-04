@@ -99,6 +99,40 @@ The A3R arm restores the exact fit-64 A3 checkpoints and tests the same
 detached own-range exposure used on LP3. Its fixed teacher and absence of
 a belief loss are maintained.
 
+## LP3 Phase C
+
+At the first transition, full proposal admission raised the exact
+teacher current-policy exploitability from 6.875/4.694 to
+1,213.130/1,209.462, and the 4-fit deployed endpoints were 17.496/10.847.
+The failed control is preserved.
+
+The tiny Played admission uses alpha = 1/4096, mass-weighted belief
+supervision and dual-range realized policy supervision. It preserves
+the C proposal network and its scheduled fitting. The first current-policy
+proposals move 6.875/4.694 to 7.038/4.822 before the teacher update.
+The admission rate is 100% by recipe, with nonzero policy movement;
+this diagnostic does not use a rejection guard. After 32 fits the
+deployed exact window maxima were 0.760/0.665 and the endpoints were
+0.257/0.505. Both seeds ended at 98,304 total playing Adam steps,
+4,096 proposal Adam steps, and 4,352 teacher rounds. This certifies the
+specified tiny-admission C recipe. The independently preserved full-
+admission arm failed.
+
+## LP13 sustained Phase A and moving teacher entry
+
+A3R passes the 32-fit exact-range window at experiment fits 65–96 on both
+seeds. Window maxima were 0.787/0.682 and the certified endpoints were
+0.506/0.493 at 86,016 lifetime Adam steps. At matched fit 96, A3 was
+1.341/1.310. The LP13 Phase B launch restores the separately verified
+A3R checkpoint pair and their Adam states. The exact independent teacher
+starts from its original cold state, following the phase definition.
+The exact-range pathway has the unchanged 1 mBB target.
+
+The new LD6 supervision and native substitution studies are archived
+separately. LD6 A and B remain certified and the new C recipe has only
+a four-fit provisional result. The LD6 sustained window remains queued
+behind Leduc. Mia's failed Phase A checkpoint lineage is unchanged.
+
 ## Reproduction
 
 The archived stage matrix selects the LP3 B and LP13 A checkpoint pairs.
