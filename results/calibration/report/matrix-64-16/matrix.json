@@ -1,0 +1,2660 @@
+{
+  "games": {
+    "kuhn": {
+      "A": {
+        "pr": 104,
+        "reason": "PR #104 used a four-fit window",
+        "status": "Provisional pass"
+      },
+      "B": {
+        "reason": "requires A on both seeds",
+        "status": "Blocked"
+      },
+      "C": {
+        "reason": "requires B on both seeds",
+        "status": "Blocked"
+      },
+      "D": {
+        "reason": "requires C on both seeds",
+        "status": "Blocked"
+      },
+      "E": {
+        "reason": "requires D on both seeds",
+        "status": "Blocked"
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/kuhn/game.json",
+            "sha256": "41c811373162481940225803b45c29761c3e3eda4f5b1759d052703a8284140d"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/kuhn/reference.json",
+            "sha256": "de97e25b2fdca8026efc12c761eca4d874e092775aafd83eb2d5773eacd7393f"
+          }
+        ],
+        "average": 1.214306433183765e-15,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "685e8312bdc8941cd1485fb3109518cae028c20e9c56cb8c8c1225ccd00f4206",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "reason": "requires E on both seeds",
+        "status": "Blocked"
+      }
+    },
+    "kuhn13": {
+      "A": {
+        "pr": 104,
+        "reason": "PR #104 used a four-fit window",
+        "status": "Provisional pass"
+      },
+      "B": {
+        "reason": "requires A on both seeds",
+        "status": "Blocked"
+      },
+      "C": {
+        "reason": "requires B on both seeds",
+        "status": "Blocked"
+      },
+      "D": {
+        "reason": "requires C on both seeds",
+        "status": "Blocked"
+      },
+      "E": {
+        "reason": "requires D on both seeds",
+        "status": "Blocked"
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/kuhn13/game.json",
+            "sha256": "e054ad1a4990441a03a1897c8b488bb7623ad292ab97f3490d55fb67bc2d8f33"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/kuhn13/reference.json",
+            "sha256": "a53810df912a876fb07641eb3ff0b29a654758560cdfaca7b962e45ae203165e"
+          }
+        ],
+        "average": 2.0816681711721685e-16,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "1f95c95e1fb7a7a83d042345369e050dc24411837cf94e40e24804b475bdd25c",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "reason": "requires E on both seeds",
+        "status": "Blocked"
+      }
+    },
+    "ld6": {
+      "A": {
+        "pr": 104,
+        "reason": "archived Phase A candidate above target",
+        "status": "Failed gate"
+      },
+      "B": {
+        "reason": "requires A on both seeds",
+        "status": "Blocked"
+      },
+      "C": {
+        "reason": "requires B on both seeds",
+        "status": "Blocked"
+      },
+      "D": {
+        "reason": "requires C on both seeds",
+        "status": "Blocked"
+      },
+      "E": {
+        "reason": "requires D on both seeds",
+        "status": "Blocked"
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/ld6/game.json",
+            "sha256": "8782ce4315b6f8e5ba6de07620f96c3f27cd52ec0e91fdd92618c04901b9c419"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/ld6/reference.json",
+            "sha256": "c8359bf885b573194ada3d7a2413ee525c2866ef156e6efcc7007a2a8d0bf56e"
+          }
+        ],
+        "average": 9.825473767932635e-15,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "c6ba81ceea26e93e8948d978147c83f97df950dd96497db995f793df2d9d4f5d",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "reason": "requires E on both seeds",
+        "status": "Blocked"
+      }
+    },
+    "lp13": {
+      "A": {
+        "pr": 104,
+        "reason": "archived Phase A candidate above target",
+        "status": "Failed gate"
+      },
+      "B": {
+        "reason": "requires A on both seeds",
+        "status": "Blocked"
+      },
+      "C": {
+        "reason": "requires B on both seeds",
+        "status": "Blocked"
+      },
+      "D": {
+        "reason": "requires C on both seeds",
+        "status": "Blocked"
+      },
+      "E": {
+        "reason": "requires D on both seeds",
+        "status": "Blocked"
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/lp13/game.json",
+            "sha256": "348c1b060bd0bc4d0f2db22daa7ed21ecaf58ab771335611a2c9ca7e86298d08"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/lp13/reference.json",
+            "sha256": "a30dc173dee1b1e3e33898fc273be2475747d8168201f3afae909c35958c098d"
+          }
+        ],
+        "average": 1.0382261822792366e-05,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "820ff7ec6f007719cb358ac26b4b207e9be088e62bac98e36dc9a49329bfed49",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "reason": "requires E on both seeds",
+        "status": "Blocked"
+      }
+    },
+    "lp3": {
+      "A": {
+        "pr": 104,
+        "reason": "archived Phase A candidate above target",
+        "status": "Failed gate"
+      },
+      "B": {
+        "reason": "requires A on both seeds",
+        "status": "Blocked"
+      },
+      "C": {
+        "reason": "requires B on both seeds",
+        "status": "Blocked"
+      },
+      "D": {
+        "reason": "requires C on both seeds",
+        "status": "Blocked"
+      },
+      "E": {
+        "reason": "requires D on both seeds",
+        "status": "Blocked"
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/lp3/game.json",
+            "sha256": "f2ad7ac2dba24b076e6e19e6593a9d406f92a444a3c2e3fa8b8469e9be98ac2b"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/lp3/reference.json",
+            "sha256": "e77257f7b858e474feb8457a69bd7ff8803220cd4730e344a48cf104067e7d75"
+          }
+        ],
+        "average": 2.2478559916216945e-09,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "7e2f2320a7314f7a68a2f7c25adb8b0df4c2cd890e6c15899d06668975064f28",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "reason": "requires E on both seeds",
+        "status": "Blocked"
+      }
+    },
+    "mia": {
+      "A": {
+        "pr": 97,
+        "reason": "G2 direct deployment remains above the 1 mBB gate",
+        "status": "Failed gate"
+      },
+      "B": {
+        "reason": "requires Mia G2 and Phase A certification",
+        "status": "Blocked"
+      },
+      "C": {
+        "reason": "requires Mia G2 and Phase A certification",
+        "status": "Blocked"
+      },
+      "D": {
+        "reason": "requires Mia G2 and Phase A certification",
+        "status": "Blocked"
+      },
+      "E": {
+        "reason": "requires Mia G2 and Phase A certification",
+        "status": "Blocked"
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/mia/game.json",
+            "sha256": "a91769645355bedff5110a062bc93b61fa01a3f2f2faa570b4bdbea03e8e8ef5"
+          }
+        ],
+        "dependencies": {
+          "training/mia.py": "e2a6fc8025bb4bbbb389338a465869778727cc8be0a707e22e82d79606f7fd11",
+          "training/mia_autonomous.py": "14c16cd2327cdbfd5a2c808d8fe340bc97ea9bec429f42c41a9dd62cc238de48"
+        },
+        "scope": "reduced occupation DAG",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/mia/reference.json",
+            "sha256": "5c68bb626568226577383c0ea394fe0029ed6363fdd8c2c0b46da6f443097568"
+          }
+        ],
+        "average": 3.8524457118827016e-07,
+        "dependencies": {
+          "training/mia.py": "e2a6fc8025bb4bbbb389338a465869778727cc8be0a707e22e82d79606f7fd11",
+          "training/mia_autonomous.py": "14c16cd2327cdbfd5a2c808d8fe340bc97ea9bec429f42c41a9dd62cc238de48"
+        },
+        "parent": "5d1e792f551a339723c827e2cc033777e484cb58aaecbd79adff6291fb821e4f",
+        "selected": "bottom-up/bh",
+        "status": "Certified",
+        "threshold": 0.0005
+      },
+      "S0": {
+        "reason": "requires Mia G2 and Phase A certification",
+        "status": "Blocked"
+      }
+    },
+    "pennies": {
+      "A": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "pennies",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+              "sha256": "0432872b24b14372c14a54a8c255744a32c03aad4092ec59ba4ced0e8358c767"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "78c1820f82b6434e24b798d053b95d9a1ef9f5fd1ae67bd6b30f75736e440de7",
+          "stage": "A",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/A/0/resume.pt.gz",
+              "sha256": "74cb4a5f7892e5b833fc26cfe3fec5b827eb72e86592c4aeb69df276d14d3ac9"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 0.0,
+                "autonomous_own": 0.0,
+                "teacher_conditioned": 0.0
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 7.826809719471695e-05,
+                "autonomous_own": 7.826809719471695e-05,
+                "teacher_conditioned": 7.831605552552356e-05
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/A/0/window.json",
+              "sha256": "30d0853a0b9ac40ab356b109e6bb54a4b76f97adba3dcb2aeef5a9962c08de23"
+            },
+            "work": {
+              "adam_steps": 4096,
+              "cpu_single_state_thread_ns": 141171.109375,
+              "dense_macs": 2928,
+              "fit_seconds": 9.512064531983924,
+              "parameters": 3816,
+              "proposal_adam_steps": 0,
+              "rounds": 0,
+              "training_passes": 0,
+              "weight_bytes": 30528
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/A/42/resume.pt.gz",
+              "sha256": "4eefced69c25547f9d437e4f7ea10a7c71c478bf0510fb17f0102966b1bdee2d"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.7755575615628914e-17,
+                "autonomous_own": 2.7755575615628914e-17,
+                "teacher_conditioned": 2.7755575615628914e-17
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.000450009699558801,
+                "autonomous_own": 0.000450009699558801,
+                "teacher_conditioned": 0.00045045906235643973
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/A/42/window.json",
+              "sha256": "3fae949fbaeb2ad7ca2f32551a301fe571d46e608f77d1b3556ccd735b086224"
+            },
+            "work": {
+              "adam_steps": 4096,
+              "cpu_single_state_thread_ns": 147796.859375,
+              "dense_macs": 2928,
+              "fit_seconds": 5.829407916025957,
+              "parameters": 3816,
+              "proposal_adam_steps": 0,
+              "rounds": 0,
+              "training_passes": 0,
+              "weight_bytes": 30528
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 21.620561560004717
+      },
+      "B": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "pennies",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+              "sha256": "0432872b24b14372c14a54a8c255744a32c03aad4092ec59ba4ced0e8358c767"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "55666f49ce5a04cf939aa843cbea74d505e443620f96c19c15d6c0d24cfed75e",
+          "stage": "B",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/B/0/resume.pt.gz",
+              "sha256": "31f585f9b955bcdd35127106d1e2035c12657a6648bfd40f80eccd829c454ae5"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 33,
+            "gate": {
+              "final": {
+                "autonomous_learned": 1.5998313784848506e-13,
+                "autonomous_own": 1.5998313784848506e-13,
+                "teacher_conditioned": 1.5998313784848506e-13
+              },
+              "first": 2,
+              "last": 33,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.00010895307231692519,
+                "autonomous_own": 0.00010895307231692519,
+                "teacher_conditioned": 0.00010888457567045928
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/B/0/window.json",
+              "sha256": "edff20c50bdcf9142467fa21ac52ce10266c32887f455407e949981afb169cb0"
+            },
+            "work": {
+              "adam_steps": 8320,
+              "cpu_single_state_thread_ns": 161356.15625,
+              "dense_macs": 2928,
+              "fit_seconds": 15.895409221964655,
+              "parameters": 3816,
+              "proposal_adam_steps": 0,
+              "rounds": 561,
+              "training_passes": 2244,
+              "weight_bytes": 30528
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/B/42/resume.pt.gz",
+              "sha256": "8a979639349aee8a4e34f397989f866e690084fec49781ae8d0e72c2b6509ff3"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 33,
+            "gate": {
+              "final": {
+                "autonomous_learned": 1.4852008511923032e-13,
+                "autonomous_own": 1.4852008511923032e-13,
+                "teacher_conditioned": 1.4852008511923032e-13
+              },
+              "first": 2,
+              "last": 33,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.00011080840845845152,
+                "autonomous_own": 0.00011080840845845152,
+                "teacher_conditioned": 0.00011069804328028843
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/B/42/window.json",
+              "sha256": "77e52cb03e09608e1e9b7f03f92f5242473d74238ffe7e682ee2414988dd3c9c"
+            },
+            "work": {
+              "adam_steps": 8320,
+              "cpu_single_state_thread_ns": 235523.71875,
+              "dense_macs": 2928,
+              "fit_seconds": 12.633622759021819,
+              "parameters": 3816,
+              "proposal_adam_steps": 0,
+              "rounds": 561,
+              "training_passes": 2244,
+              "weight_bytes": 30528
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 17.863250352995237
+      },
+      "C": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "pennies",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+              "sha256": "0432872b24b14372c14a54a8c255744a32c03aad4092ec59ba4ced0e8358c767"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "f03bfcbc10590b9bde03ca097dfb82ab98fac3b5c1d445c84566794343f195fa",
+          "stage": "C",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/C/0/resume.pt.gz",
+              "sha256": "a170545f6998211610240b57b110b11838edbec5c4b6058e6b8390046bc41073"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 4.7315997825925216e-06,
+                "autonomous_own": 4.7315997825925216e-06,
+                "teacher_conditioned": 4.731579597266888e-06
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.00011869931686708801,
+                "autonomous_own": 0.00011869931686708801,
+                "teacher_conditioned": 0.00011870899638080634
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/C/0/window.json",
+              "sha256": "38753ed459222bf919cc3b94da8c1ece328edd09862357c44f8c8366d68e198c"
+            },
+            "work": {
+              "adam_steps": 12416,
+              "cpu_single_state_thread_ns": 150152.0625,
+              "dense_macs": 2928,
+              "fit_seconds": 23.471647738930187,
+              "parameters": 3816,
+              "proposal_adam_steps": 4096,
+              "rounds": 1105,
+              "training_passes": 4420,
+              "weight_bytes": 30528
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/C/42/resume.pt.gz",
+              "sha256": "53d11810d808777ca055ca1e97282ada01757ef94975b2cde1108e7d693eec4d"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 8.364239663938289e-06,
+                "autonomous_own": 8.364239663938289e-06,
+                "teacher_conditioned": 8.364245067699061e-06
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.00037916650464264734,
+                "autonomous_own": 0.00037916650464264734,
+                "teacher_conditioned": 0.0003791658069929593
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/C/42/window.json",
+              "sha256": "464c09f6a04ea1b5e82d2411a76a38aa4700548dfa3fa8da5eea3fd2bb86c408"
+            },
+            "work": {
+              "adam_steps": 12416,
+              "cpu_single_state_thread_ns": 147196.296875,
+              "dense_macs": 2928,
+              "fit_seconds": 18.59810615508468,
+              "parameters": 3816,
+              "proposal_adam_steps": 4096,
+              "rounds": 1105,
+              "training_passes": 4420,
+              "weight_bytes": 30528
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 22.968354431010084
+      },
+      "D": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "pennies",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+              "sha256": "0432872b24b14372c14a54a8c255744a32c03aad4092ec59ba4ced0e8358c767"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "0c5f7b7e3b7111520c2d632b5026d584228e3e2490f82bbc3ffdc60b28f05266",
+          "stage": "D",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/D/0/resume.pt.gz",
+              "sha256": "687862866039270bcabdcece4f61861a99f0a1119f9451545a48b153650c761e"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 4.312871492162529e-07,
+                "autonomous_own": 4.312871492162529e-07,
+                "teacher_conditioned": 4.312866307421004e-07
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 4.327363169409626e-06,
+                "autonomous_own": 4.327363169409626e-06,
+                "teacher_conditioned": 4.3273408871224994e-06
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/D/0/window.json",
+              "sha256": "50022a80151f57fa9d61ab39b967f21f016af0db5dbd34ea2eb7db41496744b3"
+            },
+            "work": {
+              "adam_steps": 16512,
+              "cpu_single_state_thread_ns": 142709.171875,
+              "dense_macs": 2928,
+              "fit_seconds": 28.115989687954425,
+              "parameters": 3816,
+              "proposal_adam_steps": 8192,
+              "rounds": 1649,
+              "training_passes": 6596,
+              "weight_bytes": 30528
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/D/42/resume.pt.gz",
+              "sha256": "c6f5671addc81f7283b3f8f9e05627561c4a16279851372a93f058f3931193f8"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 7.55497325061194e-07,
+                "autonomous_own": 7.55497325061194e-07,
+                "teacher_conditioned": 7.554953938559983e-07
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 7.631202409708049e-06,
+                "autonomous_own": 7.631202409708049e-06,
+                "teacher_conditioned": 7.631193610829756e-06
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/D/42/window.json",
+              "sha256": "94653a37389406f980c4f02b1ab69230e29bb0988055d29a18ded7bc70c32aa9"
+            },
+            "work": {
+              "adam_steps": 16512,
+              "cpu_single_state_thread_ns": 149224.75,
+              "dense_macs": 2928,
+              "fit_seconds": 23.379995347102522,
+              "parameters": 3816,
+              "proposal_adam_steps": 8192,
+              "rounds": 1649,
+              "training_passes": 6596,
+              "weight_bytes": 30528
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 17.609740917003364
+      },
+      "E": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "pennies",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+              "sha256": "0432872b24b14372c14a54a8c255744a32c03aad4092ec59ba4ced0e8358c767"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "24923bad2f8916122a3bc15065040179ccb2933e3e0344515fcaf2dbc7adee12",
+          "stage": "E",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/E/0/resume.pt.gz",
+              "sha256": "9aa319df0a6d188d474043e6a1ba45ed3749e8760a44dd91727ba4edd421d0e8"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 8.307182541855695e-08,
+                "autonomous_own": 8.307182541855695e-08,
+                "teacher_conditioned": 8.289453221066445e-08
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 6.600492552522041e-07,
+                "autonomous_own": 6.600492552522041e-07,
+                "teacher_conditioned": 6.588122538064844e-07
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/E/0/window.json",
+              "sha256": "06123a78c8b755c45af24a26ab0d05318228958e4917a74c06b8e982eb0cd699"
+            },
+            "work": {
+              "adam_steps": 20608,
+              "cpu_single_state_thread_ns": 146199.96875,
+              "dense_macs": 2928,
+              "fit_seconds": 32.746964111953275,
+              "parameters": 3816,
+              "proposal_adam_steps": 8192,
+              "rounds": 2193,
+              "training_passes": 8772,
+              "weight_bytes": 30528
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "pennies/dc363374f3544953/E/42/resume.pt.gz",
+              "sha256": "0bfbb1cf17d07fd8eac82228c5dcaba86b379dbec6aac7a2a3805263ffaba7f9"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 3.192180783595511e-08,
+                "autonomous_own": 3.192180783595511e-08,
+                "teacher_conditioned": 3.197200493243457e-08
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 3.192180783595511e-08,
+                "autonomous_own": 3.192180783595511e-08,
+                "teacher_conditioned": 3.197200493243457e-08
+              }
+            },
+            "window_artifact": {
+              "path": "pennies/dc363374f3544953/E/42/window.json",
+              "sha256": "c3d5cecbffc3c67820f130c663c806c30dffd06414ab5b9f1892987d4b394091"
+            },
+            "work": {
+              "adam_steps": 20608,
+              "cpu_single_state_thread_ns": 140759.09375,
+              "dense_macs": 2928,
+              "fit_seconds": 27.91174734417291,
+              "parameters": 3816,
+              "proposal_adam_steps": 8192,
+              "rounds": 2193,
+              "training_passes": 8772,
+              "weight_bytes": 30528
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 11.321007709004334
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/pennies/game.json",
+            "sha256": "44fdfe48e02b2f31b3b87fd1084875443bf89ef6935d96fd56eff02194e6433f"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/pennies/reference.json",
+            "sha256": "a8be1e2d72f3def3069cee57fb0bc99c6bef6794d0f63495bec092129053afac"
+          }
+        ],
+        "average": 0.0,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "1c528ed659bcd81fedb61cf0b367bc0d2090e59356f3fa3ce4678ced540bccd8",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "parent": "6948e4b6ed1e4032a53d284ddf4dc51d38dae62adfe069b790c3ead1eba172f8",
+        "reason": "certified single-stage simultaneous game has no continuation frontier",
+        "status": "Not applicable",
+        "validated_degenerate": true
+      }
+    },
+    "perturbed": {
+      "A": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "perturbed",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+              "sha256": "9fca49d46c653607af616e8f4a67b8912890f93d65f87ea024840387e8539005"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "6ffae940db6a6b4484c11622ea846b91689a5706a96482b0e000ab08cff831a0",
+          "stage": "A",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/A/0/resume.pt.gz",
+              "sha256": "398efd9614b13c5a5c372c770c7c3e69c63910d6253127206232b3aeddcbac67"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 34,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.517072302521406e-05,
+                "autonomous_own": 2.517072302521406e-05,
+                "teacher_conditioned": 2.517072302521406e-05
+              },
+              "first": 3,
+              "last": 34,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.00023422221659497033,
+                "autonomous_own": 0.00023422221659497033,
+                "teacher_conditioned": 0.00023418212626480361
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/A/0/window.json",
+              "sha256": "3f0b7cf499889cf1a9a50f0f056b7e3b202e9f1ac9c2cbe56e28b00fbe1be8f9"
+            },
+            "work": {
+              "adam_steps": 4352,
+              "cpu_single_state_thread_ns": 157072.15625,
+              "dense_macs": 3024,
+              "fit_seconds": 6.60231794702122,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 61,
+              "training_passes": 0,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/A/42/resume.pt.gz",
+              "sha256": "9dc03e9c96b22e4a51cd0f0d2972c893cd32c3e877600f95395bf6398c9388fe"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 35,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.517072302526957e-05,
+                "autonomous_own": 2.517072302526957e-05,
+                "teacher_conditioned": 2.517072302526957e-05
+              },
+              "first": 4,
+              "last": 35,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.0005358503947907045,
+                "autonomous_own": 0.0005358503947907045,
+                "teacher_conditioned": 0.0005356779019312918
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/A/42/window.json",
+              "sha256": "850dc06a52c496f0c4dfefa9901e9107979ce12d7244b152d77b63dd97528c59"
+            },
+            "work": {
+              "adam_steps": 4480,
+              "cpu_single_state_thread_ns": 244423.3125,
+              "dense_macs": 3024,
+              "fit_seconds": 8.041049261053558,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 61,
+              "training_passes": 0,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 17.035785244996077
+      },
+      "B": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "perturbed",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+              "sha256": "9fca49d46c653607af616e8f4a67b8912890f93d65f87ea024840387e8539005"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "f9f80e2e2b2b8792fb901365d2e6f241772d8121d7d705b2a34061a4ddce5958",
+          "stage": "B",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/B/0/resume.pt.gz",
+              "sha256": "e1e5144dce0cdfaa71a130f85660d539455ff6c3a692459316a6075b85b5dcc6"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 33,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.5822220695498332e-05,
+                "autonomous_own": 2.5822220695498332e-05,
+                "teacher_conditioned": 2.5822220695553844e-05
+              },
+              "first": 2,
+              "last": 33,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.00015322057629510444,
+                "autonomous_own": 0.00015322057629510444,
+                "teacher_conditioned": 0.0001532121892697802
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/B/0/window.json",
+              "sha256": "c3a68e2e75fae10cb7f1cb01141de3815b50d53d3b841101ec6e5066276efce8"
+            },
+            "work": {
+              "adam_steps": 8576,
+              "cpu_single_state_thread_ns": 175967.765625,
+              "dense_macs": 3024,
+              "fit_seconds": 13.30745936105086,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 561,
+              "training_passes": 2244,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/B/42/resume.pt.gz",
+              "sha256": "66624c30595cd166ea4c6b4a6ab49d2936ea44491495592fe5b70d797f4d39bd"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 33,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.582222076019658e-05,
+                "autonomous_own": 2.582222076019658e-05,
+                "teacher_conditioned": 2.5822220760141068e-05
+              },
+              "first": 2,
+              "last": 33,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 9.260483393186414e-05,
+                "autonomous_own": 9.260483393186414e-05,
+                "teacher_conditioned": 9.256732586970795e-05
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/B/42/window.json",
+              "sha256": "043dbd606cb13d31dda2ede74dc0a1c56a23db8368788a288a6fd188f7afff6c"
+            },
+            "work": {
+              "adam_steps": 8704,
+              "cpu_single_state_thread_ns": 167666.265625,
+              "dense_macs": 3024,
+              "fit_seconds": 14.984100518006017,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 561,
+              "training_passes": 2244,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 16.047057552990736
+      },
+      "C": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "perturbed",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+              "sha256": "9fca49d46c653607af616e8f4a67b8912890f93d65f87ea024840387e8539005"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "13c5f74059842883fea5afd76a39c19b0f357661b2327aa5b3eecb26129991dc",
+          "stage": "C",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/C/0/resume.pt.gz",
+              "sha256": "041138cc765168ee510f0b73b422714647fa4cbb4fb5f06144fc171b753a896c"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 3.847506352350205e-05,
+                "autonomous_own": 3.847506352350205e-05,
+                "teacher_conditioned": 3.847506454945915e-05
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.0005457759248707061,
+                "autonomous_own": 0.0005457759248707061,
+                "teacher_conditioned": 0.0005457764603112869
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/C/0/window.json",
+              "sha256": "7506548da689e1828e940de107f2762391c246e82a8002c3cff1df7b3bcb67d4"
+            },
+            "work": {
+              "adam_steps": 12672,
+              "cpu_single_state_thread_ns": 249125.90625,
+              "dense_macs": 3024,
+              "fit_seconds": 20.153598078992218,
+              "parameters": 3918,
+              "proposal_adam_steps": 4096,
+              "rounds": 1105,
+              "training_passes": 4420,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/C/42/resume.pt.gz",
+              "sha256": "951c295b3a4162ecdf1fa21204861b39c19946b167038985e8ec1c0f3b44515c"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 3.3788269778123325e-05,
+                "autonomous_own": 3.3788269778123325e-05,
+                "teacher_conditioned": 3.378826174449401e-05
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.0003872955799352207,
+                "autonomous_own": 0.0003872955799352207,
+                "teacher_conditioned": 0.0003872936684293504
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/C/42/window.json",
+              "sha256": "d251650c107c97bd02d2d3bf6c0a6bdd1ed2f7816d0907cdd94121c47985a7e0"
+            },
+            "work": {
+              "adam_steps": 12800,
+              "cpu_single_state_thread_ns": 144621.078125,
+              "dense_macs": 3024,
+              "fit_seconds": 21.312467188981827,
+              "parameters": 3918,
+              "proposal_adam_steps": 4096,
+              "rounds": 1105,
+              "training_passes": 4420,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 22.026761172004626
+      },
+      "D": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "perturbed",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+              "sha256": "9fca49d46c653607af616e8f4a67b8912890f93d65f87ea024840387e8539005"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "dabfd6777e3369deb7906eb4929a034ca2dcf4c74c9c1d1a4fbb232ba91575cd",
+          "stage": "D",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/D/0/resume.pt.gz",
+              "sha256": "b7c2b1303e45c5b6c029152fa7b7a7ed308b449ea071292137764eaa188d40d5"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.6972687555942843e-05,
+                "autonomous_own": 2.6972687555942843e-05,
+                "teacher_conditioned": 2.6972687489884573e-05
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 3.736792970712721e-05,
+                "autonomous_own": 3.736792970712721e-05,
+                "teacher_conditioned": 3.7367932304271934e-05
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/D/0/window.json",
+              "sha256": "9a3e73c50c50feff9a849ab6d267a2ba155284eaf4cd50f9f4b11679cb30a4c5"
+            },
+            "work": {
+              "adam_steps": 16768,
+              "cpu_single_state_thread_ns": 143447.625,
+              "dense_macs": 3024,
+              "fit_seconds": 24.841345188004198,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 1649,
+              "training_passes": 6596,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/D/42/resume.pt.gz",
+              "sha256": "b93d87d52a1d1c7d7e2729659847b67b48d4dd20ca59819dd5280b8d641fa719"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.6542478248903212e-05,
+                "autonomous_own": 2.6542478248903212e-05,
+                "teacher_conditioned": 2.65424777868839e-05
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 3.308765112430834e-05,
+                "autonomous_own": 3.308765112430834e-05,
+                "teacher_conditioned": 3.308764257176078e-05
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/D/42/window.json",
+              "sha256": "3e51c1952d7a0768fafdf79570ed84f5eea35d28c873503126bf574771319174"
+            },
+            "work": {
+              "adam_steps": 16896,
+              "cpu_single_state_thread_ns": 144910.25,
+              "dense_macs": 3024,
+              "fit_seconds": 25.72478056498221,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 1649,
+              "training_passes": 6596,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 17.33860550400277
+      },
+      "E": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "perturbed",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/perturbed/first-micro.pt.gz",
+              "sha256": "9fca49d46c653607af616e8f4a67b8912890f93d65f87ea024840387e8539005"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "4af433466f9c61be1f947234dbd6d99ce2b07ab1b3cb43f83589ac7d9b08ecdd",
+          "stage": "E",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/E/0/resume.pt.gz",
+              "sha256": "009bae3ec7a4d7e7056b2d1e9f3c0577d34e64d821ababfbd64ad82b7b27ce53"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.5822222222277036e-05,
+                "autonomous_own": 2.5822222222277036e-05,
+                "teacher_conditioned": 2.5822222222277036e-05
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 2.5822260235452976e-05,
+                "autonomous_own": 2.5822260235452976e-05,
+                "teacher_conditioned": 2.5822260244251494e-05
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/E/0/window.json",
+              "sha256": "44f4e718d557590b564ffe9d6e2c005977fe95ab3521b41a70214434e824448d"
+            },
+            "work": {
+              "adam_steps": 20864,
+              "cpu_single_state_thread_ns": 149773.6875,
+              "dense_macs": 3024,
+              "fit_seconds": 30.567977645012434,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 2193,
+              "training_passes": 8772,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "perturbed/90440eb13f9a1220/E/42/resume.pt.gz",
+              "sha256": "9584fa4ba9e8dc5f07a735f92a2b29bb1a2e2581c150d07e14a29dcfa4fbff4a"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 2.582222222230479e-05,
+                "autonomous_own": 2.582222222230479e-05,
+                "teacher_conditioned": 2.582222222230479e-05
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 2.5832192699193346e-05,
+                "autonomous_own": 2.5832192699193346e-05,
+                "teacher_conditioned": 2.5832186805491153e-05
+              }
+            },
+            "window_artifact": {
+              "path": "perturbed/90440eb13f9a1220/E/42/window.json",
+              "sha256": "f006a03d7026d7505791432d349ce2b612835dca514ff1fbb7f6f7dd62863fbc"
+            },
+            "work": {
+              "adam_steps": 20992,
+              "cpu_single_state_thread_ns": 145711.75,
+              "dense_macs": 3024,
+              "fit_seconds": 31.294557506975252,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 2193,
+              "training_passes": 8772,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 14.03558837500168
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/perturbed/game.json",
+            "sha256": "4a7c799f3ff9e88f34dce666e6a89523e47278ebc9f8cf1faed71a12fa713c6a"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/perturbed/reference.json",
+            "sha256": "6930cce5c871e4719d615a2e2fbc50164f45a341cefb171945061171d5590ebf"
+          }
+        ],
+        "average": 2.0539125955565396e-15,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "177ce5c16e1b27fc1167ac4b1203a6eda225ad4a0693e9d17b52a9252ce41a92",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "parent": "e3852069faed8234dd7dffc57a98d12e03d115556b6278e769979633e60fc560",
+        "reason": "certified single-stage simultaneous game has no continuation frontier",
+        "status": "Not applicable",
+        "validated_degenerate": true
+      }
+    },
+    "rps": {
+      "A": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "rps",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+              "sha256": "53310c17a454a097007b0eb8bdd555081b7fc94f55b69472ac394c552f578630"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "90a923ac589a0e0898ec36a1c11007d88a6f7f4744c5f117f070fe3a87b46d0d",
+          "stage": "A",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/A/0/resume.pt.gz",
+              "sha256": "91da3155f4837d3f9fd1acb6abab4a3b6bfc3692892a6ce2331f65cad7145cf3"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 0.0,
+                "autonomous_own": 0.0,
+                "teacher_conditioned": 0.0
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.0005457838586306885,
+                "autonomous_own": 0.0005457838586306885,
+                "teacher_conditioned": 0.0005459141035902837
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/A/0/window.json",
+              "sha256": "ba1877482199156e4f06763f149c313121c731119c3fdd59eab2ffb8b14063f6"
+            },
+            "work": {
+              "adam_steps": 4096,
+              "cpu_single_state_thread_ns": 143702.515625,
+              "dense_macs": 3024,
+              "fit_seconds": 5.701912743985304,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 0,
+              "training_passes": 0,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/A/42/resume.pt.gz",
+              "sha256": "dcc819ec54fbb88fedb67ab879681aaaa6bbca58b783e2a1804e3b0819fda09a"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 0.0,
+                "autonomous_own": 0.0,
+                "teacher_conditioned": 0.0
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 2.779634623772953e-05,
+                "autonomous_own": 2.779634623772953e-05,
+                "teacher_conditioned": 2.781241964613934e-05
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/A/42/window.json",
+              "sha256": "8ac64b5a09157aa2a5636e15789211baf6041ac6760c4a4c0a4baaff39f15b7f"
+            },
+            "work": {
+              "adam_steps": 4096,
+              "cpu_single_state_thread_ns": 148095.28125,
+              "dense_macs": 3024,
+              "fit_seconds": 5.636191244018846,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 0,
+              "training_passes": 0,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 13.011971701998846
+      },
+      "B": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "rps",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+              "sha256": "53310c17a454a097007b0eb8bdd555081b7fc94f55b69472ac394c552f578630"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "e57071e6522a18246cf1e540342578fb3de8d63dd597cf02e04e18c3a6d332e8",
+          "stage": "B",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/B/0/resume.pt.gz",
+              "sha256": "678a6007e0bfff37d0ca69ad1d83979c06d1b88ddd0c32f6be8fd33194010124"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 33,
+            "gate": {
+              "final": {
+                "autonomous_learned": 4.0198400164115355e-13,
+                "autonomous_own": 4.0198400164115355e-13,
+                "teacher_conditioned": 4.0195624606553793e-13
+              },
+              "first": 2,
+              "last": 33,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.00014630650119409894,
+                "autonomous_own": 0.00014630650119409894,
+                "teacher_conditioned": 0.00014625761378897484
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/B/0/window.json",
+              "sha256": "d4c7778f8f56ebdf85d272d18493282a2047d93f23b82cede4f712f92287502b"
+            },
+            "work": {
+              "adam_steps": 8320,
+              "cpu_single_state_thread_ns": 158724.609375,
+              "dense_macs": 3024,
+              "fit_seconds": 11.700823534964002,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 561,
+              "training_passes": 2244,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/B/42/resume.pt.gz",
+              "sha256": "95ea109b08a95ca6ed483659f238c5457754e744e2913d1ce802144dee502193"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 33,
+            "gate": {
+              "final": {
+                "autonomous_learned": 4.748978987834107e-14,
+                "autonomous_own": 4.748978987834107e-14,
+                "teacher_conditioned": 4.748978987834107e-14
+              },
+              "first": 2,
+              "last": 33,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 3.766465976387523e-05,
+                "autonomous_own": 3.766465976387523e-05,
+                "teacher_conditioned": 3.766640343522143e-05
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/B/42/window.json",
+              "sha256": "26b5eaca4a99e9e002be80bc7db063e48cbbb8c4a00afa132e506b765ed91903"
+            },
+            "work": {
+              "adam_steps": 8320,
+              "cpu_single_state_thread_ns": 151892.140625,
+              "dense_macs": 3024,
+              "fit_seconds": 11.484552434048965,
+              "parameters": 3918,
+              "proposal_adam_steps": 0,
+              "rounds": 561,
+              "training_passes": 2244,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 13.893669167999178
+      },
+      "C": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "rps",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+              "sha256": "53310c17a454a097007b0eb8bdd555081b7fc94f55b69472ac394c552f578630"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "a538ed36448c318256050d63cfbd0f9cb9afe8f49929cab75c138a64ef8d1e4c",
+          "stage": "C",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/C/0/resume.pt.gz",
+              "sha256": "a15540e220508af5c827f5c4306c33fc6febfb4f5767fa51ad53cc445a3cbf6f"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 5.185558368120402e-06,
+                "autonomous_own": 5.185558368120402e-06,
+                "teacher_conditioned": 5.1855584782267705e-06
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.0002495471241792113,
+                "autonomous_own": 0.0002495471241792113,
+                "teacher_conditioned": 0.00024955341569607437
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/C/0/window.json",
+              "sha256": "7492bf61bd81673f6b68b23844166cabaaa22cb1375e9ac6127ac7a80370f5d8"
+            },
+            "work": {
+              "adam_steps": 12416,
+              "cpu_single_state_thread_ns": 147266.234375,
+              "dense_macs": 3024,
+              "fit_seconds": 17.617931325003156,
+              "parameters": 3918,
+              "proposal_adam_steps": 4096,
+              "rounds": 1105,
+              "training_passes": 4420,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/C/42/resume.pt.gz",
+              "sha256": "8c21198d3660e02b2cf1c3fca0b1bb3b501fba76c58174416fce664c299233fe"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 1.2741245631581188e-05,
+                "autonomous_own": 1.2741245631581188e-05,
+                "teacher_conditioned": 1.2741228493540202e-05
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 0.0005458170403235263,
+                "autonomous_own": 0.0005458170403235263,
+                "teacher_conditioned": 0.0005458132965368567
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/C/42/window.json",
+              "sha256": "6c13f118fa5c804470bd80a4d10eba9e50e1fe969512fbc83e85629298b9d501"
+            },
+            "work": {
+              "adam_steps": 12416,
+              "cpu_single_state_thread_ns": 143312.421875,
+              "dense_macs": 3024,
+              "fit_seconds": 17.41773377705249,
+              "parameters": 3918,
+              "proposal_adam_steps": 4096,
+              "rounds": 1105,
+              "training_passes": 4420,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 19.616111939001712
+      },
+      "D": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "rps",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+              "sha256": "53310c17a454a097007b0eb8bdd555081b7fc94f55b69472ac394c552f578630"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "5716fb300212e6f02779fb53897db6b4eb60fb890e331550ace12d3e61686f26",
+          "stage": "D",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/D/0/resume.pt.gz",
+              "sha256": "4ae7fecb0a390c7fde360d57145ec009b4b1f6f4088718142f21e411d58b065c"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 4.695758532013983e-07,
+                "autonomous_own": 4.695758532013983e-07,
+                "teacher_conditioned": 4.695759501793795e-07
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 4.7280825996864895e-06,
+                "autonomous_own": 4.7280825996864895e-06,
+                "teacher_conditioned": 4.728087074717946e-06
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/D/0/window.json",
+              "sha256": "1d67b794103e86f489f27fa02f343dbb2c6fc79b52058fe794d7e27acc62811d"
+            },
+            "work": {
+              "adam_steps": 16512,
+              "cpu_single_state_thread_ns": 143819.71875,
+              "dense_macs": 3024,
+              "fit_seconds": 22.007044055964798,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 1649,
+              "training_passes": 6596,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/D/42/resume.pt.gz",
+              "sha256": "a6cfa362e3c839c6a991adfeac05cdcfd5984d013cdbbd70aead0309970d44d0"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 1.1569411985656863e-06,
+                "autonomous_own": 1.1569411985656863e-06,
+                "teacher_conditioned": 1.1569398727928615e-06
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 1.1623971254093313e-05,
+                "autonomous_own": 1.1623971254093313e-05,
+                "teacher_conditioned": 1.1623958516782107e-05
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/D/42/window.json",
+              "sha256": "9315642dfa8251743ef28f675d384db7a05bbe29b2bcb4cea293d2c739229011"
+            },
+            "work": {
+              "adam_steps": 16512,
+              "cpu_single_state_thread_ns": 151455.078125,
+              "dense_macs": 3024,
+              "fit_seconds": 21.98081373902096,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 1649,
+              "training_passes": 6596,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 16.911738747003255
+      },
+      "E": {
+        "backend": "PyTorch FP64 with Numba materialized PDCFR+",
+        "certification_window": 32,
+        "fit_budget": 128,
+        "identity": {
+          "config": {
+            "arm": "equal",
+            "dependencies": {
+              "training/calibrate.py": "d4c50eadc834c58e80aa78c7d26fc641b8a912c15f4c54ee186a1175690b10ca",
+              "training/calibration_neural.py": "15df8a90c05a261d96811fb0506cc7357c4154f85cbe4aacb9d88c519fad99b2",
+              "training/calibration_state.py": "beaa793109df662e102796e252e05b49522d89b2e070276db3d22d14e157cec5",
+              "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+              "training/closed_loop_cfr.py": "afc62b13dca244d662b62531042dda33250d1b9c26ecb091e1677e5ec291093c",
+              "training/closed_loop_graph.py": "89879366ffa47a6e38e7040f0659cde3978832ebcdd41250fe94904a8bd8f850",
+              "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+              "training/logspace.py": "0c6b9969a02279be49db7c81bf6b85878e9c8c70e9efc1584051ed7e31d3d4fa",
+              "training/negamix_nnue.py": "8756dae453e70a851bee6e4322d4446d92f637897d102de0f56c5da4a47d2426",
+              "training/nnue_capacity_ladder.py": "768c7599ddaa0af0f6b3eb70c7b2957246ff38d6fc02cba68d188fc4b44b177b",
+              "training/nnue_loop.py": "996c0de16f8d63b433f2be621c0cfe96b779f1fc9c3a02be0621a297b835e69a",
+              "training/nnue_sog_loss.py": "4e68b72f4430c4c413679224839aa4765483ee24abb07db4a0e81b764ff198b6",
+              "training/nnue_sog_matrix.py": "c4c5507582c82d6e2d50b4241c98fa0ac8e177989436b1cc1c7ce145c889211e",
+              "training/perturbation.py": "232b921551bd5a492fe4093155971a1128cf54d5524f28d208163e89934e066a"
+            },
+            "formulation": "negamix",
+            "game": "rps",
+            "optimizer": "pdcfr+",
+            "teacher": {
+              "path": "results/four-quadrant-convergence/q1/rps/first-micro.pt.gz",
+              "sha256": "53310c17a454a097007b0eb8bdd555081b7fc94f55b69472ac394c552f578630"
+            },
+            "width": [
+              64,
+              16
+            ]
+          },
+          "parent": "f1e46f20e26e07d0059350e28109654eef63232e4aa1ea5bb6a732e168fb5796",
+          "stage": "E",
+          "threshold": 0.001,
+          "window": 32
+        },
+        "reason": "both seeds and all applicable contexts passed",
+        "seeds": {
+          "0": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/E/0/resume.pt.gz",
+              "sha256": "5259c64d72806758f56387ab7729f5d5f2ef96f98351b74fbf1fd5610734e0cc"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 7.771561172376096e-16,
+                "autonomous_own": 7.771561172376096e-16,
+                "teacher_conditioned": 7.771561172376096e-16
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 1.0027349287011766e-07,
+                "autonomous_own": 1.0027349287011766e-07,
+                "teacher_conditioned": 1.0025708499505903e-07
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/E/0/window.json",
+              "sha256": "4437451542c34d054bb0c60fb8c8549be748310ea3e8ac92dc204636dba1cf25"
+            },
+            "work": {
+              "adam_steps": 20608,
+              "cpu_single_state_thread_ns": 142245.984375,
+              "dense_macs": 3024,
+              "fit_seconds": 26.84665157206473,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 2193,
+              "training_passes": 8772,
+              "weight_bytes": 31344
+            }
+          },
+          "42": {
+            "artifact": {
+              "path": "rps/e1ee1e950eb4ff94/E/42/resume.pt.gz",
+              "sha256": "aaad0e1c2edec75a28a90763c089f86f53b9746255bd58c1aef3362a0bae3c42"
+            },
+            "context": [
+              "teacher_conditioned",
+              "autonomous_own",
+              "autonomous_learned"
+            ],
+            "fit": 32,
+            "gate": {
+              "final": {
+                "autonomous_learned": 5.821870763256243e-12,
+                "autonomous_own": 5.821870763256243e-12,
+                "teacher_conditioned": 5.822453630344171e-12
+              },
+              "first": 1,
+              "last": 32,
+              "passed": true,
+              "worst": {
+                "autonomous_learned": 1.434331525496102e-07,
+                "autonomous_own": 1.434331525496102e-07,
+                "teacher_conditioned": 1.4331896830421798e-07
+              }
+            },
+            "window_artifact": {
+              "path": "rps/e1ee1e950eb4ff94/E/42/window.json",
+              "sha256": "5ae206c6748f3eb9b6416a7d8102f5b56770159af63066742383a31ade7b14e8"
+            },
+            "work": {
+              "adam_steps": 20608,
+              "cpu_single_state_thread_ns": 150561.578125,
+              "dense_macs": 3024,
+              "fit_seconds": 26.563792411063332,
+              "parameters": 3918,
+              "proposal_adam_steps": 8192,
+              "rounds": 2193,
+              "training_passes": 8772,
+              "weight_bytes": 31344
+            }
+          }
+        },
+        "status": "Certified",
+        "wall_seconds": 11.70511312400049
+      },
+      "G0": {
+        "artifacts": [
+          {
+            "path": "evidence/rps/game.json",
+            "sha256": "7d94774303c28c8637ee13cfe28fd02618f672984e8d0d219a57836d4257171d"
+          }
+        ],
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "scope": "exhaustive float64 adapter",
+        "status": "Certified"
+      },
+      "G1": {
+        "artifacts": [
+          {
+            "path": "evidence/rps/reference.json",
+            "sha256": "53e3503e834059e6c6ddae7a13c35bf5682a7b6e696ef7c94d050318dd34944d"
+          }
+        ],
+        "average": 0.0,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1e7d408d89081e40e0f3044c8e08deada05e2bc72f5d1152e559544c3a70cff7",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld6.py": "64bc52a31ad15a11c0a00700f8fa4507dfcb8d8d775b0d79fb83a049bd975f14",
+          "training/ld6_benchmark.py": "da7a24c87cf488bd9df426b4bf3565f8a49af7d9e1f2da99ad6a9985960917cd",
+          "training/ld6_public.py": "7f51964e61a48d6fa39234ae9a30e036d8cb14df3c9319db5bc158996c221255",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "parent": "37f0d33bb8111bf6269df11652005f90736b8af9e8d87d263c967e68e548c8bf",
+        "selected": "pdcfr+",
+        "status": "Certified",
+        "threshold": 0.001
+      },
+      "S0": {
+        "parent": "fbf202f985f6b8801b398b4e10b19ed981bb524c5ea75972e076e065f2c6b1b4",
+        "reason": "certified single-stage simultaneous game has no continuation frontier",
+        "status": "Not applicable",
+        "validated_degenerate": true
+      }
+    }
+  },
+  "schema": 1
+}

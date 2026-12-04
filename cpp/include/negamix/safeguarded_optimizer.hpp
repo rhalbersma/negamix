@@ -158,9 +158,18 @@ void realization_from_sequences(const Game& game, const double* p, Workspace& wo
     }
 }
 
+struct PredictionWork {
+    std::array<std::uint64_t, 3> attempts{};
+    std::uint64_t candidate_reach_rows = 0;
+    std::uint64_t candidate_policy_rows = 0;
+    std::uint64_t strategic_rows = 0;
+    std::uint64_t interventions = 0;
+};
+
 template <class Backend>
 void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t rounds,
-                         bool half_first, PredictionBudget& budget, PredictionScratch& scratch) {
+                         bool half_first, PredictionBudget& budget, PredictionScratch& scratch,
+                         PredictionWork* measured = nullptr) {
     const int mode = half_first ? 2 : 1;
     if (rounds < 0 || (budget.mode && budget.mode != mode) ||
         rounds > std::numeric_limits<std::int64_t>::max() - std::max(budget.regret_clock, budget.average_clock))
@@ -177,6 +186,7 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
     const auto half = HalfPredictiveDcfrPlus{2.3, 0., 5};
     const Prediction first = half_first ? Prediction::half : Prediction::full;
     auto apply = [&](int seat, std::int64_t rt, std::int64_t at) {
+        if (measured) measured->strategic_rows += std::count(seats.begin(), seats.end(), seat);
         if (half_first)
             apply_seat(s, work.q.data(), work.weighted.data(), counts, seats, seat, half, rt, at);
         else
@@ -190,10 +200,12 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
         backend.prepare_safeguard(s.current);
         std::copy_n(s.current, scratch.previous.size(), scratch.previous.data());
         apply(0, rt, at);
-        select_prediction(budget, half_first, fade, [&](Prediction rule) {
+        const auto selected = select_prediction(budget, half_first, fade, [&](Prediction rule) {
+            if (measured) ++measured->attempts[static_cast<std::size_t>(rule)];
             if (rule != first) {
                 for (std::size_t i = 0; i < s.rows; ++i) {
                     if (seats[i] != 0) continue;
+                    if (measured) ++measured->candidate_policy_rows;
                     const auto j = i * s.width;
                     predict_row(s.current + j, scratch.previous.data() + j, s.regret + j,
                                 s.innovation + j, static_cast<std::size_t>(counts[i]), discounted,
@@ -201,6 +213,7 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
                 }
             }
             realization_from_sequences(game, s.current, work);
+            if (measured) measured->candidate_reach_rows += game.rows();
             Improvement result;
             for (std::size_t i = 0; i < s.rows; ++i) {
                 if (seats[i] != 0) continue;
@@ -211,6 +224,7 @@ void advance_safeguarded(Backend& backend, const StrategyView& s, std::int64_t r
             }
             return result;
         });
+        if (measured && selected != first) ++measured->interventions;
         backend.evaluate_candidate(s.current);
         apply(1, rt, at);
         budget.regret_clock = rt;

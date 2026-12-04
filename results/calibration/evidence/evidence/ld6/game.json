@@ -1,0 +1,187 @@
+{
+  "descriptors": {
+    "chance_nodes": 16807,
+    "histories": 352945,
+    "information_reveal": "successive private rolls",
+    "infosets": 3240,
+    "max_branch": 6,
+    "max_strategic_actions": 6,
+    "maximum_depth": 18,
+    "maximum_public_depth": 11,
+    "public_states": 95,
+    "sequences": [
+      3139,
+      1290
+    ],
+    "terminal_utilities": [
+      -1.0,
+      1.0
+    ],
+    "topology_bytes": 39659440,
+    "types_by_seat": [
+      216,
+      216
+    ]
+  },
+  "numerical_parity": {
+    "checks": [
+      {
+        "bitwise": {
+          "average": true,
+          "current": true,
+          "innovation": true,
+          "regret": true
+        },
+        "iteration": 1,
+        "max_errors": {
+          "average": 0.0,
+          "current": 0.0,
+          "innovation": 0.0,
+          "regret": 0.0
+        },
+        "q1_seconds": 2.626818282000386,
+        "q1_training_passes": 4,
+        "q2_evaluation_edges": 352944,
+        "q2_seconds": 2.7802061970005525,
+        "q2_training_edges": 705888,
+        "q2_training_passes": 2,
+        "seat_values_bitwise": true,
+        "seat_values_q1": [
+          0.7822145061728395,
+          0.44465342078189307
+        ],
+        "seat_values_q2": [
+          0.7822145061728395,
+          0.44465342078189307
+        ]
+      },
+      {
+        "bitwise": {
+          "average": true,
+          "current": true,
+          "innovation": true,
+          "regret": true
+        },
+        "iteration": 2,
+        "max_errors": {
+          "average": 0.0,
+          "current": 0.0,
+          "innovation": 0.0,
+          "regret": 0.0
+        },
+        "q1_seconds": 2.6390571310002997,
+        "q1_training_passes": 8,
+        "q2_evaluation_edges": 705888,
+        "q2_seconds": 5.61260500500066,
+        "q2_training_edges": 1411776,
+        "q2_training_passes": 4,
+        "seat_values_bitwise": true,
+        "seat_values_q1": [
+          0.547979797979798,
+          0.04575871163759236
+        ],
+        "seat_values_q2": [
+          0.547979797979798,
+          0.04575871163759236
+        ]
+      },
+      {
+        "bitwise": {
+          "average": true,
+          "current": true,
+          "innovation": true,
+          "regret": true
+        },
+        "iteration": 17,
+        "max_errors": {
+          "average": 0.0,
+          "current": 0.0,
+          "innovation": 0.0,
+          "regret": 0.0
+        },
+        "q1_seconds": 2.8066056580000804,
+        "q1_training_passes": 68,
+        "q2_evaluation_edges": 1058832,
+        "q2_seconds": 43.27407904199936,
+        "q2_training_edges": 12000096,
+        "q2_training_passes": 34,
+        "seat_values_bitwise": true,
+        "seat_values_q1": [
+          0.3705417469981612,
+          -0.3586018814232006
+        ],
+        "seat_values_q2": [
+          0.3705417469981612,
+          -0.3586018814232006
+        ]
+      },
+      {
+        "bitwise": {
+          "average": true,
+          "current": true,
+          "innovation": true,
+          "regret": true
+        },
+        "iteration": 64,
+        "max_errors": {
+          "average": 0.0,
+          "current": 0.0,
+          "innovation": 0.0,
+          "regret": 0.0
+        },
+        "q1_seconds": 3.307425269997111,
+        "q1_training_passes": 256,
+        "q2_evaluation_edges": 1411776,
+        "q2_seconds": 154.94727240800148,
+        "q2_training_edges": 45176832,
+        "q2_training_passes": 128,
+        "seat_values_bitwise": true,
+        "seat_values_q1": [
+          0.3669288153767609,
+          -0.3666396835538559
+        ],
+        "seat_values_q2": [
+          0.3669288153767609,
+          -0.3666396835538559
+        ]
+      },
+      {
+        "bitwise": {
+          "average": true,
+          "current": true,
+          "innovation": true,
+          "regret": true
+        },
+        "iteration": 132,
+        "max_errors": {
+          "average": 0.0,
+          "current": 0.0,
+          "innovation": 0.0,
+          "regret": 0.0
+        },
+        "q1_seconds": 3.9869753239927377,
+        "q1_training_passes": 528,
+        "q2_evaluation_edges": 1764720,
+        "q2_seconds": 312.3522286540019,
+        "q2_training_edges": 93177216,
+        "q2_training_passes": 264,
+        "seat_values_bitwise": true,
+        "seat_values_q1": [
+          0.3666679292561405,
+          -0.3666659457185695
+        ],
+        "seat_values_q2": [
+          0.3666679292561405,
+          -0.3666659457185695
+        ]
+      }
+    ],
+    "game": "ld6",
+    "max_iterations": 132,
+    "optimizer": "pdcfr+"
+  },
+  "provenance": [
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc",
+    "f09a5cd8851968272f5a7271f7f1d73f42418831"
+  ]
+}

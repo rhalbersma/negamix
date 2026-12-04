@@ -2,6 +2,7 @@
 """Frozen Mia Phase A value ablations and independent deployment measurements."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from time import perf_counter
@@ -111,10 +112,31 @@ def train(encoder, target, reference, seed, args):
     scalar_target = target.value[:, 0] @ chance
     rng = torch.Generator().manual_seed(seed)
     adam = torch.optim.Adam(model.parameters(), lr=.002)
-    checkpoints = {0, 128, 512, 1024, 2048, 8192, args.steps}
+    recipe = dict(seed=seed, teacher=args.teacher, objective=args.objective, width=args.width,
+                  value_weight=args.value_weight, policy_coefficient=args.policy_coefficient,
+                  policy_reduction=args.policy_reduction)
+    start_step, schedule_steps = 0, args.steps
+    if args.resume_checkpoints:
+        saved = args.resume_checkpoints[seed]
+        if any(saved.get(key) != value for key, value in recipe.items()):
+            raise ValueError(f'incompatible Phase A checkpoint for seed {seed}')
+        if saved.get('teacher_sha256', args.teacher_sha256) != args.teacher_sha256:
+            raise ValueError('frozen teacher bytes differ from checkpoint')
+        start_step = saved['step']
+        schedule_steps = saved.get('schedule_steps', start_step)
+        if not 0 < schedule_steps <= start_step < args.steps:
+            raise ValueError('resume endpoint must exceed the checkpoint step')
+        model.load_state_dict(saved['model'])
+        adam.load_state_dict(saved['adam'])
+        rng.set_state(saved['rng'])
+    checkpoints = {start_step, 128, 512, 1024, 2048, 8192, args.steps}
+    if start_step:
+        checkpoints.add((start_step + args.steps) // 2)
+    if args.evaluate_every:
+        checkpoints.update(range(start_step, args.steps + 1, args.evaluate_every))
     elapsed = 0.
     started = perf_counter()
-    for step in range(args.steps+1):
+    for step in range(start_step, args.steps+1):
         if step in checkpoints:
             elapsed += perf_counter()-started
             row = dict(seed=seed, adam_steps=step, objective=args.objective, width=args.width,
@@ -139,7 +161,7 @@ def train(encoder, target, reference, seed, args):
         ids = torch.cat((sample(encoder.roller_indices), sample(encoder.receiver_indices)))
         out = encoder.forward(model, ids, target.belief[ids])
         loss, terms = loss_for(encoder, model, ids, target, out=out)
-        adam.param_groups[0]['lr'] = .002/(1+3*step/args.steps)
+        adam.param_groups[0]['lr'] = .002/(1+3*step/schedule_steps)
         adam.zero_grad()
         if args.policy_reduction == 'public_sum':
             terms['policy'] = terms['policy']*target.pw[ids].sum()/len(ids)
@@ -167,9 +189,8 @@ def train(encoder, target, reference, seed, args):
         if args.explicit or args.objective == 'pv':
             suffix += f'-p{args.policy_coefficient:g}-{args.policy_reduction}'
         torch.save(dict(model=model.state_dict(), adam=adam.state_dict(), seed=seed, step=args.steps,
-                        rng=rng.get_state(), teacher=args.teacher, objective=args.objective, width=args.width,
-                        value_weight=args.value_weight, policy_coefficient=args.policy_coefficient,
-                        policy_reduction=args.policy_reduction),
+                        rng=rng.get_state(), schedule_steps=schedule_steps,
+                        teacher_sha256=args.teacher_sha256, **{k: v for k, v in recipe.items() if k != 'seed'}),
                    args.save/f'{args.teacher}-{suffix}-{args.width}-{seed}-{args.steps}.pt')
 
 
@@ -183,9 +204,26 @@ def main():
     parser.add_argument('--explicit', action='store_true')
     parser.add_argument('--width', type=int, default=64)
     parser.add_argument('--steps', type=int, default=2048)
+    parser.add_argument('--evaluate-every', type=int, default=0,
+                        help='additional independently evaluated Adam-step interval')
     parser.add_argument('--save', type=Path)
     parser.add_argument('--checkpoints', nargs='+', type=Path)
+    parser.add_argument('--resume-checkpoints', nargs=2, type=Path,
+                        help='paired Adam/RNG checkpoints; --steps sets the absolute endpoint')
     args = parser.parse_args()
+    args.teacher_sha256 = None
+    if args.profile:
+        with args.profile.open('rb') as stream:
+            args.teacher_sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if args.resume_checkpoints:
+        if args.checkpoints or not args.save or not args.profile:
+            parser.error('resume requires --profile and --save and excludes --checkpoints')
+        saved = [torch.load(path, weights_only=True) for path in args.resume_checkpoints]
+        args.resume_checkpoints = {state['seed']: state for state in saved}
+        if set(args.resume_checkpoints) != {0, 42}:
+            parser.error('resume requires one checkpoint per seed (0, 42)')
+    if args.evaluate_every < 0:
+        parser.error('evaluation interval must be nonnegative')
     if args.steps < 1 or args.width < 1:
         parser.error('steps and width must be positive')
     if not np.isfinite(args.policy_coefficient) or args.policy_coefficient <= 0.:

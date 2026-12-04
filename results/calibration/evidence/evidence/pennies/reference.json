@@ -1,0 +1,255 @@
+{
+  "average": 0.0,
+  "equilibrium": {
+    "lower": 0.0,
+    "profile": [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "upper": 0.0,
+    "value": 0.0
+  },
+  "schedules": {
+    "b-pdcfr+": {
+      "average_br": [
+        0.0,
+        0.0
+      ],
+      "average_exploit": 0.0,
+      "base_scratch_bytes": 280,
+      "base_strategic_bytes": 128,
+      "budget": [
+        0.0,
+        4000,
+        4000,
+        [
+          4000,
+          0,
+          0
+        ],
+        1
+      ],
+      "candidate_realization_row_visits": 8000,
+      "current_br": [
+        0.0,
+        0.0
+      ],
+      "current_exploit": 0.0,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 80,
+      "game": "pennies",
+      "history_visits": 84000,
+      "optimize_seconds": 0.0011531209984241286,
+      "representation_bytes": 184,
+      "rounds": 4000,
+      "schedule": "b-pdcfr+",
+      "scoring_seconds": 5.561400030273944e-05,
+      "setup_seconds": 2.9574001018772833e-05,
+      "state_sha256": [
+        "5e5c794534608bdcc5f3c19fd8d94ad66ab3aedaeb79694b00adab9d1df8e25f",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "71392f55fb1721f0b86cf820da81f891823ffd5446eaf40ffc7cd35c9b96ed61",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 323
+    },
+    "bh-pdcfr+": {
+      "average_br": [
+        0.0,
+        0.0
+      ],
+      "average_exploit": 0.0,
+      "base_scratch_bytes": 280,
+      "base_strategic_bytes": 128,
+      "budget": [
+        0.0,
+        4000,
+        4000,
+        [
+          0,
+          4000,
+          0
+        ],
+        2
+      ],
+      "candidate_realization_row_visits": 8000,
+      "current_br": [
+        0.0,
+        0.0
+      ],
+      "current_exploit": 0.0,
+      "extra_persistent_bytes": 56,
+      "extra_scratch_bytes": 80,
+      "game": "pennies",
+      "history_visits": 84000,
+      "optimize_seconds": 0.0011468269985925872,
+      "representation_bytes": 184,
+      "rounds": 4000,
+      "schedule": "bh-pdcfr+",
+      "scoring_seconds": 5.1638000513776205e-05,
+      "setup_seconds": 2.4446999304927886e-05,
+      "state_sha256": [
+        "5e5c794534608bdcc5f3c19fd8d94ad66ab3aedaeb79694b00adab9d1df8e25f",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "71392f55fb1721f0b86cf820da81f891823ffd5446eaf40ffc7cd35c9b96ed61",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 323
+    },
+    "cfr+": {
+      "average_br": [
+        0.0,
+        0.0
+      ],
+      "average_exploit": 0.0,
+      "base_scratch_bytes": 280,
+      "base_strategic_bytes": 128,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.0,
+        0.0
+      ],
+      "current_exploit": 0.0,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "pennies",
+      "history_visits": 112000,
+      "optimize_seconds": 0.0007288310007425025,
+      "representation_bytes": 184,
+      "rounds": 4000,
+      "schedule": "cfr+",
+      "scoring_seconds": 6.303600093815476e-05,
+      "setup_seconds": 0.00027678800142894033,
+      "state_sha256": [
+        "5e5c794534608bdcc5f3c19fd8d94ad66ab3aedaeb79694b00adab9d1df8e25f",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "b11f00f999cf8f8152a3510b5f083d1269e38e84e071bf937e2b3a3fe384dfe2",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 323
+    },
+    "dcfr+": {
+      "average_br": [
+        0.0,
+        0.0
+      ],
+      "average_exploit": 0.0,
+      "base_scratch_bytes": 280,
+      "base_strategic_bytes": 128,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.0,
+        0.0
+      ],
+      "current_exploit": 0.0,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "pennies",
+      "history_visits": 112000,
+      "optimize_seconds": 0.0009499009993305663,
+      "representation_bytes": 184,
+      "rounds": 4000,
+      "schedule": "dcfr+",
+      "scoring_seconds": 5.681700167770032e-05,
+      "setup_seconds": 3.0435998269240372e-05,
+      "state_sha256": [
+        "5e5c794534608bdcc5f3c19fd8d94ad66ab3aedaeb79694b00adab9d1df8e25f",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "f126f11dad03475ee7831a999b7289b36a9f3d63ea37d0f0ad32f2d9f74e2d33",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 323
+    },
+    "h-pdcfr+": {
+      "average_br": [
+        0.0,
+        0.0
+      ],
+      "average_exploit": 0.0,
+      "base_scratch_bytes": 280,
+      "base_strategic_bytes": 128,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.0,
+        0.0
+      ],
+      "current_exploit": 0.0,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "pennies",
+      "history_visits": 112000,
+      "optimize_seconds": 0.0010324460017727688,
+      "representation_bytes": 184,
+      "rounds": 4000,
+      "schedule": "h-pdcfr+",
+      "scoring_seconds": 9.382099597132765e-05,
+      "setup_seconds": 2.68299991148524e-05,
+      "state_sha256": [
+        "5e5c794534608bdcc5f3c19fd8d94ad66ab3aedaeb79694b00adab9d1df8e25f",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "71392f55fb1721f0b86cf820da81f891823ffd5446eaf40ffc7cd35c9b96ed61",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 323
+    },
+    "pdcfr+": {
+      "average_br": [
+        0.0,
+        0.0
+      ],
+      "average_exploit": 0.0,
+      "base_scratch_bytes": 280,
+      "base_strategic_bytes": 128,
+      "budget": null,
+      "candidate_realization_row_visits": 0,
+      "current_br": [
+        0.0,
+        0.0
+      ],
+      "current_exploit": 0.0,
+      "extra_persistent_bytes": 0,
+      "extra_scratch_bytes": 0,
+      "game": "pennies",
+      "history_visits": 112000,
+      "optimize_seconds": 0.0010570860031293705,
+      "representation_bytes": 184,
+      "rounds": 4000,
+      "schedule": "pdcfr+",
+      "scoring_seconds": 6.060299892851617e-05,
+      "setup_seconds": 2.5519000701024197e-05,
+      "state_sha256": [
+        "5e5c794534608bdcc5f3c19fd8d94ad66ab3aedaeb79694b00adab9d1df8e25f",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "71392f55fb1721f0b86cf820da81f891823ffd5446eaf40ffc7cd35c9b96ed61",
+        "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      ],
+      "topology": "materialized",
+      "topology_bytes": 323
+    }
+  },
+  "selected": "pdcfr+",
+  "sources": [
+    "f09a5cd8851968272f5a7271f7f1d73f42418831",
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc"
+  ],
+  "teacher": {
+    "path": "results/four-quadrant-convergence/q1/pennies/first-micro.pt.gz",
+    "sha256": "0432872b24b14372c14a54a8c255744a32c03aad4092ec59ba4ced0e8358c767"
+  },
+  "teacher_exploitability": 0.0,
+  "units_per_milli": 0.001
+}

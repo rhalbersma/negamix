@@ -1,0 +1,67 @@
+{
+  "descriptors": {
+    "chance_nodes": 1,
+    "histories": 55,
+    "information_reveal": "private deal",
+    "infosets": 12,
+    "max_branch": 6,
+    "max_strategic_actions": 2,
+    "maximum_depth": 4,
+    "maximum_public_depth": 2,
+    "public_states": 4,
+    "sequences": [
+      13,
+      13
+    ],
+    "terminal_utilities": [
+      -2.0,
+      2.0
+    ],
+    "topology_bytes": 6640,
+    "types_by_seat": [
+      3,
+      3
+    ]
+  },
+  "numerical_parity": {
+    "checks": [
+      {
+        "bitwise": {
+          "average": true,
+          "current": true,
+          "innovation": true,
+          "regret": true
+        },
+        "iteration": 1,
+        "max_errors": {
+          "average": 0.0,
+          "current": 0.0,
+          "innovation": 0.0,
+          "regret": 0.0
+        },
+        "q1_seconds": 2.1872998331673443e-05,
+        "q1_training_passes": 4,
+        "q2_evaluation_edges": 54,
+        "q2_seconds": 0.0003928619989892468,
+        "q2_training_edges": 108,
+        "q2_training_passes": 2,
+        "seat_values_bitwise": true,
+        "seat_values_q1": [
+          0.5,
+          0.41666666666666663
+        ],
+        "seat_values_q2": [
+          0.5,
+          0.41666666666666663
+        ]
+      }
+    ],
+    "game": "kuhn",
+    "max_iterations": 1,
+    "optimizer": "pdcfr+"
+  },
+  "provenance": [
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc",
+    "f09a5cd8851968272f5a7271f7f1d73f42418831"
+  ]
+}

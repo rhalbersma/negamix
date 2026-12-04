@@ -1,0 +1,67 @@
+{
+  "descriptors": {
+    "chance_nodes": 46,
+    "histories": 1936,
+    "information_reveal": "private deal and public board",
+    "infosets": 288,
+    "max_branch": 9,
+    "max_strategic_actions": 3,
+    "maximum_depth": 10,
+    "maximum_public_depth": 7,
+    "public_states": 96,
+    "sequences": [
+      337,
+      337
+    ],
+    "terminal_utilities": [
+      -6.5,
+      6.5
+    ],
+    "topology_bytes": 274816,
+    "types_by_seat": [
+      3,
+      3
+    ]
+  },
+  "numerical_parity": {
+    "checks": [
+      {
+        "bitwise": {
+          "average": true,
+          "current": true,
+          "innovation": true,
+          "regret": true
+        },
+        "iteration": 1,
+        "max_errors": {
+          "average": 0.0,
+          "current": 0.0,
+          "innovation": 0.0,
+          "regret": 0.0
+        },
+        "q1_seconds": 7.728599302936345e-05,
+        "q1_training_passes": 4,
+        "q2_evaluation_edges": 1935,
+        "q2_seconds": 0.011837655009003356,
+        "q2_training_edges": 3870,
+        "q2_training_passes": 2,
+        "seat_values_bitwise": true,
+        "seat_values_q1": [
+          1.04375,
+          1.3298611111111112
+        ],
+        "seat_values_q2": [
+          1.04375,
+          1.3298611111111112
+        ]
+      }
+    ],
+    "game": "lp3",
+    "max_iterations": 1,
+    "optimizer": "pdcfr+"
+  },
+  "provenance": [
+    "f94731b1b58f8408cfb19f98d62aa703f5d5debc",
+    "f09a5cd8851968272f5a7271f7f1d73f42418831"
+  ]
+}

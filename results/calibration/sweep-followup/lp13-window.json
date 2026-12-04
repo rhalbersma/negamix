@@ -1,0 +1,48 @@
+{
+  "0": {
+    "adam_steps": 73728,
+    "contexts": {
+      "autonomous_own": {
+        "endpoint": 5.546260122501014,
+        "maximum": 5.773583576091413,
+        "median": 5.658412054549796
+      }
+    },
+    "endpoint": 5.546260122501014,
+    "first_fit": 481,
+    "fit_seconds": 1403.5604230222962,
+    "last_fit": 512,
+    "observations": 32,
+    "passed": false,
+    "rounds": 0,
+    "seconds": 1688.0892001989996,
+    "training_passes": 0,
+    "training_seconds": 0.0,
+    "window_max": 5.773583576091413,
+    "window_median": 5.658412054549796,
+    "worst_context": "autonomous_own"
+  },
+  "42": {
+    "adam_steps": 73728,
+    "contexts": {
+      "autonomous_own": {
+        "endpoint": 3.9127368360357786,
+        "maximum": 4.017757194937948,
+        "median": 3.9704508846985873
+      }
+    },
+    "endpoint": 3.9127368360357786,
+    "first_fit": 481,
+    "fit_seconds": 1366.9567637531145,
+    "last_fit": 512,
+    "observations": 32,
+    "passed": false,
+    "rounds": 0,
+    "seconds": 1636.2030197770073,
+    "training_passes": 0,
+    "training_seconds": 0.0,
+    "window_max": 4.017757194937948,
+    "window_median": 3.9704508846985873,
+    "worst_context": "autonomous_own"
+  }
+}

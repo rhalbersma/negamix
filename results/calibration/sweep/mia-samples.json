@@ -1,0 +1,48 @@
+{
+  "certification_window": false,
+  "reason": "three scheduled evaluations per seed",
+  "seeds": {
+    "0": {
+      "adam_steps": 16384,
+      "batch_fit_seconds": 120.29039165501308,
+      "contexts": {
+        "own": {
+          "endpoint": 4.803053107059668,
+          "maximum": 8.451633131865643,
+          "median": 5.829971983010634
+        },
+        "teacher": {
+          "endpoint": 3.88849274981487,
+          "maximum": 7.1720042683131595,
+          "median": 5.075914860897729
+        }
+      },
+      "endpoint": 4.803053107059668,
+      "observations": 3,
+      "window_max": 8.451633131865643,
+      "window_median": 5.829971983010634,
+      "worst_context": "own"
+    },
+    "42": {
+      "adam_steps": 16384,
+      "batch_fit_seconds": 127.83205694999197,
+      "contexts": {
+        "own": {
+          "endpoint": 5.438332073061075,
+          "maximum": 7.915938434143205,
+          "median": 7.360326119053962
+        },
+        "teacher": {
+          "endpoint": 3.8175791448882004,
+          "maximum": 7.7617103688182585,
+          "median": 4.99547465853381
+        }
+      },
+      "endpoint": 5.438332073061075,
+      "observations": 3,
+      "window_max": 7.915938434143205,
+      "window_median": 7.7617103688182585,
+      "worst_context": "own"
+    }
+  }
+}

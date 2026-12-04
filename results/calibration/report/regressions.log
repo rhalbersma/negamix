@@ -1,0 +1,26 @@
+test_artifact_mutation (test_calibration_state.GateTests.test_artifact_mutation) ... ok
+test_both_seeds (test_calibration_state.GateTests.test_both_seeds) ... ok
+test_pareto_keeps_tradeoffs (test_calibration_state.GateTests.test_pareto_keeps_tradeoffs) ... ok
+test_rejects_clock_gaps_and_nonfinite (test_calibration_state.GateTests.test_rejects_clock_gaps_and_nonfinite) ... ok
+test_strict_worst_not_final (test_calibration_state.GateTests.test_strict_worst_not_final) ... ok
+test_lp13_exact_physical_deal_counts (test_leduc_ranks.LeducRanks.test_lp13_exact_physical_deal_counts) ... ok
+test_lp13_private_deal_path_roundtrip (test_leduc_ranks.LeducRanks.test_lp13_private_deal_path_roundtrip) ... ok
+test_lp3_alias_and_archived_float64_fingerprints (test_leduc_ranks.LeducRanks.test_lp3_alias_and_archived_float64_fingerprints) ... ok
+test_bitwise_targets_all_games (test_procedural_benchmark.ProceduralTargets.test_bitwise_targets_all_games) ... ok
+test_topology_parity_of_the_three_headed_loop (test_procedural_benchmark.ProceduralTargets.test_topology_parity_of_the_three_headed_loop) ... ok
+test_existing_objective_value_and_gradient_equivalence (test_nnue_sog_loss.ObjectiveTest.test_existing_objective_value_and_gradient_equivalence) ... ok
+test_huber_residual_and_reach_chain_rule (test_nnue_sog_loss.ObjectiveTest.test_huber_residual_and_reach_chain_rule) ... ok
+test_policy_public_sum_forward_kl (test_nnue_sog_loss.ObjectiveTest.test_policy_public_sum_forward_kl) ... ok
+test_discard_transition_uses_fresh_dice (test_mia.MiaTests.test_discard_transition_uses_fresh_dice) ... ok
+test_guarded_equilibrium_controls (test_mia.MiaTests.test_guarded_equilibrium_controls) ... ok
+test_independent_rational_certificate (test_mia.MiaTests.test_independent_rational_certificate) ... ok
+test_mia_only_has_closed_form (test_mia.MiaTests.test_mia_only_has_closed_form) ... ok
+test_rules_and_counts (test_mia.MiaTests.test_rules_and_counts) ... ok
+test_exact_input_still_supervises_learned_belief (test_mia_nnue.MiaNNUETest.test_exact_input_still_supervises_learned_belief) ... ok
+test_reach_and_value_conservation_for_each_entry (test_mia_nnue.MiaNNUETest.test_reach_and_value_conservation_for_each_entry) ... ok
+test_round_trip_and_exact_masks (test_mia_nnue.MiaNNUETest.test_round_trip_and_exact_masks) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 34.843s
+
+OK

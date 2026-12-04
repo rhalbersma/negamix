@@ -1,0 +1,16 @@
+/dev/shm/negamix-bpv/training/nnue_loop.py:568: RuntimeWarning: invalid value encountered in subtract
+  err = np.where(both, np.abs(lr - tr), 0.)
+/dev/shm/negamix-bpv/training/nnue_loop.py:572: RuntimeWarning: invalid value encountered in subtract
+  hist = np.where(compat, np.abs((lr[:, 0, :, None] - tr[:, 0, :, None]) + (lr[:, 1, None, :] - tr[:, 1, None, :])),
+ld6 C 0 1 58.68468 milli
+ld6 C 0 2 84.94845 milli
+ld6 C 0 4 45.02873 milli
+ld6 C 0 8 30.1253 milli
+ld6 C 0 16 35.78346 milli
+ld6 C 0 32 43.58669 milli
+ld6 C 42 1 131.64798 milli
+ld6 C 42 2 106.08857 milli
+ld6 C 42 4 47.34092 milli
+ld6 C 42 8 32.72869 milli
+ld6 C 42 16 34.6394 milli
+ld6 C 42 32 25.94394 milli

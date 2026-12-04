@@ -1,0 +1,182 @@
+{
+  "status": "Certified",
+  "recipe": "E-avg",
+  "seeds": {
+    "0": {
+      "passed": true,
+      "fits": 32,
+      "endpoint": {
+        "teacher_conditioned": 0.043016453444372216,
+        "autonomous_own": 0.042895018843497335,
+        "autonomous_learned": 0.036697605759639096
+      },
+      "maximum": {
+        "teacher_conditioned": 0.05370845526722623,
+        "autonomous_own": 0.05436508683653862,
+        "autonomous_learned": 0.04727029448139963
+      },
+      "median": {
+        "teacher_conditioned": 0.0473058778821811,
+        "autonomous_own": 0.047253389427695525,
+        "autonomous_learned": 0.04123900689201321
+      },
+      "worst_context": {
+        "endpoint": 0.043016453444372216,
+        "maximum": 0.05436508683653862,
+        "median": 0.04766047612227153
+      },
+      "teacher": {
+        "teacher_conditioned": 4.3016453444372216e-05,
+        "autonomous_own": 4.2895018843497335e-05,
+        "autonomous_learned": 3.6697605759639096e-05,
+        "exact_current": 9.523098976060851e-11,
+        "exact_average": 2.958151727183722e-07,
+        "teacher_average": 2.9006355171778964e-05,
+        "teacher_untrembled": 2.958151727183722e-07
+      },
+      "accepted": 32,
+      "proposal_admitted": 32,
+      "total_elapsed_s": 353.67906290103565,
+      "playing_steps": 58368,
+      "proposal_steps": 8192,
+      "teacher_rounds": 2431,
+      "checkpoint": {
+        "blob": "cacf28e012191c51465e28b1b23ca17f03bb4092",
+        "sha256": "1d36bd1b7ca3bc2cc530fb7e66c519610314bad848ce8fa731c1f0cec4cc45f4",
+        "bytes": 10179918,
+        "fit": 32
+      },
+      "playing_steps_in_phase": 4096,
+      "proposal_steps_in_phase": 0,
+      "teacher_rounds_in_phase": 544,
+      "parent_checkpoint": {
+        "blob": "a8f864bc911ec18d4ef3e6d5d8e4d957917e9af7",
+        "sha256": "0cb15cd4f9c9bca61271963b326f8f7174e1f92d01582cbe74e46ed1a9e6f759",
+        "bytes": 10188796,
+        "fit": 32
+      },
+      "admission": {
+        "proposal_nc_before": {
+          "first": 7.792993858557473e-08,
+          "last": 9.449599436273104e-11,
+          "maximum": 7.792993858557473e-08,
+          "median": 1.2371184632264942e-10
+        },
+        "proposal_nc_after": {
+          "first": 8.087513625465448e-08,
+          "last": 4.142178627875026e-09,
+          "maximum": 8.087513625465448e-08,
+          "median": 5.426343527292765e-09
+        },
+        "raw_proposal_nc": {
+          "first": 2.6211756048721835e-05,
+          "last": 1.4971244850697785e-05,
+          "maximum": 2.6211756048721835e-05,
+          "median": 1.9397646291968718e-05
+        },
+        "proposal_tv_mean": {
+          "first": 1.5906275241291222e-05,
+          "last": 1.5690867855499725e-05,
+          "maximum": 1.5906275241291222e-05,
+          "median": 1.581047728919317e-05
+        },
+        "proposal_tv_max": {
+          "first": 0.00024185873396618705,
+          "last": 0.00024259439164676155,
+          "maximum": 0.00024259439164676155,
+          "median": 0.00024223624221514763
+        }
+      }
+    },
+    "42": {
+      "passed": true,
+      "fits": 32,
+      "endpoint": {
+        "teacher_conditioned": 0.03776418805420678,
+        "autonomous_own": 0.03789215313970695,
+        "autonomous_learned": 0.03640253749737088
+      },
+      "maximum": {
+        "teacher_conditioned": 0.052861811850768436,
+        "autonomous_own": 0.05378932844185558,
+        "autonomous_learned": 0.051584450026676
+      },
+      "median": {
+        "teacher_conditioned": 0.04375823384764055,
+        "autonomous_own": 0.04402147623587538,
+        "autonomous_learned": 0.04237097061884909
+      },
+      "worst_context": {
+        "endpoint": 0.03789215313970695,
+        "maximum": 0.05378932844185558,
+        "median": 0.04402147623587538
+      },
+      "teacher": {
+        "teacher_conditioned": 3.776418805420678e-05,
+        "autonomous_own": 3.789215313970695e-05,
+        "autonomous_learned": 3.640253749737088e-05,
+        "exact_current": 1.4872814091404507e-10,
+        "exact_average": 6.100124191055212e-07,
+        "teacher_average": 2.338613214164509e-05,
+        "teacher_untrembled": 6.100124191055212e-07
+      },
+      "accepted": 32,
+      "proposal_admitted": 32,
+      "total_elapsed_s": 353.89600506497663,
+      "playing_steps": 49152,
+      "proposal_steps": 8192,
+      "teacher_rounds": 2907,
+      "checkpoint": {
+        "blob": "2ff1cc902cecdf53e53695977eaa2f920310d1f8",
+        "sha256": "0687254ace98722ab6f14f26765b8f7073cc55e6001eecbb76c670a9796b50ab",
+        "bytes": 10271153,
+        "fit": 32
+      },
+      "playing_steps_in_phase": 4096,
+      "proposal_steps_in_phase": 0,
+      "teacher_rounds_in_phase": 544,
+      "parent_checkpoint": {
+        "blob": "b0bc20afebb76566f295e1b2e5b6656e6838ded5",
+        "sha256": "8c0606aec57709e478a9be6cb35db0687d241db36bf698563f7e4270ef0a4b11",
+        "bytes": 10275854,
+        "fit": 32
+      },
+      "admission": {
+        "proposal_nc_before": {
+          "first": 8.790862843222058e-09,
+          "last": 1.5097620376103293e-10,
+          "maximum": 8.790862843222058e-09,
+          "median": 2.0313224713408573e-10
+        },
+        "proposal_nc_after": {
+          "first": 1.45649300675732e-08,
+          "last": 5.364137356522747e-09,
+          "maximum": 1.45649300675732e-08,
+          "median": 7.229737628011712e-09
+        },
+        "raw_proposal_nc": {
+          "first": 3.597178273714863e-05,
+          "last": 2.03188977275226e-05,
+          "maximum": 3.597178273714863e-05,
+          "median": 2.7057651274683958e-05
+        },
+        "proposal_tv_mean": {
+          "first": 1.5082980614992872e-05,
+          "last": 1.4773175536152094e-05,
+          "maximum": 1.5082980614992872e-05,
+          "median": 1.490778213962873e-05
+        },
+        "proposal_tv_max": {
+          "first": 0.00024282526813935047,
+          "last": 0.00024302253199027867,
+          "maximum": 0.00024302253199027867,
+          "median": 0.00024289805787515233
+        }
+      }
+    }
+  },
+  "window": 32,
+  "threshold_milli": 1,
+  "units": "milli-native",
+  "scope": "tiny-admission"
+}
