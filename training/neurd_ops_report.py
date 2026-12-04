@@ -57,6 +57,29 @@ def table(name, unit='games', deploys=('current', 'average', 'polyak', 'imit')):
     return '\n'.join(out)
 
 
+def budget_table(name, budgets=(10_000, 100_000, 1_000_000), deploys=('current', 'average', 'polyak', 'imit')):
+    """Worse-seed exploitability (m) at the first checkpoint with games >= budget (pilot budgets read off one run)."""
+    rows = load(name)
+    groups = {}
+    for r in rows:
+        j = r['job']
+        groups.setdefault((j['game'], j['rep'], j['op']), []).append(r)
+    head = ['game', 'rep', 'arm'] + [f'{w} @{b:g}' for w in deploys for b in budgets]
+    out = ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)]
+    for (g, rep, op), rs in sorted(groups.items()):
+        line = [g, rep, ARM[op]]
+        for w in deploys:
+            for b in budgets:
+                v = []
+                for r in rs:
+                    x = np.array(r['trace']['games']); y = np.array(r['trace'].get(w, [np.nan] * len(x)), float)
+                    k = np.searchsorted(x, b)
+                    v.append(y[min(k, len(y) - 1)])
+                line.append(fmt(1e3 * max(v)))
+        out.append('| ' + ' | '.join(line) + ' |')
+    return '\n'.join(out)
+
+
 def warm_table(name, unit):
     rows = load(name)
     out = ['| game | rep | arm | seed | start (m) | peak cur (m) | peak at iter | final cur (m) | tail32 max cur (m) '
@@ -121,6 +144,8 @@ if __name__ == '__main__':
         print(table(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'games'))
     elif kind == 'warm':
         print(warm_table(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'games'))
+    elif kind == 'budget':
+        print(budget_table(sys.argv[2]))
     elif kind == 'adam':
         print(adam_table())
     elif kind == 'plot':
