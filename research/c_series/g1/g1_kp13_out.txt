@@ -1,0 +1,52 @@
+
+KP13: fixed frontiers, 300 rounds; every round checks (B), (A1), (Q), (P); ε = 0.05
+   balanced   rho=eq   exact : final NC faced 3.21e-01 played 3.21e-01 <= B 3.21e-01 (ledger 2.7e-12, Gamma +3.2e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   balanced   rho=eq   noise : final NC faced 3.33e-01 played 3.33e-01 <= B 3.87e-01 (ledger 1.1e-03, Gamma +3.3e-01, deficit 5.3e-02); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 168
+   balanced   rho=eq   bias+ : final NC faced 3.32e-01 played 3.32e-01 <= B 4.65e-01 (ledger 2.9e-12, Gamma +4.7e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   balanced   rho=eq   bias- : final NC faced 3.39e-01 played 3.39e-01 <= B 3.39e-01 (ledger 3.9e-10, Gamma +2.0e-01, deficit 1.4e-01); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 299
+   balanced   rho=pert exact : final NC faced 3.52e-01 played 3.52e-01 <= B 3.52e-01 (ledger 2.8e-12, Gamma +3.5e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   balanced   rho=pert noise : final NC faced 3.52e-01 played 3.52e-01 <= B 4.07e-01 (ledger 1.2e-03, Gamma +3.5e-01, deficit 5.5e-02); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 169
+   balanced   rho=pert bias+ : final NC faced 3.52e-01 played 3.52e-01 <= B 4.89e-01 (ledger 2.9e-12, Gamma +4.9e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   balanced   rho=pert bias- : final NC faced 3.52e-01 played 3.52e-01 <= B 3.52e-01 (ledger 2.5e-10, Gamma +2.1e-01, deficit 1.4e-01); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 299
+   balanced   rho=cfrd exact : final NC faced 2.13e-09 played 2.21e-09 <= B 2.74e-09 (ledger 2.3e-09, Gamma +4.6e-10, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   balanced   rho=cfrd noise : final NC faced 1.60e-03 played 1.33e-03 <= B 4.04e-02 (ledger 3.1e-03, Gamma +8.6e-04, deficit 3.6e-02); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 52
+   balanced   rho=cfrd bias+ : final NC faced 2.74e-02 played 2.74e-02 <= B 7.17e-02 (ledger 5.1e-03, Gamma +6.7e-02, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   balanced   rho=cfrd bias- : final NC faced 4.86e-02 played 4.86e-02 <= B 6.53e-02 (ledger 9.1e-05, Gamma -4.2e-02, deficit 1.1e-01); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 299
+   unbalanced rho=eq   exact : final NC faced 3.65e-01 played 3.65e-01 <= B 3.65e-01 (ledger 1.4e-14, Gamma +3.6e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   unbalanced rho=eq   noise : final NC faced 4.03e-01 played 4.03e-01 <= B 4.59e-01 (ledger 1.9e-03, Gamma +4.0e-01, deficit 6.1e-02); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 144
+   unbalanced rho=eq   bias+ : final NC faced 3.39e-01 played 3.39e-01 <= B 4.77e-01 (ledger 1.1e-14, Gamma +4.8e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   unbalanced rho=eq   bias- : final NC faced 4.48e-01 played 4.48e-01 <= B 4.68e-01 (ledger 2.7e-08, Gamma +2.9e-01, deficit 1.7e-01); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 300
+   unbalanced rho=pert exact : final NC faced 5.17e-01 played 5.17e-01 <= B 5.17e-01 (ledger 1.4e-14, Gamma +5.2e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   unbalanced rho=pert noise : final NC faced 5.11e-01 played 5.12e-01 <= B 5.76e-01 (ledger 1.8e-03, Gamma +5.0e-01, deficit 7.1e-02); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 182
+   unbalanced rho=pert bias+ : final NC faced 5.05e-01 played 5.05e-01 <= B 6.55e-01 (ledger 1.8e-14, Gamma +6.5e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   unbalanced rho=pert bias- : final NC faced 4.81e-01 played 4.81e-01 <= B 5.27e-01 (ledger 4.1e-06, Gamma +3.0e-01, deficit 2.2e-01); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 300
+   unbalanced rho=cfrd exact : final NC faced 4.86e-03 played 4.95e-03 <= B 1.58e-02 (ledger 1.4e-02, Gamma +2.2e-03, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   unbalanced rho=cfrd noise : final NC faced 6.36e-03 played 6.18e-03 <= B 7.53e-02 (ledger 1.6e-02, Gamma -3.4e-04, deficit 6.0e-02); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 4
+   unbalanced rho=cfrd bias+ : final NC faced 3.16e-02 played 2.95e-02 <= B 1.45e-01 (ledger 1.8e-02, Gamma +1.3e-01, deficit 0.0e+00); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 0
+   unbalanced rho=cfrd bias- : final NC faced 5.24e-02 played 4.77e-02 <= B 7.81e-02 (ledger 1.1e-02, Gamma -1.4e-01, deficit 2.1e-01); violations over 300 rounds: B 0, A1 0, Q 0, P 0, P-apriori 0 | counterexample (no deficit term) 300
+
+KP13: frontier change at round 100 of 300; (i) continuation replacement (perturbed -> equilibrium), (↑ perturbed -> equilibrium, ↓ equilibrium -> perturbed), (ii) deepening (trunk grows). Every round after tau checks Theorem G2
+   replace↑ continue                    exact: final NC 4.50e-01 vs bound 4.50e-01; violations over rounds 101..300: 0
+   replace↑ continue                    noise: final NC 4.09e-01 vs bound 4.65e-01; violations over rounds 101..300: 0
+   replace↑ reset λ=0                   exact: final NC 3.65e-01 vs bound 3.65e-01; violations over rounds 101..300: 0
+   replace↑ reset λ=0                   noise: final NC 4.01e-01 vs bound 4.56e-01; violations over rounds 101..300: 0
+   replace↑ reset λ=1                   exact: final NC 3.67e-01 vs bound 3.67e-01; violations over rounds 101..300: 0
+   replace↑ reset λ=1                   noise: final NC 4.03e-01 vs bound 4.58e-01; violations over rounds 101..300: 0
+   replace↑ final-rho (counterexample)  exact: final NC 4.50e-01 vs bound 4.50e-01; counterexample count over rounds 101..300: 0
+   replace↑ final-rho (counterexample)  noise: final NC 4.09e-01 vs bound 4.65e-01; counterexample count over rounds 101..300: 0
+   replace↓ continue                    exact: final NC 5.17e-01 vs bound 5.17e-01; violations over rounds 101..300: 0
+   replace↓ continue                    noise: final NC 5.10e-01 vs bound 5.75e-01; violations over rounds 101..300: 0
+   replace↓ reset λ=0                   exact: final NC 5.17e-01 vs bound 5.17e-01; violations over rounds 101..300: 0
+   replace↓ reset λ=0                   noise: final NC 5.11e-01 vs bound 5.74e-01; violations over rounds 101..300: 0
+   replace↓ reset λ=1                   exact: final NC 5.15e-01 vs bound 5.15e-01; violations over rounds 101..300: 0
+   replace↓ reset λ=1                   noise: final NC 5.08e-01 vs bound 5.72e-01; violations over rounds 101..300: 0
+   replace↓ final-rho (counterexample)  exact: final NC 5.17e-01 vs bound 5.17e-01; counterexample count over rounds 101..300: 200
+   replace↓ final-rho (counterexample)  noise: final NC 5.10e-01 vs bound 5.75e-01; counterexample count over rounds 101..300: 0
+   deepen  continue                    exact: final NC 3.52e-01 vs bound 3.52e-01; violations over rounds 101..300: 0
+   deepen  continue                    noise: final NC 3.52e-01 vs bound 4.08e-01; violations over rounds 101..300: 0
+   deepen  reset λ=0                   exact: final NC 3.52e-01 vs bound 3.52e-01; violations over rounds 101..300: 0
+   deepen  reset λ=0                   noise: final NC 3.51e-01 vs bound 4.08e-01; violations over rounds 101..300: 0
+   deepen  reset λ=1                   exact: final NC 3.54e-01 vs bound 3.54e-01; violations over rounds 101..300: 0
+   deepen  reset λ=1                   noise: final NC 3.53e-01 vs bound 4.10e-01; violations over rounds 101..300: 0
+   deepen  final-rho (counterexample)  exact: final NC 3.52e-01 vs bound 3.52e-01; counterexample count over rounds 101..300: 0
+   deepen  final-rho (counterexample)  noise: final NC 3.52e-01 vs bound 4.08e-01; counterexample count over rounds 101..300: 0

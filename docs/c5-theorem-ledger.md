@@ -393,3 +393,15 @@ U9 in §14 is superseded by V1/V4; U3, U4 and U5 are amended by V4, V5 and V6.
 * **S11 adaptive prediction: deferred.** Specification in `s11-adaptive-prediction.md`. It separates prediction
   accuracy from alternation stabilization; preserves results V7–V8 and F118–F122; lists obligations O1–O7.
 * **Project priority.** Experiments A–E on LP3 and LP13. Mathematical work supports that milestone only.
+
+## 17. Depth-limited certificate and transport under exact #88 (G1, #124 stage 1)
+
+Details: `g1-depth-limited-certificate.md`. Executable: `g1/g1_depth_limited.py`.
+
+| # | Result | Label | Notes |
+|---|---|---|---|
+| G1 | W·NC(x̄^f, ȳ) ≤ Σ_I [max L]⁺ + Σ w_tΓ_t + Σ w_tD_t for any per-round public cuts, leaves and played admission; Γ = the seat updates' root values (contains the alternation term exactly), D = the domination deficit | T, E | 0 violations in 48 fixed-frontier runs, every round; supersedes O1.2 |
+| G1-Q | ledger ≤ w_T Σ_I max_a Q_T(I,a), with rows entering, leaving and re-entering | T, E | Lemma A1 across gaps |
+| G1-P | played average: + Σ K\|x̄ − x̄^f\|; a priori ≤ 2(w_T/W)ΣK for a fixed continuation without admission | T, E | the O(Uw_T/W) shift of Thm 6.1 belongs to the played average only |
+| G2 | frontier changes: continuing clock, no transport term; reset with fictitious weight λW_τ, concatenated ledger; ledger-free transport by convexity with NC measured in the current game | T, E | 0 violations in 36 runs; supersedes O2.1 |
+| G2d | final-continuation deployment needs v^t ≥ B(ρ_final) | C | counterexample: KP13 200/200, LP3 8/100 rounds |
