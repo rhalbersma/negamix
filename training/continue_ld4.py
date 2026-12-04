@@ -4,7 +4,21 @@ import json, os, sys
 from pathlib import Path
 from calibration_state import component, identifier, load, verified, write
 from calibrate_ld4 import phase
-from publish_priority import api, upload
+import base64, hashlib, subprocess
+
+def api(path,payload=None,method=None):
+    cmd=['gh','api',f'repos/rhalbersma/negamix/{path}']
+    if method:
+        cmd+=['--method',method]
+    if payload is not None:
+        cmd+=['--input','-']
+    return json.loads(subprocess.check_output(cmd,input=json.dumps(payload).encode() if payload is not None else None))
+
+def upload(data):
+    sha=hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
+    result=api('git/blobs',dict(content=base64.b64encode(data).decode(),encoding='base64'))
+    assert result['sha']==sha
+    return sha
 
 ROOT=Path(os.environ['LD_LATE'])
 PREFIX='results/calibration/ld4'

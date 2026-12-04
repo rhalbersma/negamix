@@ -1,0 +1,40 @@
+{
+  "adam_steps": 62080,
+  "checkpoint": {
+    "path": "B-dual/0/resume.pt.gz",
+    "sha256": "d0b199dde17cafe51e4f180389251b8b6346b9dadb58bfbefef11c465f28c326"
+  },
+  "endpoint": {
+    "autonomous_learned": 0.623090787693445,
+    "autonomous_own": 0.5973713233577045,
+    "teacher_conditioned": 0.5945741848435715
+  },
+  "fit": 32,
+  "gate": {
+    "final": {
+      "autonomous_learned": 0.000623090787693445,
+      "autonomous_own": 0.0005973713233577045,
+      "teacher_conditioned": 0.0005945741848435715
+    },
+    "first": 1,
+    "last": 32,
+    "passed": true,
+    "worst": {
+      "autonomous_learned": 0.0007922295243098613,
+      "autonomous_own": 0.000806152923625951,
+      "teacher_conditioned": 0.000787486477580368
+    }
+  },
+  "rounds": 2176,
+  "seconds": 52.3524205229769,
+  "window_max": {
+    "autonomous_learned": 0.7922295243098614,
+    "autonomous_own": 0.806152923625951,
+    "teacher_conditioned": 0.787486477580368
+  },
+  "window_median": {
+    "autonomous_learned": 0.7004596214987211,
+    "autonomous_own": 0.6749936694330615,
+    "teacher_conditioned": 0.6725198415811744
+  }
+}

@@ -283,59 +283,180 @@
     }
   },
   "B": {
-    "status": "Failed gate",
+    "baseline": {
+      "identity": {
+        "config": {
+          "arm": "equal",
+          "formulation": "negamix",
+          "game": "ld4",
+          "optimizer": "pdcfr+",
+          "recipe": "ld6-transfer-v1",
+          "width": [
+            256,
+            64
+          ]
+        },
+        "prior": "e1b9cb9d06ba70e17d8a6c9f82c4958043ea5007e303f4700c214b51509c46e3",
+        "stage": "B",
+        "teacher": {
+          "path": "pdcfr+/final.npz",
+          "sha256": "1336a3058e235ae3d8574461a563c745f001fa109f5f2041c638349af6d70cbc"
+        },
+        "threshold": 0.001,
+        "window": 32
+      },
+      "paired": {
+        "passed": false,
+        "seeds": {
+          "0": {
+            "final": {
+              "autonomous_learned": 0.0007922147049984687,
+              "autonomous_own": 0.010217493419879872,
+              "teacher_conditioned": 0.0007829376831102151
+            },
+            "first": 65,
+            "last": 96,
+            "passed": false,
+            "worst": {
+              "autonomous_learned": 0.0015026877788826935,
+              "autonomous_own": 0.010233575589134722,
+              "teacher_conditioned": 0.0014584503118702588
+            }
+          },
+          "42": {
+            "final": {
+              "autonomous_learned": 0.0009060159949661646,
+              "autonomous_own": 0.0009020264607500633,
+              "teacher_conditioned": 0.00090673252618537
+            },
+            "first": 65,
+            "last": 96,
+            "passed": false,
+            "worst": {
+              "autonomous_learned": 0.0012531103198179794,
+              "autonomous_own": 0.001279085913216075,
+              "teacher_conditioned": 0.0012834530906551019
+            }
+          }
+        }
+      },
+      "seconds": 179.30918785199174,
+      "seeds": {
+        "0": {
+          "checkpoint": {
+            "path": "B/0/resume.pt.gz",
+            "sha256": "33366f3137cda0816244b72fc0e5b2c2ba6079ec2de32a5df2a30ac6f3157df5"
+          },
+          "endpoint": {
+            "autonomous_learned": 0.7922147049984687,
+            "autonomous_own": 10.217493419879872,
+            "teacher_conditioned": 0.7829376831102152
+          },
+          "fits": 96,
+          "playing_adam_steps": 57984,
+          "playing_examples": 3145728,
+          "proposal_adam_steps": 0,
+          "proposal_examples": 0,
+          "strategic_updates": 1632,
+          "teacher_average_milli": 8.284251756807137e-09,
+          "teacher_rounds": 1632,
+          "weighted_forward_rows": 6291456,
+          "window_max": {
+            "autonomous_learned": 1.5026877788826936,
+            "autonomous_own": 10.233575589134722,
+            "teacher_conditioned": 1.4584503118702588
+          },
+          "window_median": {
+            "autonomous_learned": 1.1796738251002563,
+            "autonomous_own": 8.928439021388638,
+            "teacher_conditioned": 1.143981682249967
+          }
+        },
+        "42": {
+          "checkpoint": {
+            "path": "B/42/resume.pt.gz",
+            "sha256": "dc11c3a37d74e2c994065025beed1f0c8402f2caa14cc2a846cc02fd0a250ea9"
+          },
+          "endpoint": {
+            "autonomous_learned": 0.9060159949661646,
+            "autonomous_own": 0.9020264607500633,
+            "teacher_conditioned": 0.9067325261853699
+          },
+          "fits": 96,
+          "playing_adam_steps": 50688,
+          "playing_examples": 3145728,
+          "proposal_adam_steps": 0,
+          "proposal_examples": 0,
+          "strategic_updates": 1632,
+          "teacher_average_milli": 9.732731981459963e-09,
+          "teacher_rounds": 1632,
+          "weighted_forward_rows": 6291456,
+          "window_max": {
+            "autonomous_learned": 1.2531103198179794,
+            "autonomous_own": 1.279085913216075,
+            "teacher_conditioned": 1.2834530906551018
+          },
+          "window_median": {
+            "autonomous_learned": 1.154820176056297,
+            "autonomous_own": 1.1444551473271496,
+            "teacher_conditioned": 1.1574906675461734
+          }
+        }
+      },
+      "status": "Failed gate"
+    },
     "identity": {
       "config": {
+        "arm": "equal",
+        "formulation": "negamix",
         "game": "ld4",
+        "optimizer": "pdcfr+",
+        "recipe": "ld6-transfer-v1",
         "width": [
           256,
           64
-        ],
-        "formulation": "negamix",
-        "arm": "equal",
-        "optimizer": "pdcfr+",
-        "recipe": "ld6-transfer-v1"
+        ]
       },
+      "prior": "e1b9cb9d06ba70e17d8a6c9f82c4958043ea5007e303f4700c214b51509c46e3",
       "stage": "B",
-      "threshold": 0.001,
-      "window": 32,
       "teacher": {
         "path": "pdcfr+/final.npz",
         "sha256": "1336a3058e235ae3d8574461a563c745f001fa109f5f2041c638349af6d70cbc"
       },
-      "prior": "e1b9cb9d06ba70e17d8a6c9f82c4958043ea5007e303f4700c214b51509c46e3"
+      "threshold": 0.001,
+      "window": 32
     },
     "paired": {
-      "passed": false,
+      "passed": true,
       "seeds": {
         "0": {
-          "passed": false,
-          "first": 65,
-          "last": 96,
-          "worst": {
-            "teacher_conditioned": 0.0014584503118702588,
-            "autonomous_own": 0.010233575589134722,
-            "autonomous_learned": 0.0015026877788826935
-          },
           "final": {
-            "teacher_conditioned": 0.0007829376831102151,
-            "autonomous_own": 0.010217493419879872,
-            "autonomous_learned": 0.0007922147049984687
+            "autonomous_learned": 0.000623090787693445,
+            "autonomous_own": 0.0005973713233577045,
+            "teacher_conditioned": 0.0005945741848435715
+          },
+          "first": 1,
+          "last": 32,
+          "passed": true,
+          "worst": {
+            "autonomous_learned": 0.0007922295243098613,
+            "autonomous_own": 0.000806152923625951,
+            "teacher_conditioned": 0.000787486477580368
           }
         },
         "42": {
-          "passed": false,
-          "first": 65,
-          "last": 96,
-          "worst": {
-            "teacher_conditioned": 0.0012834530906551019,
-            "autonomous_own": 0.001279085913216075,
-            "autonomous_learned": 0.0012531103198179794
-          },
           "final": {
-            "teacher_conditioned": 0.00090673252618537,
-            "autonomous_own": 0.0009020264607500633,
-            "autonomous_learned": 0.0009060159949661646
+            "autonomous_learned": 0.00057093899843862,
+            "autonomous_own": 0.0005700935472662087,
+            "teacher_conditioned": 0.000570037597182018
+          },
+          "first": 1,
+          "last": 32,
+          "passed": true,
+          "worst": {
+            "autonomous_learned": 0.0009116235329796156,
+            "autonomous_own": 0.0009036347452607563,
+            "teacher_conditioned": 0.000908105637337786
           }
         }
       }
@@ -343,73 +464,112 @@
     "seconds": 179.30918785199174,
     "seeds": {
       "0": {
+        "adam_steps": 62080,
         "checkpoint": {
-          "path": "B/0/resume.pt.gz",
-          "sha256": "33366f3137cda0816244b72fc0e5b2c2ba6079ec2de32a5df2a30ac6f3157df5"
+          "path": "B-dual/0/resume.pt.gz",
+          "sha256": "d0b199dde17cafe51e4f180389251b8b6346b9dadb58bfbefef11c465f28c326"
         },
-        "fits": 96,
         "endpoint": {
-          "teacher_conditioned": 0.7829376831102152,
-          "autonomous_own": 10.217493419879872,
-          "autonomous_learned": 0.7922147049984687
+          "autonomous_learned": 0.623090787693445,
+          "autonomous_own": 0.5973713233577045,
+          "teacher_conditioned": 0.5945741848435715
         },
+        "fit": 32,
+        "fits": 96,
+        "gate": {
+          "final": {
+            "autonomous_learned": 0.000623090787693445,
+            "autonomous_own": 0.0005973713233577045,
+            "teacher_conditioned": 0.0005945741848435715
+          },
+          "first": 1,
+          "last": 32,
+          "passed": true,
+          "worst": {
+            "autonomous_learned": 0.0007922295243098613,
+            "autonomous_own": 0.000806152923625951,
+            "teacher_conditioned": 0.000787486477580368
+          }
+        },
+        "playing_adam_steps": 62080,
+        "playing_examples": 3145728,
+        "proposal_adam_steps": 0,
+        "proposal_examples": 0,
+        "rounds": 2176,
+        "seconds": 52.3524205229769,
+        "strategic_updates": 1632,
+        "teacher_average_milli": 8.284251756807137e-09,
+        "teacher_rounds": 2176,
+        "weighted_forward_rows": 6291456,
         "window_max": {
-          "teacher_conditioned": 1.4584503118702588,
-          "autonomous_own": 10.233575589134722,
-          "autonomous_learned": 1.5026877788826936
+          "autonomous_learned": 0.7922295243098614,
+          "autonomous_own": 0.806152923625951,
+          "teacher_conditioned": 0.787486477580368
         },
         "window_median": {
-          "teacher_conditioned": 1.143981682249967,
-          "autonomous_own": 8.928439021388638,
-          "autonomous_learned": 1.1796738251002563
-        },
-        "playing_adam_steps": 57984,
-        "proposal_adam_steps": 0,
-        "teacher_rounds": 1632,
-        "strategic_updates": 1632,
-        "playing_examples": 3145728,
-        "proposal_examples": 0,
-        "weighted_forward_rows": 6291456,
-        "teacher_average_milli": 8.284251756807137e-09,
-        "fit_seconds_lifetime": 705.6422735830711,
-        "elapsed_s_lifetime": 819.240496258979
+          "autonomous_learned": 0.7004596214987211,
+          "autonomous_own": 0.6749936694330615,
+          "teacher_conditioned": 0.6725198415811744
+        }
       },
       "42": {
+        "adam_steps": 54784,
         "checkpoint": {
-          "path": "B/42/resume.pt.gz",
-          "sha256": "dc11c3a37d74e2c994065025beed1f0c8402f2caa14cc2a846cc02fd0a250ea9"
+          "path": "B-same/42/resume.pt.gz",
+          "sha256": "49bbecb6da7fc3fefa7e67e09fc999e0316ef0dc72f051b1467a698804e67cfb"
         },
-        "fits": 96,
         "endpoint": {
-          "teacher_conditioned": 0.9067325261853699,
-          "autonomous_own": 0.9020264607500633,
-          "autonomous_learned": 0.9060159949661646
+          "autonomous_learned": 0.57093899843862,
+          "autonomous_own": 0.5700935472662088,
+          "teacher_conditioned": 0.5700375971820181
         },
+        "fit": 32,
+        "fits": 96,
+        "gate": {
+          "final": {
+            "autonomous_learned": 0.00057093899843862,
+            "autonomous_own": 0.0005700935472662087,
+            "teacher_conditioned": 0.000570037597182018
+          },
+          "first": 1,
+          "last": 32,
+          "passed": true,
+          "worst": {
+            "autonomous_learned": 0.0009116235329796156,
+            "autonomous_own": 0.0009036347452607563,
+            "teacher_conditioned": 0.000908105637337786
+          }
+        },
+        "playing_adam_steps": 54784,
+        "playing_examples": 3145728,
+        "proposal_adam_steps": 0,
+        "proposal_examples": 0,
+        "rounds": 2176,
+        "seconds": 53.8895980809757,
+        "strategic_updates": 1632,
+        "teacher_average_milli": 9.732731981459963e-09,
+        "teacher_rounds": 2176,
+        "weighted_forward_rows": 6291456,
         "window_max": {
-          "teacher_conditioned": 1.2834530906551018,
-          "autonomous_own": 1.279085913216075,
-          "autonomous_learned": 1.2531103198179794
+          "autonomous_learned": 0.9116235329796156,
+          "autonomous_own": 0.9036347452607563,
+          "teacher_conditioned": 0.908105637337786
         },
         "window_median": {
-          "teacher_conditioned": 1.1574906675461734,
-          "autonomous_own": 1.1444551473271496,
-          "autonomous_learned": 1.154820176056297
-        },
-        "playing_adam_steps": 50688,
-        "proposal_adam_steps": 0,
-        "teacher_rounds": 1632,
-        "strategic_updates": 1632,
-        "playing_examples": 3145728,
-        "proposal_examples": 0,
-        "weighted_forward_rows": 6291456,
-        "teacher_average_milli": 9.732731981459963e-09,
-        "fit_seconds_lifetime": 642.6065548267507,
-        "elapsed_s_lifetime": 736.4558993020037
+          "autonomous_learned": 0.6928589941422262,
+          "autonomous_own": 0.6914196303298357,
+          "teacher_conditioned": 0.6919331485336078
+        }
       }
-    }
+    },
+    "selected_recipes": {
+      "0": "dual",
+      "42": "same"
+    },
+    "status": "Certified"
   },
   "C": {
-    "status": "Blocked"
+    "status": "Ready"
   },
   "D": {
     "status": "Blocked"
