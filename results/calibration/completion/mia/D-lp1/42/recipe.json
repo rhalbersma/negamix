@@ -1,0 +1,12 @@
+{
+ "recipe": "mia-completion-v1-lp1",
+ "burn_in": 0,
+ "phase": "D",
+ "rounds": 17,
+ "steps": 128,
+ "lr_scale": 0.25,
+ "role_batch": 384,
+ "parent": "results/calibration/completion/mia/C-diag/C-lp1/42/certified.pt.gz",
+ "parent_sha256": "b63bb46d55c5e2d26b6548cb8f7c56c802219b590ba9fad2b61f17f0395c8aef",
+ "learned_policy": 1.0
+}

@@ -1,0 +1,13 @@
+{
+ "recipe": "mia-completion-v1-lp1-ramp32",
+ "burn_in": 0,
+ "phase": "C",
+ "rounds": 17,
+ "steps": 128,
+ "lr_scale": 0.25,
+ "role_batch": 384,
+ "parent": "results/calibration/completion/mia/C-diag/B-ramp-0.pt.gz",
+ "parent_sha256": "c90a419f804cf3f06e5e3bdfcd5acc14cfdafa738a96c20edb377d1f5e2a02f3",
+ "learned_policy": 1.0,
+ "lp_ramp": 32
+}
