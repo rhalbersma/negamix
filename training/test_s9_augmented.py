@@ -221,5 +221,45 @@ class VectorTests(unittest.TestCase):
             rows.append(len(game.counts))
         self.assertEqual(rows[0], rows[1])
 
+class C5TrajectoryTests(unittest.TestCase):
+    """Findings 2 and 3 against C5's recorded trajectories (results/s9/s9b/c5-trajectory, read as data only)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from s9b_c5_trajectory import manifest
+        cls.entries = {(e['game'], e['searcher'], e['witnesses']): e for e in manifest()['instances']}
+
+    def test_key_map_is_a_bijection(self):
+        import numpy as np_
+        from s9b_c5_trajectory import DATA, Case
+        for key in (('KP3', 1, '{bp}'), ('KP3', 0, 'complete'), ('KP13', 0, 'complete'), ('KP13', 1, 'complete')):
+            e = self.entries[key]
+            case = Case(e)
+            z = np_.load(DATA / e['runs'][0]['file'])
+            c5, row_of, cols, unmapped = case.key_map(z['keys'], z['offsets'])   # asserts the bijection
+            self.assertEqual(sorted(row_of[row_of >= 0].tolist()), list(range(len(case.game.counts))))
+            width = np_.diff(z['offsets'])
+            self.assertTrue(all(width[j] == 1 for j in range(len(c5)) if row_of[j] < 0))
+            for i, perm in cols.items():
+                self.assertEqual(sorted(perm.tolist()), list(range(case.game.counts[i])))
+
+    def test_first_divergence_rows(self):
+        from s9b_c5_trajectory import compare
+        r = compare(self.entries[('KP3', 1, '{bp}')], 'cfr+', T_metrics=False, T=200)
+        self.assertIsNone(r['first_divergence']['iterate'])              # identical iterates through t = 200
+        d = r['first_divergence']['average']
+        self.assertEqual((d['t'], d['field'], d['key'], d['ours'], d['c5']), (1, 'avg_inc', [1, 1, 'c'], 1., 0.))
+        self.assertEqual(r['acc_events_mismatch'], 0)                      # C5's per-history counts reproduced
+        r = compare(self.entries[('KP3', 1, '{bp}')], 'pdcfr+', T_metrics=False, T=20)
+        d = r['first_divergence_by_field']['R']                            # C5 freezes unvisited infosets
+        self.assertEqual((d['t'], d['key'], d['acc_events']), (8, [1, 2, 'b'], 0))
+        self.assertEqual(d['c5'], d['c5_previous'])
+        self.assertGreater(r['zero_event_rows_frozen'], 0)
+        self.assertEqual(r['zero_event_rows_updated'], 0)
+        r = compare(self.entries[('KP13', 0, 'complete')], 'cfr+', T_metrics=False, T=2)
+        d = r['first_divergence']['iterate']                               # exact tie broken by round-off at t = 1
+        self.assertEqual((d['t'], d['field'], d['key']), (1, 'pol', ['F', 0, [3, 'c']]))
+
+
 if __name__ == '__main__':
     unittest.main()

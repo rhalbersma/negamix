@@ -10,7 +10,8 @@ Files:
 * `training/s9b_parity.py`: writes `results/s9/s9b/parity.json` (both blueprint equilibrium vertices);
 * `training/s9b_vectors.py`: writes `results/s9/s9b/vectors.json` (the C5 comparison at printed precision under both
   vertices, the vector-independent invariants, and the classification; §9);
-* `training/s9b_averaging.py`: writes `results/s9/s9b/averaging.json` (finding 2 diagnostic);
+* `training/s9b_averaging.py`: writes `results/s9/s9b/averaging.json` (the earlier finding-2 search, superseded by §11);
+* `training/s9b_c5_trajectory.py`: writes `results/s9/s9b/c5_trajectory_compare.json` (§11, C5's trajectories as data);
 * `training/test_s9_augmented.py`: invariant, parity and vector tests.
 
 Run: `cd training && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 nice -n 19 python s9b_parity.py`
@@ -441,7 +442,73 @@ as R − V_R*. E is the PDCFR+ deployed average.
   * Every RPS* and Kuhn s=0 {bp} cell has a converged current iterate (≤ 6e-16): the single-witness game with an
     s=0 searcher has a pure optimum.
 
-## 11. Limitations
+## 11. C5 trajectory data: key map and first divergence
+
+Data: `results/s9/s9b/c5-trajectory/`, i.e. `c5_trajectory.json` and one `<instance>__<algo>.npz` per run (C5's
+per-iteration state, t = 1..200, plus the checkpoints).
+* Its provenance extractor `extract_c5_trajectory.py` is the only code that runs C5's solver. S9 never imports or
+  runs it, and reads its outputs as data.
+* `training/s9b_c5_trajectory.py` writes `results/s9/s9b/c5_trajectory_compare.json`. It takes 90 s for 32 runs: 8
+  instances × 2 algorithms × 2 float sources.
+
+**Key map** (asserted as a bijection on all 8 instances):
+* C5 original keys (player, card, history) map to our `pre` rows. Our public action tuple maps to C5's history
+  string as check/bet before a bet and fold/call after.
+* C5 frontier keys ('F', player, (card, fpub)) map to our `own` row (the searcher) or our `riv` row (the rival).
+* Inside frontier rows, the k / j order follows the manifest's member order. Every one of our portfolio and witness
+  members is matched to a C5 member to ≤ 2.2e-16, in order and with duplicates kept, so our portfolio **is** C5's
+  ordered portfolio (§8, finding 3).
+* C5 keeps one-option frontier choices, which our game elides. Every C5 key left unmapped has width 1.
+
+**Comparison** of our engine (unchanged), round by round, with C5's pol_pre, R, Z, pol, avg_inc and avg:
+* Our average is rescaled to C5's raw weights (ours · t^γ) and multiplied by the constant per-infoset scale |I|, the
+  number of histories of the infoset.
+* R and Z use one payoff scale per instance, which is 1.
+* Tolerances are rtol 1e-9 and atol 1e-12, with averages scaled by w_t.
+* A divergence is reported as the first (iteration, coordinate), with both values.
+
+| Instance | algo | first iterate divergence: t field key action, ours vs C5 | first average divergence (C5 events) | acc_events equal / differ | C5 avg R − V_R* (T = 10 · 100 · 1000) | our iterates + C5 rule |
+|---|---|---|---|---|---|---|
+| KP3 s=1 eps=0.03 {bp} | cfr+ | none (t ≤ 200) | t=1 avg_inc [1, 1, 'c']: 1 vs 0 (0) | 1800 / 0 | 1.198e-02 · 1.448e-04 · 1.613e-06 | 1.198e-02 · 1.448e-04 · 1.613e-06 |
+| KP3 s=1 eps=0.03 {bp} | pdcfr+ | t=8 R [1, 2, 'b'] a1: 0.175476 vs 0.177474 | t=1 avg_inc [1, 1, 'c']: 1 vs 0 (0) | 1800 / 0 | 6.654e-04 · 4.942e-06 · 6.309e-10 | 6.654e-04 · 4.942e-06 · 6.309e-10 |
+| KP3 s=1 eps=0.03 complete | cfr+ | none (t ≤ 200) | t=1 avg_inc [1, 1, 'c']: 1 vs 0 (0) | 2400 / 0 | 3.410e-02 · 1.049e-03 · 5.249e-05 | 3.410e-02 · 1.049e-03 · 5.249e-05 |
+| KP3 s=1 eps=0.03 complete | pdcfr+ | t=7 R [1, 2, 'b'] a1: 0.177474 vs 0.180354 | t=1 avg_inc [1, 1, 'c']: 1 vs 0 (0) | 2400 / 0 | 3.522e-02 · 6.343e-08 · 6.511e-14 | 3.522e-02 · 6.343e-08 · 6.511e-14 |
+| KP13 s=1 eps=0.3 {bp} | cfr+ | none (t ≤ 200) | t=1 avg_inc [1, 1, 'c']: 6 vs 0 (0) | 3900 / 0 | 1.026e-02 · 1.471e-04 | 1.026e-02 · 1.471e-04 |
+| KP13 s=1 eps=0.3 {bp} | pdcfr+ | none (t ≤ 200) | t=1 avg_inc [1, 1, 'c']: 6 vs 0 (0) | 3900 / 0 | 2.803e-03 · 2.368e-06 | 2.803e-03 · 2.368e-06 |
+| KP13 s=1 eps=0.3 complete | cfr+ | none (t ≤ 200) | t=1 avg_inc [1, 1, 'c']: 6 vs 0 (0) | 5200 / 0 | 1.359e-02 · 1.661e-04 | 1.359e-02 · 1.661e-04 |
+| KP13 s=1 eps=0.3 complete | pdcfr+ | none (t ≤ 200) | t=1 avg_inc [1, 1, 'c']: 6 vs 0 (0) | 5200 / 0 | 1.829e-02 · 9.548e-08 | 1.829e-02 · 9.548e-08 |
+| KP13 s=0 eps=0.03 {bp} | cfr+ | none (t ≤ 200) | none | 2600 / 0 | 1.501e-03 · 1.635e-05 | 1.501e-03 · 1.635e-05 |
+| KP13 s=0 eps=0.03 {bp} | pdcfr+ | none (t ≤ 200) | none | 2600 / 0 | 3.758e-07 · 4.834e-13 | 3.758e-07 · 4.837e-13 |
+| KP13 s=0 eps=0.03 complete | cfr+ | t=1 pol ['F', 0, [3, 'c']] a0: 0.4 vs 0 | t=1 avg_inc ['F', 1, [1, 'c']]: 24 vs 0 (0) | 4103 / 1097 | 1.417e-02 · 2.330e-04 | 1.480e-02 · 2.144e-04 |
+| KP13 s=0 eps=0.03 complete | pdcfr+ | t=1 pol ['F', 0, [3, 'c']] a0: 0.4 vs 0 | t=1 avg_inc ['F', 1, [1, 'c']]: 24 vs 0 (0) | 4379 / 821 | 1.771e-02 · 1.512e-04 | 1.774e-02 · 1.518e-04 |
+| KP3 s=0 eps=0.3 {bp} | cfr+ | none (t ≤ 200) | none | 1200 / 0 | 5.595e-03 · 6.093e-05 · 6.148e-07 | 5.595e-03 · 6.093e-05 · 6.148e-07 |
+| KP3 s=0 eps=0.3 {bp} | pdcfr+ | none (t ≤ 200) | none | 1200 / 0 | 1.670e-05 · 2.148e-11 · 8.327e-17 | 1.670e-05 · 2.148e-11 · 1.110e-16 |
+| KP3 s=0 eps=0.3 complete | cfr+ | t=92 pol [0, 2, ''] a0: 0.00110276 vs 0.00110276 | t=1 avg_inc ['F', 1, [1, 'c']]: 4 vs 0 (0) | 2382 / 18 | 2.209e-02 · 4.175e-04 · 4.062e-06 | 2.209e-02 · 4.175e-04 · 5.706e-06 |
+| KP3 s=0 eps=0.3 complete | pdcfr+ | t=5 R ['F', 1, [2, 'b']] a1: 0.184805 vs 0.192425 | t=1 avg_inc ['F', 1, [1, 'c']]: 4 vs 0 (0) | 2400 / 0 | 2.748e-02 · 3.716e-05 · 2.380e-06 | 2.748e-02 · 3.716e-05 · 2.380e-06 |
+
+How to read the table:
+* **Iterates (pol_pre, pol):** identical to round-off through t = 200 on 12 of the 16 runs (max |Δpol| ≤ 3.4e-12).
+  The exceptions:
+  * KP3 s=1 {bp} PDCFR+ differs only at [1, 1, 'b'], an infoset with zero opponent reach. No printed metric moves
+    (|Δcur| ≤ 1.1e-16).
+  * KP13 s=0 complete (finding 3): an exact tie at t = 1.
+  * KP3 s=0 ε .3 complete CFR+: round-off growth. The relative difference first exceeds 1e-9 at t = 92 (0.00110275579278
+    against 0.00110275579658).
+* **PDCFR+ R/Z rows** (KP3 s=1 at t = 7 or 8, KP3 s=0 complete at t = 5) diverge only at infosets with 0 C5 events.
+  * There C5 leaves R and Z frozen: C5's value equals its previous value on every such row checked (all of them,
+    0 exceptions).
+  * Our engine applies the PDCFR+ discount with a zero gain instead. That is C5's regret-side pruning convention
+    (§8, finding 2). CFR+ has no discount, so it does not arise there.
+* **The first average divergence** is at t = 1 on every s=1 instance and on every complete s=0 instance (rival rows).
+  * It is always an infoset where C5 recorded **0 accumulation events** because every history was pruned.
+  * Example: KP3 s=1 {bp}, P1 holding card 1 after a check. After seat 0's t = 1 update, P0 checks with probability
+    exactly 0 holding 0 or 2.
+  * Our once-per-infoset, own-reach rule adds w_1 σ there. C5 adds nothing.
+* **acc_events:** recomputed from our own iterates, the number of histories with no opponent action at probability
+  exactly 0 equals C5's count at every (t, infoset). The exceptions are the iterations after an iterate divergence:
+  KP13 s=0 complete from t = 2, and KP3 s=0 ε .3 complete CFR+ from t = 174.
+
+## 12. Limitations
 
 * Seeds 0–2 and the eight (game, s, ε) instances above are covered. C5 targets exist only for seed 0. Leduc and
   F74–F80 are out of scope.
