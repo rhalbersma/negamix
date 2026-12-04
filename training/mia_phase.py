@@ -48,6 +48,7 @@ def main():
     p.add_argument('--rounds', type=int, default=17); p.add_argument('--steps', type=int, default=128)
     p.add_argument('--lr-scale', type=float, default=.25); p.add_argument('--role-batch', type=int, default=384)
     p.add_argument('--burn-in', type=int, default=0)
+    p.add_argument('--lp-ramp', type=int, default=0, help='ramp the lp weight linearly from 0 over this many fits')
     p.add_argument('--learned-policy', type=float, default=0.,
                    help='diagnostic arm (LD4 C-lp1/D-lp4): extra weighted policy KL under learned ranges')
     a = p.parse_args()
@@ -58,6 +59,8 @@ def main():
                   parent_sha256=hashlib.sha256(a.parent.read_bytes()).hexdigest())
     if a.learned_policy:
         recipe.update(recipe=recipe['recipe'] + '-lp%g' % a.learned_policy, learned_policy=a.learned_policy)
+    if a.lp_ramp:
+        recipe.update(recipe=recipe['recipe'] + '-ramp%d' % a.lp_ramp, lp_ramp=a.lp_ramp)
     meta = a.out / 'recipe.json'
     if meta.exists():
         assert json.loads(meta.read_text()) == recipe, 'recipe mismatch'
@@ -147,7 +150,8 @@ def main():
                 from negamix_nnue import distribution_kl as _kl
                 lo = enc.forward(model, ids, None)['policy']
                 parts['learned_policy'] = (_kl(target.policy[ids], lo) * weights[ids]).sum() / pd
-                coeff = dict(coeff, learned_policy=a.learned_policy * coeff['policy'])
+                coeff = dict(coeff, learned_policy=a.learned_policy * coeff['policy']
+                             * (min(1., fit / a.lp_ramp) if a.lp_ramp else 1.))
             opt.param_groups[0]['lr'] = a.lr_scale * .002 / (1 + 3 * step / S)
             opt.zero_grad(); sum(coeff[c] * v for c, v in parts.items() if coeff[c]).backward(); opt.step()
             step += 1; examples += 2 * B
