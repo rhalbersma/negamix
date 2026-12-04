@@ -1,0 +1,7383 @@
+{
+ "description": "S9b diagnostic for finding 2: which average-accumulation convention reproduces c5_proc A's printed averages?\n\nThe engine (four_quadrant_cfr.procedural_round + cfr_optimizer.apply_seat) is run unchanged; its current iterates\nalready agree with C5's printed ones. Alongside it, this script keeps candidate averages built from the same iterate\nsequence (never fed back), and scores R - V_R* of each candidate at T = 10 / 100 / 1000 against the printed values.\nNo C5 code is read or run: the candidates are generic conventions.\n\nCandidates: iterate x weight x seat-1 clock:\n* iterate 'pre'  : the seat's policy before its own update in round t (the engine's convention);\n  iterate 'post' : the seat's policy after its own update in round t;\n* weight w(t) = t^gamma with gamma = the schedule's (cfr+ 1, pdcfr+ 5; the engine's), 0 (uniform), 1, 2;\n* seat-1 clock c: seat 1 weights w(t + c), c in {0, -1, +1}; seat 0 always w(t).\nThe average is realization-weighted (policy times own reach under the same iterate), as in the engine.\nWrites results/s9/s9b/averaging.json.\n",
+ "cases": [
+  {
+   "case": "RPS* 0 0.3 complete cfr+",
+   "c5": [
+    0.015,
+    0.0015,
+    0.00012
+   ],
+   "engine": [
+    0.015374727447963976,
+    0.0014922115166515204,
+    0.00012251323547762816
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016643017172272734,
+      0.001942746275030549,
+      0.00015909080322229485
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.016643017172272734,
+      0.001942746275030549,
+      0.00015909080322229485
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.016643017172272734,
+      0.001942746275030549,
+      0.00015909080322229485
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.011193966362268826,
+      0.0012206245474097877,
+      0.00021663090794421525
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.011193966362268826,
+      0.0012206245474097877,
+      0.00021663090794421525
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.011193966362268826,
+      0.0012206245474097877,
+      0.00021663090794421525
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.010965155415472105,
+      0.00044567965139308274,
+      0.0002129381883185788
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.010965155415472105,
+      0.00044567965139308274,
+      0.0002129381883185788
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.010965155415472105,
+      0.00044567965139308274,
+      0.0002129381883185788
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.016194841846217112,
+      0.0017105074292954603,
+      0.00030964363191776645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.01537472744796392,
+      0.001492211516651576,
+      0.00012251323547751714
+     ],
+     "match": true
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.011193966362268826,
+      0.0012206245474097877,
+      0.00021663090794421525
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.011193966362268826,
+      0.0012206245474097877,
+      0.00021663090794421525
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.011193966362268826,
+      0.0012206245474097877,
+      0.00021663090794421525
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.0017104979552368116,
+      0.000507000415236325,
+      0.00015805518054406997
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "RPS* 0 0.3 complete pdcfr+",
+   "c5": [
+    0.0087,
+    3.1e-08,
+    3.2e-14
+   ],
+   "engine": [
+    0.008695250568643231,
+    3.1107400433327825e-08,
+    3.2529534621517087e-14
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.008411908098577836,
+      1.7798823410020148e-05,
+      1.8039639670952567e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.008411908098577836,
+      1.7798823410020148e-05,
+      1.8039639670952567e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.008411908098577836,
+      1.7798823410020148e-05,
+      1.8039639670952567e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016972149318519758,
+      1.993970155655944e-08,
+      2.042810365310288e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.016972149318519758,
+      1.993970155655944e-08,
+      2.042810365310288e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.016972149318519758,
+      1.993970155655944e-08,
+      2.042810365310288e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.011128672322036737,
+      0.0014545184113651244,
+      0.00014545184171343983
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.011128672322036737,
+      0.0014545184113651244,
+      0.00014545184171343983
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.011128672322036737,
+      0.0014545184113651244,
+      0.00014545184171343983
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.014717373344759421,
+      0.0001267708426430647,
+      1.2791063358497112e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.014717373344759421,
+      0.0001267708426430647,
+      1.2791063358497112e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.014717373344759421,
+      0.0001267708426430647,
+      1.2791063358497112e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016719788892750498,
+      1.4064381860912079e-05,
+      1.425465140370008e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.016719788892750498,
+      1.4064381860912079e-05,
+      1.425465140370008e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.016719788892750498,
+      1.4064381860912079e-05,
+      1.425465140370008e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.008695250568643287,
+      3.1107400433327825e-08,
+      3.191891195797325e-14
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.028314988817415676,
+      0.002565629535194125,
+      0.0002565629528245572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.008883200977732764,
+      0.00012343824089983135,
+      1.245480834466406e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.016972149318519758,
+      1.993970155655944e-08,
+      2.042810365310288e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.016972149318519758,
+      1.993970155655944e-08,
+      2.042810365310288e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.016972149318519758,
+      1.993970155655944e-08,
+      2.042810365310288e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.011128672322036737,
+      0.0014545184113651244,
+      0.00014545184171343983
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.011128672322036737,
+      0.0014545184113651244,
+      0.00014545184171343983
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.011128672322036737,
+      0.0014545184113651244,
+      0.00014545184171343983
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.014717373344759421,
+      0.0001267708426430647,
+      1.2791063358497112e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.014717373344759421,
+      0.0001267708426430647,
+      1.2791063358497112e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.014717373344759421,
+      0.0001267708426430647,
+      1.2791063358497112e-06
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 0 0.03 complete cfr+",
+   "c5": [
+    0.036,
+    0.0014,
+    0.00024
+   ],
+   "engine": [
+    0.03592513953057455,
+    0.0013995283305607287,
+    0.00023985224683184536
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.04688033719250649,
+      0.00500448399661399,
+      0.0006824432613863479
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.04688033719250649,
+      0.00500448399661399,
+      0.0006824432613863479
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.04688033719250649,
+      0.00500448399661399,
+      0.0006824432613863479
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.03862807452895574,
+      0.001212013577714055,
+      0.00017848122398071709
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.03862807452895574,
+      0.001212013577714055,
+      0.00017848122398071709
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.03862807452895574,
+      0.001212013577714055,
+      0.00017848122398071709
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02815203907249539,
+      0.003670891671593554,
+      0.0005918243438130244
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02815203907249539,
+      0.003670891671593554,
+      0.0005918243438130244
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02815203907249539,
+      0.003670891671593554,
+      0.0005918243438130244
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.030089213301335405,
+      0.0012729707457732609,
+      0.0001777812441647597
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.030089213301335405,
+      0.0012729707457732609,
+      0.0001777812441647597
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.030089213301335405,
+      0.0012729707457732609,
+      0.0001777812441647597
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.03592513953057461,
+      0.0013995283305608397,
+      0.00023985224683202577
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.03592513953057461,
+      0.0013995283305608397,
+      0.00023985224683202577
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.04688033719250641,
+      0.005004483996614073,
+      0.0006824432613859871
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.04688033719250641,
+      0.005004483996614073,
+      0.0006824432613859871
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.03592513953057461,
+      0.0013995283305608397,
+      0.00023985224683202577
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.03592513953057461,
+      0.0013995283305608397,
+      0.00023985224683202577
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.037677017628262977,
+      0.0014268328683750692,
+      0.00023946580805890572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.038059111691976816,
+      0.001425175854272577,
+      0.00023995442285605628
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.0502279752093132,
+      0.005470769962319398,
+      0.0006708298272681823
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.04688033719250649,
+      0.00500448399661399,
+      0.0006824432613863479
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.05075865449083822,
+      0.005413314975280477,
+      0.0007161708062664168
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.037677017628262977,
+      0.0014268328683750692,
+      0.00023946580805890572
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.035925139530574676,
+      0.0013995283305607426,
+      0.00023985224683198414
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.038059111691976816,
+      0.001425175854272577,
+      0.00023995442285605628
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.03390442837517832,
+      0.0011740996810803012,
+      0.0002384096309219763
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.03193398091021579,
+      0.0011561931334044956,
+      0.00023889809573293674
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.03236079995308798,
+      0.004215364095224154,
+      0.0005952559647552508
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.029000908911034212,
+      0.0037624450922793956,
+      0.0006083102331827378
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02815203907249539,
+      0.003670891671593554,
+      0.0005918243438130244
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.03390442837517832,
+      0.0011740996810803012,
+      0.0002384096309219763
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.03193398091021579,
+      0.0011561931334044956,
+      0.00023889809573293674
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.032060419017476194,
+      0.001155135462243398,
+      0.0002387290004909337
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 0 0.03 complete pdcfr+",
+   "c5": [
+    0.016,
+    0.00041,
+    1.8e-05
+   ],
+   "engine": [
+    0.01637831274464463,
+    0.00041359918543033836,
+    1.7514098421725355e-05
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.01637831274464467,
+      0.00041359918543033836,
+      1.7514098421794744e-05
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.01637831274464467,
+      0.00041359918543033836,
+      1.7514098421794744e-05
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.01637831274464467,
+      0.00041359918543033836,
+      1.7514098421794744e-05
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.042436803126418565,
+      0.003832152046089707,
+      0.0004992849269716965
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.042436803126418565,
+      0.003832152046089707,
+      0.0004992849269716965
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.042436803126418565,
+      0.003832152046089707,
+      0.0004992849269716965
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.011295886048676165,
+      0.0007517762511907305,
+      9.521091882662425e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.011295886048676165,
+      0.0007517762511907305,
+      9.521091882662425e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.011295886048676165,
+      0.0007517762511907305,
+      9.521091882662425e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.009783909178288641,
+      0.0004904101849106945,
+      5.725906655457136e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.009783909178288641,
+      0.0004904101849106945,
+      5.725906655457136e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.009783909178288641,
+      0.0004904101849106945,
+      5.725906655457136e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016676725421552352,
+      0.00041260114108043755,
+      1.7207952063696963e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.016676725421552352,
+      0.00041260114108043755,
+      1.7207952063696963e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.016676725421552352,
+      0.00041260114108043755,
+      1.7207952063696963e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02507538483717721,
+      0.0024073543455710583,
+      0.00035634628906767996
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02507538483717721,
+      0.0024073543455710583,
+      0.00035634628906767996
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02507538483717721,
+      0.0024073543455710583,
+      0.00035634628906767996
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.014031077470211803,
+      0.0007282574798556374,
+      9.458579719824611e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.014031077470211803,
+      0.0007282574798556374,
+      9.458579719824611e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.014031077470211803,
+      0.0007282574798556374,
+      9.458579719824611e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.014535234548169712,
+      0.0004802954035293544,
+      5.6897912064909906e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.014535234548169712,
+      0.0004802954035293544,
+      5.6897912064909906e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.014535234548169712,
+      0.0004802954035293544,
+      5.6897912064909906e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.0163783127446447,
+      0.0004135991854304216,
+      1.7514098421711477e-05
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.0163783127446447,
+      0.0004135991854304216,
+      1.7514098421711477e-05
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.04243680312641865,
+      0.0038321520460898872,
+      0.0004992849269715438
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.04243680312641865,
+      0.0038321520460898872,
+      0.0004992849269715438
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.011295886048676276,
+      0.0007517762511907028,
+      9.521091882661037e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.011295886048676276,
+      0.0007517762511907028,
+      9.521091882661037e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.015715633239860444,
+      0.0004135992484065251,
+      1.7514098420740032e-05
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.01637831274464467,
+      0.00041359918543033836,
+      1.7514098421794744e-05
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.015274793479598023,
+      0.00041359968744508757,
+      1.7514098421655966e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.0470373383112663,
+      0.004247955159758898,
+      0.0004923491357730347
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.042436803126418565,
+      0.003832152046089707,
+      0.0004992849269716965
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.050474420734804,
+      0.004648681936087501,
+      0.0005717916008383811
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.01412105312093459,
+      0.0007735117066366912,
+      9.504701389703718e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.011295886048676165,
+      0.0007517762511907305,
+      9.521091882662425e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.01590321495118649,
+      0.0008001461801262766,
+      9.55770701286246e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.01672733576351608,
+      0.000412601156433004,
+      1.7207952063308385e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.01712994969380363,
+      0.0004126017849775676,
+      1.7207952064862697e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.016676725421552352,
+      0.00041260114108043755,
+      1.7207952063696963e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.03001127905906767,
+      0.002915006785521611,
+      0.0003682892558746764
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.02690504349211284,
+      0.0026050385793236416,
+      0.00038550985625707135
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02507538483717721,
+      0.0024073543455710583,
+      0.00035634628906767996
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.015715736158888854,
+      0.0007420439109569951,
+      9.446409271818279e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.015656231938873263,
+      0.0007481256436830189,
+      9.490813146462163e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.014031077470211803,
+      0.0007282574798556374,
+      9.458579719824611e-05
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 0 0.3 complete cfr+",
+   "c5": [
+    0.022,
+    0.00042,
+    3.9e-06
+   ],
+   "engine": [
+    0.022090601953470457,
+    0.00041749131875089274,
+    5.705937556027552e-06
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.043900986428822175,
+      0.00420913949652664,
+      0.0004229798170587856
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.043900986428822175,
+      0.00420913949652664,
+      0.0004229798170587856
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.043900986428822175,
+      0.00420913949652664,
+      0.0004229798170587856
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02183290600828275,
+      0.00014587430712734162,
+      2.689779355316557e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02183290600828275,
+      0.00014587430712734162,
+      2.689779355316557e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02183290600828275,
+      0.00014587430712734162,
+      2.689779355316557e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02876441521961587,
+      0.002635305650455333,
+      0.0002698858771652962
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02876441521961587,
+      0.002635305650455333,
+      0.0002698858771652962
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02876441521961587,
+      0.002635305650455333,
+      0.0002698858771652962
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016154339674295623,
+      0.00021236125198176303,
+      3.682930900306136e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.016154339674295623,
+      0.00021236125198176303,
+      3.682930900306136e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.016154339674295623,
+      0.00021236125198176303,
+      3.682930900306136e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.022090601953470346,
+      0.00041749131875089274,
+      5.705937556027552e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.022090601953470346,
+      0.00041749131875089274,
+      5.705937556027552e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.04390098642882234,
+      0.0042091394965265705,
+      0.00042297981705889665
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.04390098642882234,
+      0.0042091394965265705,
+      0.00042297981705889665
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.022090601953470346,
+      0.00041749131875089274,
+      5.705937556027552e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.022090601953470346,
+      0.00041749131875089274,
+      5.705937556027552e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.021154371997570767,
+      0.0004084785251823042,
+      5.6022927391041755e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.020104421868318983,
+      0.00042107902935771546,
+      5.738354372689103e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.04578396617908227,
+      0.004250489883494385,
+      0.00041993211592795954
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.043900986428822175,
+      0.00420913949652664,
+      0.0004229798170587856
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.04496613910875347,
+      0.004463654870873218,
+      0.00044745533584283903
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.021154371997570767,
+      0.0004084785251823042,
+      5.6022927391041755e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.02209060195347029,
+      0.00041749131875093437,
+      5.705937556083063e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.020104421868318983,
+      0.00042107902935771546,
+      5.738354372689103e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.016353013479617942,
+      0.0003710171952236857,
+      5.920512379437026e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.014874838533853199,
+      0.00038863056681130714,
+      6.110369912909475e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.032828440319665614,
+      0.0028041203445483137,
+      0.00028141963256388125
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.028977149748629277,
+      0.0027248810424953668,
+      0.0002798322486205207
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02876441521961587,
+      0.002635305650455333,
+      0.0002698858771652962
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.016353013479617942,
+      0.0003710171952236857,
+      5.920512379437026e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.014874838533853199,
+      0.00038863056681130714,
+      6.110369912909475e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.015069700041322978,
+      0.0003796886037354674,
+      6.016524131680079e-06
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 0 0.3 complete pdcfr+",
+   "c5": [
+    0.027,
+    3.7e-05,
+    2.4e-06
+   ],
+   "engine": [
+    0.027482766026579897,
+    3.7156936863513845e-05,
+    2.3796177112400674e-06
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.027482766026579855,
+      3.7156936863388945e-05,
+      2.379617711392723e-06
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.027482766026579855,
+      3.7156936863388945e-05,
+      2.379617711392723e-06
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.027482766026579855,
+      3.7156936863388945e-05,
+      2.379617711392723e-06
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.03742746082216787,
+      0.004233933145475877,
+      0.00042369943827350043
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.03742746082216787,
+      0.004233933145475877,
+      0.00042369943827350043
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.03742746082216787,
+      0.004233933145475877,
+      0.00042369943827350043
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.019708830021419793,
+      0.0005653876864452345,
+      6.543606559439308e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.019708830021419793,
+      0.0005653876864452345,
+      6.543606559439308e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.019708830021419793,
+      0.0005653876864452345,
+      6.543606559439308e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.023375866995783062,
+      0.00014304551549637612,
+      1.5298720040801683e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.023375866995783062,
+      0.00014304551549637612,
+      1.5298720040801683e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.023375866995783062,
+      0.00014304551549637612,
+      1.5298720040801683e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02065445879413501,
+      2.8464680045706126e-05,
+      1.5139151491733172e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02065445879413501,
+      2.8464680045706126e-05,
+      1.5139151491733172e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02065445879413501,
+      2.8464680045706126e-05,
+      1.5139151491733172e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02374851840459727,
+      0.0027019886998364967,
+      0.00027056590571471195
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02374851840459727,
+      0.0027019886998364967,
+      0.00027056590571471195
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02374851840459727,
+      0.0027019886998364967,
+      0.00027056590571471195
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.019740108210324694,
+      0.0005205330997173907,
+      5.7615365033902854e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.019740108210324694,
+      0.0005205330997173907,
+      5.7615365033902854e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.019740108210324694,
+      0.0005205330997173907,
+      5.7615365033902854e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.021120628382050255,
+      0.0001208584118635031,
+      5.072034483938337e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.021120628382050255,
+      0.0001208584118635031,
+      5.072034483938337e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.021120628382050255,
+      0.0001208584118635031,
+      5.072034483938337e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.02748276602657987,
+      3.715693686334731e-05,
+      2.379617711212312e-06
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.02748276602657987,
+      3.715693686334731e-05,
+      2.379617711212312e-06
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.03742746082216794,
+      0.004233933145475904,
+      0.0004236994382737225
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.03742746082216794,
+      0.004233933145475904,
+      0.0004236994382737225
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.01970883002141975,
+      0.0005653876864452345,
+      6.543606559272774e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.01970883002141975,
+      0.0005653876864452345,
+      6.543606559272774e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.027658405023132798,
+      3.71569147747941e-05,
+      2.3796177112817007e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.027482766026579855,
+      3.7156936863388945e-05,
+      2.379617711392723e-06
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.027781891932769615,
+      3.715717302815724e-05,
+      2.3796177116425232e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.04150034100321334,
+      0.004455815667098739,
+      0.0004381129277686996
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.03742746082216787,
+      0.004233933145475877,
+      0.00042369943827350043
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.043774543373439806,
+      0.0048382143714562065,
+      0.00048246876550289697
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.021911813842906913,
+      0.0005745760078136042,
+      6.623131675889682e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.019708830021419793,
+      0.0005653876864452345,
+      6.543606559439308e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.022957184884320928,
+      0.0005954287818683568,
+      6.8416050578029575e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.02071580624730042,
+      2.846469741964175e-05,
+      1.5139151492288283e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.020886417508106367,
+      2.846382043318607e-05,
+      1.513915148396161e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02065445879413501,
+      2.8464680045706126e-05,
+      1.5139151491733172e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.028359220684561176,
+      0.003045919971319491,
+      0.00029951139390757553
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.024317454643679376,
+      0.0028181914573841838,
+      0.0002839972777785027
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02374851840459727,
+      0.0027019886998364967,
+      0.00027056590571471195
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.021102968610363357,
+      0.0005264648273768102,
+      5.813935178969332e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.020366816743886948,
+      0.0005335216717473196,
+      5.897447200656214e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.019740108210324694,
+      0.0005205330997173907,
+      5.7615365033902854e-06
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 1 0.03 {bp} cfr+",
+   "c5": [
+    0.012,
+    0.00014,
+    1.6e-06
+   ],
+   "engine": [
+    0.014933702284798567,
+    0.00018145256788759667,
+    1.9832323449597844e-06
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.009898348158099979,
+      0.00010814477328741079,
+      1.2237375023316233e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.018419716680205256,
+      0.00025191345784308927,
+      2.7396982951732873e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.03759279585494191,
+      0.0038101884005933284,
+      0.0003813509063013698
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.03759279585494191,
+      0.0038101884005933284,
+      0.0003813509063013698
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.03759279585494191,
+      0.0038101884005933284,
+      0.0003813509063013698
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.009898348158099979,
+      0.00010814477328741079,
+      1.2237375023316233e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.018419716680205256,
+      0.00025191345784308927,
+      2.7396982951732873e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.005410842949005512,
+      9.193323877054738e-06,
+      3.66514076310942e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.0028645447108374134,
+      5.052258377324925e-06,
+      3.1942707090504285e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.008122395535137328,
+      1.5275429377459293e-05,
+      4.3609575950398494e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.00364882831083313,
+      5.476807407717166e-05,
+      8.62027983106195e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.01075527617358324,
+      0.0001590546641177526,
+      1.952677963046323e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02674478386477086,
+      0.0027401477676227137,
+      0.0002743425104531627
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02674478386477086,
+      0.0027401477676227137,
+      0.0002743425104531627
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02674478386477086,
+      0.0027401477676227137,
+      0.0002743425104531627
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.00364882831083313,
+      5.476807407717166e-05,
+      8.62027983106195e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.01075527617358324,
+      0.0001590546641177526,
+      1.952677963046323e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.005497271149915828,
+      7.799381129824923e-06,
+      3.124318219138722e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.008455216091235618,
+      5.551094549027802e-06,
+      3.0995888378182457e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.003667473312109537,
+      1.1485206911299173e-05,
+      3.1652677839888455e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.0230366901483125,
+      0.0027191236447387523,
+      2.686780574107095e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.006954893604778356,
+      0.0009711698650808342,
+      1.5751939294206263e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.10378275474674764,
+      0.06005094115503895,
+      0.017085670589789104
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.04757447343191351,
+      0.02592054891795237,
+      0.008185753760111325
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.0230366901483125,
+      0.0027191236447387523,
+      2.686780574107095e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.006954893604778356,
+      0.0009711698650808342,
+      1.5751939294206263e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.03759279585494191,
+      0.0038101884005933284,
+      0.0003813509063013698
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.03759279585494191,
+      0.0038101884005933284,
+      0.0003813509063013698
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.03759279585494191,
+      0.0038101884005933284,
+      0.0003813509063013698
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.014933702284798567,
+      0.00018145256788759667,
+      1.9832323449597844e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.02674478386477086,
+      0.0027401477676227137,
+      0.0002743425104531627
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.02674478386477086,
+      0.0027401477676227137,
+      0.0002743425104531627
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02674478386477086,
+      0.0027401477676227137,
+      0.0002743425104531627
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.007848092957003616,
+      0.00010794390959284472,
+      1.4084425334348616e-06
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 1 0.03 {bp} pdcfr+",
+   "c5": [
+    0.00067,
+    4.9e-06,
+    6.3e-10
+   ],
+   "engine": [
+    0.0006715242647527542,
+    4.94188020566666e-06,
+    6.309399114279302e-10
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.0006715242647528097,
+      4.941880205611149e-06,
+      6.309399114279302e-10
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.0005327421995148796,
+      5.954135247010495e-06,
+      6.196425039739495e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.0009753797205093173,
+      3.942633684417274e-06,
+      6.4238786512405e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.04522460227338726,
+      0.004256404298155103,
+      0.0004113631845459875
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.04522460227338726,
+      0.004256404298155103,
+      0.0004113631845459875
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.04522460227338726,
+      0.004256404298155103,
+      0.0004113631845459875
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.014767157163984523,
+      0.00016425499522082498,
+      1.8067134723298572e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.009765252770917388,
+      9.20977675220036e-05,
+      1.0614655828189434e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.01823001405149266,
+      0.00023361000048471858,
+      2.5489892863661545e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.005503884948322657,
+      7.956591102198374e-06,
+      4.7914695489037484e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.0030433883733116396,
+      4.284272649146548e-06,
+      4.3748806355381475e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.008150772796971073,
+      1.3555277084520423e-05,
+      5.428966975973282e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.00037268572662157995,
+      6.047325530667003e-06,
+      6.159358023616335e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.0003460742416294127,
+      6.0776547907703815e-06,
+      6.048505585276587e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.0004636550815966256,
+      6.017936425517512e-06,
+      6.27169316480547e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.026583450236733752,
+      0.002666086127114442,
+      0.00026695596976278324
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.026583450236733752,
+      0.002666086127114442,
+      0.00026695596976278324
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.026583450236733752,
+      0.002666086127114442,
+      0.00026695596976278324
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.00802235181134131,
+      9.239089160562042e-05,
+      1.059344772569304e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.003897663272365126,
+      4.03970484639804e-05,
+      5.270191969497517e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.010877905415247746,
+      0.00014236555637270332,
+      1.589547414637682e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.002299468664204163,
+      7.317116186789097e-06,
+      4.361775651773314e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.0009427061011874627,
+      5.509995033570192e-06,
+      4.1364887071182466e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.004026908192739542,
+      1.0545123740379747e-05,
+      4.7451445328583475e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.000653515799596549,
+      1.4700090846808678e-06,
+      9.553874913414973e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.0005681664087126559,
+      5.60343949856934e-05,
+      3.028123307657893e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.15094185366107532,
+      0.0994052241742624,
+      0.018792047775814447
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.062210308806343484,
+      0.04279612048009879,
+      0.009112120005543622
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.041073911021301535,
+      0.0037848955807234796,
+      3.395136316824976e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.006601180489602676,
+      0.0018257152477727523,
+      1.7774639515744095e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.0006715242647528097,
+      4.941880205611149e-06,
+      6.309399114279302e-10
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.0006715242647528097,
+      4.941880205611149e-06,
+      6.309399114279302e-10
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.0006715242647528097,
+      4.941880205611149e-06,
+      6.309399114279302e-10
+     ],
+     "match": true
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.04522460227338726,
+      0.004256404298155103,
+      0.0004113631845459875
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.04522460227338726,
+      0.004256404298155103,
+      0.0004113631845459875
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.04522460227338726,
+      0.004256404298155103,
+      0.0004113631845459875
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.014767157163984523,
+      0.00016425499522082498,
+      1.8067134723298572e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.014767157163984523,
+      0.00016425499522082498,
+      1.8067134723298572e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.014767157163984523,
+      0.00016425499522082498,
+      1.8067134723298572e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.00037268572662157995,
+      6.047325530667003e-06,
+      6.159358023616335e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.00037268572662157995,
+      6.047325530667003e-06,
+      6.159358023616335e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.00037268572662157995,
+      6.047325530667003e-06,
+      6.159358023616335e-10
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.026583450236733752,
+      0.002666086127114442,
+      0.00026695596976278324
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.026583450236733752,
+      0.002666086127114442,
+      0.00026695596976278324
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.026583450236733752,
+      0.002666086127114442,
+      0.00026695596976278324
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.00802235181134131,
+      9.239089160562042e-05,
+      1.059344772569304e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.00802235181134131,
+      9.239089160562042e-05,
+      1.059344772569304e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.00802235181134131,
+      9.239089160562042e-05,
+      1.059344772569304e-06
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 1 0.03 complete cfr+",
+   "c5": [
+    0.034,
+    0.001,
+    5.2e-05
+   ],
+   "engine": [
+    0.03788170234259136,
+    0.0007427705897050663,
+    4.942551176134735e-05
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.03188302076689464,
+      0.000798740322616287,
+      5.025196859714809e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.04203463574115063,
+      0.000746768710306156,
+      4.8602350865734056e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.06487576943322654,
+      0.005372623695543366,
+      0.0005983615054150349
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.06487576943322654,
+      0.005372623695543366,
+      0.0005983615054150349
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.06487576943322654,
+      0.005372623695543366,
+      0.0005983615054150349
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.03188302076689464,
+      0.000798740322616287,
+      5.025196859714809e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.04203463574115063,
+      0.000746768710306156,
+      4.8602350865734056e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.03452035408314025,
+      0.0020006014186426113,
+      0.00021254101579387674
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.034288093890021853,
+      0.0020380652776693653,
+      0.00021305096750945385
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.03585362628520067,
+      0.001962997273948608,
+      0.00021203054351759398
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.024777648747655534,
+      0.0015034137954459958,
+      5.62720285591789e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.030643031971401558,
+      0.0012919979005722726,
+      5.372183874308156e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.04384014422482979,
+      0.0030821912282676944,
+      0.0003749273672510878
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.04384014422482979,
+      0.0030821912282676944,
+      0.0003749273672510878
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.04384014422482979,
+      0.0030821912282676944,
+      0.0003749273672510878
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.024777648747655534,
+      0.0015034137954459958,
+      5.62720285591789e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.030643031971401558,
+      0.0012919979005722726,
+      5.372183874308156e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.028464165642809347,
+      0.0030219819905973333,
+      0.00022784371396844527
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.029088820852436248,
+      0.00307086267001605,
+      0.00022836572202244998
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02872058710201092,
+      0.0029720988761071654,
+      0.0002273198694531242
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.03794310461019346,
+      0.002302234376400536,
+      0.00019152393700239134
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.03391827143771048,
+      0.001075067795675122,
+      4.388709293123849e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.10740424989830294,
+      0.01999009790689177,
+      0.0021013040626081114
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.06128926569923132,
+      0.0070981050486370045,
+      0.0007948062472490358
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.03794310461019346,
+      0.002302234376400536,
+      0.00019152393700239134
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.03391827143771048,
+      0.001075067795675122,
+      4.388709293123849e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.06487576943322654,
+      0.005372623695543366,
+      0.0005983615054150349
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.06487576943322654,
+      0.005372623695543366,
+      0.0005983615054150349
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.06487576943322654,
+      0.005372623695543366,
+      0.0005983615054150349
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.037881702342591306,
+      0.0007427705897050108,
+      4.942551176168042e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.04384014422482979,
+      0.0030821912282676944,
+      0.0003749273672510878
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.04384014422482979,
+      0.0030821912282676944,
+      0.0003749273672510878
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.04384014422482979,
+      0.0030821912282676944,
+      0.0003749273672510878
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.028243557016232657,
+      0.001395612621327258,
+      5.499438600903295e-05
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP3 1 0.03 complete pdcfr+",
+   "c5": [
+    0.035,
+    6.3e-08,
+    6.5e-14
+   ],
+   "engine": [
+    0.02580351931550423,
+    6.709995087339493e-08,
+    6.900036098045348e-14
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02580351931550423,
+      6.709995081788378e-08,
+      6.894484982922222e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.03127843074663589,
+      5.13842191574021e-08,
+      5.00155472593633e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.021259066336426713,
+      8.665176687294718e-08,
+      9.386935673205699e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.05546287829483243,
+      0.00524112724778375,
+      0.0005241127243389432
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.05546287829483243,
+      0.00524112724778375,
+      0.0005241127243389432
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.05546287829483243,
+      0.00524112724778375,
+      0.0005241127243389432
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02242229244925742,
+      0.00021364922358430016,
+      2.155701457950965e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.015079940039129713,
+      0.0001124523181910142,
+      1.1143923436818248e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02750545950242289,
+      0.00031091615206901846,
+      3.1928577941542358e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.012446912196675153,
+      1.3634589212718762e-05,
+      1.3819074440313273e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.010106097576315587,
+      1.0685623379025344e-05,
+      1.0541700401489607e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.015471568610072428,
+      1.7520613353028125e-05,
+      1.823825918068067e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.017732447463960077,
+      4.846253731649597e-08,
+      4.973799150320701e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.01896316974814022,
+      3.781938534563878e-08,
+      3.680389326632394e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.016758618331276787,
+      6.32995823535154e-08,
+      6.855627177060342e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.030244631418547996,
+      0.0030189050175288834,
+      0.0003018905021166529
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.030244631418547996,
+      0.0030189050175288834,
+      0.0003018905021166529
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.030244631418547996,
+      0.0030189050175288834,
+      0.0003018905021166529
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.011786889930710587,
+      0.00011022553984302297,
+      1.1121657856327793e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.010810190602326297,
+      6.38776388838247e-05,
+      6.330215367444936e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.013673573125153993,
+      0.00016635074913629033,
+      1.70828785150956e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.012481248506555187,
+      1.0369843657764832e-05,
+      1.05101226610671e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.012879098777999975,
+      8.336682444765042e-06,
+      8.224365077857954e-09
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.012403285022745236,
+      1.3076230423736401e-05,
+      1.3611801741308938e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.02996482033913983,
+      1.472648480937977e-08,
+      1.509903313490213e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.02410255836357622,
+      1.3869569098767798e-07,
+      1.4244161405940758e-13
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.13835288567225362,
+      0.020467472058223135,
+      0.002336032779296504
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.049418727616936,
+      0.005568968959824061,
+      0.0007160229883282909
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.02597023435154977,
+      0.00031401233949768237,
+      3.1880749442603218e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.01716841807413111,
+      0.0003140635209473164,
+      3.1673239662688424e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.02580351931550423,
+      6.709995081788378e-08,
+      6.894484982922222e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.02580351931550423,
+      6.709995081788378e-08,
+      6.894484982922222e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02580351931550423,
+      6.709995081788378e-08,
+      6.894484982922222e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.05546287829483243,
+      0.00524112724778375,
+      0.0005241127243389432
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.05546287829483243,
+      0.00524112724778375,
+      0.0005241127243389432
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.05546287829483243,
+      0.00524112724778375,
+      0.0005241127243389432
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.02242229244925742,
+      0.00021364922358430016,
+      2.155701457950965e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.02242229244925742,
+      0.00021364922358430016,
+      2.155701457950965e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02242229244925742,
+      0.00021364922358430016,
+      2.155701457950965e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.017732447463960077,
+      4.846253731649597e-08,
+      4.973799150320701e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.017732447463960077,
+      4.846253731649597e-08,
+      4.973799150320701e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.017732447463960077,
+      4.846253731649597e-08,
+      4.973799150320701e-14
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.030244631418547996,
+      0.0030189050175288834,
+      0.0003018905021166529
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.030244631418547996,
+      0.0030189050175288834,
+      0.0003018905021166529
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.030244631418547996,
+      0.0030189050175288834,
+      0.0003018905021166529
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.011786889930710587,
+      0.00011022553984302297,
+      1.1121657856327793e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.011786889930710587,
+      0.00011022553984302297,
+      1.1121657856327793e-06
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.011786889930710587,
+      0.00011022553984302297,
+      1.1121657856327793e-06
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP13 1 0.3 complete cfr+",
+   "c5": [
+    0.014,
+    0.00017
+   ],
+   "engine": [
+    0.01682290695850014,
+    0.00019422846639052804
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.011799424638273104,
+      0.00011984660176950213
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.020349861287754067,
+      0.00026688076996843335
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.040285614128361805,
+      0.004028561412836418
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.040285614128361805,
+      0.004028561412836418
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.040285614128361805,
+      0.004028561412836418
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.011799424638273104,
+      0.00011984660176950213
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.020349861287754067,
+      0.00026688076996843335
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.010146964863469568,
+      6.173135838592747e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.008869085835630147,
+      5.8886198101154585e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.011964808795694573,
+      6.651380106294236e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.008012603872956242,
+      0.00017855951062066555
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.010496318654344652,
+      0.00021482168537807766
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.024158842240165096,
+      0.0024141674413773323
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.024158842240165096,
+      0.0024141674413773323
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.024158842240165096,
+      0.0024141674413773323
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.008012603872956242,
+      0.00017855951062066555
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.010496318654344652,
+      0.00021482168537807766
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.005688845032174386,
+      0.00017591629417509913
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.004878332948191094,
+      0.00017564564573188668
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.006406742905815083,
+      0.00017678300985191076
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.015110969243704711,
+      0.00019353484278020194
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.008724839264292558,
+      9.530825685548361e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.06870471733848776,
+      0.008166531398779056
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.037942620647371625,
+      0.004619893014919663
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.015110969243704711,
+      0.00019353484278020194
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.008724839264292558,
+      9.530825685548361e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.040285614128361805,
+      0.004028561412836418
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.040285614128361805,
+      0.004028561412836418
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.040285614128361805,
+      0.004028561412836418
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.016822906958500014,
+      0.00019422846639051417
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.024158842240165096,
+      0.0024141674413773323
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.024158842240165096,
+      0.0024141674413773323
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.024158842240165096,
+      0.0024141674413773323
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.009245003036444668,
+      0.00019704962943262183
+     ],
+     "match": false
+    }
+   ]
+  },
+  {
+   "case": "KP13 1 0.3 complete pdcfr+",
+   "c5": [
+    0.018,
+    9.5e-08
+   ],
+   "engine": [
+    0.018148443708400255,
+    1.0002762322602887e-07
+   ],
+   "candidates": [
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.018148443708400325,
+      1.0002762322602887e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.01780057657422192,
+      7.024027762203566e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.018947280704842348,
+      1.3875959282982908e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.06115039477089082,
+      0.006334646003799849
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.06115039477089082,
+      0.006334646003799849
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.06115039477089082,
+      0.006334646003799849
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.03562390378783871,
+      0.0004366403304838645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.029951350236049473,
+      0.00031748870071987567
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.03955105624676998,
+      0.0005511647124899349
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02658863106240729,
+      4.152705832403958e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02431402628095919,
+      3.146572572143569e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.029241101630490943,
+      5.457993235034875e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.021973884943140842,
+      6.614960379458523e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.02201612857107904,
+      4.502455053234655e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.02199359181973004,
+      9.425683521191441e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.03791503347042202,
+      0.0038216853487225283
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.03791503347042202,
+      0.0038216853487225283
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.03791503347042202,
+      0.0038216853487225283
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.02576415337067174,
+      0.0003112017957551255
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.024113554847810525,
+      0.00024779111245355756
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.026906875424960314,
+      0.0003721499282490076
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 0,
+     "reach": "own",
+     "values": [
+      0.022502063883022658,
+      3.0535750083202085e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": -1,
+     "reach": "own",
+     "values": [
+      0.022468710497380417,
+      2.3089840112427984e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 2,
+     "clock": 1,
+     "reach": "own",
+     "values": [
+      0.022870864869865226,
+      3.952098453101349e-05
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.017892040369801868,
+      9.366112559139328e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.01828265806090537,
+      1.0538842819263206e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.08391469173181916,
+      0.009574305423709614
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.05822743640455871,
+      0.0057062131569674684
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-own-traversal",
+     "values": [
+      0.037676869869298205,
+      0.00045835463805406207
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "full-round-start",
+     "values": [
+      0.03228396919806191,
+      0.000373238787830521
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.018148443708400325,
+      1.0002762322602887e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.018148443708400325,
+      1.0002762322602887e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.018148443708400325,
+      1.0002762322602887e-07
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.06115039477089082,
+      0.006334646003799849
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.06115039477089082,
+      0.006334646003799849
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.06115039477089082,
+      0.006334646003799849
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.03562390378783871,
+      0.0004366403304838645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.03562390378783871,
+      0.0004366403304838645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "pre",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.03562390378783871,
+      0.0004366403304838645
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.021973884943140842,
+      6.614960379458523e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.021973884943140842,
+      6.614960379458523e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": "schedule",
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.021973884943140842,
+      6.614960379458523e-08
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.03791503347042202,
+      0.0038216853487225283
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.03791503347042202,
+      0.0038216853487225283
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 0,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.03791503347042202,
+      0.0038216853487225283
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "none",
+     "values": [
+      0.02576415337067174,
+      0.0003112017957551255
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-pre",
+     "values": [
+      0.02576415337067174,
+      0.0003112017957551255
+     ],
+     "match": false
+    },
+    {
+     "iterate": "post",
+     "gamma": 1,
+     "clock": 0,
+     "reach": "own-post",
+     "values": [
+      0.02576415337067174,
+      0.0003112017957551255
+     ],
+     "match": false
+    }
+   ]
+  }
+ ],
+ "summary": [
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "own",
+   "matched": 6,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "own-pre",
+   "matched": 6,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": -1,
+   "reach": "own",
+   "matched": 5,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": 1,
+   "reach": "own",
+   "matched": 5,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "full-own-traversal",
+   "matched": 5,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "full-round-start",
+   "matched": 5,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "none",
+   "matched": 4,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "own-post",
+   "matched": 3,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "own",
+   "matched": 2,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": -1,
+   "reach": "own",
+   "matched": 2,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": 1,
+   "reach": "own",
+   "matched": 2,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "full-own-traversal",
+   "matched": 2,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "full-round-start",
+   "matched": 2,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "own-pre",
+   "matched": 2,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "none",
+   "matched": 1,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "own-post",
+   "matched": 1,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": -1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": 1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 2,
+   "clock": 0,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 2,
+   "clock": -1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 2,
+   "clock": 1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": "schedule",
+   "clock": -1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": "schedule",
+   "clock": 1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 0,
+   "clock": -1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 0,
+   "clock": 1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 1,
+   "clock": -1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 1,
+   "clock": 1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 2,
+   "clock": 0,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 2,
+   "clock": -1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 2,
+   "clock": 1,
+   "reach": "own",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "full-own-traversal",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "full-round-start",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "none",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "own-pre",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "pre",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "own-post",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "none",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "own-pre",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": "schedule",
+   "clock": 0,
+   "reach": "own-post",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "none",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "own-pre",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 0,
+   "clock": 0,
+   "reach": "own-post",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "none",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "own-pre",
+   "matched": 0,
+   "of": 12
+  },
+  {
+   "iterate": "post",
+   "gamma": 1,
+   "clock": 0,
+   "reach": "own-post",
+   "matched": 0,
+   "of": 12
+  }
+ ]
+}
