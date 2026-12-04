@@ -1,0 +1,16 @@
+KP13 br       K8: NC 2.891e-03; certified (D_cum) 9.265e-03, (per-round D) 9.265e-03, accepted 8.084e-03; ledger/W 7.784e-03, Gamma/W 1.481e-03, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 1.510e-03, alternation A/W -2.923e-05; continuation NC of the average C_avg 1.153e-03; moving-range M_bar 1.154e-03
+    prediction error (mean last half) 1.350e-01; target motion 4.904e-02; empirical slopes over [T/2, T]: NC -0.67, bound -0.60, ledger -0.60, Gamma -0.59, D +nan, Dcum +nan
+    work to accepted (0.01, 0.0001, 1e-06): actual 2893k, -, -; idealized (CF) 50k, -, -; wall 2 s
+KP13 onpolicy K8: NC 4.448e-02; certified (D_cum) 2.795e-01, (per-round D) 2.795e-01, accepted 2.735e-01; ledger/W 4.061e-03, Gamma/W -7.137e-03, D/W 2.826e-01, D_cum/W 2.826e-01
+    C_avg 1.424e-03; M_bar 2.050e-03
+    prediction error (mean last half) 1.325e-01; target motion 3.187e-02; empirical slopes over [T/2, T]: NC -0.05, bound -0.02, ledger -0.66, Gamma +nan, D -0.03, Dcum -0.03
+    work to accepted (0.01, 0.0001, 1e-06): actual -, -, -; idealized (CF) -, -, -; wall 1 s
+LP3 br       K8: NC 1.287e-01; certified (D_cum) 2.086e-01, (per-round D) 2.086e-01, accepted 2.086e-01; ledger/W 3.018e-02, Gamma/W 1.784e-01, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 1.257e-01, alternation A/W 5.275e-02; continuation NC of the average C_avg 5.522e-02; moving-range M_bar 1.274e-01
+    prediction error (mean last half) 6.226e-01; target motion 9.932e-01; empirical slopes over [T/2, T]: NC -0.15, bound -0.39, ledger -0.93, Gamma -0.28, D +nan, Dcum +nan
+    work to accepted (0.3, 0.2, 0.1, 0.05): actual 2658k, -, -, -; idealized (CF) 27k, -, -, -; wall 6 s
+LP3 onpolicy K8: NC 1.224e+00; certified (D_cum) 2.078e+00, (per-round D) 2.078e+00, accepted 2.018e+00; ledger/W 1.677e-02, Gamma/W -1.407e-02, D/W 2.075e+00, D_cum/W 2.075e+00
+    C_avg 1.860e-02; M_bar 9.865e-02
+    prediction error (mean last half) 1.446e-01; target motion 2.909e-01; empirical slopes over [T/2, T]: NC +0.03, bound -0.00, ledger -0.98, Gamma +nan, D +0.00, Dcum +0.00
+    work to accepted (0.3, 0.2, 0.1, 0.05): actual -, -, -, -; idealized (CF) -, -, -, -; wall 5 s
