@@ -7,7 +7,7 @@
 - the existing research branches;
 - the L-series stack (#138, #140, #141, #143).
 
-## Milestone 1: full 50/50 reference certification (in progress)
+## Milestone 1: full 50/50 reference certification (COMPLETE; see MATRIX.md)
 
 **Status at handoff** (`results/calibration/ld4/dashboard.md` @ `0ddb0c7`):
 
