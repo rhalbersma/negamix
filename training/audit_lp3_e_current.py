@@ -89,8 +89,10 @@ def describe_series(rounds, per_round, fit_rounds, per_fit, gate=GATE_MBB, windo
 
 # --- artifact handling (local, sha256-checked) ------------------------------------------------------------------
 
-def local_artifacts(folder=PRIORITY/'checkpoints'):
-    return {hashlib.sha256(p.read_bytes()).hexdigest(): p for p in sorted(folder.glob('lp3-*.pt.gz'))}
+def local_artifacts(*folders):
+    folders = folders or (PRIORITY/'checkpoints',)
+    return {hashlib.sha256(p.read_bytes()).hexdigest(): p
+            for folder in folders if folder.is_dir() for p in sorted(folder.glob('*.pt.gz'))}
 
 
 class LocalBlobs:
@@ -115,7 +117,7 @@ class LocalBlobs:
 @contextlib.contextmanager
 def local_storage(blobs):
     """Route checkpoint restores to the verified local archive and checkpoint uploads to `blobs`."""
-    index = local_artifacts()
+    index = local_artifacts(PRIORITY/'checkpoints', *(() if blobs.folder is None else (blobs.folder,)))
     original_restore, original_subprocess = phase_c.restore_archived, priority.subprocess
 
     def restore(run, artifact):
@@ -143,14 +145,14 @@ def transition(seed):
     return parent, record
 
 
-def run_experiment(seed, fits, recipe, alpha, blobs, capture=True):
-    """`audit_leduc_phase_c.experiment` for stage E from D-tiny fit 32; rows are captured from its stdout
-    (or streamed to it)."""
+def run_experiment(seed, fits, recipe, alpha, blobs, capture=True, resume=None):
+    """`audit_leduc_phase_c.experiment` for stage E from D-tiny fit 32 (or from the `resume` row's checkpoint);
+    rows are captured from its stdout (or streamed to it)."""
     seeded(seed)
     parent, record = transition(seed)
     out = io.StringIO() if capture else sys.stdout
     with local_storage(blobs), contextlib.redirect_stdout(out):
-        phase_c.experiment(parent, record, seed, fits, recipe, None, 'E', alpha=alpha)
+        phase_c.experiment(parent, record, seed, fits, recipe, resume, 'E', alpha=alpha)
     return [json.loads(line) for line in out.getvalue().splitlines()] if capture else None
 
 
@@ -328,11 +330,41 @@ def cold(seed, horizon, out):
                 average_endpoint=float(result['fit_average'][-1]), seconds=perf_counter() - start)
 
 
+# --- neural summaries ---------------------------------------------------------------------------------------
+
+def summarize_neural(trace, recipe, gate=GATE_MBB, window=WINDOW):
+    """Gate windows of a neural E trace (worst deployed context per fit) next to its exact teacher."""
+    rows = [r for r in map(json.loads, trace.read_text().splitlines()) if r.get('fit') and r.get('recipe') == recipe]
+    assert [r['fit'] for r in rows] == list(range(1, len(rows) + 1)), trace
+    worst = np.array([1e3*max(r[k] for k in priority.CONTEXTS) for r in rows])
+    current = np.array([1e3*r['exact_current'] for r in rows])
+    longest, start = longest_below(worst, gate)
+    done = first_window(worst, gate, window)
+    above = np.nonzero(current >= gate)[0]
+    teacher_done = first_window(current, gate, window)
+    return dict(recipe=recipe, seed=rows[0]['seed'], alpha=rows[0]['alpha'], fits=len(rows),
+                first_round=rows[0]['teacher_rounds'], last_round=rows[-1]['teacher_rounds'],
+                first_window_end_fit=None if done is None else int(done + 1),
+                first_window_max=None if done is None else float(worst[done - window + 1:done + 1].max()),
+                longest_fits_below=int(longest), longest_start_fit=int(start + 1) if longest else None,
+                endpoint=float(worst[-1]), last_window_max=float(worst[-window:].max()),
+                contexts_endpoint={k: 1e3*rows[-1][k] for k in priority.CONTEXTS},
+                teacher_last_fit_at_or_above=None if len(above) == 0 else int(above[-1] + 1),
+                teacher_first_window_end_fit=None if teacher_done is None else int(teacher_done + 1),
+                teacher_current_endpoint=float(current[-1]), teacher_average_endpoint=1e3*rows[-1]['exact_average'],
+                admitted_fraction=float(np.mean([r['admitted'] for r in rows])),
+                proposal_before_max=1e3*max(r['proposal_before'] for r in rows),
+                admission_shift_max=1e3*max(abs(r['proposal_after'] - r['proposal_before']) for r in rows),
+                raw_proposal_endpoint=1e3*rows[-1]['raw_proposal_exploit'],
+                adam=rows[-1]['adam'], seconds=float(sum(r['elapsed_s'] for r in rows)),
+                checkpoints={r['fit']: r['checkpoint'] for r in rows if r.get('checkpoint')})
+
+
 # --- command line ---------------------------------------------------------------------------------------------
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('parity', 'tabular', 'cold', 'neural'))
+    parser.add_argument('command', choices=('parity', 'tabular', 'cold', 'neural', 'summary'))
     parser.add_argument('--seed', type=int, choices=(0, 42), required=True)
     parser.add_argument('--fits', type=int, default=4)
     parser.add_argument('--alpha', choices=tuple(ALPHAS), default='4096')
@@ -341,6 +373,7 @@ def main():
                                                       'average:4096', 'average:256', 'average:16'))
     parser.add_argument('--horizon', type=int, default=100_000)
     parser.add_argument('--keep', type=Path, help='keep neural checkpoints here (named by git blob sha)')
+    parser.add_argument('--resume-trace', type=Path, help='neural: continue from the latest checkpointed row')
     parser.add_argument('--out', type=Path, default=ROOT/'results/calibration/lp3-e-current')
     args = parser.parse_args()
     seeded(args.seed)
@@ -351,8 +384,16 @@ def main():
         print(json.dumps(tabular(args.seed, args.fits, args.arms, args.out), allow_nan=False))
     elif args.command == 'cold':
         print(json.dumps(cold(args.seed, args.horizon, args.out), allow_nan=False))
+    elif args.command == 'summary':
+        print(json.dumps(summarize_neural(args.resume_trace, args.recipe), allow_nan=False))
     else:
-        run_experiment(args.seed, args.fits, args.recipe, ALPHAS[args.alpha], LocalBlobs(args.keep), capture=False)
+        resume = None
+        if args.resume_trace is not None:
+            rows = [r for r in map(json.loads, args.resume_trace.read_text().splitlines())
+                    if r.get('recipe') == args.recipe and r.get('fit') and r.get('checkpoint')]
+            resume = max(rows, key=lambda r: r['fit'])
+        run_experiment(args.seed, args.fits, args.recipe, ALPHAS[args.alpha], LocalBlobs(args.keep), capture=False,
+                       resume=resume)
 
 
 if __name__ == '__main__':
