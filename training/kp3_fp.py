@@ -63,12 +63,15 @@ class Estimator:
     """Callable est(sigma, rng) -> (g[4,3,2], work dict). Work: games (sampled deals), terminals (terminal
     histories whose payoff was evaluated)."""
 
-    def __init__(self, kind, batch=1, eps=.1, cv_rate=.25):
+    def __init__(self, kind, batch=1, eps=.1, cv_rate=.25, growth=1., bmax=1 << 20):
         self.kind, self.B, self.eps, self.rate = kind, batch, eps, cv_rate
+        self.B0, self.growth, self.bmax, self.calls = batch, growth, bmax, 0
         self.table = np.zeros((4, 3, 2))           # S4 infoset-action control-variate table (owner persp.)
 
     def __call__(self, sigma, rng):
-        k, B = self.kind, self.B
+        k = self.kind
+        self.B = B = int(min(self.bmax, round(self.B0 * self.growth ** self.calls)))   # geometric batch schedule
+        self.calls += 1
         if k == 'S0':
             return cfv_exact(sigma), dict(games=0, terminals=30)
         di = rng.integers(6, size=B)
@@ -134,8 +137,9 @@ def centred(g):
 class Tabular:
     """R0 tabular learner with one of the update rules above; realization-weighted average with weights w_t."""
 
-    def __init__(self, rule, eta=1., alpha=0., gamma=0., avg='linear', seed=0, init_scale=0.):
-        self.rule, self.eta, self.alpha, self.gamma, self.avg = rule, eta, alpha, gamma, avg
+    def __init__(self, rule, eta=1., alpha=0., gamma=0., avg='linear', seed=0, init_scale=0., tau=None, power=1.):
+        self.rule, self.eta0, self.alpha, self.gamma0, self.avg = rule, eta, alpha, gamma, avg
+        self.eta, self.gamma, self.tau, self.power = eta, gamma, tau, power
         rng = np.random.default_rng(seed)
         self.theta = rng.normal(0, init_scale, size=(4, 3, 2)) if init_scale else np.zeros((4, 3, 2))
         self.m = np.zeros((4, 3, 2))
@@ -162,6 +166,9 @@ class Tabular:
         sig = self.sigma()
         w = {'linear': float(t), 'uniform': 1., 'pdcfr': float(t) ** 5}[self.avg]   # pdcfr: gamma = 5
         self.acc += w * own_reach(sig)[..., None] * sig
+        if self.tau:                            # diminishing strategic step; magnet speed scaled alike
+            f = (1. + t / self.tau) ** -self.power
+            self.eta, self.gamma = self.eta0 * f, self.gamma0 * f
         r = self.rule
         if r == 'hedge':
             self.theta += self.eta * centred(g)
