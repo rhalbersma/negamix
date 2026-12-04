@@ -1,0 +1,216 @@
+{
+ "legend": {
+  "a": "available, semantically compatible",
+  "b": "available, needs adapter",
+  "c": "available, semantically different",
+  "d": "missing"
+ },
+ "base_ref": "research/calibration-controller@7fd50a1 (= claude/l-series)",
+ "components": [
+  {
+   "id": "ld4_environment",
+   "class": "a",
+   "where": [
+    "origin/research/ld4-calibration@5aa33cc training/ld6.py:110 ld4(), :131 LiarDiceRules(4, fixed_deal=True)",
+    "training/ld6_benchmark.py LD6Benchmark('ld4') posterior_factors/targets/inputs",
+    "training/ld6_public.py:28 LD6Public, :71 exploit",
+    "training/ld4_reference.py LP",
+    "results/calibration/ld4/reference.json"
+   ],
+   "note": "Codex-owned, Python only; native GameRules wrapper is a coordination decision point"
+  },
+  {
+   "id": "pbs_env_exact",
+   "class": "b",
+   "where": [
+    "cpp/include/negamix/beliefs.hpp PublicBeliefs<R>",
+    "cpp/include/negamix/implicit_game.hpp",
+    "training/belief_bootstrap_game.py Benchmark",
+    "training/procedural_benchmark.py",
+    "training/ld6_benchmark.py (factored)",
+    "origin/research/ld4-calibration training/ld6.py LiarDiceRules(4,fixed_deal)"
+   ],
+   "gap": "posteriors exist only as full-game on-policy tables induced by one policy p; no PBS value type (public state + arbitrary ranges), no step(pbs, policy, action) API"
+  },
+  {
+   "id": "sampled_trajectories",
+   "class": "b",
+   "where": [
+    "origin/claude/local-search-rl training/search_rl.py episode()",
+    "Codex sog_selfplay_leduc.py / sog_nnue_training.py"
+   ],
+   "gap": "Leduc chart only (#58), Leduc-specific (Codex); no generic seeded trajectory sampler over GameRules"
+  },
+  {
+   "id": "bayes_update",
+   "class": "b",
+   "where": [
+    "beliefs.hpp inputs()/posterior()/posterior_factors()",
+    "native forest entry ranges (unnormalized own reach)"
+   ],
+   "gap": "level-by-level full-game propagation, not single-edge update; zero-reach: joint->prior fallback, factored->zeros+possible=0; upstream adds 1e-80 smoothing"
+  },
+  {
+   "id": "public_tree",
+   "class": "a",
+   "where": [
+    "ImplicitGame public nodes/pnext/observations",
+    "search/horizon.hpp",
+    "search/forest.hpp"
+   ]
+  },
+  {
+   "id": "depth_limited_subgame_builder",
+   "class": "b",
+   "where": [
+    "search/forest.hpp Forest::prefix(game,horizon)",
+    "search/window.hpp WindowSolver(prefix,b,inner)",
+    "#58 local_search.Subgame(chart,obs,depth)"
+   ],
+   "gap": "native subgames root at game root or at a boundary state of a prefix forest; need Forest rooted at arbitrary public state with entry ranges"
+  },
+  {
+   "id": "cfr_variants",
+   "class": "b",
+   "where": [
+    "cpp/include/negamix/optimizer.hpp Schedule<0..4>",
+    "training/cfr_optimizer.py"
+   ],
+   "gap": "CFR+, DCFR(1.5,0,2), DCFR+, PDCFR+, h-PDCFR+; linear CFR expressible as Dcfr{1,1,1} but not named; no vanilla CFR, no FP (upstream liars_sp.yaml default appears to be FP: R to confirm); averaging exists (fade ((t-1)/t)^gamma); alternating seats; upstream primary is LCFR (pos=neg=n/(n+1), regret floor 1e-80, sigma0 in average) - not reproducible exactly with Dcfr{1,1,1} (no floor, no sigma0 term): parity needs an LCFR-upstream schedule"
+  },
+  {
+   "id": "random_iteration_stop",
+   "class": "d",
+   "where": [
+    "only #58 Python: Searcher.run(... rng) sample_policy, t ~ t^gamma"
+   ],
+   "gap": "no native support; native solver keeps no per-iteration snapshot; upstream: self-play t~U{0..1024} closed, eval linear even t (audit headline 2)"
+  },
+  {
+   "id": "leaf_value_query",
+   "class": "a",
+   "where": [
+    "search/evaluators.hpp BoundaryRequest/BoundaryResponse, RangeEvaluator concept, External, NeuralProvider",
+    "window.hpp WindowProvider"
+   ],
+   "note": "typed conditional values v_i[t]=B_i[t]/M_i[t], one batch per seat update at half-round CURRENT profile (CFR-D-like); CFR-AVG not supported natively"
+  },
+  {
+   "id": "batched_neural_eval",
+   "class": "b",
+   "where": [
+    "S6/S7 neural_boundary.FrozenNetwork.values (native-search-s6/s7)",
+    "cpp-ext inference/nnue.hpp",
+    "negamix_interface.Negamix.infer(ranges=)"
+   ],
+   "gap": "Python callback per seat update; no request queue / device batching across actors"
+  },
+  {
+   "id": "value_net_pbs_to_cfv",
+   "class": "c",
+   "where": [
+    "training/negamix_nnue.py value head u_i(k)",
+    "#58 local_search.Values V(o,r0,r1)",
+    "Codex CVPN"
+   ],
+   "difference": "NNUE value head trained on policy-evaluation (on-policy conditional continuation) values of a full-game snapshot at on-trajectory beliefs; not subgame-equilibrium values at arbitrary PBS; #58 and Codex nets are Leduc-chart specific"
+  },
+  {
+   "id": "policy_net",
+   "class": "b",
+   "where": [
+    "NegamixNNUE policy head (per type, every public state)",
+    "#58 Blueprint",
+    "Codex SoG policy prior"
+   ],
+   "gap": "targets are sigma-bar/current rows of the global optimizer, not subgame average policies; no upstream ReBeL policy fixture exists (C++ emits none)"
+  },
+  {
+   "id": "replay_buffer",
+   "class": "b",
+   "where": [
+    "#58 search_rl.Replay circular",
+    "Codex SoG replay + reservoir",
+    "S7a npz dataset"
+   ],
+   "gap": "no generic buffer with provenance, version tags, eviction policy, reuse ratio accounting"
+  },
+  {
+   "id": "trainer",
+   "class": "b",
+   "where": [
+    "training/nnue_loop.py fitter (persistent Adam, 128-step fits)",
+    "native-search-s7 search_training.Trainer",
+    "#58 Values.train/Blueprint.train"
+   ]
+  },
+  {
+   "id": "actor_trainer_sync",
+   "class": "d",
+   "where": [],
+   "gap": "all existing loops synchronous; upstream uses ModelLocker + threads + train_gen_ratio"
+  },
+  {
+   "id": "checkpoint_registry",
+   "class": "b",
+   "where": [
+    "training/calibration_state.py (canonical JSON sha256 identity, dependency hashes, certificates)",
+    "negamix_interface checkpoint format",
+    "S7 sidecar json"
+   ],
+   "gap": "no network-version registry referenced by training examples"
+  },
+  {
+   "id": "recursive_strategy_assembly",
+   "class": "b",
+   "where": [
+    "search/solver.hpp stitch/stitch_accumulated (S2a)",
+    "#58 compose/safe_agent(16 branches)",
+    "Codex sog_native_deploy (seed mixtures, realization-plan averaging)"
+   ],
+   "gap": "no exact ReBeL sampled-iteration expectation assembler"
+  },
+  {
+   "id": "full_game_exact_exploitability",
+   "class": "a",
+   "where": [
+    "procedural.hpp best_responses/exploit",
+    "materialized.hpp",
+    "generic_neural_tree.best_responses",
+    "s9a s9_sequence/s9_lp (MP,RPS,RPS*,KP3,KP13)",
+    "ld4_reference.py LP"
+   ]
+  },
+  {
+   "id": "sog_growing_tree",
+   "class": "b",
+   "where": [
+    "Codex experiments/sog-compiled-reference cpp/include/negamix/sog_leduc.hpp (LeducSoG), public_frontier.hpp, sog_steps.hpp"
+   ],
+   "gap": "Leduc-specific class; Codex-owned; needs GameRules generalization"
+  },
+  {
+   "id": "sog_query_buffer",
+   "class": "b",
+   "where": [
+    "Codex sog_nnue_training.py reservoir query per acting resolve"
+   ],
+   "gap": "Leduc only"
+  },
+  {
+   "id": "sog_recursive_queries",
+   "class": "d",
+   "where": [],
+   "gap": "Codex SoG solves queries with finite 128-round full-depth RM+ teacher (oracle), never with network leaves"
+  },
+  {
+   "id": "sog_cvpn",
+   "class": "b",
+   "where": [
+    "Codex CVPN (sog_value_inference.py)",
+    "W64 NNUE in #76"
+   ],
+   "gap": "Leduc-specific encoders"
+  }
+ ]
+}

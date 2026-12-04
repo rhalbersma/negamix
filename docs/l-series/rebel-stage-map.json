@@ -1,0 +1,369 @@
+{
+ "meta": {
+  "repo": "facebookresearch/rebel",
+  "commit": "7960a42750f3407ea9eb2c3333d4c2a7961f6df4",
+  "agent": "R",
+  "note": "line ranges at pinned commit; tags: source=read in code, inferred=derived"
+ },
+ "stages": {
+  "1_game_init_private_state": {
+   "files": [
+    "csrc/liars_dice/liars_dice.h:46-155",
+    "csrc/liars_dice/liars_dice.h:83-91",
+    "csrc/liars_dice/liars_dice.h:102-129",
+    "csrc/liars_dice/recursive_solving.cc:160-163",
+    "csrc/liars_dice/recursive_solving.cc:198-217",
+    "csrc/liars_dice/recursive_solving.cc:248-264",
+    "csrc/liars_dice/subgame_solving.h:112-117",
+    "csrc/liars_dice/subgame_solving.cc:765-789"
+   ],
+   "functions": [
+    "Game::Game",
+    "Game::num_matches",
+    "Game::get_initial_state",
+    "Game::get_bid_range",
+    "Game::act",
+    "RlRunner::step",
+    "RlRunner::sample_state_to_leaf",
+    "get_initial_beliefs",
+    "compute_win_probability"
+   ],
+   "params": {
+    "env.num_dice": {
+     "yaml": 1,
+     "code_default": "none (uninitialised int in RecursiveSolvingParams)"
+    },
+    "env.num_faces": {
+     "yaml": 4
+    },
+    "seed per thread": "rank*1000+i (cfvpy/selfplay.py:250)",
+    "torch seed": "cfg.seed=0 -> not set (cfvpy/selfplay.py:93)"
+   },
+   "semantics": "no explicit deal; hand of acting player resampled from its current public belief at each sampled decision; uniform prior 1/F^D; wild face F-1; bidder wins iff matches>=quantity; payoff +-1"
+  },
+  "2_public_belief": {
+   "files": [
+    "csrc/liars_dice/liars_dice.h:34-44",
+    "csrc/liars_dice/recursive_solving.cc:41-44",
+    "csrc/liars_dice/recursive_solving.cc:218-245",
+    "csrc/liars_dice/recursive_solving.cc:265-274",
+    "csrc/liars_dice/subgame_solving.cc:52-78",
+    "csrc/liars_dice/subgame_solving.h:76-83",
+    "csrc/liars_dice/subgame_solving.cc:682-688",
+    "csrc/liars_dice/util.h:68-85"
+   ],
+   "functions": [
+    "PartialPublicState",
+    "normalize_beliefs_inplace",
+    "compute_reach_probabilities",
+    "ISubgameSolver::get_belief_propogation_strategy",
+    "normalize_probabilities_safe"
+   ],
+   "params": {
+    "kReachSmoothingEps": "1e-80 (subgame_solving.h:34)"
+   },
+   "semantics": "PBS=(last_bid,player_id,b0[H],b1[H]); b'(h) propto b(h)*sigma(a|h) for actor only; belief strategy = CFR last_strategies / FP average_strategies at sampled iteration; zero reach -> eps-smoothed normalisation (uniform if all exactly 0)"
+  },
+  "3_subgame_construction": {
+   "files": [
+    "csrc/liars_dice/tree.h:49-74",
+    "csrc/liars_dice/subgame_solving.cc:170-208",
+    "csrc/liars_dice/subgame_solving.cc:383-388",
+    "csrc/liars_dice/subgame_solving.cc:526-534"
+   ],
+   "functions": [
+    "unroll_tree",
+    "PartialTreeTraverser::PartialTreeTraverser"
+   ],
+   "params": {
+    "env.subgame_params.max_depth": {
+     "yaml": 2,
+     "code_default": 2
+    }
+   },
+   "semantics": "BFS unroll; nodes with depth<max_depth expanded; leaves = terminal (liar call, exact) or pseudo-leaf (depth==max_depth, net); no chance nodes; 1x4f root subgame: 45 nodes, 8 terminal, 28 pseudo-leaves"
+  },
+  "4_cfr": {
+   "files": [
+    "csrc/liars_dice/subgame_solving.h:43-58",
+    "csrc/liars_dice/subgame_solving.cc:508-715",
+    "csrc/liars_dice/subgame_solving.cc:364-506",
+    "csrc/liars_dice/subgame_solving.cc:125-149",
+    "csrc/liars_dice/subgame_solving.cc:791-800"
+   ],
+   "functions": [
+    "CFR::update_regrets",
+    "CFR::step",
+    "CFR::multistep",
+    "CFR::get_hand_values",
+    "FP::step",
+    "FP::update_sum_strat",
+    "BRSolver::compute_br",
+    "get_uniform_reach_weigted_strategy",
+    "build_solver"
+   ],
+   "params": {
+    "env.subgame_params.num_iters": {
+     "yaml": 1024,
+     "code_default": 10
+    },
+    "env.subgame_params.linear_update": {
+     "yaml": true,
+     "code_default": false
+    },
+    "env.subgame_params.use_cfr": {
+     "yaml": "absent",
+     "code_default": false,
+     "note": "default pipeline = FP; README overrides use_cfr=true"
+    },
+    "dcfr/dcfr_alpha/beta/gamma": {
+     "code_default": [
+      false,
+      0,
+      0,
+      0
+     ]
+    },
+    "optimistic": {
+     "code_default": false,
+     "scope": "FP only"
+    },
+    "kRegretSmoothingEps": "1e-80"
+   },
+   "semantics": "alternating (traverser=iter%2), 512 updates/player; linear_update => LCFR: R<-(t/(t+1))(R+r) both signs, sigma=RM(max(R,1e-80)); avg S<-(t/(t+1))S+pi_own*sigma_new with uniform sigma0 weight 1; no warm start; returns avg (get_strategy), last (sampling/belief), linear-avg root values"
+  },
+  "5_neural_frontier": {
+   "files": [
+    "csrc/liars_dice/subgame_solving.cc:100-123",
+    "csrc/liars_dice/subgame_solving.cc:238-293",
+    "csrc/liars_dice/net_interface.h:20-33",
+    "csrc/liars_dice/rela/data_loop.h:23-55",
+    "csrc/liars_dice/rela/model_locker.h:85-95",
+    "cfvpy/models.py:56-94"
+   ],
+   "functions": [
+    "get_query_size",
+    "write_query_to",
+    "PartialTreeTraverser::query_value_net",
+    "populate_leaf_values",
+    "precompute_terminal_leaves_values",
+    "CVNetBufferConnector::compute_values",
+    "ModelLocker::forward"
+   ],
+   "shapes": {
+    "query": "float32 [N, 2+A+2H] (1x4f: 19)",
+    "output": "float32 [N, H] (1x4f: 4)"
+   },
+   "semantics": "query=[player_id, traverser, onehot(last_bid)[A], norm(b0), norm(b1)]; output = traverser per-hand values with opp belief normalised; multiplied by sum(opp reach) -> CFV; queried every iteration for current traverser; all pseudo-leaves of subgame in one batch, chunks of 4096"
+  },
+  "6_iteration_sampling_exploration": {
+   "files": [
+    "csrc/liars_dice/recursive_solving.cc:166-177",
+    "csrc/liars_dice/recursive_solving.cc:198-217",
+    "csrc/liars_dice/recursive_solving.cc:250-264",
+    "csrc/liars_dice/recursive_solving.cc:301-327",
+    "csrc/liars_dice/recursive_solving.h:34-36"
+   ],
+   "functions": [
+    "RlRunner::step",
+    "RlRunner::sample_state_to_leaf",
+    "RlRunner::sample_state_single",
+    "compute_sampled_strategy_recursive_to_leaf"
+   ],
+   "params": {
+    "env.random_action_prob": {
+     "yaml": 0.25,
+     "code_default": 1.0
+    },
+    "env.sample_leaf": {
+     "yaml": true,
+     "code_default": false
+    }
+   },
+   "semantics": "selfplay: t~U{0..num_iters} inclusive, sample after t steps, then finish solve; eval: t~P(i) propto (i/2+1) for even i<num_iters, 0 for odd; eps-exploration: one random player per sample_state call takes uniform legal action w.p. eps at each of its nodes"
+  },
+  "7_action_selection_trajectory": {
+   "files": [
+    "csrc/liars_dice/recursive_solving.cc:160-182",
+    "csrc/liars_dice/recursive_solving.cc:184-275"
+   ],
+   "functions": [
+    "RlRunner::step",
+    "RlRunner::sample_state",
+    "RlRunner::sample_state_to_leaf"
+   ],
+   "semantics": "actions from get_sampling_strategy at sampled t (CFR current iterate / FP average) with eps; sample_leaf walks to subgame leaf (2 plies) -> next root; beliefs re-propagated with belief strategy; with max_depth=2 all roots have player_id 0"
+  },
+  "8_targets": {
+   "files": [
+    "csrc/liars_dice/recursive_solving.cc:179-181",
+    "csrc/liars_dice/subgame_solving.cc:672-676",
+    "csrc/liars_dice/subgame_solving.cc:577-590",
+    "csrc/liars_dice/subgame_solving.cc:471-474",
+    "csrc/liars_dice/subgame_solving.cc:421-438",
+    "csrc/liars_dice/subgame_solving.cc:220-226"
+   ],
+   "functions": [
+    "ISubgameSolver::update_value_network",
+    "PartialTreeTraverser::add_training_example",
+    "CFR::get_hand_values",
+    "FP::get_hand_values"
+   ],
+   "semantics": "2 examples per subgame root (traverser 0 and 1): query(root) -> root_values_means[p]; CFR: linear-weighted mean over the player's 512 steps of root CFVs under current iterates; FP: linear mean of BR values vs opponent average; computed after full num_iters (independent of t); bootstrapped through net at pseudo-leaves; root only; no policy targets"
+  },
+  "9_replay": {
+   "files": [
+    "csrc/liars_dice/rela/prioritized_replay.h:30-222",
+    "csrc/liars_dice/rela/prioritized_replay.h:224-504",
+    "cfvpy/selfplay.py:222-235",
+    "cfvpy/selfplay.py:391-406"
+   ],
+   "functions": [
+    "ConcurrentQueue::blockAppend",
+    "ConcurrentQueue::blockPop",
+    "PrioritizedReplay::add",
+    "PrioritizedReplay::sample",
+    "sample_no_priorities_"
+   ],
+   "params": {
+    "replay.capacity": {
+     "yaml": 2000000,
+     "code_default": "2**20 (selfplay.py:223)"
+    },
+    "replay.use_priority": {
+     "yaml": false,
+     "note": "asserted False selfplay.py:406"
+    },
+    "replay.prefetch": {
+     "yaml": 8
+    },
+    "replay.alpha/beta": {
+     "yaml": [
+      1.0,
+      1.0
+     ],
+     "note": "unused without priority"
+    },
+    "train_gen_ratio": {
+     "yaml": 4
+    },
+    "storage": "1.25*capacity ring"
+   },
+   "semantics": "FIFO ring; eviction of oldest down to capacity happens inside sample(); uniform with-replacement sampling; up to 8 prefetched batches; reuse <=4 per example at throttle bound (>=6400 new examples per 25600-sample epoch)"
+  },
+  "10_network_training": {
+   "files": [
+    "cfvpy/models.py:20-99",
+    "cfvpy/selfplay.py:135-171",
+    "cfvpy/selfplay.py:339-351",
+    "cfvpy/selfplay.py:409-439",
+    "cfvpy/selfplay.py:636-651",
+    "conf/common/optimizer/adam.yaml:1-4"
+   ],
+   "functions": [
+    "build_mlp",
+    "Net2",
+    "CFVExp.loss_func",
+    "CFVExp._compute_loss_dict",
+    "CFVExp.run_trainer",
+    "clip_grad_norm_"
+   ],
+   "params": {
+    "model.name": "Net2",
+    "model.kwargs": {
+     "n_hidden": 256,
+     "n_layers": 2,
+     "use_layer_norm": true
+    },
+    "loss": "huber (2*SmoothL1, delta 1)",
+    "optimizer": "Adam lr 3e-4",
+    "decrease_lr_every": 400,
+    "decrease_lr_times": 2,
+    "grad_clip": 5.0,
+    "data.train_epoch_size": 25600,
+    "data.train_batch_size": 512,
+    "max_epochs": 10000
+   },
+   "semantics": "MLP Linear-LN-GELU x2 -> Linear(H), output init *0.01; loss mean over hands then batch, unweighted, unmasked; 50 steps/epoch; lr halves at epochs 399 and 799"
+  },
+  "11_sync": {
+   "files": [
+    "cfvpy/selfplay.py:182-260",
+    "cfvpy/selfplay.py:509-512",
+    "cfvpy/selfplay.py:523-552",
+    "csrc/liars_dice/rela/model_locker.h:54-103",
+    "csrc/liars_dice/rela/context.h:26-85",
+    "csrc/liars_dice/rela/data_loop.h:61-82",
+    "csrc/liars_dice/rela/pybind.cc:36-43"
+   ],
+   "functions": [
+    "CFVExp.initialize_datagen",
+    "ModelLocker::updateModel",
+    "Context::start",
+    "DataThreadLoop::mainLoop",
+    "create_cfr_thread"
+   ],
+   "params": {
+    "selfplay.network_sync_epochs": 1,
+    "selfplay.cpu_gen_threads": 60,
+    "selfplay.models_per_gpu": 1,
+    "selfplay.threads_per_gpu": -1,
+    "selfplay.dump_dataset_every_epochs": 200,
+    "create_validation_set_every": 100
+   },
+   "semantics": "one process; trainer on cuda; 60 C++ std::threads each with own TorchScript-scripted CPU model; weights pushed by load_state_dict every epoch (and every epoch <15); ckpt .ckpt+.torchscript every 10 epochs; no sample versioning; assert >=2 CUDA devices"
+  },
+  "12_recursive_eval": {
+   "files": [
+    "csrc/liars_dice/recursive_solving.cc:46-156",
+    "csrc/liars_dice/recursive_solving.cc:277-327",
+    "csrc/liars_dice/recursive_eval.cc:117-191",
+    "csrc/liars_dice/recursive_eval.cc:193-426",
+    "csrc/liars_dice/subgame_solving.cc:802-821",
+    "csrc/liars_dice/rela/pybind.cc:45-84",
+    "csrc/liars_dice/stats.cc:44-153",
+    "scripts/eval_all.py:32-166"
+   ],
+   "functions": [
+    "compute_strategy_recursive",
+    "compute_strategy_recursive_to_leaf",
+    "compute_sampled_strategy_recursive_to_leaf",
+    "ParallerSampledStrategyComputor",
+    "compute_exploitability2",
+    "compute_exploitability",
+    "compute_stats_with_net",
+    "eval_net",
+    "run_eval",
+    "download_and_eval_all"
+   ],
+   "params": {
+    "--mdp_depth": 2,
+    "--subgame_iters": 1024,
+    "--num_repeats": "1024 (eval_all) / 4097 (README)",
+    "--cfr": "use_cfr",
+    "linear_update": "true unless --no_linear or --dcfr"
+   },
+   "semantics": "num_repeats full-game strategies, each from recursive to-leaf solving with per-subgame sampled t and sampling/belief strategy; combined by reach-weighted average sum(reach_k*sigma_k)/(sum reach_k+1e-6); exact full-tree BR; exploitability=(BR0+BR1)/2; table = mean over ckpt epochs 980/1000/1020 of 'full_tree' and 'repeated toleaf 1024'"
+  }
+ },
+ "strategy_roles": {
+  "current": {
+   "CFR": "last_strategies subgame_solving.cc:628-633",
+   "FP": "BR per step (br_strategies) subgame_solving.cc:316-358"
+  },
+  "average": {
+   "CFR": "average_strategies subgame_solving.cc:651-659",
+   "FP": "average_strategies subgame_solving.cc:439-461"
+  },
+  "sampled": {
+   "selfplay": "recursive_solving.cc:168-174 (uniform t)",
+   "eval": "recursive_solving.cc:305-319 (linear even t)"
+  },
+  "deployed_selfplay": "get_sampling_strategy at t (CFR last / FP avg) + eps",
+  "deployed_eval": "reach-weighted mixture of num_repeats sampled recursive strategies (recursive_eval.cc:350-363)",
+  "beliefs_selfplay": "get_belief_propogation_strategy at t (recursive_solving.cc:235-245)",
+  "beliefs_eval": "sampled: belief strategy at t (recursive_solving.cc:100-102); training metric: average (recursive_solving.cc:97-102 with use_samplig_strategy=false)",
+  "targets": "root_values_means (CFR linear mean of current-iterate values; FP linear mean of BR values) after full num_iters",
+  "evaluated": "recursive_eval: mixture of sampled; trainer metric: average-strategy recursive to-leaf (pybind.cc:63-67)"
+ }
+}

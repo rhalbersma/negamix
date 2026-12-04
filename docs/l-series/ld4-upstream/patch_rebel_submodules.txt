@@ -1,0 +1,3 @@
+third_party/pybind11: pinned gitlink a1b71df137e015d44f7e31f7b6d4807253fb7871 (v2.3 branch, 2019-06-19) -> v3.1.0 97bf890db679505a14dfe547a5e77bb2bd05dc90 (same version torch 2.15 bundles in torch/include/pybind11; headers identical except conduit/README.txt). Reason: pybind11 v2.3 cast.h fails on Python 3.13 (incomplete PyFrameObject).
+third_party/googletest: pinned gitlink 306f3754a71d6d1ac644681d3544d06744914228 (unchanged).
+CMake configure flags: -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=../cfvpy (upstream Makefile) -DPYBIND11_FINDPYTHON=ON -DPYTHON_MODULE_EXTENSION=.cpython-313-x86_64-linux-gnu.so -DPYTHON_MODULE_EXT_SUFFIX=.cpython-313-x86_64-linux-gnu.so (otherwise module is emitted as 'relaNone').

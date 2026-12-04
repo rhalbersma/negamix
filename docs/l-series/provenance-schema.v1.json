@@ -1,0 +1,70 @@
+{
+  "schema": "negamix.lseries.example/v1-draft",
+  "notes": "One record per training example. example_id = sha256(canonical JSON of every field except example_id), canonical = calibration_state.canonical (sorted keys, no NaN). Arrays are stored inline as float64 lists or by digest+sidecar path.",
+  "fields": {
+    "example_id": "hex sha256",
+    "game": {
+      "name": "kp3|kp13|ld4|lp3|lp13|ld6",
+      "adapter": "module:qualname, e.g. ld6_benchmark:LD6Benchmark('ld4') or negamix_cpp.Game('kuhn')",
+      "rules_digest": "sha256 of materialized arrays (children, owners, info, chance, payoff) + public table"
+    },
+    "public_state": {"observation": "int, chart index", "public_path": "list[int]", "acting_seat": "int", "public_depth": "int"},
+    "belief": {
+      "representation": "factored|joint",
+      "ranges": "float64[2,T] raw own reach (unnormalized) | null",
+      "normalization": "none|max|sum|sum_eps(1e-80)",
+      "digest": "sha256 of little-endian float64 ranges after `normalization`",
+      "joint_mass": "float, sum_h c(h) x0 x1 (0 => impossible PBS)",
+      "zero_reach_rule": "mask|prior|eps(1e-80)"
+    },
+    "target": {
+      "value_kind": "conditional|counterfactual|expected",
+      "value_perspective": "seat|player0",
+      "value_normalization": "conditional = B_i(t)/M_i(t) | counterfactual = B_i(t) | expected = sum_t b_i(t) v_i(t)",
+      "value_units": "payoff/units",
+      "value_scale": "float divisor applied before the loss (1 for LD4)",
+      "value_semantics": "mean_played_iterates|br_vs_average|onpolicy_average|oracle_exact|fp_br_mean",
+      "value_average": {"weights": "uniform|linear(k+1)|t^gamma|custom", "iterates": "played_only|upstream(sigma0+unplayed_final)", "count": "int number of played profiles averaged"},
+      "per_traverser": "both|seat0|seat1 (upstream: one example per traverser)",
+      "mask": "M_i(t) > 0 (boolean[2,T])",
+      "policy_kind": "none|subgame_average|sampled_played_iterate|search_visits|blueprint_rows",
+      "policy_rows": "list[int] global infoset rows | null"
+    },
+    "solver": {
+      "kind": "cfr|lcfr|cfr+|dcfr|dcfr+|pdcfr+|h-pdcfr+|fp|gtcfr",
+      "params": {"alpha": "float|null", "beta": "float|null", "gamma": "float|null", "damping": "float|null", "regret_floor": "0|1e-80|null"},
+      "updates": "alternating|simultaneous",
+      "half_steps": "int total traverser steps (upstream: num_iters = 1024)",
+      "sampled": {"half_step": "int t or null", "distribution": "uniform_closed(0..T)|linear_even|same_as_value_average|none", "played_check": "sha256 of the profile array passed to the leaf evaluator at that half-step"},
+      "same_weights": "bool: sampling distribution == value_average.weights over the same played set",
+      "horizon": {"kind": "plies|public_decisions|round|explicit", "depth": "int|null", "cut_digest": "sha256 of cut observations"},
+      "leaf_mode": "cfr_d_played|cfr_avg|oracle_exact|terminal_only",
+      "leaf_evaluator": "network version id | oracle:{solver,iterations,tolerance} | none",
+      "warm_start": "none|policy:<version>|policy+regret:<version>,<scale>",
+      "residual_gap": "float|null (exact conditional saddle gap of the returned average, if computed)",
+      "work": "Work counters (search/evaluators.hpp Work field names)"
+    },
+    "networks": {
+      "leaf_value": "version id|null (pinned for the whole solve)",
+      "policy_warm_start": "version id|null",
+      "trainer_step_at_generation": "int",
+      "staleness_steps": "trainer_step_at_generation - version.trainer_step"
+    },
+    "origin": {
+      "kind": "selfplay_root|subgame_leaf|recursive_query|exploration|heldout_fixture|oracle_dataset",
+      "parent_example_id": "id|null",
+      "recursion_depth": "int; 0 = oracle-labelled, k = labels that depend on k levels of network leaves",
+      "explored": "bool: an explorer seat deviated on the path to this PBS",
+      "belief_distribution": "D_on|D_dirichlet|D_deepstack|D_rare_tiny|D_rare_zero|D_forced|D_policy_shift"
+    },
+    "generation": {"step": "int", "actor_id": "int", "episode": "int", "ply": "int"},
+    "rng": {
+      "env": {"entropy": "int", "spawn_key": "list[int]", "draws": "int"},
+      "iteration": {"entropy": "int", "spawn_key": "list[int]", "draws": "int"},
+      "search": {"entropy": "int", "spawn_key": "list[int]", "draws": "int"},
+      "replay": {"entropy": "int", "spawn_key": "list[int]", "draws": "int (trainer-side, recorded on insertion as buffer state)"},
+      "model": {"entropy": "int", "spawn_key": "list[int]"}
+    },
+    "code": {"negamix_rev": "git sha", "engine_rev": "git sha|null", "dirty": "bool"}
+  }
+}
