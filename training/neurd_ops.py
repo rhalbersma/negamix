@@ -262,7 +262,7 @@ class Learner:
         self.imitate = imitate
         self.imit = make_model(game, rep, seed) if (imitate and rep != 'tabular') else None
         if self.imit is not None:
-            self.imit_opt = torch.optim.Adam(self.imit.parameters(), lr=1e-3)
+            self.imit_opt = torch.optim.Adam(self.imit.parameters(), lr=1e-4)   # imitation v3 (v2: 1e-3 collapsed)
         self.S = np.zeros((game.n, game.A))         # imitation sufficient statistic (sampled play only)
         self.acc = np.zeros((game.n, game.A))       # (a) observer accumulator
         self.g_prev = np.zeros((game.n, game.A))
@@ -315,7 +315,7 @@ class Learner:
                 pg['lr'] = self.lr * (1. + t / self.tau) ** -.5
         loss = -(z * torch.from_numpy(d)).sum()
         self.opt.zero_grad(); loss.backward(); self.bwd += 1
-        P = list(self.model.parameters())
+        P = [p for p in self.model.parameters() if p.grad is not None]
         if self.opt_name == 'nsgd':
             nrm = torch.sqrt(sum((p.grad ** 2).sum() for p in P))
             for p in P:
@@ -347,7 +347,7 @@ class Learner:
     def imit_loss(self):
         # infoset-balanced: each infoset's weighted counts normalised by its own total (an infoset-dependent
         # constant reweighting of the sampled stream; per-infoset CE minimiser unchanged, so contracts A/B/C hold).
-        # Imitation recipe v2; v1 normalised by the global total and stalled at ~150 m on the KP3 NNUE (archived).
+        # Imitation recipe v2/v3; v1 normalised by the global total and stalled at ~150 m on the KP3 NNUE (archived).
         tot = self.S.sum(1, keepdims=True)
         if not (tot > 0).any():
             return None

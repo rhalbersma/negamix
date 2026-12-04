@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1] / 'results/calibration/neurd-operators'
-RECIPE = 'v1'   # v0: no logit threshold (archived, failed on NNUE); v1: NeuRD logit threshold 8 on all arms
+RECIPE = 'v1-imit3'   # v0: no logit threshold (archived, failed on NNUE); v1: NeuRD logit threshold 8 on all arms
 ARM = {'hedge': 'A', 'ohedge': 'B', 'hedge-dim': 'C', 'ohedge-dim': 'D', 'mmd': 'E'}
 GRID = {
     'hedge': [dict(eta=e) for e in (.1, .3, 1., 3.)],
@@ -162,7 +162,9 @@ def main():
         execute(main_jobs(sel, 'sampled', a.B, bud // 10, warm=True), f'sampled-warm-B{a.B}-{tag}', a.procs)
     elif a.stage == 'batch':                      # lower-variance signals: retuned at each batch on seed 1
         bud = a.budget or 10_000_000
-        rows = execute(tune_jobs(reps, 'sampled', a.B, bud // 10, gm), f'batch-tune-B{a.B}-{tag}', a.procs)
+        tn = f'batch-tune-B{a.B}-{tag}'
+        rows = load(tn) if (ROOT / f'{tn}.json.gz').exists() else execute(
+            tune_jobs(reps, 'sampled', a.B, bud // 10, gm), tn, a.procs)
         execute(main_jobs(select(rows), 'sampled', a.B, bud), f'batch-main-B{a.B}-{bud}-{tag}', a.procs)
     elif a.stage == 'adam':                       # KP3, exact full width, operator B at its exact-tuned eta
         it = a.budget or 2000
