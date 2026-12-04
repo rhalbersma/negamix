@@ -1,0 +1,12 @@
+LD4: accepted bound / NC at matched rounds (node work) and at matched LP wall time (orig LP 12.5 s)
+  orig      round 40: 1.623e-01/1.37e-01  round 80: 1.135e-01/1.01e-01  round 160: 8.224e-02/7.51e-02;  matched LP time -> round 160: 8.224e-02/7.51e-02; node work per round 26.9k, LP time per round 0.078 s
+  secondary round 40: 1.393e-01/1.26e-01  round 80: 1.019e-01/9.37e-02  round 160: 7.649e-02/7.46e-02;  matched LP time -> round 86: 9.775e-02/9.49e-02; node work per round 26.9k, LP time per round 0.145 s
+  proximal  round 40: 1.048e-01/7.73e-02  round 80: 7.504e-02/6.39e-02  round 160: 4.530e-02/3.72e-02;  matched LP time -> round 15: 3.195e-01/2.59e-01; node work per round 26.9k, LP time per round 0.808 s
+  K8 control (#133) round 40: 1.807e-01/8.77e-02  round 80: 6.665e-02/2.99e-02  round 160: 4.003e-02/1.59e-02; node work per round 74.3k (actual, incl. K8 re-solve), CF 2.3k
+LP3: accepted bound / NC at matched rounds (node work) and at matched LP wall time (orig LP 2.8 s)
+  orig      round 40: 1.495e-01/1.43e-01  round 80: 1.049e-01/1.17e-01  round 200: 5.284e-02/5.19e-02;  matched LP time -> round 200: 5.284e-02/5.19e-02; node work per round 33.6k, LP time per round 0.014 s
+  secondary round 40: 1.704e-01/1.74e-01  round 80: 1.058e-01/1.02e-01  round 200: 5.095e-02/4.86e-02;  matched LP time -> round 98: 9.270e-02/9.22e-02; node work per round 33.6k, LP time per round 0.029 s
+  proximal  round 40: 1.577e-01/1.84e-01  round 80: 1.026e-01/9.90e-02  round 200: 5.564e-02/5.40e-02;  matched LP time -> round 21: 2.266e-01/2.16e-01; node work per round 33.6k, LP time per round 0.133 s
+orig node work 4297k -> K8 control round 57 accepted 1.250e-01 NC 7.09e-02 ; arm accepted 8.224e-02
+secondary node work 4297k -> K8 control round 57 accepted 1.250e-01 NC 7.09e-02 ; arm accepted 7.649e-02
+proximal node work 4297k -> K8 control round 57 accepted 1.250e-01 NC 7.09e-02 ; arm accepted 4.530e-02
