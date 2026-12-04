@@ -1,0 +1,4 @@
+w_(t+1) d_t >= w_t for t = 1..1e6: True; d_0 = 0.0
+KP13: u_max 2.0, trunk infosets 13/0, sum Delta sqrt(n) 36.8; a-priori NC bound at T = 300: 57.0 (constant C = 986.6)
+LP3: u_max 13.0, trunk infosets 9/9, sum Delta sqrt(n) 355.7; a-priori NC bound at T = 200: 674.9 (constant C = 9544.9)
+LD4: u_max 1.0, trunk infosets 4/32, sum Delta sqrt(n) 76.5; a-priori NC bound at T = 160: 162.4 (constant C = 2053.7)
