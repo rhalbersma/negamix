@@ -1,0 +1,3812 @@
+{
+ "ld4": [
+  {
+   "node": 2,
+   "public": [
+    "1",
+    "2"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    91,
+    63
+   ],
+   "nested_zero_sets": [
+    22,
+    6
+   ],
+   "worst_cf_regret_before": 0.032063133936203386,
+   "worst_cf_regret_after": 6.938893903907228e-18,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 1.5612511283791264e-17
+  },
+  {
+   "node": 130,
+   "public": [
+    "1",
+    "3"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    56,
+    35
+   ],
+   "nested_zero_sets": [
+    19,
+    3
+   ],
+   "worst_cf_regret_before": 0.031672437880344094,
+   "worst_cf_regret_after": 6.938893903907228e-18,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 194,
+   "public": [
+    "1",
+    "4"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    27,
+    10
+   ],
+   "nested_zero_sets": [
+    10,
+    0
+   ],
+   "worst_cf_regret_before": 0.027004405521429183,
+   "worst_cf_regret_after": 0.027004405521429183,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.02700440552142918
+  },
+  {
+   "node": 226,
+   "public": [
+    "1",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    7,
+    5
+   ],
+   "nested_zero_sets": [
+    0,
+    1
+   ],
+   "worst_cf_regret_before": 0.050150254066418654,
+   "worst_cf_regret_after": 0.050150254066418654,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.06325854167743465
+  },
+  {
+   "node": 242,
+   "public": [
+    "1",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    3,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.01987816843514626,
+   "worst_cf_regret_after": 0.01987816843514626,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.01987816843514626
+  },
+  {
+   "node": 250,
+   "public": [
+    "1",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 254,
+   "public": [
+    "1",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 258,
+   "public": [
+    "2",
+    "3"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    45,
+    46
+   ],
+   "nested_zero_sets": [
+    11,
+    14
+   ],
+   "worst_cf_regret_before": 0.06061330734672255,
+   "worst_cf_regret_after": 8.673617379884035e-18,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 8.673617379884035e-18
+  },
+  {
+   "node": 322,
+   "public": [
+    "2",
+    "4"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    22,
+    9
+   ],
+   "nested_zero_sets": [
+    3,
+    0
+   ],
+   "worst_cf_regret_before": 0.057255240116578704,
+   "worst_cf_regret_after": 0.057255240116578704,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.07606702910304287
+  },
+  {
+   "node": 354,
+   "public": [
+    "2",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    8,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.018811788986464163,
+   "worst_cf_regret_after": 0.018811788986464163,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.018811788986464163
+  },
+  {
+   "node": 370,
+   "public": [
+    "2",
+    "6"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    5,
+    0
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.007328760569904044,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 3.469446951953614e-18
+  },
+  {
+   "node": 378,
+   "public": [
+    "2",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 382,
+   "public": [
+    "2",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 386,
+   "public": [
+    "3",
+    "4"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    26,
+    15
+   ],
+   "nested_zero_sets": [
+    4,
+    4
+   ],
+   "worst_cf_regret_before": 0.03767543061190781,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 418,
+   "public": [
+    "3",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    10,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.039098240190222226,
+   "worst_cf_regret_after": 0.039098240190222226,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.03909824019022222
+  },
+  {
+   "node": 434,
+   "public": [
+    "3",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    4,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 442,
+   "public": [
+    "3",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.125,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 446,
+   "public": [
+    "3",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 450,
+   "public": [
+    "4",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    9,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.06018490398095623,
+   "worst_cf_regret_after": 0.06018490398095623,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.06018490398095623
+  },
+  {
+   "node": 466,
+   "public": [
+    "4",
+    "6"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    4,
+    0
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.05337310851598259,
+   "worst_cf_regret_after": 0.05337310851598259,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.05337310851598259
+  },
+  {
+   "node": 474,
+   "public": [
+    "4",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 478,
+   "public": [
+    "4",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 482,
+   "public": [
+    "5",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.125,
+   "worst_cf_regret_after": 0.125,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.125
+  },
+  {
+   "node": 490,
+   "public": [
+    "5",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.125,
+   "worst_cf_regret_after": 0.125,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.125
+  },
+  {
+   "node": 494,
+   "public": [
+    "5",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 498,
+   "public": [
+    "6",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 502,
+   "public": [
+    "6",
+    "8"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 506,
+   "public": [
+    "7",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 4,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    22,
+    16
+   ],
+   "nested_zero_sets": [
+    3,
+    4
+   ],
+   "worst_cf_regret_before": 0.07530250154173204,
+   "worst_cf_regret_after": 0.04829900104207736,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.07579855931462631
+  },
+  {
+   "node": 36,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    8,
+    6
+   ],
+   "nested_zero_sets": [
+    0,
+    1
+   ],
+   "worst_cf_regret_before": 0.027499558272548963,
+   "worst_cf_regret_after": 0.027499558272548963,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.027499558272548963
+  },
+  {
+   "node": 52,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    3,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.030431535967011345,
+   "worst_cf_regret_after": 0.030431535967011345,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.03043153596701134
+  },
+  {
+   "node": 60,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 2.168404344971009e-19
+  },
+  {
+   "node": 64,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 68,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    10,
+    6
+   ],
+   "nested_zero_sets": [
+    0,
+    1
+   ],
+   "worst_cf_regret_before": 0.02929314564346031,
+   "worst_cf_regret_after": 0.02929314564346031,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.029293145643460305
+  },
+  {
+   "node": 84,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    4,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 92,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 96,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 100,
+   "public": [
+    "1",
+    "2",
+    "5",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    4,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 3.469446951953614e-18
+  },
+  {
+   "node": 108,
+   "public": [
+    "1",
+    "2",
+    "5",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 112,
+   "public": [
+    "1",
+    "2",
+    "5",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 116,
+   "public": [
+    "1",
+    "2",
+    "6",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 120,
+   "public": [
+    "1",
+    "2",
+    "6",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 124,
+   "public": [
+    "1",
+    "2",
+    "7",
+    "8"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 132,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    12,
+    1
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 4.6112538883657605e-80,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 148,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    3,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.024643145200622347,
+   "worst_cf_regret_after": 0.024643145200622347,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.02464314520062235
+  },
+  {
+   "node": 156,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    1
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 160,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 164,
+   "public": [
+    "1",
+    "3",
+    "5",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    2,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.12021085201144203,
+   "worst_cf_regret_after": 0.12021085201144203,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.12021085201144203
+  }
+ ],
+ "ld4_tol1e9": [
+  {
+   "node": 2,
+   "public": [
+    "1",
+    "2"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    91,
+    63
+   ],
+   "nested_zero_sets": [
+    22,
+    6
+   ],
+   "worst_cf_regret_before": 0.032063133936203386,
+   "worst_cf_regret_after": 6.938893903907228e-18,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 1.5612511283791264e-17
+  },
+  {
+   "node": 130,
+   "public": [
+    "1",
+    "3"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    56,
+    35
+   ],
+   "nested_zero_sets": [
+    19,
+    3
+   ],
+   "worst_cf_regret_before": 0.031672437880344094,
+   "worst_cf_regret_after": 6.938893903907228e-18,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 194,
+   "public": [
+    "1",
+    "4"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    27,
+    16
+   ],
+   "nested_zero_sets": [
+    10,
+    0
+   ],
+   "worst_cf_regret_before": 0.027004405521429183,
+   "worst_cf_regret_after": 8.673617379884035e-19,
+   "realization_change": 7.321137987847247e-80,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 8.673617379884035e-19
+  },
+  {
+   "node": 226,
+   "public": [
+    "1",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    7,
+    13
+   ],
+   "nested_zero_sets": [
+    0,
+    1
+   ],
+   "worst_cf_regret_before": 0.050150254066418654,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 6.333744835115346e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 242,
+   "public": [
+    "1",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    3,
+    4
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.01987816843514626,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 250,
+   "public": [
+    "1",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 254,
+   "public": [
+    "1",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 258,
+   "public": [
+    "2",
+    "3"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    45,
+    46
+   ],
+   "nested_zero_sets": [
+    11,
+    14
+   ],
+   "worst_cf_regret_before": 0.06061330734672255,
+   "worst_cf_regret_after": 8.673617379884035e-18,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 8.673617379884035e-18
+  },
+  {
+   "node": 322,
+   "public": [
+    "2",
+    "4"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    22,
+    15
+   ],
+   "nested_zero_sets": [
+    3,
+    0
+   ],
+   "worst_cf_regret_before": 0.057255240116578704,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 1.4057951332625907e-79,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 354,
+   "public": [
+    "2",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    8,
+    10
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.018811788986464163,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 4.546640533001586e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 370,
+   "public": [
+    "2",
+    "6"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    5,
+    2
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.007328760569904044,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 3.469446951953614e-18
+  },
+  {
+   "node": 378,
+   "public": [
+    "2",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 382,
+   "public": [
+    "2",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 386,
+   "public": [
+    "3",
+    "4"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    26,
+    21
+   ],
+   "nested_zero_sets": [
+    4,
+    4
+   ],
+   "worst_cf_regret_before": 0.03767543061190781,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 1.551690015291893e-78,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 418,
+   "public": [
+    "3",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    10,
+    10
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.039098240190222226,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 1.4966982569818863e-78,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 434,
+   "public": [
+    "3",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    4,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 442,
+   "public": [
+    "3",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.125,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 446,
+   "public": [
+    "3",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 450,
+   "public": [
+    "4",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    11,
+    10
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.06018490398095623,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 3.3250041073439013e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 466,
+   "public": [
+    "4",
+    "6"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    4,
+    4
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.05337310851598259,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 474,
+   "public": [
+    "4",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 478,
+   "public": [
+    "4",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 482,
+   "public": [
+    "5",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    7,
+    6
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.125,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 9.611451191120656e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 490,
+   "public": [
+    "5",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    3,
+    3
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.125,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 494,
+   "public": [
+    "5",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    3,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 498,
+   "public": [
+    "6",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    3
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 502,
+   "public": [
+    "6",
+    "8"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 506,
+   "public": [
+    "7",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 4,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    22,
+    22
+   ],
+   "nested_zero_sets": [
+    3,
+    4
+   ],
+   "worst_cf_regret_before": 0.07530250154173204,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 7.854756206264967e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 36,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    8,
+    10
+   ],
+   "nested_zero_sets": [
+    0,
+    1
+   ],
+   "worst_cf_regret_before": 0.027499558272548963,
+   "worst_cf_regret_after": 3.469446951953614e-18,
+   "realization_change": 2.494657750777945e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 52,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    3,
+    4
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.030431535967011345,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 60,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 2.168404344971009e-19
+  },
+  {
+   "node": 64,
+   "public": [
+    "1",
+    "2",
+    "3",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 68,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    10,
+    10
+   ],
+   "nested_zero_sets": [
+    0,
+    1
+   ],
+   "worst_cf_regret_before": 0.02929314564346031,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 1.2295074487386093e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 1.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 8.673617379884035e-19
+  },
+  {
+   "node": 84,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    4,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 92,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 96,
+   "public": [
+    "1",
+    "2",
+    "4",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 100,
+   "public": [
+    "1",
+    "2",
+    "5",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    4,
+    6
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 3.469446951953614e-18
+  },
+  {
+   "node": 108,
+   "public": [
+    "1",
+    "2",
+    "5",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    3
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 6.938893903907228e-18
+  },
+  {
+   "node": 112,
+   "public": [
+    "1",
+    "2",
+    "5",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 116,
+   "public": [
+    "1",
+    "2",
+    "6",
+    "7"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 120,
+   "public": [
+    "1",
+    "2",
+    "6",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 124,
+   "public": [
+    "1",
+    "2",
+    "7",
+    "8"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    2,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 132,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    12,
+    13
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 4.6112538883657605e-80,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 148,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    3,
+    4
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.024643145200622347,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 156,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "7"
+   ],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    3
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 160,
+   "public": [
+    "1",
+    "3",
+    "4",
+    "8"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 164,
+   "public": [
+    "1",
+    "3",
+    "5",
+    "6"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    6,
+    4
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.12021085201144203,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 8.232814787419374e-79,
+   "order_dependence": 1.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  }
+ ],
+ "kp3": [
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    4,
+    2
+   ],
+   "nested_zero_sets": [
+    2,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    3,
+    4
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.1122693305950301,
+   "worst_cf_regret_after": 2.7755575615628914e-17,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 2.7755575615628914e-17
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    4,
+    4
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.374617479001198,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    4,
+    2
+   ],
+   "nested_zero_sets": [
+    2,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.3009663849288077,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.11285938659966134,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    0,
+    2
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.15189982307959907,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    2,
+    1
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.16666666666666666,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 1.3877787807814457e-17,
+   "worst_cf_regret_after": 1.3877787807814457e-17,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    0,
+    2
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 4.336808689942018e-19
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 2.7755575615628914e-17
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.5,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    2,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    2,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.036531677859899817,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 3.469446951953614e-18
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.032403112229485276,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 1.3877787807814457e-17
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    2,
+    2
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    1
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.5,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.10905503664505796,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 0.0,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  }
+ ],
+ "kp3_tol1e9": [
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    4,
+    2
+   ],
+   "nested_zero_sets": [
+    2,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    3,
+    4
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.1122693305950301,
+   "worst_cf_regret_after": 2.7755575615628914e-17,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 2.7755575615628914e-17
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    4,
+    4
+   ],
+   "nested_zero_sets": [
+    1,
+    0
+   ],
+   "worst_cf_regret_before": 0.374617479001198,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    4,
+    2
+   ],
+   "nested_zero_sets": [
+    2,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.3009663849288077,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 0,
+   "public": [],
+   "zero_own_types": [
+    0,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.11285938659966134,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    0,
+    2
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.15189982307959907,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    2,
+    1
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.16666666666666666,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 1,
+   "public": [
+    "0"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 1.3877787807814457e-17,
+   "worst_cf_regret_after": 1.3877787807814457e-17,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    0,
+    2
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 4.336808689942018e-19
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 2.7755575615628914e-17
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.5,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    2,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    2,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.036531677859899817,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 3.469446951953614e-18
+  },
+  {
+   "node": 3,
+   "public": [
+    "0",
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    1,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.032403112229485276,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    0,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 1.3877787807814457e-17
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    2,
+    2
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    2,
+    1
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    1
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.5,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    2
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    2
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.10905503664505796,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  },
+  {
+   "node": 6,
+   "public": [
+    "1"
+   ],
+   "zero_own_types": [
+    1,
+    0
+   ],
+   "zero_threshold": 1e-09,
+   "completed_sets": [
+    0,
+    0
+   ],
+   "nested_zero_sets": [
+    0,
+    0
+   ],
+   "worst_cf_regret_before": 0.0,
+   "worst_cf_regret_after": 0.0,
+   "realization_change": 0.0,
+   "order_dependence": 0.0,
+   "second_pass_change": 0.0,
+   "value_change": 0.0,
+   "oracle_vs_completed_onpolicy": 0.0
+  }
+ ]
+}

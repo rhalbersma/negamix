@@ -60,19 +60,39 @@ def sampled_to_leaf(tree, oracle, sampler, rng, horizon, T, schedule='lcfr-upstr
     return deployed
 
 
-def mixture(tree, profiles, eps=0.):
-    """Reach-weighted mixture sum_k x_k sigma_k / (sum_k x_k + eps); upstream uses eps = 1e-6."""
+def mixture(tree, profiles, eps=0., weights=None):
+    """Reach-weighted mixture sum_k w_k x_k sigma_k / (sum_k w_k x_k + eps); upstream uses eps = 1e-6 and w = 1."""
     sub = Subgame(tree, 0)
-    ones = np.ones((2, HANDS))
+    ones = np.ones((2, tree.hands))
     out = {}
     total = {}
-    for sigma in profiles:
+    for k, sigma in enumerate(profiles):
         reach = reaches(sub, ones, sigma)
+        w = 1. if weights is None else weights[k]
         for n, s in sigma.items():
-            x = reach[n][tree.actor[n]][:, None]
+            x = w * reach[n][tree.actor[n]][:, None]
             out[n] = out.get(n, 0.) + x * s
             total[n] = total.get(n, 0.) + x
     for n in out:
         d = total[n] + eps
         out[n] = np.where(d > 0., out[n] / np.where(d > 0., d, 1.), 1. / out[n].shape[1])
+    return out
+
+
+def enumerate_to_leaf(tree, oracle, sampler, horizon, T, schedule='lcfr-upstream', node=0, ranges=None):
+    """Exact distribution of ``sampled_to_leaf``: list of (probability, profile) over every combination of draws."""
+    r = np.ones((2, tree.hands)) if ranges is None else ranges
+    sub = Subgame(tree, node, horizon)
+    solver = Solver(sub, r, schedule, oracle).run(T)
+    out = []
+    for t, w in enumerate(sampler.weights(T)):
+        if w <= 0.:
+            continue
+        profile = solver.profile(t)
+        reach = reaches(sub, r, profile)
+        branches = [(1., dict(profile))]
+        for leaf in sub.leaves:
+            below = enumerate_to_leaf(tree, oracle, sampler, horizon, T, schedule, leaf, reach[leaf])
+            branches = [(p * q, {**a, **b}) for p, a in branches for q, b in below]
+        out.extend((w * p, prof) for p, prof in branches)
     return out
