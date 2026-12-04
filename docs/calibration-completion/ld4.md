@@ -52,3 +52,19 @@ Columns: window max / window median / endpoint, each as teacher_conditioned / au
 | 42 | 32/32 | 0.148 / 0.149 / 0.148 | 0.122 / 0.123 / 0.123 | 0.110 / 0.109 / 0.109 | 67,072 + 8,192 | 3,808 | 90 s |
 
 All LD4 phases are certified for seeds 0 and 42: B (selected), C-lp1, D-lp4 and E-lp4.
+
+## LD6 regression control for the -lp recipe
+LD6 C was run on the same v2 runner from the certified LD6 B pair (ld6-b-window-96), once without and once with the learned-policy term. The runner now takes the game from its config; that is the only change.
+
+Window max is in milli-native (teacher_conditioned / autonomous_own / autonomous_learned).
+
+| arm | seed | accepted | window max | wall |
+|---|---|---|---|---|
+| C-ld6-v2 (no learned-policy term) | 0 | 32/32 | 0.206 / 0.261 / 0.205 | 1012 s |
+| C-ld6-v2 (no learned-policy term) | 42 | 32/32 | 0.482 / 0.534 / 0.484 | 1003 s |
+| C-ld6-lp4 (learned-policy λ = 4) | 0 | 32/32 | 0.137 / 0.147 / 0.143 | 2198 s |
+| C-ld6-lp4 (learned-policy λ = 4) | 42 | 32/32 | 0.336 / 0.366 / 0.342 | 2196 s |
+
+The -lp recipe does not regress LD6. It lowers every window maximum, at about 2.2 times the wall time.
+
+These are archived under `results/calibration/ld4/completion/C-ld6-*` with no checkpoints, because they are controls and not certificates.
