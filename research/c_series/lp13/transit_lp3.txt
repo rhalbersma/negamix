@@ -1,0 +1,13 @@
+lp3: tabular transit, 3000 logit-GD steps (lr 2 < 4 = stability limit of softmax CE, start smoothed at 1e-6), NC in mBB at every 100 steps; reported: start, max along path, step of max, end
+   LP -> PDCFR+               teacher-weighted : start   0.003  max   0.172 (step  100)  end   0.045   path 0.0035 0.14 0.14 0.14 0.12 0.084 0.045
+   LP -> PDCFR+               student-weighted : start   0.003  max   0.172 (step  100)  end   0.045   path 0.0035 0.14 0.14 0.14 0.12 0.084 0.045
+   LP -> PDCFR+               unweighted       : start   0.003  max   0.151 (step  100)  end   0.032   path 0.0035 0.14 0.14 0.13 0.096 0.046 0.032
+   LP -> PDCFR+               anchored         : start   0.003  max   0.307 (step  300)  end   0.115   path 0.0035 0.064 0.1 0.13 0.14 0.13 0.12
+   CFR+ -> PDCFR+             teacher-weighted : start   0.012  max   0.183 (step  200)  end   0.047   path 0.012 0.16 0.13 0.082 0.054 0.048 0.047
+   CFR+ -> PDCFR+             student-weighted : start   0.012  max   0.183 (step  200)  end   0.047   path 0.012 0.16 0.13 0.082 0.054 0.048 0.047
+   CFR+ -> PDCFR+             unweighted       : start   0.012  max   0.169 (step  100)  end   0.038   path 0.012 0.14 0.1 0.055 0.04 0.039 0.038
+   CFR+ -> PDCFR+             anchored         : start   0.012  max   0.139 (step 1800)  end   0.052   path 0.012 0.046 0.089 0.13 0.12 0.075 0.052
+   LP -> LP (same selection)  teacher-weighted : start   0.003  max   0.004 (step  100)  end   0.004   path 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035
+   LP -> LP (same selection)  student-weighted : start   0.003  max   0.004 (step  100)  end   0.004   path 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035
+   LP -> LP (same selection)  unweighted       : start   0.003  max   0.004 (step  100)  end   0.003   path 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035
+   LP -> LP (same selection)  anchored         : start   0.003  max   0.004 (step 1800)  end   0.004   path 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035 0.0035
