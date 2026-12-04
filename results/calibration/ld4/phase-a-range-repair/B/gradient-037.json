@@ -1,0 +1,33 @@
+{
+  "loss": {
+    "base": 0.00024340983779843375,
+    "base_policy": 4.569177280188521e-05,
+    "base_value": 2.6786507648442924e-06,
+    "base_belief": 0.00019503941423170426,
+    "extra_policy": 1.4755618432009462e-06,
+    "extra_value": 2.157924597266526e-07,
+    "extra": 1.6913543029275988e-06
+  },
+  "norm": {
+    "base": 0.0003223994898329542,
+    "base_policy": 0.0003011662027229521,
+    "base_value": 0.00016656221229049192,
+    "base_belief": 0.00013075441040091867,
+    "extra_policy": 0.0002741001567410874,
+    "extra_value": 7.498715988172245e-05,
+    "extra": 0.00031922330628366547
+  },
+  "cosine": {
+    "base/extra": -0.9827899117899024,
+    "base_policy/extra_policy": -0.927745002286984,
+    "base_value/extra_value": -0.5353326312019512,
+    "base_belief/extra": 0.08334819093067206,
+    "extra_policy/extra_value": 0.5144876215987526
+  },
+  "full_policy_denominator": 1024.0,
+  "full_value_denominator": 2048.0,
+  "extra_policy_rows": 4,
+  "extra_value_rows": 8,
+  "extra_policy_fraction": 0.00390625,
+  "extra_value_fraction": 0.00390625
+}

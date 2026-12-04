@@ -1,0 +1,26 @@
+{
+  "checkpoint_sha256": "7e59ad8e687feeacbc1f457ea4de5a84fa75a7b09b181ebdd4279adf1d90bcb7",
+  "fit": 37,
+  "seed": 0,
+  "exact": {
+    "teacher_conditioned": 0.00035130954229885616,
+    "autonomous_own": 0.00035288031360535335,
+    "autonomous_learned": 0.00035256583404511335
+  },
+  "max_difference": 0.0,
+  "window": {
+    "passed": true,
+    "first": 6,
+    "last": 37,
+    "worst": {
+      "teacher_conditioned": 0.0007843919683971946,
+      "autonomous_own": 0.00045901488332742574,
+      "autonomous_learned": 0.0007898408459100538
+    },
+    "final": {
+      "teacher_conditioned": 0.00035130954229885616,
+      "autonomous_own": 0.00035288031360535335,
+      "autonomous_learned": 0.00035256583404511335
+    }
+  }
+}
