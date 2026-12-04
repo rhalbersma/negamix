@@ -23,7 +23,7 @@ from numba import njit
 
 from belief_bootstrap_game import Benchmark, Targets as GameTargets, values
 from generic_neural_tree import forward
-from ld6 import FACES, PUBLIC, channel
+from ld6 import channel
 from ld6_public import LD6Public
 
 
@@ -59,6 +59,7 @@ class LD6Benchmark(LD6Public):
     def __init__(self, name='ld6'):
         super().__init__(name)
         game, C = self.game, self.channels
+        faces, fixed = self.rules.faces, self.rules.fixed_deal
         children, owners, info, chance_mass = game.data[:4]
         payoff = game.data[4]
         self.scale = max(1., float(np.max(np.abs(payoff))))
@@ -68,7 +69,10 @@ class LD6Benchmark(LD6Public):
         self.parent = np.full((n, 2), -1)
         self.depth = np.zeros(n, dtype=int)
         self.rolls = np.zeros((n, 2), dtype=int)
-        for obs, public in enumerate(PUBLIC):
+        for obs, public in enumerate(self.rules.public):
+            if fixed:
+                self.rolls[obs] = (1, 1)
+                continue
             claims = len(public[0::2])
             # claimant of claim k (1-based) is seat (k-1) % 2; a claim state also counts the claimant's fresh roll
             pending = 1 if len(public) % 2 == 0 else 0
@@ -86,13 +90,17 @@ class LD6Benchmark(LD6Public):
                 for a, c in enumerate(children[h]):
                     if c < 0:
                         break
-                    roller = owners[c]
-                    nxt = list(own)
-                    nxt[roller] = own[roller] + (a + 1,)
+                    if fixed:
+                        left, right = divmod(a, faces)
+                        nxt = ((left + 1,), (right + 1,))
+                    else:
+                        nxt = list(own)
+                        roller = owners[c]
+                        nxt[roller] = own[roller] + (a + 1,)
                     walk(c, tuple(nxt), previous, depth)
                 return
             obs, rank = game.groups[info[h]]
-            cards = (channel(own[0]), channel(own[1]))
+            cards = (channel(own[0], faces), channel(own[1], faces))
             if cards[owner] != rank:
                 raise ValueError('own-roll channel inconsistent with the information set')
             if tuple(len(x) for x in own) != tuple(self.rolls[obs]):
@@ -125,7 +133,7 @@ class LD6Benchmark(LD6Public):
                 if grow not in (0, 1):
                     raise ValueError('a public edge adds at most one roll per player')
                 if grow:
-                    self.type_prefix[obs, s] = np.arange(C)//FACES
+                    self.type_prefix[obs, s] = np.arange(C)//faces
         self.cfv_mask = np.zeros((n, 2, C, self.width + 1), dtype=bool)
         self.cfv_mask[:, :, :, 0] = True
         for obs, s in enumerate(self.seat):

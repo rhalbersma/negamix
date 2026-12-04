@@ -418,11 +418,11 @@ class NNUELoop(ClosedLoop):
             # compiled public tables and exact targets (cpp/), bitwise equal to the Python benchmarks
             from cpp_backend import CppBenchmark
             self.game = CppBenchmark(cfg.game, chart, cfg.topology)
-        elif cfg.game == 'ld6':
+        elif cfg.game in ('ld4', 'ld6'):
             if cfg.topology != 'materialized':
                 raise NotImplementedError('three-headed LD6 is materialized (Q3) only for now')
             from ld6_benchmark import LD6Benchmark
-            self.game = LD6Benchmark()
+            self.game = LD6Benchmark(cfg.game)
         elif cfg.topology != 'materialized':
             # Q4: exact belief/value targets from the rules engine, bitwise equal to the materialized ones
             from procedural_benchmark import ProceduralBenchmark

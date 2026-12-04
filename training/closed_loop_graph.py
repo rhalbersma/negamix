@@ -45,7 +45,7 @@ class MaterializedBackend:
     passes_per_exploit = 3
 
     def __init__(self, name):
-        self.game = LD6Public() if name == 'ld6' else Benchmark(name)
+        self.game = LD6Public(name) if name in ('ld4', 'ld6') else Benchmark(name)
         self.topology_array_bytes = sum(x.nbytes for x in self.game.tree if isinstance(x, np.ndarray))
         self.discovery_edges = 0
         self.counts = self.game.game.counts

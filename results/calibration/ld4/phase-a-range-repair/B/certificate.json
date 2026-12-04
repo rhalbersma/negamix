@@ -1,0 +1,41 @@
+{
+  "arm": "B",
+  "fit": 37,
+  "checkpoint": "check-037.pt.gz",
+  "sha256": "7e59ad8e687feeacbc1f457ea4de5a84fa75a7b09b181ebdd4279adf1d90bcb7",
+  "endpoint": {
+    "teacher_conditioned": 0.35130954229885614,
+    "autonomous_own": 0.3528803136053533,
+    "autonomous_learned": 0.3525658340451133
+  },
+  "observed_max": {
+    "teacher_conditioned": 0.7843919683971946,
+    "autonomous_own": 0.45901488332742574,
+    "autonomous_learned": 0.7898408459100538
+  },
+  "observed_median": {
+    "teacher_conditioned": 0.40548160504412684,
+    "autonomous_own": 0.4068813535459126,
+    "autonomous_learned": 0.40609045105817304
+  },
+  "added_adam_steps": 4736,
+  "examples": 1217152,
+  "strategic_rounds_added": 0,
+  "schedule_rounds": 6069,
+  "elapsed_fit_eval_seconds": 60.39702984201722,
+  "gate": {
+    "passed": true,
+    "first": 6,
+    "last": 37,
+    "worst": {
+      "teacher_conditioned": 0.0007843919683971946,
+      "autonomous_own": 0.00045901488332742574,
+      "autonomous_learned": 0.0007898408459100538
+    },
+    "final": {
+      "teacher_conditioned": 0.00035130954229885616,
+      "autonomous_own": 0.00035288031360535335,
+      "autonomous_learned": 0.00035256583404511335
+    }
+  }
+}

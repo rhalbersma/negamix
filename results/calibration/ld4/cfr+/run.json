@@ -1,0 +1,167 @@
+{
+  "game": "ld4",
+  "optimizer": "cfr+",
+  "max_iterations": 32768,
+  "history_nodes": 8177,
+  "history_edges": 8176,
+  "infosets": 1024,
+  "topology_bytes": 1627328,
+  "feature_bytes": 18432,
+  "strategic_bytes": 262144,
+  "setup_seconds": 0.03885066299699247,
+  "warmup_seconds": 0.00016630999743938446,
+  "milestones": [
+    {
+      "label": "1e-2",
+      "threshold": 0.01,
+      "iteration": 46,
+      "average": 0.009701728347031691,
+      "seconds": 0.05227986897807568,
+      "seconds_after_warmup": 0.013262505002785474,
+      "training_history_passes": 184,
+      "evaluation_history_passes": 141,
+      "training_seconds": 0.00801608493202366,
+      "evaluation_seconds": 0.005200667103054002,
+      "training_history_visits": 1504568,
+      "evaluation_history_visits": 1152957,
+      "peak_rss_bytes": 456183808
+    },
+    {
+      "label": "1e-3",
+      "threshold": 0.001,
+      "iteration": 160,
+      "average": 0.00098290301781161,
+      "seconds": 0.08432710097986273,
+      "seconds_after_warmup": 0.04530957600218244,
+      "training_history_passes": 640,
+      "evaluation_history_passes": 483,
+      "training_seconds": 0.024497851118212566,
+      "evaluation_seconds": 0.0161239902372472,
+      "training_history_visits": 5233280,
+      "evaluation_history_visits": 3949491,
+      "peak_rss_bytes": 456183808
+    },
+    {
+      "label": "1e-4",
+      "threshold": 0.0001,
+      "iteration": 593,
+      "average": 9.915739412915542e-05,
+      "seconds": 0.19032706099096686,
+      "seconds_after_warmup": 0.15130944599513896,
+      "training_history_passes": 2372,
+      "evaluation_history_passes": 1782,
+      "training_seconds": 0.08637947621173225,
+      "evaluation_seconds": 0.05640931706875563,
+      "training_history_visits": 19395844,
+      "evaluation_history_visits": 14571414,
+      "peak_rss_bytes": 456183808
+    },
+    {
+      "label": "1e-5",
+      "threshold": 1e-05,
+      "iteration": 2890,
+      "average": 9.600881617676665e-06,
+      "seconds": 0.7718965339881834,
+      "seconds_after_warmup": 0.7328789290040731,
+      "training_history_passes": 11560,
+      "evaluation_history_passes": 8673,
+      "training_seconds": 0.43153797890408896,
+      "evaluation_seconds": 0.2879105646861717,
+      "training_history_visits": 94526120,
+      "evaluation_history_visits": 70919121,
+      "peak_rss_bytes": 456183808
+    },
+    {
+      "label": "1e-6",
+      "threshold": 1e-06,
+      "iteration": 24706,
+      "average": 9.7810603937043e-07,
+      "seconds": 6.177098049985943,
+      "seconds_after_warmup": 6.138080454984447,
+      "training_history_passes": 98824,
+      "evaluation_history_passes": 74121,
+      "training_seconds": 3.6614165981591213,
+      "evaluation_seconds": 2.447980548167834,
+      "training_history_visits": 808083848,
+      "evaluation_history_visits": 606087417,
+      "peak_rss_bytes": 456183808
+    }
+  ],
+  "unreached": [],
+  "final_iteration": 24706,
+  "final_average": 9.7810603937043e-07,
+  "max_seconds": null,
+  "training_seconds": 3.6614165981591213,
+  "evaluation_seconds": 2.447980548167834,
+  "peak_rss_bytes": 456183808,
+  "trace": [
+    {
+      "iteration": 0,
+      "average": 0.6550595238095237
+    },
+    {
+      "iteration": 1,
+      "average": 0.6550595238095238
+    },
+    {
+      "iteration": 2,
+      "average": 0.38955743335037996
+    },
+    {
+      "iteration": 4,
+      "average": 0.23509912182373155
+    },
+    {
+      "iteration": 8,
+      "average": 0.1425795806888419
+    },
+    {
+      "iteration": 16,
+      "average": 0.062008859238621095
+    },
+    {
+      "iteration": 32,
+      "average": 0.020236719079788808
+    },
+    {
+      "iteration": 64,
+      "average": 0.00500668453788106
+    },
+    {
+      "iteration": 128,
+      "average": 0.0015657735960264221
+    },
+    {
+      "iteration": 256,
+      "average": 0.0004797909401210859
+    },
+    {
+      "iteration": 512,
+      "average": 0.00015049712821516015
+    },
+    {
+      "iteration": 1024,
+      "average": 5.280468425499299e-05
+    },
+    {
+      "iteration": 2048,
+      "average": 2.520607961746177e-05
+    },
+    {
+      "iteration": 4096,
+      "average": 7.452697427159233e-06
+    },
+    {
+      "iteration": 8192,
+      "average": 5.776710733363527e-06
+    },
+    {
+      "iteration": 16384,
+      "average": 3.105125668013964e-06
+    },
+    {
+      "iteration": 24706,
+      "average": 9.7810603937043e-07
+    }
+  ]
+}
