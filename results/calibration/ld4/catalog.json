@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "games": {
+    "ld4": {
+      "G0": {
+        "status": "Certified",
+        "scope": "exhaustive float64 adapter",
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/four_quadrant_cfr.py": "1241ad55e6a9a03fba63f636aa018efe7be359100bd6cfd6a048d3d018284f9d",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld4_reference.py": "3d80b74e5a3ffa0c827ff90f1af399e1451f83024026ba2390f9a09bb348bb47",
+          "training/ld6.py": "4469d0c5d2ff993db3662c56520d998b012307bb3e348186afb761b676e2aa9d",
+          "training/ld6_benchmark.py": "f114405cd7176131e74b787e5b963284b081207e69c73f04896effe869676a1a",
+          "training/ld6_public.py": "43ad85e20b53fc9e68eab35d6753a4f4bc9ce9f7b596ee6bce674643a5600c4d",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579",
+          "training/test_ld4.py": "0b6d06bc459347ff583da9f7b858c9f51ede5ba1f7c0a828c82db40d3e234f5a"
+        },
+        "artifacts": [
+          {
+            "path": "results/calibration/ld4/reference.json",
+            "sha256": "0d969de274846ee36a93676406869ffb02e595fe4dc0adc59fa8b97ec794388d"
+          },
+          {
+            "path": "results/calibration/ld4/regression.log",
+            "sha256": "32ca42d23158219b53d5f532945968f50a000d5954d0a840a3bd9da9ad02b18e"
+          }
+        ]
+      },
+      "G1": {
+        "status": "Certified",
+        "parent": "f8c87837b74d0e89244ae27a1d12e46912a5cf1d6b4687960ee8505c40785260",
+        "selected": "pdcfr+",
+        "threshold": 0.001,
+        "average": 9.868195593489004e-07,
+        "dependencies": {
+          "training/belief_bootstrap_game.py": "f0b494219dd294cdfa457f0e3f919e1a66c1f9e2d323c7ce4302b1013b3a08f8",
+          "training/cfr_optimizer.py": "b4e42b8f4b5dc45c08e2242a49bf3afa6e9f1ff332f5c44b6371c2aa9ec44ace",
+          "training/four_quadrant_cfr.py": "1241ad55e6a9a03fba63f636aa018efe7be359100bd6cfd6a048d3d018284f9d",
+          "training/generic_leduc_games.py": "68b6c3e5f0e71239900e69476b70172150f1806a82a937a964af1724a00589ee",
+          "training/generic_neural_tree.py": "fffa9f79310db00d4607287144061aa1b668650eabe1824cbccd952dd8b2b953",
+          "training/kuhn13_uniform.py": "714f9d083a352d25f8ddc320094ddb8144969474c5a675c47ab3600422dd0e22",
+          "training/kuhn_ladder.py": "926fe075c81882b75c88f07085787829f6c9b934cff1ed028d95b4dff31dc444",
+          "training/ld4_reference.py": "3d80b74e5a3ffa0c827ff90f1af399e1451f83024026ba2390f9a09bb348bb47",
+          "training/ld6.py": "4469d0c5d2ff993db3662c56520d998b012307bb3e348186afb761b676e2aa9d",
+          "training/ld6_benchmark.py": "f114405cd7176131e74b787e5b963284b081207e69c73f04896effe869676a1a",
+          "training/ld6_public.py": "43ad85e20b53fc9e68eab35d6753a4f4bc9ce9f7b596ee6bce674643a5600c4d",
+          "training/ld6_reference.py": "c00d4d5261557fe78540baa19e076d238b3cf04b469a0e0583b05cb6f5adcaa4",
+          "training/ld6_verify.py": "d5f2e8131a689ebac3c23d042f45e0b4d98b54387bb54f72606671024253ebc9",
+          "training/leduc_rank_reference.py": "9c6b633eb2bae8115c5ccfc2e47aadf630739e0d1363b11c175f23a39248237a",
+          "training/matrix_ladder.py": "51d9916992095160a5f319a54f1e5852d9eb7006e14cf1154fdefc8aa0de54db",
+          "training/negamix_implicit.py": "3ba04fe4c691b2c3a99b26e5ec47b87069646e63ca5bba9075811697f45fc856",
+          "training/negamix_rules.py": "117178f46bef528a04e6985fb29de535c43770e492374a5fe22a7f5e53ee8d9b",
+          "training/neural_only.py": "aa01d5018b58d29b1ca7cb39a5ab9dcad1621b430aefa95b0ec739173e1fd963",
+          "training/pinned_root_oracle.py": "79701844609a8817c617829496665c2fa5d7c3333bad896b4b0e345cc3f852eb",
+          "training/standard_leduc_spectral.py": "e1cf32c2ec05c740c0b7e98e217e057f8906ea99fec9ba3fb8f58b1b4cb20792",
+          "training/standard_neural_capacity.py": "76c43e64f7e9558cfbed515332fee102653f81ab873127a29d05c0b65a0f4579"
+        },
+        "artifacts": [
+          {
+            "path": "results/calibration/ld4/strategic-reference.json",
+            "sha256": "0f34ffe970ede40f13ca8c8aab3556c600bd7e683015ff822b0cf53c2aaf3c84"
+          },
+          {
+            "path": "results/calibration/ld4/tabular-independent.json",
+            "sha256": "d7e6ace6687237ec52920613bfd6d72575754981b1c655efa71a41579e1181c0"
+          },
+          {
+            "path": "results/calibration/ld4/pdcfr+/final.npz",
+            "sha256": "1336a3058e235ae3d8574461a563c745f001fa109f5f2041c638349af6d70cbc"
+          }
+        ]
+      }
+    }
+  }
+}
