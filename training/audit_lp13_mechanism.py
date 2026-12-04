@@ -25,6 +25,13 @@ identical Adam steps and teacher rounds. Arms change exactly one factor of the a
                  (1-t) [entry student's own plan: own-realization-weighted KL at own ranges]
                  + t [the archived dual-range teacher term], t = min(1, fit/ramp); t = 1 equals base
   anchored-lr    anchored with the lr-phase clock
+Belief warm-start study (diagnosis; added to a base arm such as lr-phase with '+'):
+  belief-b2      belief coefficient 1 with LP3's public-mass-weighted belief KL (B2; denominator fixed at the fork)
+  belief-head    the B2 belief KL on the detached shared latent: only the belief head learns, so the
+                 teacher-conditioned and own contexts are unchanged by the belief term
+  belief-ramp    the B2 belief coefficient ramps 0 -> 1 over `--ramp` fits while the policy term adds
+                 (1-t) x the frozen entry plan's own-realization-weighted KL at own ranges (policy anchor)
+  learned        the fit consumes the learned ranges (phase D semantics with the independent teacher kept)
 
 Teacher entry (`--teacher`):
   keep           continue the forked checkpoint's teacher (default)
@@ -52,7 +59,8 @@ from negamix_nnue import NegamixNNUE, distribution_kl, masked_softmax
 from nnue_loop import Targets, action_values, deployed_policy, deployed_policy_log, safe_log
 
 ARMS = ('base', 'frozen', 'tabular', 'tabular-converged', 'policy-only', 'policy-belief', 'belief-on', 'teacher-range',
-        'own-range', 'adam-reset', 'lr-phase', 'wide', 'anchored', 'anchored-lr')
+        'own-range', 'adam-reset', 'lr-phase', 'wide', 'anchored', 'anchored-lr', 'belief-b2', 'belief-head',
+        'belief-ramp', 'learned')
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -89,6 +97,33 @@ def anchored_loss(fitter, original, teacher_weight, anchor, anchor_weight, denom
         own = distribution_kl(anchor, alternate['policy'])*anchor_weight
         terms = dict(terms, policy=((1-t)*own + t*teacher).sum()/denominator)
         return sum(self.weights[k]*v for k, v in terms.items()), terms, out
+    fitter.losses = MethodType(losses, fitter)
+
+
+def belief_term(fitter, mode, weight, bd, coefficient, anchor=None, anchor_scale=0., ranges=None, denominator=1.):
+    """Replace the belief term by the B2 mass-weighted KL (optionally on the detached latent) with the given
+    coefficient; optionally add anchor_scale x the frozen entry plan's KL at own ranges to the policy term."""
+    inner = fitter.losses
+
+    def losses(self, target):
+        total, terms, out = inner(target)
+        if mode == 'head':
+            logits = self.net.belief(out['latent'].detach()).reshape(-1, 2, self.net.T)
+            r = masked_softmax(logits, target['type_mask'])
+            mass = target['compatibility']*r[:, 0, :, None]*r[:, 1, None, :]
+            total_mass = mass.sum(dim=(1, 2), keepdim=True)
+            joint = mass/torch.where(total_mass > 0, total_mass, torch.ones_like(total_mass))
+        else:
+            joint = out['joint']
+        rows = distribution_kl(target['joint'].flatten(1), joint.flatten(1))
+        terms = dict(terms, belief=(rows*weight).sum()/bd)
+        if anchor is not None and anchor_scale > 0:
+            alternate = self.net(self.game.features, target['compatibility'], target['type_mask'], target['legal'],
+                                 ranges, need_joint=False)
+            own = (distribution_kl(anchor[0], alternate['policy'])*anchor[1]).sum()/denominator
+            terms = dict(terms, policy=terms['policy'] + anchor_scale*own)
+        weights = dict(self.weights, belief=coefficient)
+        return sum(weights[k]*v for k, v in terms.items()), terms, out
     fitter.losses = MethodType(losses, fitter)
 
 
@@ -272,6 +307,14 @@ def run_arm(args, arm, seed):
         run.snapshot = phase_snapshot(run)
         fit0 = 0
     anchor = own_plan(run) if parts & {'anchored', 'anchored-lr'} else None
+    belief_mode = 'head' if 'belief-head' in parts else 'joint' if parts & {'belief-b2', 'belief-ramp'} else None
+    if belief_mode is not None:
+        from audit_leduc_priority import belief_mass
+        bd = float(belief_mass(run.game, run.snapshot).sum())
+    belief_anchor = own_plan(run) if 'belief-ramp' in parts else None
+    if 'learned' in parts:
+        run.setup = run.fitter.setup = replace(run.setup, phase='D', proposal='exact')
+        run.fitter.exact_ranges = False
     if 'frozen' in parts:
         run.setup = run.fitter.setup = replace(run.setup, freeze_teacher=True)
     if parts & {'policy-only', 'policy-belief'}:
@@ -322,6 +365,12 @@ def run_arm(args, arm, seed):
                 anchored_loss(self, original, weight, anchor[0], anchor[1], denominator, own_ranges(run), t)
             else:
                 adjust(self, original, None, weight, None, denominator, own_ranges(run))
+            if belief_mode is not None:
+                from audit_leduc_priority import belief_mass
+                ramp = min(1., (fit - fit0)/args.ramp) if 'belief-ramp' in parts else 1.
+                record['belief_coefficient'] = ramp
+                belief_term(self, belief_mode, belief_mass(run.game, snapshot), bd, ramp, belief_anchor, 1.-ramp,
+                            own_ranges(run), denominator)
             try:
                 if fit in (fit0+1, fit0+args.fits):
                     record['gradient'] = self.interference(target)
