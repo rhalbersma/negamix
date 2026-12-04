@@ -31,9 +31,10 @@ def paired(paths,end,parent_recipe):
     return evidence
 
 
-def experiment(parent,record,seed,fits,recipe,resume,stage):
+def experiment(parent,record,seed,fits,recipe,resume,stage,alpha=None):
     run,base=cfg_for(record['identity'],seed)
-    alpha=1 if recipe=='C-full' else 1/4096
+    if alpha is None:
+        alpha=1 if recipe=='C-full' else 1/4096
     target_override='average' if recipe=='E-avg' else ''
     if resume is None:
         run.setup=run.fitter.setup=replace(base,phase=chr(ord(stage)-1))
