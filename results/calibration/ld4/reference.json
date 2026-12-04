@@ -1,0 +1,267 @@
+{
+  "nodes": {
+    "deal": 1,
+    "decision": 4096,
+    "terminal": 4080
+  },
+  "histories": 8177,
+  "public_states": 256,
+  "terminal_public_states": 255,
+  "maximum_decision_depth": 9,
+  "infosets": [
+    512,
+    512
+  ],
+  "sequences": [
+    1021,
+    1021
+  ],
+  "payoff_nonzeros": 4080,
+  "flows": [
+    [
+      513,
+      1021
+    ],
+    [
+      513,
+      1021
+    ]
+  ],
+  "lp_values": [
+    0.0625,
+    -0.0625
+  ],
+  "flow_residuals": [
+    0.0,
+    1.1102230246251565e-16
+  ],
+  "profiles": {
+    "lp": {
+      "independent_best_responses": [
+        0.06250000000000004,
+        -0.0625
+      ],
+      "repository_best_responses": [
+        0.06250000000000004,
+        -0.0625
+      ],
+      "independent_half_nashconv": 2.0816681711721685e-17,
+      "repository_exploit": 2.0816681711721685e-17,
+      "max_best_response_difference": 0.0,
+      "exploit_difference": 0.0,
+      "value_difference": 0.0
+    },
+    "uniform": {
+      "independent_best_responses": [
+        0.6837053571428571,
+        0.6264136904761903
+      ],
+      "repository_best_responses": [
+        0.6837053571428571,
+        0.6264136904761903
+      ],
+      "independent_half_nashconv": 0.6550595238095237,
+      "repository_exploit": 0.6550595238095237,
+      "max_best_response_difference": 0.0,
+      "exploit_difference": 0.0,
+      "value_difference": 2.7755575615628914e-17
+    },
+    "random-0": {
+      "independent_best_responses": [
+        0.7787314579089064,
+        0.6897270600661264
+      ],
+      "repository_best_responses": [
+        0.7787314579089064,
+        0.6897270600661264
+      ],
+      "independent_half_nashconv": 0.7342292589875163,
+      "repository_exploit": 0.7342292589875163,
+      "max_best_response_difference": 0.0,
+      "exploit_difference": 0.0,
+      "value_difference": 1.3877787807814457e-17
+    },
+    "random-1": {
+      "independent_best_responses": [
+        0.7468569102872085,
+        0.7506012587581158
+      ],
+      "repository_best_responses": [
+        0.7468569102872085,
+        0.7506012587581158
+      ],
+      "independent_half_nashconv": 0.7487290845226622,
+      "repository_exploit": 0.7487290845226622,
+      "max_best_response_difference": 0.0,
+      "exploit_difference": 0.0,
+      "value_difference": 5.551115123125783e-17
+    },
+    "random-2": {
+      "independent_best_responses": [
+        0.7506192186314333,
+        0.7657553040838295
+      ],
+      "repository_best_responses": [
+        0.7506192186314333,
+        0.7657553040838295
+      ],
+      "independent_half_nashconv": 0.7581872613576315,
+      "repository_exploit": 0.7581872613576315,
+      "max_best_response_difference": 0.0,
+      "exploit_difference": 0.0,
+      "value_difference": 4.163336342344337e-17
+    },
+    "random-peaked": {
+      "independent_best_responses": [
+        0.9460845802102588,
+        0.6489386254276311
+      ],
+      "repository_best_responses": [
+        0.9460845802102588,
+        0.6489386254276311
+      ],
+      "independent_half_nashconv": 0.797511602818945,
+      "repository_exploit": 0.797511602818945,
+      "max_best_response_difference": 0.0,
+      "exploit_difference": 0.0,
+      "value_difference": 1.1102230246251565e-16
+    }
+  },
+  "parity": {
+    "cfr+": {
+      "game": "ld4",
+      "optimizer": "cfr+",
+      "max_iterations": 2,
+      "checks": [
+        {
+          "iteration": 1,
+          "max_errors": {
+            "current": 0.0,
+            "regret": 0.0,
+            "average": 0.0,
+            "innovation": 0.0
+          },
+          "bitwise": {
+            "current": true,
+            "regret": true,
+            "average": true,
+            "innovation": true
+          },
+          "seat_values_bitwise": true,
+          "seat_values_q1": [
+            0.6837053571428572,
+            0.6264136904761904
+          ],
+          "seat_values_q2": [
+            0.6837053571428572,
+            0.6264136904761904
+          ],
+          "q1_seconds": 1.664757726015523,
+          "q2_seconds": 0.05191370798274875,
+          "q2_training_edges": 16352,
+          "q2_evaluation_edges": 8176,
+          "q1_training_passes": 4,
+          "q2_training_passes": 2
+        },
+        {
+          "iteration": 2,
+          "max_errors": {
+            "current": 0.0,
+            "regret": 0.0,
+            "average": 0.0,
+            "innovation": 0.0
+          },
+          "bitwise": {
+            "current": true,
+            "regret": true,
+            "average": true,
+            "innovation": true
+          },
+          "seat_values_bitwise": true,
+          "seat_values_q1": [
+            0.39887177466836926,
+            0.3802430920323906
+          ],
+          "seat_values_q2": [
+            0.39887177466836926,
+            0.3802430920323906
+          ],
+          "q1_seconds": 1.665007632022025,
+          "q2_seconds": 0.10406239997246303,
+          "q2_training_edges": 32704,
+          "q2_evaluation_edges": 16352,
+          "q1_training_passes": 8,
+          "q2_training_passes": 4
+        }
+      ]
+    },
+    "pdcfr+": {
+      "game": "ld4",
+      "optimizer": "pdcfr+",
+      "max_iterations": 2,
+      "checks": [
+        {
+          "iteration": 1,
+          "max_errors": {
+            "current": 0.0,
+            "regret": 0.0,
+            "average": 0.0,
+            "innovation": 0.0
+          },
+          "bitwise": {
+            "current": true,
+            "regret": true,
+            "average": true,
+            "innovation": true
+          },
+          "seat_values_bitwise": true,
+          "seat_values_q1": [
+            0.6837053571428572,
+            0.6264136904761904
+          ],
+          "seat_values_q2": [
+            0.6837053571428572,
+            0.6264136904761904
+          ],
+          "q1_seconds": 0.00022043200442567468,
+          "q2_seconds": 0.051282026019180194,
+          "q2_training_edges": 16352,
+          "q2_evaluation_edges": 8176,
+          "q1_training_passes": 4,
+          "q2_training_passes": 2
+        },
+        {
+          "iteration": 2,
+          "max_errors": {
+            "current": 0.0,
+            "regret": 0.0,
+            "average": 0.0,
+            "innovation": 0.0
+          },
+          "bitwise": {
+            "current": true,
+            "regret": true,
+            "average": true,
+            "innovation": true
+          },
+          "seat_values_bitwise": true,
+          "seat_values_q1": [
+            0.3395399951836981,
+            0.28209835949150447
+          ],
+          "seat_values_q2": [
+            0.3395399951836981,
+            0.28209835949150447
+          ],
+          "q1_seconds": 0.0008276170119643211,
+          "q2_seconds": 0.10297716502100229,
+          "q2_training_edges": 32704,
+          "q2_evaluation_edges": 16352,
+          "q1_training_passes": 8,
+          "q2_training_passes": 4
+        }
+      ]
+    }
+  },
+  "elapsed_s": 6.411009012983413
+}

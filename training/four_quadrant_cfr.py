@@ -12,7 +12,7 @@ from cfr_optimizer import SCHEDULES, advance, apply_seat, state_from
 from generic_leduc_games import load_game
 from generic_neural_tree import best_responses, policy
 from kuhn13_uniform import kuhn13
-from ld6 import LD6Procedural, ld6
+from ld6 import LD6Procedural, LiarDiceProcedural, LiarDiceRules, ld4, ld6
 from negamix_implicit import ImplicitGame
 
 
@@ -21,7 +21,7 @@ ALGORITHMS = ('cfr+', 'pdcfr+')
 THRESHOLDS = (('100-mbb', 1e-1), ('10-mbb', 1e-2), ('1-mbb', 1e-3),
               ('100-ubb', 1e-4), ('10-ubb', 1e-5), ('1-ubb', 1e-6))
 # LD6 is outside GAMES, whose six entries the neural harnesses label one by one.
-EXACT_GAMES = GAMES + ('ld6', 'lp3', 'lp13')
+EXACT_GAMES = GAMES + ('ld6', 'lp3', 'lp13', 'ld4')
 NATIVE_THRESHOLDS = (('1e-2', 1e-2), ('1e-3', 1e-3), ('1e-4', 1e-4),
                      ('1e-5', 1e-5), ('1e-6', 1e-6))
 
@@ -37,12 +37,16 @@ class LP13Procedural(ImplicitGame):
 
 
 def materialized(name):
+    if name == 'ld4':
+        return ld4()
     if name == 'ld6':
         return ld6()
     return kuhn13() if name == 'kuhn13' else load_game(name)
 
 
 def procedural(name):
+    if name == 'ld4':
+        return LiarDiceProcedural(LiarDiceRules(4, fixed_deal=True))
     if name == 'ld6':
         return LD6Procedural()
     if name == 'kuhn13':
@@ -53,7 +57,7 @@ def procedural(name):
 
 
 def thresholds(name):
-    return NATIVE_THRESHOLDS if name == 'ld6' else THRESHOLDS
+    return NATIVE_THRESHOLDS if name in ('ld4', 'ld6') else THRESHOLDS
 
 
 def initial(counts, width):

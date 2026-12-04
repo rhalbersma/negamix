@@ -1,0 +1,62 @@
+{
+  "cfr+/current": {
+    "independent_best_responses": [
+      0.06660271287845736,
+      -0.06206916497095799
+    ],
+    "repository_best_responses": [
+      0.06660271287845736,
+      -0.06206916497095799
+    ],
+    "independent_half_nashconv": 0.002266773953749683,
+    "repository_exploit": 0.002266773953749683,
+    "max_best_response_difference": 0.0,
+    "exploit_difference": 0.0,
+    "value_difference": 4.163336342344337e-17
+  },
+  "cfr+/deployed": {
+    "independent_best_responses": [
+      0.06250015361115142,
+      -0.06249819739907268
+    ],
+    "repository_best_responses": [
+      0.06250015361115142,
+      -0.06249819739907268
+    ],
+    "independent_half_nashconv": 9.7810603937043e-07,
+    "repository_exploit": 9.7810603937043e-07,
+    "max_best_response_difference": 0.0,
+    "exploit_difference": 0.0,
+    "value_difference": 5.551115123125783e-17
+  },
+  "pdcfr+/current": {
+    "independent_best_responses": [
+      0.06250674749558555,
+      -0.06249807032585525
+    ],
+    "repository_best_responses": [
+      0.06250674749558555,
+      -0.06249807032585525
+    ],
+    "independent_half_nashconv": 4.338584865148931e-06,
+    "repository_exploit": 4.338584865148931e-06,
+    "max_best_response_difference": 0.0,
+    "exploit_difference": 0.0,
+    "value_difference": 1.3877787807814457e-17
+  },
+  "pdcfr+/deployed": {
+    "independent_best_responses": [
+      0.0625003102394036,
+      -0.0624983366002849
+    ],
+    "repository_best_responses": [
+      0.0625003102394036,
+      -0.0624983366002849
+    ],
+    "independent_half_nashconv": 9.868195593489004e-07,
+    "repository_exploit": 9.868195593489004e-07,
+    "max_best_response_difference": 0.0,
+    "exploit_difference": 0.0,
+    "value_difference": 6.938893903907228e-17
+  }
+}

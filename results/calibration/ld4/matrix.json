@@ -1,0 +1,48 @@
+{
+  "G0": {
+    "status": "Certified",
+    "reference": "results/calibration/ld4/reference.json"
+  },
+  "G1": {
+    "status": "Certified",
+    "unit": "milli-native",
+    "target_native": 0.001
+  },
+  "A": {
+    "status": "Running",
+    "snapshots": {
+      "0": {
+        "fit": 168,
+        "blob_path": "results/calibration/ld4/A/0/partial-168.pt.gz",
+        "sha256": "2927a29a0bb213ab03ca8095dd89e04af979f7efeee29b7c559b29a247c0ca0e",
+        "endpoint": {
+          "teacher_conditioned": 4.3360300905000875,
+          "autonomous_own": 17.074480676824486,
+          "autonomous_learned": 4.341957836991969
+        }
+      },
+      "42": {
+        "fit": 160,
+        "blob_path": "results/calibration/ld4/A/42/partial-160.pt.gz",
+        "sha256": "38c93ac55a1a2a1c09623621e52957f5b599c8815c09d2124a37cb0053014804",
+        "endpoint": {
+          "teacher_conditioned": 5.184385042162166,
+          "autonomous_own": 5.183537789985447,
+          "autonomous_learned": 5.192625537301383
+        }
+      }
+    }
+  },
+  "B": {
+    "status": "Blocked"
+  },
+  "C": {
+    "status": "Blocked"
+  },
+  "D": {
+    "status": "Blocked"
+  },
+  "E": {
+    "status": "Blocked"
+  }
+}

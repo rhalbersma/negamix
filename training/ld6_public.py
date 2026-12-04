@@ -21,7 +21,7 @@ import numpy as np
 import torch
 
 from belief_bootstrap_game import Benchmark
-from ld6 import FACES, ld6
+from ld6 import LD6Rules, LiarDiceRules, materialized
 from negamix_b import PublicFeatures
 
 
@@ -30,13 +30,18 @@ class LD6Public:
     rows = Benchmark.rows
 
     def __init__(self, name='ld6'):
-        if name != 'ld6':
-            raise ValueError('LD6 adapter only')
+        if name == 'ld6':
+            self.rules = LD6Rules()
+        elif name == 'ld4':
+            self.rules = LiarDiceRules(4, fixed_deal=True)
+        else:
+            raise ValueError(f'unknown Liar Dice benchmark: {name}')
         self.name = name
-        self.game = game = ld6()
+        self.game = game = materialized(self.rules)
         self.tree = game.data
         self.width = int(game.data[-1])
-        self.channels = FACES ** 3
+        self.channels = (self.rules.faces if self.rules.fixed_deal else
+                         self.rules.faces ** ((self.rules.faces + 1) // 2))
         self.matrix = False
         self.seat = np.zeros(len(game.observations), dtype=int)
         self.legal = np.zeros((len(self.seat), self.width), dtype=bool)

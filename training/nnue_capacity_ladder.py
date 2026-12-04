@@ -25,15 +25,16 @@ WINNERS = {'pennies': (), 'rps': (), 'perturbed': (('negamix', 'policy'),),
 
 
 def frozen_teacher(root, game, lp13):
-    if game != 'lp13':
+    if game not in ('ld4', 'lp13'):
         return teacher(root, game)
     if lp13 is None:
         raise ValueError('LP13 requires the validated sequence-form teacher')
     with np.load(lp13, allow_pickle=False) as data:
-        sigma = data['policy']
+        sigma = data['policy'] if game == 'lp13' else data['deployed']
+        rounds = 0 if game == 'lp13' else int(data['iteration'])
     state = state_from(sigma, regret_mass=0.)
     state[2][:] = sigma
-    return state, 0, lp13
+    return state, rounds, lp13
 
 
 @torch.no_grad()
@@ -59,7 +60,7 @@ def cpu_inference(run):
 
 def make_run(game, seed, width, formulation, arm, cfg):
     base = Setup('C', tremble=2.324e-4, perturbation='quantal', tau=.1, logspace=True,
-                 belief_input='factors' if game == 'ld6' else 'joint')
+                 belief_input='factors' if game in ('ld4', 'ld6') else 'joint')
     run = StudyLoop(cfg, base)
     if width != (256, 64):
         g = run.game

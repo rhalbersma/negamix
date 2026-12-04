@@ -55,7 +55,7 @@ def run_seed(cfg, stage, seed, folder, artifact_root, teacher, parent, contexts,
     elif stage == 'A':
         state, rounds, _ = frozen_teacher(Path(cfg['teacher_root']),
                                            'leduc' if cfg['game']=='lp3' else cfg['game'],
-                                           teacher if cfg['game']=='lp13' else None)
+                                           teacher if cfg['game'] in ('ld4', 'lp13') else None)
         run.state, run.rounds = tuple(x.copy() for x in state), rounds
     else:
         raise ValueError('no certified predecessor')

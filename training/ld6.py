@@ -18,6 +18,7 @@ previous claim + 1 + a. Forced decisions are one-action information sets.
 """
 
 import numpy as np
+from itertools import product
 
 from generic_neural_tree import Node, compile_tree
 from negamix_implicit import ImplicitGame
@@ -29,16 +30,20 @@ ACCEPT = 0
 ROLL = 1. / FACES
 
 
-def public_states():
+def public_states(faces=FACES, fixed_deal=False):
     """Every public decision state in depth-first, action-slot order."""
     states = []
 
     def walk(public):
         states.append(public)
-        if len(public) % 2 == 0:
-            for claim in range(last_claim(public) + 1, FACES + 1):
+        if fixed_deal:
+            for bid in actions(public, faces, fixed_deal):
+                if bid != 'doubt':
+                    walk(public + (bid,))
+        elif len(public) % 2 == 0:
+            for claim in range(last_claim(public) + 1, faces + 1):
                 walk(public + (claim,))
-        elif public[-1] < FACES:
+        elif public[-1] < faces:
             walk(public + (ACCEPT,))
 
     walk(())
@@ -59,30 +64,33 @@ def seat(public):
     return (len(public) + 1) // 2 % 2
 
 
-def channel(rolls):
+def channel(rolls, faces=FACES):
     index = 0
     for roll in rolls:
-        index = FACES * index + roll - 1
+        index = faces * index + roll - 1
     return index
 
 
-def actions(public):
+def actions(public, faces=FACES, fixed_deal=False):
     """Public action labels in slot order."""
+    if fixed_deal:
+        bids = tuple(range(public[-1] + 1 if public else 1, 2 * faces + 1))
+        return bids + (('doubt',) if public else ())
     if phase(public) == 0:
-        return tuple(range(last_claim(public) + 1, FACES + 1))
-    return ('doubt', 'accept') if public[-1] < FACES else ('doubt',)
+        return tuple(range(last_claim(public) + 1, faces + 1))
+    return ('doubt', 'accept') if public[-1] < faces else ('doubt',)
 
 
 PUBLIC = public_states()
 OBSERVATION = {public: i for i, public in enumerate(PUBLIC)}
 
 
-def features():
+def features(public_states=PUBLIC, faces=FACES, fixed_deal=False):
     """Decision phase bit, then one indicator per announced claim value."""
-    table = np.zeros((len(PUBLIC), 1 + FACES))
-    for i, public in enumerate(PUBLIC):
+    table = np.zeros((len(public_states), 1 + faces * (2 if fixed_deal else 1)))
+    for i, public in enumerate(public_states):
         table[i, 0] = phase(public)
-        for claim in public[0::2]:
+        for claim in public if fixed_deal else public[0::2]:
             table[i, claim] = 1.
     return table
 
@@ -96,37 +104,73 @@ def doubt_payoff(public, rolls):
 
 def ld6():
     """Materialized history tree: roll (chance), claim, response, terminal."""
-
-    def roll(public, rolls):
-        return Node(-2, tuple((ROLL, decide(public, rolls + (die,)))
-                              for die in range(1, FACES + 1)))
-
-    def decide(public, rolls):
-        actor = seat(public)
-        own = rolls[actor::2]
-        if phase(public) == 0:
-            edges = tuple((1., decide(public + (claim,), rolls)) for claim in actions(public))
-        else:
-            edges = [(1., Node(-1, payoff=doubt_payoff(public, rolls)))]
-            if public[-1] < FACES:
-                edges.append((1., roll(public + (ACCEPT,), rolls)))
-            edges = tuple(edges)
-        return Node(actor, edges, info=(public, own), observation=OBSERVATION[public],
-                    channel=channel(own))
-
-    return compile_tree(roll((), ()), features(), 1.)
+    return materialized(LD6Rules())
 
 
-class LD6Rules:
-    """Reversible rule states for the procedural (Q2) traversal."""
+def ld4():
+    """ReBeL one-die, four-face benchmark."""
+    return materialized(LiarDiceRules(4, fixed_deal=True))
+
+
+def materialized(rules):
+    def node(state):
+        actor = state.actor
+        if actor == -1:
+            return Node(-1, payoff=state.payoff)
+        edges = tuple((probability, node(child)) for probability, child in rules.edges(state))
+        if actor == -2:
+            return Node(-2, edges)
+        own = state.cards[actor]
+        return Node(actor, edges, info=(state.public, own), observation=rules.observation(state),
+                    channel=channel(own, rules.faces))
+
+    observations = features(rules.public, rules.faces, rules.fixed_deal)
+    return compile_tree(node(rules.root), observations, rules.units)
+
+
+class LiarDiceRules:
+    """One-die rules with fixed private deals or repeat claimant rolls."""
 
     units = 1.
     root = State(-2)
 
+    def __init__(self, faces, *, fixed_deal=False):
+        if faces < 2:
+            raise ValueError('at least two die faces are required')
+        self.faces = faces
+        self.fixed_deal = fixed_deal
+        self.roll = 1. / faces
+        self.public = public_states(faces, fixed_deal)
+        self.observations = {public: i for i, public in enumerate(self.public)}
+
     def observation(self, state):
-        return OBSERVATION[state.public]
+        return self.observations[state.public]
+
+    def fixed_edges(self, state, public_only):
+        if state.actor == -2:
+            if public_only:
+                yield 1., State(0)
+                return
+            for left, right in product(range(1, self.faces + 1), repeat=2):
+                yield self.roll ** 2, State(0, cards=((left,), (right,)))
+            return
+        public = state.public
+        for action in actions(public, self.faces, self.fixed_deal):
+            if action != 'doubt':
+                yield 1., State(1 - state.actor, public + (action,), state.cards)
+            else:
+                payoff = 0.
+                if state.cards is not None:
+                    quantity, face = divmod(public[-1] - 1, self.faces)
+                    matches = sum(die[0] in (face + 1, self.faces) for die in state.cards)
+                    winner = 1 - state.actor if matches >= quantity + 1 else state.actor
+                    payoff = 1. if winner == 0 else -1.
+                yield 1., State(-1, public, state.cards, payoff=payoff)
 
     def edges(self, state, public_only=False):
+        if self.fixed_deal:
+            yield from self.fixed_edges(state, public_only)
+            return
         public, cards = state.public, state.cards
         if state.actor == -2:
             # The roll belongs to the next claimant, the actor of this public state.
@@ -136,28 +180,35 @@ class LD6Rules:
                 return
             if cards is None:
                 cards = ((), ())
-            for die in range(1, FACES + 1):
+            for die in range(1, self.faces + 1):
                 own = list(cards)
                 own[claimant] = own[claimant] + (die,)
-                yield ROLL, State(claimant, public, tuple(own), (die,))
+                yield self.roll, State(claimant, public, tuple(own), (die,))
         elif state.actor >= 0 and phase(public) == 0:
-            for claim in actions(public):
+            for claim in actions(public, self.faces):
                 yield 1., State(1 - state.actor, public + (claim,), cards, state.data)
         elif state.actor >= 0:
             payoff = 0. if cards is None else doubt_payoff(public, state.data)
             yield 1., State(-1, public, cards, state.data, payoff)
-            if public[-1] < FACES:
+            if public[-1] < self.faces:
                 yield 1., State(-2, public + (ACCEPT,), cards, state.data)
 
 
-class LD6Procedural(ImplicitGame):
-    """Depth-first LD6 histories. A full history has up to 18 edges and at most
-    six alternatives per node, so radix 8 keeps path identities below 2**54."""
+class LD6Rules(LiarDiceRules):
+    def __init__(self):
+        super().__init__(FACES)
 
-    path_radix = 8
 
-    def __init__(self, source='ld6'):
-        super().__init__(LD6Rules())
+class LiarDiceProcedural(ImplicitGame):
+    def __init__(self, rules):
+        self.path_radix = 2 * rules.faces + 1 if rules.fixed_deal else rules.faces + 2
+        self.wide_deal_root = rules.fixed_deal
+        super().__init__(rules)
 
     def info_key(self, state):
-        return self.public_paths[state.public], channel(state.cards[state.actor])
+        return self.public_paths[state.public], channel(state.cards[state.actor], self.rules.faces)
+
+
+class LD6Procedural(LiarDiceProcedural):
+    def __init__(self, source='ld6'):
+        super().__init__(LD6Rules())
