@@ -260,6 +260,16 @@ class C5TrajectoryTests(unittest.TestCase):
         d = r['first_divergence']['iterate']                               # exact tie broken by round-off at t = 1
         self.assertEqual((d['t'], d['field'], d['key']), (1, 'pol', ['F', 0, [3, 'c']]))
 
+    def test_c5_averaging_rule_reproduces_printed_metrics(self):
+        """Our iterates + C5's per-visited-history accumulation = C5's average metrics; our convention differs."""
+        from s9b_c5_trajectory import compare
+        r = compare(self.entries[('KP3', 1, '{bp}')], 'cfr+', T=100)
+        for T in ('10', '100'):
+            m = r['metrics'][T]
+            self.assertLess(abs(m['c5_rule_avg'] - m['c5']['avg']), 1e-15)
+            self.assertLess(abs(m['ours_cur'] - m['c5']['cur']), 1e-15)
+            self.assertGreater(abs(m['ours_avg'] - m['c5']['avg']), 1e-5)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -245,8 +245,9 @@ extension's RPS* ε .03, KP3 s=1 ε .3, KP13 s=0 ε .3 and KP13 s=1 ε .03 have 
   * Finding 1 is therefore blueprint dependence, not an engine or LP disagreement. Targets are not rebased: the
     repository default remains our vertex.
 
-**Finding 2: average iterate of the second-moving searcher.**
-* *Numbers (current iterates agree at every checkpoint):*
+**Finding 2: average iterate of the second-moving searcher. Resolved: a C5 averaging convention, not a defect in
+our engine.**
+* *Numbers (the current iterates agree at every checkpoint):*
 
   | Instance | ours (avg) | C5 (avg) |
   |---|---|---|
@@ -255,35 +256,52 @@ extension's RPS* ε .03, KP3 s=1 ε .3, KP13 s=0 ε .3 and KP13 s=1 ε .03 have 
   | KP3 s=1 ε .03 complete, PDCFR+ | 2.6e-2 / 6.7e-8 / 6.9e-14 | 3.5e-2 / 6.3e-8 / 6.5e-14 |
   | KP13 s=1 ε .3 complete, CFR+ | 1.7e-2 / 1.9e-4 | 1.4e-2 / 1.7e-4 |
 
-* *Minor:* KP3 s=0 ε .3 complete, CFR+ at T = 1000: 5.7e-6 / 5.6e-4 against 3.9e-6 / 5.9e-4.
-* The PDCFR+ averages for s=1 {bp} agree, and all s=0 averages agree.
-* *Controlled experiment* (`training/s9b_averaging.py`, results in `results/s9/s9b/averaging.json`, 32 s):
-  * The engine runs unchanged. Alongside it, the script keeps 57 candidate averages built from the same iterate
-    sequence, and scores each one's R − V_R* against C5's printed averages at two significant digits.
-  * The candidates combine:
-    * the iterate: the seat's policy before or after its own update in round t;
-    * the weight t^γ, with γ ∈ {schedule (1 for CFR+, 5 for PDCFR+), 0, 1, 2};
-    * seat 1's clock: t, t − 1 or t + 1;
-    * the reach weighting: own reach (pre- or post-update, crossed with the iterate), none (a behavioural
-      average), or the full chance × both-players reach (taken at round start, or in seat 1's own traversal after
-      seat 0's update).
-  * The engine's convention (pre-update iterate, schedule γ, own pre-update reach) matches the most cases, 6 of 12:
-    all five s=0 cases except one, plus KP3 s=1 {bp} PDCFR+.
-  * **No candidate matches** any of the other six: KP3 s=1 {bp} CFR+; KP3 s=1 complete, CFR+ and PDCFR+; KP13 s=1
-    complete, CFR+ and PDCFR+; KP3 s=0 ε .3 complete CFR+.
-* *Diagnosis (labelled as diagnosis):*
-  * The s=1 current iterates agree with C5 at every printed checkpoint. For example, KP3 s=1 {bp} CFR+ gives
-    4.3e-2 / 9.8e-5 / 9.4e-5 for both. So the iterate sequence is the same, and the difference is in what C5
-    accumulates or reports as the s=1 average.
-  * That difference is not a weighting, iterate-timing, clock or reach convention in the family tested. The
-    remaining explanations (a different average-infoset granularity for a second-moving searcher, or a different
-    averaged object) cannot be tested without reading C5's solver, which the independence rule forbids.
-  * KP3 s=0 ε .3 complete CFR+ at T = 1000 is a different case: its *current* iterate also differs (5.6e-4 against
-    5.9e-4), so the iterate sequences have diverged. The likely cause is round-off or tie-breaking after 1000 CFR+
-    rounds. This is a diagnosis, not verified.
-* The engine convention was not changed.
-* Acceptance F69 is unaffected. F69 is checked on R − V_R* of the repository's own average, which converges on every
-  complete-witness instance (§5). Finding 2 changes only the C5 comparison column, not any acceptance.
+* *Mechanism (confirmed on C5's recorded data, §11).*
+  * C5's walk for seat i prunes every subtree entered through an action of the **other** seat that has probability
+    exactly 0. Seat 1's walk sees seat 0's already-updated policy.
+  * C5 adds w_t · π_own · σ(I) to the average **once per visited history** of I. Its average weight is therefore
+    w_t · π_own(I) · n_t(I), where n_t(I) is the number of histories of I that are not pruned.
+  * Our engine, like the sequence-form average, adds w_t · π_own(I) · σ(I) once per infoset.
+* *Reproduction.* `s9b_c5_trajectory.py` applies C5's rule to **our own** iterate sequence. It recounts n_t(I) from
+  our policies, which reproduces C5's acc_events at every (t, infoset) cell of the 13 runs without an iterate
+  divergence: 36,600 cells, with 0 differences.
+  The result reproduces C5's average metrics:
+  * to ≤ 1.3e-15 on all 12 runs whose iterates agree to round-off: every s=1 instance, both algorithms, and the
+    s=0 {bp} instances;
+  * on KP3 s=0 ε .3 complete PDCFR+ (1.8e-16), and on CFR+ through T = 100;
+  * where our iterates diverge from C5's (finding 3, and KP3 s=0 ε .3 complete CFR+ after t = 92), the rule
+    reproduces C5's average only up to that divergence.
+  * Our own convention leaves the averages different by up to 29 % (KP3 s=1 complete CFR+ at T = 100: 7.43e-4
+    against 1.049e-3; KP3 s=1 {bp} CFR+ at T = 10: 1.493e-2 against 1.198e-2).
+  * `test_c5_averaging_rule_reproduces_printed_metrics` checks this to 1e-15.
+* *Minimal instance:* KP3 s=1 ε .03 {bp}, CFR+, t = 1, infoset P1 holding card 1 after a check.
+  * Seat 0's t = 1 CFR+ update puts probability exactly 0 on check for P0 holding card 0 or 2, so both histories of
+    that P1 infoset are pruned in seat 1's walk.
+  * C5 adds 0 to P1's average there. We add w_1 · σ = (0.5, 0.5).
+* *Why it differs from realization-weighted averaging.*
+  * The regret bound applies to the w-weighted average of the **realization plans**. Its behaviour at I is
+    Σ_t w_t π_own,t(I) σ_t(I) / Σ_t w_t π_own,t(I), which has no opponent term.
+  * C5's weight carries the extra, time-varying factor n_t(I), an opponent-support count. The resulting behaviour is
+    not the behaviour of any fixed-weight average of the iterates' realization plans, so the folk-theorem guarantee
+    does not cover it as stated.
+  * A **constant** factor per infoset would cancel in the normalisation. Only the time variation of n_t(I) matters,
+    and n_t(I) varies only when some opponent action probability on a path into I is **exactly 0**.
+  * Exact zeros are frequent under CFR+ and PDCFR+, because regret matching on clipped regrets assigns 0 to every
+    action with non-positive regret. This is why the s=1 averages (the second-moving seat, whose walk sees seat 0's
+    fresh zeros) differ while all the current iterates agree.
+  * For the s=0 searcher no opponent action precedes its infosets in these instances, so n_t(I) is constant and the
+    two conventions give identical searcher averages.
+* *Regret-side counterpart (PDCFR+ only):* an infoset with n_t(I) = 0 is not updated at all by C5 (R and Z frozen,
+  §11), whereas our engine applies the discount with a zero gain. This changes our policy only at
+  zero-opponent-reach infosets (KP3 s=1 {bp}: [1, 1, 'b'], up to 0.019). It moves no printed metric
+  (|Δcur| ≤ 1.1e-16).
+* *Engine unchanged.* F69 and all S9b acceptances are evaluated with our realization-weighted convention.
+* *KP3 s=0 ε .3 complete CFR+ at T = 1000 (the "minor" row):* this is iterate divergence through round-off growth
+  (first relative difference > 1e-9 at t = 92), not averaging.
+  * C5's own recorded rerun of this instance gives 4.06e-6 / 6.71e-4, against its printed 3.9e-6 / 5.9e-4. So C5
+    does not reproduce itself here across environments either.
+  * The earlier convention search (`s9b_averaging.py`, 57 candidates, no match) is superseded. Its candidates all
+    lacked the opponent-support factor.
 
 **Finding 3: KP13 s=0 ε .03 complete, CFR+ trajectory.**
 * *Numbers (C5's vertex; LP quantities and PDCFR+ agree):*
