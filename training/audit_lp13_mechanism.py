@@ -21,6 +21,18 @@ identical Adam steps and teacher rounds. Arms change exactly one factor of the a
                  (lr = 1e-3 (1 + rounds/16)^-1/2 with the B teacher's rounds instead of lifetime fits x 17)
   wide           function-preserving widening of 128/64 to 256/128 (zero fan-out for new units; Adam moments
                  of new entries start at zero)
+  anchored       realization-anchored transit (projection note, Theorem P3): the policy term is
+                 (1-t) [entry student's own plan: own-realization-weighted KL at own ranges]
+                 + t [the archived dual-range teacher term], t = min(1, fit/ramp); t = 1 equals base
+  anchored-lr    anchored with the lr-phase clock
+
+Teacher entry (`--teacher`):
+  keep           continue the forked checkpoint's teacher (default)
+  cold           Phase B entry: the independent teacher restarts from its established cold state at round 0,
+                 fit numbering restarts at 0 (from A3R-096 this reproduces the archived LP13-BR fits 1-16)
+  pdcfr          same-selection A control: the teacher is frozen at the archived 4,096-round PDCFR+ average
+                 (`results/leduc-ranks/lp13/pdcfr+.npz`), the selection the Phase B teacher converges to
+`--save PATH` writes a forkable checkpoint (with the calibration metadata) every 32 fits and at the end.
 
 Scores are exact best-response exploitability of the deployed (quantal, log-space) policy in each context."""
 import argparse
@@ -39,8 +51,65 @@ from audit_lp13_common import CONTEXTS, load_run, parity
 from negamix_nnue import NegamixNNUE, distribution_kl, masked_softmax
 from nnue_loop import Targets, action_values, deployed_policy, deployed_policy_log, safe_log
 
-ARMS = ('base', 'frozen', 'tabular', 'tabular-converged', 'policy-only', 'policy-belief', 'belief-on', 'teacher-range', 'own-range',
-        'adam-reset', 'lr-phase', 'wide')
+ARMS = ('base', 'frozen', 'tabular', 'tabular-converged', 'policy-only', 'policy-belief', 'belief-on', 'teacher-range',
+        'own-range', 'adam-reset', 'lr-phase', 'wide', 'anchored', 'anchored-lr')
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def pdcfr_teacher(game):
+    from cfr_optimizer import state_from
+    from generic_neural_tree import policy
+    with np.load(ROOT/'results/leduc-ranks/lp13/pdcfr+.npz', allow_pickle=False) as data:
+        sigma = policy(data['average'], game.game.counts)
+    state = state_from(sigma, regret_mass=0.)
+    state[2][:] = sigma
+    return state
+
+
+def own_plan(run):
+    """The student's untrembled own-context rows (target) and its perturbed own realization weight."""
+    from types import SimpleNamespace
+    g = run.game
+    with torch.no_grad():
+        q = action_values(g, deployed_policy(g, run.playing, 'own')[0])
+        p, out = deployed_policy_log(g, run.playing, 'own', run.setup, values=q)
+    rows = np.exp(out['log_policy_rows'])
+    target = np.zeros((len(g.seat), 2, g.channels, g.width))
+    target[g.row_obs, g.seat[g.row_obs], g.row_rank] = rows
+    return torch.from_numpy(target), policy_mass(g, SimpleNamespace(sigma=p))
+
+
+def anchored_loss(fitter, original, teacher_weight, anchor, anchor_weight, denominator, ranges, t):
+    def losses(self, target):
+        total, terms, out = original(target)
+        alternate = self.net(self.game.features, target['compatibility'], target['type_mask'], target['legal'],
+                             ranges, need_joint=False)
+        teacher = .5*(distribution_kl(target['policy'], out['policy'])
+                      + distribution_kl(target['policy'], alternate['policy']))*teacher_weight
+        own = distribution_kl(anchor, alternate['policy'])*anchor_weight
+        terms = dict(terms, policy=((1-t)*own + t*teacher).sum()/denominator)
+        return sum(self.weights[k]*v for k, v in terms.items()), terms, out
+    fitter.losses = MethodType(losses, fitter)
+
+
+def save(run, path, arm, meta, record):
+    import gzip
+    from dataclasses import asdict
+    from audit_ld6_transition import optimizers
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix('.tmp')
+    with gzip.open(temporary, 'wb', compresslevel=3) as f:
+        torch.save(dict(cfg=asdict(run.cfg), setup=asdict(run.setup), state=run.state, current=None,
+                        playing=run.playing.state_dict(), optimizers={},
+                        playing_optimizers=optimizers(run)['playing'],
+                        progress=dict(record, rounds=run.rounds, seconds=run.elapsed, proposal_adam_steps=0,
+                                      adam_steps=run.fitter.adam_steps, fit_seconds=run.fitter.seconds,
+                                      training_passes=run.training_passes, training_seconds=run.training_seconds),
+                        adam_playing=run.fitter.adam_steps, fits_done=run.fits_done,
+                        schedule_rounds=run.schedule_rounds,
+                        calibration_experiment=dict(meta, recipe=arm, rng=dict(
+                            python=random.getstate(), numpy=np.random.get_state(), torch=torch.get_rng_state()))), f)
+    temporary.replace(path)
 
 
 def own_ranges(run):
@@ -181,33 +250,48 @@ class Tabular:
 
 def run_arm(args, arm, seed):
     torch.manual_seed(seed); np.random.seed(seed); random.seed(seed)
-    run, row, data = load_run('lp13', args.fork, seed)
+    path = Path(args.fork) if args.fork.endswith('.pt.gz') else None
+    run, row, data = load_run('lp13', args.fork, seed, path=path)
     _, _, ok = parity(run, row)
     assert ok, 'fork checkpoint does not reproduce its trace row'
     meta = data['calibration_experiment']
-    random.setstate(meta['rng']['python']); np.random.set_state(meta['rng']['numpy'])
-    torch.set_rng_state(meta['rng']['torch'])
     denominator = meta['policy_denominator']
     fit0 = data['progress']['fit']
-    if arm == 'frozen':
+    if args.teacher == 'keep':
+        random.setstate(meta['rng']['python']); np.random.set_state(meta['rng']['numpy'])
+        torch.set_rng_state(meta['rng']['torch'])
+    elif args.teacher == 'cold':
+        run.setup = run.fitter.setup = replace(run.setup, phase='B', freeze_teacher=False)
+        run.state, run.rounds = tuple(x.copy() for x in run.cold), 0
+        run.snapshot = phase_snapshot(run)
+        fit0 = 0
+    else:
+        run.setup = run.fitter.setup = replace(run.setup, phase='A', freeze_teacher=True)
+        run.state, run.rounds = pdcfr_teacher(run.game), 0
+        run.snapshot = phase_snapshot(run)
+        fit0 = 0
+    anchor = own_plan(run) if parts & {'anchored', 'anchored-lr'} else None
+    parts = set(arm.split('+'))
+    if 'frozen' in parts:
         run.setup = run.fitter.setup = replace(run.setup, freeze_teacher=True)
-    if arm in ('policy-only', 'policy-belief'):
+    if parts & {'policy-only', 'policy-belief'}:
         run.fitter.weights = dict(run.fitter.weights, value=0.)
-    if arm in ('policy-belief', 'belief-on'):
+    if parts & {'policy-belief', 'belief-on'}:
         run.fitter.weights = dict(run.fitter.weights, belief=1.)
-    if arm == 'adam-reset':
-        run.fitter.full = torch.optim.Adam(run.playing.parameters())
-        run.fitter.sparse = torch.optim.Adam([run.playing.transform.weight])
-    if arm == 'wide':
+    if 'wide' in parts:
+        before = evaluate(run)
         widen(run, seed=seed)
         score = evaluate(run)
-        assert all(abs(score[k]-row[k]) < 1e-9 for k in CONTEXTS), 'widening changed the function'
-    tabular = Tabular(run) if arm.startswith('tabular') else None
+        assert all(abs(score[k]-before[k]) < 1e-9 for k in CONTEXTS), 'widening changed the function'
+    if 'adam-reset' in parts:
+        run.fitter.full = torch.optim.Adam(run.playing.parameters())
+        run.fitter.sparse = torch.optim.Adam([run.playing.transform.weight])
+    tabular = Tabular(run) if parts & {'tabular', 'tabular-converged'} else None
     start = evaluate(run)
     if tabular is not None:
         p = tabular.deployed(run)
         start = dict(start, tabular=run.backend.exploit(p))
-    header = dict(arm=arm, seed=seed, fork=args.fork, fork_fit=fit0, adam=run.fitter.adam_steps, rounds=run.rounds,
+    header = dict(arm=arm, seed=seed, fork=args.fork, teacher=args.teacher, ramp=args.ramp, fork_fit=fit0, adam=run.fitter.adam_steps, rounds=run.rounds,
                   schedule_rounds=run.schedule_rounds, weights=run.fitter.weights, start=start,
                   parameters=sum(p.numel() for p in run.playing.parameters()))
     rows = [header]
@@ -222,16 +306,20 @@ def run_arm(args, arm, seed):
         def fitting(self, target, rounds, steps):
             snapshot = phase_snapshot(run)
             weight = policy_mass(run.game, snapshot)
-            if arm == 'lr-phase':
+            if parts & {'lr-phase', 'anchored-lr'}:
                 rounds = run.rounds
             if tabular is not None:
-                record['tabular_loss'] = tabular.fit(target, rounds, steps, weight, denominator, arm == 'tabular-converged')
+                record['tabular_loss'] = tabular.fit(target, rounds, steps, weight, denominator, 'tabular-converged' in parts)
                 self.adam_steps += steps
                 return {}
-            if arm == 'teacher-range':
+            if 'teacher-range' in parts:
                 single_context(self, original, weight, denominator, None)
-            elif arm == 'own-range':
+            elif 'own-range' in parts:
                 single_context(self, original, weight, denominator, own_ranges(run))
+            elif anchor is not None:
+                t = min(1., (fit - fit0)/args.ramp)
+                record['anchor_t'] = t
+                anchored_loss(self, original, weight, anchor[0], anchor[1], denominator, own_ranges(run), t)
             else:
                 adjust(self, original, None, weight, None, denominator, own_ranges(run))
             try:
@@ -254,17 +342,26 @@ def run_arm(args, arm, seed):
             out['teacher_conditioned'] = out['autonomous_own'] = out['tabular']
         rows.append(out)
         print(json.dumps(out, allow_nan=False), flush=True)
+        if args.save is not None and ((fit - fit0) % 32 == 0 or fit == fit0 + args.fits):
+            save(run, Path(str(args.save).format(arm=arm, seed=seed)), arm,
+                 dict(meta, input=dict(meta.get('input', {}), fork=args.fork, teacher=args.teacher)),
+                 {k: v for k, v in out.items() if not isinstance(v, dict)})
     return rows
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, choices=(0, 42), required=True)
-    parser.add_argument('--arms', nargs='+', choices=ARMS, required=True)
+    parser.add_argument('--arms', nargs='+', required=True, help="arms; combine factors with '+'")
     parser.add_argument('--fork', default='BR-064')
     parser.add_argument('--fits', type=int, default=16)
+    parser.add_argument('--teacher', choices=('keep', 'cold', 'pdcfr'), default='keep')
+    parser.add_argument('--ramp', type=int, default=16)
+    parser.add_argument('--save', help='forkable checkpoint path; {arm} and {seed} are substituted')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    if not all(part in ARMS for arm in args.arms for part in arm.split('+')):
+        parser.error(f'unknown arm; choose from {ARMS}')
     torch.set_num_threads(1)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     for arm in args.arms:

@@ -75,6 +75,7 @@ def load_run(game, label, seed, matrix=MATRIX, path=None, stage=None):
         path, row = checkpoint_path(game, label, seed)
     else:
         row = None
+    run.cold = tuple(x.copy() for x in run.state)      # the established cold teacher state (B entry)
     data = run.restore(path, fork=True)
     row = data['progress'] if row is None else row
     run.setup = run.fitter.setup = Setup(**data['setup'])
