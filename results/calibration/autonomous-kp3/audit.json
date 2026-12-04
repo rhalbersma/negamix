@@ -1,0 +1,1382 @@
+{
+ "k1-tabular-0": {
+  "label": "k1-tabular-0",
+  "checkpoints_in_window": 32,
+  "window_rounds": [
+   4224,
+   8192
+  ],
+  "window_max": {
+   "average_own": 0.0004402039826578996,
+   "current_own": 0.03953809422957996
+  },
+  "passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "max_trace_diff": 6.938893903907228e-17,
+  "rows": [
+   {
+    "round": 4224,
+    "games": 17301504,
+    "average_own": 0.000324245932116482,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.015277341065213008,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 4352,
+    "games": 17825792,
+    "average_own": 0.0003848272723077084,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.02380560828237832,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 4480,
+    "games": 18350080,
+    "average_own": 0.00041401215958222076,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.00910553827991585,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 4608,
+    "games": 18874368,
+    "average_own": 0.0004402039826578996,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.030041219613190118,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 4736,
+    "games": 19398656,
+    "average_own": 0.0003643422760741949,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.024737491904590125,
+    "current_own_trace_diff": 5.551115123125783e-17
+   },
+   {
+    "round": 4864,
+    "games": 19922944,
+    "average_own": 0.0003367475359308744,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.02002338285872783,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 4992,
+    "games": 20447232,
+    "average_own": 0.00032718964926277405,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.015595882651611485,
+    "current_own_trace_diff": 4.85722573273506e-17
+   },
+   {
+    "round": 5120,
+    "games": 20971520,
+    "average_own": 0.00026107485186804835,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.014015639988141051,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 5248,
+    "games": 21495808,
+    "average_own": 0.00022990994381855145,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.017817920192626437,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5376,
+    "games": 22020096,
+    "average_own": 0.00015827304616192195,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.021277308415799417,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 5504,
+    "games": 22544384,
+    "average_own": 0.0001200677481794643,
+    "average_own_trace_diff": 5.551115123125783e-17,
+    "current_own": 0.015905712025995035,
+    "current_own_trace_diff": 6.245004513516506e-17
+   },
+   {
+    "round": 5632,
+    "games": 23068672,
+    "average_own": 0.00011980102685473643,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.023936238663947958,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 5760,
+    "games": 23592960,
+    "average_own": 0.00014633121683155226,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.021351252993544456,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 5888,
+    "games": 24117248,
+    "average_own": 0.00010772303975339209,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.021160233559745854,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 6016,
+    "games": 24641536,
+    "average_own": 0.00013870126107330683,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.02867639800618217,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6144,
+    "games": 25165824,
+    "average_own": 0.00015033477044169852,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.018301610207304538,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 6272,
+    "games": 25690112,
+    "average_own": 0.00018436904264604315,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.03231232208557601,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 6400,
+    "games": 26214400,
+    "average_own": 0.0001803684671230349,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.01093183270628692,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 6528,
+    "games": 26738688,
+    "average_own": 0.00016672115154024725,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.02220200251321036,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 6656,
+    "games": 27262976,
+    "average_own": 0.00017000059172943283,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.009167090864146368,
+    "current_own_trace_diff": 6.938893903907228e-17
+   },
+   {
+    "round": 6784,
+    "games": 27787264,
+    "average_own": 0.00018403383873306228,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.03953809422957996,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 6912,
+    "games": 28311552,
+    "average_own": 0.0003163233859781525,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.020465643786479804,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 7040,
+    "games": 28835840,
+    "average_own": 0.0002602438649192476,
+    "average_own_trace_diff": 6.245004513516506e-17,
+    "current_own": 0.020883834282402994,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 7168,
+    "games": 29360128,
+    "average_own": 0.0001955641311680717,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.018255371593443058,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 7296,
+    "games": 29884416,
+    "average_own": 0.00027129092956888756,
+    "average_own_trace_diff": 6.938893903907228e-17,
+    "current_own": 0.013120430644887097,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 7424,
+    "games": 30408704,
+    "average_own": 0.0002554799051207243,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.010853899678201391,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 7552,
+    "games": 30932992,
+    "average_own": 0.0003029419090721519,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.014272857968412642,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7680,
+    "games": 31457280,
+    "average_own": 0.0002654766394442204,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.011108242653900521,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7808,
+    "games": 31981568,
+    "average_own": 0.00026624257944734414,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.011228985696999483,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 7936,
+    "games": 32505856,
+    "average_own": 0.0002446015540972027,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.012929230822635751,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 8064,
+    "games": 33030144,
+    "average_own": 0.00026369669195545203,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.016781496081929255,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 8192,
+    "games": 33554432,
+    "average_own": 0.0002189348340961364,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.018002800122563452,
+    "current_own_trace_diff": 3.469446951953614e-17
+   }
+  ],
+  "diagnostics": []
+ },
+ "k1-tabular-1": {
+  "label": "k1-tabular-1",
+  "checkpoints_in_window": 32,
+  "window_rounds": [
+   4224,
+   8192
+  ],
+  "window_max": {
+   "average_own": 0.0004545603075590335,
+   "current_own": 0.0490199409752617
+  },
+  "passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "max_trace_diff": 6.938893903907228e-17,
+  "rows": [
+   {
+    "round": 4224,
+    "games": 17301504,
+    "average_own": 0.00014660262643233224,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.010711462014295542,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 4352,
+    "games": 17825792,
+    "average_own": 0.00044516774305308066,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.0490199409752617,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 4480,
+    "games": 18350080,
+    "average_own": 0.00012903717385523428,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.021825495042025765,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4608,
+    "games": 18874368,
+    "average_own": 0.000344363110050358,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.01235333547595964,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 4736,
+    "games": 19398656,
+    "average_own": 0.00033938075433809917,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.019607642637095593,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 4864,
+    "games": 19922944,
+    "average_own": 0.00035221791656289,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.02125513701496482,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4992,
+    "games": 20447232,
+    "average_own": 0.0004545603075590335,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.006130314229960812,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 5120,
+    "games": 20971520,
+    "average_own": 0.0003560635603779283,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.008888509874898927,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5248,
+    "games": 21495808,
+    "average_own": 0.0002979761621401955,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.012994518899975535,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 5376,
+    "games": 22020096,
+    "average_own": 0.00016538869867194217,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.010790126373011473,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5504,
+    "games": 22544384,
+    "average_own": 0.0002255777495972222,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.01763020653141969,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 5632,
+    "games": 23068672,
+    "average_own": 0.0003644024298940715,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.02284645637078088,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 5760,
+    "games": 23592960,
+    "average_own": 0.00031371614993047636,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.015918071677373247,
+    "current_own_trace_diff": 5.551115123125783e-17
+   },
+   {
+    "round": 5888,
+    "games": 24117248,
+    "average_own": 0.00019296231869867647,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.013778608662706644,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 6016,
+    "games": 24641536,
+    "average_own": 0.000230996295823023,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.021511279745387205,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 6144,
+    "games": 25165824,
+    "average_own": 9.320701450551278e-05,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.01101108687060337,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 6272,
+    "games": 25690112,
+    "average_own": 0.00012777653980142883,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.012238299516484127,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6400,
+    "games": 26214400,
+    "average_own": 9.56969050688039e-05,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.014644468405703576,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 6528,
+    "games": 26738688,
+    "average_own": 0.0002557373536110491,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.02505441907840547,
+    "current_own_trace_diff": 5.551115123125783e-17
+   },
+   {
+    "round": 6656,
+    "games": 27262976,
+    "average_own": 0.0002210975397252818,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.041110291763677406,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6784,
+    "games": 27787264,
+    "average_own": 0.00022892868332658606,
+    "average_own_trace_diff": 6.245004513516506e-17,
+    "current_own": 0.010218915143334041,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 6912,
+    "games": 28311552,
+    "average_own": 0.0001240618627097942,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.021368808816747395,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7040,
+    "games": 28835840,
+    "average_own": 0.0002483738176096914,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.013911138634840774,
+    "current_own_trace_diff": 4.85722573273506e-17
+   },
+   {
+    "round": 7168,
+    "games": 29360128,
+    "average_own": 7.157944928838644e-05,
+    "average_own_trace_diff": 6.938893903907228e-17,
+    "current_own": 0.013283552875811136,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 7296,
+    "games": 29884416,
+    "average_own": 0.00019307897306010402,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.012650923934873198,
+    "current_own_trace_diff": 1.734723475976807e-17
+   },
+   {
+    "round": 7424,
+    "games": 30408704,
+    "average_own": 0.00022951629847325905,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.018772782999067664,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7552,
+    "games": 30932992,
+    "average_own": 0.00010943464567383238,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.02164694860331637,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7680,
+    "games": 31457280,
+    "average_own": 0.00018946434416057534,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.013443421000654494,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 7808,
+    "games": 31981568,
+    "average_own": 2.7325562502726608e-05,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.012214607486072851,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7936,
+    "games": 32505856,
+    "average_own": 0.00017074948061528844,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.03003787529475667,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 8064,
+    "games": 33030144,
+    "average_own": 0.00023037670830825668,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.021480722213563584,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 8192,
+    "games": 33554432,
+    "average_own": 0.00010786346184354922,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.021404497279667263,
+    "current_own_trace_diff": 6.938893903907228e-18
+   }
+  ],
+  "diagnostics": []
+ },
+ "k1-tabular-2": {
+  "label": "k1-tabular-2",
+  "checkpoints_in_window": 32,
+  "window_rounds": [
+   4224,
+   8192
+  ],
+  "window_max": {
+   "average_own": 0.0003073779776589791,
+   "current_own": 0.033592506639041494
+  },
+  "passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "max_trace_diff": 7.632783294297951e-17,
+  "rows": [
+   {
+    "round": 4224,
+    "games": 17301504,
+    "average_own": 0.00023221164404627764,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.004666955989144787,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 4352,
+    "games": 17825792,
+    "average_own": 0.0002668815231290575,
+    "average_own_trace_diff": 6.245004513516506e-17,
+    "current_own": 0.01136849674750727,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 4480,
+    "games": 18350080,
+    "average_own": 0.0003073779776589791,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.012150403638221015,
+    "current_own_trace_diff": 6.245004513516506e-17
+   },
+   {
+    "round": 4608,
+    "games": 18874368,
+    "average_own": 0.00022542417977133855,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.010905717578363519,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 4736,
+    "games": 19398656,
+    "average_own": 0.00012739909273826872,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.019466169668410534,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4864,
+    "games": 19922944,
+    "average_own": 0.00014793201875427237,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.01637688479691183,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4992,
+    "games": 20447232,
+    "average_own": 6.085722163366031e-05,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.006911515779761332,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 5120,
+    "games": 20971520,
+    "average_own": 7.975626194346719e-05,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.018400530731740743,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 5248,
+    "games": 21495808,
+    "average_own": 5.23890993512216e-05,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.014508098296274204,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 5376,
+    "games": 22020096,
+    "average_own": 4.890967461101958e-05,
+    "average_own_trace_diff": 5.551115123125783e-17,
+    "current_own": 0.015118779930515719,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 5504,
+    "games": 22544384,
+    "average_own": 8.192054249087088e-05,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.01034907020987056,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 5632,
+    "games": 23068672,
+    "average_own": 6.163091076612226e-05,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.01881083188968837,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5760,
+    "games": 23592960,
+    "average_own": 0.0001940736184085634,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.02865327536077015,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5888,
+    "games": 24117248,
+    "average_own": 0.00013813493499759827,
+    "average_own_trace_diff": 7.632783294297951e-17,
+    "current_own": 0.025664624261154963,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 6016,
+    "games": 24641536,
+    "average_own": 0.0001154204309682938,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.018055038333030266,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 6144,
+    "games": 25165824,
+    "average_own": 0.00012641846734123136,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.012918998367263124,
+    "current_own_trace_diff": 5.551115123125783e-17
+   },
+   {
+    "round": 6272,
+    "games": 25690112,
+    "average_own": 2.9496011876198325e-05,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.019088745599965,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6400,
+    "games": 26214400,
+    "average_own": 9.984564284837294e-05,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.031762565441066794,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 6528,
+    "games": 26738688,
+    "average_own": 6.182257249609524e-05,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.01780296220886564,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6656,
+    "games": 27262976,
+    "average_own": 4.932363355281133e-05,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.02342559566420019,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 6784,
+    "games": 27787264,
+    "average_own": 5.432374083272351e-05,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.017027980758185277,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6912,
+    "games": 28311552,
+    "average_own": 4.838167117695441e-05,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.011786660312868208,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7040,
+    "games": 28835840,
+    "average_own": 6.0940061992420524e-05,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.020131721487766395,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 7168,
+    "games": 29360128,
+    "average_own": 8.316421530611684e-05,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.011243013961259443,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7296,
+    "games": 29884416,
+    "average_own": 6.683848631250378e-05,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.00869649542222059,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7424,
+    "games": 30408704,
+    "average_own": 0.0001497500522259429,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.033592506639041494,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7552,
+    "games": 30932992,
+    "average_own": 7.140181028708614e-05,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.02602420295079025,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7680,
+    "games": 31457280,
+    "average_own": 0.00011067019974251441,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.016965536638414408,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7808,
+    "games": 31981568,
+    "average_own": 0.0001116495965624506,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.022739181674117023,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 7936,
+    "games": 32505856,
+    "average_own": 0.00010736139784926768,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.02062505931374855,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 8064,
+    "games": 33030144,
+    "average_own": 0.0001644782656374938,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.01685444066864933,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 8192,
+    "games": 33554432,
+    "average_own": 0.0001152351559037118,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.012565778941662428,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   }
+  ],
+  "diagnostics": []
+ },
+ "k1-tabular-3": {
+  "label": "k1-tabular-3",
+  "checkpoints_in_window": 32,
+  "window_rounds": [
+   4224,
+   8192
+  ],
+  "window_max": {
+   "average_own": 0.0005329256956464641,
+   "current_own": 0.04253557590412513
+  },
+  "passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "max_trace_diff": 6.245004513516506e-17,
+  "rows": [
+   {
+    "round": 4224,
+    "games": 17301504,
+    "average_own": 0.00026024591050125695,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.01826501070941495,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4352,
+    "games": 17825792,
+    "average_own": 0.0002755188309096039,
+    "average_own_trace_diff": 1.734723475976807e-17,
+    "current_own": 0.022418382964029898,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 4480,
+    "games": 18350080,
+    "average_own": 0.00011696044428021607,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.024263768769791964,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4608,
+    "games": 18874368,
+    "average_own": 0.00020742361074104626,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.01797306759642381,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 4736,
+    "games": 19398656,
+    "average_own": 0.00018132084608587715,
+    "average_own_trace_diff": 5.204170427930421e-17,
+    "current_own": 0.012757776381136399,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 4864,
+    "games": 19922944,
+    "average_own": 0.0005329256956464641,
+    "average_own_trace_diff": 1.734723475976807e-17,
+    "current_own": 0.022740628129289835,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4992,
+    "games": 20447232,
+    "average_own": 0.00037383388128628403,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.03259766279499096,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 5120,
+    "games": 20971520,
+    "average_own": 0.0004816275996038545,
+    "average_own_trace_diff": 5.898059818321144e-17,
+    "current_own": 0.04253557590412513,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 5248,
+    "games": 21495808,
+    "average_own": 0.00017552728100526938,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.0362917585417749,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5376,
+    "games": 22020096,
+    "average_own": 0.0002575195008990838,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.02352494050327547,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 5504,
+    "games": 22544384,
+    "average_own": 0.00026697336345541875,
+    "average_own_trace_diff": 1.0408340855860843e-17,
+    "current_own": 0.022065613208947614,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5632,
+    "games": 23068672,
+    "average_own": 0.0003158007411604713,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.035520530069005005,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 5760,
+    "games": 23592960,
+    "average_own": 0.000364558157323204,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.022209104670269667,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 5888,
+    "games": 24117248,
+    "average_own": 0.0003600536123568414,
+    "average_own_trace_diff": 1.0408340855860843e-17,
+    "current_own": 0.01875775750928696,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 6016,
+    "games": 24641536,
+    "average_own": 0.0002917730530040061,
+    "average_own_trace_diff": 6.245004513516506e-17,
+    "current_own": 0.0126931469248764,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6144,
+    "games": 25165824,
+    "average_own": 0.0003797903522386875,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.02049627525285265,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6272,
+    "games": 25690112,
+    "average_own": 0.0004672855128381101,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.02230464964628133,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 6400,
+    "games": 26214400,
+    "average_own": 0.0003586923912983417,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.017390971180375872,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 6528,
+    "games": 26738688,
+    "average_own": 0.00023557420511803942,
+    "average_own_trace_diff": 1.0408340855860843e-17,
+    "current_own": 0.01681962943517852,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6656,
+    "games": 27262976,
+    "average_own": 0.00026840138734716273,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.02337705410348364,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 6784,
+    "games": 27787264,
+    "average_own": 0.00031415578543705566,
+    "average_own_trace_diff": 3.469446951953614e-18,
+    "current_own": 0.02797322634899689,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6912,
+    "games": 28311552,
+    "average_own": 0.00028504628150199593,
+    "average_own_trace_diff": 3.469446951953614e-18,
+    "current_own": 0.022469853747286342,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 7040,
+    "games": 28835840,
+    "average_own": 0.00019599804841714807,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.017522635013828197,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 7168,
+    "games": 29360128,
+    "average_own": 0.00016329281171694257,
+    "average_own_trace_diff": 1.0408340855860843e-17,
+    "current_own": 0.007836057943652493,
+    "current_own_trace_diff": 2.42861286636753e-17
+   },
+   {
+    "round": 7296,
+    "games": 29884416,
+    "average_own": 0.00012505048989182657,
+    "average_own_trace_diff": 3.8163916471489756e-17,
+    "current_own": 0.01806453460862885,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7424,
+    "games": 30408704,
+    "average_own": 0.00011993518651724072,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.005200714280755494,
+    "current_own_trace_diff": 2.42861286636753e-17
+   },
+   {
+    "round": 7552,
+    "games": 30932992,
+    "average_own": 0.00010256143655380107,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.012215163784737908,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 7680,
+    "games": 31457280,
+    "average_own": 0.00014673502142174139,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.010842052886412601,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7808,
+    "games": 31981568,
+    "average_own": 0.0002279530829350021,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.012670489058050023,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 7936,
+    "games": 32505856,
+    "average_own": 0.0001374472016072506,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.040427724869179324,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 8064,
+    "games": 33030144,
+    "average_own": 9.059815375863853e-05,
+    "average_own_trace_diff": 3.469446951953614e-18,
+    "current_own": 0.01594682303070881,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 8192,
+    "games": 33554432,
+    "average_own": 0.00010208194441450186,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.02086493491564572,
+    "current_own_trace_diff": 3.469446951953614e-17
+   }
+  ],
+  "diagnostics": []
+ },
+ "k1-tabular-42": {
+  "label": "k1-tabular-42",
+  "checkpoints_in_window": 32,
+  "window_rounds": [
+   4224,
+   8192
+  ],
+  "window_max": {
+   "average_own": 0.0002865793238911729,
+   "current_own": 0.032873966262415386
+  },
+  "passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "max_trace_diff": 6.938893903907228e-17,
+  "rows": [
+   {
+    "round": 4224,
+    "games": 17301504,
+    "average_own": 0.0001232531202090964,
+    "average_own_trace_diff": 6.938893903907228e-17,
+    "current_own": 0.013554361574147106,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 4352,
+    "games": 17825792,
+    "average_own": 0.00017951276038429692,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.027467430126648526,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 4480,
+    "games": 18350080,
+    "average_own": 0.0002865793238911729,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.02820994095120162,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 4608,
+    "games": 18874368,
+    "average_own": 0.00020977439983038,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.008636085713753232,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 4736,
+    "games": 19398656,
+    "average_own": 0.00017286889445396886,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.009407694498301436,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 4864,
+    "games": 19922944,
+    "average_own": 0.0001908193168991823,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.01657840014039306,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 4992,
+    "games": 20447232,
+    "average_own": 0.00014539666124893658,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.019890151936216426,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 5120,
+    "games": 20971520,
+    "average_own": 0.00014684623443549788,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.005089336411773691,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 5248,
+    "games": 21495808,
+    "average_own": 0.00010430380451731391,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.0052125566693927775,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 5376,
+    "games": 22020096,
+    "average_own": 0.00011449838672662749,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.014090968078638647,
+    "current_own_trace_diff": 4.163336342344337e-17
+   },
+   {
+    "round": 5504,
+    "games": 22544384,
+    "average_own": 0.00011196015712353069,
+    "average_own_trace_diff": 5.551115123125783e-17,
+    "current_own": 0.014717698453902472,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 5632,
+    "games": 23068672,
+    "average_own": 0.00015824035967139383,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.014934057218438587,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 5760,
+    "games": 23592960,
+    "average_own": 5.4376344842711755e-05,
+    "average_own_trace_diff": 2.0816681711721685e-17,
+    "current_own": 0.01805311050074592,
+    "current_own_trace_diff": 4.85722573273506e-17
+   },
+   {
+    "round": 5888,
+    "games": 24117248,
+    "average_own": 0.00011228478982815149,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.014521319753241765,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6016,
+    "games": 24641536,
+    "average_own": 0.0001328581526005082,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.0313302229228768,
+    "current_own_trace_diff": 2.0816681711721685e-17
+   },
+   {
+    "round": 6144,
+    "games": 25165824,
+    "average_own": 0.00011483260974398668,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.014923915393195313,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 6272,
+    "games": 25690112,
+    "average_own": 0.0001319041993662201,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.006961567961400947,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6400,
+    "games": 26214400,
+    "average_own": 0.00016242203455135718,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.011406042652847649,
+    "current_own_trace_diff": 6.938893903907228e-18
+   },
+   {
+    "round": 6528,
+    "games": 26738688,
+    "average_own": 0.00015311658339590972,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.03198827884115478,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6656,
+    "games": 27262976,
+    "average_own": 0.00013026417299208393,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.021606041397348827,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 6784,
+    "games": 27787264,
+    "average_own": 0.00014669070929006905,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.010039298626724341,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 6912,
+    "games": 28311552,
+    "average_own": 0.00013201346750610354,
+    "average_own_trace_diff": 5.551115123125783e-17,
+    "current_own": 0.011009726629662875,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7040,
+    "games": 28835840,
+    "average_own": 0.00016906182161953442,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.024494065216619065,
+    "current_own_trace_diff": 2.7755575615628914e-17
+   },
+   {
+    "round": 7168,
+    "games": 29360128,
+    "average_own": 0.00015440990989126074,
+    "average_own_trace_diff": 4.85722573273506e-17,
+    "current_own": 0.024938733683641398,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7296,
+    "games": 29884416,
+    "average_own": 0.00013351208280006077,
+    "average_own_trace_diff": 1.3877787807814457e-17,
+    "current_own": 0.01643945596362268,
+    "current_own_trace_diff": 6.245004513516506e-17
+   },
+   {
+    "round": 7424,
+    "games": 30408704,
+    "average_own": 0.0001344608804099215,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.021189144600462957,
+    "current_own_trace_diff": 3.469446951953614e-17
+   },
+   {
+    "round": 7552,
+    "games": 30932992,
+    "average_own": 0.00016113241997906674,
+    "average_own_trace_diff": 6.938893903907228e-18,
+    "current_own": 0.009136748690504667,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 7680,
+    "games": 31457280,
+    "average_own": 0.00018996247022975282,
+    "average_own_trace_diff": 3.469446951953614e-17,
+    "current_own": 0.032325777800617156,
+    "current_own_trace_diff": 0.0
+   },
+   {
+    "round": 7808,
+    "games": 31981568,
+    "average_own": 0.00014484451382237862,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.017022404410666173,
+    "current_own_trace_diff": 6.938893903907228e-17
+   },
+   {
+    "round": 7936,
+    "games": 32505856,
+    "average_own": 0.00018729302355602329,
+    "average_own_trace_diff": 0.0,
+    "current_own": 0.022177008143620988,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 8064,
+    "games": 33030144,
+    "average_own": 0.0001496639515907311,
+    "average_own_trace_diff": 4.163336342344337e-17,
+    "current_own": 0.032873966262415386,
+    "current_own_trace_diff": 1.3877787807814457e-17
+   },
+   {
+    "round": 8192,
+    "games": 33554432,
+    "average_own": 0.00021419714575371396,
+    "average_own_trace_diff": 2.7755575615628914e-17,
+    "current_own": 0.03245949719367323,
+    "current_own_trace_diff": 3.469446951953614e-17
+   }
+  ],
+  "diagnostics": []
+ }
+}

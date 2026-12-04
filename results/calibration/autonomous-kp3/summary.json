@@ -1,0 +1,247 @@
+[
+ {
+  "label": "k1-tabular-0",
+  "arm": "k1-tabular",
+  "seed": 0,
+  "games": 33554432,
+  "train_seconds": 45.783980444969075,
+  "observer_seconds": 0.02160530599849153,
+  "parameters": 24,
+  "trainable": 24,
+  "forward": 0,
+  "backward": 0,
+  "optimizer_updates": 0,
+  "gates": {
+   "reference_average": {
+    "final_window_max": 0.0004402039826578996,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 3670016,
+    "endpoint": 0.0002189348340961017
+   },
+   "current": {
+    "final_window_max": 0.03953809422957999,
+    "final_window_passed": 0.0,
+    "first_sustained_games": null,
+    "endpoint": 0.018002800122563417
+   },
+   "deployed_average": {
+    "final_window_max": 0.0004402039826578996,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 3670016,
+    "endpoint": 0.0002189348340961017
+   }
+  },
+  "audit_passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "audit_window_max": {
+   "average_own": 0.0004402039826578996,
+   "current_own": 0.03953809422957996
+  },
+  "audit_trace_diff": 6.938893903907228e-17,
+  "ess_fraction_mean": 0.07271101541001755,
+  "weight_max_max": 293.4375858498266,
+  "weight_mean_mean": 2.06734904359308,
+  "projection_rmse_mean": 0.0,
+  "projection_max_mean": 0.0,
+  "realization_kl_mean": 0.0,
+  "avg_projection_max_mean": null
+ },
+ {
+  "label": "k1-tabular-1",
+  "arm": "k1-tabular",
+  "seed": 1,
+  "games": 33554432,
+  "train_seconds": 41.3566304570013,
+  "observer_seconds": 0.026258530001996405,
+  "parameters": 24,
+  "trainable": 24,
+  "forward": 0,
+  "backward": 0,
+  "optimizer_updates": 0,
+  "gates": {
+   "reference_average": {
+    "final_window_max": 0.00045456030755902654,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 4718592,
+    "endpoint": 0.00010786346184354922
+   },
+   "current": {
+    "final_window_max": 0.04901994097526172,
+    "final_window_passed": 0.0,
+    "first_sustained_games": null,
+    "endpoint": 0.021404497279667256
+   },
+   "deployed_average": {
+    "final_window_max": 0.00045456030755902654,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 4718592,
+    "endpoint": 0.00010786346184354922
+   }
+  },
+  "audit_passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "audit_window_max": {
+   "average_own": 0.0004545603075590335,
+   "current_own": 0.0490199409752617
+  },
+  "audit_trace_diff": 6.938893903907228e-17,
+  "ess_fraction_mean": 0.07527384943757347,
+  "weight_max_max": 205.42833345028495,
+  "weight_mean_mean": 2.019567236723488,
+  "projection_rmse_mean": 0.0,
+  "projection_max_mean": 0.0,
+  "realization_kl_mean": 0.0,
+  "avg_projection_max_mean": null
+ },
+ {
+  "label": "k1-tabular-2",
+  "arm": "k1-tabular",
+  "seed": 2,
+  "games": 33554432,
+  "train_seconds": 40.00712755699078,
+  "observer_seconds": 0.021155389000796276,
+  "parameters": 24,
+  "trainable": 24,
+  "forward": 0,
+  "backward": 0,
+  "optimizer_updates": 0,
+  "gates": {
+   "reference_average": {
+    "final_window_max": 0.0003073779776589791,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 8388608,
+    "endpoint": 0.00011523515590375344
+   },
+   "current": {
+    "final_window_max": 0.03359250663904148,
+    "final_window_passed": 0.0,
+    "first_sustained_games": null,
+    "endpoint": 0.012565778941662442
+   },
+   "deployed_average": {
+    "final_window_max": 0.0003073779776589791,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 8388608,
+    "endpoint": 0.00011523515590375344
+   }
+  },
+  "audit_passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "audit_window_max": {
+   "average_own": 0.0003073779776589791,
+   "current_own": 0.033592506639041494
+  },
+  "audit_trace_diff": 7.632783294297951e-17,
+  "ess_fraction_mean": 0.0729244257081496,
+  "weight_max_max": 491.3151942854952,
+  "weight_mean_mean": 2.0631471350880544,
+  "projection_rmse_mean": 0.0,
+  "projection_max_mean": 0.0,
+  "realization_kl_mean": 0.0,
+  "avg_projection_max_mean": null
+ },
+ {
+  "label": "k1-tabular-3",
+  "arm": "k1-tabular",
+  "seed": 3,
+  "games": 33554432,
+  "train_seconds": 35.620451072989454,
+  "observer_seconds": 0.023214934003590315,
+  "parameters": 24,
+  "trainable": 24,
+  "forward": 0,
+  "backward": 0,
+  "optimizer_updates": 0,
+  "gates": {
+   "reference_average": {
+    "final_window_max": 0.0005329256956464468,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 12058624,
+    "endpoint": 0.00010208194441449492
+   },
+   "current": {
+    "final_window_max": 0.042535575904125156,
+    "final_window_passed": 0.0,
+    "first_sustained_games": null,
+    "endpoint": 0.020864934915645755
+   },
+   "deployed_average": {
+    "final_window_max": 0.0005329256956464468,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 12058624,
+    "endpoint": 0.00010208194441449492
+   }
+  },
+  "audit_passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "audit_window_max": {
+   "average_own": 0.0005329256956464641,
+   "current_own": 0.04253557590412513
+  },
+  "audit_trace_diff": 6.245004513516506e-17,
+  "ess_fraction_mean": 0.07155899065991123,
+  "weight_max_max": 139.45077562126588,
+  "weight_mean_mean": 2.010763956566444,
+  "projection_rmse_mean": 0.0,
+  "projection_max_mean": 0.0,
+  "realization_kl_mean": 0.0,
+  "avg_projection_max_mean": null
+ },
+ {
+  "label": "k1-tabular-42",
+  "arm": "k1-tabular",
+  "seed": 42,
+  "games": 33554432,
+  "train_seconds": 40.5144794900184,
+  "observer_seconds": 0.029678090000743396,
+  "parameters": 24,
+  "trainable": 24,
+  "forward": 0,
+  "backward": 0,
+  "optimizer_updates": 0,
+  "gates": {
+   "reference_average": {
+    "final_window_max": 0.00028657932389120067,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 7864320,
+    "endpoint": 0.0002141971457537417
+   },
+   "current": {
+    "final_window_max": 0.0328739662624154,
+    "final_window_passed": 0.0,
+    "first_sustained_games": null,
+    "endpoint": 0.03245949719367319
+   },
+   "deployed_average": {
+    "final_window_max": 0.00028657932389120067,
+    "final_window_passed": 1.0,
+    "first_sustained_games": 7864320,
+    "endpoint": 0.0002141971457537417
+   }
+  },
+  "audit_passed": {
+   "average_own": true,
+   "current_own": false
+  },
+  "audit_window_max": {
+   "average_own": 0.0002865793238911729,
+   "current_own": 0.032873966262415386
+  },
+  "audit_trace_diff": 6.938893903907228e-17,
+  "ess_fraction_mean": 0.07168396404060862,
+  "weight_max_max": 471.15009303477217,
+  "weight_mean_mean": 2.0866049105308027,
+  "projection_rmse_mean": 0.0,
+  "projection_max_mean": 0.0,
+  "realization_kl_mean": 0.0,
+  "avg_projection_max_mean": null
+ }
+]

@@ -112,9 +112,9 @@ def mean_of(trace, key, start=0.5):
     return float(np.mean(vals)) if vals else None
 
 
-def main(root):
+def main(root, pattern='k*/*.json'):
     root = Path(root)
-    runs = sorted(root.glob('k*/*.json'))
+    runs = sorted(root.glob(pattern))
     audits, summary = {}, []
     for p in runs:
         js = json.loads(p.read_text())
@@ -198,4 +198,4 @@ def table(root, summary):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:])

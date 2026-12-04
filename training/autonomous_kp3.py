@@ -273,7 +273,8 @@ class NNUEActor:
     this exactly in the policy-head coordinates (frozen trunk), K3 takes Adam steps on all parameters.
     An optional separate average-policy network is trained only from sampled data (see `accumulate`)."""
 
-    def __init__(self, seed, warm=None, heads=('policy',), lr=1e-3, steps=8, mode='full', average='net'):
+    def __init__(self, seed, warm=None, heads=('policy',), lr=1e-3, steps=8, mode='full', average='net',
+                 closure=None):
         import torch
         from belief_bootstrap_game import Benchmark
         from negamix_nnue import NegamixNNUE
@@ -291,6 +292,7 @@ class NNUEActor:
         self.idx = (torch.arange(4), torch.from_numpy(OWNER))
         self.heads, self.mode, self.steps, self.lr = heads, mode, steps, lr
         self.fixed_point_passes = 3
+        self.closure = closure == 'head'
         self.fwd = self.bwd = self.updates = 0
         if mode == 'head':
             self.net.requires_grad_(False)
@@ -406,8 +408,10 @@ class NNUEActor:
             return loss
         self.project(self.net, self.opt, self.ranges_cache, target, w,
                      extra if self.heads != ('policy',) and self.opt is not None else None)
-        if self.opt is None:
-            # the acting policy reads its own ranges: re-solve at the post-update own ranges (fixed point)
+        if self.opt is None or self.closure:
+            # the acting policy reads its own ranges: re-solve at the post-update own ranges (fixed point).
+            # K3 with closure='head': after the Adam steps on all parameters, the remaining residual at the
+            # acting rows is removed exactly in the policy-head coordinates (same solve as K2).
             for _ in range(self.fixed_point_passes):
                 self.project(self.net, None, public_ranges(self.policy_with(self.net)), target, w)
         with torch.no_grad():
@@ -527,7 +531,7 @@ def make_learner(cfg):
         warm = load_phase_e(cfg['warm'], cfg['seed'])
     return NNUEActor(cfg['seed'], warm=warm, heads=tuple(cfg.get('heads', ('policy',))), lr=cfg.get('lr', 1e-3),
                      steps=cfg.get('steps', 8), mode='head' if cfg['learner'] == 'head' else 'full',
-                     average=cfg.get('average', 'net'))
+                     average=cfg.get('average', 'net'), closure=cfg.get('closure'))
 
 
 def load_phase_e(path, seed):
@@ -695,6 +699,7 @@ def summarize(cfg, obs_, root, train_seconds):
     return out
 
 
+PHASE_E = 'results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-{seed}-E-f000064.zip'
 ARMS = {
     # K1: tabular optimistic Hedge on outcome-sampled counterfactual values
     'k1-tabular': dict(learner='tabular', eta=1.),
@@ -702,11 +707,14 @@ ARMS = {
     'k2-head': dict(learner='head', eta=1.),
     # K3: whole network trained by Adam on the projection loss; network generates its own experience
     'k3-full': dict(learner='full', eta=1., lr=3e-3, steps=32),
-    # K4: warm start from the certified Phase E network (same algorithm/budget as k3-full)
-    'k4-warm': dict(learner='full', eta=1., lr=3e-3, steps=32, warm='results/nnue-capacity/checkpoints/kuhn-negamix-equal-256-64-{seed}-E-f000064.zip'),
-    # K5: heads added incrementally (from cold start)
-    'k5-pv': dict(learner='full', eta=1., lr=3e-3, steps=32, heads=('policy', 'value')),
-    'k5-pvb': dict(learner='full', eta=1., lr=3e-3, steps=32, heads=('policy', 'value', 'belief')),
+    # K3 remedy (localized by diagnostics): Adam on all parameters, then exact policy-head closure of the residual
+    'k3-closure': dict(learner='full', eta=1., lr=3e-3, steps=32, closure='head'),
+    # K4: warm start from the certified Phase E network (same algorithm/budget as the cold k3 arm)
+    'k4-warm': dict(learner='full', eta=1., lr=3e-3, steps=32, warm=PHASE_E),
+    'k4-warm-closure': dict(learner='full', eta=1., lr=3e-3, steps=32, closure='head', warm=PHASE_E),
+    # K5: heads added incrementally (cold start, k3-closure learner)
+    'k5-pv': dict(learner='full', eta=1., lr=3e-3, steps=32, closure='head', heads=('policy', 'value')),
+    'k5-pvb': dict(learner='full', eta=1., lr=3e-3, steps=32, closure='head', heads=('policy', 'value', 'belief')),
 }
 
 
