@@ -130,3 +130,15 @@ D is continued with the lp term at weight 1 (`mia-completion-v1-lp1`, D phase).
 
 - Seed 0 hovered at about 1.0 in teacher/own (learned ≈ 0.4) and descended slowly to pass.
 - The lp weight was not raised: the binding contexts were teacher/own, which the lp term does not target.
+
+## Phase E certified: `mia-completion-v1-lp1` (both seeds)
+
+| seed | window | max teacher / own / learned | Adam step |
+|---|---|---|---|
+| 0 | fits 1–32 | 0.963 / 0.954 / 0.437 | 84,224 |
+| 42 | fits 1–32 | 0.992 / 0.977 / 0.498 | 65,280 |
+
+**Mia A→E is certified on both seeds.**
+- A: occupancy lineage with LR ×0.25.
+- B: `v1b`.
+- C/D/E: `v1-lp1`.
