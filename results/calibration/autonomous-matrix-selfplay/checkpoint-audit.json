@@ -1,0 +1,158 @@
+[
+  {
+    "game": "pennies",
+    "seed": 0,
+    "form": "nnue",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.00011025968746269932,
+      4.108385857232166e-05
+    ],
+    "exploitability": 7.567177301751049e-05,
+    "checkpoint": "pennies-nnue-optimistic-0.pt",
+    "sha256": "38a815b19dab3124659d4389d0ae7b1bc709e1750c58b251b5e0aaf67cacc95d"
+  },
+  {
+    "game": "pennies",
+    "seed": 42,
+    "form": "nnue",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.00030690310527403675,
+      1.9237964846929856e-05
+    ],
+    "exploitability": 0.0001630705350604833,
+    "checkpoint": "pennies-nnue-optimistic-42.pt",
+    "sha256": "1d75d2e90f764bd7e01ebddcdc50113a4551e8f0c15923846aa9b0eddf2d22ed"
+  },
+  {
+    "game": "pennies",
+    "seed": 0,
+    "form": "tabular",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.00011025968746269932,
+      4.108385857254371e-05
+    ],
+    "exploitability": 7.567177301762151e-05,
+    "checkpoint": "pennies-tabular-optimistic-0.npz",
+    "sha256": "a184e771531699cab4c3c3557f197e352b909325ab32d53d776af57ebf9802e4"
+  },
+  {
+    "game": "pennies",
+    "seed": 42,
+    "form": "tabular",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.00030690310527403675,
+      1.9237964846485767e-05
+    ],
+    "exploitability": 0.00016307053506026126,
+    "checkpoint": "pennies-tabular-optimistic-42.npz",
+    "sha256": "45fcdd1cf81c674e856936408fc6b612fa51c4253674a52e7878eba84b48824f"
+  },
+  {
+    "game": "perturbed",
+    "seed": 0,
+    "form": "nnue",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.5000897350849192,
+      -0.4998383421467034
+    ],
+    "exploitability": 0.00012569646910787213,
+    "checkpoint": "perturbed-nnue-optimistic-0.pt",
+    "sha256": "6959d5aa34ed47d15e89a0bb25b0550aeaa20cfc458c7c444de50aae47fa86b9"
+  },
+  {
+    "game": "perturbed",
+    "seed": 42,
+    "form": "nnue",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.5002562822227905,
+      -0.4996832900934261
+    ],
+    "exploitability": 0.00028649606468220123,
+    "checkpoint": "perturbed-nnue-optimistic-42.pt",
+    "sha256": "83c4c74f85c97da50dc0dc45dc2016f5c5a14295c2bc25182d57c0927e02d626"
+  },
+  {
+    "game": "perturbed",
+    "seed": 0,
+    "form": "tabular",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.5000897350849192,
+      -0.49983834214670386
+    ],
+    "exploitability": 0.0001256964691076501,
+    "checkpoint": "perturbed-tabular-optimistic-0.npz",
+    "sha256": "e3a7f87c0e453b8748edad75cbb92ad79711212474129799f4af1860d3c20b42"
+  },
+  {
+    "game": "perturbed",
+    "seed": 42,
+    "form": "tabular",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.5002562822227896,
+      -0.49968329009342544
+    ],
+    "exploitability": 0.0002864960646820902,
+    "checkpoint": "perturbed-tabular-optimistic-42.npz",
+    "sha256": "531e624ca1936e475233e5c90a2e9d2ea6c37cc7f54e525e12f3d830596930fd"
+  },
+  {
+    "game": "rps",
+    "seed": 0,
+    "form": "nnue",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.00014272714860896762,
+      0.0003319482761584558
+    ],
+    "exploitability": 0.0002373377123837117,
+    "checkpoint": "rps-nnue-optimistic-0.pt",
+    "sha256": "add15057e1f4ef9983e5be6b0fc6b9ba8966a481a8aac4a3e25962382d391bea"
+  },
+  {
+    "game": "rps",
+    "seed": 42,
+    "form": "nnue",
+    "method": "optimistic",
+    "seat_best_responses": [
+      3.464244233830627e-05,
+      0.0003643424204151646
+    ],
+    "exploitability": 0.00019949243137673545,
+    "checkpoint": "rps-nnue-optimistic-42.pt",
+    "sha256": "c82b6ad10602bf2f016b58240760a55297a4fb55e494c0302189d36ea2a967e7"
+  },
+  {
+    "game": "rps",
+    "seed": 0,
+    "form": "tabular",
+    "method": "optimistic",
+    "seat_best_responses": [
+      0.00014272714860874558,
+      0.00033194827615873335
+    ],
+    "exploitability": 0.00023733771238373946,
+    "checkpoint": "rps-tabular-optimistic-0.npz",
+    "sha256": "7ac315db8a6441ccc0ab1ebf8464a5a295734d5d550769691803947f09a22751"
+  },
+  {
+    "game": "rps",
+    "seed": 42,
+    "form": "tabular",
+    "method": "optimistic",
+    "seat_best_responses": [
+      3.46424423379732e-05,
+      0.0003643424204149426
+    ],
+    "exploitability": 0.0001994924313764579,
+    "checkpoint": "rps-tabular-optimistic-42.npz",
+    "sha256": "6a02b7aec5de3a21e912c7595c37b82e60b7854bb2412491f4a98b92ab06eaf5"
+  }
+]
