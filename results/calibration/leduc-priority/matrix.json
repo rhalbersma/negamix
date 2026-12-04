@@ -2013,9 +2013,494 @@
     },
     "mia": {
       "A": {
+        "calibration": {
+          "passed_recipes": [],
+          "seeds": {
+            "0": {
+              "dual": {
+                "checkpoint": {
+                  "blob": "fdae8c0a4b6c6d212c88008c9adfdc4371ff962e",
+                  "bytes": 2688254,
+                  "sha256": "25cf385d84544c14beac9425a2a5816f9e3d9888c604e2bbc89e0d615b4c037d"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 11.868533171256773,
+                  "teacher": 11.595032316962794
+                },
+                "last_batch_elapsed_s": 56.72955884800467,
+                "maximum": {
+                  "own": 17.13026684565444,
+                  "teacher": 16.275469868546388
+                },
+                "median": {
+                  "own": 13.065140548483885,
+                  "teacher": 12.438553961677187
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 11.868533171256773,
+                  "maximum": 17.13026684565444,
+                  "median": 13.065140548483885
+                }
+              },
+              "dual_bpv": {
+                "checkpoint": {
+                  "blob": "80986cd30c44229859555240cd39ed6eec5277f0",
+                  "bytes": 2708518,
+                  "sha256": "8ea425dcdba35ae720fb18ce0a3a04dc9fc8010253f8c65a2dec0f23088685a0"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "learned": 100.41634086035414,
+                  "own": 47.5485792135413,
+                  "teacher": 50.29070938308766
+                },
+                "last_batch_elapsed_s": 58.260808236998855,
+                "maximum": {
+                  "learned": 178.5399427758424,
+                  "own": 102.3608422153881,
+                  "teacher": 102.99252265570202
+                },
+                "median": {
+                  "learned": 133.8088602277064,
+                  "own": 61.22343838285893,
+                  "teacher": 61.6699536507973
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 100.41634086035414,
+                  "maximum": 178.5399427758424,
+                  "median": 133.8088602277064
+                }
+              },
+              "dual_policy": {
+                "checkpoint": {
+                  "blob": "83dca3a7cea64b6d135d77637a5db82e07a4cf6f",
+                  "bytes": 2592214,
+                  "sha256": "0432af0dd9ba5d9485b6974ace00b645044f642a43464e34fe0b04b40cc1751c"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 8.603144465231555,
+                  "teacher": 8.011299687173763
+                },
+                "last_batch_elapsed_s": 49.902699305996066,
+                "maximum": {
+                  "own": 10.06195266029658,
+                  "teacher": 10.933829571144555
+                },
+                "median": {
+                  "own": 9.538289478850825,
+                  "teacher": 9.943072282865284
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 8.603144465231555,
+                  "maximum": 10.933829571144555,
+                  "median": 9.943072282865284
+                }
+              },
+              "dual_value_detached": {
+                "checkpoint": {
+                  "blob": "94c1fd80b3569ea477254e39f50f2f7d9b6857a1",
+                  "bytes": 2592127,
+                  "sha256": "c72f47f6fd99312a635be663773543115955958d4d0d9d169467cbf2b90fdc01"
+                },
+                "complete_window": true,
+                "endpoint": {
+                  "own": 4.433648838639975,
+                  "teacher": 4.452336556264064
+                },
+                "last_batch_elapsed_s": 381.9325441730034,
+                "maximum": {
+                  "own": 6.619703261864368,
+                  "teacher": 6.8001019908870415
+                },
+                "median": {
+                  "own": 4.674578612091154,
+                  "teacher": 5.173314272943125
+                },
+                "passed": false,
+                "playing_adam_steps": 8192,
+                "window_size": 32,
+                "worst_context": {
+                  "endpoint": 4.452336556264064,
+                  "maximum": 6.8001019908870415,
+                  "median": 5.254239285428855
+                }
+              },
+              "dual_value_detached_large_batch": {
+                "checkpoint": {
+                  "blob": "aa76a529045987ea4bbbd780139551bac4072345",
+                  "bytes": 2576707,
+                  "sha256": "79c53d9addc6e79eeb42222b00d3d9ec3cf7528bb960e15b8191e79bffc21714"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 2.8704088996605592,
+                  "teacher": 2.638397753455507
+                },
+                "last_batch_elapsed_s": 254.48252904301626,
+                "maximum": {
+                  "own": 3.553313825707616,
+                  "teacher": 4.714339846008442
+                },
+                "median": {
+                  "own": 2.7274948065089952,
+                  "teacher": 3.2857699297954985
+                },
+                "passed": false,
+                "playing_adam_steps": 10240,
+                "window_size": 20,
+                "worst_context": {
+                  "endpoint": 2.8704088996605592,
+                  "maximum": 4.714339846008442,
+                  "median": 3.2857699297954985
+                }
+              },
+              "dual_value_detached_pv4096": {
+                "checkpoint": {
+                  "blob": "6db022da0c1161ac814d3bf94712172afcb482d1",
+                  "bytes": 2687706,
+                  "sha256": "2357f0a4ba36d8e244a6597e2bdef2bba97cddd478d7f12cb124c1a6964d9c71"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 7.371537929471677,
+                  "teacher": 5.803186439353569
+                },
+                "last_batch_elapsed_s": 31.173097070975928,
+                "maximum": {
+                  "own": 7.713423110873585,
+                  "teacher": 6.500983872177541
+                },
+                "median": {
+                  "own": 7.385374520129995,
+                  "teacher": 5.847372904546025
+                },
+                "passed": false,
+                "playing_adam_steps": 5120,
+                "window_size": 8,
+                "worst_context": {
+                  "endpoint": 7.371537929471677,
+                  "maximum": 7.713423110873585,
+                  "median": 7.385374520129995
+                }
+              },
+              "pv": {
+                "checkpoint": {
+                  "blob": "88ec2039a6706728269c40e4d0168f8ce807b62d",
+                  "bytes": 2686608,
+                  "sha256": "40b95c24791ecb9f9ea7a9e557532deff3b0882bdda1b320950e28178f4d4635"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 15.05143816668067,
+                  "teacher": 14.61831689960269
+                },
+                "last_batch_elapsed_s": 27.797556778998114,
+                "maximum": {
+                  "own": 18.285841248007472,
+                  "teacher": 17.201970363437514
+                },
+                "median": {
+                  "own": 15.704760061643245,
+                  "teacher": 15.193852592481612
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 15.05143816668067,
+                  "maximum": 18.285841248007472,
+                  "median": 15.704760061643245
+                }
+              },
+              "realization": {
+                "checkpoint": {
+                  "blob": "b9b4b91dba357b8c47b47e64e04b4abd9933d1ec",
+                  "bytes": 2689014,
+                  "sha256": "90733b0a1ae801fe64b27eabefdaa2845b1d9f2f6dd27ada1a4528ecc346ac9c"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 13.816747029319759,
+                  "teacher": 13.469200901295137
+                },
+                "last_batch_elapsed_s": 32.62120320100803,
+                "maximum": {
+                  "own": 17.973862559975185,
+                  "teacher": 16.904746498808578
+                },
+                "median": {
+                  "own": 14.67494467328785,
+                  "teacher": 13.869708496317884
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 13.816747029319759,
+                  "maximum": 17.973862559975185,
+                  "median": 14.67494467328785
+                }
+              }
+            },
+            "42": {
+              "dual": {
+                "checkpoint": {
+                  "blob": "eb8a8b0c9a25bf7ce75af0d9cca8a5522276b8ce",
+                  "bytes": 2699349,
+                  "sha256": "bdcd4b792c96bb80574b4baf423819d7a609453650ee33aa2183bb5cb118e58b"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 7.955378070957281,
+                  "teacher": 9.327656706790922
+                },
+                "last_batch_elapsed_s": 69.32070323200605,
+                "maximum": {
+                  "own": 10.666934410637458,
+                  "teacher": 11.988586694835101
+                },
+                "median": {
+                  "own": 9.788800489912264,
+                  "teacher": 10.926630573764182
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 9.327656706790922,
+                  "maximum": 11.988586694835101,
+                  "median": 10.926630573764182
+                }
+              },
+              "dual_bpv": {
+                "checkpoint": {
+                  "blob": "d27b0bbe0570417a81fdbded6a1281aa9f5abd66",
+                  "bytes": 2720200,
+                  "sha256": "2ec1a3577b6324673b335b390c4a3ef58bca5939b7afbd7350f2d0c07d331dcd"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "learned": 75.31146139334763,
+                  "own": 59.58634613081079,
+                  "teacher": 61.12369581834412
+                },
+                "last_batch_elapsed_s": 66.98552593799832,
+                "maximum": {
+                  "learned": 111.4594411124318,
+                  "own": 59.58634613081079,
+                  "teacher": 61.12369581834412
+                },
+                "median": {
+                  "learned": 104.98139835001857,
+                  "own": 48.37045698617585,
+                  "teacher": 48.3369649992314
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 75.31146139334763,
+                  "maximum": 111.4594411124318,
+                  "median": 104.98139835001857
+                }
+              },
+              "dual_policy": {
+                "checkpoint": {
+                  "blob": "add9ae0531461dcc25b66c6e103b4040733984be",
+                  "bytes": 2610543,
+                  "sha256": "68efefa5aedaa68d722774a9aa844e8feaeffb23663cc7720f85b201b732905f"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 6.368952481642237,
+                  "teacher": 6.134567386350542
+                },
+                "last_batch_elapsed_s": 74.24050797999371,
+                "maximum": {
+                  "own": 8.96731360924538,
+                  "teacher": 9.331173433380718
+                },
+                "median": {
+                  "own": 7.455928368845122,
+                  "teacher": 7.404472786918706
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 6.368952481642237,
+                  "maximum": 9.331173433380718,
+                  "median": 7.455928368845122
+                }
+              },
+              "dual_value_detached": {
+                "checkpoint": {
+                  "blob": "dacb340093fc354150a0da2cd41e4eebff611da5",
+                  "bytes": 2615981,
+                  "sha256": "a91b0c1a7c75f296f17781b6ed484d9d9fb846785229abf20e6d88a6ae1e2f43"
+                },
+                "complete_window": true,
+                "endpoint": {
+                  "own": 5.08092384971115,
+                  "teacher": 5.067485089303076
+                },
+                "last_batch_elapsed_s": 258.6384613400005,
+                "maximum": {
+                  "own": 6.725389297754958,
+                  "teacher": 5.784267615976529
+                },
+                "median": {
+                  "own": 4.588598504212449,
+                  "teacher": 4.298060928940862
+                },
+                "passed": false,
+                "playing_adam_steps": 8192,
+                "window_size": 32,
+                "worst_context": {
+                  "endpoint": 5.08092384971115,
+                  "maximum": 6.725389297754958,
+                  "median": 4.588598504212449
+                }
+              },
+              "dual_value_detached_large_batch": {
+                "checkpoint": {
+                  "blob": "11051ea4f7f5fa342e099f3072a07ad61876b871",
+                  "bytes": 2599812,
+                  "sha256": "4de2ed03f61c73bfffe3b3ac5f9985dba950e90664a322a79073fe433d058642"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 2.83432327874783,
+                  "teacher": 3.0683916791190144
+                },
+                "last_batch_elapsed_s": 238.47510579400114,
+                "maximum": {
+                  "own": 4.853157695819038,
+                  "teacher": 4.859266327771394
+                },
+                "median": {
+                  "own": 3.4201971367013724,
+                  "teacher": 3.5711664993050563
+                },
+                "passed": false,
+                "playing_adam_steps": 10240,
+                "window_size": 16,
+                "worst_context": {
+                  "endpoint": 3.0683916791190144,
+                  "maximum": 4.859266327771394,
+                  "median": 3.5711664993050563
+                }
+              },
+              "dual_value_detached_pv4096": {
+                "checkpoint": {
+                  "blob": "a5dbff0d5950e9c36050f777c4d9fc37c21f5698",
+                  "bytes": 2701244,
+                  "sha256": "022e6281756405c583d2208dbc408c0362b28838cabf166dc5f4149988bbf09e"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 4.798248365243618,
+                  "teacher": 4.9159602112544
+                },
+                "last_batch_elapsed_s": 31.39603018699563,
+                "maximum": {
+                  "own": 9.227867814846524,
+                  "teacher": 10.983451799514931
+                },
+                "median": {
+                  "own": 7.046968728649253,
+                  "teacher": 5.524955891517122
+                },
+                "passed": false,
+                "playing_adam_steps": 5120,
+                "window_size": 8,
+                "worst_context": {
+                  "endpoint": 4.9159602112544,
+                  "maximum": 10.983451799514931,
+                  "median": 7.046968728649253
+                }
+              },
+              "pv": {
+                "checkpoint": {
+                  "blob": "6c5f218ea3fa48a287e750608b6976172e9626e6",
+                  "bytes": 2700563,
+                  "sha256": "f02125bb231ac05709094fc36c1b1694235205b5ae289a34f60fcdcfbb38c221"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 10.24355547440034,
+                  "teacher": 10.373565547541652
+                },
+                "last_batch_elapsed_s": 25.139580973002012,
+                "maximum": {
+                  "own": 13.339466642045107,
+                  "teacher": 13.077414140091504
+                },
+                "median": {
+                  "own": 12.5462656374329,
+                  "teacher": 12.46262175540705
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 10.373565547541652,
+                  "maximum": 13.339466642045107,
+                  "median": 12.70783362364368
+                }
+              },
+              "realization": {
+                "checkpoint": {
+                  "blob": "7db94eaeb17830f0d4586c0444780a6f8a7a52a2",
+                  "bytes": 2699097,
+                  "sha256": "254ee15e8eccc438dbb996214bc75ea3218f58d42b61362f1f33ecc56d768a82"
+                },
+                "complete_window": false,
+                "endpoint": {
+                  "own": 8.721024901533342,
+                  "teacher": 10.277514603057758
+                },
+                "last_batch_elapsed_s": 31.85616331399069,
+                "maximum": {
+                  "own": 11.520247761007768,
+                  "teacher": 12.416670492523652
+                },
+                "median": {
+                  "own": 11.08615919081822,
+                  "teacher": 11.715358522250918
+                },
+                "passed": false,
+                "playing_adam_steps": 3584,
+                "window_size": 4,
+                "worst_context": {
+                  "endpoint": 10.277514603057758,
+                  "maximum": 12.416670492523652,
+                  "median": 11.715358522250918
+                }
+              }
+            }
+          },
+          "status": "Running",
+          "threshold_mbb": 1,
+          "units": "mBB/hand (1 BB = 0.5 internal cash units)",
+          "window": 32
+        },
+        "evidence": "results/calibration/dice/mia/A/matrix.json",
+        "prior_status": "Failed gate",
         "reason": "G2 direct deployment remains above the 1 mBB gate",
         "seeds": {},
-        "status": "Failed gate"
+        "status": "Running"
       },
       "B": {
         "reason": "requires Mia G2 and Phase A certification",
