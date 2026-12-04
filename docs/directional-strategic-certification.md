@@ -196,7 +196,9 @@ Sound intervals may be **intersected**. An empty intersection proves that some s
 **Proposition 2.1 (sufficient condition) [S].** The directional certificate is sound if:
 - trunk δq is exact;
 - trunk gaps are exact or lower-bounded;
-- every frontier hi_K is the minimum over sound sources from the table, always including S̃_K or L_K.
+- every frontier endpoint hi_K (and lo_K) **independently encloses the same counterfactual quantity δV_K**.
+
+**Contract (corrects v1 §D.3).** Soundness is per source: every endpoint that is used must be independently valid. Intersection with S̃_K or L_K is optional. It can only tighten a bound, and it can never repair an unsound evaluator endpoint. S̃_K and L_K are always-available fallbacks, not mandatory terms.
 
 ### 2.2 What a neural head would have to output [T]
 
@@ -514,7 +516,26 @@ The L1 selections move far more than their anchors: tiny teacher changes switch 
 
 ---
 
-## 7. Ledger
+## 7. Certificate interface (revised from v1 §D.3)
+
+These are the contract points, as reviewed against the #149 prototype.
+
+- **Frontier, seat and sign.**
+  - The frontier is an antichain of **opponent information sets**.
+  - Exactly one seat is replaced per certificate; for two seats, use Proposition 1.5.
+  - Results are in native opponent-best-response units and are **signed**, even when the threshold is absolute.
+- **Validity.** Every frontier endpoint must independently enclose δV_K. Intersection is optional tightening (§2.1). Each source carries interval provenance, translated to δV_K before propagation.
+- **Gaps.** Upper certificates use g_lo and lower certificates use g_hi.
+- **Absolute decisions.** With anchor value interval [e_lo, e_hi]:
+  - accept iff e_hi + R_hi ≤ τ;
+  - reject iff e_lo + R_lo > τ;
+  - otherwise the result is undecided. Monotone non-deterioration (R_hi ≤ 0) needs no anchor interval.
+- **Clamping.** Where a retained per-information-set bound clamps the recomputed recursion (min(retained, recursion)) and the clamp is strict, the clamped node is the active term. Its descendants then have zero local influence, which is the subgradient of the min at a strict clamp (Proposition 3.1 applies with the clamp as a frontier leaf). At equality, either subgradient is valid.
+- **Re-anchoring.** After every acceptance, recompute the gaps (CE-7).
+
+The #149 prototype's conventions (one replaced seat, signed native-BR units, lower anchor endpoint for rejection and upper for acceptance, provenance-carrying sources, zero descendant influence under a strict clamp) agree with these points.
+
+## 8. Ledger
 
 | item | status |
 |---|---|
