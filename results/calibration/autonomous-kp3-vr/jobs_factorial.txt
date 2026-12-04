@@ -1,0 +1,36 @@
+k1 k1-tabular 0 --chance iid --estimator vr --baseline tabular
+k1 k1-tabular 0 --chance dup --estimator vr --baseline tabular
+k1 k1-tabular 0 --chance strat --estimator vr --baseline tabular
+k1 k1-tabular 0 --chance iid
+k1 k1-tabular 0 --chance dup
+k1 k1-tabular 0 --chance strat
+k1 k1-tabular 42 --chance iid --estimator vr --baseline tabular
+k1 k1-tabular 42 --chance dup --estimator vr --baseline tabular
+k1 k1-tabular 42 --chance strat --estimator vr --baseline tabular
+k1 k1-tabular 42 --chance iid
+k1 k1-tabular 42 --chance dup
+k1 k1-tabular 42 --chance strat
+k2 k2-head 0 --chance iid
+k2 k2-head 0 --chance dup
+k2 k2-head 0 --chance strat
+k2 k2-head 0 --chance iid --estimator vr --baseline learned
+k2 k2-head 0 --chance dup --estimator vr --baseline learned
+k2 k2-head 0 --chance strat --estimator vr --baseline learned
+k2 k2-head 42 --chance iid
+k2 k2-head 42 --chance dup
+k2 k2-head 42 --chance strat
+k2 k2-head 42 --chance iid --estimator vr --baseline learned
+k2 k2-head 42 --chance dup --estimator vr --baseline learned
+k2 k2-head 42 --chance strat --estimator vr --baseline learned
+k3 k3-full 0 --chance iid
+k3 k3-full 0 --chance dup
+k3 k3-full 0 --chance strat
+k3 k3-full 0 --chance iid --estimator vr --baseline learned
+k3 k3-full 0 --chance dup --estimator vr --baseline learned
+k3 k3-full 0 --chance strat --estimator vr --baseline learned
+k3 k3-full 42 --chance iid
+k3 k3-full 42 --chance dup
+k3 k3-full 42 --chance strat
+k3 k3-full 42 --chance iid --estimator vr --baseline learned
+k3 k3-full 42 --chance dup --estimator vr --baseline learned
+k3 k3-full 42 --chance strat --estimator vr --baseline learned

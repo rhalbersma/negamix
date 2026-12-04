@@ -1,0 +1,3 @@
+neurd k3-full 1 --chance iid --estimator vr --baseline learned --optimism plain --optimizer sgd --steps 1 --lr 0.01 --rounds 2048 --report 32 --tag=-neurd-lr0.01-pilot
+neurd k3-full 1 --chance iid --estimator vr --baseline learned --optimism plain --optimizer sgd --steps 1 --lr 0.1 --rounds 2048 --report 32 --tag=-neurd-lr0.1-pilot
+neurd k3-full 1 --chance iid --estimator vr --baseline learned --optimism plain --optimizer sgd --steps 1 --lr 1 --rounds 2048 --report 32 --tag=-neurd-lr1-pilot

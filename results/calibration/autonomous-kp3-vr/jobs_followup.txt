@@ -1,0 +1,10 @@
+optimism k2-head 0 --chance iid --optimism plain
+optimism k2-head 42 --chance iid --optimism plain
+optimism k2-head 0 --chance iid --estimator vr --baseline learned --optimism plain
+optimism k2-head 42 --chance iid --estimator vr --baseline learned --optimism plain
+fullwidth k3-closure 0 --estimator fullwidth
+optimism k3-full 0 --estimator fullwidth --optimism plain
+k4 k3-closure 0 --chance iid --estimator vr --baseline learned
+k4 k3-closure 42 --chance iid --estimator vr --baseline learned
+k4 k4-warm-closure 0 --chance iid --estimator vr --baseline learned
+k4 k4-warm-closure 42 --chance iid --estimator vr --baseline learned
