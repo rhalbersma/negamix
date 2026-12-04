@@ -1,0 +1,4 @@
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --mmd-alpha 1 --eta 0.1 --magnet-trail 0.05 --optimism plain --tag=-mmdtrail
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --mmd-alpha 1 --eta 1 --magnet-trail 0.05 --optimism plain --tag=-mmdtrail-eta1
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --mmd-alpha 1 --eta 0.1 --magnet-trail 0.05 --optimism plain --tag=-mmdtrail
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --mmd-alpha 1 --eta 1 --magnet-trail 0.05 --optimism plain --tag=-mmdtrail-eta1

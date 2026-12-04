@@ -1,0 +1,20 @@
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --optimism plain
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --eta-schedule sqrt --tag=-sqrt64
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --eta-schedule sqrt --optimism plain --tag=-sqrt64
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --eta-schedule adaptive --tag=-ada01
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --eta-schedule adaptive --optimism plain --tag=-ada01
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --batch 65536 --rounds 512 --report 8 --tag=-B65536
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --batch 65536 --rounds 512 --report 8 --optimism plain --tag=-B65536
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --mmd-alpha 0.05 --optimism plain --tag=-mmd005
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --mmd-alpha 0.05 --magnet-every 512 --optimism plain --tag=-mmd005m512
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --mmd-alpha 0.2 --magnet-every 512 --optimism plain --tag=-mmd02m512
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --optimism plain
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --eta-schedule sqrt --tag=-sqrt64
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --eta-schedule sqrt --optimism plain --tag=-sqrt64
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --eta-schedule adaptive --tag=-ada01
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --eta-schedule adaptive --optimism plain --tag=-ada01
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --batch 65536 --rounds 512 --report 8 --tag=-B65536
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --batch 65536 --rounds 512 --report 8 --optimism plain --tag=-B65536
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --mmd-alpha 0.05 --optimism plain --tag=-mmd005
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --mmd-alpha 0.05 --magnet-every 512 --optimism plain --tag=-mmd005m512
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --mmd-alpha 0.2 --magnet-every 512 --optimism plain --tag=-mmd02m512
