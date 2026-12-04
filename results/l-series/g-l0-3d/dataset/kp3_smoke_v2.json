@@ -1,0 +1,26 @@
+{
+ "schema": "lseries-pbs-values/v2",
+ "game": "kp3",
+ "trajectories": 8,
+ "entropy": 20261209,
+ "validation": "trajectory k with k % 4 == 3",
+ "selector": {
+  "name": "lp-highs-br",
+  "version": "v1-provisional",
+  "status": "provisional"
+ },
+ "oracle": "oracle:lp-highs/br-vs-lp-equilibrium/v1",
+ "examples": 72,
+ "mask_rule": "mask = rival counterfactual mass > 0; own reach never masks",
+ "value_units": "counterfactual, seat units, chance absolute",
+ "trajectory_sampler": "persistent private deal ~ chance per trajectory (self-play under re-solving); variants are deliberate coverage perturbations of on-trajectory PBSs",
+ "selection_fields": {
+  "typed_min": "min over rival equilibria of each type BR value (cf units; #142 right derivative); diagnostic only, NOT a target: coordinate-wise minima need not be jointly feasible",
+  "selection_excess": "values - typed_min",
+  "reached_kink": "reached type (own reach > 1e-9 of max, rival mass > 0) with selection_excess > 1e-07 (relative): certified non-unique reached value (#142 EQ2 kink)",
+  "offsupport_min_joint_gap": "per seat: min over Y* of the summed off-support BR values minus the sum of their individual minima; 0 iff one rival equilibrium attains all (instance check only; O-EQ1 open in G5-EQ)",
+  "joint_residual": "max |on-policy value of the single completed pair (x*, y*) - target| (cf units)",
+  "jointly_realizable": "joint_residual <= 1e-09 * max(1, |values|): the whole target vector is realized by one equilibrium of the leaf subgame"
+ },
+ "sha256": "3f56c68b31066b65b666580abb60bd7fc4dbca1f2135d9e518f06be8821451f3"
+}

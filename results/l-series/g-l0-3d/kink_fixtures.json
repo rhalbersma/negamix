@@ -1,0 +1,89 @@
+{
+ "result": [
+  {
+   "case": "kp3 root uniform",
+   "seat": 0,
+   "selected": [
+    -0.3333333333333333,
+    -0.1111111111111111,
+    0.38888888888888884
+   ],
+   "min_over_equilibria": [
+    -0.3333333333333333,
+    -0.11111111111111108,
+    0.38888888588888887
+   ],
+   "excess": [
+    0.0,
+    -2.7755575615628914e-17,
+    2.999999970665357e-09
+   ],
+   "reached_coordinatewise_min_joint_gap": 2.9999999984209325e-09,
+   "note": "all types reached (own reach > 0): a positive joint gap shows the coordinate-wise minima are not attained by any single equilibrium"
+  },
+  {
+   "case": "kp3 root uniform",
+   "seat": 1,
+   "selected": [
+    -0.3333333333333333,
+    9.25185853854297e-18,
+    0.38888888888888884
+   ],
+   "min_over_equilibria": [
+    -0.3333333333333333,
+    -0.11111111111111108,
+    0.3888888843888889
+   ],
+   "excess": [
+    0.0,
+    0.11111111111111109,
+    4.49999992824246e-09
+   ],
+   "reached_coordinatewise_min_joint_gap": 0.11111111561111106,
+   "note": "all types reached (own reach > 0): a positive joint gap shows the coordinate-wise minima are not attained by any single equilibrium"
+  },
+  {
+   "case": "kp3 root, seat0 J at 0.5",
+   "seat": 0,
+   "selected": [
+    -0.3333333333333333,
+    -0.1111111111111111,
+    0.38888888888888884
+   ],
+   "min_over_equilibria": [
+    -0.3333333333333333,
+    -0.11111111486111105,
+    0.38888888588888887
+   ],
+   "excess": [
+    0.0,
+    3.749999949453908e-09,
+    2.999999970665357e-09
+   ],
+   "reached_coordinatewise_min_joint_gap": 6.749999975630416e-09,
+   "note": "all types reached (own reach > 0): a positive joint gap shows the coordinate-wise minima are not attained by any single equilibrium"
+  },
+  {
+   "case": "kp3 root, seat0 J at 0.5",
+   "seat": 1,
+   "selected": [
+    -0.3333333333333333,
+    -0.08333333333333333,
+    0.3055555555555555
+   ],
+   "min_over_equilibria": [
+    -0.3333333333333333,
+    -0.19444444444444442,
+    0.3055555518055556
+   ],
+   "excess": [
+    0.0,
+    0.11111111111111109,
+    3.749999921698333e-09
+   ],
+   "reached_coordinatewise_min_joint_gap": 0.111111114861111,
+   "note": "all types reached (own reach > 0): a positive joint gap shows the coordinate-wise minima are not attained by any single equilibrium"
+  }
+ ],
+ "seconds": 0.06753349304199219
+}
