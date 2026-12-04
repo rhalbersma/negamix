@@ -67,7 +67,9 @@ def temporal(path):
     g, m = z['g'].astype(float), z['mean'].astype(float)
     e = (g - m)[len(g) // 2:, ..., 0].reshape(-1, 12)        # centered: action 1 = -action 0
     v = e.var(0)
-    ok = v > 0
+    ok = v > 1e-20
+    if not ok.any():
+        return dict(noise_var_total=float(v.sum()))
     lag = ((e[1:] * e[:-1]).mean(0) - e[1:].mean(0) * e[:-1].mean(0))[ok] / v[ok]
     opt = (2 * e[1:] - e[:-1]).var(0)[ok] / v[ok]
     sig = m[len(m) // 2:, ..., 0].reshape(-1, 12)
