@@ -351,6 +351,8 @@ def run_vr(cfg, root, resume=True):
     label = cfg['label']
     state_path = root / f'{label}.state.pt.gz'
     L = make_learner(cfg)
+    if cfg.get('optimizer') == 'sgd' and not isinstance(L, TabularOH):
+        L.opt = torch.optim.SGD(L.net.parameters(), lr=cfg['lr'])
     obs_ = Observer(L, cfg)
     rng = np.random.default_rng(cfg['seed'] + 1_000_003)
     chance, est, bkind = cfg.get('chance', 'iid'), cfg.get('estimator', 'os'), cfg.get('baseline', 'batchmean')
@@ -368,6 +370,10 @@ def run_vr(cfg, root, resume=True):
     R = cfg['rounds']
     ghist = np.zeros((R, 4, 3, 2), np.float32); mhist = np.zeros((R, 4, 3, 2), np.float32)
     bhist = np.zeros((R, 4, 3, 2), np.float32)
+    # observer logs: acting sigma, intended centered logit step, realised centered logit change (next acting policy)
+    shist = np.zeros((R, 4, 3, 2), np.float32); ihist = np.zeros((R, 4, 3, 2), np.float32)
+    rhist = np.zeros((R, 4, 3, 2), np.float32)
+    G = np.zeros((4, 3, 1)); magnet = np.zeros((4, 3, 2))
     if resume and state_path.exists():
         with gzip.open(state_path, 'rb') as f:
             st = torch.load(f, weights_only=False)
@@ -376,6 +382,8 @@ def run_vr(cfg, root, resume=True):
         obs_.ref_acc, obs_.records, obs_.seconds = st['ref_acc'], st['records'], st['observer_seconds']
         t0, train_seconds, diag = st['round'], st['train_seconds'], st['diag']
         ghist, mhist, bhist = st['ghist'], st['mhist'], st['bhist']
+        if 'shist' in st:
+            shist, ihist, rhist, G, magnet = st['shist'], st['ihist'], st['rhist'], st['G'], st['magnet']
         if BL is not None:
             BL.load(st['baseline'])
     eps, eta, B = cfg['exploration'], cfg['eta'], cfg['batch']
@@ -412,11 +420,55 @@ def run_vr(cfg, root, resume=True):
             vis, om = sampled_weights(deal, obs, act, sigma, played)
             rt, rn = returns_by_infoset(deal, obs, pay)
         g -= g.mean(-1, keepdims=True)
-        delta = eta * (2 * g - g_prev) if optimistic else eta * g
+        # step size: const (baseline) | sqrt: eta / sqrt(1 + t / tau) | adaptive: per infoset AdaGrad-style
+        # eta / sqrt(1 + sum_s ||g_s(I)||^2 / kappa) on the sampled signal (no exact information)
+        sched = cfg.get('eta_schedule', 'const')
+        if sched == 'const':
+            eta_t = eta
+        elif sched == 'sqrt':
+            eta_t = eta / np.sqrt(1. + t / cfg.get('tau', 64.))
+        elif sched == 'adaptive':
+            G += (g ** 2).sum(-1, keepdims=True)
+            eta_t = eta / np.sqrt(1. + G / cfg.get('kappa', .01))
+        else:
+            raise ValueError(sched)
+        alpha = cfg.get('mmd_alpha', 0.)
+        if alpha > 0:
+            # magnetic mirror descent (entropy, magnet rho): logits <- (logits + eta g + eta alpha log rho)/(1+eta alpha);
+            # R-NaD-style magnet refresh to the current policy every `magnet_every` rounds (0 = fixed uniform)
+            lp = np.log(np.clip(sigma, 1e-300, None)); lp -= lp.mean(-1, keepdims=True)
+            step = 2 * g - g_prev if optimistic else g
+            delta = (eta_t * step + eta_t * alpha * (magnet - lp)) / (1. + eta_t * alpha)
+            delta -= delta.mean(-1, keepdims=True)
+            me = cfg.get('magnet_every', 0)
+            if me and t % me == 0:
+                magnet = lp.copy()
+            tr = cfg.get('magnet_trail', 0.)
+            if tr > 0:                                  # moving magnet trailing the iterate (MMD paper, H.5)
+                nxt = lp + delta
+                magnet = (1 - tr) * magnet + tr * (nxt - nxt.mean(-1, keepdims=True))
+        else:
+            delta = eta_t * (2 * g - g_prev) if optimistic else eta_t * g
+        if isinstance(L, TabularOH):
+            cur_logits = L.theta - L.theta.mean(-1, keepdims=True)
+        else:
+            with __import__('torch').no_grad():
+                f0 = L.fwd
+                cur_logits = L.table(L.forward(L.net, L.ranges_cache)); L.fwd = f0
+            cur_logits = cur_logits - cur_logits.mean(-1, keepdims=True)
         rd = dict(visit_weight=vis, avg_weight=om, realization_weight=reach_weights(sigma) / 3.,
                   value_target=(np.divide(rt, rn, out=np.zeros_like(rt), where=rn > 0), (rn > 0).astype(float)),
                   belief_target=belief_counts(deal, obs) if deal is not None else np.zeros((4, 3, 3)))
         pr = L.apply(delta, rd)
+        if isinstance(L, TabularOH):
+            new_logits = L.theta - L.theta.mean(-1, keepdims=True)
+        else:
+            f0 = L.fwd
+            with __import__('torch').no_grad():
+                new_logits = L.table(L.forward(L.net, public_ranges(L.policy_with(L.net))))
+            L.fwd = f0
+            new_logits = new_logits - new_logits.mean(-1, keepdims=True)
+        shist[t - 1] = sigma; ihist[t - 1] = delta - delta.mean(-1, keepdims=True); rhist[t - 1] = new_logits - cur_logits
         lam = float(t) if cfg.get('lam', 'linear') == 'linear' else 1.
         if isinstance(L, TabularOH):
             L.accumulate(sigma, lam); ar = {}
@@ -456,13 +508,15 @@ def run_vr(cfg, root, resume=True):
                 st_ = dict(learner=L.state(), rng=rng.bit_generator.state, g_prev=g_prev, base_tot=base_tot,
                            base_n=base_n, ref_acc=obs_.ref_acc, records=obs_.records,
                            observer_seconds=obs_.seconds, round=t, train_seconds=train_seconds, diag=diag,
-                           ghist=ghist, mhist=mhist, bhist=bhist, cfg=cfg,
+                           ghist=ghist, mhist=mhist, bhist=bhist, cfg=cfg, shist=shist, ihist=ihist,
+                           rhist=rhist, G=G, magnet=magnet,
                            baseline=BL.state() if BL is not None else None)
                 tmp = state_path.with_suffix('.tmp')
                 with gzip.open(tmp, 'wb', compresslevel=6) as f:
                     torch.save(st_, f)
                 tmp.replace(state_path)
-    np.savez_compressed(root / f'{label}.signals.npz', g=ghist, mean=mhist, baseline=bhist)
+    np.savez_compressed(root / f'{label}.signals.npz', g=ghist, mean=mhist, baseline=bhist, sigma=shist,
+                        intended=ihist, realised=rhist)
     with gzip.open(root / f'{label}.estimators.json.gz', 'wt') as f:
         json.dump(diag, f)
     return summarize(cfg, obs_, root, train_seconds)
@@ -528,12 +582,24 @@ def main():
     p.add_argument('--optimism', default='optimistic', choices=('optimistic', 'plain'))
     p.add_argument('--bl-rate', type=float, default=.25)
     p.add_argument('--tag', default='')
+    p.add_argument('--eta', type=float, default=None)
+    p.add_argument('--eta-schedule', default='const', choices=('const', 'sqrt', 'adaptive'))
+    p.add_argument('--mmd-alpha', type=float, default=0.)
+    p.add_argument('--magnet-every', type=int, default=0)
+    p.add_argument('--magnet-trail', type=float, default=0.)
+    p.add_argument('--optimizer', default='adam', choices=('adam', 'sgd'))
+    p.add_argument('--lr', type=float, default=None)
+    p.add_argument('--steps', type=int, default=None)
     a = p.parse_args()
     from pathlib import Path as P
     from autonomous_kp3 import ARMS as A
     cfg = dict(A[a.arm], seed=a.seed, rounds=a.rounds, batch=a.batch, exploration=a.exploration, report=a.report,
                lam='linear', arm=a.arm, chance=a.chance, estimator=a.estimator, baseline=a.baseline,
-               optimism=a.optimism, bl_rate=a.bl_rate)
+               optimism=a.optimism, bl_rate=a.bl_rate, eta_schedule=a.eta_schedule, mmd_alpha=a.mmd_alpha,
+               magnet_every=a.magnet_every, magnet_trail=a.magnet_trail, optimizer=a.optimizer)
+    for k in ('eta', 'lr', 'steps'):
+        if getattr(a, k) is not None:
+            cfg[k] = getattr(a, k)
     cfg['label'] = (f'{a.arm}-fullwidth-{a.optimism}{a.tag}-{a.seed}' if a.estimator == 'fullwidth' else
                     f'{a.arm}-{a.chance}-{a.estimator}-{a.baseline}-{a.optimism}{a.tag}-{a.seed}')
     if cfg.get('warm'):
