@@ -100,3 +100,23 @@
   - introduce the term already in B, while the trunk learning rate is larger;
   - or ramp λ from 0 to 1.
 - Either way, keep the C gate and schedule as they are. The immediate option within the current protocol is to continue `C-lp1` from its archived resume checkpoints (same recipe, more fits), since all three contexts are still descending.
+
+## Phase C certified: `mia-completion-v1-lp1` (both seeds, one recipe)
+
+C-lp1 was continued from its fit-96 resume checkpoints with the same recipe.
+
+| seed | window | max teacher / own / learned (mBB/hand) | Adam step |
+|---|---|---|---|
+| 0 | fits 110–141 | 0.910 / 0.905 / 0.974 | 43,136 |
+| 42 | fits 164–195 | 0.760 / 0.734 / 0.965 | 51,200 |
+
+The checkpoints are `C-diag/C-lp1/{0,42}/certified.pt.gz`.
+
+**C-lp-ramp arm** (lp weight ramped 0→1 over 32 fits, fresh B copies).
+- The ramp reduces the early break of the teacher/own contexts but does not remove it. The maximum over fits 1–32 is:
+  - seed 0: 2.93, against 12.9 without the ramp;
+  - seed 42: 11.3, against 71.6 without the ramp.
+- At fit 99 its 32-fit window maxima were 1.15 (seed 0) and 1.58 (seed 42). It had not certified, so C-lp1 is the selected recipe.
+- The ramp run is kept running as a comparison.
+
+D is continued with the lp term at weight 1 (`mia-completion-v1-lp1`, D phase).
