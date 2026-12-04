@@ -1,0 +1,19 @@
+diff --git a/hydra/_internal/plugins.py b/hydra/_internal/plugins.py
+index 6a815cf..9153c3e 100644
+--- a/hydra/_internal/plugins.py
++++ b/hydra/_internal/plugins.py
+@@ -1,3 +1,4 @@
++import importlib
+ # Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved
+ import inspect
+ import pkgutil
+@@ -82,7 +83,8 @@ class Plugins:
+             for importer, modname, ispkg in pkgutil.walk_packages(
+                 path=mdl.__path__, prefix=mdl.__name__ + ".", onerror=lambda x: None
+             ):
+-                loaded_mod = importer.find_module(modname).load_module(modname)
++                # [py3.12-compat] FileFinder.find_module was removed in Python 3.12.
++                loaded_mod = importlib.import_module(modname)
+                 for name, obj in inspect.getmembers(loaded_mod):
+                     if inspect.isclass(obj):
+                         if (

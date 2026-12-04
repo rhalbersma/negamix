@@ -118,13 +118,13 @@ Related documents: `rebel-audit.md` (upstream facts, cited as "audit §n"), `neg
 
 **Fixtures:**
 - with an oracle leaf net, the solver's root values equal the oracle's [F, ≤1e-9];
-- `lcfr-upstream` full-tree exploitability at T = 1024 equals upstream `full_tree` ⟦UPSTREAM-LD4-FULLTREE⟧ to ≤1e-9 [F, once the baseline reports it].
+- `lcfr-upstream` full-tree exploitability at T = 1024 equals upstream `full_tree` (5.153e-4 measured; upstream casts win probabilities to float at `subgame_solving.cc:785`, so parity tolerance is ~1e-8, not 1e-9; see `ld4-upstream-baseline.md`) to ≤1e-8 [F].
 
 **Accept when:** the final eval exploitability lies within the upstream band.
 - Eval: the 1,024-repeat mixture at epochs 980, 1000 and 1020.
-- Upstream reference: ⟦UPSTREAM-LD4-EXPL-CFR⟧ for the CFR arm, ⟦UPSTREAM-LD4-EXPL-FP⟧ for the FP arm.
+- Upstream reference: 0.01115 (measured mean of epochs 980/1000/1020; paper 0.017) for the CFR arm, 0.041 (paper only; FP checkpoints not yet evaluated) for the FP arm.
 - Band [P]: the spread over 3 upstream seeds and 3 Negamix seeds, × 1.5.
-- Upstream cost reference for budget matching: ⟦UPSTREAM-LD4-WALL⟧ and ⟦UPSTREAM-LD4-SPS⟧.
+- Upstream cost reference for budget matching: ≈71 generation thread-hours to epoch 1000 (extrapolated) and 24.9 samples/s per generation thread (measured).
 
 **Failure diagnostics:**
 - target noise, split by sampled t, version staleness and the replay version mix;
@@ -244,7 +244,7 @@ The gate is pure Python with no network.
 - **F7 (I6, I7) [F].** The last-iterate perturbation bound, the synthetic period-2 fixture, and the exact-enumeration identities with `same_weights=True`.
 - **F8 (I9) [F].** With oracle leaves on KP3, the Assembler equals explicit enumeration of the iteration mixture.
 - **F9 [reported].** LD4 exact exploitability of the oracle-leaf ReBeL agent, with 1,024 repeats and linear-even t.
-- **F10 [F, once the baseline reports].** `lcfr-upstream` full-tree exploitability at T = 1024 equals ⟦UPSTREAM-LD4-FULLTREE⟧ to ≤1e-9.
+- **F10 [F].** `lcfr-upstream` full-tree exploitability at T = 1024 equals (5.153e-4 measured; upstream casts win probabilities to float at `subgame_solving.cc:785`, so parity tolerance is ~1e-8, not 1e-9; see `ld4-upstream-baseline.md`) to ≤1e-8.
 
 **Size and compute.**
 - About 1,000 lines of code and about 500 lines of tests.

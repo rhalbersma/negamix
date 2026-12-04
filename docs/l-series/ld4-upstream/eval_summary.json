@@ -1,0 +1,7 @@
+{"command":"recursive_eval --mdp_depth 2 --num_faces 4 --num_dice 1 --subgame_iters 1024 --num_repeats 1024 --num_threads 2 --cfr",
+ "kind":"exact BR exploitability (BR0+BR1)/2 of the reach-weighted average of 1024 sampled ReBeL policies (upper bound on exploitability of the sampled ReBeL policy)",
+ "results":{"cfr_980":{"repeated_toleaf_1024":0.007476,"wall_s":945},"cfr_1000":{"repeated_toleaf_1024":0.012900,"wall_s":972},"cfr_1020":{"repeated_toleaf_1024":0.013084,"wall_s":971}},
+ "mean_cfr":0.011153, "paper_table2_rebel_cfrd_1x4f":0.017,
+ "full_tree_linear_cfr_1024":0.000515, "paper_full_game_cfr_1x4f":0.001,
+ "not_run":["fp_980","fp_1000","fp_1020 (paper ReBeL FP 0.041)"],
+ "per_repeat_model":{"subgame_solves":128,"expected_cfr_iters":87211,"expected_net_calls":87211,"expected_net_rows":86529}}

@@ -1,0 +1,90 @@
+diff --git a/cfvpy/selfplay.py b/cfvpy/selfplay.py
+index e4597bc..e8799ea 100644
+--- a/cfvpy/selfplay.py
++++ b/cfvpy/selfplay.py
+@@ -183,7 +183,8 @@ class CFVExp:
+         # Need to preserve ownership of the ref models!
+         ref_models = []
+         model_lockers = []
+-        assert torch.cuda.device_count() >= 2, torch.cuda.device_count()
++        # [build-compat] CPU-only data generation does not need 2 GPUs.
++        assert self.cfg.selfplay.cpu_gen_threads or torch.cuda.device_count() >= 2, torch.cuda.device_count()
+         if self.cfg.selfplay.cpu_gen_threads:
+             num_threads = self.cfg.selfplay.cpu_gen_threads
+             act_devices = ["cpu"] * num_threads
+diff --git a/csrc/liars_dice/CMakeLists.txt b/csrc/liars_dice/CMakeLists.txt
+index 6ff3427..c749a87 100644
+--- a/csrc/liars_dice/CMakeLists.txt
++++ b/csrc/liars_dice/CMakeLists.txt
+@@ -1,6 +1,6 @@
+-cmake_minimum_required(VERSION 3.0 FATAL_ERROR)
++cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+ project(cfr)
+-add_definitions(-D_GLIBCXX_USE_CXX11_ABI=0)
++# [build-compat] removed -D_GLIBCXX_USE_CXX11_ABI=0: torch 2.x wheels use the CXX11 ABI
+ 
+ set(CMAKE_CXX_STANDARD 17)
+ 
+@@ -55,7 +55,9 @@ target_link_libraries(_rela torch)
+ 
+ # python lib
+ pybind11_add_module(rela rela/pybind.cc)
+-target_link_libraries(rela PUBLIC _rela liars_dice_lib)
++# [build-compat] torch>=1.5 moved the pybind11 tensor caster into libtorch_python.
++find_library(TORCH_PYTHON_LIBRARY torch_python PATHS "${TORCH_INSTALL_PREFIX}/lib" REQUIRED)
++target_link_libraries(rela PUBLIC _rela liars_dice_lib ${TORCH_PYTHON_LIBRARY})
+ 
+ add_executable(gen_benchmark gen_benchmark)
+ target_link_libraries(gen_benchmark liars_dice_lib _rela)
+diff --git a/csrc/liars_dice/real_net.cc b/csrc/liars_dice/real_net.cc
+index 4355c2a..717e5ce 100644
+--- a/csrc/liars_dice/real_net.cc
++++ b/csrc/liars_dice/real_net.cc
+@@ -60,7 +60,9 @@ class TorchScriptNet : public IValueNet {
+       : device_(device) {
+     try {
+       // Deserialize the ScriptModule from a file using torch::jit::load().
+-      module_ = torch::jit::load(path);
++      // [build-compat] map to CPU at load: released checkpoints hold CUDA tensors
++      // and the local torch is CPU-only. The module is moved to device_ below.
++      module_ = torch::jit::load(path, torch::kCPU);
+     } catch (const c10::Error& e) {
+       std::cerr << "error loading the model: " << path << std::endl;
+       std::cerr << e.what();
+@@ -128,7 +130,9 @@ std::shared_ptr<IValueNet> create_zero_net(int output_size, bool verbose) {
+ }
+ 
+ std::shared_ptr<IValueNet> create_torchscript_net(const std::string& path) {
+-  return std::make_shared<TorchScriptNet>(path, "cuda");
++  // [build-compat] fall back to CPU when CUDA is unavailable (CPU-only torch).
++  return std::make_shared<TorchScriptNet>(
++      path, torch::cuda::is_available() ? "cuda" : "cpu");
+ }
+ std::shared_ptr<IValueNet> create_torchscript_net(const std::string& path,
+                                                   const std::string& device) {
+diff --git a/csrc/liars_dice/subgame_solving.cc b/csrc/liars_dice/subgame_solving.cc
+index e34b512..b2e62a8 100644
+--- a/csrc/liars_dice/subgame_solving.cc
++++ b/csrc/liars_dice/subgame_solving.cc
+@@ -15,6 +15,7 @@
+ #include "subgame_solving.h"
+ 
+ #include <algorithm>
++#include <fstream>  // [build-compat] no longer transitively included
+ #include <memory>
+ #include <numeric>
+ #include <stdexcept>
+diff --git a/heyhi/__init__.py b/heyhi/__init__.py
+index 7abcfb1..f6d112c 100644
+--- a/heyhi/__init__.py
++++ b/heyhi/__init__.py
+@@ -108,6 +108,9 @@ def log_git_status():
+ 
+ 
+ def _get_all_runing_job_ids(user_only: bool = False) -> FrozenSet[str]:
++    # [runtime-compat] no Slurm on this machine: report no running jobs.
++    if shutil.which("squeue") is None:
++        return frozenset()
+     cmd = ["squeue", "-r", "-h", "-o", "%i"]
+     if user_only:
+         cmd.extend(["-u", os.environ["USER"]])

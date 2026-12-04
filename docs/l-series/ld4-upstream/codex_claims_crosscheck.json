@@ -1,0 +1,17 @@
+{
+ "codex_ref": "origin/research/ld4-calibration@5aa33ccecb064b194966e1ea9ec6f41c65509430",
+ "upstream_ref": "facebookresearch/rebel@7960a42750f3407ea9eb2c3333d4c2a7961f6df4",
+ "upstream_driver": "tools/ld4_crosscheck.cc -> ld4_crosscheck.json",
+ "claims": [
+  {"claim": "player 0 starts; actor alternates after each bid", "verdict": "agree", "cite": ["csrc/liars_dice/liars_dice.h:102-107", "csrc/liars_dice/liars_dice.h:121-129", "csrc/liars_dice/liars_dice_test.cc:96-102"]},
+  {"claim": "quantity 1-2, ordered quantity-then-face, strictly increasing raises", "verdict": "agree", "cite": ["liars_dice.h:51-58 (num_actions=1+2*D*F=9)", "liars_dice.h:74-80 (q=1+a/F, face=a%F)", "liars_dice.h:110-115 (range [last+1, num_actions))"]},
+  {"claim": "challenge available after every bid, forced after highest bid, not at root", "verdict": "agree", "cite": ["liars_dice.h:110-115", "liars_dice_test.cc:64-94"], "run": "root_bid_range [0,8], liar_legal_at_root false, after_max_bid_range [8,9]"},
+  {"claim": "4th face wild", "verdict": "agree", "cite": ["liars_dice.h:58 wild_face_(num_faces-1)", "liars_dice.h:83-91", "liars_dice_test.cc:110-121"], "note": "always on, no flag; a bid on face 3 (the wild face, 0-based) counts only face-3 dice, i.e. each wild die counts once"},
+  {"claim": "bid true iff matches across both hands >= quantity", "verdict": "agree", "cite": ["subgame_solving.cc:765-789"], "run": "128/128 (bid,deal) pairs match, 0 mismatches"},
+  {"claim": "true bid +1 to bidder, false bid +1 to challenger", "verdict": "agree", "cite": ["subgame_solving.cc:80-98", "subgame_solving.cc:284-293"], "note": "+1/-1 zero-sum per game, not per die; terminal state's player_id is the last bidder"},
+  {"claim": "16 equiprobable deals", "verdict": "agree", "cite": ["liars_dice.h:56 num_hands=F^D=4", "subgame_solving.h:112-117 uniform independent beliefs"]},
+  {"claim": "8177 histories, 4096 decision, 4080 terminal, 256 public decision states, 512 infosets/seat, 1021 sequences/seat", "verdict": "agree", "run": "public tree 511 nodes = 256 decision + 255 terminal (unroll_tree); infosets 128x4 per seat; sequences 1+sum(children*4)=1021 per seat; histories 1+16*511=8177"},
+  {"claim": "game value +0.0625 for player 0", "verdict": "agree (to solver precision)", "run": "upstream linear CFR 2^20 iters: BR0=0.062500120, BR1=-0.062497286 -> v0 in [0.0624973, 0.0625001]; linear FP 2^20: [0.0624984, 0.0625006]"},
+  {"claim": "uniform BRs 0.6837053571428571 and 0.6264136904761903", "verdict": "agree to 6e-9", "run": "upstream compute_exploitability2(uniform) = 0.6837053633871533, 0.6264136926071453; difference from float cast of win probability at subgame_solving.cc:785"}
+ ]
+}
