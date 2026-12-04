@@ -1,0 +1,17 @@
+{
+ "schema": "lseries-pbs-values/v1",
+ "game": "ld4",
+ "trajectories": 8,
+ "entropy": 20261209,
+ "validation": "trajectory k with k % 4 == 3",
+ "selector": {
+  "name": "lp-highs-br",
+  "version": "v1-provisional",
+  "status": "provisional"
+ },
+ "oracle": "oracle:lp-highs/br-vs-lp-equilibrium/v1",
+ "examples": 124,
+ "mask_rule": "mask = rival counterfactual mass > 0; own reach never masks",
+ "value_units": "counterfactual, seat units, chance absolute",
+ "sha256": "ef8982a7f580640d8a4ef586448983fb6cfe4e19de163a0e5b46ea9e6a2d8492"
+}
