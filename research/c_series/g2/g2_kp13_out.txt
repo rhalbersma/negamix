@@ -1,0 +1,67 @@
+
+KP13
+  balanced: boundary types per seat 13/0; continuation infosets per seat 13/0
+    trunk eq: seat 0: own reach 0/tiny 4/0, rival mass 0/tiny 0/0; seat 1: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; T(B*) = 1.249e-16
+      degree-1 eta=0.01  min T(U): slack* -1.04e-03; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 2.142e-02 (T(B*) 1.249e-16); off-path share 0.28; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.01  min BR  : slack* -1.04e-03; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 2.142e-02 (T(B*) 1.249e-16); off-path share 0.28; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.1   min T(U): slack* -3.92e-03; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 1.572e-01 (T(B*) 1.249e-16); off-path share 0.20; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.1   min BR  : slack* -3.92e-03; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 1.572e-01 (T(B*) 1.249e-16); off-path share 0.20; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.01  min T(U): slack* -1.97e-03; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 2.007e-02 (T(B*) 1.249e-16); off-path share 0.37; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.01  min BR  : slack* -1.97e-03; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 2.007e-02 (T(B*) 1.249e-16); off-path share 0.37; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.1   min T(U): slack* -2.20e-02; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 1.918e-01 (T(B*) 1.249e-16); off-path share 0.34; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.1   min BR  : slack* -2.20e-02; caps met True; valid True; useful True; NC 1.249e-16 <= T(U) 1.918e-01 (T(B*) 1.249e-16); off-path share 0.34; seat 1: no boundary types (certificate = exact BR)
+      incompatible caps, seat 0 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+    trunk pert: seat 0: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; seat 1: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; T(B*) = 1.071e-01
+      degree-1 eta=0.01  min T(U): slack* -1.76e-03; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 1.080e-01 (T(B*) 1.071e-01); off-path share 0.32; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.01  min BR  : slack* -1.76e-03; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 1.080e-01 (T(B*) 1.071e-01); off-path share 0.32; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.1   min T(U): slack* -2.52e-02; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 2.335e-01 (T(B*) 1.071e-01); off-path share 0.40; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.1   min BR  : slack* -2.52e-02; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 2.335e-01 (T(B*) 1.071e-01); off-path share 0.40; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.01  min T(U): slack* -1.66e-04; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 1.084e-01 (T(B*) 1.071e-01); off-path share 0.37; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.01  min BR  : slack* -1.66e-04; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 1.084e-01 (T(B*) 1.071e-01); off-path share 0.37; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.1   min T(U): slack* -3.34e-02; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 2.390e-01 (T(B*) 1.071e-01); off-path share 0.28; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.1   min BR  : slack* -3.34e-02; caps met True; valid True; useful True; NC 1.071e-01 <= T(U) 2.390e-01 (T(B*) 1.071e-01); off-path share 0.28; seat 1: no boundary types (certificate = exact BR)
+      incompatible caps, seat 0 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+    trunk tiny: seat 0: own reach 0/tiny 0/4, rival mass 0/tiny 0/0; seat 1: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; T(B*) = 9.808e-07
+      degree-1 eta=0.01  min T(U): slack* -2.30e-05; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 2.116e-02 (T(B*) 9.808e-07); off-path share 0.18; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.01  min BR  : slack* -2.30e-05; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 2.116e-02 (T(B*) 9.808e-07); off-path share 0.18; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.1   min T(U): slack* -5.40e-03; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 1.982e-01 (T(B*) 9.808e-07); off-path share 0.20; seat 1: no boundary types (certificate = exact BR)
+      degree-1 eta=0.1   min BR  : slack* -5.40e-03; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 1.982e-01 (T(B*) 9.808e-07); off-path share 0.20; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.01  min T(U): slack* -2.13e-03; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 1.911e-02 (T(B*) 9.808e-07); off-path share 0.35; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.01  min BR  : slack* -2.13e-03; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 1.911e-02 (T(B*) 9.808e-07); off-path share 0.35; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.1   min T(U): slack* -2.59e-03; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 1.916e-01 (T(B*) 9.808e-07); off-path share 0.24; seat 1: no boundary types (certificate = exact BR)
+      uniform  eta=0.1   min BR  : slack* -2.59e-03; caps met True; valid True; useful True; NC 9.808e-07 <= T(U) 1.916e-01 (T(B*) 9.808e-07); off-path share 0.24; seat 1: no boundary types (certificate = exact BR)
+      incompatible caps, seat 0 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+  unbalanced: boundary types per seat 13/13; continuation infosets per seat 13/13
+    trunk eq: seat 0: own reach 0/tiny 4/0, rival mass 0/tiny 0/0; seat 1: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; T(B*) = 1.249e-16
+      degree-1 eta=0.01  min T(U): slack* -1.28e-03, -2.10e-04; caps met True; valid True; useful True; NC 3.220e-03 <= T(U) 2.862e-02 (T(B*) 1.249e-16); off-path share 0.33, 0.00
+      degree-1 eta=0.01  min BR  : slack* -1.28e-03, -2.10e-04; caps met True; valid True; useful True; NC 3.192e-16 <= T(U) 2.862e-02 (T(B*) 1.249e-16); off-path share 0.33, 0.00
+      degree-1 eta=0.1   min T(U): slack* -6.19e-04, -9.57e-03; caps met True; valid True; useful True; NC 1.650e-02 <= T(U) 2.522e-01 (T(B*) 1.249e-16); off-path share 0.26, 0.00
+      degree-1 eta=0.1   min BR  : slack* -6.19e-04, -9.57e-03; caps met True; valid True; useful True; NC 3.192e-16 <= T(U) 2.522e-01 (T(B*) 1.249e-16); off-path share 0.26, 0.00
+      uniform  eta=0.01  min T(U): slack* -1.50e-03, -1.29e-03; caps met True; valid True; useful True; NC 1.565e-03 <= T(U) 2.565e-02 (T(B*) 1.249e-16); off-path share 0.38, 0.00
+      uniform  eta=0.01  min BR  : slack* -1.50e-03, -1.29e-03; caps met True; valid True; useful True; NC 3.192e-16 <= T(U) 2.565e-02 (T(B*) 1.249e-16); off-path share 0.38, 0.00
+      uniform  eta=0.1   min T(U): slack* -4.17e-03, -1.04e-02; caps met True; valid True; useful True; NC 2.147e-02 <= T(U) 2.651e-01 (T(B*) 1.249e-16); off-path share 0.37, 0.00
+      uniform  eta=0.1   min BR  : slack* -4.17e-03, -1.04e-02; caps met True; valid True; useful True; NC 3.192e-16 <= T(U) 2.651e-01 (T(B*) 1.249e-16); off-path share 0.37, 0.00
+      incompatible caps, seat 0 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+      incompatible caps, seat 1 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+    trunk pert: seat 0: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; seat 1: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; T(B*) = 5.211e-02
+      degree-1 eta=0.01  min T(U): slack* -1.50e-03, -3.11e-03; caps met True; valid True; useful True; NC 3.197e-02 <= T(U) 5.486e-02 (T(B*) 5.211e-02); off-path share 0.20, 0.00
+      degree-1 eta=0.01  min BR  : slack* -1.50e-03, -3.11e-03; caps met True; valid True; useful True; NC 2.976e-02 <= T(U) 5.492e-02 (T(B*) 5.211e-02); off-path share 0.20, 0.00
+      degree-1 eta=0.1   min T(U): slack* -9.16e-03, -5.29e-02; caps met True; valid True; useful True; NC 3.335e-02 <= T(U) 2.355e-01 (T(B*) 5.211e-02); off-path share 0.34, 0.00
+      degree-1 eta=0.1   min BR  : slack* -9.16e-03, -5.29e-02; caps met True; valid True; useful True; NC 2.976e-02 <= T(U) 2.355e-01 (T(B*) 5.211e-02); off-path share 0.34, 0.00
+      uniform  eta=0.01  min T(U): slack* -7.58e-04, -7.26e-04; caps met True; valid True; useful True; NC 3.198e-02 <= T(U) 5.234e-02 (T(B*) 5.211e-02); off-path share 0.35, 0.00
+      uniform  eta=0.01  min BR  : slack* -7.58e-04, -7.26e-04; caps met True; valid True; useful True; NC 2.976e-02 <= T(U) 5.234e-02 (T(B*) 5.211e-02); off-path share 0.35, 0.00
+      uniform  eta=0.1   min T(U): slack* -4.78e-04, -1.38e-02; caps met True; valid True; useful True; NC 5.363e-02 <= T(U) 2.895e-01 (T(B*) 5.211e-02); off-path share 0.22, 0.00
+      uniform  eta=0.1   min BR  : slack* -4.78e-04, -1.38e-02; caps met True; valid True; useful True; NC 2.976e-02 <= T(U) 2.895e-01 (T(B*) 5.211e-02); off-path share 0.22, 0.00
+      incompatible caps, seat 0 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+      incompatible caps, seat 1 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+    trunk tiny: seat 0: own reach 0/tiny 0/4, rival mass 0/tiny 0/0; seat 1: own reach 0/tiny 0/0, rival mass 0/tiny 0/0; T(B*) = 5.321e-07
+      degree-1 eta=0.01  min T(U): slack* -1.10e-03, -1.36e-03; caps met True; valid True; useful True; NC 3.788e-03 <= T(U) 2.807e-02 (T(B*) 5.321e-07); off-path share 0.19, 0.00
+      degree-1 eta=0.01  min BR  : slack* -1.10e-03, -1.36e-03; caps met True; valid True; useful True; NC 3.910e-07 <= T(U) 2.807e-02 (T(B*) 5.321e-07); off-path share 0.19, 0.00
+      degree-1 eta=0.1   min T(U): slack* -7.92e-04, -2.13e-03; caps met True; valid True; useful True; NC 2.985e-02 <= T(U) 2.345e-01 (T(B*) 5.321e-07); off-path share 0.42, 0.00
+      degree-1 eta=0.1   min BR  : slack* -7.92e-04, -2.13e-03; caps met True; valid True; useful True; NC 3.910e-07 <= T(U) 2.345e-01 (T(B*) 5.321e-07); off-path share 0.42, 0.00
+      uniform  eta=0.01  min T(U): slack* -6.47e-03, -1.07e-03; caps met True; valid True; useful True; NC 8.836e-03 <= T(U) 3.305e-02 (T(B*) 5.321e-07); off-path share 0.26, 0.00
+      uniform  eta=0.01  min BR  : slack* -6.47e-03, -1.07e-03; caps met True; valid True; useful True; NC 3.910e-07 <= T(U) 3.305e-02 (T(B*) 5.321e-07); off-path share 0.26, 0.00
+      uniform  eta=0.1   min T(U): slack* -1.82e-02, -4.76e-03; caps met True; valid True; useful True; NC 1.811e-02 <= T(U) 2.424e-01 (T(B*) 5.321e-07); off-path share 0.24, 0.00
+      uniform  eta=0.1   min BR  : slack* -1.82e-02, -4.76e-03; caps met True; valid True; useful True; NC 3.910e-07 <= T(U) 2.424e-01 (T(B*) 5.321e-07); off-path share 0.24, 0.00
+      incompatible caps, seat 0 (individual minima; total gap to B* 0.00e+00): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
+      incompatible caps, seat 1 (individual minima; total gap to B* 1.04e-17): joint slack* λ=0.0: +0.00e+00, λ=0.25: +0.00e+00, λ=0.5: +0.00e+00, λ=0.75: +0.00e+00, λ=1.0: +0.00e+00
