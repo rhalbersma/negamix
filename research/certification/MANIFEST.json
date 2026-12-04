@@ -1,0 +1,68 @@
+{
+ "note": [
+  "docs/directional-strategic-certification.md (v2)",
+  "docs/certification-synthesis.md"
+ ],
+ "policy": "AGENTS.md / CLAUDE.md (#132): single-threaded, nice 19, no neural training, no recipe/threshold/manuscript changes",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "threads": "OMP/OPENBLAS=1"
+ },
+ "inputs": {
+  "ld4_pdcfr_teacher": {
+   "source": "claude/calibration-ld4 @ 06fdddb9d44c88aafc04b7f873faca3115b9e455",
+   "path": "results/calibration/ld4/pdcfr+/final.npz",
+   "sha256": "1336a3058e235ae3d8574461a563c745f001fa109f5f2041c638349af6d70cbc"
+  },
+  "admission_experiments": "research/unified-ae-controller @ a57a4c68dab461fe0191abd7e45b5a13efe10cfe (read only)",
+  "ld4_pdcfr_snapshots": {
+   "1e-3": "db59c1d1689075319518218b57f22381ff503424137b7d4f7e24d4599e40f628",
+   "1e-4": "08e3f9afded977203fcf9b0688b484606916f6c04739e69ede89fe4a3b4a687d",
+   "1e-5": "207e9d9b972ca191d51f94473fd79fc4240ee0cf834e1f85c79d01cd1a8e2538",
+   "1e-6": "1336a3058e235ae3d8574461a563c745f001fa109f5f2041c638349af6d70cbc"
+  },
+  "ld4_pdcfr_snapshots_source": "claude/calibration-ld4 @ 06fdddb: results/calibration/ld4/pdcfr+/{1e-3,1e-4,1e-5,1e-6}.npz"
+ },
+ "commands": [
+  "python3 research/certification/counterexamples.py",
+  "nice -n 19 python3 research/certification/ld4_certificates.py research/certification/results/ld4_certificates.json PDCFR.npz",
+  "nice -n 19 python3 research/certification/p1_margins.py research/certification/results/p1_margins.json",
+  "nice -n 19 python3 research/certification/ld4_maxmargin.py research/certification/results/ld4_maxmargin.json PDCFR.npz",
+  "nice -n 19 python3 research/certification/ld4_movement_audit.py research/certification/results/ld4_movement_audit.json PDCFR.npz",
+  "nice -n 19 python3 research/certification/p2_sensitivity.py research/certification/results/p2_teacher_snapshots.json PDCFR.npz SNAP_1e-3.npz SNAP_1e-4.npz SNAP_1e-5.npz SNAP_1e-6.npz",
+  "nice -n 19 python3 research/certification/ld4_margin_selection.py research/certification/results/ld4_margin_selection.json PDCFR.npz SNAP_1e-3.npz SNAP_1e-4.npz SNAP_1e-5.npz SNAP_1e-6.npz"
+ ],
+ "wall_seconds": {
+  "ld4_certificates": "~600",
+  "p1_margins": "~165",
+  "ld4_maxmargin": 709,
+  "ld4_movement_audit": "~240",
+  "p2_teacher_snapshots": "~60",
+  "ld4_margin_selection": "~1500"
+ },
+ "scripts": {
+  "certify.py": "86df04443772243ad3e8ec8477e55b7e40e76a98cdae62db4f75a84525ec4d16",
+  "counterexamples.py": "8668574aa9b79991f8bfa2a07b4a2d36b2f9aa6cc1fb2383513fc398fcb29be8",
+  "efg.py": "97923a47fb94c6c21944a27885453a8f38d8c70b2da5efb47b1519b43fcb4525",
+  "ld4_certificates.py": "f5460782d69d43e8d22a7932910df18b65ef7c4c50d12a7a6472b44b298b48d1",
+  "ld4_margin_selection.py": "235a8bb3acf870ade1656d0530912ff3a9a28c7a3784c58a559d9115751bbc68",
+  "ld4_maxmargin.py": "0768fbf0ec3f36542c45731d58fe101be16935973f7b1f6bd820f7a8e2f6d11b",
+  "ld4_movement_audit.py": "3196002fdc8cb572f93fc35563147b3b0bd59af5c3b4d556617c24e1f87de595",
+  "maxmargin.py": "37baf53df8e1288532d44d9d75210e6a2d05bee4b8fd1eaf4ff65e5239974f07",
+  "p1_margins.py": "3018c85acfcde858b709ed3a2e0a7da74dd37e032326d2b4bd7b7e5cd183a039",
+  "p2_sensitivity.py": "df5494f1fadb2bfc88847520fd0373163f0b671211e3ada029f89320d06ecb43"
+ },
+ "outputs": {
+  "results/counterexamples.json": "0a202d597ccc8a818171813bf3259dd054698b39223d5c3989e028d902177b88",
+  "results/ld4_certificates.json": "623f636a4972277e82a6790251d283e241f85a799151de0b35a5839bbceeddb5",
+  "results/ld4_margin_selection.json": "c8a2e77e5b21c64eb2cf34b454ad1469b352219c5f48d3b85d1db299fe00dbf8",
+  "results/ld4_maxmargin.json": "d61a5c62bc61156d2c066f3b0a19a377393fc33e0e358ff205ceacef8999dc01",
+  "results/ld4_movement_audit.json": "5c2dd8d051015cf034b23fe878b4fe2b7d273c9284778577f1bb7ff32b6a475f",
+  "results/p1_margins.json": "82446929650e69eb62b4e4c900d7893da25210ece4721ce99e28da016c6e0dda",
+  "results/p2_teacher_snapshots.json": "e57da2188408c5a7d017654693565bab16e5ad60364bf599fe3b3387f27ee417"
+ },
+ "provenance_note": "ld4_certificates.json was produced before two cache-key fixes (efg.own_sequence cache moved onto the Game object; certify._below key extended). Neither changes any computed value; p1_margins.json and ld4_maxmargin.json were produced with the committed code. v2: efg.py, certify.py and maxmargin.py gained functions (terminal_movement, movement_max, local_movement, program); existing functions are unchanged, so v1 outputs remain valid.",
+ "qp_note": "The Euclidean (L2) proximal selection of section 6 was not computed: no QP solver is available in this environment (installing highspy was refused). Only the LP (L1) forms were run."
+}

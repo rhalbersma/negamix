@@ -1,0 +1,70 @@
+{
+ "ce1": {
+  "coupled": "0",
+  "decoupled": "1",
+  "after_split_expansion": "1",
+  "plan_indexed_residual": "0"
+ },
+ "ce2": {
+  "parent_bound": "0",
+  "expanded_bound": "1",
+  "intersected": "0"
+ },
+ "ce3": {
+  "standalone": [
+   "0",
+   "0"
+  ],
+  "joint": "1/10",
+  "per_subtree_tests_accept": true,
+  "exclusive": "0"
+ },
+ "ce4": {
+  "exact": "-1/10",
+  "signed_dp": "-1/10",
+  "margin_blind": "1/20",
+  "unsigned": "3/20"
+ },
+ "ce5": {
+  "coupled": "0",
+  "decoupled": "1/3",
+  "value_of_information": "1/3"
+ },
+ "ce6": {
+  "predicted_difference": "0",
+  "true_difference": "1",
+  "residual_lipschitz_interval": [
+   "-1",
+   "1"
+  ]
+ },
+ "ce7": {
+  "step1": "0",
+  "step2_blueprint_gap": "0",
+  "step2_reanchored": "1/5",
+  "true_total": "1/5"
+ },
+ "gce1": {
+  "greedy": [
+   "c",
+   "a",
+   "b"
+  ],
+  "optimal": [
+   "a",
+   "b"
+  ]
+ },
+ "gce2": {
+  "single_leaf_reduction": [
+   "0",
+   "0"
+  ],
+  "joint_reduction": "-1"
+ },
+ "gce3": {
+  "reduction_before": "0",
+  "reduction_after": "-1/4",
+  "prune_rule": "prune b permanently only if hi_b < max over siblings of lo"
+ }
+}
