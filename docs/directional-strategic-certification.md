@@ -1,358 +1,542 @@
 <!-- SPDX-License-Identifier: BSL-1.0 -->
-# Directional strategic certification for neural policy updates
+# Directional strategic certification (v2)
 
-**Status.** This note is part of draft #150 and continues `docs/neural-representation-complexity.md`. It responds to the exact admission experiments in #149 at a57a4c6. Those experiments found that occupancy merit is unsafe, that W1 is conservative but potentially prohibitive, and that exact joint deterrence margins are informative.
+**Scope.** This is draft #150, version 2. It revises the v1 note (`5f1eff5`, which stays in history) after the audit requested on 4 December. The aim is a common mathematical foundation for proposal admission (#149), safe re-solving and selective depth-first Negamix search.
 
-It involves no neural training, no manuscript change and no interference with #145. The fixtures are in `research/certification/`, with the manifest in `research/certification/MANIFEST.json`. All of them are tabular: CFR+ teachers and HiGHS LPs, single-threaded, under nice 19.
+There was no neural training and no manuscript change, and #145 and the L-series were not touched. The fixtures are in `research/certification/`, with the manifest in `MANIFEST.json`; they are tabular (CFR+ teachers, HiGHS LPs), single-threaded, nice 19. A manuscript-ready summary is in `docs/certification-synthesis.md`.
 
-**Labels:**
-- **[T]** — theorem or proposition with a proof here;
-- **[S]** — a sufficient condition, proved sound but not necessary;
-- **[C]** — a counterexample: exact, rational, asserted in `counterexamples.py`;
-- **[X]** — an exact computation on a stated, hash-pinned fixture;
-- **[E]** — empirical evidence;
-- **[H]** — a conjecture or hypothesis, with its falsifier.
+**Labels.**
+- **[T]** theorem or proposition, proved here.
+- **[S]** sufficient condition, proved sound.
+- **[C]** counterexample, exact rationals, asserted in `counterexamples.py`.
+- **[X]** exact computation on a pinned fixture.
+- **[E]** empirical evidence.
+- **[H]** hypothesis, with a falsifier.
+- **[O]** open question.
 
-## Summary
+**Notation change.** The infoset-level change written D_K in v1 is **δV_K** here, to avoid a clash with the D/D_cum terms of the S1-RS ledger.
 
-| # | Result | Status |
+## v1 → v2 corrections
+
+| v1 claim | v2 status |
+|---|---|
+| "The evaluator-free movement bound is never weaker than W1." | **False** for the v1 sum-form bound [X]: its root value exceeds W1 in 19/19 LD4 candidates, by 2.8–6.8×. **True** for the new max-form bound S̃ [T]: S̃ ≤ W1 at every frontier (§1.1). |
+| "S_K equals the sum over K's actions of (\|δq\| + children)." | **Wrong.** Terminal changes can cancel inside the pooled δq(s). The correct form is S_K = Σ_a [m(K,a) + Σ children] with m ≥ \|δq\|. Consistency survives as an inequality (§1.2). |
+| "Evaluator-free" suggested "cheap". | **Qualified.** S and S̃ traverse every terminal below K, which costs as much as computing the exact difference. The new local bound L_K is incremental: O(changed rows × ancestor depth) (§1.3). |
+| "A frontier information set is a per-type CBV at a PBS." | Holds only under the assumptions P1–P5 (§1.4). |
+| "A deterministic evaluator's difference error is at most its Lipschitz constant × ‖Δρ‖." | **False** [C] CE-6. What is needed is a *certified Lipschitz bound on the residual*, and an input that encodes the continuation (§2). |
+| "t* is a property of the game." | **Qualified.** t* is a property of (game, margin family P, weighting, face X*_p), and v1 used a teacher-selected P. For LD4 seat 1 the game-invariant family P* coincides with that set (243 pairs), so the v1 value 0.02679 stands for (P*, absolute weighting) (§6). |
+| Influence × width "up to 7.3× fewer expansions" was given without any suboptimality example. | The data stand. Greedy is **not optimal**: [C] GCE-1 to GCE-3 (§3.6). |
+| Units. | All v1 tables are **one-seat** exploitability changes in native units. Under a half-NashConv gate, a single-seat change contributes Δe_p/2 (§1.5). |
+
+---
+
+## 0. Setting and the core theorem (unchanged in substance)
+
+**Setting.**
+- The game is two-player zero-sum with perfect recall.
+- p is the certified seat; o = 1 − p is the exploiter.
+- x and x′ are p's anchor and candidate sequence-form strategies.
+- q(x) is o's chance-weighted sequence-value vector, and δq = q(x′) − q(x). δq is exact and linear in x′ − x.
+- The anchor best-response DP gives:
+  - Q(s), the accumulated sequence values;
+  - V_J = max_a Q(J,a), the information-set values;
+  - g(J,a) = V_J − Q(J,a) ≥ 0, the **gaps**.
+
+**Theorem A (signed difference recursion) [T].** Define
+
+  δQ(s) = δq(s) + Σ_{K∈ch(s)} δV_K,  δV_J = max_a [δQ(J,a) − g(J,a)].
+
+Then V′_J = V_J + δV_J, and δQ(∅) = BR_o(x′) − BR_o(x) = Δe_p.
+
+The proof is the v1 induction.
+
+**Proposition A′ (plan form) [T].** Let 𝒫 be the exploiter's pure plans. For each plan P, let G_P = Σ_{(J,a)∈P} g(J,a) be its total gap, i.e. its BR-continuation regret against the anchor. Then
+
+  Δe_p = max_{P∈𝒫} [δq(P) − G_P],
+
+where δq(P) = Σ_{s∈P} δq(s).
+
+With a frontier F and bounds β_K on δV_K, the certificate is
+
+  R(β) = max_{P∈𝒫_T} [δq(P) − G_P + Σ_{K∈F∩P} β_K],
+
+with 𝒫_T the trunk plans; "K ∈ P" means that P reaches K.
+
+*Proof.*
+- **Unrolling.** At every reached exploiter information set the recursion takes a max over actions of sums over coexisting children. Unrolled, that is a max over pure plans of sums.
+- **Per-plan identity.** Complete P by the anchor's best continuation. For any such plan, q′(P) − q(P) − G_P = q′(P) − Q(∅).
+- **Conclusion.** Q′(∅) = max_P q′(P), so the max over plans of δq(P) − G_P equals Q′(∅) − Q(∅) = Δe_p. ∎
+
+**Strategic reading.** The candidate deteriorates p by the largest amount, over exploiter plans, by which a plan's gain exceeds what that plan cost the exploiter against the anchor. Sections 3 and 4 build on this form.
+
+---
+
+## 1. Audit of the certificate theorems
+
+### 1.1 Movement bounds versus W1 [T] + [X]
+
+Let
+
+  m(s) = Σ_{z: last exploiter sequence s} c(z)·|π′_p(z) − π_p(z)|·|u(z)|,
+
+with the absolute value taken per terminal, so that |δq(s)| ≤ m(s). Define:
+- the **sum form** (v1): S_K = Σ of m over all sequences below K;
+- the **max form** (v2): S̃_K = max over exploiter plans below K of ⟨y, m⟩, i.e. a max-DP of m.
+
+**Proposition 1.1 [T].**
+- (a) |δV_K| ≤ S̃_K ≤ S_K.
+- (b) S̃ is recursion-consistent: S̃_K ≥ max_a [δq(K,a) + Σ_ch S̃ − g(K,a)].
+- (c) At the root frontier, and therefore, by (b) and monotone tightening, at **every** frontier, the S̃-certificate is ≤ max_y ⟨y, m⟩ ≤ W1 = 2U Σ_I π_p(par I)·c(I)·TV_I.
+
+*Proof.*
+- (a) |δV_K| ≤ max over plans below K of |⟨y, δq⟩| ≤ ⟨y, m⟩.
+- (b) S̃_K = max_a [m(K,a) + Σ S̃_ch] ≥ max_a [|δq(K,a)| + Σ S̃_ch], which is ≥ the right-hand side because g ≥ 0.
+- (c) Fix a plan y and telescope π′_p(z) − π_p(z) over p's information sets on the path to z, with the anchor as prefix and the candidate as suffix.
+  - The term at I is π_p(par I)·|Δσ_I(a)|·π′_p(rest).
+  - Summing c·π^y·π′(rest) over the terminals below (I,a) gives at most c(I). ∎
+
+The sum form is **not** dominated by W1, because it sums over all exploiter continuations instead of maximizing over plans.
+
+**LD4 [X]** (`ld4_movement_audit.py`, 19 candidates; all assertions pass):
+- The root sum form exceeds W1 in **19/19** candidates, by 2.8–6.8×.
+- S̃ ≤ W1 always. On dense noise it is 2–7× tighter; for example, seat 1 at ε = 1e-3 gives S̃ = 2.53 milli against W1 = 18.4.
+- S̃ = W1 on the single-public-state rare deviation, where W1 is already tight.
+- The v1 depth-k "movement" columns used the sum form. They are still sound upper bounds, but looser than v1 stated.
+
+### 1.2 Consistency proof (corrected) [T]
+
+The correct identities are
+
+  S_K = Σ_a [m(K,a) + Σ_ch S_ch],  S̃_K = max_a [m(K,a) + Σ_ch S̃_ch],
+
+with m ≥ |δq| (inequality, not equality). Both are recursion-consistent by the chain in 1.1(b). Consistency of S̃ is asserted at every information set for all 19 candidates.
+
+### 1.3 Evaluator-free is not cheap; a local bound [T] + [X]
+
+**Cost of S and S̃.** Computing m needs every terminal below K and the candidate's realization there. That is the same traversal that computes δq exactly. Given an anchor DP (a one-off per anchor), the **exact** recursion costs the same. So on tabular games S and S̃ are evaluator-free but not cheaper than being exact; they pay off only where exact descendants are unavailable.
+
+**Proposition 1.3 (local, incremental bound) [T].**
+
+  |δV_K| ≤ S̃_K ≤ L_K := U [ Σ_{h∈K} c(h)·|π′_p(h) − π_p(h)| + Σ_{I below K} π_p(par I)·c_K(I)·2TV_I ],
+
+where c_K(I) is the chance mass of the histories of I that lie below K.
+
+*Proof.* Let h be the entry history into K. Split
+
+  π′(z) − π(z) = (π′(h) − π(h))·π′(rest) + π(h)·(π′(rest) − π(rest)).
+
+The first term sums to the range movement into K. Telescope the second as in 1.1(c). ∎
+
+**Incremental maintenance.**
+- **Precomputed per anchor:** the weights π_p(par I)·c_K(I).
+- **Range term:** the range movement at K's histories.
+- **Row term:** only the changed rows enter. Each changed row updates the ancestors K of its histories, at cost O(changed rows × exploiter depth).
+
+**LD4 [X].**
+- The rare-state candidate changes 4 rows: 16 ancestor updates, against 4,080 terminals.
+- Dense noise changes 256 rows: 1,792–2,304 updates.
+- At the root, L = W1 exactly: L is W1, localized.
+
+L is not proved recursion-consistent. Use it through intersection, min(β_K, L_K, S̃_K where available), which preserves both soundness and monotonicity.
+
+### 1.4 When a frontier information set is a per-type CBV at a public belief state [T]
+
+The identification δV_K = CBV′_d(β′) − CBV_d(β) requires all of the following.
+
+- **P1.** Perfect recall; two-player zero-sum.
+- **P2 (public alignment).** There is a public partition such that every exploiter information set K lies in a single public state s, and K is exactly the set of histories in s with exploiter private observation sequence d, its *type*.
+  - This holds in factored-observation games with public actions: LD4, Kuhn, Leduc.
+  - It fails when hidden actions make an information set straddle public states. The frontier object must then be the information set itself. Theorem A still applies, but a single-PBS value head does not.
+- **P3 (counterfactual units).** The CBV:
+  - includes chance, joint over the hidden types (possibly correlated, e.g. cards drawn without replacement);
+  - includes p's reach;
+  - excludes the exploiter's reach.
+  A head that predicts normalized per-type values must be scaled by the type's counterfactual mass Σ_t c(t,d)·π_p(t).
+- **P4 (continuation).** CBV_d is a best response to **p's actual continuation below s**, i.e. the deployed network policy or a re-solve. It is not the equilibrium continuation unless that is what is deployed.
+- **P5 (coupling).** CBV_d is a function of the whole range vector ρ_p. It is convex and positively homogeneous, a max of linear functions over exploiter plans, and it is **not** separable per p-type (B.3, CE-5).
+
+### 1.5 Units, half-NashConv and simultaneous two-seat proposals [T] + [X]
+
+**Proposition 1.5.** In two-player zero-sum games, NashConv(x₀, x₁) = BR₁(x₀) + BR₀(x₁). Each term depends on one seat only. Hence, for **simultaneous** proposals,
+
+  ΔNashConv = Δe₀ + Δe₁ exactly,  Δ(half-NashConv) = ½(Δe₀ + Δe₁),
+
+with no interaction term. The signed recursion runs per seat with that seat's anchor gaps, and keeps its meaning: how much more the opponent can exploit seat p. This is asserted on LD4 for joint noise at ε = 1e-3 and 1e-2.
+
+**Qualifications.**
+- **Profile-dependent rows.** If deployed rows depend on the other seat's candidate, apply the proposition to the realized deployed rows.
+- **Matching the gate metric.** The certified quantity must match the gate metric.
+  - A single-seat change contributes Δe_p/2 to half-NashConv.
+  - The v1 and #150 tables are one-seat values. Comparing them with #149's half-NashConv thresholds requires halving, as #149 already does for W1.
+- **An unverified #150 statement.** #150 said that five rare states each leaking 0.30–0.46 milli add up to the observed 1–2 milli failure. That mixes README context scores, whose metric I have not verified, with one-seat units. **It is unverified.**
+
+---
+
+## 2. Neural frontier error semantics
+
+### 2.1 What is sound [T]
+
+Let lo_K ≤ δV_K ≤ hi_K for each frontier node, and g_lo ≤ g ≤ g_hi on the trunk. The recursion is nondecreasing in β and nonincreasing in g. Therefore
+
+  R(lo, g_hi) ≤ Δe_p ≤ R(hi, g_lo).
+
+Sound intervals may be **intersected**. An empty intersection proves that some source was unsound: that is a diagnostic, never a certificate.
+
+| source | interval for δV_K | sound when |
 |---|---|---|
-| A1 | **Signed difference recursion.** D_J = max_a [Δ(J,a) − g(J,a)], with Δ(s) = δq(s) + Σ_{K∈ch(s)} D_K. It equals BR(x′) − BR(x) **exactly**. | [T] |
-| A2 | **Properties of A1.** It is signed: it recognizes improvements. It charges coexistent gains jointly before the hinge, and takes the maximum over mutually exclusive exploiter actions: the #149 shared margin. Its maxima are taken per exploiter information set: imperfect information. Proposition H (#150) is its single-path, nonnegative case. | [T] |
-| A3 | **Ordering.** exact Δe ≤ margin-blind (g = 0) = max_y ⟨y, δq⟩ ≤ W1. Replacing any δq or D_K by a bound keeps the result a bound. | [T] |
-| A4 | **LD4, 19 candidate updates** of the C–E teacher (6 for seat 0, 13 for seat 1). | [X] |
-|    | — The recursion matches the exact value to 1e-12. | |
-|    | — Rare-state deviations up to α = 0.02 are certified **exactly 0**, where W1 charges 8–32 milli. | |
-|    | — Improvements of a degraded anchor are certified **negative** (−7.7 to −65 milli), where both W1 and the margin-blind bound are **positive**. | |
-| B1 | **Soundness.** Any frontier (an antichain of exploiter information sets, arbitrarily unbalanced) with upper bounds β_K ≥ D_K gives an upper certificate. | [T] |
-| B2 | **Monotone tightening.** Expansion never loosens if the evaluator is recursion-consistent. It never loosens with intersection, without conditions. Inconsistent intervals can loosen. | [T] + [C] CE-2 |
-| B3 | **Coupling.** Frontiers at exploiter information sets (equivalently, per-type CBVs at a public belief state) are coupled. Per-history frontier bounds are sound but overstate by the exploiter's value of information. Splitting an information set loses coupling unless the residual is indexed by plan. | [T] + [C] CE-1, CE-5; [X] |
-|    | — LD4: the decoupled overstatement is 0.52–0.82 native at depth 1–2, and 0.017–0.056 at depth 3–4. Both are far above the 1 milli gate. | |
-| B4 | **Evaluator-free movement bound.** \|D_K\| ≤ S_K = Σ_{z below K} c\|δπ_p\|\|u\|. It is recursion-consistent, so the certificate tightens monotonically to exact. | [T], [X] |
-| C1 | **Allocation.** The root bound R is convex and monotone in the frontier bounds. Resolving a set S of frontier nodes can lower R by at most Σ_{K∈S} infl_K·(β_K − D_K). Nodes with zero influence cannot help, individually or jointly: they can be reduced. | [T] |
-| C2 | **LD4: influence × width** reaches tolerance 1e-4 in 8–416 expansions. That is up to 7.3× fewer than the best of width-only, breadth-first or random allocation, and never more, in all 19 candidates. | [X] |
-| C3 | **Re-solving.** The difference recursion gives the exact joint feasible set of CBV increases at re-solve roots: a generalization of safe and reach subgame solving. | [T], with a literature caveat |
-| D1 | **P1 census.** Teacher-side binding-rare structure does **not** separate LD4 from certified-easy games. KP3, KP13 and LP3 have comparable rare-binding fractions and leaks. Public-state-rare binding pairs: KP3/KP13 none; LP3 26; LP13 550; LD4 134. | [X]; **#150 H1 is not supported** |
-| D2 | **Max-margin selection.** Margins are concave on the equilibrium set, so the max-min margin is an LP with a unique value t*. | [T] |
-|    | — LD4 seat 1: t* = 0.02679, against 0.00815 for the teacher. | [X] |
-|    | — The max-**sum** form (LSS L1) leaves 113/243 margins at **zero**. | [X] |
-|    | — A proximal L1 ball of radius 1 around the teacher raises the minimum margin by 75%, at mean row TV 0.012. | [X] |
+| Independent endpoint intervals | CBV ∈ [a, b] and CBV′ ∈ [a′, b′] give δV ∈ [a′ − b, b′ − a] | Each endpoint interval is certified. There is no cancellation: the widths add. |
+| Correlated endpoint errors | [f̂′ − f̂ − η, f̂′ − f̂ + η] | \|e′ − e\| ≤ η is certified for the **residual** e = f̂ − f. |
+| Certified residual Lipschitz bound | η = L_e·‖Δinput‖ | L_e bounds the Lipschitz constant of the residual, not of f̂. Lip(f̂) + Lip(f), with Lip(f̂) certified (for example by weight-norm or interval propagation), suffices. The input must encode the continuation: if the continuation changes while ρ is unchanged, a ρ-only bound covers nothing. |
+| Exact structural movement | \|δV_K\| ≤ S̃_K ≤ L_K | Always (§1). |
+| Empirically calibrated uncertainty (held-out, conformal) | — | **Not a certificate.** Coverage is marginal and probabilistic; a union over many frontier nodes needs an explicit risk budget; and a candidate-induced shift at rare-state inputs is exactly the failure mode. It may set search **priority**, or support an explicitly probabilistic admission rule. |
 
----
+**CE-6 [C].** A constant evaluator is deterministic and has Lipschitz constant 0. It predicts δV = 0 while the true δV is 1. A certified residual bound L_e = 1 gives the sound interval [−1, 1].
 
-## A. Directional bounds
+**Proposition 2.1 (sufficient condition) [S].** The directional certificate is sound if:
+- trunk δq is exact;
+- trunk gaps are exact or lower-bounded;
+- every frontier hi_K is the minimum over sound sources from the table, always including S̃_K or L_K.
 
-### A.0 Setting
+### 2.2 What a neural head would have to output [T]
 
-- Seat p is certified, and o = 1 − p is the exploiter.
-- The anchor x and the candidate x′ are p's sequence-form strategies.
-- q = q(x) is the exploiter's sequence-value vector, chance-weighted (`efg.values`), and δq = q(x′) − q(x).
-- δq is linear in x′ − x. It is computed exactly in one pass over the terminals, from the candidate's rows, without any best response.
-
-The anchor best-response DP gives:
-- accumulated values Q(s);
-- information-set values V_J = max_a Q(J,a);
-- **gaps** g(J,a) = V_J − Q(J,a) ≥ 0.
-
-The gaps are the anchor's local deterrence margins. By #150 Proposition H, the steering margin M_τ is their sum along a path.
-
-### A.1 Theorem (signed difference recursion) [T]
-
-Define, bottom-up over the exploiter's information sets,
-
-  Δ(s) = δq(s) + Σ_{K ∈ ch(s)} D_K,  D_J = max_a [Δ(J,a) − g(J,a)].
-
-Then Q′(s) = Q(s) + Δ(s) for every sequence s, V′_J = V_J + D_J, and Δ(∅) = BR_o(x′) − BR_o(x).
-
-*Proof.* Induct from the leaves.
-- Q′(s) = q′(s) + Σ_K V′_K = Q(s) + δq(s) + Σ_K (V′_K − V_K).
-- V′_J = max_a (Q(J,a) + Δ(J,a)) = V_J + max_a (Δ(J,a) − (V_J − Q(J,a))). ∎
-
-**Properties.**
-- **(i) Exact.** With exact δq, A.1 *is* the exact best-response difference, and nothing is relaxed.
-- **(ii) Signed.** At an active action a* (g = 0), D_J ≥ Δ(J,a*). That can be negative, so an improvement is recognized. Example: CE-4 gives −1/10, where the margin-blind bound gives +1/20 and the unsigned bound +3/20.
-- **(iii) Shared margins.** Everything that coexists under one exploiter sequence is summed in Δ before the hinge at its information set: chance outcomes, certified-seat actions and sibling exploiter information sets. Mutually exclusive exploiter actions meet only through the max. Example: CE-3 reproduces #149 exactly. The standalone changes give 0 and the joint change gives 1/10, while per-subtree tests against the whole margin wrongly accept both; exclusive continuations give 0.
-- **(iv) Imperfect information.** The maximum is per exploiter information set. The exploiter cannot condition on p's hidden histories, and the recursion never lets it.
-- **(v) Special case.** Proposition H of #150 is the case of a change below a single path with Δ ≥ 0: D = [Δ − Σ g]₊.
-
-### A.2 Corollary (monotone bounds and an ordering) [T]
-
-The recursion is nondecreasing in every δq(s) and every D_K. Hence:
-- if δq̄ ≥ δq, or D̄_K ≥ D_K, the result is an upper bound;
-- with lower bounds, it is a lower bound.
-
-The chain of bounds is
-
-  Δe ≤ D^blind := (A.1 with g ≡ 0) = max_y ⟨y, δq⟩ ≤ 2U Σ_I w_exp(I)·TV_I (W1).
-
-The first inequality holds because the recursion is monotone in g, which enters with a negative sign. The equality: with g = 0 the recursion is the best-response DP of δq alone. The last inequality is Lemma W1 (#150).
-
-**LD4 [X]** (`ld4_certificates.py`; 19 candidates, both seats; equal to the exact value on all of them, asserted to 1e-12):
-
-| family | exact Δe | directional A.1 | margin-blind | W1 |
-|---|---|---|---|---|
-| obs-1 coordinated deviation, α = 0.005 / 0.01 / 0.02 | 0 / 0 / 0 | 0 / 0 / 0 | 6.9 / 13.8 / 27.6 milli | 8.1 / 16.1 / 32.3 milli |
-| α = 0.05 / 0.1 / 1 | 1.22 milli / 29.4 milli / 0.937 | equal | 68.9 milli / 0.138 / 1.378 | 80.6 milli / 0.161 / 1.613 |
-| dense row noise ε = 1e-3 (seat 1) | 0.626 milli | equal | 1.53 milli | 18.4 milli |
-| improvement of an ε = 0.05 degraded anchor (seat 1), recovery 25 / 50 / 100% | −7.7 / −15.5 / −31.1 milli | equal | +2.5 / +5.0 / +10.1 milli | +229 / +457 / +914 milli |
-
-The improvement rows are the point of "directional". Every unsigned or margin-blind rule rejects an improving update, or charges it the full movement. The signed recursion certifies it as an improvement, using only the anchor's gaps and the candidate's δq.
-
-### A.3 Admission rules [S]
-
-There are two sound admission rules.
-- **Absolute.** Accept if e_anchor^upper + Δ̄ ≤ τ.
-- **Monotone non-deterioration.** Accept if Δ̄ ≤ 0. This needs no absolute anchor score.
-
-Along a chain of accepted updates, the changes telescope:
-- **Re-anchoring after each acceptance** requires one exact anchor DP per acceptance, to get the new gaps.
-- **Against a fixed verified anchor**, as in #149's cumulative tests, the candidate is always compared with that anchor.
-
-The two-seat half-NashConv change is ½(Δe₀ + Δe₁).
-
----
-
-## B. Recursive certificates
-
-### B.0 Frontiers and frontier objects
-
-- **Frontier.** A *frontier* F is an antichain of exploiter information sets.
-- **Trunk.** The *trunk* is everything above F. Trunk sequences carry exact δq: chance and certified-seat decisions are linear, and trunk terminals are evaluated.
-- **Frontier object.** Each K ∈ F carries a bound β_K on D_K, or on V′_K in the absolute form.
-
-In public-belief-state terms, K = (public state s, exploiter type d). D_K is the change of the exploiter's counterfactual best-response value (CBV) for type d at the PBS (s, ρ_p), which is the per-type frontier value of #144. A value head that outputs per-type CBVs with error intervals therefore produces exactly the frontier objects the recursion needs.
-
-### B.1 Theorem (soundness under selective, unbalanced expansion) [T]
-
-For every antichain F, however unbalanced, and every β_K ≥ D_K, the trunk recursion with D_K replaced by β_K gives R(F, β) ≥ Δe.
-
-With exact β it gives R(F, β) = Δe.
-
-*Proof.* By A.1 applied to the trunk, the trunk recursion with exact D_K at F equals Δ(∅). The rest is monotonicity (A.2). ∎
-
-**Fixture check [X].** On LD4 this is asserted for public-depth frontiers k = 1–4 and along all 76 selective-expansion traces (19 candidates × 4 rules). Expansions are one exploiter information set at a time.
-
-### B.2 Expansion and monotone tightening [T] + [C]
-
-*Expanding* K ∈ F replaces β_K by the recursion at K: K's own exact δq, plus the children's bounds β_{ch}.
-
-- **Consistency gives monotonicity.** If the evaluator is recursion-consistent, β_K ≥ max_a [δq(K,a) + Σ β_ch(K,a) − g(K,a)], then the expansion does not increase R. This follows from monotonicity.
-- **Without consistency it can loosen.** CE-2: the parent bound is 0, and two coexistent children each have the valid bound ½. After expansion the bound is 1.
-- **Intersection always works.** Keep β_K ← min(β_K, recursion). Both are valid upper bounds, so the minimum is sound, and the bound never loosens.
-- **Evaluator-free bound (B4) [T].** S_K = Σ_{z below K} c(z)·|π′_p(z) − π_p(z)|·|u(z)| bounds |D_K|, because D_K is at most the largest change over exploiter plans. It is consistent, because S_K equals the sum over K's actions of (|δq| + children S) and g ≥ 0. Certificates built on S therefore tighten monotonically to exact under any expansion order (asserted on all LD4 traces). S needs only the candidate's rows below K: no best response and no value network.
-
-### B.3 Coupled private information [T] + [C] + [X]
-
-For an exploiter information set K with hidden certified-seat histories h ∈ K,
-
-  V′_K = max_plan Σ_{h∈K} c(h) π_p(h) v_h(plan) ≤ Σ_{h∈K} c(h) π_p(h) max_plan v_h(plan) =: V′^dec_K.
-
-The decoupled form, which maximizes each hidden history independently, is sound but overstates by the exploiter's **value of information** about p's private type below K. Example: CE-5 gives 1/3 at a single fold/call decision.
-
-**LD4 [X]: absolute candidate best-response bounds, decoupled minus coupled frontier, both exact.**
-
-| frontier | seat-0 candidates | seat-1 candidates |
+| representation | what it gives | enough to certify? |
 |---|---|---|
-| depth 1 | 0.78–0.82 native | 0.52–0.65 |
-| depth 2 | 0.012–0.019 | 0.52–0.65 |
-| depth 3 | 0.012–0.019 | 0.017–0.056 |
-| depth 4 | ≤ 2.6e-5 | 0.017–0.056 |
+| Counterfactual values (CFV) of p's types under a profile (#144 q_σ) | p's regret signals (S1) | **No.** These are values for p, not exploiter best-response values. |
+| Equilibrium CFVs of the exploiter's types | Equal the CBV only on exploiter types in the support of an equilibrium continuation, and only when p deploys the equilibrium continuation | **No, off support.** There CBV ≥ CFV, and the levels depend on the selection (#144 LSS, z_J). |
+| **CBVs of exploiter types against p's deployed continuation**, with certified intervals or residual bounds | Frontier objects β, absolute or directional | **Yes**, under P1–P5 and §2.1. |
+| Regret-only, gauge-reduced (H-G, P_T q) | Within-information-set differences | **Not for frontier objects**: the levels are lost (#146 §6). The exploiter's within-set *BR-continuation* differences are exactly the trunk gaps g, so a BR-regret head could supply g_lo. Equilibrium regrets differ off support and are not gaps. |
 
-The seat-1 ranges exclude the pure α = 1 deviation, whose gap is 0 at every depth.
+An ordinary value-head prediction is **not** a certified CBV interval, and nothing here assumes one.
 
-(For seat 1, the exploiter's information sets occur only at even depths, so k = 1, 2 and k = 3, 4 coincide.) Decoupled frontiers are useless at a 1 milli gate unless the frontier is nearly at the leaves.
+---
 
-**Splitting an information set (CE-1).**
-- Suppose one hidden history of K is expanded exactly while its sibling keeps a per-history residual bound.
-- The root bound **loosens** from 0 to 1, although nothing became less exact.
-- Coupling is kept only if the residual is **plan-indexed**: a vector over K's continuation plans, i.e. a sequence-form object. Then the bound stays 0.
+## 3. Influence, reductions and re-search
 
-Hence:
+### 3.1 Active plans, ties and the benefit bound [T]
 
-- **Proposition [T].** Public-state-aligned expansion (whole exploiter information sets, equivalently whole PBSs per exploiter type) with coupled frontier objects is sound, and monotone under B.2. History-granular expansion is sound only with decoupled or plan-indexed residuals. With decoupled residuals it can loosen.
+By A′, R(β) = max_{P∈𝒫_T} [c_P + ⟨1_P, β⟩]. Let A(β) be the set of active (maximizing) plans. Then ∂R(β) = conv{1_P : P ∈ A(β)}; v1's influence was 1_P for a single active P.
 
-### B.4 Propagation through chance, decisions, information sets and public belief states [T]
+**Proposition 3.1.** For β′ ≤ β,
 
-| construct | rule in the recursion | remarks |
+  R(β) − R(β′) ≤ min_{P∈A(β)} Σ_{K∈P} (β_K − β′_K).
+
+*Proof.* For each active P, R(β′) ≥ c_P + ⟨1_P, β′⟩ = R(β) − ⟨1_P, β − β′⟩. ∎
+
+**Ties.** A reduction of R must hit every active plan. The tie-aware single-node influence is min_{P∈A} 1[K ∈ P], which is 0 when the tied plans avoid K (GCE-2).
+
+### 3.2 Deferral versus permanent pruning [T]
+
+**Zero influence is deferral, not pruning.** If K lies in no active plan, resolving K cannot lower R *at the current bounds*. It may matter later.
+
+**Reactivation.** Define K's **certificate slack**
+
+  σ_K = R(β) − max_{P∋K} [c_P + ⟨1_P, β⟩] ≥ 0.
+
+K becomes active exactly when tightening elsewhere lowers R by σ_K. In GCE-3, K's possible reduction is 0 before a sibling's bound drops and −1/4 after. σ_K is computed by the recursion with K's chain forced, the same structure as a steering margin (#150 Proposition H). Certificate slack is a margin in the certificate's own recursion.
+
+**Permanent pruning for a decision.** "R ≤ τ" requires c_P + ⟨1_P, β⟩ ≤ τ for every plan P. Bounds only shrink under intersection. So once
+
+  max_{P∋K} [c_P + ⟨1_P, β^hi⟩] ≤ τ,
+
+K is **permanently irrelevant** to this decision, until the anchor (the gaps and δq) or τ changes.
+
+**Re-search triggers.**
+- **Active-plan change.** A bound update changes the active plan; influences change only on the affected chains.
+- **Empty intersection.** An evaluator proved unsound: restart from sound sources.
+- **Re-anchoring.** New gaps: recompute everything.
+
+### 3.3 Cost and admissible improvement bounds [S]
+
+**Expansion priority.** Expand by ι_K·w_K/cost_K, where w_K = hi_K − lo_K.
+
+**What any expansion set S can achieve.**
+
+  R_hi − R_hi′ ≤ min_{P∈A} Σ_{K∈S∩P} w_K ≤ R_hi − R_lo.
+
+**Fail-fast.** If R_lo > τ, the candidate is certifiably bad.
+
+**Optimality is not claimed.** In GCE-1, greedy needs 3 expansions where 2 suffice. Its first-order benefit is optimistic about a wide node whose true value lies near its upper bound.
+
+### 3.4 Windows and local cutoffs, respecting information-set coupling [T]
+
+Certification is a null-window test. Prove δV_J ≤ b_J as follows.
+
+- **At an exploiter information set J.** *Every* action must satisfy δQ(J,a) ≤ b_J + g(J,a). This is an AND over actions, and each window is **widened by its gap**.
+- **At a sequence s.** Coexisting children share the window. Child K gets b_J + g(J,a) − δq(s) − Σ_{K′≠K} hi_{K′}.
+
+**Cutoffs.**
+- *Success:* Σ hi ≤ window.
+- *Refutation:* Σ lo > window, computed with the siblings' lower bounds.
+
+These are Star1-style cutoffs at sum nodes (Ballard 1983). Windows are assigned per **exploiter information set**: every hidden history of J shares J's window. Splitting J loses soundness or tightness (CE-1).
+
+### 3.5 Search skeleton and its perfect-information limit [T] + qualifications
+
+```
+certify(anchor gaps g, trunk δq, frontier F with [lo, hi], threshold τ):
+  loop:
+    R_hi, R_lo, active plans  ← recursion (A′) on F
+    if R_hi ≤ τ: return ACCEPT          ;  if R_lo > τ: return REJECT
+    prune K ∈ F with max_{P∋K} upper ≤ τ          (permanent for this τ and anchor)
+    choose K ∈ F with ι_K > 0 maximizing ι_K w_K / cost_K   (heuristic)
+    expand K: exact δq on K's segment; children → F with [lo, hi] = ∩ sound sources
+    update windows along K's chain (Star1-style); recompute influences on changed chains
+```
+
+**Perfect-information limit.**
+- With no hidden information for p, exploiter information sets are single histories.
+- **p fixed** (certification): sum nodes are expectations over chance and p's candidate, so the skeleton is best-first **expectimax with bounded leaves**, in the spirit of Star1 and B*.
+- **p also searching** (minimizing per history): p's nodes become OR nodes for "≤ τ", and the skeleton reduces to **null-window alpha–beta / bounded minimax**.
+
+**Qualification for imperfect information.** p chooses per p information set, coupled across histories and exploiter information sets, so there is no per-node OR for p. p's optimization must be a re-solve (LP or CFR) at roots, certified by §4. The skeleton covers the exploiter side exactly, and p's side only as a fixed policy.
+
+### 3.6 Information-sensitive extensions versus surprise and suspense [T] + [H]
+
+**Certificate uncertainty** at K is ι_K·w_K. It depends on the evaluator's epistemic width and on the active-plan structure (margins, the exploiter's information). Bayesian surprise and ex-ante suspense (Ely, Frankel and Kamenica 2015) are properties of the belief process under a profile. **They are not equivalent**, in either direction:
+
+- **Suspense without strategic uncertainty.** A pending chance reveal with large belief variance contributes nothing to certification when it sits below gap-dominated plans (ι = 0) or is evaluated exactly (w = 0).
+- **Strategic uncertainty without suspense.** With frozen beliefs (a deterministic public continuation), an uncertified evaluator interval at an active exploiter information set still has ι·w > 0.
+
+**H-C3 [H].** Evaluator residuals grow where per-type CBVs vary steeply with ρ, which is where suspense is high. Suspense may then serve as a *prior* for w, never as a substitute for ι.
+*Falsifier:* suspense does not predict residual size on P5 injections or on archived evaluators.
+
+**Greedy counterexamples [C].**
+- **GCE-1.** Greedy is suboptimal: 3 expansions where 2 suffice.
+- **GCE-2.** Tie-aware single-node influence is 0 for both tied nodes, yet the pair certifies. Selection needs set-wise or arbitrary-subgradient influence.
+- **GCE-3.** A node becomes reactivated, so zero influence cannot be pruning.
+
+On LD4 (v1 data, unchanged) [X], influence × width was never worse than the alternatives, and up to 7.3× better, across 19 candidates.
+
+---
+
+## 4. Safe re-solving
+
+### 4.1 The exact joint condition [T]
+
+Let p replace its continuation below public-subgame roots whose exploiter frontier information sets are K ∈ ℛ, with the trunk unchanged (δq = 0 on trunk sequences).
+
+**Theorem 4.1.**
+
+  Δe_p = max_{P∈𝒫_T} [Σ_{K∈ℛ∩P} δV_K − G_P].
+
+The re-solve is no worse than the anchor iff, for every trunk exploiter plan P,
+
+  Σ_{K∈ℛ∩P} δV_K ≤ G_P,
+
+and it stays within a budget ε iff every left side is at most G_P + ε.
+
+**Shared versus mutually exclusive.**
+- Roots that one plan reaches **together** (through chance or p's branching) add on the left.
+- Roots on **alternative** exploiter actions belong to different plans.
+- For a single path, G_P is the steering margin M of #150 Proposition H.
+- CE-3 is #149's shared margin.
+
+### 4.2 Relation to existing methods
+
+These are stated as sufficient conditions, and no novelty is claimed.
+
+| method | condition it enforces | relation to 4.1 |
 |---|---|---|
-| Chance (private or public) | Sum inside δq and Δ, weighted by the chance mass | Public chance splits a PBS into several frontier objects, whose bounds add. Never maximize over chance. |
-| Certified-seat decisions (fixed candidate) | Linear, inside δq | Signed changes enter here. Local performance-difference form: δq is a sum over I of π′_p(par I)⟨σ′_I − σ_I, w_I⟩. |
-| Exploiter decisions | Hinge maximum per information set, with anchor gaps | Never per history (B.3). |
-| PBS frontier | Per-exploiter-type CBV change β_{s,d}, coupled over p's types by construction | An upper envelope of per-type CBVs as a function of ρ_p suffices. Convexity and positive homogeneity give D ≤ Σ_t (Δρ_t)⁺ max_k w_{kt} − (Δρ_t)⁻ min_k w_{kt}, where the w_k are the plan-indexed value vectors. |
-| Range-only changes (the policy below K unchanged) | Evaluator error common to anchor and candidate cancels, except through ρ | [S]: if the evaluator is deterministic in its inputs, its difference error is bounded by its Lipschitz constant in ρ times ‖Δρ‖₁. |
+| Safe re-solving (Burch, Johanson and Bowling 2014; DeepStack, Moravčík et al. 2017) | δV_K ≤ 0 for every root type (CBV gadget) | Sufficient, since G_P ≥ 0. Composes without coordination (§4.3). |
+| Max-margin subgame refinement (Moravčík et al., AAAI 2016) | maximize min_K (−δV_K) | Sufficient when the optimum is ≥ 0, which is always feasible (the blueprint itself). |
+| Reach subgame solving, gifts (Brown and Sandholm, NeurIPS 2017) | δV_K ≤ allotted gift, from the exploiter's earlier regrets | 4.1 is the exact joint feasible set for a fixed blueprint with exact gaps. **The paper's precise gift-sharing rule has not been checked against 4.1**, so no claim beyond "4.1 characterizes joint safety" is made until it is. |
+| Nested / continual re-solving | repeated application at deeper roots | §4.3 |
+
+### 4.3 Repetition, re-anchoring and composition [T] + [C]
+
+**Theorem 4.3 (telescoping).** Let x⁽ᵏ⁾ re-solve below roots ℛ_k, with its certificate computed using the gaps of x⁽ᵏ⁻¹⁾ (**re-anchoring**). If R⁽ᵏ⁾ ≤ b_k for every step, then
+
+  e(x⁽ⁿ⁾) ≤ e(x⁽⁰⁾) + Σ b_k.
+
+**CE-7 [C]: reusing the blueprint's gaps double-spends margins.** Take two successive re-solves. Each consumes the blueprint's full margin M, and each is certified "≤ 0 against the blueprint's gaps". The total increase is still M > 0. After the first step, the gap along that path is 0, and the second step must be certified against that.
+
+**Online deployment.**
+- Re-solving defines the strategy at every public state that *could* be reached, and the exploiter chooses where to go. Safety therefore needs 4.1 jointly over all roots at a given depth.
+- Per-root ordinary safety (b = 0) composes without coordination.
+- Gifts need an allocation **fixed by the anchor alone** that satisfies every plan inequality. Dividing each gap g(J,a) among the coexisting roots below it is one sufficient rule [S].
+
+**Approximate frontier CBVs.** Use hi_K from §2 together with g_lo; the certificate stays sound.
+
+### 4.4 Relation to the S1-RS ledger [S]
+
+The ledger W·NC ≤ R₀ + R₁ + ΣwΓ + D_cum + W·E bounds the NashConv of S1's deployed profile *a priori*. Its D_cum is the completion defect, which is unrelated to δV. The directional certificate is an *a-posteriori* change bound, and the two compose additively:
+
+  NC(after the certified changes) ≤ ledger bound(anchor) + Σ_k (certified Δe of the seat changed at step k).
+
+Evaluator error enters through the δV intervals of §2, not through E. No deeper integration is claimed.
 
 ---
 
-## C. Connection to Negamix search
+## 5. P2: network-side strategic sensitivity
 
-### C.1 Safe neural proposal admission during training [S]
+P1's negative result for #150 H1 is preserved (v1 §D.1, `results/p1_margins.json`).
 
-1. Compute the trunk δq exactly from the candidate's rows.
-2. Take the anchor gaps from the incumbent's DP.
-3. Take the frontier β from either the evaluator-free S_K (always available) or a value head's per-type CBV change, with error intervals intersected with S_K.
+**H-P2 [H].** Learning difficulty depends on the *interaction* between the network's actual error structure (localization, coordination, context) and the game's strategic sensitivity (margins, shared budgets), not on either alone.
 
-Accept per A.3. The certificate is sound for any frontier; only its tightness depends on the evaluator.
+**Analyzer: `p2_sensitivity.py`.** It is implemented for LD4. It consumes exports, so no torch is needed. For each checkpoint, context and seat it reports:
+- the exact signed one-seat change and the half-NashConv change;
+- W1, the own-reach-weighted TV, and the realization-weighted TV (the occupancy-merit proxy);
+- the teacher-only rare-row count;
+- the standalone change of each public state, plus a **coordination** term: the joint change minus the sum of the standalones;
+- trunk-gap **consumption**: switches (δQ > g), and **shared-margin violations**, where every coexisting child is within the gap but their sum is not. Only gaps above 1e-5 count; smaller gaps are teacher noise on the support.
 
-**Practical point for #149.** The rare-branch admission failure there is A.1 with the shared margin. Its oracle *is* A.1 on that fixture. The evaluator-free S_K version gives a non-oracle admission rule that is never weaker than W1, by A.3. It is exact once the relevant information sets are expanded.
+**Successful controls [X]** (`results/p2_teacher_snapshots.json`). The archived PDCFR+ snapshots, each scored against the final teacher:
 
-### C.2 Safe depth-limited re-solving during deployment [T] + caveat
+| snapshot | half-NC change | seat 0: exact / W1 | seat 1: exact / W1 | seat-1 max gap consumption | shared violations |
+|---|---|---|---|---|---|
+| 1e-3 | 9.19e-4 | 1.29e-3 / 1.03e-2 | 5.49e-4 / 2.01e-2 | 4.36 (2 switches) | 0 |
+| 1e-4 | 9.57e-5 | 1.05e-4 / 7.0e-4 | 8.66e-5 / 1.96e-3 | 0.34 | 0 |
+| 1e-5 | 8.87e-6 | 1.41e-5 / 1.13e-4 | 3.61e-6 / 1.93e-4 | 0.04 | 0 |
+| 1e-6 (identical to final) | 0 | 0 | 0 | 0 | 0 |
 
-Let the certified seat re-solve below a set of roots. The re-solved continuation is safe, i.e. no worse than the blueprint, iff the root recursion with D_K := (re-solved CBV − blueprint CBV) is ≤ 0.
+**What the controls show.**
+- On real archived policies, W1 overstates the exact change by 7–53×.
+- Realization-weighted TV happened to exceed the exact change on these snapshots. It carries no guarantee: #150 §3.4 gives a witness where a realization-weighted loss of 1.2e-5 accompanies an exploitability increase of 0.94.
+- Seat 1's deterioration is localized at the high-reach public state [2], with coordination ≈ 0.
 
-Consequences:
-- **Ordinary safe re-solving** is the sufficient special case D_K ≤ 0 for every root type (Burch–Johanson–Bowling 2014; Moravčík et al. 2017).
-- **Reach / max-margin gifts** (Brown and Sandholm, NeurIPS 2017) allow D_K ≤ allocated gift. A.1 states the **exact joint** condition:
-  - coexistent root subgames share the gap at their common ancestor;
-  - mutually exclusive ones each get the whole gap.
-  Gift splitting, as practised there, is one sufficient allocation.
+### 5.1 Export request to Codex
 
-*Caveat.* I have not checked every variant in the subgame-solving literature. The claim here is only that A.1 gives an exact characterization for a fixed blueprint and exact gaps.
+This is read-only checkpoint evaluation; no training.
 
-### C.3 Selective search driven by strategic uncertainty [T] + [X]
+**Format.** One npz per checkpoint, containing:
+- `groups`: the generic row order, rows × 2;
+- one `(rows × A)` array of deployed behavioural rows per context (`teacher`, `own`, `learned`);
+- `label`.
 
-R(F, β) is a composition of sums and maxima of affine functions, so it is **convex and monotone** in β. For any subgradient ι ∈ ∂R (the influences: 1 along the active argmax chain from the root, 0 elsewhere), and any reduction of the bounds on a set S of frontier nodes,
+LP3, LP13, LD6 and Mia need a generic export keyed by `(seat, public tuple, private)`, matching `efg.py`. I will extend the analyzer once those exist.
 
-  R(β) − R(β′) ≤ Σ_{K∈S} ι_K (β_K − β′_K) ≤ Σ_{K∈S} ι_K·width_K.
+**Checkpoints.**
+- **LD4:**
+  - the B parents;
+  - the C-repro rejected candidates (regenerated deterministically);
+  - C-lp1 certified, both seeds;
+  - D-lp1 seed 42 rejected;
+  - D-lp4 and E-lp4 certified.
+- **LP3, LP13, LD6:** certified C–E endpoints, as successful controls.
+- **Mia:** the Phase A failure, plus any accepted candidate.
 
-**Rules that follow.**
-- **(Reduction) [T].** Frontier nodes with ι_K = 0 cannot tighten the certificate, individually or jointly, until the active set changes. They are exactly the nodes whose uncertainty is absorbed by deterrence margins.
-- **(Extension / priority) [S].** Expand argmax_K ι_K·width_K / cost_K. This is a greedy rule. Its benefit bound is rigorous, but optimality is **not** claimed.
-- **(Two-sided stopping) [T].**
-  - Run the recursion with lower bounds as well.
-  - If R_lo > τ, the candidate is certifiably bad.
-  - If R_hi ≤ τ, it is certified.
-  - Otherwise search continues, and if Σ ι·width < R_hi − τ, no expansion of the current frontier alone can certify it. This is the logic of B* (Berliner 1979), applied to strategic certificates.
+**Pre-registered tests.**
+- (a) Rejected fits show switches or shared-margin violations at the rare states (observations 1, 3, 67, 129, 131), in the own or learned contexts. Certified fits do not.
+- (b) The exact signed change ranks gate outcomes better than W1, occupancy merit and teacher-only rare counts.
+- (c) Coordination is large in rejected fits.
 
-**LD4 [X], tolerance 1e-4.** Starting from the root-level frontier with evaluator-free bounds S_K, these are the expansions needed:
-
-| candidate | influence × width | width | breadth-first | random |
-|---|---|---|---|---|
-| seat-1 noise ε = 1e-4 / 1e-3 / 1e-2 | 17 / 26 / 50 | 88 / 189 / 396 | 69 / 205 / 352 | 339 / 405 / 406 |
-| obs-1 deviation α = 0.05 / 0.1 | 51 / 78 | 185 / 195 | 229 / 411 | 502 / 502 |
-| seat-1 improvement, 25% / 100% | 65 / 119 | 393 / 476 | 349 / 396 | 406 / 466 |
-| seat-0 noise ε = 1e-2 | 131 | 279 | 324 | 500 |
-
-Influence × width was never worse than any other rule, in all 19 candidates. Its advantage over the best alternative was 1.0–7.3×. Every trace decreased monotonically (B.2).
-
-### C.4 Information-sensitive extensions and reductions [H]
-
-- **Width** is the exploiter-facing movement of hidden histories below K.
-- **Influence** encodes the exploiter's information structure, i.e. which information-set maxima are active, and the margins, i.e. which gaps absorb change.
-
-**H-C1.** In depth-first Negamix search, extending nodes by ι·width and reducing nodes with ι = 0 reaches a fixed certificate quality with fewer node evaluations than depth- or history-count-based extensions. *Falsifier:* matched-node-count experiments on LP13 and LD4 re-solving show no gain.
-
-**H-C2.** Certificate uncertainty is a principled search-budget allocation rule in the sense of C.3: it allocates by a rigorous bound on the attainable certificate improvement. It is not shown to be optimal. *Falsifier:* a rule that ignores ι dominates it on certificate quality per evaluation across the P5 injection suite.
+*Falsifier for H-P2:* certified and rejected checkpoints do not differ on (a) or (c).
 
 ---
 
-## D. Existing obligations
+## 6. Maximum-margin equilibrium selection (refined)
 
-### D.1 P1 cross-game margins [X] (`p1_margins.py`)
+### 6.1 Specification [T]
 
-Teachers are tabular CFR+ (alternating, linearly averaged) at fixed budgets. The pairs are opponent path sequences into genuine decisions. "Rare" means reach < 1e-4; "leak" is (T − M)/units.
+A margin program is specified by:
+- **the face** X*_p, seat p's equilibrium set in realization space;
+- **the family** P of exploiter path sequences into p's decision public states;
+- **the margins** M_τ(x) = u_o(x, y*) − F_τ(x), concave on X*_p (v1 Proposition D);
+- **the weighting:**
+  - absolute: M_τ ≥ t;
+  - relative: M_τ ≥ t·m_τ, with m_τ = max over X*_p of M_τ;
+  - or sum.
 
-| game | histories | NashConv / units | pairs | rare-binding | fraction score | max leak | public-rare binding pairs (public states) | their max leak |
-|---|---|---|---|---|---|---|---|---|
-| MP, RPS, RPS* | 7–13 | 0–1.9e-4 | 2–3 | 0 | 0 | 0 | 0 | 0 |
-| KP3 | 55 | 1.3e-5 | 9 | 2 | 0.19 | 0.61 | 0 | 0 |
-| KP13 | 1,405 | 4.6e-7 | 39 | 9 | 0.21 | 0.16 | 0 | 0 |
-| LP3 | 1,936 | 2.8e-6 | 249 | 75 | 0.24 | 0.58 | 26 (9) | 0.56 |
-| LP13 | 166,336 | 4.6e-5 | 4,329 | 1,813 | 0.32 | 0.45 | 550 (47) | 0.009 |
-| LD4 | 8,177 | 3.2e-6 | 508 | 171 | 0.22 | 0.31 | 134 (49) | 0.30 |
+**The game-invariant family** is P* = {τ : m_τ > 0}, the strictly deterrable steering paths. t*(P*, weighting) is an invariant of (game, seat, weighting). For a teacher-selected P it is **not** invariant.
+
+**LD4, seat 1 [X]** (`ld4_margin_selection.py`; 256 single-copy LPs, then the joint LPs):
+- |P*| = 243, which coincides with the PDCFR+ teacher's strict set: no teacher pair lies outside it.
+- m_τ ranges over [1/16, 5/16], median 1/8.
+
+| selection on P* | t | min margin | min relative | zero margins | reached rows (pure) | mean row TV to teacher |
+|---|---|---|---|---|---|---|
+| PDCFR+ teacher (κ = 0 projection, L1 distance 2.7e-5) | — | 0.00815 | 0.053 | 0 | 224 (125) | 0 |
+| max-min, absolute | 0.02679 | 0.02679 | 0.086 | 0 | 92 (65) | 0.210 |
+| max-min, relative | 0.1738 | 0.01086 | 0.174 | 0 | 172 (102) | 0.206 |
+| max-sum (LSS L1 form, unit weights) | — | 0 | 0 | **113** | 84 (71) | 0.270 |
+| lexicographic: absolute max-min, then L1-proximal to the teacher | — | 0.02679 | 0.086 | 0 | 173 (116) | 0.155 |
+
+**Proximal margin-constrained curve.** Minimize ‖x − x_teacher‖₁ subject to M_τ ≥ κ·t_rel*·m_τ:
+
+| κ | L1 distance | min margin | min relative | reached (pure) | mean row TV |
+|---|---|---|---|---|---|
+| 0 and 0.25 | 2.7e-5 | 0.00815 | 0.053 | 224 (125) | 6–8e-8 |
+| 0.5 | 0.63 | 0.00814 | 0.087 | 224 (124) | 0.011 |
+| 0.75 | 4.23 | 0.0122 | 0.130 | 194 (108) | 0.031 |
+| 1.0 | 20.2 | 0.0148 | 0.174 | 181 (98) | 0.079 |
 
 **Reading.**
-- **#150 H1 is not supported.** The teacher-side binding-rare score does not separate LD4 from the certified-easy KP3, KP13 and LP3.
-- **The refined "public-rare" statistic does better, but not cleanly.**
-  - What it measures: binding pairs whose whole public state is avoided by every steering type, so the network never sees that public state on-path.
-  - It separates the Kuhn games (0) from LD4 (134 pairs, leak up to 0.30).
-  - LP3 also has 26 such pairs with leak up to 0.56, yet certified.
-- **[H]** Teacher-side structure is at most necessary, not sufficient. The discriminating factor is network-side coverage of those inputs, which P2 tests on archived checkpoints (read-only, torch).
-- **[E]** This matches the LD4 C README's own mechanism. The rows were unsupervised under learned ranges, a recipe property, not a game property.
+- Up to κ = 0.5, the proximal selection keeps the teacher's support, at about 1% row TV, while lifting the worst relative margin by 65%. Beyond that, support erodes.
+- The lexicographic max-min → proximal selection recovers much of the support the absolute max-min vertex loses (92 → 173 reached rows), at the same t*.
 
-**Not computed here.**
-- **LD6.** It needs a builder that handles re-rolls (353k histories). `ld6_reference.enumerate_game` exists, but it lacks the history tree this census needs.
-- **Mia.** Its turn and sender/receiver representation is not a plain EFG enumerator here.
+### 6.2 Continuity, stability and compatibility
 
-Both are proposed for Codex through the interface in D.3. Teacher caveat: the CFR+ budgets differ (LP13 reaches only 4.6e-5). By Proposition Q, reach-based "rare" counts shrink as NashConv shrinks.
+**Theorem 6.1 [T].** For κ ∈ [0, 1], let
 
-### D.2 Maximum-margin equilibrium selection [T] + [X] (`maxmargin.py`, `ld4_maxmargin.py`)
+  C_κ = {x ∈ X*_p : M_τ(x) ≥ κ·t_rel*·m_τ for all τ ∈ P*}.
 
-**Proposition D (concavity) [T].** Let x range over seat p's equilibrium set X*_p. Then BR_o(x) = u_o(x, y*) for any opponent equilibrium y*, by exchangeability. Because each private type has positive chance, the same holds per exploiter type.
+C_κ is a nonempty compact convex polytope: the projection of a polyhedron in (x, duals). Consequently:
+- **(a) Euclidean proximal selection is stable in its anchor.** Π_κ(a) = argmin_{C_κ} ‖x − a‖₂ is unique and **1-Lipschitz in the anchor a**, since it is a projection onto a closed convex set.
+- **(b) Continuity in κ.** κ ↦ C_κ is a right-hand-side perturbation of a fixed polyhedral system, so it is Lipschitz in the Hausdorff metric on its domain (Walkup and Wets 1969). Π_κ(a) is then continuous in κ; no rate is claimed.
+- **(c) The L1 (LP) form can fail both.** It may be non-unique and discontinuous in a. For example, the L1 projection of the origin onto {x₁ + x₂ = 1} is a whole segment.
 
-So M_τ(x) = u_o(x, y*) − F_τ(x), where F_τ is the forced best response, a maximum of linear functions. M_τ is therefore **concave** on X*_p, and:
-- max-min margin and max-sum margin over X*_p are LPs, through the dual of each forced BR;
-- the optimal max-min value t* is a property of the game;
-- the selected point is unique after a strictly convex tie-break (as in LSS L2).
+**Anchor stability, data for (c) [X].** These are LP-proximal selections at κ = 0.5, anchored at the PDCFR+ snapshots:
 
-**LD4 [X]** (P = the teacher's strictly deterred pairs, M > 10·NashConv).
+| anchors | anchor L1 distance | selection L1 distance | ratio |
+|---|---|---|---|
+| 1e-5 vs final | 0.0028 | 0.206 | **72×** |
+| 1e-4 vs final | 0.029 | 0.396 | 14× |
+| 1e-4 vs 1e-5 | 0.027 | 0.273 | 10× |
+| 1e-3 vs final | 0.299 | 0.505 | 1.7× |
 
-| seat 1, 243 pairs | min margin | median | zero margins | min M/T | reached rows (pure) | mean row TV to teacher |
-|---|---|---|---|---|---|---|
-| PDCFR+ teacher | 0.00815 | 0.0247 | 0 | 0.033 | 231 (124) | 0 |
-| LP vertex | 0 | 0 | 187 | 0 | 92 (70) | 0.25 |
-| **max-min** | **0.02679** | 0.0268 | 0 | 0.081 | 92 (65) | 0.21 |
-| max-sum (LSS L1 form) | 0 | 0.0625 | **113** | 0 | 84 (71) | 0.27 |
-| max-min in L1 ball, radius 0.05 / 0.2 / 1 around the teacher | 0.0093 / 0.0104 / 0.0142 | ≈0.025–0.027 | 0 | 0.030–0.044 | ≈220 (≈125) | 0.010 / 0.007 / 0.012 |
+The L1 selections move far more than their anchors: tiny teacher changes switch the LP vertex. This confirms that **the L2 QP is required** for a stable proximal target. That QP was not run here: no QP solver is available in this environment, and installing one was refused. It is a small request for Codex.
 
-Seat 0 (19 pairs): the teacher's minimum is 0.0363, the max-min value is t* = 1/16, and the max-sum form leaves 4 zero margins.
+**Behavioural continuity [T].**
+- Continuity in realization space gives continuity of behavioural rows only at information sets whose own reach is bounded away from 0.
+- Rows at zero-reach information sets are undefined and need completion (#137).
+- The absolute max-min vertex cuts the reached rows from 224 to 92. **That is the learnability risk of extreme selections.**
 
-**Compatibility.**
-- **With LSS [T] + [X].** LSS L1 minimizes a weighted *sum* of off-support best-response values z_J. In the zero-reach (exact-teacher) case, that is exactly the max-sum-margin objective. It is jointly attainable, but on LD4 the sum form sacrifices **113 of 243** margins to zero. That is the LP-vertex pathology that makes realization-weighted supervision fail (#150 §3.4).
-  - *Recommendation [S]:* use a lexicographic L1: first max-min margin, then max-sum, then the L2 QP. It is still LP/LP/QP, stateless and deterministic.
-  - Whether the max-min stage is continuous in the PBS is open. Expect kinks, as in EQ3.
-- **With proximal selection [X].** Inside an L1 ball of radius 1 (realization space) around the teacher, the minimum margin rises 75% (0.0081 → 0.0142). The mean row TV is only 0.012 and the support structure is unchanged (≈220 reached rows). Margin-constrained proximal selection, "nearest equilibrium with M ≥ κ", is therefore compatible with both goals.
-- **With neural learnability [H].**
-  - Pure max-min is an LP vertex. It reaches only 92 of p's rows (versus 231) and is far from the teacher (L1 62.5). The network would face mostly pure, off-support targets.
-  - Ball-constrained margin maximization keeps the teacher's support and smoothness while widening every deterrence set. Under #150 Rule 2, the minimum TV tolerance grows from 0.065 to 0.114.
-  - **H-D1:** at matched width and budget, a ball-constrained max-margin teacher (radius ≈ 1) reduces C–E rescue interventions relative to the PDCFR+ teacher, and the pure max-min teacher increases them. *Falsifier:* P4-style paired runs (needs authorization).
+**[O] Continuity in the PBS or the game parameters is not established.**
+- X*_p can change dimension.
+- #144 EQ3 shows that exact selections cannot be continuous at kinks.
+- The Euclidean proximal form is continuous in its *anchor*, not in the game.
 
-### D.3 Certificate interface (proposed to Codex)
+**Compatibility with LSS [T].**
+- At a PBS frontier, LSS L1 minimizes Σ_J w_J z_J over the rival's exact continuation set. In the zero-reach case this is max-sum margin, which on LD4 (whole game) zeroes 113 of 243 margins.
+- **LSS-M** runs max-min (absolute or relative), then max-sum at that floor, then the L2 QP. It is:
+  - jointly attainable (one continuation);
+  - deterministic and unique (strict convexity at the last stage);
+  - stateless.
+  This is proved by construction, mirroring LSS.
+- The **proximal margin-constrained** variant (#142 proximal plus a floor κ) is unique and anchor-Lipschitz in its L2 form, but stateful. That is #142's trade-off, now with deterrence.
 
-This is the interface that lets a training-side controller (#149) and search consume the same certificate without sharing code.
+**Recommendations [S].**
+- **Teachers:** an L2 proximal margin floor at κ ≈ 0.5, anchored at the existing teacher.
+- **Stateless PBS targets:** LSS-M.
 
-```
-CertificateRequest {
-  game, seat p, anchor_id (+ sha256), candidate_id (+ sha256),
-  trunk: list of exploiter infoset ids (exact),
-  delta_q: sparse {exploiter_sequence: value}   # exact on trunk sequences (candidate - anchor)
-  anchor_gaps: {exploiter_sequence: g >= 0}     # from the anchor DP on the trunk
-  frontier: [{infoset K, lo, hi, source: "movement" | "evaluator" | "exact"}]
-  threshold tau, anchor_upper (optional)
-}
-CertificateResult {
-  R_hi, R_lo, decision: accept | reject | undecided,
-  influence: {K: 0 | 1}, priority: {K: influence * (hi - lo)},
-  notes: ["coupled frontier", "intersection applied", ...]
-}
-```
-
-**Invariants:**
-- frontiers are exploiter information sets, never histories;
-- `hi` must dominate the movement bound or be intersected with it;
-- lo ≤ exact ≤ hi is asserted on fixtures;
-- units are native, one seat;
-- half-NashConv is computed by the caller.
-
-The reference implementation is `research/certification/certify.py` (`difference_dp`, `influence`, `depth_frontier`), with `efg.py` for the sequence form.
+**H-D1′ [H].** At matched width and budget, a κ ≈ 0.5 L2-proximal teacher reduces C–E rescue interventions relative to PDCFR+, while the absolute max-min vertex teacher increases them. Testing this needs authorization after the 50/50 campaign.
 
 ---
 
-## Status ledger
+## 7. Ledger
 
 | item | status |
 |---|---|
-| A.1, A.2, B.1, B.2 (consistency/intersection), B4, B.3 inequality, C.3 subgradient bound, D concavity | proved |
-| A.3 admission rules, C.1, lexicographic max-min LSS variant, PBS Lipschitz rule | sufficient conditions |
-| CE-1 to CE-5 | exact counterexamples |
-| LD4 certificate tables, expansion counts, P1 census, max-margin LPs | exact computations on pinned fixtures |
-| C.2 relation to reach subgame solving | proved for a fixed blueprint; literature mapping not exhaustive |
-| H-C1, H-C2, H-D1, P2's network-side discriminator | conjectures with falsifiers |
-| #150 H1 (teacher-side binding-rare score predicts difficulty) | **not supported** by P1 |
+| Theorem A; Propositions A′, 1.1, 1.3, 1.5, 2.1 (soundness), 3.1, 3.2; Theorems 4.1, 4.3, 6.1(a) and (c) | proved |
+| v1 sum-form dominance over W1 | **refuted**: 19/19 LD4 candidates |
+| Sufficient sources in 2.1; 3.3 priority and fail-fast; 4.3 gap-division gifts; 4.4 ledger composition; §6 recommendations | sufficient conditions |
+| CE-1 to CE-7, GCE-1 to GCE-3 | exact counterexamples |
+| LD4 movement audit, P1, P2 snapshot controls, margin selection, proximal curve, anchor stability | exact computations |
+| 6.1(b) Hausdorff continuity | follows from the cited results; rate open |
+| H-C1, H-C2, H-C3, H-P2, H-D1′ | hypotheses with falsifiers |
+| #150 H1 | **not supported** (preserved) |
+| Continuity of exact selections in the PBS; optimality of certificate-guided allocation; correspondence with reach-gift sharing | open |
 
 ## References
 
-- Berliner, H. The B* tree search algorithm: a best-first proof procedure. Artificial Intelligence 12, 1979.
+- Ballard, B. The *-minimax search procedure for trees containing chance nodes. Artificial Intelligence 21, 1983.
+- Berliner, H. The B* tree search algorithm. Artificial Intelligence 12, 1979.
 - Brown, N. and Sandholm, T. Safe and nested subgame solving for imperfect-information games. NeurIPS 2017.
+- Brown, N., Bakhtin, A., Lerer, A. and Gong, Q. Combining deep reinforcement learning and search for imperfect-information games (ReBeL). NeurIPS 2020.
 - Burch, N., Johanson, M. and Bowling, M. Solving imperfect information games using decomposition. AAAI 2014, pp. 602–608.
+- Ely, J., Frankel, A. and Kamenica, E. Suspense and surprise. Journal of Political Economy 123(1), 2015.
+- Moravčík, M., Schmid, M., Ha, K., Hladík, M. and Gaukrodger, S. Refining subgames in large imperfect information games. AAAI 2016.
 - Moravčík, M. et al. DeepStack. Science 356, 2017.
-- Repository: #144 (frontier values, LSS), #146 (gauge, H-G), #149 a57a4c6 (admission experiments), #150.
+- Walkup, D. and Wets, R. A Lipschitzian characterization of convex polyhedra. Proc. AMS 23, 1969.
+- Repository: #137, #142, #144, #146, #149 (a57a4c6), #150 v1 (`5f1eff5`).

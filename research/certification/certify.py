@@ -162,3 +162,64 @@ def depth_frontier(G, o, depth):
             if par == 0 or len(seat.public[seat.owner[par]]) < depth:
                 out.append(i)
     return out
+
+
+# --------------------------------------------------------------------------- movement bounds (v2)
+
+def terminal_movement(G, p, x, xc):
+    """m(s) = sum over terminals whose last exploiter sequence is s of c |delta pi_p| |u| (absolute
+    per terminal: no cancellation), on the exploiter's sequences."""
+    o = 1 - p
+    m = np.zeros(G.seats[o].sequences)
+    for z in G.terminals:
+        s_p, s_o = (z[0], z[1]) if p == 0 else (z[1], z[0])
+        m[s_o] += z[2] * abs(xc[s_p] - x[s_p]) * abs(z[3])
+    return m
+
+
+def movement_sum(seat, m):
+    """S_K = sum over all descendants of m (v1; NOT dominated by W1)."""
+    S = np.array(m, dtype=float)
+    SK = np.zeros(len(seat.parent))
+    for i in range(len(seat.parent) - 1, -1, -1):
+        f, k = seat.first[i], seat.actions[i]
+        SK[i] = S[f:f + k].sum()
+        S[seat.parent[i]] += SK[i]
+    return SK, S[0]
+
+
+def movement_max(seat, m):
+    """S~_K = max over exploiter plans below K of <y, m> (v2; consistent, dominated by W1)."""
+    S = np.array(m, dtype=float)
+    SK = np.zeros(len(seat.parent))
+    for i in range(len(seat.parent) - 1, -1, -1):
+        f, k = seat.first[i], seat.actions[i]
+        SK[i] = S[f:f + k].max()
+        S[seat.parent[i]] += SK[i]
+    return SK, S[0]
+
+
+def local_movement(G, p, x, rows_a, rows_c, xc):
+    """L_K = U [ sum_{h in K} c(h) |pi'_p(h) - pi_p(h)|
+                 + sum_{I below K} pi_p(par I) c_K(I) 2 TV_I ]   (local, incremental).
+    Returns (L, updates) where updates counts (changed row, ancestor K) pairs."""
+    o = 1 - p
+    so, sp = G.seats[o], G.seats[p]
+    U = max(abs(t[3]) for t in G.terminals)
+    L = np.zeros(len(so.parent))
+    for k, hist in enumerate(G.histories[o]):
+        L[k] = sum(m * abs(xc[s] - x[s]) for m, _, s, _ in hist)
+    updates = 0
+    for i, hist in enumerate(G.histories[p]):
+        tv = .5 * np.abs(rows_c[i] - rows_a[i]).sum()
+        if tv == 0.:
+            continue
+        w = x[sp.parent[i]] * 2 * tv
+        for m, _, s_o, _ in hist:
+            seq = s_o
+            while seq != 0:
+                K = so.owner[seq]
+                L[K] += m * w
+                updates += 1
+                seq = so.parent[K]
+    return U * L, updates
