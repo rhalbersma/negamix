@@ -15,6 +15,9 @@
   `transit_lp13.txt`.
 * `lp13_geodesic.py` — coherent paths. Output in `geodesic_lp13.txt` and `geodesic_lp3.txt`.
 
+**Status: theoretical investigation closed** (after the §3.5 correction). Pending empirical results from D1–D3
+(Claude Code, #105).
+
 Units: mBB/hand. **Labels:** T theorem, C conditional or proof candidate, E exact fixture, R recommendation.
 
 ## 0. Findings
@@ -67,7 +70,8 @@ Units: mBB/hand. **Labels:** T theorem, C conditional or proof candidate, E exac
    * A range-insensitive exact equilibrium would score ≈ 0 in *every* context (Prop. P5). The 34 mBB therefore
      measures extrapolation to the teacher's ranges, not strategic weakness.
 6. **Remedy candidates exist that keep the targets inside the equilibrium set (T):**
-   * the realization-anchored transit (Theorem P3);
+   * the realization-anchored transit (Theorem P3), in its **corrected dual-context form** (§3.5). The earlier
+     §5 form, which mixed losses at different range inputs, is withdrawn;
    * same-selection A targets;
    * equilibrium-set projection.
 
@@ -162,6 +166,9 @@ with X_t = (1−t)X_A + tX_B. The bracket does not depend on Y.
 
    Hence a **realization-anchored transit**, A = the student's own frozen plan and B = the teacher with t ramped
    0 → 1, keeps every target inside the ε-equilibrium set. The deployed error is then the fit error alone.
+   * *Scope:* this is for a **single candidate plan Y**, i.e. one input context, or the tabular case of fixture L6.
+     For a belief-conditioned network evaluated at several range contexts, see §3.5.
+   * *Hypothesis:* "ε-equilibria" assumes both endpoints are near-equilibria. For a cold teacher, see §3.5(d).
 3. Abrupt target replacement (t jumps to 1 at B entry, the current Phase B) leaves the *path* to the learner's
    dynamics. A coherent learner follows something between the behavioural and logit-geometric paths of §0.
 4. *Limit of Corollary 2.* It bounds NC by the fit divergence D to the current target. During a ramp D need not be
@@ -225,8 +232,115 @@ with X_t = (1−t)X_A + tX_B. The bracket does not depend on Y.
 * KL/M-projection and plan projection reproduce a **particular** equilibrium. Their loss is selection-specific even
   though the gate (NC in each context) is selection-invariant.
 * Exploitability-aware fitting and equilibrium-set projection reproduce **strength**.
-* Realization-anchored transit (P3) is the cheapest member of the second class: it uses only teacher and student
+* Realization-anchored transit (P3; dual-context form in §3.5(c)) is the cheapest member of the second class: it uses only teacher and student
   plans and the existing loss.
+
+### 3.5 Dual-context supervision: correction of the P3 recipe
+
+**Setting.**
+* The network is evaluated at range contexts c, each with ranges r_c(s). Context c deploys the rows
+  b^c_θ(I) = f_θ(s(I), r_c(s(I)), priv(I)), whose own realization plan is Y^c_θ.
+* Theorem 1 reads the candidate only through its rows: D_ψ(X, Y) = Σ_I X(I)·KL(b_X(I) ‖ b_Y(I)), with
+  fixed target weights X(I).
+* Different contexts generally give different rows b^{c}_θ(I) ≠ b^{c′}_θ(I), so Y^c ≠ Y^{c′}.
+
+**(a) When P3 still applies — T.** Consider the withdrawn §5 recipe:
+
+  L(θ) = (1−t)·D_ψ(X_A, Y^{c_A}_θ) + t·D_ψ(X_B, Y^{c_B}_θ).
+
+* Split the rows into:
+  * A-only rows (X_A(I) > 0 = X_B(I));
+  * B-only rows;
+  * the overlap S = {I : X_A(I) > 0 and X_B(I) > 0}.
+* On A-only and B-only rows each term already equals X_t(I)·KL(b_t(I) ‖ ·), because b_t = b_A (resp. b_B) there.
+* On S, the two terms merge into X_t(I)·CE(b_t(I), b) + const **if and only if** both terms are evaluated at
+  the same row b, i.e. b^{c_A}_θ(I) = b^{c_B}_θ(I).
+* **P3 applies to dual-context supervision exactly when the network's rows agree across the two contexts on the
+  overlap S.** Sufficient conditions:
+  * the two contexts coincide on every public state that S meets;
+  * the network is range-insensitive there;
+  * the model is tabular in (I, context) *and* forced to share rows (not the case here).
+* Even then, the identity is L = D_ψ(X_t, Ŷ) + const for a **composite** candidate Ŷ:
+  * Ŷ takes A-only rows from context c_A, B-only rows from c_B, and common rows on S;
+  * no deployment context plays Ŷ, so it certifies nothing about any one deployed profile;
+  * a deployment guarantee needs D_ψ(X_t, Y^c_θ) small **for each deployed context c**.
+* *LP13:* the overlap is the whole on-path set (both equilibria reach the same 1,682 infosets). The own and teacher
+  contexts differ (range TV up to 0.5 at low-mass public states). So P3 does **not** apply to the §5 recipe.
+
+**(b) Mixing targets vs mixing losses at different contexts — T.**
+* **Loss mixing** (the withdrawn §5 recipe) is a sum of two *separate* M-projections. Tabularly in (I, context),
+  its minimizer is b^{c_A} = b_A and b^{c_B} = b_B: the two contexts are fitted to **different selections**.
+  * The weight t only trades the two fits against each other through shared parameters. It produces no
+    realization mixture.
+  * This is the conflicting-selection case of P5.2: nearby inputs with different targets force a Lipschitz
+    constant ≳ 30 on LP13.
+* **Target mixing** constructs the mixed plan first and supervises the **same** behavioural target at every
+  context. It is compatible by P5.3, and a range-insensitive network can reach zero loss.
+
+**(c) Corrected realization-anchored dual-context objective — T.**
+
+1. *Mixed target, per seat j:*
+   * X_t^j = (1−t)·X_A^j + t·X_T^j, with X_A^j the frozen anchor (the A3R student's own-context realization
+     plan) and X_T^j the teacher's realization-**average** plan.
+   * Behavioural form, per row:
+
+     b_t(a|I) = [(1−t)X_A(I)b_A(a|I) + tX_T(I)b_T(a|I)] / [(1−t)X_A(I) + tX_T(I)],
+
+     with target weight X_t(I) = (1−t)X_A(I) + tX_T(I). Rows with X_t(I) = 0 get weight 0.
+2. *Contexts.* Choose c ∈ C with weights α_c > 0 summing to 1:
+   * **target-consistent** — the Bayes ranges r(X_t^0, X_t^1) of the mixed profile. This is the analogue of
+     Phase A's exact-range context: the target at its own ranges. It equals r_own(θ₀) at t = 0 and r_T at t = 1.
+   * **own** — the student's own fixed-point ranges, frozen per fit as in B3R.
+   * **teacher** — r(σ_T), needed by the gate.
+3. *Loss* (KL form; the CE form differs by the constant Σ_I X_t(I)·H(b_t(I))):
+
+   L_t(θ) = Σ_{c∈C} α_c Σ_j Σ_I X_t^j(I)·KL(b_t(I) ‖ f_θ(s(I), r_c(s(I)), priv(I)))
+          = Σ_c α_c Σ_j D_ψ(X_t^j, Y^{c,j}_θ).
+
+   The weights X_t(I) are constants (stop-gradient): an M-projection in each context.
+4. **Guarantee — T.** For every context c ∈ C, by Theorem 2 applied to the deployed profile of context c:
+
+   NC(σ_{f,c}) ≤ NC(X_t) + U·Σ_j √(2 d_j·D_ψ(X_t^j, Y^{c,j}_θ)) ≤ NC(X_t) + U·Σ_j √(2 d_j·L_t/α_c).
+
+   * Each deployed context is controlled separately, through its own term of the loss.
+   * No context's guarantee relies on another context's rows.
+5. *Contexts outside C* (e.g. learned beliefs) are not covered. The own context is covered only at the frozen
+   own ranges. If they move within the fit, the endogenous term of P6(b) applies (PO2).
+6. *Cost.* One extra tabular pass per fit: form X_t and its Bayes ranges, and certify NC(X_t) exactly (§3.5(d)).
+   There is no neural cost beyond evaluating the network at |C| contexts, which B3R already does at two.
+
+**(d) The cold, independently moving teacher — T.**
+* The ε-equilibrium claim of P3's Corollary 2 needs **both** endpoints to be near-equilibria. The B teacher starts
+  cold, so X_T(τ) is far from equilibrium early in Phase B.
+* What remains true is convexity. Exploitability is a sum of two convex functions, one per seat's plan:
+
+  NC(x, y) = [v − min_{y′} u(x, y′)] + [max_{x′} u(x′, y) − v].
+
+  Hence **NC(X_t) ≤ (1−t)·NC(X_A) + t·NC(X_T(τ))**, at every teacher time τ.
+* The target therefore inherits a t-fraction of the teacher's current exploitability. Its *equilibrium-set*
+  property is not inherited.
+* **Admission rule (certified schedule).**
+  * At each fit, compute NC(X_t) exactly: a tabular BR pass on the mixed profile, the same evaluator as the gate.
+  * Advance t only while NC(X_t) ≤ ε_target (e.g. 0.25 mBB); otherwise hold t.
+  * A priori sufficient schedule: t ≤ (ε_target − NC_A)/(NC_T(τ) − NC_A) whenever NC_T(τ) > ε_target.
+  * Early in a cold B run t stays near 0, so the student keeps its A equilibrium while the teacher converges. t
+    rises as the teacher's NC falls; near the end the exact NC(X_t) is typically far below the bound (0.005 mBB on
+    the LP13 equilibrium pair).
+  * This is a continuous, certified form of delayed admission. Phase B semantics are kept: the teacher evolves
+    independently and only the student's target mixes.
+* **The anchor.**
+  * With a frozen anchor (the A3R plan) the bound above is exact.
+  * Refreshing the anchor to the current student plan makes the target self-referential. The bound still holds
+    per fit with NC_A replaced by the current student's exact NC, but it becomes a damped teacher-following rule;
+    the freeze is the default.
+* **Reaching the teacher.** At t = 1 the target is the teacher itself, and the recipe reduces to B3R's targets
+  (with the target-consistent context added). Phase B certification is unchanged: the student is still judged by
+  NC in each context.
+
+**(e) What the fixtures still say.**
+* L6's "anchored" mode is single-context (tabular, one row per infoset), so P3 applies there exactly.
+* Its finding stands: no peak reduction for a row-independent learner. The corrected objective is a hypothesis
+  for coherent learners, tested by D2.
 
 ## 4. Discriminating diagnostics for Claude Code
 
@@ -235,7 +349,7 @@ All use the archived A3R and B checkpoints and exact evaluators. Fitting is limi
 | # | Hypothesis | Experiment | Outcome → conclusion |
 |---|---|---|---|
 | **D1** | **equilibrium-selection mismatch** | (a) No fitting: for A3R fit 96 and B fits 16/32/64/80, compute reach-weighted TV/KL of the student's teacher-context policy to LP13 LP and to the B teacher. Fit t̂ on the logit-geometric LP→teacher path and compare the student's NC with the path NC at t̂ (`lp13_geodesic.py`). (b) **Same-selection control:** from A3R, run the exact B machinery for 16 fits with the target frozen at the **LP equilibrium**, inputs at LP ranges. | (a) Student near LP at entry and moving monotonically toward the teacher, with NC tracking the coherent-path NC → selection transit confirmed. Student already close to the teacher (TV < 0.01) yet NC ≥ 10 → not selection; go to D2/D3. (b) Stays < 1 mBB → the B machinery is sound and the LP13 failure is the target selection. Degrades to ≥ 10 → selection is not the cause. |
-| **D2** | loss inadequacy | From B fit 64 with the frozen teacher, 16 fits each: current B3R loss; teacher-realization-weighted only; **realization-anchored transit** (P3 with A = the student's own plan at fit 64, t = 1 by fit 16); plan-ℓ1 projection. Matched Adam work. Also log the Pinsker-dilated bound vs actual NC per fit. | Anchored transit ≪ the others → the loss path (not the target) is the problem; adopt P3 as a versioned recipe. All equal → the loss is not the bottleneck. Bound small but NC large → the KL is measured at inputs other than the deployed ones (go to D3). |
+| **D2** | loss inadequacy | From B fit 64 with the frozen teacher, 16 fits each: current B3R loss; teacher-realization-weighted only; **realization-anchored transit, corrected dual-context form** (§3.5(c): mixed target X_t with A = the student's own plan at fit 64, the same b_t supervised at the target-consistent, own and teacher contexts, t = 1 by fit 16); plan-ℓ1 projection. Matched Adam work. Also log the Pinsker-dilated bound vs actual NC per fit. | Anchored transit ≪ the others → the loss path (not the target) is the problem; adopt P3 as a versioned recipe. All equal → the loss is not the bottleneck. Bound small but NC large → the KL is measured at inputs other than the deployed ones (go to D3). |
 | **D3** | endogenous range sensitivity | No fitting, at A3R fit 96 and B fit 80: deployed NC with inputs (i) own fixed point, (ii) LP-equilibrium ranges, (iii) teacher ranges, (iv) Bayes ranges of the realization mixture X_t for t = 0.25, 0.5, 0.75. Estimate L by finite differences of outputs vs inputs on high- and low-mass public states, and K from the Bayes map; check LK < 1. Use the existing per-public-state substitution script. | A3R: NC(ii) ≈ NC(i) ≈ 0.5 but NC(iii) ≈ 34, rising smoothly with t → range extrapolation (P4) explains the entry score. Recommend range-invariance regularization or range-augmented A data before B. B fit 80: teacher ≈ own (already 17.7 vs 17.4 at fit 64) → range sensitivity is **not** the B bottleneck. LK ≥ 1 at low-mass states → own-context amplification (P6b). |
 | **D4** | shared-representation interference | From B fit 64 with the frozen teacher, 16 fits: (a) policy loss only (value and belief coefficients 0); (b) the policy head with the trunk frozen; (c) **coherence probe** — after each fit, measure the spread of per-public-state progress toward the teacher (fraction of the LP→teacher TV covered, per public state). | (a) or (b) ≫ full → head interference. A narrow coherence spread with NC on the coherent-path curve → the valley is a coherence effect (finding 3); anchored transit (D2) is the remedy. A wide spread (some states done, others stuck) → splice regime (round-splice NC 45/9); consider per-round targets. |
 | **D5** | insufficient capacity | No new training: A3R already proves that 128/64 represents an LP13 equilibrium at 0.5 mBB. A capacity failure for **this** teacher would require the teacher's selection to be harder. Cheap check: the PDCFR+ teacher has *more* mixed rows; compare the per-row entropy and support of the LP and teacher targets. Only if D1–D4 are all negative: one 64-fit frozen-teacher continuation from B fit 80 at the same width, testing whether NC keeps falling geometrically or plateaus. | Geometric decrease → no capacity limit (transit). Plateau ≥ 5 mBB with D1–D4 negative → capacity; only then try one larger width. |
@@ -249,12 +363,15 @@ All use the archived A3R and B checkpoints and exact evaluators. Fitting is limi
 
 1. **Run D1(a), D1(b) and D3 first.** No fitting except D1(b), which is 16 fits; one CPU-hour scale. They separate
    selection, range extrapolation and the B machinery.
-2. **If selection is confirmed: realization-anchored B entry (Theorem P3).**
-   * Policy loss = (1−t)·[own-realization-weighted CE to the frozen A3R student's own plan, at own ranges]
-     + t·[teacher-realization-weighted CE to the moving teacher, at teacher inputs], with t ramped 0 → 1 over the
-     first K fits (e.g. 32).
-   * Every target is then an ε-equilibrium (realization path peak 0.009 mBB on LP13). This is a separately
-     versioned recipe, as with B3R. Phase B semantics are kept: the teacher still moves independently from cold.
+2. **If selection is confirmed: realization-anchored B entry in the corrected dual-context form (§3.5(c)–(d)).**
+   * *Withdrawn:* the earlier loss mixture "(1−t)·CE to the anchor at own ranges + t·CE to the teacher at teacher
+     inputs". It mixes losses at different contexts, so P3 does not apply and the two contexts are fitted to
+     different selections (§3.5(a)–(b)).
+   * *Corrected:* build the mixed plan X_t = (1−t)X_A + tX_T. Supervise its behavioural form b_t, with weights
+     X_t(I), at the target-consistent, own and teacher contexts.
+   * Advance t only while the exact NC(X_t) ≤ ε_target. This handles the cold teacher (§3.5(d)).
+   * This is a separately versioned recipe, as with B3R. Phase B semantics are kept: the teacher still moves
+     independently from cold.
    * Expected to help a coherent learner. The tabular fixture shows no gain for a row-independent learner (L6), so
      adopt it only on a positive D2.
 3. **Alternatively, remove the selection gap at the source: same-selection A targets.**
@@ -279,6 +396,8 @@ All use the archived A3R and B checkpoints and exact evaluators. Fitting is limi
 | PO3 | Equilibrium-set projection: argmin_{X∈X*_ε} D_ψ(X, Y) exists, is unique for ε > 0 on the relative interior, and is computable via the sequence-form LP dual | C (convex program; uniqueness by strict convexity of D_ψ in its first argument on the interior) |
 | PO4 | A general lower bound on coherent-path NC from endpoint geometry (degenerate directions × payoff sensitivity) | open; E only |
 | PO5 | Gradient flow of a shared network ≈ a coherent path | heuristic; tested by D4(c) |
+| PO6 | Dual-context P3: identity iff rows agree on the overlap S; corrected objective gives per-context bounds NC(σ_{f,c}) ≤ NC(X_t) + U Σ_j √(2d_j L_t/α_c) | **T** (§3.5(a), (c)) |
+| PO7 | Cold teacher: NC(X_t) ≤ (1−t)NC_A + tNC_T(τ); certified admission of t | **T** (§3.5(d)) |
 
 ## 7. Fixtures (exact, tabular)
 
