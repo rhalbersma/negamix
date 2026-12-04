@@ -1,0 +1,32 @@
+# LD4 calibration completion: status and blocker
+
+Strict protocol: 32-fit window, every fit < 1 milli-native in all three contexts, tiny admission (α = 1/4096). A fit is accepted only if policy merit decreases *and* every score is under budget; the first rejection ends the run.
+
+## C: certified on both seeds (recipe C-lp1)
+C-lp1 adds an extra learned-range policy KL term (λ = 1). Without it, the policy drifts on rare states under own and learned inputs (one-factor diagnosis in `results/calibration/ld4/completion/README.md`).
+
+## D: seed 0 certified, seed 42 blocked
+D starts from C-lp1. Each arm changes one factor. Scores are in milli-native (teacher_conditioned / autonomous_own / autonomous_learned). The arms:
+- **D-tiny:** ld6-transfer-v1 D, unchanged.
+- **D-v2repro:** the same recipe on the v2 runner.
+- **D-lp1:** adds the learned-policy term (λ = 1).
+- **D-lr16:** uses the ×16 learning-rate clock.
+
+| arm | seed 0 | seed 42 |
+|---|---|---|
+| D-tiny | rejected at fit 1 (0.299/0.307/0.296); merit 1.8023e-4 → 1.8042e-4 | rejected at fit 1 (0.466/0.472/0.462); merit 1.7226e-4 → 1.9989e-4 |
+| D-v2repro | same as D-tiny | same as D-tiny |
+| D-lp1 | **certified**, 32/32 accepted | rejected at fit 1 (0.355/0.356/0.351); merit 1.7226e-4 → 1.7363e-4 |
+| D-lr16 | rejected at fit 1 (0.391/0.385/0.391) | rejected at fit 1 (0.641/0.614/0.635); merit 1.7226e-4 → 1.9344e-4 |
+
+**D-lp1, seed 0 detail:**
+- window max 0.304 / 0.307 / 0.301;
+- window median 0.208 / 0.208 / 0.206;
+- endpoint 0.157 / 0.157 / 0.155;
+- 70,272 playing Adam steps, 8,192 proposal Adam steps, 3,264 teacher rounds, 92.6 s.
+
+**Blocker.** Every rejection on seed 42 is caused by the merit condition only; every score stays below 0.65 milli-native. On the first D fit, the policy merit under learned ranges rises slightly: by +0.8% with the learned-policy term, against +16% without it. The budget gate was not relaxed. E has not been started, because it depends on a certified D for both seeds.
+
+**Candidate next factors**, one at a time and not yet run:
+- a larger λ for the learned-policy term (for example 4);
+- warm-starting the learned-belief fit for a few steps before the first admitted fit.

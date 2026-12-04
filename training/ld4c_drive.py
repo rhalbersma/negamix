@@ -22,6 +22,9 @@ ARMS = {
     'D-tiny': dict(CONFIG, parent_record='C-selected.json'),           # ld6-transfer-v1 D, unchanged, from C-lp1
     'C-lr16-b4': dict(CONFIG, runner='v2', lr_clock='x16', belief_scale=4.),
     'C-lr16-b16': dict(CONFIG, runner='v2', lr_clock='x16', belief_scale=16.),
+    'D-v2repro': dict(CONFIG, runner='v2', parent_record='C-selected.json'),
+    'D-lp1': dict(CONFIG, runner='v2', learned_policy=1., parent_record='C-selected.json'),
+    'D-lr16': dict(CONFIG, runner='v2', lr_clock='x16', parent_record='C-selected.json'),
 }
 
 def main():
