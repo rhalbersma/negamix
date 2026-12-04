@@ -1,0 +1,5 @@
+k1cur k1-tabular 0 --estimator fullwidth
+k1cur k1-tabular 0 --estimator fullwidth --optimism plain
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --eta 0.1 --tag=-eta01
+k1cur k1-tabular 42 --chance iid --estimator vr --baseline tabular --eta 0.1 --tag=-eta01
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --eta 0.3 --tag=-eta03

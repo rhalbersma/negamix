@@ -1,0 +1,16 @@
+usage: autonomous_kp3_vr.py [-h]
+                            --arm {k1-tabular,k2-head,k3-full,k3-closure,k4-warm,k4-warm-closure,k5-pv,k5-pvb}
+                            --seed SEED [--rounds ROUNDS] [--batch BATCH]
+                            [--exploration EXPLORATION] [--report REPORT]
+                            [--chance {iid,dup,strat}]
+                            [--estimator {os,vr,fullwidth}]
+                            [--baseline {batchmean,zero,tabular,learned}]
+                            [--optimism {optimistic,plain}]
+                            [--bl-rate BL_RATE] [--tag TAG] [--eta ETA]
+                            [--eta-schedule {const,sqrt,adaptive}]
+                            [--mmd-alpha MMD_ALPHA]
+                            [--magnet-every MAGNET_EVERY]
+                            [--magnet-trail MAGNET_TRAIL]
+                            [--optimizer {adam,sgd}] [--lr LR] [--steps STEPS]
+                            output
+autonomous_kp3_vr.py: error: argument --tag: expected one argument

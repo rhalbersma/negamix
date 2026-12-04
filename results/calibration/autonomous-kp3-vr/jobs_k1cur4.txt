@@ -1,0 +1,4 @@
+k1cur k1-tabular 0 --estimator fullwidth --eta 0.1 --tag=-eta01
+k1cur k1-tabular 0 --estimator fullwidth --eta-schedule sqrt --tag=-sqrt64
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --batch 16384 --tag=-B16384-overbudget
+k1cur k1-tabular 0 --chance iid --estimator vr --baseline tabular --batch 65536 --tag=-B65536-8192rounds-overbudget

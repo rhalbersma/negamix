@@ -82,6 +82,47 @@ def temporal(path):
                 noise_sd_median=float(np.median(np.sqrt(v[ok]))))
 
 
+def projection_diag(path):
+    """Causal diagnostics from the per-round logs (runs launched after the logging change): signed projection
+    residual r_t = realised - intended centered logit change (action-1 coordinate, 12 infosets), its mean (bias),
+    sd, lag-1 autocorrelation; the residual and the sampling noise projected on the KP3 equilibrium constraint
+    c = beta_K - 3 alpha_J (P0 opening bet probabilities with K and J), to first order dc = sum_I dp/dy * dy."""
+    f = Path(str(path).replace('.json', '.signals.npz'))
+    if not f.exists():
+        return {}
+    z = np.load(f)
+    if 'realised' not in z.files:
+        return {}
+    i, r, sg = z['intended'][..., 1].astype(float), z['realised'][..., 1].astype(float), z['sigma'].astype(float)
+    g, m = z['g'][..., 1].astype(float), z['mean'][..., 1].astype(float)
+    res = (r - i).reshape(len(r), 12)
+    h = len(res) // 2
+    rr = res[h:]
+    sd = rr.std(0)
+    ok = sd > 1e-15
+    lag = np.full(12, np.nan)
+    lag[ok] = [np.corrcoef(rr[1:, k], rr[:-1, k])[0, 1] for k in np.flatnonzero(ok)]
+    # first-order constraint sensitivity: d p_bet / d (centered logit of bet) = 2 p (1 - p)
+    pK, pJ = sg[:, 0, 2, 1], sg[:, 0, 0, 1]
+    wK, wJ = 2 * pK * (1 - pK), 2 * pJ * (1 - pJ)
+    dc_res = wK * (r - i)[:, 0, 2] - 3 * wJ * (r - i)[:, 0, 0]
+    dc_noise = wK * (g - m)[:, 0, 2] - 3 * wJ * (g - m)[:, 0, 0]      # eta = 1: sampled minus exact signal
+    dc_int = wK * i[:, 0, 2] - 3 * wJ * i[:, 0, 0]
+    c = pK - 3 * pJ
+    cum = np.cumsum(dc_res[h:])
+    return dict(residual_bias_abs_max=float(np.abs(rr.mean(0)).max()), residual_sd_median=float(np.median(sd[ok])) if ok.any() else 0.,
+                residual_bias_over_sd_max=float(np.max(np.abs(rr.mean(0)[ok]) / sd[ok])) if ok.any() else 0.,
+                residual_lag1_median=float(np.nanmedian(lag)) if ok.any() else 0.,
+                residual_lag1_max=float(np.nanmax(lag)) if ok.any() else 0.,
+                constraint_residual_mean=float(dc_res[h:].mean()), constraint_residual_sd=float(dc_res[h:].std()),
+                constraint_residual_lag1=float(np.corrcoef(dc_res[h + 1:], dc_res[h:-1])[0, 1]) if dc_res[h:].std() > 0 else 0.,
+                constraint_residual_cumsum_end=float(cum[-1]),
+                constraint_noise_sd=float(dc_noise[h:].std()), constraint_intended_sd=float(dc_int[h:].std()),
+                constraint_c_final=float(c[-1]), constraint_c_secondhalf_mean=float(c[h:].mean()),
+                constraint_c_secondhalf_sd=float(c[h:].std()),
+                realised_over_intended=float((r[h:] * i[h:]).sum() / max((i[h:] ** 2).sum(), 1e-300)))
+
+
 def matched_wall(d, seconds):
     """Reference / deployed average at the last checkpoint with train_seconds <= seconds."""
     rows = [r for r in d['trace'] if r['train_seconds'] <= seconds]
@@ -162,6 +203,7 @@ def main():
                 row[f + '_first'] = gt[f]['first_sustained_games']
         row['estimators'] = estimator_summary(path, cfg)
         row['temporal'] = temporal(path)
+        row['projection'] = projection_diag(path)
         last = d['trace'][-1]
         row.update({k: last.get(k) for k in ('projection_rmse', 'projection_max', 'avg_projection_max', 'ess_fraction',
                                              'iw_p99', 'iw_max', 'forward', 'backward', 'optimizer_updates')})
