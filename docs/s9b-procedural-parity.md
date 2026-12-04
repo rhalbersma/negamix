@@ -12,6 +12,7 @@ Files:
   vertices, the vector-independent invariants, and the classification; §9);
 * `training/s9b_averaging.py`: writes `results/s9/s9b/averaging.json` (the earlier finding-2 search, superseded by §11);
 * `training/s9b_c5_trajectory.py`: writes `results/s9/s9b/c5_trajectory_compare.json` (§11, C5's trajectories as data);
+* `training/s9b_duplicates.py`: writes `results/s9/s9b/duplicates.json` (finding 3: duplicated portfolios);
 * `training/test_s9_augmented.py`: invariant, parity and vector tests.
 
 Run: `cd training && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 nice -n 19 python s9b_parity.py`
@@ -303,21 +304,104 @@ our engine.**
   * The earlier convention search (`s9b_averaging.py`, 57 candidates, no match) is superseded. Its candidates all
     lacked the opponent-support factor.
 
-**Finding 3: KP13 s=0 ε .03 complete, CFR+ trajectory.**
-* *Numbers (C5's vertex; LP quantities and PDCFR+ agree):*
+**Finding 3: KP13 s=0 ε .03 complete, CFR+ trajectory. Resolved: an exact payoff tie at t = 1, broken by round-off.
+The cause is not portfolio multiplicity.**
+* *Numbers (C5's vertex; the LP quantities agree):*
   * CFR+ avg / cur, ours against C5: 1.5e-2 / 6.1e-3 against 1.4e-2 / 1.9e-2 at T = 10, and 2.1e-4 / 1.5e-4
     against 2.3e-4 / 9.8e-5 at T = 100.
-  * PDCFR+ agrees at every printed checkpoint: 1.8e-2 / 1.1e-2 and 1.5e-4 / 1.5e-4.
-  * The PDCFR+ ledger optimization term is 1.518e-4 against C5's 1.51e-04 (agreement at 2 digits, not at 3).
-* *Minimal instance:* KP13 s=0 ε .03 with complete witnesses, C5's vertex, CFR+, T = 10.
-* *Diagnosis (labelled as diagnosis):* the CFR+ trajectory is sensitive to the portfolio's multiplicity.
-  * 9 of the 26 searcher types have an exactly duplicated member: a bias variant equals the blueprint where no
-    label of the group is present.
-  * Removing the duplicates (a scratch probe, not a fixture change) moves CFR+ at T = 10 to 1.5e-2 / 1.8e-2, close
-    to C5's 1.4e-2 / 1.9e-2. At T = 100 it gives 2.3e-4 / 3.6e-5, against C5's 2.3e-4 / 9.8e-5. PDCFR+ is unchanged
-    at 2 digits.
-  * A different member set or multiplicity in C5's portfolio is therefore plausible, but not established.
-  * V_R* and the restricted optimum do not depend on multiplicity, so the parity acceptance is unaffected.
+  * PDCFR+ agrees at 2 digits (1.8e-2 / 1.1e-2 and 1.5e-4 / 1.5e-4), but not at 3 (ledger optimization 1.518e-4
+    against 1.51e-04).
+* *Our portfolio is C5's.* The key map (§11) matches every member of every type to C5's ordered portfolio, to
+  ≤ 2.2e-16 and with the same 9 duplicated members on 9 of the 26 types (C5's `exact_duplicate_pairs_on_type`). The
+  earlier multiplicity hypothesis is withdrawn; the scratch probe's closeness to C5 after de-duplication was
+  coincidental.
+* *First divergence (§11):* t = 1, field pol, frontier row ('F', 0, (3, 'c')), i.e. P0 holding card 3 after a check.
+  * Ours: (0.4, 0.2, 0, 0.4). C5: (0, 0.707, 0.293, 0).
+  * At t = 1 the rival's complete-witness mix is uniform. The four members differ only in P0's call/fold at 'cb'.
+    With card 3 of 13, P0 beats exactly 3 of the 12 rival cards, so EV(call) = 2 · 3/12 − 2 · 9/12 = −1 = EV(fold).
+  * All four members are tied exactly. Their regrets are pure round-off: ours (1.4e-17, 6.9e-18, 0, 1.4e-17), C5's
+    (0, 1.3e-17, 5.2e-18, 0).
+  * CFR+ and PDCFR+ normalise that noise into an O(1) policy. The tie-break differs because the noise does.
+* *Controlled check with C5's exact member floats* (`c5_floats=True`: the manifest's member behaviours replace ours,
+  which differ by ≤ 2.2e-16 because the blueprint mix is the same formula evaluated in a different order):
+  * The t = 1 tie-break still differs (summation order).
+  * Under CFR+ the difference then stays confined to that row at t = 1. Our CFR+ reproduces C5's printed current
+    metrics to ≤ 3.2e-15, and, with C5's averaging rule (finding 2), its average metrics to ≤ 9.7e-17 at T = 10
+    and 100.
+  * With our own floats the CFR+ divergence spreads to 27 rows (35 under PDCFR+ with either float source).
+  * PDCFR+ stays sensitive with either float source (agreement at 2 digits).
+  * So the residual is round-off at an exact tie, not a convention.
+* The LP quantities, V_R* and the restricted optimum do not depend on any of this, so the parity acceptance is
+  unaffected. The engine is unchanged.
+
+**Duplicated portfolios: value invariance, trajectory non-invariance** (`training/s9b_duplicates.py`,
+`results/s9/s9b/duplicates.json`, 28 s). Every instance with exact duplicates is included: KP13 s=0 ε .03 and KP3
+s=0 ε .3, {bp} and complete. The three representations:
+* (a) the ordered portfolio with duplicates, which is C5's;
+* (b) the de-duplicated portfolio;
+* (c) (a)'s augmented game started from an explicit initial policy in which every *distinct* plan has (b)'s mass,
+  1 / #distinct split equally among its copies. Regrets and averages start at zero, and the state is passed to
+  `run(..., state=...)`.
+
+On (c), and why the full version needs an engine change:
+* Only the t = 1 iterate can be matched without changing the engine. From t = 2 on, copies have identical values and
+  hence identical regrets, so regret matching gives a plan with m copies m times the share of its (b) counterpart.
+  The all-zero fallback is also uniform over copies.
+* Matching (b)'s aggregate mass at every t would need regret matching per distinct plan, a change of the update
+  rule. (c) is therefore reported as the closest engine-preserving variant.
+
+| Instance | algo | rep. | V_R* | R − V_R* avg / cur (T = 10 · 100) | E deployed (T = 10 · 100) |
+|---|---|---|---|---|---|
+| KP13 s=0 eps=0.03 {bp} | cfr+ | a | 0.0543129351 | 1.501e-03 / -2.498e-16 · 1.635e-05 / -2.498e-16 | 0.158995 · 0.158447 |
+| KP13 s=0 eps=0.03 {bp} | cfr+ | b | 0.0543129351 | 1.506e-03 / -2.498e-16 · 1.640e-05 / -2.498e-16 | 0.159008 · 0.158447 |
+| KP13 s=0 eps=0.03 {bp} | cfr+ | c | 0.0543129351 | 1.506e-03 / -2.498e-16 · 1.640e-05 / -2.498e-16 | 0.159002 · 0.158447 |
+| | cfr+ | Δ deployed | | a−b 1.2e-02 / 1.2e-02 · a−c 1.2e-02 / 1.2e-02 · b−c 1.0e-04 / 1.1e-06 | |
+| KP13 s=0 eps=0.03 {bp} | pdcfr+ | a | 0.0543129351 | 3.758e-07 / -2.498e-16 · 4.839e-13 / -2.498e-16 | 0.158441 · 0.158441 |
+| KP13 s=0 eps=0.03 {bp} | pdcfr+ | b | 0.0543129351 | 3.771e-07 / -2.498e-16 · 4.851e-13 / -2.498e-16 | 0.158441 · 0.158441 |
+| KP13 s=0 eps=0.03 {bp} | pdcfr+ | c | 0.0543129351 | 3.771e-07 / -2.498e-16 · 4.844e-13 / -2.498e-16 | 0.158441 · 0.158441 |
+| | pdcfr+ | Δ deployed | | a−b 1.2e-02 / 1.2e-02 · a−c 1.2e-02 / 1.2e-02 · b−c 1.0e-07 / 1.3e-13 | |
+| KP13 s=0 eps=0.03 complete | cfr+ | a | 0.0642046582 | 1.480e-02 / 6.103e-03 · 2.144e-04 / 1.487e-04 | 0.079000 · 0.064419 |
+| KP13 s=0 eps=0.03 complete | cfr+ | b | 0.0642046582 | 1.464e-02 / 1.773e-02 · 2.305e-04 / 3.556e-05 | 0.078842 · 0.064435 |
+| KP13 s=0 eps=0.03 complete | cfr+ | c | 0.0642046582 | 1.488e-02 / 3.097e-03 · 2.117e-04 / 8.401e-05 | 0.079081 · 0.064416 |
+| | cfr+ | Δ deployed | | a−b 6.4e-02 / 5.8e-02 · a−c 1.8e-02 / 9.5e-03 · b−c 6.5e-02 / 6.7e-02 | |
+| KP13 s=0 eps=0.03 complete | pdcfr+ | a | 0.0642046582 | 1.774e-02 / 1.054e-02 · 1.518e-04 / 1.546e-04 | 0.081941 · 0.064356 |
+| KP13 s=0 eps=0.03 complete | pdcfr+ | b | 0.0642046582 | 1.763e-02 / 1.062e-02 · 1.497e-04 / 1.677e-04 | 0.081832 · 0.064354 |
+| KP13 s=0 eps=0.03 complete | pdcfr+ | c | 0.0642046582 | 1.774e-02 / 1.054e-02 · 1.515e-04 / 1.544e-04 | 0.081940 · 0.064356 |
+| | pdcfr+ | Δ deployed | | a−b 8.1e-03 / 3.2e-02 · a−c 5.5e-04 / 5.6e-04 · b−c 8.3e-03 / 3.2e-02 | |
+| KP3 s=0 eps=0.3 {bp} | cfr+ | a | -0.1482897767 | 5.595e-03 / 0.000e+00 · 6.093e-05 / 0.000e+00 | 0.478515 · 0.499766 |
+| KP3 s=0 eps=0.3 {bp} | cfr+ | b | -0.1482897767 | 5.509e-03 / 0.000e+00 · 6.000e-05 / 0.000e+00 | 0.479255 · 0.499774 |
+| KP3 s=0 eps=0.3 {bp} | cfr+ | c | -0.1482897767 | 6.100e-03 / 0.000e+00 · 6.644e-05 / 0.000e+00 | 0.476163 · 0.499740 |
+| | cfr+ | Δ deployed | | a−b 4.4e-03 / 2.1e-03 · a−c 1.4e-02 / 2.1e-03 · b−c 1.9e-02 / 2.0e-04 | |
+| KP3 s=0 eps=0.3 {bp} | pdcfr+ | a | -0.1482897767 | 1.670e-05 / 0.000e+00 · 2.148e-11 / 0.000e+00 | 0.499914 · 0.500000 |
+| KP3 s=0 eps=0.3 {bp} | pdcfr+ | b | -0.1482897767 | 1.463e-05 / 0.000e+00 · 1.882e-11 / 0.000e+00 | 0.499925 · 0.500000 |
+| KP3 s=0 eps=0.3 {bp} | pdcfr+ | c | -0.1482897767 | 2.004e-05 / 0.000e+00 · 2.577e-11 / 0.000e+00 | 0.499897 · 0.500000 |
+| | pdcfr+ | Δ deployed | | a−b 2.1e-03 / 2.1e-03 · a−c 2.1e-03 / 2.1e-03 · b−c 1.7e-04 / 2.2e-10 | |
+| KP3 s=0 eps=0.3 complete | cfr+ | a | 0.0557522808 | 2.209e-02 / 2.187e-02 · 4.175e-04 / 4.783e-03 | 0.077843 · 0.056170 |
+| KP3 s=0 eps=0.3 complete | cfr+ | b | 0.0557522808 | 2.156e-02 / 1.970e-02 · 4.341e-04 / 1.484e-03 | 0.077309 · 0.056186 |
+| KP3 s=0 eps=0.3 complete | cfr+ | c | 0.0557522808 | 2.164e-02 / 1.974e-02 · 4.383e-04 / 1.346e-03 | 0.077395 · 0.056191 |
+| | cfr+ | Δ deployed | | a−b 7.3e-03 / 3.0e-04 · a−c 6.5e-03 / 4.0e-04 · b−c 8.4e-04 / 9.4e-05 | |
+| KP3 s=0 eps=0.3 complete | pdcfr+ | a | 0.0557522808 | 2.748e-02 / 1.570e-02 · 3.716e-05 / 1.044e-03 | 0.083235 · 0.055789 |
+| KP3 s=0 eps=0.3 complete | pdcfr+ | b | 0.0557522808 | 2.718e-02 / 1.547e-02 · 2.160e-05 / 6.568e-04 | 0.082934 · 0.055774 |
+| KP3 s=0 eps=0.3 complete | pdcfr+ | c | 0.0557522808 | 2.718e-02 / 1.552e-02 · 2.165e-05 / 6.577e-04 | 0.082935 · 0.055774 |
+| | pdcfr+ | Δ deployed | | a−b 1.7e-03 / 9.5e-05 · a−c 1.8e-03 / 9.5e-05 · b−c 7.4e-05 / 3.4e-07 | |
+
+Δ deployed is the max |Δ| of the deployed original-game behaviour at T = 10 / 100.
+* **Equilibrium-value invariance holds.** V_R*(a) = V_R*(b) = V_R*(c) to 0.0e+00 (our LP), and to 0.0e+00
+  against agent A's LP on (a). Duplicates do not change the convex hull of the portfolio.
+* **Deployment invariance holds exactly.** For any (a) or (c) profile, summing the duplicates' frontier
+  probabilities and deploying in (b) gives the same original-game strategy, to ≤ 3.3e-16 at every checkpoint.
+  The set of deployable strategies is identical, and so are the optimal value and the optimal deployed strategies.
+  The optimum need not be unique; for example, KP13 {bp} PDCFR+ ends at the same E 0.158441 with deployed
+  strategies that differ by 1.2e-2.
+* **Optimizer-trajectory invariance does not hold.** Regret matching treats duplicates as separate actions, which
+  doubles a duplicated plan's prior and posterior mass.
+  * The deployed strategies along (a) and (b) differ by up to 6.4e-2 (KP13 complete CFR+, T = 10). The averages'
+    R − V_R* differ, for example 1.480e-2 against 1.464e-2 (KP13 complete CFR+, T = 10), and the current iterates
+    by 6.1e-3 against 1.8e-2.
+  * (c) is closer to (b) than (a) is on 5 of the 8 instance–algorithm pairs at T = 10, and on 7 of 8 at T = 100.
+    It cannot coincide with (b) because of the per-copy regret matching above.
+  * `test_duplicates_value_invariance_and_trajectory_non_invariance` asserts the difference (not a tolerance) on
+    KP3 s=0 ε .3 complete.
 
 ## 9. Both equilibrium vectors (S9a mapper)
 
@@ -534,3 +618,7 @@ How to read the table:
 * Counters are Python-side and count depth-first-equivalent work. Timings are not native performance claims.
 * The complete-witness enumeration is the full reduced pure-plan set. That is fine for KP (2 plans per type), but it
   is not a scalable witness generator (S9c).
+* The C5 trajectory comparison covers C5's 8 recorded instances (seed 0, C5's vertex), with per-iteration state for
+  t ≤ 200 and full state at the checkpoints.
+* The PDCFR+ regret freeze and the per-history average are described from C5's recorded state, not from C5's
+  code.

@@ -270,6 +270,19 @@ class C5TrajectoryTests(unittest.TestCase):
             self.assertLess(abs(m['ours_cur'] - m['c5']['cur']), 1e-15)
             self.assertGreater(abs(m['ours_avg'] - m['c5']['avg']), 1e-5)
 
+    def test_duplicates_value_invariance_and_trajectory_non_invariance(self):
+        from s9b_duplicates import study
+        rec = study(self.entries[('KP3', 0, 'complete')])
+        self.assertEqual(rec['duplicate_members'], 2)
+        self.assertLess(rec['value_invariance'], 1e-12)                    # V_R*(a) = V_R*(b) = V_R*(c)
+        self.assertLess(abs(rec['V_R']['a'] - rec['V_R_A']), 1e-9)
+        for algo in ('cfr+', 'pdcfr+'):
+            res = rec['runs'][algo]
+            for r in ('a', 'c'):
+                self.assertTrue(all(p['deploy_merge_invariance'] < 1e-14 for p in res[r]))
+            # trajectory non-invariance, asserted as a difference
+            self.assertGreater(abs(res['a'][0]['R_avg_minus_V'] - res['b'][0]['R_avg_minus_V']), 1e-4)
+            self.assertGreater(res['deployed_difference']['a-b T=10'], 1e-3)
 
 if __name__ == '__main__':
     unittest.main()
