@@ -130,7 +130,7 @@ class BeliefUpdater:
         self.tree = tree
 
     def root(self):
-        return np.ones((2, HANDS))
+        return np.ones((2, self.tree.hands))
 
     def child(self, ranges, node, action, sigma_node):
         out = ranges.copy()
@@ -217,7 +217,8 @@ def traverse(sub, reach, profile, seat, leaf_values=None, mode='onpolicy', termi
 
 
 def uniform_profile(sub):
-    return {n: np.full((HANDS, len(sub.tree.children[n])), 1. / len(sub.tree.children[n])) for n in sub.decisions}
+    H = sub.tree.hands
+    return {n: np.full((H, len(sub.tree.children[n])), 1. / len(sub.tree.children[n])) for n in sub.decisions}
 
 
 # ---------------------------------------------------------------- exact leaf oracle
@@ -262,7 +263,7 @@ class ExactLeafOracle:
         """LP equilibrium (behavioural, per hand) of the leaf subgame with normalized beliefs."""
         tree = self.tree
         sub, seqs, infosets, terms, last = self.structure(root)
-        H = HANDS
+        H = tree.hands
         n0, n1 = H * len(seqs[0]), H * len(seqs[1])
 
         def index(s, h, key):
@@ -324,19 +325,22 @@ class ExactLeafOracle:
         return sub, profile, -res0.fun, res1.fun
 
     def __call__(self, node, r0, r1):
-        """Counterfactual leaf values (v0, v1) and the mask (M0 == 0, M1 == 0)."""
+        """Counterfactual leaf values (v0, v1) and the per-type masks (M_0(h) == 0, M_1(h) == 0)."""
         self.calls += 1
         m0, m1 = r0.sum(), r1.sum()
-        masked = (m1 <= 0., m0 <= 0.)       # M_0 depends on the rival range r1, and conversely
+        C = self.tree.chance
+        # per-type rival mass M_0(h) = sum_o C[h, o] r1[o] and M_1(h) = sum_o C[o, h] r0[o]; masked where zero
+        masked = (C @ r1 <= 0., C.T @ r0 <= 0.)
+        H = self.tree.hands
         if m0 <= 0. and m1 <= 0.:
-            return np.zeros(HANDS), np.zeros(HANDS), masked
-        b0 = r0 / m0 if m0 > 0. else np.full(HANDS, 1. / HANDS)
-        b1 = r1 / m1 if m1 > 0. else np.full(HANDS, 1. / HANDS)
+            return np.zeros(H), np.zeros(H), masked
+        b0 = r0 / m0 if m0 > 0. else np.full(H, 1. / H)
+        b1 = r1 / m1 if m1 > 0. else np.full(H, 1. / H)
         sub, profile, _, _ = self.solve(node, b0, b1)
         out = []
         for s, mass in ((0, m1), (1, m0)):
             if mass <= 0.:
-                out.append(np.zeros(HANDS))
+                out.append(np.zeros(H))
                 continue
             belief = np.stack([b0, b1])
             v, _ = traverse(sub, reaches(sub, belief, profile), profile, s, mode='br')
@@ -366,7 +370,7 @@ class Solver:
         self.steps = [0, 0]
         self.sigma = uniform_profile(sub)
         self.record = SolverRecord()
-        self.mean = [np.zeros(HANDS), np.zeros(HANDS)]
+        self.mean = [np.zeros(self.tree.hands), np.zeros(self.tree.hands)]
         if schedule == 'lcfr-upstream':
             self.regret = {n: np.zeros_like(p) for n, p in self.sigma.items()}
             reach = reaches(sub, self.ranges, self.sigma)

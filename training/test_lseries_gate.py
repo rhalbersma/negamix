@@ -210,7 +210,7 @@ class TestMath:
         r0, r1 = rng.random(HANDS), rng.random(HANDS)
         v0, v1, mask = oracle(node, r0, r1)
         w0, w1, _ = oracle(node, 7. * r0, r1)
-        assert not any(mask)
+        assert not any(m.any() for m in mask)
         assert np.abs(v0 - w0).max() < 1e-12            # own scale: unchanged
         assert np.abs(7. * v1 - w1).max() < 1e-12       # rival counterfactual values scale with the rival mass
         assert np.abs(v1 / r0.sum() - w1 / (7 * r0.sum())).max() < 1e-12   # conditional values invariant
@@ -219,7 +219,7 @@ class TestMath:
     def test_zero_rival_mass_is_masked(self, tree, oracle):
         node = tree.node_of_obs[tree.rules.observations[(4, 5)]]
         v0, v1, mask = oracle(node, np.array([.2, .3, .1, .4]), np.zeros(HANDS))
-        assert mask == (True, False)                    # M_0 = sum r1 = 0
+        assert mask[0].all() and not mask[1].any()      # M_0 = C r1 = 0
         assert np.all(v0 == 0.)                         # masked, zero counterfactual mass
         # player 1 has zero own reach but positive rival mass M_1 = sum r0: not masked, finite BR values
         assert np.isfinite(v1).all() and np.any(v1 != 0.)
@@ -231,7 +231,7 @@ class TestMath:
         r0 = np.array([.4, 0., .35, .25])                            # type 1 of player 0 has zero own reach
         r1 = np.array([.1, .2, .3, .4])
         v0, v1, mask = oracle(node, r0, r1)
-        assert mask == (False, False)
+        assert not mask[0].any() and not mask[1].any()
         assert np.isfinite(v0[1]) and v0[1] != 0.
         sub, eq, _, _ = oracle.solve(node, r0 / r0.sum(), r1 / r1.sum())
         own = [n for n in sub.decisions if tree.actor[n] == 0]
