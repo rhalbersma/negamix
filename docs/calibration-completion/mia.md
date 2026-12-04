@@ -120,3 +120,13 @@ The checkpoints are `C-diag/C-lp1/{0,42}/certified.pt.gz`.
 - The ramp run is kept running as a comparison.
 
 D is continued with the lp term at weight 1 (`mia-completion-v1-lp1`, D phase).
+
+## Phase D certified: `mia-completion-v1-lp1` (both seeds)
+
+| seed | window | max teacher / own / learned |
+|---|---|---|
+| 0 | fits 258–289 | 0.995 / 0.987 / 0.425 |
+| 42 | fits 47–78 | 0.985 / 0.971 / 0.526 |
+
+- Seed 0 hovered at about 1.0 in teacher/own (learned ≈ 0.4) and descended slowly to pass.
+- The lp weight was not raised: the binding contexts were teacher/own, which the lp term does not target.
