@@ -7,7 +7,11 @@
 * No neural training, no production code.
 * The fixtures are exact and tabular, using the C5 harness (#88 PDCFR+ with alternation).
 
-**Executable:** `research/c_series/s12/s12_admission.py`.
+**Status:** theoretical assignment closed after the bounded proof audit of §7. The audit corrections are applied
+throughout.
+
+**Executables:** `research/c_series/s12/s12_admission.py`; audit fixtures in `s12_audit.py` (output
+`s12_audit_out.txt`, about 1.5 min).
 * Output: `s12_admission_out.txt` (about 3 min); summary in `s12_summary.txt`.
 * Every run asserts Lemma S2 at every step and Theorem S3 at the end.
 
@@ -18,30 +22,45 @@
 *Under what conditions can a neural policy replace a substantial portion of CFR's strategic computation while
 retaining its convergence guarantees?*
 
-1. **The guarantee itself is never lost (T).** With played-mode admission, every regret, prediction and average is
-   computed against the played mixture. The certificate W·NC(x̄^f, ȳ) ≤ R_x + R_y + A therefore holds for *any*
-   proposal, where x̄^f is the seat-faced average and A the alternation term (Theorem S3; checked on 288/288 runs).
-   **What admission can lose is the rate**, through two measurable terms:
-   * the potential term D = Σ_I 2|z_I|·⟨rec_I − played_I, q_I⟩ (Lemma S2);
-   * the alternation term A.
-2. **Rate-preserving admission is easy and free (T):** keep D within a slack of the regret-potential increments,
-   using a free, certified controller. **Acceleration is not (E):**
-   * Across MP, RPS, RPS\*, KP3, KP13 and LP3 with perturbed, earlier-iterate and closed-loop (lagged-average plus
-     fit-error) proposals, **no controller beat zero admission at matched work** for targets ≤ 1e‑4. LP3 is the
-     exception only in that it never got that far: there zero admission is also the best at 1e‑1.
-   * Acceleration appeared **only with exact-equilibrium proposals** under full admission. Even then it starves the
-     CFR state, so the certified (seat-faced) output and the recommendation degrade (Theorem S5).
-3. **Why (T + E).**
-   * The rate improves only when the proposal is **locally better than CFR's own recommendation**, weighted by
-     regret mass and counterfactual reach (D < 0 by a margin; Prop. S6).
-   * In the self-play loop the network is fitted to CFR's own (lagged) averages. #88's recommendation is a fast
-     last-iterate learner, so a lagged-average proposal is locally *worse* (D > 0) wherever CFR traverses.
-   * **A neural policy can add strategic information only where CFR does not compute:** depth-limited leaves,
-     sampled or pruned regions, unvisited infosets, or knowledge from other runs. Replacing work that CFR does
-     anyway (full traversal) gains nothing in these fixtures.
-4. **Implication (R).** Raising α in played admission inside the full-traversal teacher is not a route to
-   acceleration. Keep tiny or zero admission there, and output the certified seat-faced average. Put the neural
-   policy where CFR's state is absent (§6).
+The audit separates four properties that the first version of this note ran together:
+
+| Property | Meaning | Status under played admission |
+|---|---|---|
+| **(V) certificate validity** | the computed bound is a true upper bound on exploitability | **T for any proposal**: seat-faced average (Thm S3); played average with a discrepancy term (Thm S3′) |
+| **(C) convergence** | the certificate tends to 0 | needs (R_x + R_y)/W → 0 **and** A/W → 0. **T** with the rollback (or prospective) controller plus the R-PDCFR+ guard for A; **not guaranteed** by the retrospective controller alone |
+| **(R) rate preservation** | ‖Q_t‖² ≤ (1+κ)·P⁰_t, with P⁰ the same-trajectory baseline (≤ C·t) | **T** for rollback / prospective (Prop. S7); **heuristic** for the retrospective slack controller as implemented |
+| **(M) matched-work acceleration** | fewer passes than the zero-admission run to reach a target | **E only**; never observed with imperfect proposals. No certificate of it exists (Q6) |
+
+1. **(V) never fails.**
+   * With played-consistent accounting, W·NC(x̄^f, ȳ) ≤ R_x + R_y + A holds for any proposal (Thm S3; 288/288 runs).
+   * The **played** average is also certified once an explicit, traversal-free discrepancy term is added (Thm S3′;
+     144/144 runs; loose, with NC/bound median 0.08).
+2. **(C) and (R) can be enforced, at a cost.**
+   * Rollback (redo the round at α = 0 when the budget would be broken) enforces the rate budget exactly
+     (Prop. S7). It rolled back 0–68% of rounds in the fixtures.
+   * The retrospective controller of the first version is a heuristic: it ended up to 1.9% above its budget with
+     behavioural mixing, and 17–68× above with realization mixing.
+   * The alternation term A needs the R-PDCFR+ guard, or it remains a measured but uncontrolled term.
+3. **(M) was never observed with imperfect proposals (E).**
+   * Across MP, RPS, RPS\*, KP3, KP13 and LP3 with perturbed, earlier-iterate and closed-loop proposals, no
+     controller beat zero admission at matched work for targets ≤ 1e‑4. On LP3, zero was also best at 1e‑1.
+   * Enforcing the rate budget (rollback) made matters worse: 4–10× more work than zero admission to 1e‑4, or the
+     target was never reached.
+   * Acceleration appeared only with exact-equilibrium proposals under full admission. Even then seat 0's CFR state
+     starves and the certified output degrades (Thm S5, seat-asymmetric).
+4. **Why.**
+   * *Same trajectory (T).* Admission lowers the regret-potential bound **on the same trajectory** if and only if
+     the proposal is locally better than #88's recommendation, weighted by regret mass and reach (D < 0; Prop. S6).
+     That is a statement about a bound on one trajectory, not about the zero-admission counterfactual.
+   * *Counterfactual (E).* The fixtures show no counterfactual gain from imperfect proposals. In the self-play loop
+     the network is fitted to CFR's own lagged averages, while #88's recommendation is a fast last-iterate learner.
+5. **Architectural recommendation (R, supported by the fixtures; not an impossibility theorem).**
+   * Place the neural policy where CFR's state is absent or expensive: depth-limited leaves, sampled or pruned
+     regions, unvisited infosets, or knowledge from other runs.
+   * Do not raise played admission α inside a full-traversal teacher.
+   * Nothing here proves that admission inside full traversal can never accelerate: proposals that are locally
+     better than the recommendation by a margin (D ≪ 0) would satisfy Prop. S6. The fixtures, small games with a
+     fast last-iterate learner, never produced one, apart from exact equilibria.
 
 ## 1. Setting (as implemented in #105 at `42fe014`)
 
@@ -117,6 +136,19 @@ error.
   * In R-PDCFR+ the guard enforces A ≤ 0 by re-traversal.
   * *E:* NC(x̄^f, ȳ) ≤ (R_x + R_y + A)/W held in 288/288 runs.
 
+**Theorem S3′ (played-average certificate with a discrepancy term) — T, E.**
+* Let x̄ = Σ w x̃_t / W be the played average and Δ̄ = x̄ − x̄^f. Only seat 0's term of NC changes between the two
+  averages, so
+
+  NC(x̄, ȳ) ≤ NC(x̄^f, ȳ) + max_y u(x̄^f − x̄, y) ≤ (R_x + R_y + A)/W + Σ_σ |Δ̄(σ)|·K(σ),
+
+  with K(σ) = Σ_τ |A_στ|. Here A is the sequence-form payoff matrix, chance included.
+* *Proof:* max_y u(Δ, y) = max_y Σ_{σ,τ} Δ(σ) A_στ y(τ) ≤ Σ_σ |Δ(σ)| Σ_τ |A_στ|, because 0 ≤ y(τ) ≤ 1. ∎
+* **Cost.** K is static (one pass over the payoff entries, once). Each check costs O(#seat-0 sequences), using the
+  played average (already kept) and the faced accumulator. **No tree traversal.**
+* The exact term max_y u(Δ̄, y) would cost one best-response pass and is tighter.
+* *E:* 144/144 runs hold; NC/bound median 0.08, minimum 2e‑8. Valid but loose.
+
 **Realization average, and behavioural vs realization admission — T, E.**
 * Behavioural mixing per row gives a played plan that is **not** (1−α)X_rec + αX_NN. There is no convexity bound
   on its exploitability (#120 P2, C1).
@@ -143,7 +175,39 @@ error.
 
 ## 3. S12b — Admission controllers
 
-**Sufficient for convergence (rate preserved) — T.**
+**Rate preservation: retrospective vs enforced.**
+1. *Retrospective potential slack (as implemented in `s12_admission.py`) — heuristic.*
+   * It observes D_t, S_t and A_t after round t and sets α_{t+1}. Nothing bounds the overshoot of round t+1: D_{t+1}
+     is only bounded a posteriori.
+   * So the invariant P_t ≤ (1+κ)·P⁰_t is **not enforced**.
+   * *E:* final P/((1+κ)P⁰) up to 1.019 with behavioural mixing, and 12–45 with realization mixing (P/P⁰ of 17–68 in
+     the main runs).
+   * It is a reasonable heuristic. It is not a proof of the rate budget.
+2. **Prop. S7 (rollback enforcement) — T, E.**
+   * Run round t at α_t. If P_t > (1+κ)·P⁰_t, restore the pre-round state and redo the round at α = 0.
+   * *Proof by induction.* At α = 0, D_t = 0, so
+     P_t − (1+κ)P⁰_t = d²·(P_{t−1} − (1+κ)P⁰_{t−1}) − κ·S_t ≤ 0. Every accepted round satisfies the invariant by
+     its test. ∎
+   * *Cost:* one extra round (6 passes) per rollback, plus one state snapshot (the size of the regret and average
+     state).
+   * *E:* the invariant held at every round of 24 runs, with 0–68% of rounds rolled back.
+   * Work to 1e‑4 on the faced average was 864–2358 vs 180–228 for zero admission (MP/RPS/RPS\*). KP3, KP13 and LP3
+     with imperfect proposals never reached the target.
+3. **Prospective bound (T; not fixture-tested).**
+   * Before seat p's evaluate pass, the counterfactual reach m_cf(I) (opponent × chance) is known from the forward
+     pass, and the payoff span U_I below I is static. Lemma S1 gives |δ_I| ≤ α·TV(rec_I, σ_NN,I)·U_I·m_cf(I).
+   * So B_t := 2·Σ_I |z_I|₁·TV_I·U_I·m_cf(I) ≥ D_t/α.
+   * Choosing α_t ≤ d²·[(1+κ)P⁰_{t−1} − P_{t−1}]/B_t enforces the invariant without rollback, since S_t ≥ 0 only
+     helps. It is likely very conservative.
+4. *Alternation term.* The A budget of the "cert" controller is also retrospective (heuristic). A is enforced only
+   by the R-PDCFR+ guard fallback: seat 1 re-traverses against x̃_t, which makes that round's A term 0, at the cost
+   of one seat traversal per fallback.
+5. **(C) convergence then follows (T).**
+   * With an enforced invariant, P_t ≤ (1+κ)·C·t, since S_t ≤ C (g̃ is bounded because |δ| ≤ span).
+   * So R_x + R_y ≤ w_T·√(n·(1+κ)·C·T), and (R_x + R_y)/W = O(T^{−1/2}).
+   * With the guard, A ≤ 0. Together the certificate tends to 0.
+
+**The original statement, kept for reference (now qualified by items 1–5):**
 1. *Potential slack.* Choose α_{t+1} so that P_t ≤ (1+κ)·P⁰_t, with P⁰_t = d²P⁰_{t−1} + S_t.
    * Then ‖Q_t‖² ≤ (1+κ)P⁰_t ≤ (1+κ)·C·t, since S_t ≤ C. So the O(√t) regret rate is kept, up to √(1+κ).
    * Implemented: double α while the inequality holds, ÷4 otherwise. Free (§4).
@@ -151,30 +215,52 @@ error.
 3. *Unconditional:* α_t·Σ_I |z_I|·span_I = O(1) per round. For example α_t ∝ 1/max_I |z_I| keeps D bounded by a
    constant.
 
-**Caveat — E.** The baseline P⁰ is computed on the **same** trajectory, and admission inflates S itself.
+**Caveat — E (the same-trajectory vs counterfactual distinction).** The baseline P⁰ is computed on the **same**
+trajectory, and admission inflates S itself.
 * KP13 with admission every 16 rounds: the slack controller allowed full admission (P/P⁰ ≈ 1.0–1.1), yet NC
   stalled at 4e‑4 (closed loop) and 6e‑3 (perturbed), against 3e‑12 for zero admission.
 * Rate-preservation in the O(√t) sense is **not** parity with the unperturbed run.
 
-**Sufficient for acceleration — Prop. S6 (T).** Admission lowers the regret-potential bound below the unadmitted
-one on the same g̃ if and only if Σ_t Π·D_t < 0. A margin Σ Π·D_t ≤ −ρ·Σ Π·S_t gives ‖Q_T‖² ≤ (1−ρ)·(baseline).
+**Same-trajectory potential improvement — Prop. S6 (T).** On a **fixed admitted trajectory**, admission lowers the
+regret-potential bound below the bound computed from the same g̃ without the D term if and only if Σ_t Π·D_t < 0.
+A margin Σ Π·D_t ≤ −ρ·Σ Π·S_t gives ‖Q_T‖² ≤ (1−ρ)·(same-trajectory baseline).
+* **This is not acceleration against the zero-admission counterfactual.** The zero-admission run has different
+  g's, a different S and a different trajectory.
+* A smaller potential bound on the admitted trajectory implies neither a smaller certificate nor a smaller NC than
+  the unadmitted run. KP13 with admission every 16 rounds has P/P⁰ ≈ 1.0 while NC is 4e‑4 against 3e‑12.
+* Matched-work acceleration is an empirical, counterfactual property (E), and no reference-free certificate of it
+  is known (Q6).
 * By Lemma S1, D < 0 means the proposal is locally better than the recommendation:
   Σ_I |z_I|·Adv_NN(I) > 0, weighted by regret mass.
-* **Acceleration therefore requires a proposal that beats #88's current recommendation where the regret mass is.**
+* **A same-trajectory improvement therefore requires a proposal that beats #88's current recommendation where the
+  regret mass is.** This is a necessary condition for the potential bound to help. It is not sufficient for
+  counterfactual acceleration.
 
-**Theorem S5 (starvation) — T.**
-* Suppose α = 1 with an exact equilibrium σ* that is fully mixed on its support rows (MP, RPS). Then q_I is constant
-  across support actions against σ*, so g̃ ≡ 0 on those rows. Hence Q_t = d·Q_{t−1} and m_t = 0.
-* The recommendation is then normalize([d·Q]₊): frozen at the initial direction, or **set by floating-point
-  residue** when Q ≈ 0. Rec is scale-invariant, so 1e‑16 noise picks a pure action.
-* The seat-faced average then has the recommendation's exploitability:
-  * E (full admission, eq proposal): faced NC 0.11 (RPS\*), 1.0 (RPS), 0.36 (KP3), 2.9 (LP3), while the played
-    average is exact.
-  * For non-full-support equilibria the same holds on support rows.
-* **Starved CFR learns nothing while the proposal plays.** If the proposal is withdrawn, CFR restarts from a
-  degraded state. In the closed loop, the network is refitted to an average that stops improving.
-* *Consistent with* the #105 LP3 C full-admission failure: teacher current-policy exploitability rose from 6.9 to
-  1,213 mBB. This is not proof of that mechanism.
+**Theorem S5 (starvation, seat-asymmetric under the actual alternating schedule) — T, E.**
+* *Schedule.* Seat 0 plays the admitted x̃_t = σ*_0. Seat 1 plays ỹ_t = σ*_1 but **faces seat 0's updated
+  recommendation** x_{t+1}^rec, not σ*_0. Take α = 1 every round, with σ* an exact equilibrium that is fully mixed
+  (MP, RPS, RPS\*).
+* **Seat 0 starves.** Seat 0's q is computed against ỹ_t = σ*_1, so it is constant across actions, and g̃_0 ≡ 0.
+  Hence Q_0 = d·Q_0 and m = 0, so rec_0 = normalize([d·Q_0]₊). With Q_0 = 0 (cold start) that is the uniform
+  default, or a direction set by floating-point residue when q is constant only up to rounding.
+* **Seat 1 does not starve.** Its gains q(x_{t+1}^rec) − ⟨σ*_1, q⟩ are nonzero whenever rec_0 is not an
+  equilibrium. Seat 1 learns a response to seat 0's starved recommendation, not to σ*_0.
+* **Certified output.** The seat-faced average is the time-average of rec_0, and ȳ = σ*_1. Since σ*_1 is an exact
+  equilibrium strategy, NC(x̄^f, ȳ) = exploitability(x̄^f): the certified output inherits seat 0's starved
+  recommendation.
+* *E* (200 rounds, max |g̃| per seat):
+
+  | Game | seat 0 | seat 1 | NC(rec_0, σ*_1) | faced NC |
+  |---|---|---|---|---|
+  | MP | 0 | 0 | 0 | 0 (uniform is MP's equilibrium) |
+  | RPS | 1e‑16 | 1.0 | 1.00 | 1.00 (residue picks a pure action) |
+  | RPS\* | 6e‑17 | 0.11 | 0.111 | 0.111 |
+
+* **Not fully mixed (KP3) — C.** The hypothesis fails (seat-0 gains up to 0.17), so starvation is only partial. The
+  measured identity faced NC = NC(rec_0, σ*_1) = 0.361 still held.
+* **Correction to the first version.** "CFR learns nothing while the proposal plays" is too strong. Seat 0's state
+  learns nothing on fully mixed rows; seat 1 learns against that starved state.
+* *Consistent with* the #105 LP3 C full-admission failure. This is not proof of that mechanism.
 
 **Greedy exact improvement locks in — E (counterexample).**
 * The controller picks α ∈ {0, ¼, ½, 1} to minimize the exact NC of the next average, at 8 extra passes per round.
@@ -205,9 +291,13 @@ one on the same g̃ if and only if Σ_t Π·D_t < 0. A margin Σ Π·D_t ≤ −
 | proposal rows | network inference at all infosets | already paid once per fit by the loop |
 | exact-improvement controller | best responses for each candidate α | **2 BR passes per candidate**: +8 passes per 6-pass round in the fixtures (2.3×) |
 | certified NC of the played or current iterate | best response | 2 passes per check |
+| played-average certificate (Thm S3′) | played and faced averages; static K = \|A\|·𝟙 | O(#seat-0 sequences) per check, no traversal |
+| rollback enforcement (Prop. S7) | state snapshot; redo the round at α = 0 | +1 round (6 passes) per rollback; 0–68% of rounds in the fixtures |
+| prospective enforcement | m_cf from the forward pass, static U_I | O(\|infosets\|), 0 passes; conservative α |
+| R-PDCFR+ guard for A | seat 1 re-traversal against x̃_t | +1 seat traversal per fallback |
 
 * **Stepanov's law of useful return:** the traversal already returns everything a certified convergence controller
-  needs. Decisions for round t+1 use round t's exact D_t, A_t and S_t (one-round lag); round t is certified post
+  needs, **including a prospective bound** (forward-pass reach). Decisions for round t+1 use round t's exact D_t, A_t and S_t (one-round lag); round t is certified post
   hoc.
 * A controller that targets **exploitability** (not just the regret rate) needs best-response passes, or
   equivalently the faced-average certificate, which is free but only an upper bound.
@@ -266,15 +356,18 @@ Work = 6 passes per round + extra passes. Below, sustained work to the targets 1
 | Proposal exact and fully admitted | played average exact | yes for the played average; starvation of CFR (Thm S5) |
 
 **Ranked recommendations (R).**
-1. **Do not raise played-admission α in the full-traversal teacher** to seek acceleration. Keep C-tiny, D-tiny and
+1. **Do not raise played-admission α in the full-traversal teacher** to seek acceleration (supported by fixtures;
+   not a theorem). Keep C-tiny, D-tiny and
    E-avg as certified; the fixtures show no gain at matched work from larger α with imperfect or lagged proposals.
 2. **Report the seat-faced average and its certificate** (R_x + R_y + A)/W alongside the played average in any
-   admission experiment. It is free, certified, and robust to admission. Do not change certified recipes; this is
+   admission experiment. Also report the played-average certificate with its discrepancy term (Thm S3′). It is free, certified, and robust to admission. Do not change certified recipes; this is
    a reporting addition.
-3. **If admission is raised for other reasons, use the free slack-plus-A controller with behavioural mixing.**
+3. **If admission is raised for other reasons, use enforced (rollback or prospective) slack with behavioural mixing,
+   plus the R-PDCFR+ guard for A.** The retrospective slack-plus-A controller is a heuristic only.
    * Never use global realization α without per-row caps (Prop. S4).
    * Never use greedy exact improvement (lock-in).
-4. **Redirect neural acceleration to where CFR does not compute** (a separate stage, not opened here):
+4. **Architectural recommendation (supported by the fixtures; not an impossibility theorem): put neural
+   acceleration where CFR does not compute** (a separate stage, not opened here):
    * depth-limited leaf values and policies;
    * sampled or pruned subtrees;
    * unvisited infosets;
@@ -295,9 +388,13 @@ Work = 6 passes per round + extra passes. Below, sustained work to the targets 1
 | Q1 | Lemma S2 (potential with D) | **T**; E-checked every step |
 | Q2 | Theorem S3 (faced-average certificate with A) | **T**; E 288/288 |
 | Q3 | Prop. S4 (off-support takeover under realization α) | **T** (exact formula); E on LP3 |
-| Q4 | Theorem S5 (starvation) for fully mixed equilibria; general support rows | **T** for the fully mixed case; general case C |
-| Q5 | Prop. S6 (acceleration iff Σ Π D < 0 relative to the same-g̃ baseline) | **T** for the potential bound. Translating a smaller potential into smaller NC is C (bounds, not exact). |
+| Q4 | Theorem S5 (starvation), seat-asymmetric under alternation | **T** for seat 0 on fully mixed equilibria (seat 1 learns against the starved rec_0); general case C (Q12) |
+| Q5 | Prop. S6 (same-trajectory potential improvement iff Σ Π D < 0) | **T** for the same-trajectory bound only. **Not** a counterfactual acceleration result. |
 | Q6 | A reference-free certificate of acceleration, i.e. better than the unadmitted run without running it | **open**; the same-trajectory baseline is insufficient (KP13/16) |
+| Q9 | Prop. S7 (rollback enforces P ≤ (1+κ)P⁰) | **T**; E 24/24 runs |
+| Q10 | Prospective enforcement via B_t from forward-pass reach | **T**; not fixture-tested; conservativeness unknown |
+| Q11 | Thm S3′ (played-average certificate with discrepancy K) | **T**; E 144/144, loose (median 0.08) |
+| Q12 | Thm S5 for non-fully-mixed equilibria (partial starvation) | C; E: KP3 identity holds, hypothesis fails |
 | Q7 | Proposal-as-prediction: rate and acceleration conditions | C; untested |
 | Q8 | Closed-loop fixed point: a network refitted to the played average under α = 1 has every constant proposal as a fixed point (no improvement force) | **T** in the tabular model (the targets equal the proposal's own past play); neural case C |
 
@@ -306,3 +403,17 @@ Work = 6 passes per round + extra passes. Below, sustained work to the targets 1
 * *Greedy lock-in* (KP3, earlier-iterate proposal): NC stuck at 7.9e‑3.
 * *Realization takeover* (LP3, α = ½): potential ratio 68.
 * *Same-trajectory slack blind spot* (KP13, every 16, closed loop): ratio 1.0, NC 4e‑4 vs 3e‑12.
+
+## 7. Proof audit (bounded; closes S12)
+
+| # | Audit item | Finding | Change |
+|---|---|---|---|
+| 1 | Certificate validity vs convergence vs rate vs acceleration | the first version used "guarantee" and "rate-preserving" loosely | §0 table (V)/(C)/(R)/(M); every claim relabelled |
+| 2 | Retrospective controller | does **not** enforce the budget: no bound on next-round overshoot. E: overshoot to 1.019 (behavioural), P/P⁰ 17–68 (realization) | qualified as heuristic. Prop. S7 (rollback, T, E 24/24) and the prospective bound (T) added; A only via the R-PDCFR+ guard |
+| 3 | Theorem S5 under alternation | seat 1 faces seat 0's updated recommendation, so only seat 0 starves. Seat 1 learns against the starved rec_0, and the faced NC equals exploitability(rec_0) | restated as seat-asymmetric. E: MP/RPS/RPS\* identity exact; KP3 partial (hypothesis fails) |
+| 4 | Played-average certificate | recoverable with a discrepancy term Σ \|Δ̄(σ)\|·K(σ), K = \|A\|·𝟙; no traversal | Thm S3′; E 144/144, loose (median NC/bound 0.08) |
+| 5 | Same-trajectory vs counterfactual | Prop. S6 is a same-trajectory bound statement only | renamed; counterfactual acceleration marked E-only, Q6 open |
+| 6 | Scope of the negative conclusion | the fixtures support, but do not prove, "accelerate only where CFR does not compute" | qualified as an architectural recommendation; locally better proposals (D ≪ 0) are not excluded |
+
+All earlier fixtures and negative results are unchanged (`s12_admission_out.txt`, `s12_summary.txt`). The audit
+fixtures are additional (`s12_audit_out.txt`). **The S12 theoretical assignment is closed.**

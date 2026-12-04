@@ -1,0 +1,31 @@
+(3) Theorem S5 under alternation (full admission of the exact equilibrium, 200 rounds): max |played gains| per seat over rounds 2..T; seat-0 recommendation exploitability vs faced-average NC
+   MP   : max|g~| seat 0 0.0e+00, seat 1 0.0e+00; NC(rec_0, eq_1) 0.00e+00, faced-average NC 0.00e+00
+   RPS  : max|g~| seat 0 1.1e-16, seat 1 1.0e+00; NC(rec_0, eq_1) 1.00e+00, faced-average NC 1.00e+00
+   RPS* : max|g~| seat 0 5.6e-17, seat 1 1.1e-01; NC(rec_0, eq_1) 1.11e-01, faced-average NC 1.11e-01
+   KP3  : max|g~| seat 0 1.7e-01, seat 1 5.0e-01; NC(rec_0, eq_1) 3.61e-01, faced-average NC 3.61e-01
+(1) played-average certificate and (2) rollback controller
+   MP    eq   : slack (retrospective): final P/((1+k)P0) 0.667; rollback: faced 0.0e+00 played 0.0e+00, rollbacks 0/1000, max P/((1+k)P0) 0.667, mean alpha 1.000, work to 0.0001 (faced) 6 vs zero 210
+   MP    pert : slack (retrospective): final P/((1+k)P0) 1.002; rollback: faced 2.3e-08 played 5.8e-08, rollbacks 619/1000, max P/((1+k)P0) 1.000, mean alpha 0.046, work to 0.0001 (faced) 1914 vs zero 210
+   MP    early: slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 1.4e-07 played 8.7e-07, rollbacks 558/1000, max P/((1+k)P0) 1.000, mean alpha 0.204, work to 0.0001 (faced) 2316 vs zero 210
+   MP    loop : slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 3.5e-04 played 6.5e-02, rollbacks 47/1000, max P/((1+k)P0) 1.000, mean alpha 0.893, work to 0.0001 (faced) - vs zero 210
+   RPS   eq   : slack (retrospective): final P/((1+k)P0) 1.003; rollback: faced 2.2e-06 played 1.2e-08, rollbacks 15/1000, max P/((1+k)P0) 1.000, mean alpha 0.966, work to 0.0001 (faced) 1350 vs zero 180
+   RPS   pert : slack (retrospective): final P/((1+k)P0) 1.019; rollback: faced 6.4e-09 played 2.0e-08, rollbacks 588/1000, max P/((1+k)P0) 1.000, mean alpha 0.033, work to 0.0001 (faced) 1572 vs zero 180
+   RPS   early: slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 2.5e-08 played 1.2e-07, rollbacks 679/1000, max P/((1+k)P0) 1.000, mean alpha 0.161, work to 0.0001 (faced) 1728 vs zero 180
+   RPS   loop : slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 1.2e-07 played 8.5e-07, rollbacks 390/1000, max P/((1+k)P0) 1.000, mean alpha 0.150, work to 0.0001 (faced) 2358 vs zero 180
+   RPS*  eq   : slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 4.6e-06 played 2.0e-06, rollbacks 26/1000, max P/((1+k)P0) 1.000, mean alpha 0.942, work to 0.0001 (faced) 1398 vs zero 192
+   RPS*  pert : slack (retrospective): final P/((1+k)P0) 1.007; rollback: faced 5.9e-08 played 8.8e-07, rollbacks 330/1000, max P/((1+k)P0) 1.000, mean alpha 0.062, work to 0.0001 (faced) 1992 vs zero 192
+   RPS*  early: slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 3.9e-10 played 6.7e-09, rollbacks 630/1000, max P/((1+k)P0) 1.000, mean alpha 0.071, work to 0.0001 (faced) 864 vs zero 192
+   RPS*  loop : slack (retrospective): final P/((1+k)P0) 1.018; rollback: faced 6.4e-10 played 5.0e-09, rollbacks 464/1000, max P/((1+k)P0) 1.000, mean alpha 0.039, work to 0.0001 (faced) 870 vs zero 192
+   KP3   eq   : slack (retrospective): final P/((1+k)P0) 0.955; rollback: faced 4.0e-03 played 1.4e-03, rollbacks 21/1000, max P/((1+k)P0) 1.000, mean alpha 0.953, work to 0.0001 (faced) - vs zero 228
+   KP3   pert : slack (retrospective): final P/((1+k)P0) 1.001; rollback: faced 4.1e-03 played 9.1e-03, rollbacks 326/1000, max P/((1+k)P0) 1.000, mean alpha 0.164, work to 0.0001 (faced) - vs zero 228
+   KP3   early: slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 4.4e-03 played 7.6e-03, rollbacks 18/1000, max P/((1+k)P0) 1.000, mean alpha 0.960, work to 0.0001 (faced) - vs zero 228
+   KP3   loop : slack (retrospective): final P/((1+k)P0) 0.999; rollback: faced 4.8e-03 played 7.5e-03, rollbacks 250/1000, max P/((1+k)P0) 1.000, mean alpha 0.435, work to 0.0001 (faced) - vs zero 228
+   KP13  eq   : slack (retrospective): final P/((1+k)P0) 1.001; rollback: faced 1.4e-07 played 1.0e-07, rollbacks 181/600, max P/((1+k)P0) 1.000, mean alpha 0.152, work to 0.0001 (faced) 1482 vs zero 198
+   KP13  pert : slack (retrospective): final P/((1+k)P0) 0.999; rollback: faced 5.8e-03 played 7.0e-03, rollbacks 187/600, max P/((1+k)P0) 1.000, mean alpha 0.127, work to 0.0001 (faced) - vs zero 198
+   KP13  early: slack (retrospective): final P/((1+k)P0) 0.985; rollback: faced 1.3e-02 played 5.4e-03, rollbacks 6/600, max P/((1+k)P0) 1.000, mean alpha 0.978, work to 0.0001 (faced) - vs zero 198
+   KP13  loop : slack (retrospective): final P/((1+k)P0) 1.000; rollback: faced 4.4e-03 played 5.5e-03, rollbacks 142/600, max P/((1+k)P0) 1.000, mean alpha 0.458, work to 0.0001 (faced) - vs zero 198
+   LP3   eq   : slack (retrospective): final P/((1+k)P0) 1.006; rollback: faced 7.5e-02 played 7.3e-02, rollbacks 56/200, max P/((1+k)P0) 1.000, mean alpha 0.315, work to 0.1 (faced) 1020 vs zero 252
+   LP3   pert : slack (retrospective): final P/((1+k)P0) 0.986; rollback: faced 1.1e-01 played 1.5e-01, rollbacks 62/200, max P/((1+k)P0) 1.000, mean alpha 0.233, work to 0.1 (faced) - vs zero 252
+   LP3   early: slack (retrospective): final P/((1+k)P0) 0.996; rollback: faced 1.1e-01 played 1.3e-01, rollbacks 50/200, max P/((1+k)P0) 1.000, mean alpha 0.436, work to 0.1 (faced) - vs zero 252
+   LP3   loop : slack (retrospective): final P/((1+k)P0) 0.999; rollback: faced 1.1e-01 played 1.4e-01, rollbacks 53/200, max P/((1+k)P0) 1.000, mean alpha 0.396, work to 0.1 (faced) - vs zero 252
+   played-average bound NC(xbar, ybar) <= cert + discrepancy: 144/144 hold; tightness NC/bound median 0.08, min 1.9e-08
