@@ -195,6 +195,23 @@ def part2(seeds=20, store=None, eq='ours'):
     return out
 
 
+def f57_regression(eq='ours', seed=0, eps=.3):
+    """F57 minimal instance (KP13 moderate, both regions, seed 0): why the trunk is optimized jointly. Returns E_bp
+    and dE for Resolve, C5's per-region best-inside-Resolve composition, the jointly optimized best inside Resolve,
+    and the joint (absolute) min-BR."""
+    sf = SequenceForm(materialized('kuhn13'))
+    regs = kuhn_regions(sf)
+    masks = [regs['c'], regs['b']]
+    bp = B.profile(sf, eps, seed, B.equilibrium_profile(sf, eq, 'kuhn13'))
+    x_bp, y_bp = sf.realization(0, bp), sf.realization(1, bp)
+    E_bp = sf.br_value(0, y_bp)
+    out = dict(eq=eq, seed=seed, eps=eps, E_bp=E_bp, dE={})
+    for m in ('resolve', 'resolve+best', 'resolve+best_joint', 'joint'):
+        sol, _ = s9_lp.resolve_regions(sf, 1, masks, y_bp, MODE2[m], x_o=x_bp)
+        out['dE'][m] = sf.br_value(0, sf.realization(1, sf.behaviour(1, sol.r, fallback=bp))) - E_bp
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ part 3
 def part3(trials=300, store=None):
     rng = np.random.default_rng(1)
@@ -249,7 +266,8 @@ def part4(seeds=(0, 1, 2), store=None, eq='ours'):
             for seed in seeds:
                 bp = B.profile(sf, eps, 100 + seed, eqp)
                 Ebp = sc.brs(bp)
-                rec = dict(seed=seed, bp=[Ebp[1], Ebp[0]], m={}, cg=[], cg_ties=[], single_face=[], single_opt=[])
+                rec = dict(seed=seed, bp=[Ebp[1], Ebp[0]], m={}, cg=[], cg_ties=[], cg_br_err=[], single_face=[],
+                           single_opt=[])
                 for s in (0, 1):
                     o, F = 1 - s, Fs[s]
                     E = lambda pol: sc.brs(sf.combine(s, pol, bp))[o]
@@ -265,6 +283,7 @@ def part4(seeds=(0, 1, 2), store=None, eq='ours'):
                     cand['cg'], log, _ = F.generate(bp, single)
                     rec['cg'].append((len(log), log[-1][1] - len(F.types)))
                     rec['cg_ties'].append(list(F.cg_ties))
+                    rec['cg_br_err'].append(F.cg_br_err)
                     cand['exact'] = F.deploy(F.solve(bp).r, bp)
                     if F.stypes:
                         r = F.solve(None, None, own=F.plan_sets(s, F.biased(s, bp))).r
@@ -289,7 +308,8 @@ def part4(seeds=(0, 1, 2), store=None, eq='ours'):
             out[f'{name} {qual}'] = dict(
                 rows=rows, NC_bp=float(nc_bp.mean()), dNC=dnc, single_worse=worse_single,
                 single_face_worse=face_worse, n=2 * len(rows), never_worse=never_worse,
-                cg=[c for r in rows for c in r['cg']],
+                cg=[c for r in rows for c in r['cg']], cg_ties=[t for r in rows for t in r['cg_ties']],
+                cg_br_err=max(e for r in rows for e in r['cg_br_err']),
                 cg_equals_exact=max(abs(r['m']['cg'][s] - r['m']['exact'][s]) for r in rows for s in (0, 1)),
                 exact_eq_equals_full=max(abs(r['m']['exact_eq'][s] - r['m']['full'][s]) for r in rows
                                          for s in (0, 1)))
@@ -781,6 +801,18 @@ def fixture_table(r):
         add('F60', f'{key} CG = exact', 0., p4[key]['cg_equals_exact'], 1e-9)
         add('F60', f'{key} CG (iterations, witnesses added)', str(P4_CG[key]), str(p4[key]['cg']), 0,
             note='KP13 eps<1 blueprints: finding F-eq' if key.startswith('kuhn13') and 'weak' not in key else '')
+        rows[-1]['differing_runs'] = [dict(run=n, seed=seeds_s[0], s=seeds_s[1], ours=list(c), target=list(t),
+                                           ties_per_iteration=ties)
+                                      for n, (c, t, ties, seeds_s) in enumerate(zip(
+                                          p4[key]['cg'], P4_CG[key], p4[key]['cg_ties'],
+                                          [(100 + r['seed'], s_) for r in p4[key]['rows'] for s_ in (0, 1)]))
+                                      if tuple(c) != tuple(t)]
+        add('F60', f'{key} CG witnesses are rival best responses at their iteration (value error)', 0.,
+            p4[key]['cg_br_err'], 1e-12, note='ties per CG run: ' + str(p4[key]['cg_ties']))
+        add('F60', f'{key} CG counts differ from C5 only where the rival best response is tied', 'ok',
+            'ok' if all(tuple(c) == tuple(t) or sum(ties) > 0
+                        for c, t, ties in zip(p4[key]['cg'], P4_CG[key], p4[key]['cg_ties'])) else 'UNTIED', 0,
+            note='witness counts are implementation-dependent under ties (tie-breaking, optimal LP point)')
         add('F61', f'{key} equilibrium continuation + exact rival = full depth', 0., p4[key]['exact_eq_equals_full'],
             1e-9)
     for fid, what, why in (('F62', 'own portfolio >= 90% of the full-depth gain on strong Leduc', 'Leduc'),
@@ -1070,6 +1102,8 @@ def merge_c5(rows, rows_c5):
     for a, b in zip(rows, rows_c5):
         assert a['id'] == b['id'] and a['what'] == b['what']
         a.update(ours_c5=b['ours'], diff_c5=b['diff'], status_c5=b['status'])
+        if 'differing_runs' in b:
+            a['differing_runs_c5'] = b['differing_runs']
         if 'F-eq' in a['note'] and a['status'] == 'finding':
             if b['status'] == 'reproduced':
                 a['status'] = 'resolved (C5 vector)'
@@ -1077,9 +1111,12 @@ def merge_c5(rows, rows_c5):
                               'definition' % b['diff'] if b['diff'] is not None else '')
             else:
                 a['note'] += '; still disagrees with C5\'s equilibrium vector'
-                if a['id'] == 'F60' and 'CG' in a['what']:
-                    a['note'] += ('; a work counter: the witnesses added depend on how ties in the rival\'s best '
-                                  'response are broken (see part4 cg_ties); the CG value equals exact in every case')
+                if a['id'] == 'F60' and 'CG (iterations' in a['what']:
+                    a['status'] = 'documented (tie-dependent counter)'
+                    a['note'] += ('; documented, not a finding: witness counts are implementation-dependent under '
+                                  'ties in the rival\'s best response (ties per iteration in the differing run: '
+                                  f'{[(d["seed"], d["s"], d["ties_per_iteration"]) for d in b["differing_runs"]]}); CG value = exact and every witness is a best response '
+                                  '(rows below)')
     return rows
 
 
@@ -1106,6 +1143,21 @@ def meta_rows(eqs, vr):
         note=f"selection-dependent rows {sm['selection_dependent_rows']} ({sm['selection_dependent_rows_differing']} "
              f"differ); qualitative flips {sm['qualitative_flips']}/{sm['qualitative']} (work counters and an "
              f"unstated 6e-4 comparison; docs section 4b)")
+    return rows
+
+
+def f57_rows(f57):
+    rows = []
+    for eq, r in f57.items():
+        d = r['dE']
+        ok = d['joint'] <= d['resolve+best_joint'] + 1e-9 <= d['resolve'] + 2e-9 and \
+            d['resolve+best'] > d['resolve'] + 1e-6
+        rows.append(dict(id='F57', what=f'regression ({eq} vector): KP13 moderate both regions seed 0: joint <= '
+                         'coordinated best <= Resolve < per-region composition', target='ok',
+                         ours='ok' if ok else 'BROKEN', diff=None, tol=1e-9, status='reproduced' if ok else 'finding',
+                         note='dE joint {joint:.6f}, coordinated best {resolve+best_joint:.6f}, Resolve {resolve:.6f}, '
+                              'per-region composition (C5) {resolve+best:.6f}: why the trunk is optimized jointly'
+                              .format(**d), ours_c5=None, diff_c5=None, status_c5=None))
     return rows
 
 
@@ -1136,6 +1188,8 @@ def main():
     res['fixtures'] = merge_c5(fixture_table(res), rows_c5)
     res['vertex_robustness'] = vertex_robustness(res, res_c5, res['fixtures'])
     res['fixtures'] += meta_rows(res['equilibria'], res['vertex_robustness'])
+    res['f57_regression'] = {eq: f57_regression(eq) for eq in ('ours', 'c5')}
+    res['fixtures'] += f57_rows(res['f57_regression'])
     res['c5_vector_run'] = {k: res_c5[k] for k in EQ_DEPENDENT}
     res['seconds'] = time.perf_counter() - t0
     (OUT / 'fixtures.json').write_text(json.dumps(res, indent=1, default=lambda v: v.tolist() if hasattr(v, 'tolist')
