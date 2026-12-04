@@ -37,6 +37,17 @@ B(y) = (y, 1 − y, c) for y ∈ [0, 1], with c constant.
 **Certification cost (E).** Used as learning targets, the minima force D ≥ 1 per unit mass against *every* deployed
 equilibrium, because some trunk plan reaches both J₁ and J₂. The jointly attainable selection y = ½ (§4) gives D = 0.
 
+**Natural-game reached-type witness (E, #143).** The L-series KP3 fixture (#143, head `1f7a345`,
+`results/l-series/g-l0-3d/kink_fixtures.json`, checked here) gives a natural-game counterpart in which **all three
+types are reached**.
+* At the uniform root, seat 1's selected vector is (−1/3, 0, 7/18). The per-type minima over the exact equilibrium
+  set are (−1/3, −1/9, 7/18).
+* The joint gap is 0.1111 counterfactual units, i.e. 1/27 per unit rival mass. Seat 0's gap of 3e-9 is LP
+  tolerance.
+* The same gap persists when seat 0's J reach is moved to 0.5, so it is not an artefact of the symmetric point.
+* So joint non-attainability also occurs for *reached* coordinates. The cause is a kink of V, as in CE1. CE3's
+  off-support mechanism is a different one.
+
 **This establishes O-EQ1 negatively.** The game is realizable as an extensive form: types are dealt by chance, p's
 trunk chooses whether to enter each type, and the rival is uninformed.
 
@@ -345,6 +356,42 @@ used only with D or Γ reported, never silently (G5-EQ instruction).
 * Continuity properties of LSS beyond EQ3.
 * Choice of the off-support weights w_J.
 
+## 5a. Cross-track qualifications from #143 (G-L0/3d)
+
+This section was added at the maintainer's request (comment on #142). The figures are as reported in #143's
+`results/l-series/g-l0-3d/README.md` at `1f7a345`. Only the KP3 witness in §1 was re-checked here from its JSON.
+
+1. **Joint minima are a diagnostic, never a target.**
+   * #143 reports positive per-example joint-minimum gaps in 6 of 61 KP3 and 21 of 74 LD4 seat-examples (max 0.111
+     and 0.203), under its archived PBS distribution. These are not population frequencies.
+   * This agrees with §1 and §4: LSS L1 minimizes a *weighted sum*, which is jointly attainable, not coordinate-wise.
+2. **Selected LP vectors are realizable up to the δ/ρ regime.** #143 reports 72/72 KP3 and 102/104 LD4 smoke
+   examples jointly realizable. The 2 LD4 failures have a reached type at about 2.9e-7 own reach, with completed
+   counterfactual regret about 0.003. That is #142 §A.7 (E1)'s δ/ρ amplification. They stay flagged.
+3. **Tiny trunk reach does not make deviation costs negligible (T).**
+   * D_t is a *max over trunk plans*. A type with tiny own reach ρ_J contributes its full counterfactual gap
+     B_J − ℓ_J to D when a deviating plan reaches it. That contribution is not weighted by ρ_J.
+   * Under (E1) that gap is itself up to (δ₀ + δ₁)/ρ_J.
+   * So small positive reach is the worst case for certification, not a negligible one. This is why the §A.7
+     allowance has a δ/τ term, and why exact-zero completion with 1e-80 floors fails the CBR hypothesis (#140, #143).
+4. **Theorem S1-RS (#139 §A.5) needs explicit D and E terms in floating point.**
+   * The theorem assumes every round's continuation is a mutual counterfactual best response (D ≡ 0), and an exact
+     gadget re-solve.
+   * #143 shows both assumptions fail in practice. With exact-zero completion and floor-level (1e-80) rival types, V̄
+     built from on-policy leaves is unattainable at those types. The gadget is then infeasible, and its measured
+     violation E carries the excess (LD4: E = 0.107 with D ≈ 0).
+   * HiGHS can report zero slack while violating constraints by up to 3.6e-8.
+   * **Restated certificate (T):**
+
+       W_T · NC(deployed) ≤ Σ_p Σ_I [max L_I]⁺ + Σ_t w_t Γ_t + D_cum(V̄ source) + W_T · E.
+
+     Here E is the rival's gain from the *independently measured* gadget violations, in the same max-plan form.
+     D_cum is zero only if V̄ is built from best-response leaves, or if the CBR hypothesis holds.
+   * #143: 48/48 full certificates hold with D and E included. Five theorem-literal runs (on-policy V̄, exact-zero,
+     floor reach) violate the regret-only form.
+   * These are runs in which the hypothesis is violated, not counterexamples to the theorem as stated. But
+     production certificates must always add the measured D and E, and never trust a reported ε_LP = 0.
+
 ## 6. Conclusions for the L-series (#140)
 
 1. **Do not assume reached-type uniqueness for individual typed values.** It holds only where frontier sequences have
@@ -359,3 +406,8 @@ used only with D or Γ reported, never silently (G5-EQ instruction).
 5. **Proximal selection is not a learnable PBS target.** Use it only inside a solver.
 6. **Multiplicity measured over ε-relaxed equilibrium sets inflates counts**, though not maxima. Extrapolate ε → 0,
    or use exact second differences of V.
+7. **From #143, now incorporated (§1, §5a).**
+   * The KP3 reached-type kink witness.
+   * Joint minima as a diagnostic only.
+   * Neural L1 stays blocked until an explicit feasible selector convention (LSS, §4) is adopted.
+   * Certificates must carry D and the independently measured gadget term E.
