@@ -1,0 +1,9 @@
+KP13 S0: NC 3.706e-03; certified 8.050e-03 (accepted 7.664e-03); ledger/W 8.050e-03, Gamma/W 2.845e-17 (= R/W for A1; = E_eq/W for S0/S1), D/W 4.186e-17, D_cum/W 4.167e-17
+    prediction error 3.438e-01; target motion 4.417e-02; slopes over [T/2, T]: NC -0.89, bound -0.64, ledger -0.64, Gamma -0.39
+    LP solves 600 (1.2 s); completed infosets 10 (0.06 s); work to accepted (0.01, 0.0001, 1e-06): actual 949k, -, -; idealized (CF) 63k, -, -
+KP13 S1: NC 6.039e-03; certified 7.577e-03 (accepted 7.527e-03); ledger/W 7.577e-03, Gamma/W 4.250e-17 (= R/W for A1; = E_eq/W for S0/S1), D/W 4.203e-17, D_cum/W 4.203e-17
+    prediction error 3.286e-01; target motion 9.595e-02; slopes over [T/2, T]: NC -0.54, bound -0.55, ledger -0.55, Gamma +0.13
+    LP solves 600 (1.1 s); completed infosets 17 (0.06 s); work to accepted (0.01, 0.0001, 1e-06): actual 870k, -, -; idealized (CF) 58k, -, -
+KP13 A1: NC 6.170e-03; certified 7.677e-03 (accepted 7.626e-03); ledger/W 7.577e-03, Gamma/W 9.969e-05 (= R/W for A1; = E_eq/W for S0/S1), D/W 4.234e-17, D_cum/W 4.233e-17
+    prediction error 1.643e-01; target motion 4.788e-02; slopes over [T/2, T]: NC -0.54, bound -0.55, ledger -0.55, Gamma -1.47
+    LP solves 1200 (2.5 s); completed infosets 34 (0.13 s); work to accepted (0.01, 0.0001, 1e-06): actual 1148k, -, -; idealized (CF) 72k, -, -
