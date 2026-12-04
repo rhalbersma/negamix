@@ -7,6 +7,8 @@ A secondary, bounded diagnostic of the failed LP3 E-current transition. Work bra
 - **Units:** all scores are mBB/hand.
 - **Gate:** 32 consecutive fits strictly below 1 mBB in the teacher-conditioned, autonomous-own and autonomous-learned contexts, on seeds 0 and 42.
 - **Recipe parameters:** unchanged. These are PDCFR+ (α 2.3, γ 5), 17 rounds per fit, quantal target perturbation (τ 0.1, ε 2.324e-4) and 128 Adam steps per fit.
+- **Scope of the evidence.** Every last-iterate statement below ("settles", "stays below 1", "never returns", "never settles") is an observation over the tested horizon: E entry at round 4,896 to round 100,096 for the tabular runs, and fit 512 (13,600 teacher rounds) for the neural runs. None of them is a proof of last-iterate convergence or non-convergence beyond that horizon.
+- **Evaluation vs certificate.** *Exact best-response evaluation* (computed exploitability of a given strategy, average or current, on the full LP3 tree) is a measurement. The *theoretical regret certificate* (exploitability of the average ≤ sum of the players' average regrets) is an inequality from the regret analysis. The gates here use only the exact measurements; no gate relies on a regret bound.
 
 **Decision (owner-approved).**
 - **E-current-v2 is a certified alternative LP3 E recipe.**
@@ -52,7 +54,7 @@ The two admitted arms each ran at α 1/4096, 1/256 and 1/16. A window is 32 fits
 
 - **At entry** the current iterate is a strict period-2 cycle: 4.4/5.3 (seed 0) and 4.9/4.2 (seed 42). With 17 rounds per fit it alternates fit by fit, which is the high/low pattern of the failed trial.
 - **Before crossing,** it settles on a plateau of about 1.8 (seed 0) or 1.1–1.6 (seed 42).
-- **After its last round ≥ 1** it never returns above 1, and it ends four to five orders of magnitude below the average.
+- **After its last round ≥ 1** it does not return above 1 within the tested horizon (to round 100,096), and it ends four to five orders of magnitude below the average.
 - **The average** stays ≤ 0.023 throughout.
 - **Cold-start cross-check.** The teacher was also run from its B cold start, with no admission at any stage. It ends its transient at rounds 9,439 and 7,303, the same rounds as the continuation from D. So C-tiny and D-tiny admission neither caused nor lengthened the transient. This is a lineage cross-check only: the run matches the recorded B/B3/B3R rounds to 6.6e-7 / 1.1e-7 native units.
 
@@ -133,13 +135,14 @@ This section is diagnostic only. It promotes no recipe and changes no optimizer:
 | 0 | ¾ | 4,900 | 32 (5,440) | 100% | 4,903 | 4,904 | 0.958 | 4.2e-12 | 3.0e-3 | 1.3e-5 | 3.4e-10 |
 | 0 | ½ | 4,897 | 32 (5,440) | 100% | 4,903 | 4,899 | 1.466 | 7.7e-9 | 3.1e-3 | 3.8e-5 | 3.2e-10 |
 | 0 | ¼ | 4,898 | 32 (5,440) | 100% | 4,912 | 4,904 | 1.566 | 1.4e-5 | 3.2e-3 | 1.2e-4 | 3.5e-8 |
-| 0 | 0 | never settles | none | 48.4% | never | never | 2.148 | 1.13 | 4.5e-3 | 9.2e-4 | 4.7e-4 |
+| 0 | 0 | still ≥ 1 at 100,096 | none | 48.4% | never | never | 2.148 | 1.13 | 4.5e-3 | 9.2e-4 | 4.7e-4 |
 | 42 | 1 | 7,301 | 173 (7,837) | 97.5% | 7,570 | 7,896 | 0.023 | 4.2e-13 | 1.0e-2 | 2.2e-5 | 1.4e-9 |
 | 42 | ¾ | 4,899 | 32 (5,440) | 100% | 4,902 | 4,903 | 0.899 | 5.5e-12 | 2.5e-3 | 1.0e-5 | 3.0e-10 |
 | 42 | ½ | 4,897 | 32 (5,440) | 100% | 4,898 | 4,898 | 1.408 | 8.2e-9 | 2.6e-3 | 2.8e-5 | 2.8e-10 |
 | 42 | ¼ | 4,898 | 32 (5,440) | 100% | 4,908 | 4,904 | 1.524 | 1.2e-5 | 2.7e-3 | 8.6e-5 | 6.2e-8 |
 | 42 | 0 | 12,771 | 445 (12,461), then relapses | 96.8% | never | never | 1.918 | 0.375 | 3.2e-3 | 9.1e-4 | 3.6e-4 |
 
+- **Horizon.** "never" in the table means *not within the tested horizon* (to round 100,096). Every "last round ≥ 1" and "settles" entry is the last or first such round observed up to round 100,096; later relapses are not excluded.
 - **Early peaks for λ < 1.** The largest current, amplitude and consecutive-mean values come in the first 1–4 rounds after switching from a mid-cycle λ = 1 state. That is why their consecutive-mean maximum exceeds λ = 1's.
 - **Average.** Its maximum is its entry value, 0.023 / 0.019, for every λ.
 
@@ -150,20 +153,21 @@ This section is diagnostic only. It promotes no recipe and changes no optimizer:
 - The scaled error ‖g_t+1 − λg_t‖ ≈ (1−λ)‖g‖ is dominated by the stationary negative regrets of off-support actions.
 
 **Certificates.**
-- The teacher's certificate, the exact best-response exploitability of the average, is computed every round and holds by construction.
-- R ≥ 0 holds for every λ.
-- The reported regret norms (‖R‖max 1.1, ‖g‖max 0.25) are essentially unchanged across λ.
-- The predictive regret bound holds for any prediction, with a larger error term at λ < 1. The worst-case bound is therefore looser, even though the measured behaviour is better.
+Two different things are reported here, and they should not be conflated.
+- **Exact best-response evaluation (measured).** The exploitability of the average and of the current iterate is computed exactly against a full-tree best response after every round, for every λ. This is a measurement of a given strategy. It is not a guarantee, and it says nothing about rounds beyond 100,096.
+- **Theoretical regret certificate (bound).** For any λ, the average's exploitability is bounded by the players' average regrets. The predictive (optimistic) regret bound holds for any prediction vector, but its error term grows with ‖g_t+1 − λg_t‖. At λ < 1 that term is ≈ (1−λ)‖g‖ instead of the small persistence error, so the **worst-case bound is looser at λ < 1** even though the measured behaviour is better.
+- **Recorded invariants:** R ≥ 0 holds for every λ, and the regret norms (‖R‖max 1.1, ‖g‖max 0.25) are essentially unchanged across λ.
+- The bound was not evaluated numerically against the measured exploitability; no gate in this report depends on it.
 
 **Conclusion.** Full-strength prediction (λ = 1) **causes** the long current-iterate transient. It does not merely amplify it.
 - **The transient is a period-two overshoot.** At λ = 1 the consecutive-iterate mean stays ≤ 0.088 while the iterates themselves score 1.8–5.4. The cycle persists in policy space until round 10,171 (s0) / 7,896 (s42).
-- **At λ ∈ [¼, ¾] the transient vanishes.** The current iterate is below 1 within four rounds of entry and stays there to 10⁵, which gives the earliest possible window at fit 32.
-- **Prediction is still necessary.** At λ = 0 (plain discounted RM+) the current iterate stays near 1 mBB indefinitely, and seed 42 relapses after one window.
+- **At λ ∈ [¼, ¾] the transient vanishes within the tested horizon.** The current iterate is below 1 within four rounds of entry and stays there to round 100,096, which gives the earliest possible window at fit 32.
+- **Prediction is still needed in practice.** At λ = 0 (plain discounted RM+) the current iterate stays near 1 mBB for the whole tested horizon (to round 100,096) and seed 42 relapses after one window. This is not evidence that λ = 0 fails to converge in the last iterate asymptotically; it only shows no settling within 10⁵ rounds.
 - **Average quality by λ (at 10⁵, relative to λ = 1):**
   - λ ∈ [½, ¾]: about 10× better, and about 5× better at round 7,000;
   - λ = ¼: 10–40× worse;
   - λ = 0: about 10⁵× worse.
-- **λ = 1** keeps the best asymptotic current iterate (4e-13).
+- **λ = 1** has the best current iterate at the end of the tested horizon (4e-13 at round 100,096).
 
 **Limits of this result (coordinator's note).**
 - λ < 1 was switched in at E entry from a state built under λ = 1. A λ < 1 teacher run from B onwards, its effect on the B–D trajectories, and any neural fit were **not** tested.

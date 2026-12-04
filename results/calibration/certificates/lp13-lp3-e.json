@@ -352,6 +352,15 @@
     }
    }
   },
-  "original_E_current": "failed 4-fit trial (7.647/3.879) preserved; cause: intrinsic finite PDCFR+ last-iterate transient"
+  "original_E_current": "failed 4-fit trial (7.647/3.879) preserved; cause: intrinsic finite PDCFR+ last-iterate transient",
+  "evidence_scope": "Gates are exact best-response measurements of the stated strategies on the full tree; no gate relies on a theoretical regret bound. Last-iterate statements are observations within the tested horizon (tabular to round 100,096; neural to fit 512 / 13,600 teacher rounds), not convergence proofs.",
+  "prediction_strength_diagnostic": {
+   "status": "archived diagnostic only; lambda < 1 NOT promoted; no recipe or optimizer default changed",
+   "rule": "p proportional to [d(t) R + lambda g]^+, lambda in {1, 3/4, 1/2, 1/4, 0}, switched in at E entry (round 4,896) from the lambda=1 D-tiny fit-32 state",
+   "finding_within_horizon": "lambda=1 causes the period-2 current-iterate transient; lambda in [1/4,3/4] shows no transient to round 100,096; lambda=0 does not settle by round 100,096",
+   "untested": "lambda<1 from B onwards; any neural fit; interaction with #88",
+   "report": "results/calibration/lp3-e-current/report.md#prediction-strength-diagnostic-authorized-tabular-only",
+   "data": "results/calibration/lp3-e-current/prediction/"
+  }
  }
 }

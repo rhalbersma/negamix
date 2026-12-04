@@ -10,6 +10,8 @@ All scores are exact best-response exploitability in mBB/hand, unless marked "na
 
 The gate is never relaxed: **32 consecutive fits strictly below 1 mBB/hand in every required context, on both seeds, over the same fits.**
 
+"Certificate" here means a **measured** gate: exact best-response exploitability of the stated network strategy, computed on the full LP13 tree at every fit. It is not a theoretical regret bound, and it certifies the recorded windows only. It makes no claim about fits beyond each phase's tested budget.
+
 ## 1. Certificate
 
 **Versioned LP13 lineage:** A3R (archived, Codex) → **B-AT** (new) → C-tiny → D-tiny → E-avg. C-tiny, D-tiny and E-avg are LP3's recipes, unchanged.
@@ -281,7 +283,12 @@ python training/calibrate_lp13.py --game lp13 --seed 0 --recipe E-avg  --parent 
 - The certified D-tiny trace is `stage3/ablation-D-tiny-{0,42}.jsonl`. The name is historical: it was first run as the D ablation arm, then promoted.
 - The certified E trace is `stage3/e-avg-after-d-tiny-{0,42}.jsonl`.
 - `stage3/e-avg-{0,42}.jsonl` is the **alternative** E after D-AT.
-- **Consolidation check.** A two-fit E-avg restart from the retained `D-tiny-0-132.pt.gz` reproduced the certified trace bit for bit: all scores, Adam steps and teacher rounds matched, with a difference of 0.
+- **Consolidation check (all four commands, seed 0, first two fits).** Each command above was run with `--fits 2` and compared field by field with the first two rows of its certified trace (`b-at-0`, `c-tiny-0`, `ablation-D-tiny-0`, `e-avg-after-d-tiny-0`).
+  - Every score in every context, the LR, the Adam step counts, the teacher and schedule rounds, the admission statistics and the streak match exactly (difference 0).
+  - Only wall time, output paths and file-level metadata differ. The window-start checkpoints are gzip files whose headers carry a timestamp, so their SHA-256 changes on every run. The fresh B-AT anchor differs in bytes from `B-AT-anchor-0.pt` only through torch's zip root name (`anchor-B-AT-0` now, `anchor-0` when certified); its tensors are identical (maximum difference 0).
+  - The C-tiny header now records `transit: 0` where the certified run recorded 16. The field has no effect outside B-AT and D-AT, which carry an anchor, and the rows are identical.
+  - The launcher also asserts lineage itself: with `--parent-trace` it refuses a parent that is not the certified window end of the preceding phase, by SHA-256. The committed B, C and D end checkpoints match the `end_checkpoint` hashes recorded in their traces, and each phase starts at its parent's final Adam step, teacher round and schedule round on both seeds.
+  - Full SHA-256 values and byte sizes of every retained checkpoint and archived parent are in `results/calibration/certificates/lp13-lp3-e.json`; all 18 were re-verified against the files at the consolidation head.
 - **Tests** (13 pass in about 40 s):
   - `training/test_calibrate_lp13.py` checks that the archived `audit_leduc_lp13_phase_b.py` and `calibrate_lp13.py --recipe B3R` agree bit for bit, and match the recorded LP13-BR trace to 3.7e-15.
   - Also run: `training/test_lp13_diagnostics.py` and `training/test_audit_lp3_e_current.py`.
