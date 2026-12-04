@@ -95,7 +95,7 @@ Related documents: `rebel-audit.md` (upstream facts, cited as "audit §n"), `neg
   - depth 2 plies;
   - T = 1024 half-steps.
 - Iteration sampling:
-  - self-play t ~ U{0..1024};
+  - self-play t ~ U{0..1024}, i.e. sampler mode `upstream_inclusive`; `played_only` is the research control;
   - eval t ∝ t/2+1 over even t. This train/eval mismatch is an upstream fact, recorded in audit §6.
 - Self-play: ε 0.25, one explorer per walk, `sample_leaf`.
 - Targets:
@@ -193,7 +193,19 @@ There is no upstream fixture: upstream has no policy path.
 1. A native LD4 `GameRules` wrapper. LD4 is Codex's.
 2. Generalizing `LeducSoG` for L6.
 
-## Questions for the mathematical audit (not answered here)
+## Questions for the mathematical audit
+
+**Status.** No completed mathematical audit has been located. The owner posted an initial triage on #130 (comment 7406600255); it is **not** a reviewed proof. It has been applied here:
+- I5 and F6 now have two sampler modes;
+- I8 is split into I8a and I8b;
+- the two kinds of zero are separated in `pipeline-skeleton.md` §1.
+
+The triage also notes:
+- the convexity of NashConv justifies the mixture as an upper bound only for complete, fixed profiles;
+- any recursion bound needs a stated norm, a nonexpansive operator and coverage of the counterfactual PBS;
+- the guarantees of predictive or discounted variants are not inherited automatically.
+
+Use the labels `[source]`, `[derived]`, `[hypothesis]` and `[tested]`. The questions below still need an independent, rigorous audit.
 
 1. **Zero range.** PBS values depend on the selection made for types with zero range but positive opponent mass.
    - Is a value function defined only up to that selection enough for ReBeL's and SoG's guarantees?
@@ -240,8 +252,9 @@ The gate is pure Python with no network.
   - Report truncated-game exploitability and root-value error against full depth at T ∈ {64, 256, 1024}.
   - Report the T-exponent and compare it with #58's T^-0.26 in Leduc.
   - This run is the pilot. The regression threshold is the T = 1024 value × 2.
-- **F6 (I5) [F].** Over 10⁴ draws, `played(t)` digests equal the evaluator-input digests, and the post-final profile is never in the support.
+- **F6 (I5) [F].** Over 10⁴ draws, `played(t)` digests equal the evaluator-input digests. `played_only` never draws the post-final profile. `upstream_inclusive` draws it with probability 1/(T+1), and the test demonstrates this difference. Odd t is tested separately.
 - **F7 (I6, I7) [F].** The last-iterate perturbation bound, the synthetic period-2 fixture, and the exact-enumeration identities with `same_weights=True`.
+- **F8a/F8b (I8a, I8b) [F].** On-policy root values match an independent evaluation of the average; best-response root values match `typed_best_response`.
 - **F8 (I9) [F].** With oracle leaves on KP3, the Assembler equals explicit enumeration of the iteration mixture.
 - **F9 [reported].** LD4 exact exploitability of the oracle-leaf ReBeL agent, with 1,024 repeats and linear-even t.
 - **F10 [F].** `lcfr-upstream` full-tree exploitability at T = 1024 equals (5.153e-4 measured; upstream casts win probabilities to float at `subgame_solving.cc:785`, so parity tolerance is ~1e-8, not 1e-9; see `ld4-upstream-baseline.md`) to ≤1e-8.

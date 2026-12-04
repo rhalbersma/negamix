@@ -9,6 +9,10 @@ The machine-readable provenance schema is `provenance-schema.v1.json`.
 
 - **Protocols.** Components are Python protocols first, in the flat `training/` style. Native C++23 is used only where concepts already exist: `GameRules`, `RangeEvaluator` and `Work` (see `negamix-mapping.md`).
 - **No component owns a loop.** The orchestrator is a thin composition of protocols, so each piece can be unit-tested and swapped on its own.
+- **Two kinds of zero.** Own realization reach x_i(t) = 0 is not the same as opponent counterfactual mass M_i(t) = 0.
+  - x_i(t) = 0 with M_i(t) > 0 can still carry a meaningful deviation value and is **not** masked automatically.
+  - M_i(t) = 0 makes the conditional value undefined: mask it and keep the unnormalized counterfactual mass at zero.
+  - Each kind is tested separately.
 - **Leaf contract.** The leaf contract is the native one (ne `search/evaluators.hpp:1-27`):
   - typed conditional values v_i[t] = B_i[t]/M_i[t], in seat units;
   - invariant under rescaling either range;
@@ -118,7 +122,11 @@ Required fields:
 2. **I2 Bayes parity.** `BeliefUpdater.child`, applied along every public path, matches `posterior_factors(inputs(p))` (LD4) or `posterior` (KP3) to ≤1e-15, under the declared zero-mass rule.
 3. **I3 Range invariance.** Scaling either range leaves `LeafEvaluator` outputs unchanged. Entries with M = 0 are masked.
 4. **I4 Full-depth parity.** On the full game, the Solver equals `cfr_optimizer` and cc `Procedural::round` bitwise for the schedules they share.
-5. **I5 Played iterate.** `played(t)` is bitwise the array the leaf evaluator received at half-step t. The sampler's support is limited to played half-steps, so the post-final profile is excluded.
+5. **I5 Played iterate, with two named sampler modes.** `played(t)` is bitwise the array the leaf evaluator received at half-step t.
+   - `upstream_inclusive` (parity): t ∈ {0,…,T}, so t = T can deploy the post-final strategy that no leaf query ever used (upstream `recursive_solving.cc:168-169`). The paper instead samples t ∈ {0,…,T−1}.
+   - `played_only` (research control): the support is limited to played half-steps.
+   - A test must show the two modes differ (they differ only at t = T). Odd t, where the players have unequal update counts, gets its own test.
+   - Upstream self-play (uniform t) and upstream eval (linear, even t) are separate named samplers and must never be silently identified.
 6. **I6 Targets are never last-iterate values.**
    - `value_target` is a weighted mean over at least 2 played profiles.
    - Perturbing only the last played profile's root values moves the target by at most w_T/Σw times the perturbation.
@@ -128,7 +136,10 @@ Required fields:
    - E_{t∼sampler}[root realization plan of `played(t)`] = Σ w_t x_t/Σw.
 
    Both are checked by exact enumeration to ≤1e-14. For upstream's `uniform_closed` and `linear_even` samplers the identities are reported, not asserted.
-8. **I8 Root values.** `root_values` at the average equals `typed_best_response` (ne `backup.hpp:94`), with consistent masses.
+8. **I8 Root values: two distinct oracle checks.** The earlier statement "root values at the average equal the typed best response" is false in general, because an on-policy evaluation under the average is not a best response.
+   - **I8a (on-policy).** `root_values(onpolicy_average)` equals an independent full-tree evaluation of the average profile.
+   - **I8b (best response).** `root_values(br_vs_average)` equals `typed_best_response` (ne `backup.hpp:94`).
+   - Each target records which of the two it is. Masses must be consistent in both checks.
 9. **I9 Assembler with an exact oracle.** On KP3 it equals explicit enumeration of the sampled-iterate mixture.
 10. **I10 Provenance.** Every example validates against schema v1, and the Trainer rejects any batch that mixes value semantics or perspectives.
 11. **I11 Version pinning.** Each solve uses one network version, with no mid-solve swaps (which upstream allows, audit §11). Staleness is at most K.
