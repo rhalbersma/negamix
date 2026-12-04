@@ -109,3 +109,31 @@ Each metric is reported separately for **reached** types (own reach > 1e-9), **r
 | off-support selection convention | G5-EQ (#139) | open |
 | dataset at full L1 scale (≥ 10⁵ PBSs per game) | L-series | not generated (smoke only) |
 | model training code | L-series | not written (blocked by the item above) |
+
+## 8. G-L0/3d addendum: data distribution and frozen-target provenance
+
+**Distribution.** Train only on schema `lseries-pbs-values/v2`.
+- v2 trajectories are persistent-private-deal self-play under re-solving.
+- v1 (G-L0/3c) redrew the acting type uniformly at each decision. That is not self-play: TV 0.045 on KP3 and 0.079 over two LD4 subgames. v1 hashes are kept as archival fixtures only.
+- The four variants (reached, rare_type, exact_zero_own, zero_rival_mass) are deliberate coverage perturbations. Report metrics on `reached` (the self-play distribution) separately from the variants.
+
+**Selector interface.** A selector returns typed counterfactual values plus residuals. Every example records:
+- `selector.name` and `selector.version` (the manifest also carries `status`);
+- primal–dual gap, leaf NashConv, completed counterfactual regret;
+- `joint_residual` and `jointly_realizable`: whether **one** completed equilibrium pair realizes the whole target vector (Lemma R1 on-policy = target);
+- `typed_min` (#142 right derivative, min over Y* of B_J) and `selection_excess` = target − typed_min;
+- `reached_kink`: reached types with certified non-unique values (excess > 1e-7, both ends attained);
+- `offsupport_min_joint_gap`: an instance check of joint attainability of the off-support minima.
+
+**Rules:**
+1. A target vector is used for training only if `jointly_realizable`, or if its non-realizability is reported as part of the experiment. The current LP selector fails on 2 of 104 LD4 smoke examples, both from (E1) δ/ρ amplification at reach about 3e-7.
+2. **Coordinate-wise safe minima (`typed_min`) are not a target.**
+   - At the KP3 root they are not jointly feasible even for reached types: the gap is 0.111 cf.
+   - Off-support minima were not jointly attained on 6/61 (KP3) and 21/74 (LD4) smoke seat-examples.
+   - Adopting them requires a proof (O-EQ1, G5-EQ) or a per-example joint-gap of 0 with that gap recorded.
+3. Report regression error on `reached_kink` types separately. At a kink no selection is continuous (#142 EQ3), so error there measures the selection convention, not the model.
+4. Off-support metrics are reported relative to `selection_excess` and the selection spread (§4C).
+
+**Deployment-side obligation (from the S1-RS audit).** Any certificate quoted for learned-leaf deployment charges the measured D and gadget-violation E terms. A reported zero LP slack is not sufficient: violations up to 3.6e-8 were measured independently.
+
+**Unchanged:** neural training remains blocked on the G5-EQ convention.
