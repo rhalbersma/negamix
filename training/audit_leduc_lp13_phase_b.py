@@ -38,6 +38,7 @@ def main():
     parser.add_argument('--resume-trace',type=Path)
     parser.add_argument('--warm-teacher-trace',type=Path)
     parser.add_argument('--warm-at',type=int,default=32)
+    parser.add_argument('--freeze-replay',action='store_true')
     args=parser.parse_args()
     torch.set_num_threads(1)
     seed=args.seed
@@ -91,7 +92,13 @@ def main():
         random.setstate(meta['rng']['python'])
         np.random.set_state(meta['rng']['numpy'])
         torch.set_rng_state(meta['rng']['torch'])
+    if args.freeze_replay:
+        assert args.resume_trace is not None
+        run.setup=run.fitter.setup=replace(run.setup,freeze_teacher=True)
+        recipe='LP13-BR-frozen'
+        progress=dict(progress,recipe=recipe,frozen_at_teacher_round=run.rounds)
     print(json.dumps(dict(progress,resume_fit=fit_start),allow_nan=False),flush=True)
+    last=run.snapshot
     for fit in range(fit_start+1,args.fits+1):
         t=perf_counter()
         fitter=run.fitter
@@ -113,7 +120,10 @@ def main():
             run.update()
         finally:
             fitter.fit=normal
-        r=dict(**evaluate(run),game='lp13',recipe=recipe,seed=seed,fit=fit,adam=fitter.adam_steps,
+        projection_drift=.5*np.abs(last.policy_target-run.snapshot.policy_target).sum(-1)
+        last=run.snapshot
+        r=dict(**evaluate(run),teacher_drift_mean=float(projection_drift.mean()),
+               teacher_drift_max=float(projection_drift.max()),game='lp13',recipe=recipe,seed=seed,fit=fit,adam=fitter.adam_steps,
                teacher_rounds=run.rounds,elapsed_s=perf_counter()-t)
         if fit%32==0 or fit==args.fits:
             r['checkpoint']=archive(run,'B',recipe,r,progress,None,denominator)

@@ -137,7 +137,7 @@ uses the playing network's learned-belief proposal. Both its proposal
 mixture and target convention are logged explicitly.
 
 E-avg completed both 32-fit windows. Its worst-context endpoints were
-0.202 and 0.197 at 106,496 lifetime playing Adam steps and 5,440 teacher
+0.202 and 0.197, with window maxima 0.224 and 0.208, at 106,496 lifetime playing Adam steps and 5,440 teacher
 rounds. Every mixed proposal was admitted, with no rejection or teacher
 freeze. This yields an A–E pass for LP3 using the explicitly versioned
 B3R, C-tiny, D-tiny and E-avg sequence. The E-current objective still
@@ -154,10 +154,60 @@ A3R checkpoint pair and their Adam states. The exact independent teacher
 starts from its original cold state, following the phase definition.
 The exact-range pathway has the unchanged 1 mBB target.
 
-The new LD6 supervision and native substitution studies are archived
-separately. LD6 A and B remain certified and the new C recipe has only
-a four-fit provisional result. The LD6 sustained window remains queued
-behind Leduc. Mia's failed Phase A checkpoint lineage is unchanged.
+## LP13 Phase B failure mechanism
+
+Cold B strongly perturbs an already accurate A student. At fit 16, the
+independently moving teacher averages had already reached 0.782/0.973,
+while students were at 46.313/48.093. At fit 64, teachers reached
+0.193/0.272 and students 17.362/25.683, at 94,208 lifetime Adam steps.
+The teacher-conditioned student scores were 17.677/25.315, close to the
+own Bayesian results. LP3's earlier own-range-only failure therefore
+does not explain most of this LP13 gap.
+
+The delayed-admission diagnostic copied only the independent teacher
+state from the cold B run at 544 teacher rounds. It restored the student
+and both Adam states from the certified A checkpoint. Before fitting,
+the student scored 0.506/0.493 in its own exact ranges, but 34.404/25.752
+under the strong teacher's ranges. The unfitted teachers scored
+0.237/0.338. Unweighted policy KL under those teacher inputs was
+0.682/0.674. This establishes a contextual projection mismatch even
+when both policies are independently strong.
+
+After 16 delayed fits at 88,064 lifetime Adam steps, students scored
+38.867/39.204. This improves on cold entry at the same neural work,
+46.313/48.093, and uses 816 versus 272 teacher rounds. It remains far
+above the certification gate. Both recipes used the unchanged width,
+teacher semantics, exact-range deployment and 128-step fitting budget.
+
+The 16-fit continuation from the paired B fit-64 states compares exact
+moving and frozen teacher targets at 96,256 lifetime playing Adam steps.
+Moving B ends at 12.666/16.588 after 1,360 teacher rounds, with last-32
+maxima of 23.874/33.309. Frozen replay ends at 12.345/17.280, holding
+the teacher at 1,088 rounds. Removal of target drift gives little
+improvement at matched fitting work. The dominant remaining gap is
+strategic projection onto the strong independently trained teacher,
+even over a stationary interval. Neither the cold continuation nor
+the delayed-entry nor the frozen control passes LP13 B. LP13 C–E
+therefore stay blocked.
+
+## A–E matrix
+
+| Game | A | B | C | D | E |
+|---|---|---|---|---|---|
+| MP | Certified | Certified | Certified | Certified | Certified |
+| RPS | Certified | Certified | Certified | Certified | Certified |
+| RPS* | Certified | Certified | Certified | Certified | Certified |
+| KP3 | Certified | Certified | Certified | Certified | Certified |
+| KP13 | Certified | Certified | Certified | Certified | Certified |
+| LP3 | Certified | B3R certified | C-tiny certified | D-tiny certified | E-avg certified |
+| LP13 | A3R exact-range certified | Failed gate | Blocked | Blocked | Blocked |
+| LD6 | Certified | Certified | Incomplete sustained window | Blocked | Blocked |
+| Mia | Failed gate | Blocked | Blocked | Blocked | Blocked |
+
+The matrix JSON retains prior certificates, measured windows, incomplete
+controls and the Adam clocks wherever source metrics are available.
+LD6 resumes in a bounded checkpoint tranche. The previously certified
+B checkpoints and all Mia checkpoints are unchanged.
 
 ## Reproduction
 
