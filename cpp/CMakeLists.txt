@@ -49,6 +49,8 @@ endif()
 if(NEGAMIX_BUILD_BENCHMARKS)
   add_executable(negamix_bench bench/bench.cpp)
   target_link_libraries(negamix_bench PRIVATE negamix::negamix negamix_warnings)
+  add_executable(negamix_bench_retained bench/bench_retained.cpp)
+  target_link_libraries(negamix_bench_retained PRIVATE negamix::negamix negamix_warnings)
 endif()
 
 if(NEGAMIX_BUILD_PYTHON)
