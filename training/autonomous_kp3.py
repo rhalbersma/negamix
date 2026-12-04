@@ -735,7 +735,7 @@ def main():
         k, v = kv.split('=', 1)
         import ast
         cfg[k] = ast.literal_eval(v)
-        cfg['label'] += f'-{k}{v}'
+        cfg['label'] += f'-{k}' + ''.join(ch for ch in v if ch.isalnum() or ch == '.')
     if cfg.get('warm'):
         cfg['warm'] = str(Path(__file__).resolve().parents[1] / cfg['warm'].format(seed=a.seed))
     out = run(cfg, a.output)
