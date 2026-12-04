@@ -258,6 +258,16 @@ K is **permanently irrelevant** to this decision, until the anchor (the gaps and
 
 **Fail-fast.** If R_lo > τ, the candidate is certifiably bad.
 
+**Proposition 3.3 (the two endpoints behave asymmetrically) [T].** R(β) = max_P [c_P + ⟨1_P, β⟩] is convex.
+- **Decreasing inputs (upper endpoint).** A supporting hyperplane at an active plan bounds the *decrease* of R. This is Proposition 3.1, and it is first-order admissible.
+- **Increasing inputs (lower endpoint, refutation).** A supporting hyperplane only bounds the *increase* from below, R(β′) − R(β) ≥ ⟨1_P, β′ − β⟩ for an active P. A previously inactive plan can switch in.
+- **An admissible upper bound on the increase still exists:**
+
+  R(β′) − R(β) ≤ max_{P∈𝒫_T} Σ_{K∈P} (β′_K − β_K)⁺.
+
+  It is the **margin-blind** recursion (all gaps set to 0) applied to the increments. *Proof:* max is subadditive, max_P (a_P + b_P) ≤ max_P a_P + max_P b_P. ∎
+- **Consequence for refutation.** Allocation aimed at raising R_lo above τ can use this bound as an admissible priority. Influence × width at the *active* plans is only a proxy. This matches the #149 prototype's practice of using influence × width as an allocation proxy and never the exact observer.
+
 **Optimality is not claimed.** In GCE-1, greedy needs 3 expansions where 2 suffice. Its first-order benefit is optimistic about a wide node whose true value lies near its upper bound.
 
 ### 3.4 Windows and local cutoffs, respecting information-set coupling [T]
@@ -391,6 +401,12 @@ P1's negative result for #150 H1 is preserved (v1 §D.1, `results/p1_margins.jso
 | 1e-4 | 9.57e-5 | 1.05e-4 / 7.0e-4 | 8.66e-5 / 1.96e-3 | 0.34 | 0 |
 | 1e-5 | 8.87e-6 | 1.41e-5 / 1.13e-4 | 3.61e-6 / 1.93e-4 | 0.04 | 0 |
 | 1e-6 (identical to final) | 0 | 0 | 0 | 0 | 0 |
+
+**First network-side residuals [E].** These were measured by the maintainer in #149 (comment 7415554775) on three archived #128 LD4 neural checkpoints. They are reported here, not reproduced.
+- The profile-value head misses some pooled exploiter CBVs by about **0.016 native**, even under teacher inputs.
+- After the own-range repair, the seed-0 own-context maximum CBV error is still about **0.0176**.
+- These residuals are of the same order as the LD4 rare-state deterrence margins (8–18 milli). So without residual bounds, a value head of this accuracy could not certify deterrence there.
+- They are calibration data, not certified bounds (§2.1).
 
 **What the controls show.**
 - On real archived policies, W1 overstates the exact change by 7–53×.
