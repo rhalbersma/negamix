@@ -1,0 +1,102 @@
+{
+ "game": "ld4",
+ "tremble": 0.0002324,
+ "teachers": {
+  "pdcfr": [
+   {
+    "observation": 1,
+    "bids": [
+     0
+    ],
+    "seat": 1,
+    "worst_increase": 0.9374996897605964,
+    "actions": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "realization_weighted_kl_cost": 1.1624090310913474e-05
+   },
+   {
+    "observation": 129,
+    "bids": [
+     1
+    ],
+    "seat": 1,
+    "worst_increase": 0.9374996897605964,
+    "actions": [
+     1,
+     2,
+     2,
+     0
+    ],
+    "realization_weighted_kl_cost": 1.0634005703705102e-05
+   }
+  ],
+  "cfrplus": [
+   {
+    "observation": 1,
+    "bids": [
+     0
+    ],
+    "seat": 1,
+    "worst_increase": 0.9374998463888485,
+    "actions": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "realization_weighted_kl_cost": 1.0669853694389516e-06
+   },
+   {
+    "observation": 129,
+    "bids": [
+     1
+    ],
+    "seat": 1,
+    "worst_increase": 0.9374998463888485,
+    "actions": [
+     1,
+     2,
+     2,
+     0
+    ],
+    "realization_weighted_kl_cost": 1.00273724097303e-06
+   }
+  ],
+  "lp": [
+   {
+    "observation": 1,
+    "bids": [
+     0
+    ],
+    "seat": 1,
+    "worst_increase": 0.9375,
+    "actions": [
+     1,
+     2,
+     0,
+     1
+    ],
+    "realization_weighted_kl_cost": 0.0
+   },
+   {
+    "observation": 129,
+    "bids": [
+     1
+    ],
+    "seat": 1,
+    "worst_increase": 0.9375,
+    "actions": [
+     0,
+     1,
+     2,
+     6
+    ],
+    "realization_weighted_kl_cost": 0.0
+   }
+  ]
+ }
+}
