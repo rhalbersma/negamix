@@ -16,6 +16,10 @@ calibration or S11.
 
 **Labels:** T theorem with proof here; C conditional; E exact fixture.
 
+**Audit (accepted milestone, tightened):** §4 C2 now carries the weighted Γ + D term explicitly (Prop. G1-C).
+§1 separates the exact ledger L from the optimizer state Q. §3(d) states that final-continuation domination is
+sufficient, not necessary. §7 derives accumulation costs and names the hidden full-tree work.
+
 ## 0. Results
 
 1. **Theorem G1 (T, E) — depth-limited certificate, #88-native, alternation exact.**
@@ -77,7 +81,15 @@ continuation **deployed** for that round: fixed, replaced at some round, or re-s
 * Per trunk row: Q ← [d_{t−1}Q + g]₊, Z ← [d_t Q + g]₊, policy ∝ Z.
 * g = q − ⟨π, q⟩, with q computed bottom-up (current policy on trunk rows, best response below the cut, plus e at
   boundary types).
-* Weights w_t = t⁵. Exact ledger L(I,a) = Σ_{t: I ∈ 𝒯_t} w_t g_t(I,a).
+* Weights w_t = t⁵. **Exact historical ledger** L(I,a) = Σ_{t: I ∈ 𝒯_t} w_t g_t(I,a).
+* **L is not the optimizer state.**
+  * L is the signed, unclipped, undiscounted weighted sum of the instantaneous regrets actually incurred. It is the
+    certificate quantity, and it can be negative.
+  * The #88 state Q is discounted by d_t and clipped at 0. It drives the policy, and it **upper-bounds** L only
+    through Lemma A1: L ≤ w_T·Q.
+  * Under a clock reset, Q is erased while L^old remains valid and must be **stored** if it is to be used (G2(b)).
+  * Storage: one float per trunk sequence, the same as Q.
+  * The certificate should use L when it is kept (exact, tighter), and the Q form only when L is not stored.
 * Alternation: seat 0 updates against y_t (the trunk current ⊕ ρ̂_1^t); then seat 1 updates against x_{t+1} (seat 0's
   *updated* trunk ⊕ ρ̂_0^t).
 
@@ -182,9 +194,12 @@ Let the frontier change at round τ: a continuation replacement, or a deepening,
   from the old game does not transfer (T1 / F85).
 
 **(d) Deploying the final continuation for all rounds — C, with counterexample.**
-* Deploying trunk-average ⊕ ρ_final, while certifying with per-round leaves, is valid only if, for every t ≤ τ, the
-  leaves used dominate the typed best response against **ρ_final**: v^t(J) ≥ B_J(ρ_final). This is CFR-D's
-  condition (endogenous-shift §4.3).
+* **Sufficient condition:** for every t ≤ τ, the leaves used dominate the typed best response against
+  **ρ_final**: v^t(J) ≥ B_J(ρ_final). This is CFR-D's condition (endogenous-shift §4.3).
+* It is **not necessary** for any individual instance. The certificate is an upper bound, and slack elsewhere (in Γ
+  or the ledger) can absorb a domination failure.
+* *E:* LP3 replace↓ fails domination in the pre-change rounds, yet the certificate held in 92/100 post-change
+  rounds. Without the condition, validity is simply not guaranteed.
 * *E:* violated in KP13 for 200/200 rounds and in LP3 for 8/100 after an equilibrium → perturbed replacement (exact
   leaves). It held (0 violations) after perturbed → equilibrium, where the old leaves dominate.
 
@@ -199,10 +214,26 @@ Let the frontier change at round τ: a continuation replacement, or a deepening,
 | # | Statement | Status |
 |---|---|---|
 | C1 | Final-continuation deployment needs v^t ≥ B(ρ_final) for all t | C, with counterexample (§3d) |
-| C2 | Bound → 0 needs (i) ledger/W → 0 and (ii) Γ_t → 0 | (i) **T**, alternation included. Lemma A2 applies to each seat's own update, because its gains are computed against its own played rows; so ‖Q‖ = O(√t) and ledger/W = O(T^{−1/2}) without admission (with admission, per S12). (ii) needs the continuation re-solved accurately each round (CFR-D), **and** Γ's alternation part to vanish, which is #88's open issue (the R-PDCFR+ guard enforces it) |
+| C2 | Bound → 0 needs (i) ledger/W → 0 **and** (ii) the weighted average Σ_t w_t(Γ_t + D_t)/W → 0 (Prop. G1-C below) | (i) **T**, alternation included: Lemma A2 per seat, gains against own played rows; without admission ‖Q‖ = O(√t). (ii) requires Γ_t^B → 0 (accurate per-round continuation solves, and the alternation part of Γ vanishing: #88's open issue, enforced by the R-PDCFR+ guard) **and** plan-weighted leaf errors → 0 |
 | C3 | Neural leaves | D_t needs the exact B_J, which is available in fixtures only. In deployment, conservative caps (v ≥ B by construction, so D ≡ 0) are C6's responsibility and are not attempted here |
 | C4 | Played average with a changing continuation | measured discrepancy only (no telescoping) |
 | C5 | Rate under clock reset vs continuation | not addressed (G3 / O4.2) |
+
+**Prop. G1-C (where the bound can go) — T.** Write B for the exact typed best-response leaves and e = v − B.
+* Then u^𝒯(x, y; v) = u^𝒯(x, y; B) + Σ_J x(J)·e_J. So Γ_t = Γ_t^B + Σ_i Σ_J π_i^t(J)·e_{i,J}^t, where π_i^t is seat
+  i's on-policy trunk plan (x̃_t for seat 0, y_t for seat 1), and Γ_t^B is the term with exact leaves.
+* Hence
+
+  Γ_t + D_t ≤ Γ_t^B + Σ_i [ Σ_J π_i^t(J)·(e_{i,J}^t)⁺ + max-plan_i Σ_J x(J)·(e_{i,J}^t)⁻ ].
+
+* The certified bound's limit is at most limsup of the weighted averages of
+  * the continuation-solve and alternation term Γ^B, plus
+  * the **on-policy positive error mass** (optimism), plus
+  * the **max-plan negative error mass** (deficit).
+* A persistent leaf error floors the certificate even with an exact optimizer. The deficit floor is weighted by the
+  worst trunk plan, not by on-policy reach, so it includes deviation plans into zero-reach types. This is why
+  low-reach types matter for caps (G2).
+* *E (G1):* bias− runs have Γ < 0 but Γ + D > 0, e.g. KP13 CFR-D balanced: Γ = −0.042, D = 0.11.
 
 ## 5. Fixture summary (G1, E)
 
@@ -239,6 +270,43 @@ Selected values (final round):
 * With CFR-D, Γ is the inexactness of the per-round continuation solve, and both terms shrink.
 * Negative bias moves mass from Γ into D, so Γ can turn negative. This is why the deficit term is necessary
   (counterexample).
+
+## 7. Cost audit: accumulating complete realization averages (T, with hidden work identified)
+
+The deployed strategy is the realization average of complete profiles. Let 𝒮_𝒯 and 𝒮_C be a seat's trunk and
+continuation sequences, ℬ its boundary types and K the number of continuation segments (distinct continuations
+deployed over the run).
+
+**Factorization (T).**
+* Below a boundary type J, round t's complete realization is x_t(J)·ρ̂^t(·|J): the entry mass times the
+  continuation's conditional realization.
+* So the average below J is Σ_k A_J^{(k)}·ρ^{(k)}(·|J)/W, with A_J^{(k)} = Σ_{t∈segment k} w_t·x_t(J). That is a
+  realization-weighted mixture of the segment continuations (Q4).
+
+| Continuation regime | Per-round time | Storage | Deployment / materialization | Full-tree work? |
+|---|---|---|---|---|
+| **fixed** (K = 1) | O(\|𝒮_𝒯\| + \|ℬ\|): trunk realization plus entry masses | trunk average + \|ℬ\| entry masses + **one** retained continuation | lazy: x̄(σ) = A_J·ρ(σ\|J)/W on demand; or one O(\|𝒮_C\|) pass at the end | none per round |
+| **occasionally replaced** (K segments) | the same | \|ℬ\|·K entry masses + **K retained, immutable continuations** (versioned network checkpoints, or K tabular copies) | lazy mixture over K, or materialize once per replacement in O(\|𝒮_C\|) | O(\|𝒮_C\|) per replacement, if materialized; none otherwise |
+| **re-solved every round** (CFR-D, K = T) | O(\|𝒮_𝒯\| + \|𝒮_C\|): accumulate each round's continuation realization weighted by entry mass | one complete average array O(\|𝒮_𝒯\| + \|𝒮_C\|) | direct | O(\|𝒮_C\|) per round, an **own-sequence** pass (not a history-tree traversal), dominated by the re-solve's own k continuation traversals |
+
+**Hidden full-tree work.**
+1. **The G1 harness accumulates naively.** It calls `realization` on the complete behaviour every round:
+   O(\|𝒮_𝒯\| + \|𝒮_C\|) even for a fixed continuation, where the factorized form needs O(\|𝒮_𝒯\| + \|ℬ\|). This is a
+   harness inefficiency, not a requirement. G3 uses and checks the factorized form.
+2. **The leaf oracle.** The fixtures compute the exact typed best-response leaves B_J by a continuation best-response
+   pass per seat per round: full continuation work.
+   * This is fixture-only: in deployment leaves come from a network, at O(\|ℬ\|) evaluations.
+   * **But the deficit D_t needs the exact B_J.** A deployed certificate therefore needs leaves that dominate by
+     construction (conservative caps, D ≡ 0: C6), or it pays a continuation pass per round to evaluate D.
+3. **Certification itself is trunk-only.**
+   * The ledger costs O(\|𝒮_𝒯\|) per round.
+   * Γ_t is free (root values of the two seat updates).
+   * D_t costs a trunk max-plan pass, given the deficits.
+   * The **exact NC** reported in the fixtures (two full best-response passes per round) is **measurement only**, not
+     part of the algorithm.
+4. **Retaining continuations is storage, not time.** With a replaced or neural continuation, the deployed average
+   is defined only if every segment's continuation stays available and immutable. Overwriting a network in place
+   silently changes the deployed strategy. This is the S10 versioning rule (N10).
 
 ## 6. Status for the roadmap (#124)
 
