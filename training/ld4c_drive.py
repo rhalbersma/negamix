@@ -27,6 +27,8 @@ ARMS = {
     'D-lr16': dict(CONFIG, runner='v2', lr_clock='x16', parent_record='C-selected.json'),
     'D-lp4': dict(CONFIG, runner='v2', learned_policy=4., parent_record='C-selected.json'),
     'E-lp4': dict(CONFIG, runner='v2', learned_policy=4., parent_record='D-selected.json'),
+    'C-ld6-v2': dict(CONFIG, game='ld6', runner='v2'),
+    'C-ld6-lp4': dict(CONFIG, game='ld6', runner='v2', learned_policy=4.),
 }
 
 def main():

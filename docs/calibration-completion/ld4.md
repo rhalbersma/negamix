@@ -40,3 +40,15 @@ D-lp4 is D-lp1 with one change: the learned-policy weight goes from λ = 1 to λ
 | 42 | 32/32 | 0.288 / 0.290 / 0.285 |
 
 The seed-42 blocker above is resolved. D-lp1 stays archived as the failed arm.
+
+## E: certified on both seeds (recipe E-lp4)
+E starts from D-lp4, uses the same learned-policy weight (λ = 4) and makes no other change.
+
+Columns: window max / window median / endpoint, each as teacher_conditioned / autonomous_own / autonomous_learned in milli-native; then Adam steps (playing + proposal), teacher rounds and wall time.
+
+| seed | accepted | window max | window median | endpoint | Adam steps (playing + proposal) | teacher rounds | wall |
+|---|---|---|---|---|---|---|---|
+| 0 | 32/32 | 0.142 / 0.141 / 0.140 | 0.113 / 0.111 / 0.112 | 0.095 / 0.094 / 0.094 | 74,368 + 8,192 | 3,808 | 89 s |
+| 42 | 32/32 | 0.148 / 0.149 / 0.148 | 0.122 / 0.123 / 0.123 | 0.110 / 0.109 / 0.109 | 67,072 + 8,192 | 3,808 | 90 s |
+
+All LD4 phases are certified for seeds 0 and 42: B (selected), C-lp1, D-lp4 and E-lp4.

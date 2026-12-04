@@ -39,8 +39,8 @@ def run_tiny(config, stage, seed, directory, artifact_root, parent, identity):
         raise ValueError(f'configuration or dependency mismatch: {directory}')
     write(request,identity)
     key = identifier(identity)
-    run, base = make_run('ld4',seed,tuple(config['width']),config['formulation'],config['arm'],
-                         Experiment('ld4',seed,'sparse',128,adam='persistent'))
+    run, base = make_run(config['game'],seed,tuple(config['width']),config['formulation'],config['arm'],
+                         Experiment(config['game'],seed,'sparse',128,adam='persistent'))
     run.setup = run.fitter.setup = replace(base,phase=stage,target='average')
     checkpoint = directory/'resume.pt.gz'
     if checkpoint.exists():
