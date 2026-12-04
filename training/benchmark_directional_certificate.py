@@ -111,6 +111,9 @@ class FrontierSearch:
         self.work += len(scores)
         _,_,neg_i = max(scores)
         i = -neg_i
+        self.expand_row(i)
+
+    def expand_row(self,i):
         del self.frontier[i]
         histories = self.histories.pop(i)
         stack = [(c,ra,rc) for h,ra,rc in reversed(histories)
@@ -176,7 +179,7 @@ def archived_directional(archive,game,folder,expected):
             yield (seat,'150/'+label,a,b,expected['seats'][str(seat)][label]['exact'])
 
 
-def benchmark(name, args, previous, directional):
+def benchmark(name, args, previous, directional, modes=None, run_solver=run_frontier):
     game = materialized(name)
     archived = archived_policy(args.artifacts,name,game)
     t = perf_counter()
@@ -203,7 +206,7 @@ def benchmark(name, args, previous, directional):
     caches = {}
     rows = []
     peaks = {}
-    modes = ('absolute','signed','width','influence-width','influence-width-cost')
+    modes = modes or ('absolute','signed','width','influence-width','influence-width-cost')
     for n,(seat,label,base,profile,published) in enumerate(offers):
         assert np.array_equal(base[game.seats!=seat],profile[game.seats!=seat])
         engine,graph = engines[1-seat],graphs[1-seat]
@@ -264,7 +267,7 @@ def benchmark(name, args, previous, directional):
             for mode in modes:
                 tag = evaluator+'/'+mode
                 def run():
-                    return run_frontier(engine,graph,base,profile,anchor,limit,delta,
+                    return run_solver(engine,graph,base,profile,anchor,limit,delta,
                                         mode,oracle,request,8*exact_work)
                 r = run()
                 assert all(step[4] in (correct,'unresolved') for step in r['trace'])

@@ -30,6 +30,11 @@ class CertificateRequest:
 
 @dataclass(frozen=True)
 class FrontierInterval:
+    """An independently justified enclosure of the same pooled seat quantity.
+
+    The caller validates provenance and its arithmetic. Intersecting with an
+    independently valid interval does not make an invalid interval sound.
+    """
     lower: float
     upper: float
     source: str
@@ -74,6 +79,8 @@ class Endpoint:
         self.influences = {}
         self.work = len(self.values) + 2 * len(self.choice)
         self.switches = 0
+        self.action_switches = 0
+        self.invalidations = 0
 
     def update(self, coefficients, children, expanded=None):
         dirty = set()
@@ -117,6 +124,7 @@ class Endpoint:
             if use != self.choice[i]:
                 changed_choice = True
                 self.switches += 1
+                self.action_switches += int(use >= 0 and self.choice[i] >= 0)
                 self.choice[i] = use
             if value != self.aggregates[i]:
                 self.values[parent] += value - self.aggregates[i]
@@ -124,6 +132,7 @@ class Endpoint:
                 self.work += 1
                 mark(self.graph.owner[parent])
         if changed_choice:
+            self.invalidations += len(self.influences)
             self.work += len(self.influences)
             self.influences.clear()
 
