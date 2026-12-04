@@ -33,3 +33,18 @@ PYTHONPATH=training python -m unittest test_ld4 test_ld6 test_ld6_nnue
 ```
 
 The phase runner verifies parent artifacts, records its check-after-fit clocks, and stops at the first phase without a paired certificate. The per-fit traces use native exploitability; the stage summaries convert to milli-native. Checkpoints use the existing calibration format and carry the exact training state and Adam optimizers.
+
+## Phase A result
+
+The paired gate failed. The table is in milli-native, ordered teacher-conditioned / own-strategy Bayesian / learned belief.
+
+| Seed | Fits | Endpoint | 32-fit maximum | 32-fit median |
+|---|---:|---:|---:|---:|
+| 0 | 320 | 0.471 / 13.349 / 0.471 | 0.668 / 15.579 / 0.669 | 0.559 / 14.208 / 0.559 |
+| 42 | 300 | 0.695 / 0.698 / 0.692 | 0.987 / 0.989 / 0.985 | 0.829 / 0.831 / 0.825 |
+
+Seed 42 passed its window at fits 269–300. The seed 0 window missed in own-Bayesian deployment. Playing Adam work was 40,960 and 38,400 steps, with 10,485,760 and 9,830,400 public-state training examples. The two-network-input training path evaluates each public-state example with explicit and learned belief inputs. Per-seed wall times were 576.3 and 566.8 seconds, with 581.9 seconds for the paired phase. The frozen teacher had 265 strategic rounds and zero Phase A updates. B–E remain gated.
+
+At seed 0's endpoint, replacing 972 policy rows with teacher self-play occupancy below `10^-4` reduced own-Bayesian exploitability by 12.877 milli-native, from 13.349 to 0.472. The same replacement improved the teacher-conditioned and learned-belief endpoints by less than 0.00002 milli-native each. Replacing the opening gained 0.032 milli-native in own-Bayesian deployment. For seed 42, the low-reach replacement improved its own-Bayesian score by 0.00125. These fixed-profile best-response substitutions localize the transfer failure to low-reach decisions under own-Bayesian inputs on seed 0. The width and recipe were held fixed throughout.
+
+The public state immediately after bid ID 0 (one die showing face one) accounts for 12.877 milli-native by itself. Its teacher reach is 4.57e-5 and the joint posterior TV is 0.354. Keeping the same network and quantal action values, with teacher ranges supplied only for this state's acting rows, gives the same improvement as the teacher-policy graft. The LD6 seed 0 Phase A reference reached 0.516 milli-native in the own-Bayesian context. On LD4 the transferred seed 0 network's deployment gap is concentrated in a single rare belief input; seed 42 passes with the same architecture.

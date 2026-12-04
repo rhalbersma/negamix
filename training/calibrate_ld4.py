@@ -9,7 +9,7 @@ from statistics import median
 from time import perf_counter
 
 from calibration_neural import run_seed
-from calibration_state import CONTEXTS, SEEDS, WINDOW, component, identifier, load, paired_gate, write
+from calibration_state import CONTEXTS, SEEDS, WINDOW, component, identifier, load, paired_gate, verified, write
 
 TARGET = .001
 CAPS = {'A':320, 'B':96, 'C':32, 'D':32, 'E':32}
@@ -96,7 +96,7 @@ def main():
         if record['status'] != 'Certified' or stage==args.through:
             break
         upstream = record
-        parents = {int(s):root/r['checkpoint']['path'] for s,r in record['seeds'].items()}
+        parents = {int(s):verified(root,r['checkpoint']) for s,r in record['seeds'].items()}
 
 
 if __name__ == '__main__':
