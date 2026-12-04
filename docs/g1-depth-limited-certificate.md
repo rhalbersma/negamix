@@ -18,7 +18,7 @@ calibration or S11.
 
 **Audit (accepted milestone, tightened):** §4 C2 now carries the weighted Γ + D term explicitly (Prop. G1-C).
 §1 separates the exact ledger L from the optimizer state Q. §3(d) states that final-continuation domination is
-sufficient, not necessary. §7 derives accumulation costs and names the hidden full-tree work.
+sufficient, not necessary. §6 derives accumulation costs and names the hidden full-tree work.
 
 ## 0. Results
 
@@ -271,7 +271,7 @@ Selected values (final round):
 * Negative bias moves mass from Γ into D, so Γ can turn negative. This is why the deficit term is necessary
   (counterexample).
 
-## 7. Cost audit: accumulating complete realization averages (T, with hidden work identified)
+## 6. Cost audit: accumulating complete realization averages (T, with hidden work identified)
 
 The deployed strategy is the realization average of complete profiles. Let 𝒮_𝒯 and 𝒮_C be a seat's trunk and
 continuation sequences, ℬ its boundary types and K the number of continuation segments (distinct continuations
@@ -308,7 +308,7 @@ deployed over the run).
    is defined only if every segment's continuation stays available and immutable. Overwriting a network in place
    silently changes the deployed strategy. This is the S10 versioning rule (N10).
 
-## 6. Status for the roadmap (#124)
+## 7. Status for the roadmap (#124)
 
 | Item | Before | Now |
 |---|---|---|
