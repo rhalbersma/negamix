@@ -1,0 +1,32 @@
+{
+  "accepted": 2,
+  "artifact": {
+    "path": "C-repro/42/resume.pt.gz",
+    "sha256": "500730548a43b449bb5a9ec7bb0ca58ff734881b334484bc5621dc7685b2f83b"
+  },
+  "elapsed_s": 7.822537812999997,
+  "endpoint": {
+    "autonomous_learned": 1.0858087017188156,
+    "autonomous_own": 1.0150571045518253,
+    "teacher_conditioned": 0.7885282615357412
+  },
+  "fit": 3,
+  "fits": 3,
+  "gate": {
+    "passed": false,
+    "reason": "requires 32 consecutive evaluated fits"
+  },
+  "playing_adam_steps": 55168,
+  "proposal_adam_steps": 384,
+  "teacher_rounds": 2227,
+  "window_max": {
+    "autonomous_learned": 1.0858087017188156,
+    "autonomous_own": 1.0150571045518253,
+    "teacher_conditioned": 0.9850335318553199
+  },
+  "window_median": {
+    "autonomous_learned": 0.9797795970358791,
+    "autonomous_own": 0.9801551657256449,
+    "teacher_conditioned": 0.8847912217515054
+  }
+}
