@@ -426,7 +426,7 @@ Aggregate error does not predict it. They should be recorded now, so that the se
 
 | H | Statement | Falsifier | Cost |
 |---|---|---|---|
-| H1 | The binding-rare score predicts C–E difficulty better than size. | An easy game scores above LD4/Mia (P1). | No training. |
+| H1 | The binding-rare score predicts C–E difficulty better than size. **Update: not supported by P1.** See `docs/directional-strategic-certification.md` §D.1: KP3, KP13 and LP3 score comparably to LD4. | An easy game scores above LD4/Mia (P1). | No training. |
 | H2 | Failed and certified LD4 arms differ in margin violations at the localized states. Opponent-path margins as an auxiliary target help. | No difference on archived checkpoints (P2). | Read-only checkpoint evaluation. |
 | H3 | Rule 2 / Rule 1 weighting certifies LD4 C–E without the weight-4 multiplier. | A Rule 2 arm fails where D-lp4 passes. | Small training run (**needs authorization**). |
 | H4 | A max-margin teacher lowers the minimum certified width. | No difference at matched NashConv. | Exact LP (P3), then training (**authorization**). |

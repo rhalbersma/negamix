@@ -1,0 +1,45 @@
+{
+ "note": "docs/directional-strategic-certification.md",
+ "policy": "AGENTS.md / CLAUDE.md (#132): single-threaded, nice 19, no neural training, no recipe/threshold/manuscript changes",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "threads": "OMP/OPENBLAS=1"
+ },
+ "inputs": {
+  "ld4_pdcfr_teacher": {
+   "source": "claude/calibration-ld4 @ 06fdddb9d44c88aafc04b7f873faca3115b9e455",
+   "path": "results/calibration/ld4/pdcfr+/final.npz",
+   "sha256": "1336a3058e235ae3d8574461a563c745f001fa109f5f2041c638349af6d70cbc"
+  },
+  "admission_experiments": "research/unified-ae-controller @ a57a4c68dab461fe0191abd7e45b5a13efe10cfe (read only)"
+ },
+ "commands": [
+  "python3 research/certification/counterexamples.py",
+  "nice -n 19 python3 research/certification/ld4_certificates.py research/certification/results/ld4_certificates.json PDCFR.npz",
+  "nice -n 19 python3 research/certification/p1_margins.py research/certification/results/p1_margins.json",
+  "nice -n 19 python3 research/certification/ld4_maxmargin.py research/certification/results/ld4_maxmargin.json PDCFR.npz"
+ ],
+ "wall_seconds": {
+  "ld4_certificates": "~600",
+  "p1_margins": "~165",
+  "ld4_maxmargin": 709
+ },
+ "scripts": {
+  "certify.py": "565f20373dae2c9177559093c52ffb1740457b15dbbef27034fbee8ded795427",
+  "counterexamples.py": "1f717ee9b265de391ce70c289248829080669f9a1a5b4f56c86e286f288bd4e8",
+  "efg.py": "97923a47fb94c6c21944a27885453a8f38d8c70b2da5efb47b1519b43fcb4525",
+  "ld4_certificates.py": "f5460782d69d43e8d22a7932910df18b65ef7c4c50d12a7a6472b44b298b48d1",
+  "ld4_maxmargin.py": "0768fbf0ec3f36542c45731d58fe101be16935973f7b1f6bd820f7a8e2f6d11b",
+  "maxmargin.py": "a707ded70e695e93af753354804226196b52b41cf03583e11b86fc0bd3237627",
+  "p1_margins.py": "3018c85acfcde858b709ed3a2e0a7da74dd37e032326d2b4bd7b7e5cd183a039"
+ },
+ "outputs": {
+  "results/counterexamples.json": "cc252f18a84c36e75af4e426c41f1a988bba3a5516e07ebcc406721a17b2face",
+  "results/ld4_certificates.json": "623f636a4972277e82a6790251d283e241f85a799151de0b35a5839bbceeddb5",
+  "results/ld4_maxmargin.json": "d61a5c62bc61156d2c066f3b0a19a377393fc33e0e358ff205ceacef8999dc01",
+  "results/p1_margins.json": "82446929650e69eb62b4e4c900d7893da25210ece4721ce99e28da016c6e0dda"
+ },
+ "provenance_note": "ld4_certificates.json was produced before two cache-key fixes (efg.own_sequence cache moved onto the Game object; certify._below key extended). Neither changes any computed value; p1_margins.json and ld4_maxmargin.json were produced with the committed code."
+}
