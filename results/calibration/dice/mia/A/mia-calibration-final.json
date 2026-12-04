@@ -1,0 +1,202 @@
+{
+  "0": {
+    "base": {
+      "window_fits": 32,
+      "complete_window": true,
+      "endpoint_step": 14336,
+      "checkpoint": {
+        "blob": "a3bd1f325d689cc842d79681d19a9df82e17da57",
+        "sha256": "47c09aff3287b7f25154ec1ec24bf7ac4c4c8346cb5a82f56e88ead54bd11567",
+        "bytes": 2579505
+      },
+      "best_shared_checkpoint": {
+        "blob": "cf5b389053d249aab2a3ac2b32b8abb00d98408c",
+        "sha256": "033ef049777ea7cf233444675e7bb4a4d8d40bb472564e34eb9e965609740fe9",
+        "bytes": 2579144
+      },
+      "best_shared_step": 12544,
+      "contexts": {
+        "teacher": {
+          "best_shared_checkpoint_score": 2.235375847270016,
+          "best_context_score": 2.036129397692321,
+          "best_context_step": 14336,
+          "endpoint": 2.036129397692321,
+          "median": 2.6063658365986644,
+          "maximum": 3.5315262696948846,
+          "peak_to_peak": 1.4953968720025634,
+          "first_half_median": 2.7431523644782105,
+          "last_half_median": 2.4256763820859897,
+          "policy_kl_initial": 0.0010284757958440448,
+          "policy_kl_endpoint": 0.00035406958122650875,
+          "policy_kl_exploit_pearson": 0.19077168885334855
+        },
+        "own": {
+          "best_shared_checkpoint_score": 2.074240121837656,
+          "best_context_score": 2.0471874644508725,
+          "best_context_step": 13056,
+          "endpoint": 2.3522613113440007,
+          "median": 2.3820000168471713,
+          "maximum": 4.001780936557509,
+          "peak_to_peak": 1.9545934721066365,
+          "first_half_median": 2.556511258565777,
+          "last_half_median": 2.3344980707126624,
+          "policy_kl_initial": 0.0010254625219796346,
+          "policy_kl_endpoint": 0.00035374901024797553,
+          "policy_kl_exploit_pearson": 0.03976362782766868
+        }
+      },
+      "adam_steps": 6144,
+      "sampled_examples": 4718592,
+      "total_elapsed_s": 900.2556545210246
+    },
+    "occupancy": {
+      "window_fits": 8,
+      "complete_window": false,
+      "endpoint_step": 11264,
+      "checkpoint": {
+        "blob": "f2c266f3e1e263799a7a5639177a642b9e3593fe",
+        "sha256": "84dcf20e2ee6223984d0749f47e2e223f1fb5256c8d1c8c29f4abba7abf6dbe2",
+        "bytes": 2577588
+      },
+      "best_shared_checkpoint": {
+        "blob": "f2c266f3e1e263799a7a5639177a642b9e3593fe",
+        "sha256": "84dcf20e2ee6223984d0749f47e2e223f1fb5256c8d1c8c29f4abba7abf6dbe2",
+        "bytes": 2577588
+      },
+      "best_shared_step": 11264,
+      "contexts": {
+        "teacher": {
+          "best_shared_checkpoint_score": 1.3198764417486908,
+          "best_context_score": 1.3198764417486908,
+          "best_context_step": 11264,
+          "endpoint": 1.3198764417486908,
+          "median": 2.1183484069671463,
+          "maximum": 4.181134998253455,
+          "peak_to_peak": 2.8612585565047643,
+          "first_half_median": 2.274989455894744,
+          "last_half_median": 1.7712895292030932,
+          "policy_kl_initial": 0.0006552227277318021,
+          "policy_kl_endpoint": 0.0006717819627763199,
+          "policy_kl_exploit_pearson": 0.35441815535638926
+        },
+        "own": {
+          "best_shared_checkpoint_score": 1.3057721926133248,
+          "best_context_score": 1.3057721926133248,
+          "best_context_step": 11264,
+          "endpoint": 1.3057721926133248,
+          "median": 2.1068937248765875,
+          "maximum": 3.9896784994849224,
+          "peak_to_peak": 2.683906306871598,
+          "first_half_median": 2.24262135924054,
+          "last_half_median": 1.7419184044919072,
+          "policy_kl_initial": 0.0006542050602256908,
+          "policy_kl_endpoint": 0.0006709008008089927,
+          "policy_kl_exploit_pearson": 0.4034286668088741
+        }
+      },
+      "adam_steps": 1024,
+      "sampled_examples": 786432,
+      "total_elapsed_s": 153.9483055449964
+    }
+  },
+  "42": {
+    "base": {
+      "window_fits": 32,
+      "complete_window": true,
+      "endpoint_step": 14336,
+      "checkpoint": {
+        "blob": "ad1e578a23126aaf6ad628d304a6e11ce073a2fe",
+        "sha256": "5ef7e5f8b711198d632dffefcd0687b70322c79994423de7a0eb6edb2166dc5b",
+        "bytes": 2607613
+      },
+      "best_shared_checkpoint": {
+        "blob": "8107193e3e9bc031f40164d48996c96d20bd8887",
+        "sha256": "3ce2b402d1f84b3ea289be09fb6986b9d20d814bb9e4af481f89e9d39c7e1914",
+        "bytes": 2601105
+      },
+      "best_shared_step": 11264,
+      "contexts": {
+        "teacher": {
+          "best_shared_checkpoint_score": 2.385207969979153,
+          "best_context_score": 2.385207969979153,
+          "best_context_step": 11264,
+          "endpoint": 2.937734778597545,
+          "median": 3.066362224002167,
+          "maximum": 4.284499065644348,
+          "peak_to_peak": 1.8992910956651952,
+          "first_half_median": 2.8199622448979724,
+          "last_half_median": 3.368431853762288,
+          "policy_kl_initial": 0.0007240252863025112,
+          "policy_kl_endpoint": 0.00024473622723845576,
+          "policy_kl_exploit_pearson": -0.3834852438005979
+        },
+        "own": {
+          "best_shared_checkpoint_score": 2.251096971731675,
+          "best_context_score": 1.9641899897852866,
+          "best_context_step": 12416,
+          "endpoint": 2.0583900858271162,
+          "median": 2.3995141436898293,
+          "maximum": 4.106198990558113,
+          "peak_to_peak": 2.142009000772826,
+          "first_half_median": 2.3849247010237633,
+          "last_half_median": 2.5033134325572193,
+          "policy_kl_initial": 0.000723396727124258,
+          "policy_kl_endpoint": 0.00024457039761957865,
+          "policy_kl_exploit_pearson": 0.09394398390279182
+        }
+      },
+      "adam_steps": 6144,
+      "sampled_examples": 4718592,
+      "total_elapsed_s": 896.4509827010042
+    },
+    "occupancy": {
+      "window_fits": 8,
+      "complete_window": false,
+      "endpoint_step": 11264,
+      "checkpoint": {
+        "blob": "42a2c4219c3d31b87de31ba172a1027840777fc8",
+        "sha256": "c0cd645df6cbb0c35c80064910e86f8d8c50d89152e9854cf85cb808d9277195",
+        "bytes": 2606187
+      },
+      "best_shared_checkpoint": {
+        "blob": "42a2c4219c3d31b87de31ba172a1027840777fc8",
+        "sha256": "c0cd645df6cbb0c35c80064910e86f8d8c50d89152e9854cf85cb808d9277195",
+        "bytes": 2606187
+      },
+      "best_shared_step": 11264,
+      "contexts": {
+        "teacher": {
+          "best_shared_checkpoint_score": 1.4298173994449215,
+          "best_context_score": 1.4298173994449215,
+          "best_context_step": 11264,
+          "endpoint": 1.4298173994449215,
+          "median": 2.007875426001407,
+          "maximum": 3.659223329960021,
+          "peak_to_peak": 2.2294059305150995,
+          "first_half_median": 2.9257155835973045,
+          "last_half_median": 1.5275049848548217,
+          "policy_kl_initial": 0.00047807022309099255,
+          "policy_kl_endpoint": 0.000476499595060453,
+          "policy_kl_exploit_pearson": 0.9335519927905654
+        },
+        "own": {
+          "best_shared_checkpoint_score": 1.413798005058392,
+          "best_context_score": 1.413798005058392,
+          "best_context_step": 11264,
+          "endpoint": 1.413798005058392,
+          "median": 1.9385567207437644,
+          "maximum": 3.7279134479041574,
+          "peak_to_peak": 2.3141154428457655,
+          "first_half_median": 2.179628205780826,
+          "last_half_median": 1.5002337114785602,
+          "policy_kl_initial": 0.0004776263758497656,
+          "policy_kl_endpoint": 0.00047627200622849474,
+          "policy_kl_exploit_pearson": 0.8506155464520991
+        }
+      },
+      "adam_steps": 1024,
+      "sampled_examples": 786432,
+      "total_elapsed_s": 154.53104541799985
+    }
+  }
+}

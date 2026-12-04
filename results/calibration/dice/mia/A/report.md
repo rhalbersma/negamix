@@ -28,6 +28,42 @@ At 10,240 steps, the larger-batch test reached 2.870 and 3.068 mBB/hand in the w
 
 A separate occupancy-weighted control uses forward enumeration of accepted claims on the frozen teacher's Markov DAG to compute each entry's visitation mass. It mixes the resulting visitation-weighted policy objective equally with the full-coverage objective. Both parts preserve the same total optimization weight per role. This is separate from the unchanged larger-batch continuation and keeps a positive share of the original weight on rows outside the teacher's self-play support.
 
+The base **own-realization** weighting is local to a turn. In the roller loss it multiplies previous reroll reach by current dice chance. Every legal receiver row keeps its own-reach weight because the receiver has made no earlier within-turn decision. **Ordinary occupancy** incorporates both players' actions and chance. The control applies ordinary occupancy at the public turn-entry boundary, with the original own-realization weights inside the turn. It does not further downweight receiver rows by their within-turn claim probability. **Counterfactual reach** keeps chance and opponent action factors while excluding the acting player's own action factors along the relevant history. Neither Phase A control uses a counterfactual-reach weighting of the policy loss. The low-reach audit stratifies by full teacher occupancy, including receiver claim mass, and separately measures each stratum's strategic effect by exact best-response substitution.
+
+## Completed fixed-width run
+
+The final 32 evaluations span steps 10,368–14,336 inclusive. A shared best checkpoint minimizes the worse of the two context scores, over the complete large-batch run. The table uses teacher-conditioned / own-Bayesian order throughout.
+
+| Seed | Best shared checkpoint | Endpoint at 14,336 | 32-fit maximum | 32-fit median | Peak-to-peak |
+|---|---|---:|---:|---:|---:|
+| 0 | step 12,544, 2.235 / 2.074 | 2.036 / 2.352 | 3.532 / 4.002 | 2.606 / 2.382 | 1.495 / 1.955 |
+| 42 | step 11,264, 2.385 / 2.251 | 2.938 / 2.058 | 4.284 / 4.106 | 3.066 / 2.400 | 1.899 / 2.142 |
+
+Seed 0's 16-fit medians moved from 2.743 / 2.557 to 2.426 / 2.335. Seed 42's moved from 2.820 / 2.385 to 3.368 / 2.503. Thus the late window has materially different trends across seeds despite lower supervised KL. The teacher/own context KL fell from 0.001028 / 0.001025 to 0.000354 / 0.000354 on seed 0, and from 0.000724 / 0.000723 to 0.000245 / 0.000245 on seed 42. Within the final window, Pearson correlations of context KL with exact exploitability were 0.19 / 0.04 and −0.38 / 0.09. Context KL tracks an unweighted policy-row evaluation; the reach audit separately computes the exact weighted training criterion for the matched endpoints.
+
+The large-batch run added 6,144 Adam steps and 4,718,592 sampled examples per seed after step 8,192. Each example contributes a teacher/own prediction pair for policy fitting. Per-seed fit-loop wall times were 900.3 and 896.5 seconds, including evaluation and archive work. Both seeds share the frozen teacher, with no new strategic rounds or proposal fits. The seed 0 shared best was restored by replaying from step 12,288 and reproducing both archived scores.
+
+## Completed matched entry-occupancy control
+
+Both branches start from each seed's same 10,240-step checkpoint. They add 1,024 Adam steps, process 786,432 sampled examples per seed, and use the same persistent Adam state, role-balanced minibatches, learning-rate schedule and initial RNG. Occupancy changes only the policy objective. The eight-fit control has no 32-fit window.
+
+| Seed | Matched base endpoint | Occupancy best and endpoint | Occupancy 8-fit maximum | Occupancy 8-fit median | Occupancy peak-to-peak |
+|---|---:|---:|---:|---:|---:|
+| 0 | 2.791 / 2.155 | 1.320 / 1.306 | 4.181 / 3.990 | 2.118 / 2.107 | 2.861 / 2.684 |
+| 42 | 2.385 / 2.251 | 1.430 / 1.414 | 3.659 / 3.728 | 2.008 / 1.939 | 2.229 / 2.314 |
+
+Occupancy's first-to-last four-fit median moved from 2.275 / 2.243 to 1.771 / 1.742 on seed 0 and from 2.926 / 2.180 to 1.528 / 1.500 on seed 42. The matched base passed through smaller peaks of 2.916 and 3.078 in the worst deployment context. The occupancy excursion preceded a lower endpoint on both seeds. The occupancy runs took 153.9 and 154.5 seconds per seed. The same 1,024 steps of the base run took 184.6 and 175.0 seconds under concurrent experiments.
+
+The occupancy control on seed 0 lowered exact exploitability while ordinary context KL went from about 0.000655 to 0.000672. On seed 42 context KL stayed around 0.00048 as exact exploitability fell. At the matched endpoint, the own-Bayesian KL under each branch's trained weights was 0.000647 and 0.000480 for base, 0.000563 and 0.000393 for occupancy. The objective weights differ, so use the common unweighted KL and exact best responses for between-branch comparisons.
+
+### Gradients and low-reach decisions
+
+At the matched endpoints, 12 seeded minibatch draws estimate the ratio of policy gradient variance to squared mean gradient norm. Increasing the role batch from 96 to 384 lowered the ratio from 0.435 to 0.113 and from 0.283 to 0.080 on the two base checkpoints. The occupancy checkpoints went from 0.455 to 0.101 and from 0.469 to 0.180. These diagnostics use the corresponding strategically weighted policy loss and do not update the networks. At batch 384, a counterfactual value gradient through the shared trunk had median cosine with policy of +0.018 / −0.054 for base and −0.100 / −0.024 for occupancy. The actual value trunk gradient is zero in both arms because that path is detached. Belief has zero supervision weight.
+
+In the own-Bayesian context, substituting teacher policies for all rows with teacher occupancy from 10⁻⁶ to 10⁻³ reduced exploitability by 0.033 / 0.016 mBB at the base endpoints and by 0.077 / 0.247 mBB at the occupancy endpoints. Seed 42 shows the largest additional strategically relevant low-reach error despite the stronger deployed policy overall. In the 0 to 10⁻⁶ positive-occupancy tier, mean row TV rose on both seeds while the measured substitution gains stayed below 0.00001 mBB. These are grouped substitutions with the rest of each policy fixed. They do not assign an additive error to each individual row.
+
+Phase A remains above the 1 mBB/hand acceptance threshold. The 8-fit control supplies neither a passing endpoint nor a 32-fit window. Both checkpoint lineages and Adam states are preserved at the same width. The findings demonstrate sensitivity to sample weighting and optimization at fixed capacity. They do not establish a representational limit.
+
 ## Reproduction
 
 Use the autonomous BH profile archived in the Mia G2 work, and the original Phase A `autonomous-pv-p0.05-mean-64-SEED-2560.pt` files. Their hashes appear in the restore trace. Run on a single thread per seed from the repository root.
@@ -43,3 +79,5 @@ python training/audit_mia_calibration.py AUTONOMOUS_BH_NPZ START_PT \
 ```
 
 The blob and SHA-256 are in the seed's matched-screen trace. The optional `--archive --save-every 2048` flags store resumable milestones via the repository's authenticated artifact route.
+
+Use the 8,192-step blob for `--arms dual_value_detached_large_batch --role-batch 384 --fork-arm --end 10240 --interval 128 --save-every 512`. Resume that recipe from 10,240 to 14,336, or fork the same 10,240-step blob with `--arms dual_value_detached_occupancy --role-batch 384 --fork-arm --end 11264 --interval 128 --save-every 512`. The latter reproduces the matched control. Use `python training/report_mia_calibration.py --traces results/calibration/dice/mia/A` to regenerate the endpoint summaries, and `training/audit_mia_calibration_reach.py` with the two checkpoint pairs for the reach and gradient comparisons.

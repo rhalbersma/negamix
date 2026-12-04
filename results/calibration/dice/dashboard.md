@@ -1,6 +1,6 @@
 # Negamix certification dashboard
 
-Base records at `f92ce8395f5ea1be90c82ab22cde4ca87991f042`, with the current neural calibration applied.
+Base records at `0f47f46e60c398bcbc6e97f185f1cbeda9dd06c2`, with the current neural calibration applied.
 
 | Game | G0 | G1 | A | B | C | D | E | S0 |
 |---|---|---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Base records at `f92ce8395f5ea1be90c82ab22cde4ca87991f042`, with the current neu
 | LP3 | Certified | Certified | Certified | Certified | Certified | Certified | Certified | Pending evaluation |
 | LP13 | Certified | Certified | Certified | Certified | Certified | Certified | Certified | Pending evaluation |
 | LD6 | Certified | Certified | Certified | Certified | Certified | Certified | Certified | Pending evaluation |
-| Mia | Certified | Certified | Running | Blocked | Blocked | Blocked | Blocked | Blocked |
+| Mia | Certified | Certified | Failed gate | Blocked | Blocked | Blocked | Blocked | Blocked |
 
 G0 validates implementation and parity. G1 validates the exact reference. A–E cover frozen teacher, moving teacher, separate proposals, belief consumption and autonomous policy proposals.
 

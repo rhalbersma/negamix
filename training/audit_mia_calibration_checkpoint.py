@@ -21,6 +21,7 @@ def main():
     parser.add_argument('teacher', type=Path)
     parser.add_argument('--blob', required=True)
     parser.add_argument('--sha256', required=True)
+    parser.add_argument('--bounds-only', action='store_true')
     args = parser.parse_args()
     torch.set_num_threads(1)
     state = read_checkpoint(None, args.blob, args.sha256)
@@ -47,6 +48,8 @@ def main():
                               security_bounds=[lo.numerator // lo.denominator, -(-hi.numerator // hi.denominator)],
                               rational_exploitability_interval=interval,
                               rational_exploitability_mbb=float(gap / precision))))
+        if args.bounds_only:
+            continue
         baseline = exploit(encoder, output['policy'])
         row_tv = .5 * (output['policy'] - target.policy).abs().sum(-1)
         for axis, group, mask, _, _ in groups(encoder):

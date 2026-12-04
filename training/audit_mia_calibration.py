@@ -50,8 +50,8 @@ def expected_sum(values,encoder):
                (encoder.roller_indices,encoder.receiver_indices))
 
 
-def occupancy_weights(encoder,teacher,own):
-    """Blend coverage and observed public entry occupancy without dropping any row."""
+def entry_reaches(teacher):
+    """Unconditional probability of entering each Markov state under the teacher."""
     reach={key:0. for key in teacher}
     reach[START]=1.
     terminal_mass=0.
@@ -69,6 +69,12 @@ def occupancy_weights(encoder,teacher,own):
                 transferred+=flow
         terminal_mass+=reach[key]-transferred
     assert abs(terminal_mass-1.)<1.e-10
+    return reach
+
+
+def occupancy_weights(encoder,teacher,own):
+    """Blend coverage and observed public entry occupancy without dropping weight support."""
+    reach=entry_reaches(teacher)
     visitation=own*own.new_tensor([reach[key] for key,_,_ in encoder.rows])[:,None,None]
     for rows in (encoder.roller_indices,encoder.receiver_indices):
         visitation[rows]*=own[rows].sum()/visitation[rows].sum()
