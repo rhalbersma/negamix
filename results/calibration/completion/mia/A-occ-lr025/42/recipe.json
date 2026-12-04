@@ -1,0 +1,8 @@
+{
+ "arm": "dual_value_detached_occupancy",
+ "role_batch": 384,
+ "lr_scale": 0.25,
+ "refresh": 128,
+ "start": "results/calibration/completion/mia/A-occ-cont/42/step-16384.pt.gz",
+ "start_sha256": "45d4fc247e626cfe3a7010d708970965695b93858cfdeb6903ef3375552a88bd"
+}

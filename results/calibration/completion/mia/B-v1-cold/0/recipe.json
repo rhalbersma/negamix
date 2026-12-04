@@ -1,0 +1,10 @@
+{
+ "recipe": "mia-completion-v1",
+ "phase": "B",
+ "rounds": 17,
+ "steps": 128,
+ "lr_scale": 0.25,
+ "role_batch": 384,
+ "parent": "results/calibration/completion/mia/A-certified-0.pt.gz",
+ "parent_sha256": "8075e9aa8d644cf13bfdeb6cea16d6cffe046b50269d2e1bba3d7f50fdab3654"
+}
