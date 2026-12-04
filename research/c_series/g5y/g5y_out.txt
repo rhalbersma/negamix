@@ -1,0 +1,46 @@
+KP13 br       K8: NC 2.891e-03; certified (D_cum) 9.265e-03, (per-round D) 9.265e-03, accepted 8.084e-03; ledger/W 7.784e-03, Gamma/W 1.481e-03, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 0.000e+00, alternation A/W 0.000e+00; continuation NC of the average C_avg 1.153e-03; moving-range M_bar 1.154e-03
+    prediction error (mean last half) 1.350e-01; target motion 4.904e-02; empirical slopes over [T/2, T]: NC -0.67, bound -0.60, ledger -0.60, Gamma -0.59, D +nan, Dcum +nan
+    work to accepted (0.01, 0.0001, 1e-06): actual 2893k, -, -; idealized (CF) 50k, -, -; wall 2 s
+    Gamma^B along trajectory 1.481e-03 = E_eq 1.510e-03 + A -2.923e-05; discrepancy played 0.000e+00 (seat 0 0.00e+00, seat 1 0.00e+00), off-path 0.000e+00; zero-own-reach types with rival mass 0.0/round, of which B > l 0.0/round (weighted gap 0.000e+00)
+KP13 br       LP: NC 6.295e-03; certified (D_cum) 1.314e-02, (per-round D) 1.314e-02, accepted 1.313e-02; ledger/W 7.577e-03, Gamma/W 5.561e-03, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 0.000e+00, alternation A/W 0.000e+00; continuation NC of the average C_avg 5.842e-03; moving-range M_bar 8.436e-03
+    prediction error (mean last half) 1.643e-01; target motion 5.385e-02; empirical slopes over [T/2, T]: NC -0.54, bound -0.51, ledger -0.55, Gamma -0.45, D +nan, Dcum +nan
+    work to accepted (0.01, 0.0001, 1e-06): actual -, -, -; idealized (CF) -, -, -; wall 2 s (LP 1 s)
+    Gamma^B along trajectory 5.561e-03 = E_eq 9.085e-17 + A 5.561e-03; discrepancy played 0.000e+00 (seat 0 0.00e+00, seat 1 0.00e+00), off-path 0.000e+00; zero-own-reach types with rival mass 0.0/round, of which B > l 0.0/round (weighted gap 0.000e+00)
+KP13 onpolicy K8: NC 4.448e-02; certified (D_cum) 2.795e-01, (per-round D) 2.795e-01, accepted 2.735e-01; ledger/W 4.061e-03, Gamma/W -7.137e-03, D/W 2.826e-01, D_cum/W 2.826e-01
+    C_avg 1.424e-03; M_bar 2.050e-03
+    prediction error (mean last half) 1.325e-01; target motion 3.187e-02; empirical slopes over [T/2, T]: NC -0.05, bound -0.02, ledger -0.66, Gamma +nan, D -0.03, Dcum -0.03
+    work to accepted (0.01, 0.0001, 1e-06): actual -, -, -; idealized (CF) -, -, -; wall 2 s
+    Gamma^B along trajectory 2.990e-03 = E_eq 2.363e-03 + A 6.273e-04; discrepancy played 1.013e-02 (seat 0 3.25e-04, seat 1 9.80e-03), off-path 2.724e-01; zero-own-reach types with rival mass 5.0/round, of which B > l 5.0/round (weighted gap 2.724e-01)
+KP13 onpolicy LP: NC 4.639e-02; certified (D_cum) 2.770e-01, (per-round D) 2.770e-01, accepted 2.556e-01; ledger/W 6.682e-03, Gamma/W -1.268e-02, D/W 2.830e-01, D_cum/W 2.830e-01
+    C_avg 3.533e-03; M_bar 3.871e-03
+    prediction error (mean last half) 1.718e-01; target motion 4.262e-02; empirical slopes over [T/2, T]: NC +0.15, bound +0.04, ledger -0.62, Gamma +nan, D +0.03, Dcum +0.03
+    work to accepted (0.01, 0.0001, 1e-06): actual -, -, -; idealized (CF) -, -, -; wall 2 s (LP 1 s)
+    Gamma^B along trajectory 6.442e-04 = E_eq 5.954e-17 + A 6.442e-04; discrepancy played 1.332e-02 (seat 0 9.00e-18, seat 1 1.33e-02), off-path 2.697e-01; zero-own-reach types with rival mass 5.0/round, of which B > l 5.0/round (weighted gap 2.697e-01)
+LP3 br       K8: NC 1.287e-01; certified (D_cum) 2.086e-01, (per-round D) 2.086e-01, accepted 2.086e-01; ledger/W 3.018e-02, Gamma/W 1.784e-01, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 0.000e+00, alternation A/W 0.000e+00; continuation NC of the average C_avg 5.522e-02; moving-range M_bar 1.274e-01
+    prediction error (mean last half) 6.226e-01; target motion 9.932e-01; empirical slopes over [T/2, T]: NC -0.15, bound -0.39, ledger -0.93, Gamma -0.28, D +nan, Dcum +nan
+    work to accepted (0.3, 0.2, 0.1, 0.05): actual 2658k, -, -, -; idealized (CF) 27k, -, -, -; wall 6 s
+    Gamma^B along trajectory 1.784e-01 = E_eq 1.257e-01 + A 5.275e-02; discrepancy played 0.000e+00 (seat 0 0.00e+00, seat 1 0.00e+00), off-path 0.000e+00; zero-own-reach types with rival mass 9.4/round, of which B > l 0.0/round (weighted gap 0.000e+00)
+LP3 br       LP: NC 1.487e-01; certified (D_cum) 2.290e-01, (per-round D) 2.290e-01, accepted 2.283e-01; ledger/W 6.241e-02, Gamma/W 1.666e-01, D/W 0.000e+00, D_cum/W 0.000e+00
+    Gamma split: equilibrium error E_eq/W 0.000e+00, alternation A/W 0.000e+00; continuation NC of the average C_avg 9.075e-02; moving-range M_bar 1.795e-01
+    prediction error (mean last half) 1.054e+00; target motion 1.952e+00; empirical slopes over [T/2, T]: NC -0.43, bound -0.44, ledger -0.68, Gamma -0.33, D +nan, Dcum +nan
+    work to accepted (0.3, 0.2, 0.1, 0.05): actual 1142k, -, -, -; idealized (CF) 95k, -, -, -; wall 4 s (LP 3 s)
+    Gamma^B along trajectory 1.666e-01 = E_eq 2.491e-16 + A 1.666e-01; discrepancy played 0.000e+00 (seat 0 0.00e+00, seat 1 0.00e+00), off-path 0.000e+00; zero-own-reach types with rival mass 3.9/round, of which B > l 0.0/round (weighted gap 0.000e+00)
+LP3 onpolicy K8: NC 1.224e+00; certified (D_cum) 2.078e+00, (per-round D) 2.078e+00, accepted 2.018e+00; ledger/W 1.677e-02, Gamma/W -1.407e-02, D/W 2.075e+00, D_cum/W 2.075e+00
+    C_avg 1.860e-02; M_bar 9.865e-02
+    prediction error (mean last half) 1.446e-01; target motion 2.909e-01; empirical slopes over [T/2, T]: NC +0.03, bound -0.00, ledger -0.98, Gamma +nan, D +0.00, Dcum +0.00
+    work to accepted (0.3, 0.2, 0.1, 0.05): actual -, -, -, -; idealized (CF) -, -, -, -; wall 7 s
+    Gamma^B along trajectory 6.495e-02 = E_eq 5.254e-02 + A 1.241e-02; discrepancy played 7.903e-02 (seat 0 2.28e-02, seat 1 5.62e-02), off-path 1.996e+00; zero-own-reach types with rival mass 26.6/round, of which B > l 25.6/round (weighted gap 3.125e+00)
+LP3 onpolicy LP: NC 1.224e+00; certified (D_cum) 1.954e+00, (per-round D) 1.979e+00, accepted 1.954e+00; ledger/W 4.140e-02, Gamma/W -3.230e-02, D/W 1.969e+00, D_cum/W 1.945e+00
+    C_avg 6.541e-02; M_bar 1.645e-01
+    prediction error (mean last half) 3.782e-01; target motion 1.068e+00; empirical slopes over [T/2, T]: NC -0.85, bound -0.66, ledger -0.70, Gamma +nan, D -0.63, Dcum -0.64
+    work to accepted (0.3, 0.2, 0.1, 0.05): actual -, -, -, -; idealized (CF) -, -, -, -; wall 6 s (LP 4 s)
+    Gamma^B along trajectory 1.237e-01 = E_eq 1.462e-16 + A 1.237e-01; discrepancy played 1.560e-01 (seat 0 8.57e-17, seat 1 1.56e-01), off-path 1.813e+00; zero-own-reach types with rival mass 16.4/round, of which B > l 16.3/round (weighted gap 1.850e+00)
+KP13 log10 NC      : LP effect | BR leaves +0.338, | on-policy +0.018; on-policy effect | K8 +1.187, | LP +0.867; interaction -0.320
+KP13 log10 bound   : LP effect | BR leaves +0.152, | on-policy -0.004; on-policy effect | K8 +1.480, | LP +1.324; interaction -0.156
+KP13 log10 ledger/W: LP effect | BR leaves -0.012, | on-policy +0.216; on-policy effect | K8 -0.283, | LP -0.055; interaction +0.228
+LP3 log10 NC      : LP effect | BR leaves +0.063, | on-policy +0.000; on-policy effect | K8 +0.978, | LP +0.916; interaction -0.063
+LP3 log10 bound   : LP effect | BR leaves +0.041, | on-policy -0.027; on-policy effect | K8 +0.998, | LP +0.931; interaction -0.067
+LP3 log10 ledger/W: LP effect | BR leaves +0.315, | on-policy +0.393; on-policy effect | K8 -0.255, | LP -0.178; interaction +0.077
