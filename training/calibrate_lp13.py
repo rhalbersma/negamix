@@ -18,6 +18,12 @@ Recipes (each a versioned fork; the archived recipes are reproduced bit for bit 
            fixed at C entry (same denominator rule as the parent phase)
   D-tiny   LP3 D-tiny: as C-tiny, but the fit consumes the learned ranges and the deployed context is learned
            (on an exact-range arm the fitter is switched to learned ranges, as in LP3)
+  D-tiny-H D-tiny with the mass-weighted belief KL (coefficient 1) taken on the detached shared latent: the belief
+           loss trains the belief head only, while the policy loss reaches the trunk and the head through the
+           learned ranges (on SoG-PV the arm's belief coefficient is 0, and belief KL through the trunk at
+           coefficient 1 displaces the policy by 50-100 mBB; see stage3/belief)
+  D-AT     D-tiny-H entered through the same realization-anchored transit as B-AT: for K fits the policy term is
+           (1-t) KL(entry plan || student at own ranges) + t [the D policy term]
   E-avg    LP3 E-avg: the playing network's learned-belief policy is the proposal (alpha = 1/4096) and targets
            stay the realization average
   E-current  the original E (current-iterate targets); a labelled control only
@@ -57,8 +63,11 @@ from nnue_loop import Targets, action_values, deployed_policy, deployed_policy_l
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {'B': ('teacher_conditioned', 'autonomous_own'), 'C': ('teacher_conditioned', 'autonomous_own'),
             'D': CONTEXTS, 'E': CONTEXTS}
-STAGE = {'B3R': 'B', 'B-AT': 'B', 'C-tiny': 'C', 'D-tiny': 'D', 'E-avg': 'E', 'E-current': 'E'}
-PARENT = {'C': ('B3R', 'B-AT'), 'D': ('C-tiny',), 'E': ('D-tiny',)}
+STAGE = {'B3R': 'B', 'B-AT': 'B', 'C-tiny': 'C', 'D-tiny': 'D', 'D-tiny-H': 'D', 'D-AT': 'D', 'E-avg': 'E',
+         'E-current': 'E'}
+PARENT = {'C': ('B3R', 'B-AT'), 'D': ('C-tiny',), 'E': ('D-tiny', 'D-tiny-H', 'D-AT')}
+TRANSIT = ('B-AT', 'D-AT')
+HEAD = ('D-tiny-H', 'D-AT')
 WINDOW = 32
 
 
@@ -120,6 +129,24 @@ def transit(fitter, original, belief, policy, bd, pd, ranges, anchor, t):
     fitter.losses = MethodType(losses, fitter)
 
 
+def head_belief(fitter, weight, bd, coefficient):
+    """Replace the belief term by the mass-weighted belief KL of the belief head on the detached shared latent."""
+    inner = fitter.losses
+
+    def losses(self, target):
+        total, terms, out = inner(target)
+        logits = self.net.belief(out['latent'].detach()).reshape(-1, 2, self.net.T)
+        r = masked_softmax(logits, target['type_mask'])
+        mass = target['compatibility']*r[:, 0, :, None]*r[:, 1, None, :]
+        total_mass = mass.sum(dim=(1, 2), keepdim=True)
+        joint = mass/torch.where(total_mass > 0, total_mass, torch.ones_like(total_mass))
+        rows = distribution_kl(target['joint'].flatten(1), joint.flatten(1))
+        terms = dict(terms, belief=(rows*weight).sum()/bd)
+        weights = dict(self.weights, belief=coefficient)
+        return sum(weights[k]*v for k, v in terms.items()), terms, out
+    fitter.losses = MethodType(losses, fitter)
+
+
 def save(run, path, meta, record):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix('.tmp')
@@ -168,6 +195,7 @@ def parent_state(args, seed):
         assert digest(artifact['path']) == artifact['sha256'], 'resume checkpoint hash mismatch'
         run, _, data = load_run(game, None, seed, path=Path(artifact['path']), stage=args.matrix_stage)
         meta = data['calibration_experiment']
+        run.fitter.exact_ranges = meta.get('exact_ranges', run.fitter.exact_ranges)
         score = evaluate(run)
         assert all(abs(score[k]-last[k]) < 1e-12 for k in CONTEXTS), 'resume state does not reproduce its row'
         random.setstate(meta['rng']['python']); np.random.set_state(meta['rng']['numpy'])
@@ -186,6 +214,8 @@ def parent_state(args, seed):
         run, row, data = load_run(game, None, seed, path=path, stage=args.matrix_stage)
     else:
         run, row, data = load_run(game, args.parent, seed, stage=args.matrix_stage)
+    # A D/E state was fitted (and is scored) with the learned-range fitter.
+    run.fitter.exact_ranges = data.get('calibration_experiment', {}).get('exact_ranges', run.fitter.exact_ranges)
     score = evaluate(run)
     if 'autonomous_own' in row:
         assert all(abs(score[k]-row[k]) < 1e-12 for k in CONTEXTS if k in row), 'parent does not reproduce'
@@ -212,6 +242,8 @@ def run_seed(args, seed):
                                                    target='average' if recipe == 'E-avg' else '')
             if stage in ('D', 'E'):
                 run.fitter.exact_ranges = False          # LP3 D/E: the fit consumes the learned ranges
+            if recipe in TRANSIT:
+                anchor = entry_plan(run, fork)           # the entry plan in this phase's own context
         if stage == 'B':
             if parent_meta.get('policy_denominator'):
                 pd = parent_meta['policy_denominator']   # B3 lineage: A's fixed denominator (archived LP13-BR)
@@ -224,14 +256,16 @@ def run_seed(args, seed):
             pd = denominator(run, run.snapshot)
             bd = float(belief_mass(run.game, run.snapshot).sum())
         clock = 'teacher' if recipe == 'B-AT' or parent_meta.get('clock') == 'teacher' else 'lifetime'
-        meta = dict(recipe=recipe, stage=stage, game=args.game, seed=seed, clock=clock, transit=args.transit,
+        belief = 'head' if recipe in HEAD or parent_meta.get('belief') == 'head' else 'arm'
+        meta = dict(recipe=recipe, stage=stage, game=args.game, seed=seed, clock=clock, belief=belief,
+                    transit=args.transit if recipe in TRANSIT else 0,
                     parent=args.parent, parent_recipe=parent_meta.get('recipe'), policy_denominator=pd,
                     belief_denominator=bd, alpha=None if stage in 'B' else 1/4096,
                     starting_adam=run.fitter.adam_steps, starting_rounds=run.rounds,
                     starting_schedule_rounds=run.schedule_rounds, exact_ranges=run.fitter.exact_ranges,
                     weights=run.fitter.weights, parent_score=parent_score, start=start)
         if anchor is not None:
-            meta['anchor'] = anchor_path = str(Path(args.save_dir)/f'anchor-{seed}.pt')
+            meta['anchor'] = anchor_path = str(Path(args.save_dir)/f'anchor-{recipe}-{seed}.pt')
             Path(args.save_dir).mkdir(parents=True, exist_ok=True)
             torch.save(anchor, anchor_path)
             meta['anchor_sha256'] = digest(anchor_path)
@@ -246,6 +280,7 @@ def run_seed(args, seed):
             assert digest(meta['anchor']) == meta['anchor_sha256']
             anchor = torch.load(meta['anchor'])
     pd, bd, clock, alpha = meta['policy_denominator'], meta['belief_denominator'], meta['clock'], meta['alpha']
+    belief = meta.get('belief', 'arm')
     rows = [r for r in rows_of(args.output) if r.get('fit')] if resumed else []
     streak = 0
     for r in rows:
@@ -278,12 +313,14 @@ def run_seed(args, seed):
             ranges = torch.from_numpy(Targets(run.game, p).ranges)
             weight_b = belief_mass(run.game, snapshot) if bd is not None else None
             weight_p = policy_mass(run.game, snapshot)
-            if anchor is not None and fit <= args.transit:
-                t = fit/args.transit
+            if anchor is not None and fit <= meta['transit']:
+                t = fit/meta['transit']
                 record['transit_t'] = t
                 transit(self, original, weight_b, weight_p, bd, pd, ranges, anchor, t)
             else:
                 adjust(self, original, weight_b, weight_p, bd, pd, ranges)
+            if belief == 'head':
+                head_belief(self, weight_b, bd, 1.)
             if clock == 'teacher':
                 rounds = run.rounds
             record['lr'] = 1e-3*(1. + rounds/16.)**-.5
@@ -301,7 +338,7 @@ def run_seed(args, seed):
         row = dict(**score, **record, recipe=recipe, stage=stage, game=args.game, seed=seed, fit=fit,
                    adam=fitter.adam_steps, proposal_adam=run.adam_steps, teacher_rounds=run.rounds,
                    schedule_rounds=run.schedule_rounds, clock=clock, target_kind=run.setup.target_kind(),
-                   required=list(REQUIRED[stage]), streak=streak, elapsed_s=perf_counter()-t0)
+                   required=list(REQUIRED[stage]), belief=belief, streak=streak, elapsed_s=perf_counter()-t0)
         flat = {k: v for k, v in row.items() if not isinstance(v, (dict, list))}
         if streak == 1:
             row['window_start_checkpoint'] = save(run, save_dir/f'{recipe}-{seed}-streak.pt.gz', meta, flat)
