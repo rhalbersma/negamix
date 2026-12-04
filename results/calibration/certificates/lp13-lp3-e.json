@@ -1,0 +1,357 @@
+{
+ "_comment": "Overlay certificate proposed by Claude for #105. Fold into leduc-priority/matrix.json at Codex's discretion; this file does not modify Codex's matrix.",
+ "gate": "32 consecutive fits strictly below 1 mBB/hand in every required context, both seeds (0, 42), same fits",
+ "lp13": {
+  "status": "A-E certified (versioned lineage), phase-specific contexts",
+  "lineage": [
+   "A3R (archived)",
+   "B-AT",
+   "C-tiny",
+   "D-tiny",
+   "E-avg"
+  ],
+  "context_schedule": {
+   "B": [
+    "teacher_conditioned",
+    "autonomous_own"
+   ],
+   "C": [
+    "teacher_conditioned",
+    "autonomous_own"
+   ],
+   "D": [
+    "teacher_conditioned",
+    "autonomous_own",
+    "autonomous_learned"
+   ],
+   "E": [
+    "teacher_conditioned",
+    "autonomous_own",
+    "autonomous_learned"
+   ]
+  },
+  "recorded_failures": {
+   "learned_belief_B_C": "autonomous_learned 59-70 mBB throughout B and C (never belief-supervised); B and C are NOT certified in all three contexts",
+   "B3R_lineage": "Codex's moving/delayed/frozen B3R (LP13-BR) lineages fail the B gate; preserved in leduc-priority"
+  },
+  "b_at_vs_120": "B-AT evaluates its anchor and teacher terms in different range contexts (the form #120 s3.5 withdrew); it is empirically successful and does not inherit the guarantees of #120's context-consistent realization-target objective, which was not tested",
+  "phases": {
+   "A": {
+    "recipe": "A3R",
+    "window": [
+     65,
+     96
+    ],
+    "max": {
+     "0": {
+      "own": 0.787
+     },
+     "42": {
+      "own": 0.682
+     }
+    },
+    "checkpoints": {
+     "0": {
+      "path": "results/calibration/leduc-priority/checkpoints/lp13-A3R-0-096.pt.gz",
+      "sha256": "d0f798d2dbee31306d02526f4fd468966db91a0784aa5513ec7c1ff2cc891f6a",
+      "bytes": 7212433
+     },
+     "42": {
+      "path": "results/calibration/leduc-priority/checkpoints/lp13-A3R-42-096.pt.gz",
+      "sha256": "65cff82ecd804b147f7408648ffe88a99d11262b17fd05461986ce7ec6151976",
+      "bytes": 7199731
+     }
+    }
+   },
+   "B": {
+    "recipe": "B-AT",
+    "window": [
+     93,
+     124
+    ],
+    "trace": "results/calibration/lp13/stage3/b-at-{seed}.jsonl",
+    "max": {
+     "0": {
+      "tc": 0.973,
+      "own": 0.883,
+      "learned_not_gated": 70.5
+     },
+     "42": {
+      "tc": 0.752,
+      "own": 0.917,
+      "learned_not_gated": 60.9
+     }
+    },
+    "adam": 101888,
+    "proposal_adam": 0,
+    "teacher_rounds": 2108,
+    "checkpoints": {
+     "anchor_0": {
+      "path": "results/calibration/lp13/checkpoints/B-AT-anchor-0.pt",
+      "sha256": "6a85daca794b14799e96fad57a968565f52a98bdfc9266558e932a9ee3ae1917",
+      "bytes": 331309
+     },
+     "anchor_42": {
+      "path": "results/calibration/lp13/checkpoints/B-AT-anchor-42.pt",
+      "sha256": "31e0b1c4966b452e89026ce8690e68a2d8b45cb7f38c7a4977e49f07f66feeef",
+      "bytes": 331317
+     },
+     "window_start_0": {
+      "path": "results/calibration/lp13/checkpoints/B-AT-0-093-window-start.pt.gz",
+      "sha256": "4df33907fa16b6ecb5e5ce0802fa7d3ceaeef6fb0f6da95d34440f436dde3074",
+      "bytes": 7505291
+     },
+     "streak_start_42": {
+      "path": "results/calibration/lp13/checkpoints/B-AT-42-088-streak-start.pt.gz",
+      "sha256": "c32f80044996a20287f11c45fb3df54fdc60eff89ea3a444d47cb4754eedb39b",
+      "bytes": 7495172
+     },
+     "end_0": {
+      "path": "results/calibration/lp13/checkpoints/B-AT-0-124.pt.gz",
+      "sha256": "5309b8561970bbbca85dcf8ef92bcc81cf22273d25953682dae3d9ed73be9473",
+      "bytes": 7358691
+     },
+     "end_42": {
+      "path": "results/calibration/lp13/checkpoints/B-AT-42-124.pt.gz",
+      "sha256": "53ea6c5dd90639161a4c3a6e07a0dd1cde413036d18b2de529b953d64cf31278",
+      "bytes": 7331360
+     }
+    }
+   },
+   "C": {
+    "recipe": "C-tiny",
+    "window": [
+     1,
+     32
+    ],
+    "trace": "results/calibration/lp13/stage3/c-tiny-{seed}.jsonl",
+    "max": {
+     "0": {
+      "tc": 0.833,
+      "own": 0.529,
+      "learned_not_gated": 70.3
+     },
+     "42": {
+      "tc": 0.526,
+      "own": 0.76,
+      "learned_not_gated": 62.1
+     }
+    },
+    "adam": 105984,
+    "proposal_adam": 4096,
+    "teacher_rounds": 2652,
+    "admission": {
+     "alpha": "1/4096",
+     "admitted": "32/32",
+     "pre_admission_max": {
+      "0": 0.302,
+      "42": 0.21
+     },
+     "raw_proposal_max": {
+      "0": 1221.8,
+      "42": 1244.8
+     }
+    },
+    "checkpoints": {
+     "end_0": {
+      "path": "results/calibration/lp13/checkpoints/C-tiny-0-032.pt.gz",
+      "sha256": "f97fb9a8eadfc606d5c644a38dc0a21394273119799a753dff01deef8f7c3501",
+      "bytes": 14632587
+     },
+     "end_42": {
+      "path": "results/calibration/lp13/checkpoints/C-tiny-42-032.pt.gz",
+      "sha256": "3597902ac8f725af8e0669ae323e562bd2e42a0aa196df6411874cd831662d09",
+      "bytes": 14608244
+     }
+    }
+   },
+   "D": {
+    "recipe": "D-tiny",
+    "window": [
+     101,
+     132
+    ],
+    "trace": "results/calibration/lp13/stage3/ablation-D-tiny-{seed}.jsonl",
+    "max": {
+     "0": {
+      "tc": 0.756,
+      "own": 0.614,
+      "learned": 0.616
+     },
+     "42": {
+      "tc": 0.992,
+      "own": 0.514,
+      "learned": 0.627
+     }
+    },
+    "adam": 122880,
+    "proposal_adam": 20992,
+    "teacher_rounds": 4896,
+    "admission": {
+     "alpha": "1/4096",
+     "admitted": "132/132",
+     "pre_admission_max": {
+      "0": 2.518,
+      "42": 2.824
+     },
+     "raw_proposal_max": {
+      "0": 243.1,
+      "42": 244.1
+     }
+    },
+    "checkpoints": {
+     "end_0": {
+      "path": "results/calibration/lp13/checkpoints/D-tiny-0-132.pt.gz",
+      "sha256": "aab346e20c5139bcf36923245bd1d48a5b04da4c1db4f25d73155ef65604e958",
+      "bytes": 14664207
+     },
+     "end_42": {
+      "path": "results/calibration/lp13/checkpoints/D-tiny-42-132.pt.gz",
+      "sha256": "06fd286690bfaf17a8deabe6548ace85ef77b9d55c1a51e4c99e1f1f2e9f01fb",
+      "bytes": 14632782
+     }
+    }
+   },
+   "E": {
+    "recipe": "E-avg",
+    "window": [
+     1,
+     32
+    ],
+    "trace": "results/calibration/lp13/stage3/e-avg-after-d-tiny-{seed}.jsonl",
+    "max": {
+     "0": {
+      "tc": 0.665,
+      "own": 0.459,
+      "learned": 0.422
+     },
+     "42": {
+      "tc": 0.796,
+      "own": 0.41,
+      "learned": 0.454
+     }
+    },
+    "adam": 126976,
+    "proposal_adam": 20992,
+    "teacher_rounds": 5440,
+    "admission": {
+     "alpha": "1/4096",
+     "admitted": "32/32",
+     "pre_admission_max": {
+      "0": 0.257,
+      "42": 0.5
+     },
+     "raw_proposal_max": {
+      "0": 0.3,
+      "42": 0.3
+     }
+    },
+    "checkpoints": {
+     "end_0": {
+      "path": "results/calibration/lp13/checkpoints/E-avg-after-D-tiny-0-032.pt.gz",
+      "sha256": "78c8b3f4e7202e5d2328ef446bfa007d4a40e61f286c8ee7a36ad03e773ed972",
+      "bytes": 14662086
+     },
+     "end_42": {
+      "path": "results/calibration/lp13/checkpoints/E-avg-after-D-tiny-42-032.pt.gz",
+      "sha256": "b93ee5ca980157b5150db08dcf85f40df39fd1f6143900dcbacb92d6ed4dd2ab",
+      "bytes": 14629863
+     }
+    }
+   }
+  },
+  "alternatives_not_certified_lineage": {
+   "D-AT": {
+    "window": [
+     195,
+     226
+    ],
+    "passes": true
+   },
+   "E-avg after D-AT": {
+    "window": [
+     1,
+     32
+    ],
+    "passes": true
+   },
+   "E-current after D-AT": {
+    "window": [
+     1,
+     32
+    ],
+    "passes": true,
+    "role": "labelled control"
+   },
+   "checkpoints": "branch claude/lp13-calibration (#122)"
+  },
+  "limitations": [
+   "LP13 A fit-512 RUNS resume artifact (865a7cdd...) missing; A not regenerable from scratch",
+   "cross-machine bitwise equality not achievable (same-machine <= 3.7e-15 vs archive; same-machine restarts bitwise)"
+  ]
+ },
+ "lp3_E": {
+  "preferred": "E-avg (certified, Codex)",
+  "certified_alternative": {
+   "recipe": "E-current-v2",
+   "windows": {
+    "0": [
+     278,
+     309
+    ],
+    "42": [
+     146,
+     177
+    ]
+   },
+   "window_max": {
+    "0": 0.97,
+    "42": 0.949
+   },
+   "sustained_through_fit_512": {
+    "0": 235,
+    "42": 367
+   },
+   "endpoint": {
+    "0": 0.174,
+    "42": 0.174
+   },
+   "contexts": [
+    "teacher_conditioned",
+    "autonomous_own",
+    "autonomous_learned"
+   ],
+   "adam": 167936,
+   "proposal_adam": 8192,
+   "teacher_rounds": 13600,
+   "cost_multiple_vs_E_avg": {
+    "0": 9.7,
+    "42": 5.5
+   },
+   "trace": "results/calibration/lp3-e-current/neural-E-current-v2-{seed}.jsonl",
+   "checkpoints": {
+    "0": {
+     "path": "results/calibration/lp3-e-current/checkpoints/lp3-E-current-v2-0-512.pt.gz",
+     "sha256": "b937f813bc298dc19f60bc301f6cae18cddbcb4f4174fae2c398e173fc0ede87",
+     "bytes": 6220207
+    },
+    "42": {
+     "path": "results/calibration/lp3-e-current/checkpoints/lp3-E-current-v2-42-512.pt.gz",
+     "sha256": "703ad51dd14fafe5c432effe61668a2f2f47dc6cf5d97a28ec5fdc042752db5b",
+     "bytes": 6202369
+    },
+    "parent_0": {
+     "path": "results/calibration/leduc-priority/checkpoints/lp3-D-tiny-0-032.pt.gz",
+     "sha256": "308184785f25ff15e9d0f8e3912600c3c38a2f426741381a0bb0b60ff6b9d77d",
+     "bytes": 6223921
+    },
+    "parent_42": {
+     "path": "results/calibration/leduc-priority/checkpoints/lp3-D-tiny-42-032.pt.gz",
+     "sha256": "2507500fa5075416610d773824b97d7542efacea97029ce605796efee23a16c9",
+     "bytes": 6207406
+    }
+   }
+  },
+  "original_E_current": "failed 4-fit trial (7.647/3.879) preserved; cause: intrinsic finite PDCFR+ last-iterate transient"
+ }
+}
