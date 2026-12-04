@@ -1,0 +1,82 @@
+
+KP13: infosets 26/26, cuts A: trunk 13/13, B: trunk 13/26
+  cut B:
+      entry ranges       seat 0: types 13 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 12, floor 12, rescaled 8, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.161
+      tiny reach opened  seat 0: types 13 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 11, floor 0, rescaled 8, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.190
+      continuation repl. seat 0: types 13 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 0, floor 0, rescaled 0, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.190
+  nested expansion A -> B with a trunk re-solve (caps computed at the start, cut B):
+      expand A->B      seat 0: types 13 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 12, floor 12, rescaled 9, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.151
+      contraction B -> A: seat 0: 13 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00; seat 1: 13 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00
+      straddling (KP13, public prefix "c"): max drift of the stored typed interface over 20 #88 iterations outside the frozen region: closed public region 0.0e+00; non-closed region (seat 1's rows for one private value) 8.7e-01; rival rows inside the entry subtrees: 13
+
+LP3: infosets 144/144, cuts A: trunk 9/9, B: trunk 54/54, C: trunk 99/99
+  cut B:
+      entry ranges       seat 0: types 30 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 21, floor 20, rescaled 20, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.084
+      entry ranges       seat 1: types 60 (zero old mass 6, of which positive after 6; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 41, floor 38, rescaled 37, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.045
+      tiny reach opened  seat 0: types 30 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 21, floor 0, rescaled 21, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.093
+      tiny reach opened  seat 1: types 60 (zero old mass 6, of which positive after 6; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 41, floor 0, rescaled 32, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.058
+      continuation repl. seat 0: types 30 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 30, floor 24, rescaled 23, typed 3; witness above exact 0; typed looseness per unit mass (median) 0.078
+      continuation repl. seat 1: types 60 (zero old mass 6, of which positive after 0; zero new mass 6, typed cap and exact both exactly 0 at 6); violations: scalar 36, floor 15, rescaled 36, typed 15; witness above exact 0; typed looseness per unit mass (median) 0.054
+  cut C:
+      entry ranges       seat 0: types 15 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 9, floor 9, rescaled 12, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.085
+      entry ranges       seat 1: types 30 (zero old mass 3, of which positive after 3; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 23, floor 18, rescaled 19, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.069
+      tiny reach opened  seat 0: types 15 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 10, floor 0, rescaled 11, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.096
+      tiny reach opened  seat 1: types 30 (zero old mass 3, of which positive after 3; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 22, floor 0, rescaled 16, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.066
+      continuation repl. seat 0: types 15 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 14, floor 12, rescaled 9, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.059
+      continuation repl. seat 1: types 30 (zero old mass 3, of which positive after 0; zero new mass 3, typed cap and exact both exactly 0 at 3); violations: scalar 17, floor 6, rescaled 17, typed 7; witness above exact 0; typed looseness per unit mass (median) 0.177
+  nested expansion A -> B with a trunk re-solve (caps computed at the start, cut B):
+      expand A->B      seat 0: types 30 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 19, floor 13, rescaled 20, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.091
+      expand A->B      seat 1: types 60 (zero old mass 6, of which positive after 6; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 35, floor 31, rescaled 36, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.049
+      contraction B -> A: seat 0: 45 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00; seat 1: 90 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00
+  nested expansion B -> C with a trunk re-solve (caps computed at the start, cut C):
+      expand B->C      seat 0: types 15 (zero old mass 0, of which positive after 0; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 9, floor 8, rescaled 11, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.088
+      expand B->C      seat 1: types 30 (zero old mass 3, of which positive after 3; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 22, floor 20, rescaled 18, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.065
+      contraction C -> B: seat 0: 30 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00; seat 1: 60 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00
+      straddling (LP3, public prefix "bc"): max drift of the stored typed interface over 20 #88 iterations outside the frozen region: closed public region 0.0e+00; non-closed region (seat 0's rows for one private value) 5.5e-01; rival rows inside the entry subtrees: 27
+
+LD4: infosets 512/512, cuts A: trunk 4/0, B: trunk 4/32, C: trunk 116/32
+  cut A:
+      entry ranges       seat 0: types 112 (zero old mass 48, of which positive after 48; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 96, floor 73, rescaled 66, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      entry ranges       seat 1: types 32 (zero old mass 28, of which positive after 28; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 32, floor 30, rescaled 32, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.021
+      tiny reach opened  seat 0: types 112 (zero old mass 48, of which positive after 48; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 89, floor 0, rescaled 29, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      tiny reach opened  seat 1: types 32 (zero old mass 28, of which positive after 28; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 26, floor 0, rescaled 0, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.017
+      continuation repl. seat 0: types 112 (zero old mass 48, of which positive after 0; zero new mass 48, typed cap and exact both exactly 0 at 48); violations: scalar 23, floor 23, rescaled 23, typed 10; witness above exact 0; typed looseness per unit mass (median) 0.000
+      continuation repl. seat 1: types 32 (zero old mass 28, of which positive after 0; zero new mass 28, typed cap and exact both exactly 0 at 28); violations: scalar 4, floor 4, rescaled 4, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.110
+  cut B:
+      entry ranges       seat 0: types 112 (zero old mass 48, of which positive after 48; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 94, floor 71, rescaled 67, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      entry ranges       seat 1: types 224 (zero old mass 196, of which positive after 196; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 185, floor 152, rescaled 153, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      tiny reach opened  seat 0: types 112 (zero old mass 48, of which positive after 48; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 89, floor 0, rescaled 29, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      tiny reach opened  seat 1: types 224 (zero old mass 196, of which positive after 196; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 169, floor 0, rescaled 9, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      continuation repl. seat 0: types 112 (zero old mass 48, of which positive after 0; zero new mass 48, typed cap and exact both exactly 0 at 48); violations: scalar 23, floor 23, rescaled 23, typed 10; witness above exact 0; typed looseness per unit mass (median) 0.000
+      continuation repl. seat 1: types 224 (zero old mass 196, of which positive after 0; zero new mass 196, typed cap and exact both exactly 0 at 196); violations: scalar 4, floor 4, rescaled 4, typed 4; witness above exact 0; typed looseness per unit mass (median) 0.000
+  cut C:
+      entry ranges       seat 0: types 280 (zero old mass 216, of which positive after 216; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 216, floor 85, rescaled 88, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      entry ranges       seat 1: types 224 (zero old mass 196, of which positive after 196; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 189, floor 140, rescaled 141, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      tiny reach opened  seat 0: types 280 (zero old mass 216, of which positive after 216; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 193, floor 0, rescaled 18, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      tiny reach opened  seat 1: types 224 (zero old mass 196, of which positive after 196; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 169, floor 0, rescaled 9, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      continuation repl. seat 0: types 280 (zero old mass 216, of which positive after 0; zero new mass 216, typed cap and exact both exactly 0 at 216); violations: scalar 9, floor 7, rescaled 9, typed 8; witness above exact 0; typed looseness per unit mass (median) 0.000
+      continuation repl. seat 1: types 224 (zero old mass 196, of which positive after 0; zero new mass 196, typed cap and exact both exactly 0 at 196); violations: scalar 4, floor 4, rescaled 4, typed 4; witness above exact 0; typed looseness per unit mass (median) 0.000
+  nested expansion A -> B with a trunk re-solve (caps computed at the start, cut B):
+      expand A->B      seat 0: types 112 (zero old mass 48, of which positive after 48; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 91, floor 80, rescaled 72, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      expand A->B      seat 1: types 224 (zero old mass 196, of which positive after 196; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 188, floor 94, rescaled 95, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      contraction B -> A: seat 0: 112 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00; seat 1: 32 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00
+  nested expansion B -> C with a trunk re-solve (caps computed at the start, cut C):
+      expand B->C      seat 0: types 280 (zero old mass 216, of which positive after 216; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 216, floor 98, rescaled 99, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      expand B->C      seat 1: types 224 (zero old mass 196, of which positive after 196; zero new mass 0, typed cap and exact both exactly 0 at 0); violations: scalar 188, floor 93, rescaled 95, typed 0; witness above exact 0; typed looseness per unit mass (median) 0.000
+      contraction C -> B: seat 0: 112 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00; seat 1: 224 new boundary types; composed cap below exact: 0; max composition slack 0.0e+00
+      straddling (LD4, public prefix "0"): max drift of the stored typed interface over 20 #88 iterations outside the frozen region: closed public region 0.0e+00; non-closed region (seat 0's rows for one private value) 3.5e-01; rival rows inside the entry subtrees: 252
+
+  KP13 continuation-policy transport across deepening A -> B at 60/300, K = 8
+    reinit (G3)      : final bound 1.04e-08 (NC 8.10e-09); work to accepted bound (0.001, 1e-05, 1e-07): 949k, 1226k, 1821k
+    policy transport : final bound 3.94e-08 (NC 1.29e-08); work to accepted bound (0.001, 1e-05, 1e-07): 1003k, 1354k, 2098k
+    state transport  : final bound 7.53e-03 (NC 2.75e-03); work to accepted bound (0.001, 1e-05, 1e-07): -, -, -
+
+  LP3 continuation-policy transport across deepening A -> B at 50/200, K = 8
+    reinit (G3)      : final bound 2.10e-01 (NC 1.12e-01); work to accepted bound (0.25, 0.21, 0.2): 4991k, 14895k, -
+    policy transport : final bound 2.08e-01 (NC 1.24e-01); work to accepted bound (0.25, 0.21, 0.2): 4991k, 15244k, -
+    state transport  : final bound 2.21e-01 (NC 1.23e-01); work to accepted bound (0.25, 0.21, 0.2): 4991k, -, -
+
+  LD4 continuation-policy transport across deepening B -> C at 40/160, K = 8
+    reinit (G3)      : final bound 1.56e-01 (NC 4.49e-02); work to accepted bound (0.4, 0.25, 0.18): 3039k, 3039k, 8936k
+    policy transport : final bound 2.05e-01 (NC 6.00e-02); work to accepted bound (0.4, 0.25, 0.18): 3039k, 3039k, -
+    state transport  : final bound 1.80e-01 (NC 4.95e-02); work to accepted bound (0.4, 0.25, 0.18): 3039k, 3039k, -
