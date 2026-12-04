@@ -283,10 +283,130 @@
     }
   },
   "B": {
-    "status": "Ready",
-    "reason": "Selected Phase A seed pair independently replayed and certified",
-    "previous_parent": "970bc35671d8d820d787f9f782900d4ac1274a29",
-    "phase_a": "results/calibration/ld4/phase-a-range-repair/certified-pair.json"
+    "status": "Failed gate",
+    "identity": {
+      "config": {
+        "game": "ld4",
+        "width": [
+          256,
+          64
+        ],
+        "formulation": "negamix",
+        "arm": "equal",
+        "optimizer": "pdcfr+",
+        "recipe": "ld6-transfer-v1"
+      },
+      "stage": "B",
+      "threshold": 0.001,
+      "window": 32,
+      "teacher": {
+        "path": "pdcfr+/final.npz",
+        "sha256": "1336a3058e235ae3d8574461a563c745f001fa109f5f2041c638349af6d70cbc"
+      },
+      "prior": "e1b9cb9d06ba70e17d8a6c9f82c4958043ea5007e303f4700c214b51509c46e3"
+    },
+    "paired": {
+      "passed": false,
+      "seeds": {
+        "0": {
+          "passed": false,
+          "first": 65,
+          "last": 96,
+          "worst": {
+            "teacher_conditioned": 0.0014584503118702588,
+            "autonomous_own": 0.010233575589134722,
+            "autonomous_learned": 0.0015026877788826935
+          },
+          "final": {
+            "teacher_conditioned": 0.0007829376831102151,
+            "autonomous_own": 0.010217493419879872,
+            "autonomous_learned": 0.0007922147049984687
+          }
+        },
+        "42": {
+          "passed": false,
+          "first": 65,
+          "last": 96,
+          "worst": {
+            "teacher_conditioned": 0.0012834530906551019,
+            "autonomous_own": 0.001279085913216075,
+            "autonomous_learned": 0.0012531103198179794
+          },
+          "final": {
+            "teacher_conditioned": 0.00090673252618537,
+            "autonomous_own": 0.0009020264607500633,
+            "autonomous_learned": 0.0009060159949661646
+          }
+        }
+      }
+    },
+    "seconds": 179.30918785199174,
+    "seeds": {
+      "0": {
+        "checkpoint": {
+          "path": "B/0/resume.pt.gz",
+          "sha256": "33366f3137cda0816244b72fc0e5b2c2ba6079ec2de32a5df2a30ac6f3157df5"
+        },
+        "fits": 96,
+        "endpoint": {
+          "teacher_conditioned": 0.7829376831102152,
+          "autonomous_own": 10.217493419879872,
+          "autonomous_learned": 0.7922147049984687
+        },
+        "window_max": {
+          "teacher_conditioned": 1.4584503118702588,
+          "autonomous_own": 10.233575589134722,
+          "autonomous_learned": 1.5026877788826936
+        },
+        "window_median": {
+          "teacher_conditioned": 1.143981682249967,
+          "autonomous_own": 8.928439021388638,
+          "autonomous_learned": 1.1796738251002563
+        },
+        "playing_adam_steps": 57984,
+        "proposal_adam_steps": 0,
+        "teacher_rounds": 1632,
+        "strategic_updates": 1632,
+        "playing_examples": 3145728,
+        "proposal_examples": 0,
+        "weighted_forward_rows": 6291456,
+        "teacher_average_milli": 8.284251756807137e-09,
+        "fit_seconds_lifetime": 705.6422735830711,
+        "elapsed_s_lifetime": 819.240496258979
+      },
+      "42": {
+        "checkpoint": {
+          "path": "B/42/resume.pt.gz",
+          "sha256": "dc11c3a37d74e2c994065025beed1f0c8402f2caa14cc2a846cc02fd0a250ea9"
+        },
+        "fits": 96,
+        "endpoint": {
+          "teacher_conditioned": 0.9067325261853699,
+          "autonomous_own": 0.9020264607500633,
+          "autonomous_learned": 0.9060159949661646
+        },
+        "window_max": {
+          "teacher_conditioned": 1.2834530906551018,
+          "autonomous_own": 1.279085913216075,
+          "autonomous_learned": 1.2531103198179794
+        },
+        "window_median": {
+          "teacher_conditioned": 1.1574906675461734,
+          "autonomous_own": 1.1444551473271496,
+          "autonomous_learned": 1.154820176056297
+        },
+        "playing_adam_steps": 50688,
+        "proposal_adam_steps": 0,
+        "teacher_rounds": 1632,
+        "strategic_updates": 1632,
+        "playing_examples": 3145728,
+        "proposal_examples": 0,
+        "weighted_forward_rows": 6291456,
+        "teacher_average_milli": 9.732731981459963e-09,
+        "fit_seconds_lifetime": 642.6065548267507,
+        "elapsed_s_lifetime": 736.4558993020037
+      }
+    }
   },
   "C": {
     "status": "Blocked"
