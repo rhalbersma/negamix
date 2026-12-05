@@ -17,6 +17,8 @@ test_full_depth_traversal_parity (test_pvb_rl.TestSolver.test_full_depth_travers
 depth=None search from the root == the existing full-tree PDCFR+ (cfr_optimizer.advance). ... ok
 test_pdcfr_retained_negative_regret_bookkeeping (test_pvb_rl.TestSolver.test_pdcfr_retained_negative_regret_bookkeeping)
 C++ retained kernel (nu=1) vs numba clipped control inside depth-limited searches: bitwise equal play, ... ok
+test_per_round_sampled_plays_one_iterate_per_subgame (test_lp3_solver_audit.TestComposition.test_per_round_sampled_plays_one_iterate_per_subgame)
+ReBeL composition: one T per search, that iterate's rows on every round-1 public state, and the round-2 ... ok
 test_fixed_reference_exploitability_decreases_for_exact_pdcfr (test_lp3_solver_audit.TestLocalGame.test_fixed_reference_exploitability_decreases_for_exact_pdcfr)
 With belief-independent frontier values the fixed reference game is exact; PDCFR+'s average converges. ... ok
 test_local_nashconv_equals_global_exploit_at_full_depth (test_lp3_solver_audit.TestLocalGame.test_local_nashconv_equals_global_exploit_at_full_depth)
@@ -31,6 +33,6 @@ The kernel's average == sum_t t^5 * own reach(pi^t) * pi^t (normalized); samplin
 test_sampled_quantiles (test_lp3_solver_audit.TestPolicyWeighting.test_sampled_quantiles) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 15.302s
+Ran 18 tests in 11.779s
 
 OK

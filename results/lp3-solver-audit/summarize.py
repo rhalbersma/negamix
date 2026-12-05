@@ -114,6 +114,56 @@ def main():
                     out.append(f'| {c} | {k} | {ref} | {b} | {n} | {f(mean)} | {f(wmean)} | {f(mx)} |')
                 summary['errors'].append(dict(checkpoint=c, k=k, reference=ref, bin=b, n=n, mean=mean,
                                               wmean=wmean, max=mx))
+
+    er = load('exact_resolve')
+    if er:
+        out.append('\n## Global: ORACLE DIAGNOSTIC exact re-solving (depth=None, no network, every public step) — not RL\n')
+        out.append('| k | cur | avg | smp mean [min, max] |\n|---|---|---|---|')
+        for k in er['ks']:
+            rows = [r for r in er['glob'] if r['k'] == k]
+            cur = [r['expl'] for r in rows if r['ptype'] == 'current'][0]
+            avg = [r['expl'] for r in rows if r['ptype'] == 'average'][0]
+            smp = [r['expl'] for r in rows if r['ptype'] == 'sampled']
+            out.append(f'| {k} | {f(cur)} | {f(avg)} | {f(np.mean(smp))} [{f(min(smp))}, {f(max(smp))}] |')
+            summary['global_'].append(dict(checkpoint='(none)', arm='exact_resolve_full_depth', k=k, cur=cur,
+                                           avg=avg, smp_mean=float(np.mean(smp)), smp=smp))
+    out.append('\n## Global: per-round (ReBeL-composed) deployment — one search per betting round, its profile '
+               'played on every public state of the round, next-round beliefs from that played profile\n')
+    out.append('| checkpoint | arm | k | cur | avg | smp mean [min, max] | evaluator rows (avg) | wall s (avg) |'
+               '\n|---|---|---|---|---|---|---|---|')
+    for c in ('eq',) + CKPTS:
+        res = load(f'perround_{c}')
+        if not res:
+            continue
+        for arm in ('nnue', 'oracle_p_head', 'oracle_equilibrium'):
+            for k in sorted({r['k'] for r in res['glob'] if r['arm'] == arm}):
+                rows = [r for r in res['glob'] if r['arm'] == arm and r['k'] == k]
+                cur = [r for r in rows if r['ptype'] == 'current'][0]
+                avg = [r for r in rows if r['ptype'] == 'average'][0]
+                smp = [r['expl'] for r in rows if r['ptype'] == 'sampled']
+                ck = '(network-independent)' if c == 'eq' else c
+                out.append(f"| {ck} | {arm} | {k} | {f(cur['expl'])} | {f(avg['expl'])} | {f(np.mean(smp))} "
+                           f"[{f(min(smp))}, {f(max(smp))}] | {avg['evaluator_rows']} | {avg['wall']:.1f} |")
+                summary['global_'].append(dict(checkpoint=ck, arm=arm + '|per-round', k=k, cur=cur['expl'],
+                                               avg=avg['expl'], smp_mean=float(np.mean(smp)), smp=smp,
+                                               evaluator_rows=avg['evaluator_rows'], wall=avg['wall']))
+    out.append('\n## What does the V-head approximate? |V_NNUE - V_ref| at frozen frontier beliefs (1/scale)\n')
+    out.append('v_star = LP equilibrium continuation (scalar PBS value unique; vector = HiGHS-selected equilibrium, '
+               'each type best-responding to the opponent equilibrium strategy); v_phead = P-head plays the '
+               'continuation; v_deployed = deployed per-step average re-solving policy (same k) plays it; '
+               'v_star_spread = |LP vector - vector from a 1000-iteration cold PDCFR+ average| (second selection). '
+               'signed = mean(V_NNUE - V_ref).\n')
+    out.append('| checkpoint | k | ref | kind | bin | n | wmean | max | signed |\n|---|---|---|---|---|---|---|---|---|')
+    summary['vhead'] = []
+    for c in CKPTS:
+        vh = load(f'vhead_{c}')
+        if not vh:
+            continue
+        summary['vhead'].extend(vh)
+        for r in vh:
+            if r['kind'] in ('scalar', 'vector'):
+                out.append(f"| {c} | {r['k']} | {r['ref']} | {r['kind']} | {r['bin']} | {r['n']} | {f(r['wmean'])} | "
+                           f"{f(r['max'])} | {f(r['signed_mean'])} |")
     (HERE / 'tables.md').write_text('\n'.join(out) + '\n')
     (HERE / 'summary.json').write_text(json.dumps(summary, indent=0))
 
