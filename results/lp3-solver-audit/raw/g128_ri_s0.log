@@ -1,0 +1,18 @@
+g128_ri_s0 nnue k=8 done in 4.0s: cur=1.0926 ave=0.4655 sam=1.0331 sam=1.1820 sam=1.1640 sam=1.3611
+g128_ri_s0 nnue k=32 done in 10.5s: cur=1.1873 ave=0.6432 sam=1.3727 sam=1.1731 sam=1.0929 sam=0.9550
+g128_ri_s0 nnue k=128 done in 34.8s: cur=1.0580 ave=0.8141 sam=1.0282 sam=0.9874 sam=0.9693 sam=1.2486
+g128_ri_s0 nnue k=256 done in 64.8s: cur=1.0215 ave=0.6059 sam=1.0216 sam=1.0242 sam=1.1561 sam=1.0103
+g128_ri_s0 nnue k=512 done in 141.4s: cur=0.9978 ave=0.5521 sam=1.1102 sam=1.0271 sam=1.0201 sam=1.0520
+g128_ri_s0 nnue k=1024 done in 236.2s: cur=1.0834 ave=0.5498 sam=1.0137 sam=1.0436 sam=1.0100 sam=1.1195
+g128_ri_s0 oracle_p_head k=8 done in 2.3s: cur=0.7690 ave=0.5676 sam=0.6449 sam=0.5165 sam=0.8586 sam=1.1904
+g128_ri_s0 oracle_p_head k=32 done in 6.4s: cur=0.8489 ave=0.6777 sam=0.7590 sam=0.6590 sam=0.7261 sam=0.7376
+g128_ri_s0 oracle_p_head k=128 done in 22.7s: cur=0.7969 ave=0.7184 sam=0.8043 sam=0.7615 sam=0.7621 sam=0.7401
+g128_ri_s0 oracle_p_head k=256 done in 45.4s: cur=0.8179 ave=0.5263 sam=0.6609 sam=0.6610 sam=0.6609 sam=0.6610
+g128_ri_s0 oracle_p_head k=512 done in 91.4s: cur=0.8202 ave=0.5178 sam=0.6606 sam=0.6606 sam=0.6607 sam=0.6607
+g128_ri_s0 oracle_p_head k=1024 done in 188.1s: cur=0.6753 ave=0.5385 sam=0.6769 sam=0.6920 sam=0.6913 sam=0.7454
+g128_ri_s0 oracle_equilibrium k=8 local done in 3.6s
+g128_ri_s0 oracle_equilibrium k=32 local done in 14.1s
+g128_ri_s0 oracle_equilibrium k=128 local done in 57.5s
+g128_ri_s0 oracle_equilibrium k=256 local done in 113.5s
+g128_ri_s0 oracle_equilibrium k=512 local done in 231.6s
+g128_ri_s0 oracle_equilibrium k=1024 local done in 483.3s

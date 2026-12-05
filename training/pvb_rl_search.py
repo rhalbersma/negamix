@@ -316,6 +316,7 @@ class Search:
             snaps.append(snap)
             weights.append(float(t) ** s.gamma)
         self.state = state
+        self.snaps, self.weights = snaps, weights     # per-iteration profiles pi^t and w_t (audit read-only)
         if store is not None:
             store['__clock__'][self.root_obs] = clock0 + iterations
             for i, gi in enumerate(self.glob):

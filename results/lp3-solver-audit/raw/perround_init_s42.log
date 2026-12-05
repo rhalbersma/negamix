@@ -1,0 +1,12 @@
+init_s42 per-round nnue k=8: cur=0.8849 ave=0.7593 sam=0.8472 sam=0.8063 sam=0.9254 sam=0.9148
+init_s42 per-round nnue k=32: cur=0.7152 ave=0.6911 sam=0.7914 sam=0.7825 sam=0.7744 sam=0.7882
+init_s42 per-round nnue k=128: cur=0.7458 ave=0.6524 sam=0.8526 sam=0.7422 sam=0.7599 sam=0.7153
+init_s42 per-round nnue k=256: cur=0.9329 ave=0.6736 sam=1.3385 sam=0.8256 sam=1.1892 sam=1.1251
+init_s42 per-round nnue k=512: cur=0.7364 ave=0.7105 sam=0.9095 sam=1.0552 sam=0.8512 sam=0.7403
+init_s42 per-round nnue k=1024: cur=0.8024 ave=0.7132 sam=1.2575 sam=0.9824 sam=0.7480 sam=0.9141
+init_s42 per-round oracle_p_head k=8: cur=0.4398 ave=0.3412 sam=0.3775 sam=0.4414 sam=0.4697 sam=0.5928
+init_s42 per-round oracle_p_head k=32: cur=0.4574 ave=0.3268 sam=0.4417 sam=0.4149 sam=0.4165 sam=0.4291
+init_s42 per-round oracle_p_head k=128: cur=0.4104 ave=0.3916 sam=0.4127 sam=0.4119 sam=0.4140 sam=0.4137
+init_s42 per-round oracle_p_head k=256: cur=0.4109 ave=0.3920 sam=0.4102 sam=0.4104 sam=0.4105 sam=0.4108
+init_s42 per-round oracle_p_head k=512: cur=0.4106 ave=0.3920 sam=0.4106 sam=0.4120 sam=0.4120 sam=0.4120
+init_s42 per-round oracle_p_head k=1024: cur=0.4106 ave=0.3920 sam=0.4120 sam=0.4106 sam=0.4120 sam=0.4120

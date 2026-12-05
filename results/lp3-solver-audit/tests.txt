@@ -1,0 +1,38 @@
+test_belief_and_reach_propagation (test_pvb_rl.TestBackup.test_belief_and_reach_propagation)
+Frontier range factors == Benchmark's exact level-by-level reach of the same policy (root ranges ones). ... ok
+test_depth1_backup_and_target_consistency (test_pvb_rl.TestBackup.test_depth1_backup_and_target_consistency)
+With exact continuation values of pi below the frontier, the depth-1 root record equals the exact ... ok
+test_terminal_payoff_perspective (test_pvb_rl.TestBackup.test_terminal_payoff_perspective)
+Matrix: full-depth record values are x'Ay for the row player and its negation for the column player. ... ok
+test_zero_iterations_reproduce_prior (test_pvb_rl.TestBackup.test_zero_iterations_reproduce_prior) ... ok
+test_frozen_network_search (test_pvb_rl.TestNetworkAndRecords.test_frozen_network_search) ... ok
+test_internal_node_provenance (test_pvb_rl.TestNetworkAndRecords.test_internal_node_provenance) ... ok
+test_learner_observer_isolation (test_pvb_rl.TestNetworkAndRecords.test_learner_observer_isolation)
+Self-play, search and fitting never touch exact best responses, exploitability or exact targets. ... training/test_pvb_rl.py:234: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  self.assertTrue(all(np.isfinite(float(v)) for v in losses(model, batch(recs)).values()))
+ok
+test_legal_masking (test_pvb_rl.TestNetworkAndRecords.test_legal_masking) ... ok
+test_full_depth_traversal_parity (test_pvb_rl.TestSolver.test_full_depth_traversal_parity)
+depth=None search from the root == the existing full-tree PDCFR+ (cfr_optimizer.advance). ... ok
+test_pdcfr_retained_negative_regret_bookkeeping (test_pvb_rl.TestSolver.test_pdcfr_retained_negative_regret_bookkeeping)
+C++ retained kernel (nu=1) vs numba clipped control inside depth-limited searches: bitwise equal play, ... ok
+test_per_round_sampled_plays_one_iterate_per_subgame (test_lp3_solver_audit.TestComposition.test_per_round_sampled_plays_one_iterate_per_subgame)
+ReBeL composition: one T per search, that iterate's rows on every round-1 public state, and the round-2 ... ok
+test_fixed_reference_exploitability_decreases_for_exact_pdcfr (test_lp3_solver_audit.TestLocalGame.test_fixed_reference_exploitability_decreases_for_exact_pdcfr)
+With belief-independent frontier values the fixed reference game is exact; PDCFR+'s average converges. ... ok
+test_local_nashconv_equals_global_exploit_at_full_depth (test_lp3_solver_audit.TestLocalGame.test_local_nashconv_equals_global_exploit_at_full_depth)
+Full-depth local game from the root with uniform ranges == the whole game: local NashConv/2 == exploit. ... ok
+test_equilibrium_lp_solves_whole_game (test_lp3_solver_audit.TestOracles.test_equilibrium_lp_solves_whole_game)
+Sequence-form LP at full depth from the root (uniform ranges) is an exact equilibrium of the game. ... ok
+test_equilibrium_oracle_matches_long_pdcfr_at_frontier_pbs (test_lp3_solver_audit.TestOracles.test_equilibrium_oracle_matches_long_pdcfr_at_frontier_pbs)
+Oracle (a) at a frontier PBS: LP profile has zero local NashConv; its values match a long exact PDCFR+ ... ok
+test_policy_continuation_matches_reference_oracle (test_lp3_solver_audit.TestOracles.test_policy_continuation_matches_reference_oracle) ... ok
+test_average_is_t5_realization_weighted_snapshots (test_lp3_solver_audit.TestPolicyWeighting.test_average_is_t5_realization_weighted_snapshots)
+The kernel's average == sum_t t^5 * own reach(pi^t) * pi^t (normalized); sampling weights are t^5. ... ok
+test_sampled_quantiles (test_lp3_solver_audit.TestPolicyWeighting.test_sampled_quantiles) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 11.779s
+
+OK
