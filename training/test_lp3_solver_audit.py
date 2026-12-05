@@ -8,7 +8,7 @@ import numpy as np
 
 from four_quadrant_cfr import exploit
 from generic_neural_tree import policy as normalize_rows
-from lp3_solver_audit import (EquilibriumContinuation, LocalTree, PolicyContinuation, SequenceForm, local_audit,
+from lp3_solver_audit import (Deployer, EquilibriumContinuation, LocalTree, PolicyContinuation, SequenceForm, local_audit,
                               run_search, sampled_quantiles)
 from pvb_rl_search import PublicGame, Search
 from test_pvb_rl import ExactContinuation, random_policy
@@ -88,6 +88,22 @@ class TestLocalGame(unittest.TestCase):
         self.assertLess(avg[2], 1e-3)
         self.assertEqual(loc[2]['belief_tv_half'] >= 0, True)
         self.assertAlmostEqual(loc[2]['value_drift_tail_max'], 0., places=12)   # constant values: no drift
+
+
+class TestComposition(unittest.TestCase):
+    def test_per_round_sampled_plays_one_iterate_per_subgame(self):
+        """ReBeL composition: one T per search, that iterate's rows on every round-1 public state, and the round-2
+        root beliefs propagated from that same sampled profile."""
+        g = game('lp3')
+        dep = Deployer(g, PolicyContinuation(g, random_policy(g, 9)))
+        p, cost = dep.deploy_rounds(16, 'sampled', rng=np.random.default_rng(0))
+        T = int(np.random.default_rng(0).choice(16, p=np.arange(1, 17.) ** 5 / np.sum(np.arange(1, 17.) ** 5)))
+        root = [v for key, v in dep.cache.items() if key[0] == 0][0][0]
+        for i, gi in enumerate(root.glob):
+            np.testing.assert_array_equal(p[gi], root.snaps[T][i])
+        self.assertEqual(cost['depth_limited'], 1)
+        for (o, rb, k), (s, _, _) in dep.cache.items():
+            np.testing.assert_array_equal(np.frombuffer(rb).reshape(2, g.T), g.bench.inputs(p)[o])
 
 
 class TestOracles(unittest.TestCase):

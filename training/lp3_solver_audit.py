@@ -335,8 +335,8 @@ def sampled_quantiles(weights, n=QUANTILES):
     return np.minimum(np.searchsorted(cdf, (np.arange(n) + .5) / n), len(weights) - 1)
 
 
-def run_search(g, obs, ranges, evaluator, k, keep=True):
-    s = Search(g, obs, 'round')
+def run_search(g, obs, ranges, evaluator, k, keep=True, depth='round'):
+    s = Search(g, obs, depth)
     rec = Recorder(evaluator, keep)
     t = perf_counter()
     s.run(rec, ranges, k, warm=False, target='avg', kernel='native')
@@ -421,14 +421,14 @@ class Deployer:
     """Deployed re-solving policy (`pvb_rl_loop.search_policy` semantics: every public step re-solved in level
     order, root ranges from the deployed rows, rows of the root depth kept). Runs are cached on identical inputs."""
 
-    def __init__(self, g, evaluator):
-        self.g, self.ev = g, evaluator
+    def __init__(self, g, evaluator, depth='round'):
+        self.g, self.ev, self.depth = g, evaluator, depth
         self.cache = {}
 
     def run(self, o, ranges, k):
         key = (o, ranges.tobytes(), k)
         if key not in self.cache:
-            s, _, pols, cost = run_search(self.g, o, ranges, self.ev, k, keep=False)
+            s, _, pols, cost = run_search(self.g, o, ranges, self.ev, k, keep=False, depth=self.depth)
             self.cache[key] = (s, pols, cost)
         return self.cache[key]
 
@@ -442,7 +442,7 @@ class Deployer:
                 if int(o) in done:
                     continue
                 reach = g.bench.inputs(p)[o]
-                full = Search(g, int(o), 'round').full_depth
+                full = Search(g, int(o), self.depth).full_depth
                 kk = k if (k_full is None or not full) else k_full
                 s, pols, c = self.run(int(o), reach, kk)
                 if ptype == 'sampled':
@@ -458,6 +458,36 @@ class Deployer:
                     if int(g.depth[g.groups[gi, 0]]) == int(g.depth[o]):
                         p[gi] = rows[i]
                         done.add(int(g.groups[gi, 0]))
+        return p, cost
+
+
+    def deploy_rounds(self, k, ptype, rng=None):
+        """ReBeL-composed deployment: search ONCE per subgame (at the root PBS of each betting round, i.e. the
+        initial state and every first public state of a new round), play the chosen profile (for 'sampled': the
+        single iterate pi^T, T drawn once per search) on EVERY interior public state of that subgame, and take the
+        next subgame's root beliefs from that same played profile. No re-solving inside a round."""
+        g = self.g
+        p = g.uniform()
+        done = set()
+        cost = dict(node_visits=0, evaluator_rows=0, wall=0., searches=0, depth_limited=0)
+        for group in g.levels:
+            for o in group:
+                if int(o) in done:
+                    continue
+                reach = g.bench.inputs(p)[o]
+                s, pols, c = self.run(int(o), reach, k)
+                if ptype == 'sampled':
+                    w = np.asarray(s.weights)
+                    rows = s.snaps[int(rng.choice(len(w), p=w / w.sum()))]
+                else:
+                    rows = pols[ptype]
+                for key in ('node_visits', 'evaluator_rows', 'wall'):
+                    cost[key] += c[key]
+                cost['searches'] += 1
+                cost['depth_limited'] += int(not s.full_depth)
+                for i, gi in enumerate(s.glob):
+                    p[gi] = rows[i]
+                    done.add(int(g.groups[gi, 0]))
         return p, cost
 
 
@@ -530,6 +560,145 @@ def audit_checkpoint(name, path, seed, arms, ks, draws, out, log=print, global_a
     return res
 
 
+def exact_resolve(ks, draws, out, log=print):
+    """ORACLE DIAGNOSTIC (model-based, no network, not RL): the same deployed re-solving scheme with depth=None
+    (every search solves the whole remaining game exactly by PDCFR+, no frontier). Isolates the re-solving scheme
+    (independent re-solves, no gadget / consistency constraint) from frontier values and truncation."""
+    g = PublicGame('lp3')
+    res = dict(arm='exact_resolve_full_depth', ks=list(ks), glob=[])
+    for k in ks:
+        dep = Deployer(g, None, depth=None)
+        for ptype in ('current', 'average'):
+            p, c = dep.deploy(k, ptype)
+            res['glob'].append(dict(arm=res['arm'], k=k, ptype=ptype, control='all-searches-k',
+                                    expl=exploit(p, g.tree), **c))
+        for d in range(draws):
+            p, c = dep.deploy(k, 'sampled', rng=np.random.default_rng(1000 + d))
+            res['glob'].append(dict(arm=res['arm'], k=k, ptype='sampled', draw=d, control='all-searches-k',
+                                    expl=exploit(p, g.tree), **c))
+        log(f'exact_resolve k={k} done: ' + ' '.join(f"{r['ptype'][:3]}={r['expl']:.4f}" for r in res['glob']
+                                                     if r['k'] == k))
+        with gzip.open(out, 'wt') as f:
+            json.dump(res, f)
+    return res
+
+
+def scalar_value(g, f_obs, R, U):
+    """Scalar PBS value (seat 0, 1/scale units) from conditional vectors U[2, T]: the mean of seat 0's
+    mass-weighted value and minus seat 1's (identical when U is consistent)."""
+    c = g.bench.chance[f_obs]
+    m0 = R[0] * (c @ R[1])
+    m1 = R[1] * (c.T @ R[0])
+    tot = m0.sum()
+    if tot <= 0:
+        return np.nan
+    return 0.5 * ((m0 @ U[0]) / tot - (m1 @ U[1]) / tot)
+
+
+def vhead_audit(name, path, seed, ks, out, pdcfr_iters=1000, log=print):
+    """What does the V-head approximate? At the frozen final-iteration frontier beliefs of the NNUE search on the
+    fixed PBS set, compare the NNUE V-head with (i) V* (LP equilibrium continuation; scalar and conditional vector;
+    vector spread vs a second equilibrium selected by a long cold-start PDCFR+ average), (ii) V^P-head (exact,
+    P-head plays the continuation), (iii) V^deployed (exact, the deployed average re-solving policy of the same
+    checkpoint and k plays the continuation). Offline diagnostics only."""
+    g = PublicGame('lp3')
+    model = load_model(g, path, seed)
+    p0 = zero_ply_policy(g, model)[0]
+    nnue = FrozenEvaluator(model)
+    eq = EquilibriumContinuation(g)
+    phead = PolicyContinuation(g, p0)
+    rows = []
+    spread_cache = {}
+    for k in ks:
+        pdep, _ = Deployer(g, nnue).deploy(k, 'average')
+        refs = dict(v_star=eq, v_phead=phead, v_deployed=PolicyContinuation(g, pdep))
+        for o, r in search_roots(g, p0):
+            _, rec, _, _ = run_search(g, o, r, nnue, k)
+            s = Search(g, o, 'round')
+            R = rec.ranges[2 * k - 1]
+            vn = rec.values[2 * k - 1]
+            for f, fo in enumerate(s.fobs):
+                fo = int(fo)
+                c = g.bench.chance[fo]
+                rho = float(R[f, 0] @ c @ R[f, 1])
+                sn = scalar_value(g, fo, R[f], vn[f])
+                for ref, ev in refs.items():
+                    vr = ev(np.array([fo]), R[f][None])[0][0]
+                    sr = scalar_value(g, fo, R[f], vr)
+                    for seat in (0, 1):
+                        for t in range(g.T):
+                            cm = (c[t] @ R[f, 1]) if seat == 0 else (c[:, t] @ R[f, 0])
+                            if cm > 0:
+                                rows.append(dict(k=k, ref=ref, kind='vector', rho=rho, own=bool(R[f, seat, t] > 0),
+                                                 w=float(cm), err=float(abs(vn[f, seat, t] - vr[seat, t])),
+                                                 signed=float(vn[f, seat, t] - vr[seat, t])))
+                    if np.isfinite(sn):
+                        rows.append(dict(k=k, ref=ref, kind='scalar', rho=rho, own=True, w=rho,
+                                         err=float(abs(sn - sr)), signed=float(sn - sr)))
+                if k == ks[0]:          # equilibrium-selection spread of the V* vector (second solver)
+                    lt = eq.form(fo).lt
+                    U1 = eq(np.array([fo]), R[f][None])[0][0]
+                    ss = Search(g, fo, None)
+                    ss.run(PolicyContinuation(g, g.uniform()), R[f], pdcfr_iters, warm=False, target='avg')
+                    avg = normalize_rows(ss.state[2], ss.counts)
+                    reach = lt.forward(avg, R[f])
+                    U2 = np.stack([lt.conditional(seat, lt.values(seat, avg, None, reach, best=True)[0], R[f])
+                                   for seat in (0, 1)]) / g.scale
+                    for seat in (0, 1):
+                        for t in range(g.T):
+                            cm = (c[t] @ R[f, 1]) if seat == 0 else (c[:, t] @ R[f, 0])
+                            if cm > 0:
+                                rows.append(dict(k=k, ref='v_star_spread', kind='vector', rho=rho,
+                                                 own=bool(R[f, seat, t] > 0), w=float(cm),
+                                                 err=float(abs(U1[seat, t] - U2[seat, t])), signed=0.))
+                    rows.append(dict(k=k, ref='v_star_spread', kind='pdcfr_local_nashconv', rho=rho, own=True,
+                                     w=rho, err=float(lt.nashconv(avg, R[f], None)[0]), signed=0.))
+        log(f'{name} vhead k={k} done ({len(rows)} rows)')
+    summ = []
+    for k in ks:
+        for ref in ('v_star', 'v_phead', 'v_deployed', 'v_star_spread'):
+            for kind in ('scalar', 'vector', 'pdcfr_local_nashconv'):
+                for label, lo, hi in REACH_BINS + (('own-type-zero-range', -np.inf, np.inf),):
+                    sel = [x for x in rows if x['k'] == k and x['ref'] == ref and x['kind'] == kind
+                           and lo <= x['rho'] < hi and (x['own'] != (label == 'own-type-zero-range'))]
+                    if not sel:
+                        continue
+                    e = np.array([x['err'] for x in sel])
+                    w = np.array([x['w'] for x in sel])
+                    sg = np.array([x['signed'] for x in sel])
+                    summ.append(dict(checkpoint=name, k=k, ref=ref, kind=kind, bin=label, n=len(sel),
+                                     mean=float(e.mean()), wmean=float((e * w).sum() / w.sum()) if w.sum() > 0
+                                     else float(e.mean()), max=float(e.max()), signed_mean=float(sg.mean())))
+    with gzip.open(out, 'wt') as fh:
+        json.dump(summ, fh)
+    return summ
+
+
+def per_round(name, path, seed, arms, ks, draws, out, log=print):
+    """Global exploitability of the ReBeL-composed (search once per round) deployment, for each arm."""
+    g = PublicGame('lp3')
+    model = load_model(g, path, seed)
+    p0 = zero_ply_policy(g, model)[0]
+    evs = dict(nnue=FrozenEvaluator(model), oracle_p_head=PolicyContinuation(g, p0),
+               oracle_equilibrium=EquilibriumContinuation(g))
+    res = dict(checkpoint=name, zero_ply_expl=exploit(p0, g.tree), glob=[])
+    for arm in arms:
+        for k in ks:
+            dep = Deployer(g, evs[arm])
+            for ptype in ('current', 'average'):
+                p, c = dep.deploy_rounds(k, ptype)
+                res['glob'].append(dict(arm=arm, k=k, ptype=ptype, control='per-round', expl=exploit(p, g.tree),
+                                        **c))
+            for d in range(draws):
+                p, c = dep.deploy_rounds(k, 'sampled', rng=np.random.default_rng(1000 + d))
+                res['glob'].append(dict(arm=arm, k=k, ptype='sampled', draw=d, control='per-round',
+                                        expl=exploit(p, g.tree), **c))
+            log(f'{name} per-round {arm} k={k}: ' + ' '.join(f"{r['ptype'][:3]}={r['expl']:.4f}"
+                                                             for r in res['glob'] if r['arm'] == arm and r['k'] == k))
+            with gzip.open(out, 'wt') as f:
+                json.dump(res, f)
+
+
 CHECKPOINTS = {
     'g128_ri_s0': ('results/rl-reboot/s_e/g128_ri_s0/model.pt.gz', 0),
     'g128_ri_s42': ('results/rl-reboot/s_e/g128_ri_s42/model.pt.gz', 42),
@@ -542,14 +711,32 @@ CHECKPOINTS = {
 
 if __name__ == '__main__':
     ap = ArgumentParser()
-    ap.add_argument('--checkpoint', choices=tuple(CHECKPOINTS), required=True)
+    ap.add_argument('--checkpoint', choices=tuple(CHECKPOINTS), default='init_s0')
     ap.add_argument('--arms', default='nnue,oracle_p_head,oracle_equilibrium')
     ap.add_argument('--ks', default=','.join(map(str, KS)))
     ap.add_argument('--draws', type=int, default=4)
     ap.add_argument('--global-arms', default=None, help='arms with global deployment (default: all)')
     ap.add_argument('--local-arms', default=None, help='arms with the local audit (default: all)')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--exact-resolve', action='store_true', help='run only the depth=None re-solving diagnostic')
+    ap.add_argument('--per-round', action='store_true', help='ReBeL-composed once-per-round deployment only')
+    ap.add_argument('--vhead', action='store_true', help='run only the V-head reference-function audit')
     a = ap.parse_args()
+    if a.per_round:
+        root = Path(__file__).resolve().parent.parent
+        path, seed = CHECKPOINTS[a.checkpoint]
+        per_round(a.checkpoint, None if path is None else root / path, seed, a.arms.split(','),
+                  [int(x) for x in a.ks.split(',')], a.draws, a.out, log=lambda m: print(m, flush=True))
+        raise SystemExit
+    if a.vhead:
+        root = Path(__file__).resolve().parent.parent
+        path, seed = CHECKPOINTS[a.checkpoint]
+        vhead_audit(a.checkpoint, None if path is None else root / path, seed, [int(x) for x in a.ks.split(',')],
+                    a.out, log=lambda m: print(m, flush=True))
+        raise SystemExit
+    if a.exact_resolve:
+        exact_resolve([int(x) for x in a.ks.split(',')], a.draws, a.out, log=lambda m: print(m, flush=True))
+        raise SystemExit
     root = Path(__file__).resolve().parent.parent
     path, seed = CHECKPOINTS[a.checkpoint]
     audit_checkpoint(a.checkpoint, None if path is None else root / path, seed, a.arms.split(','),
