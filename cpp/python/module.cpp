@@ -11,6 +11,7 @@
 #include <variant>
 
 #include "negamix/negamix.hpp"
+#include "negamix/retained_optimizer.hpp"
 
 namespace py = pybind11;
 using namespace negamix;
@@ -127,6 +128,54 @@ public:
                     advance_safeguarded(*e.arrays, view, rounds, schedule == "bh-pdcfr+", budget, scratch);
                 else
                     advance_safeguarded(e.procedural, view, rounds, schedule == "bh-pdcfr+", budget, scratch);
+            });
+        }
+        return scratch.bytes();
+    }
+
+    // Retained-regret (S10d'.1) counterparts of advance / advance_guarded: `regret` holds the signed
+    // R~; every other array, the clocks and the budget have the control's meaning.
+    void advance_retained(Array current, Array regret, Array average, Array innovation, std::int64_t start,
+                          std::int64_t end, const std::string& schedule, std::int64_t regret_clock,
+                          std::int64_t average_clock, double nu) {
+        const std::size_t n = rows(), w = width();
+        const RetainedView view{{mutable_data(current, n, w, "current"), mutable_data(regret, n, w, "regret"),
+                                 mutable_data(average, n, w, "average"), mutable_data(innovation, n, w, "innovation"),
+                                 n, w},
+                                {nu}};
+        const AnySchedule sched = schedule_named(schedule);
+        if (std::holds_alternative<Dcfr>(sched)) throw std::invalid_argument("retention applies to clipped schedules only");
+        py::gil_scoped_release release;
+        with([&](auto& e) {
+            std::visit(
+                [&](const auto& s) {
+                    if constexpr (Retainable<std::decay_t<decltype(s)>::kind>) {
+                        if (e.arrays) negamix::advance_retained(*e.arrays, view, s, start, end, regret_clock, average_clock);
+                        else negamix::advance_retained(e.procedural, view, s, start, end, regret_clock, average_clock);
+                    }
+                },
+                sched);
+        });
+    }
+
+    std::size_t advance_guarded_retained(Array current, Array regret, Array average, Array innovation,
+                                         std::int64_t rounds, PredictionBudget& budget, const std::string& schedule,
+                                         double nu) {
+        if (schedule != "b-pdcfr+" && schedule != "bh-pdcfr+")
+            throw std::invalid_argument("guarded schedule must be b-pdcfr+ or bh-pdcfr+");
+        const auto n = rows(), w = width();
+        const RetainedView view{{mutable_data(current, n, w, "current"), mutable_data(regret, n, w, "regret"),
+                                 mutable_data(average, n, w, "average"), mutable_data(innovation, n, w, "innovation"),
+                                 n, w},
+                                {nu}};
+        RetainedPredictionScratch scratch;
+        {
+            py::gil_scoped_release release;
+            with([&](auto& e) {
+                if (e.arrays)
+                    advance_safeguarded_retained(*e.arrays, view, rounds, schedule == "bh-pdcfr+", budget, scratch);
+                else
+                    advance_safeguarded_retained(e.procedural, view, rounds, schedule == "bh-pdcfr+", budget, scratch);
             });
         }
         return scratch.bytes();
@@ -363,9 +412,11 @@ private:
 }  // namespace
 
 void bind_mia(py::module_& module);
+void bind_retained(py::module_& module);
 
 PYBIND11_MODULE(negamix_cpp, m) {
     bind_mia(m);
+    bind_retained(m);
     m.doc() = "Negamix C++ strategic backend (procedural and materialized CFR, best response, belief targets)";
     py::class_<PredictionBudget>(m, "PredictionBudget")
         .def(py::init<>())
@@ -399,6 +450,13 @@ PYBIND11_MODULE(negamix_cpp, m) {
         .def("advance_guarded", &Game::advance_guarded, py::arg("current").noconvert(), py::arg("regret").noconvert(),
              py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("rounds"),
              py::arg("budget"), py::arg("schedule") = "b-pdcfr+")
+        .def("advance_retained", &Game::advance_retained, py::arg("current").noconvert(),
+             py::arg("regret").noconvert(), py::arg("average").noconvert(), py::arg("innovation").noconvert(),
+             py::arg("start"), py::arg("end"), py::arg("schedule") = "pdcfr+", py::arg("regret_clock") = 0,
+             py::arg("average_clock") = 0, py::arg("nu") = 1.)
+        .def("advance_guarded_retained", &Game::advance_guarded_retained, py::arg("current").noconvert(),
+             py::arg("regret").noconvert(), py::arg("average").noconvert(), py::arg("innovation").noconvert(),
+             py::arg("rounds"), py::arg("budget"), py::arg("schedule") = "b-pdcfr+", py::arg("nu") = 1.)
         .def("seat_step", &Game::seat_step, py::arg("current").noconvert(), py::arg("regret").noconvert(),
              py::arg("average").noconvert(), py::arg("innovation").noconvert(), py::arg("t"), py::arg("seat"),
              py::arg("schedule") = "pdcfr+")

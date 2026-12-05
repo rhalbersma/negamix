@@ -1,0 +1,4 @@
+kp3_nnue_d1_k1_lin16_s0 --game kuhn --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --generations 100 --games 32 --eval-every 10 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 1 --seed 0
+kp3_nnue_d1_k8_lin16_s0 --game kuhn --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --generations 100 --games 32 --eval-every 10 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 8 --seed 0
+kp3_nnue_d1_k1_lin16_s42 --game kuhn --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --generations 100 --games 32 --eval-every 10 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 1 --seed 42
+kp3_nnue_d1_k8_lin16_s42 --game kuhn --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --generations 100 --games 32 --eval-every 10 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 8 --seed 42

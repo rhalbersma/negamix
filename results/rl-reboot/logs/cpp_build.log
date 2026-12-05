@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: BSL-1.0
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+  CMAKE_CXX_COMPILER="g++"
+  CMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG"
+  CMAKE_EXPORT_COMPILE_COMMANDS="ON"
+  CMAKE_INSTALL_PREFIX:PATH="/home/user/negamix/.worktrees/rlreboot/cpp/build/install/gcc-release"
+  NEGAMIX_BUILD_PYTHON="ON"
+
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Python: /usr/local/bin/python3 (found suitable version "3.13.18", minimum required is "3.10") found components: Interpreter Development.Module 
+-- Performing Test HAS_FLTO_AUTO
+-- Performing Test HAS_FLTO_AUTO - Success
+-- Found pybind11: /usr/local/lib/python3.13/site-packages/pybind11/include (found version "3.1.0")
+-- Configuring done (2.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/negamix/.worktrees/rlreboot/cpp/build/gcc-release
+[1/24] Building CXX object CMakeFiles/test_optimizer.dir/tests/test_optimizer.cpp.o
+[2/24] Linking CXX executable test_optimizer
+[3/24] Building CXX object CMakeFiles/test_games.dir/tests/test_games.cpp.o
+[4/24] Linking CXX executable test_games
+[5/24] Building CXX object CMakeFiles/test_parity.dir/tests/test_parity.cpp.o
+[6/24] Linking CXX executable test_parity
+[7/24] Building CXX object CMakeFiles/test_beliefs.dir/tests/test_beliefs.cpp.o
+[8/24] Linking CXX executable test_beliefs
+[9/24] Building CXX object CMakeFiles/test_prediction_budget.dir/tests/test_prediction_budget.cpp.o
+[10/24] Linking CXX executable test_prediction_budget
+[11/24] Building CXX object CMakeFiles/test_mia.dir/tests/test_mia.cpp.o
+[12/24] Linking CXX executable test_mia
+[13/24] Building CXX object CMakeFiles/test_allocations.dir/tests/test_allocations.cpp.o
+[14/24] Linking CXX executable test_allocations
+[15/24] Building CXX object CMakeFiles/negamix_bench.dir/bench/bench.cpp.o
+[16/24] Linking CXX executable negamix_bench
+[17/24] Building CXX object CMakeFiles/test_retained.dir/tests/test_retained.cpp.o
+[18/24] Linking CXX executable test_retained
+[19/24] Building CXX object CMakeFiles/negamix_bench_retained.dir/bench/bench_retained.cpp.o
+[20/24] Linking CXX executable negamix_bench_retained
+[21/24] Building CXX object CMakeFiles/negamix_cpp.dir/python/module.cpp.o
+[22/24] Building CXX object CMakeFiles/negamix_cpp.dir/python/mia.cpp.o
+[23/24] Building CXX object CMakeFiles/negamix_cpp.dir/python/retained.cpp.o
+[24/24] Linking CXX shared module negamix_cpp.cpython-313-x86_64-linux-gnu.so
+EXIT 0

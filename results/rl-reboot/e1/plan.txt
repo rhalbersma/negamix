@@ -1,0 +1,30 @@
+kp3_first_k1_s0 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 0
+kp3_first_k8_s0 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 0
+kp3_cold_k8_s0 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 0
+kp3_regret16_k1_s0 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --regret-scale 16 --clock0 1 --seed 0
+kp3_regret16_k8_s0 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --regret-scale 16 --clock0 1 --seed 0
+kp3_persistent_k1_s0 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --persistent --target avg --seed 0
+pennies_first_k1_s0 --game pennies --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 0
+pennies_first_k8_s0 --game pennies --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 0
+pennies_cold_k8_s0 --game pennies --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 0
+rps_first_k1_s0 --game rps --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 0
+rps_first_k8_s0 --game rps --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 0
+rps_cold_k8_s0 --game rps --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 0
+perturbed_first_k1_s0 --game perturbed --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 0
+perturbed_first_k8_s0 --game perturbed --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 0
+perturbed_cold_k8_s0 --game perturbed --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 0
+kp3_first_k1_s42 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 42
+kp3_first_k8_s42 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 42
+kp3_cold_k8_s42 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 42
+kp3_regret16_k1_s42 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --regret-scale 16 --clock0 1 --seed 42
+kp3_regret16_k8_s42 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --regret-scale 16 --clock0 1 --seed 42
+kp3_persistent_k1_s42 --game kuhn --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --persistent --target avg --seed 42
+pennies_first_k1_s42 --game pennies --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 42
+pennies_first_k8_s42 --game pennies --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 42
+pennies_cold_k8_s42 --game pennies --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 42
+rps_first_k1_s42 --game rps --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 42
+rps_first_k8_s42 --game rps --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 42
+rps_cold_k8_s42 --game rps --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 42
+perturbed_first_k1_s42 --game perturbed --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 1 --seed 42
+perturbed_first_k8_s42 --game perturbed --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --seed 42
+perturbed_cold_k8_s42 --game perturbed --model table --lr 0.01 --fit-steps 20 --generations 60 --games 32 --eval-every 5 --iterations 8 --cold --seed 42
