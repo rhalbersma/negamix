@@ -300,3 +300,16 @@ Tables: `s_b/summary.md`, `s_b/calib.md`.
 * About 55% of the leaves are neural. About 60–75 of roughly 140 searches per generation are full-depth (round 2).
 * Iteration-averaged values cost about 1.4× the wall time (k extra backups per search).
 * Steps C–E below build on the iteravg root+internal arm.
+
+## Step C: lagging V copy for frontier evaluation (N = 5), on the step-B iteravg recipe
+
+The V copy is refreshed every 5 generations; the policy prior comes from the current network. Tables: `s_c/`.
+
+| arm | zp final s0 / s42 | max zp, last 3 | search | wall s | V-vs-search / V-vs-return Huber |
+|---|---|---|---|---|---|
+| lag 5, root+int | 1.133 / 1.300 | 1.13 / 1.54 | 0.91 / 0.62 | 492 / 472 | 0.04–0.055 / 0.04–0.075 |
+| lag 5, root-only | 1.412 / 1.115 | 1.41 / 1.28 | 1.02 / 1.11 | 443 / 437 | 0.05 / 0.06–0.07 |
+
+**Result: negative.** The zero-ply policy does not improve over its random init in either seed. Step B without the
+lag reached 0.56–0.75. Stale frontier values, combined with a policy and beliefs that keep changing, make the targets
+inconsistent rather than more stable. Step C is rejected, and step D builds on step B.
