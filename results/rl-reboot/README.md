@@ -313,3 +313,23 @@ The V copy is refreshed every 5 generations; the policy prior comes from the cur
 **Result: negative.** The zero-ply policy does not improve over its random init in either seed. Step B without the
 lag reached 0.56–0.75. Stale frontier values, combined with a policy and beliefs that keep changing, make the targets
 inconsistent rather than more stable. Step C is rejected, and step D builds on step B.
+
+## Step D: multi-generation replay (`--buffer 8`), on the step-B iteravg recipe
+
+Tables: `s_d/`.
+
+| arm | zp final s0 / s42 | max zp, last 3 | search | wall s | V-vs-search / V-vs-return Huber |
+|---|---|---|---|---|---|
+| buffer 8, root+int | 0.554 / **0.354** | 0.79 / 0.58 | 0.68 / 1.08 | 851 / 875 | **0.014–0.017** / 0.036–0.041 |
+| buffer 8, root-only | 1.005 / 0.707 | 1.12 / 0.82 | 0.80 / 0.58 | 473 / 477 | 0.03 / 0.04–0.06 |
+
+**Findings**
+* Replay improves value calibration by about 2.5× (0.013–0.017 against 0.03–0.04 in step B).
+* Seed 42's final zero-ply (0.354) is the lowest LP3 value in this sequence.
+* Learning is **still not sustained**: the max over the last 3 evaluations is 0.58–0.79. The search policy stays at
+  0.68–1.08, worse than the zero-ply policy.
+* Root-only now learns somewhat (0.71–1.0), but root+internal stays ahead.
+* Compute: 2.2× the wall time of step B at the same games, because the 50 steps per generation now cover about 8×
+  the rows.
+
+Kept as a partial positive, and step E builds on it.
