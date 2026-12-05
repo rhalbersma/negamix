@@ -85,3 +85,34 @@ equilibrium, so it was uninformative there; it otherwise agrees.
    limit that RL-N's belief-conditioned V addresses.
 5. **Recipe carried forward:** warm regret seed c = 16, clock0 = 1, k = 8, target `last`. These are pilot values,
    not tuned. The `avg` and k = 1 variants are kept as diagnostics.
+
+## E2: SL, frozen targets: optimizer comparison for the PVB NNUE (KP3, LP3)
+
+The external teacher is the full-tree PDCFR+ average after 256 iterations. The targets are its policy rows, its exact
+conditional values and its exact posterior at its own ranges, on every public state. The loss code is the RL loop's,
+1000 full-batch steps, seeds 0 and 42. Data: `e2/e2_{kuhn,lp3}.json`.
+
+**This is SL: representation and optimizer validation only.**
+
+`e2/v1_belief_override_bug/` is an archived failure. It exposed a loss bug: with exact ranges supplied, the NNUE's
+`joint` is the override joint, so LB was identically zero. LB now trains the learned belief head (joint rebuilt from
+`learned_ranges`). The E1 RL-T tables were not affected, because their joint was always learned.
+
+| optimizer | lr | KP3 P/V/B @100 | KP3 P/V/B @1000 | LP3 P/V/B @100 | LP3 P/V/B @1000 | wall (LP3) |
+|---|---|---|---|---|---|---|
+| SGD | 1.0 | 4e-3 / 2e-4 / 2e-3 | 2e-4 / 4e-4–1e-3 / 5e-4 | 0.41 / 0.05 / 0.40 | 0.007 / 0.003 / 0.004 | 3.6 s |
+| SGD+momentum 0.9 | 0.1 | 4e-3 / 3e-4 / 2e-3 | 1e-4 / 0 / 7e-5 | 0.40 / 0.034 / 0.17 | 0.005 / 0.001 / 0.001 | 3.6 s |
+| Adam β1 = 0 | 1e-3 | 0.013 / 7e-4 / 0.011 | 3e-4 / 1e-4–3e-4 / 4e-4 | 0.19 / 0.027 / 0.14 | 0.006 / 0.002 / 0.005 | 4.4 s |
+| Adam β1 = 0 | 1e-2 | 3e-3 / 3e-3 / 9e-3 | 1e-3 / 2e-3–5e-3 / 0.01 | 0.017 / 0.011 / 0.017 | 0.002–0.008 / 0.002–0.004 / 0.005–**0.108** | 4.2 s |
+| Adam | 1e-3 | 0.024 / 1e-3 / 0.011 | 3e-4 / 0 / 2e-4 | 0.20 / 0.025 / 0.14 | 0.002 / 1e-4 / 0.003 | 4.3 s |
+| **Adam** | **1e-2** | **3e-4 / 0 / 5e-4** | **3e-5 / 0 / 4e-5** | **0.009 / 0.004 / 0.03** | **3e-4 / 3e-5 / 0.004–0.01** | 4.4 s |
+
+**Findings**
+* Standard Adam at lr 1e-2 is the most accurate per step on policy and value in both games, at the same per-step
+  work. Its LP3 belief at 1000 steps (0.004–0.010) is slightly worse than momentum's (0.001).
+* Removing momentum from Adam (β1 = 0) is not safer in this detached-target regime: at 1e-2 one LP3 seed's belief
+  diverged (0.108). This is a different regime from #155, where Adam's second-moment normalization broke direct
+  NeuRD dynamics. Here Adam only regresses onto fixed targets.
+* SGD needs lr ≈ 1 and is about 40× slower to a 1% policy fit on LP3.
+* **Recipe for RL-N:** standard Adam, lr 1e-2, persistent moments across generations. It is the simple choice: no
+  closures, no projections, no second network.

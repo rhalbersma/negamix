@@ -176,7 +176,13 @@ def losses(model, b, idx=None):
     pol = out['policy'][ar, b['seat']]
     lp = weighted_mean(distribution_kl(b['policy'], pol), b['pmask'].double())
     ls = weighted_mean(F.huber_loss(out['values'], b['values'], reduction='none'), b['vmask'].double())
-    lb = weighted_mean(distribution_kl(b['joint'].flatten(1), out['joint'].flatten(1)), b['bmask'])
+    # B trains the LEARNED belief head: rebuild the joint from learned_ranges (out['joint'] is the exact-override
+    # joint whenever ranges are supplied, which would make this term identically zero)
+    lr_ = out['learned_ranges']
+    mass = model.compat[torch.as_tensor(b['obs'])] * lr_[:, 0, :, None] * lr_[:, 1, None, :]
+    tot = mass.sum(dim=(1, 2), keepdim=True)
+    learned_joint = mass / torch.where(tot > 0, tot, torch.ones_like(tot))
+    lb = weighted_mean(distribution_kl(b['joint'].flatten(1), learned_joint.flatten(1)), b['bmask'])
     lg = torch.zeros((), dtype=torch.float64)
     if idx is None and len(b['out_idx']):
         v = out['values'][b['out_idx']]
