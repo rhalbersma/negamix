@@ -1,0 +1,2 @@
+D_frozen_random_s0 --game kuhn --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --games 32 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 8 --generations 100 --eval-every 10 --frozen-model --seed 0
+E_frozen_trained_s0 --game kuhn --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --games 32 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 8 --generations 100 --eval-every 10 --frozen-model --init-from /tmp/claude-0/-home-user-negamix/7565aad5-fc53-573d-b49d-592aeea46d0f/scratchpad/kp3_trained.pt --seed 0

@@ -366,7 +366,8 @@ def parser():
     ap.add_argument('--game', default='kuhn')
     ap.add_argument('--model', choices=tuple(MODELS), default='table')
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--depth-play', type=int, default=1)
+    ap.add_argument('--depth-play', type=lambda x: x if x == 'round' else int(x), default=1,
+                    help="public plies, or 'round' (game-provided strategically complete horizon)")
     ap.add_argument('--iterations', type=int, default=8)
     ap.add_argument('--target', choices=('last', 'avg'), default='last')
     ap.add_argument('--cold', dest='warm', action='store_false')

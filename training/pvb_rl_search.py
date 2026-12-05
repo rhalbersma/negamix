@@ -68,18 +68,35 @@ class PublicGame:
                      if not name.startswith('kuhn') or i != j]
             kids = self.children[0][self.children[0] >= 0]
             starts = list(zip((int(c) for c in kids), deals, strict=True))
-        stack = list(starts)
+        # public round of each history: number of public chance events (board cards) since the deal
+        self.hround = np.zeros(H, dtype=np.int64)
+        stack = [(h, cards, 0) for h, cards in starts]
         while stack:
-            h, cards = stack.pop()
+            h, cards, rnd = stack.pop()
             self.types[h] = cards
+            self.hround[h] = rnd
             for c in self.children[h]:
                 if c < 0:
                     break
-                stack.append((int(c), cards))
+                stack.append((int(c), cards, rnd + int(self.owners[h] == -2)))
+        self.obs_round = np.zeros(self.N, dtype=np.int64)
+        for h in range(H):
+            if self.hobs[h] >= 0:
+                self.obs_round[self.hobs[h]] = self.hround[h]
         self.roots = {o: [] for o in range(self.N)}
         for h, o, a, bb in b.histories:
             self.roots[int(o)].append((int(h), int(a), int(bb)))
         self.type_mask = np.stack((b.chance.sum(2) > 0, b.chance.sum(1) > 0), axis=1)
+
+    def is_frontier(self, root_obs, obs, depth):
+        """Game-provided horizon interface. depth: int (public ply count), None (whole remaining game) or
+        'round' (strategically complete horizon: the public subgame ends at the next public chance event, i.e.
+        a betting-round boundary in poker, as in ReBeL; both players decide inside it). Other games override."""
+        if depth is None:
+            return False
+        if depth == 'round':
+            return self.obs_round[obs] > self.obs_round[root_obs]
+        return self.depth[obs] >= self.depth[root_obs] + depth
 
     def uniform(self):
         return normalize_rows(np.zeros((len(self.counts), self.width)), self.counts)
@@ -102,7 +119,6 @@ class Search:
         self.g = g = game
         self.root_obs = root_obs
         self.d0 = int(g.depth[root_obs])
-        limit = None if depth is None else self.d0 + depth
         hist, kind, parent, nobs = [], [], [], []
         stack = [(h, -1) for h, _, _ in reversed(g.roots[root_obs])]
         while stack:
@@ -115,7 +131,7 @@ class Search:
                 kind.append(2)
             elif owner == -2:
                 kind.append(3)
-            elif limit is not None and g.depth[g.hobs[h]] >= limit:
+            elif g.is_frontier(root_obs, g.hobs[h], depth):
                 kind.append(1)
             else:
                 kind.append(0)

@@ -1,0 +1,2 @@
+lp13_d2_rootint_s0 --game lp13 --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --games 16 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 8 --depth-play 2 --train-records root+internal --generations 60 --eval-every 20 --seed 0
+lp13_d2_rootint_s42 --game lp13 --model nnue --optimizer adam --lr 0.01 --fit-steps 50 --games 16 --regret-scale 16 --clock0 1 --regret-growth linear --iterations 8 --depth-play 2 --train-records root+internal --generations 60 --eval-every 20 --seed 42

@@ -75,6 +75,19 @@ persistent-CFR guarantee.
 
 **Cold start** (`--cold`) uses p_1 = uniform.
 
+**Policy-warm regret seed** (`--regret-scale c --clock0 t0`, added after E1; this is the "R = cπ" warm start of §10):
+* The seed is R~ = c·m_I·prior, where m_I is the infoset's counterfactual mass under the prior. With t0 ≥ 1 the
+  clock runs from t0+1, so the seed survives the discount d_{t0} > 0.
+* `--regret-growth linear` uses c_g = c·g, where g is the generation of the frozen model. The seed then grows like an
+  accumulated regret, and the per-generation strategic step shrinks like 1/g.
+* This is warm-start semantics: the recurrence, the discount schedule and the averaging are unchanged.
+* It inherits no persistent-CFR guarantee.
+* The pilot recipe from E3 onward is c = 16, t0 = 1, linear growth, k = 8.
+
+**Persistent-state reference** (`--persistent`, diagnostic only): a tabular store of (p, R~, average, innovation)
+rows per infoset plus a clock per root public state, loaded before and written back after each search. It is never
+an independent full-game teacher.
+
 **Target semantics.** One strategy σ is chosen:
 * `last` (default): the final predictive iterate p_{k+1};
 * `avg` (diagnostic): the normalized realization average.

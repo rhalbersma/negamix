@@ -201,3 +201,36 @@ history evaluated by the NNUE, and a "terminal node" is a terminal history evalu
    vs 190 s). It is still ahead at equal wall time (d1 reaches 0.55 at 190 s; d2+internal reaches about 0.5 at its
    60th generation, about 175 s; see `e4/*/log.jsonl`).
 4. **No LP3 run approaches 0.1 within 3,200 games.** This is a pilot budget. E5 extends it.
+
+## Ablations (KP3, RL-N, (1,1), E3 stable recipe, 3,200 games, seed 0)
+
+| ablation | zp | search cur (gen 0 → 100) | reading |
+|---|---|---|---|
+| A: terminal-return learning without search ((0,0)) | — | — | **not run here.** The existing strict (0,0) Monte Carlo results (#151–155) use another loop, budget and loss, so they are not comparable at matched budgets. A (0,0) mode is not implemented: a depth-0 search has no interior and produces no records. |
+| B: search, root-only training | see E4 | | LP3 d = 2: 0.65–0.66 |
+| C: search, root+internal training | see E4 | | LP3 d = 2: 0.40–0.42 (better than B at identical search budget) |
+| D: frozen **random** network, search, no learning | 0.458 (fixed) | 0.328 → 0.438 | the search alone does not learn: E3's gain is NNUE learning |
+| E: frozen **trained** network (E3 k8 lin s0), search, no learning | 0.052 (fixed) | **0.350** (c = 16) → 0.052 (c = 1600) | **at d = 1 a sizeable search step makes the trained policy worse** (0.052 → 0.35): the greedy-ish one-ply improvement trusts V where V is wrong |
+
+**E is the most important diagnostic here.** At d = 1 in alternating games the search improves only against V. With
+the current value accuracy (max error 0.04–0.4), a large step is harmful, and only a vanishing step is safe. This
+points to (i) value accuracy and (ii) deeper horizons that contain the opponent's response as the levers, not more
+solver iterations.
+
+## E5 (first pass): KP13, LP13 and long LP3 with the E4 recipe (RL-N, d = 2, root+internal)
+
+| run | zp gen0 → final | max zp, last 3 evals | search cur | games | wall s |
+|---|---|---|---|---|---|
+| KP13 s0 / s42 | 0.417 → 0.035 / 0.417 → 0.034 | 0.037 / 0.035 | 0.035 / 0.034 | 3200 | 358 |
+| LP13 s0 / s42 (16 games/gen, 60 gens) | 1.218 → 0.290 / 1.223 → 0.293 | 0.38 / 0.42 | 0.29 / 0.30 | 960 | 1275 |
+| LP3, 400 gens, s0 / s42 | 1.202 → 0.552 / 1.201 → **1.004** | 0.55 / 1.00 | 0.64 / 1.03 | 12800 | 1200 |
+
+* KP13 learns from random init to 0.034–0.035, but it is mostly model-based (13% neural leaves, like KP3).
+* LP13 is the most genuinely bootstrapped run: 91–93% neural leaves and 97% neural-dependent records.
+* **Long LP3 is not sustained.** Seed 0 wanders between 0.42 and 0.64 after generation 100. Seed 42 reaches 0.40 at
+  generation 100, then degrades to 1.0.
+* The growing seed does not prevent this. The likely causes are off-trajectory drift of the shared network, with one
+  generation of replay and a near-greedy degenerate d = 2 search. This motivates the reviewed sequence below.
+
+Not run: LD4, LD6 and Mia. `PublicGame` is built on `Benchmark`, which does not cover them; they need the LD6/Mia
+benchmark adapters or a native port.
