@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: BSL-1.0
+Test project /home/user/negamix/.worktrees/rlreboot/cpp/build/gcc-release
+    Start 1: test_games
+1/8 Test #1: test_games .......................   Passed    0.03 sec
+    Start 2: test_optimizer
+2/8 Test #2: test_optimizer ...................   Passed    0.00 sec
+    Start 3: test_parity
+3/8 Test #3: test_parity ......................   Passed    2.41 sec
+    Start 4: test_beliefs
+4/8 Test #4: test_beliefs .....................   Passed    0.17 sec
+    Start 5: test_allocations
+5/8 Test #5: test_allocations .................   Passed    0.13 sec
+    Start 6: test_prediction_budget
+6/8 Test #6: test_prediction_budget ...........   Passed    0.00 sec
+    Start 7: test_mia
+7/8 Test #7: test_mia .........................   Passed    0.00 sec
+    Start 8: test_retained
+8/8 Test #8: test_retained ....................   Passed   69.87 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =  72.63 sec
+EXIT 0
