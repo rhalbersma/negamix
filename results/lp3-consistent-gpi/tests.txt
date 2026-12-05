@@ -1,0 +1,9 @@
+............../home/user/negamix/.worktrees/lp3gpi/training/test_pvb_rl.py:234: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  self.assertTrue(all(np.isfinite(float(v)) for v in losses(model, batch(recs)).values()))
+............
+----------------------------------------------------------------------
+Ran 26 tests in 14.999s
+
+OK
+test_retained: Ran 5 tests, OK

@@ -64,7 +64,9 @@ def main(dirs):
     for d in dirs:
         for run in sorted(Path(d).iterdir()):
             if run.is_dir() and (any(run.glob('log.jsonl*'))):
-                runs[f'{Path(d).name}/{run.name}'] = load(run)
+                rows = load(run)
+                if len(rows) > 2:                      # skip runs that have barely started
+                    runs[f'{Path(d).name}/{run.name}'] = rows
     arms = {}
     for name, rows in runs.items():
         arms.setdefault(name.rsplit('_s', 1)[0], []).append((name, rows))
@@ -81,14 +83,17 @@ def main(dirs):
               + f" | {fmt(float(np.mean(dep[-10:])) if dep else None)} | {fmt(max(dep[-3:]) if dep else None)}"
               f" | {fmt(max(zp[-3:]))} | {last.get('train_wall', 0):.0f} | {last.get('forward_rows_total', 0)} |")
     print('\n## Arm means over seeds\n')
-    print('| arm | seeds | ' + ' | '.join(SHORT[m] for m in METRICS) + ' | deployed @3200 games | zp @3200 games |')
-    print('|' + '---|' * (2 + len(METRICS) + 2))
+    print('| arm | seeds | ' + ' | '.join(SHORT[m] for m in METRICS) + ' | deployed @3200 games | zp @3200 games'
+          ' | zp mean last 10 | deployed mean last 10 | round avg mean last 10 |')
+    print('|' + '---|' * (2 + len(METRICS) + 5))
     for arm, members in arms.items():
         vals = [np.mean([rows[-1].get(m, np.nan) for _, rows in members]) for m in METRICS]
         d32 = np.mean([at(rows, 'games', 3200, 'expl_deployed') for _, rows in members])
         z32 = np.mean([at(rows, 'games', 3200, 'expl_zero_ply') for _, rows in members])
+        late = [np.mean([np.mean([r[m] for r in rows if m in r and r['gen'] > 0][-10:]) for _, rows in members])
+                for m in ('expl_zero_ply', 'expl_deployed', 'expl_round_average')]
         print(f'| {arm} | {len(members)} | ' + ' | '.join(fmt(float(v)) for v in vals)
-              + f' | {fmt(float(d32))} | {fmt(float(z32))} |')
+              + f' | {fmt(float(d32))} | {fmt(float(z32))} | ' + ' | '.join(fmt(float(v)) for v in late) + ' |')
     print(f'\n## Crossings (first / sustained = end of the first {WINDOW} consecutive evaluations at or below)\n')
     print('| run | metric | ' + ' | '.join(f'<= {t} first / sustained' for t in THRESH) + ' |')
     print('|' + '---|' * (2 + len(THRESH)))
@@ -96,6 +101,16 @@ def main(dirs):
         for m in ('expl_zero_ply', 'expl_deployed'):
             print(f'| {name} | {SHORT[m]} | ' + ' | '.join(
                 f'{fmt(first_cross(rows, m, t))} / {fmt(sustained(rows, m, t))}' for t in THRESH) + ' |')
+    print(f'\n## Best sustained level: min over windows of {WINDOW} consecutive evaluations of the window max\n')
+    print('| run | zp | deployed | round avg | search(step avg) |')
+    print('|---|---|---|---|---|')
+    for name, rows in runs.items():
+        cells = []
+        for m in ('expl_zero_ply', 'expl_deployed', 'expl_round_average', 'expl_search_average'):
+            v = [r[m] for r in rows if m in r and r['gen'] > 0]
+            cells.append(fmt(min(max(v[i:i + WINDOW]) for i in range(len(v) - WINDOW + 1))
+                             if len(v) >= WINDOW else None))
+        print(f'| {name} | ' + ' | '.join(cells) + ' |')
     for axis, label in (('train_wall', 'matched train wall time'), ('forward_rows_total', 'matched NNUE search rows')):
         limit = min(rows[-1].get(axis, 0) for rows in runs.values())
         print(f'\n## At {label} (limit = smallest final across runs: {limit:.0f})\n')
