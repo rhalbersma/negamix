@@ -271,3 +271,32 @@ showed the LP3 last iterate lagging the average by 1–2 orders of magnitude. Ea
 point on a cycling trajectory, and the leaves are belief-conditioned, which makes the continuation game itself
 strategy-dependent. The value head is well calibrated to its search targets (Huber 0.003–0.05), so the failure is
 not a value-fitting failure. Step B changes exactly this, the played and trained profile.
+
+## Step B: random-iteration play (ReBeL Algorithm 1 adapted to PDCFR+), round horizon, cold, k = 8
+
+* T is drawn with Pr(T = t) ∝ t^5, PDCFR+'s actual averaging weight (the t^5 fade).
+* π^T's complete profile is played: the seat-0 rows before its update at t and the seat-1 rows before its update at
+  t, exactly the rows accumulated into the average. Beliefs propagate with that same profile.
+* The policy target is the PDCFR+ average.
+* The V target is either `iteravg` (each π^t's values under its own frontier evaluation, averaged with the same w_t;
+  ReBeL's contract) or `backup` (the value of the final average profile: the average-policy baseline).
+* ReBeL's convergence argument is **not** claimed to transfer: PDCFR+'s discounting and averaging differ from linear
+  CFR.
+
+Tables: `s_b/summary.md`, `s_b/calib.md`.
+
+| arm | zp final s0 / s42 | max zp, last 3 | search (avg profile) | wall s | V-vs-search / V-vs-return Huber |
+|---|---|---|---|---|---|
+| sampled T, iteravg V, root+int | 0.745 / **0.558** | 0.98 / 0.59 | 0.87 / 0.81 | 384 / 393 | 0.03–0.04 / 0.04–0.06 |
+| sampled T, backup V of the average profile, root+int | 0.705 / 0.941 | 0.94 / 1.02 | 0.93 / 0.69 | 269 / 250 | 0.04–0.05 / 0.045 |
+| sampled T, iteravg V, **root-only** | 1.214 / 1.217 | 1.26 / 1.24 | 1.12 / 1.07 | 326 / 321 | 0.04 / 0.03–0.04 |
+
+**Findings**
+* Random-iteration play makes the cold, constant-free round-horizon search learn: 1.20 → 0.56–0.75. Step A's cold
+  arms did not learn at all.
+* It remains noisy, is not sustained on seed 0, and is worse than the d = 2 baseline (0.40–0.42).
+* iteravg and backup V are indistinguishable at this budget: the seed-to-seed spread exceeds the arm difference.
+* **The sibling gain survives the new semantics, and strongly:** root-only does not learn at all (1.21).
+* About 55% of the leaves are neural. About 60–75 of roughly 140 searches per generation are full-depth (round 2).
+* Iteration-averaged values cost about 1.4× the wall time (k extra backups per search).
+* Steps C–E below build on the iteravg root+internal arm.

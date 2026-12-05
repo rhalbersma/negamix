@@ -101,6 +101,21 @@ class FrozenEvaluator:
         return out['values'].numpy(), out['policy'].numpy()
 
 
+class LaggedValueEvaluator(FrozenEvaluator):
+    """Frontier values from a lagging target copy (refreshed every N generations); policy prior from the current
+    frozen model. Both frozen during the generation."""
+
+    def __init__(self, model, lagged):
+        super().__init__(model)
+        self.lagged = lagged
+
+    @torch.no_grad()
+    def __call__(self, obs, ranges):
+        _, pol = super().__call__(obs, ranges)
+        self.forward_rows += len(obs)
+        return self.lagged.model(obs, ranges)['values'].numpy(), pol
+
+
 # ---------------------------------------------------------------- self-play
 def scale_of(cfg):
     """Regret-seed scale c_g: constant, or c * g (g = generation of the frozen model being searched, >= 1), a
@@ -315,7 +330,12 @@ def run(cfg):
     print(json.dumps(row), flush=True)
     for gen in range(1, cfg.generations + 1):
         cfg.generation = gen
-        frozen = FrozenEvaluator(model)
+        if cfg.value_lag > 0:
+            if (gen - 1) % cfg.value_lag == 0:
+                lagged = FrozenEvaluator(model)
+            frozen = LaggedValueEvaluator(model, lagged)
+        else:
+            frozen = FrozenEvaluator(model)
         before = [prm.detach().clone() for prm in frozen.model.parameters()]
         stats = {}
         recs = []
@@ -380,6 +400,7 @@ def parser():
     ap.add_argument('--eps', type=float, default=0.)
     ap.add_argument('--regret-scale', type=float, default=0.)
     ap.add_argument('--clock0', type=int, default=0)
+    ap.add_argument('--value-lag', type=int, default=0, help='refresh period N of the lagging frontier V copy')
     ap.add_argument('--play', choices=('chosen', 'sampled'), default='chosen')
     ap.add_argument('--value-target', choices=('backup', 'iteravg'), default='backup')
     ap.add_argument('--regret-growth', choices=('const', 'linear'), default='const')
