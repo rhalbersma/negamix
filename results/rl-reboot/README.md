@@ -333,3 +333,36 @@ Tables: `s_d/`.
   the rows.
 
 Kept as a partial positive, and step E builds on it.
+
+## Step E: more games per generation (128 instead of 32), on the step-D recipe
+
+The run uses 50 generations, so 6,400 games: 2× the games and 4× the data per fit. Tables: `s_e/`.
+
+| arm | zp @3,200 games | zp final @6,400 games | max zp, last 3 | search | wall s | V-vs-search / V-vs-return Huber |
+|---|---|---|---|---|---|---|
+| 128 games, root+int | 0.309 / 0.371 | **0.288 / 0.302** | **0.31 / 0.39** | 0.47 / 0.65 | 1795 / 1809 | 0.008–0.013 / 0.04–0.05 |
+| 128 games, root-only | — | 0.530 / 0.566 | 0.73 / 0.62 | 0.73 / 0.57 | 912 / 961 | 0.024–0.026 / 0.047–0.061 |
+
+**Against compute**
+* At equal games (3,200) the variance reduction already helps: 0.31–0.37, against 0.35–0.55 for step D and 0.40–0.42
+  for the d = 2 baseline.
+* It costs 845 s, against 290 s for the baseline and 850 s for step D. At equal wall time it is no better than the
+  d = 2 baseline.
+* With 6,400 games it is the best and most stable LP3 result of this report: 0.29–0.30, with a last-3 max of
+  0.31–0.39.
+* It is still far from 0.1. The search policy (0.47–0.65) remains worse than the zero-ply policy.
+* The sibling gain survives every arm: root-only reaches 0.53–0.57.
+
+## Sequence summary (LP3, RL-N, no teacher; seeds 0 and 42)
+
+| step | change | zp final | sustained? | verdict |
+|---|---|---|---|---|
+| baseline | d = 2, last iterate, growing seed | 0.40–0.42 @3.2k games (degrades to 0.55–1.0 by 12.8k) | no | — |
+| A | round horizon (last iterate; cold / constant / growing seed) | ≥ 1.0 cold or constant; 0.57–0.60 growing | no | negative |
+| B | + random-iteration play, average policy, iteravg V (cold, constant-free) | 0.56–0.75 | no | learns without the seed patch; kept |
+| C | + lagging V (N = 5) | 1.13–1.30 | no | negative, rejected |
+| D | B + 8-generation replay | 0.35–0.55 | no | V calibration 2.5× better; kept |
+| E | D + 128 games/generation | 0.29–0.30 @6.4k (0.31–0.37 @3.2k) | best so far, not certified | variance helps; pays in compute |
+
+In every step root+internal beats root-only. None of these results is evidence of convergence, and LP3 never crosses
+0.1.
