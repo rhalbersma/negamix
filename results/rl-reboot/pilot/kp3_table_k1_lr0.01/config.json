@@ -1,0 +1,21 @@
+{
+ "game": "kuhn",
+ "model": "table",
+ "seed": 0,
+ "depth_play": 1,
+ "iterations": 1,
+ "target": "last",
+ "warm": true,
+ "eps": 0.0,
+ "generations": 40,
+ "games": 32,
+ "buffer": 1,
+ "fit_steps": 20,
+ "optimizer": "adam",
+ "lr": 0.01,
+ "train_records": "root",
+ "frozen_model": false,
+ "init_from": null,
+ "eval_every": 5,
+ "out": "../results/rl-reboot/pilot/kp3_table_k1_lr0.01"
+}

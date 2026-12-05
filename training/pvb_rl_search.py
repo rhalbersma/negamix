@@ -220,7 +220,13 @@ class Search:
         return v
 
     # ----- the search -----
-    def run(self, evaluator, ranges, iterations, warm=True, target='last', kernel='native', check=False):
+    def run(self, evaluator, ranges, iterations, warm=True, target='last', kernel='native', check=False,
+            regret_scale=0., clock0=0, store=None):
+        """warm: first iterate = evaluator prior (else uniform).
+        regret_scale c > 0 (with clock0 >= 1): policy-warm regret seed R~ = c * m_I * prior, m_I the infoset's
+        counterfactual mass under the prior; the clock then runs t = clock0+1 ... so d_{clock0} > 0 keeps it.
+        store (persistent-state reference, diagnostic only): dict global infoset -> (p, R~, avg, innov) rows and
+        '__clock__' -> {root_obs: t}; loaded before and written back after the search."""
         g = self.g
         self.stats = dict(expanded_nodes=len(self.hist), frontier_nodes=len(self.frontier_nodes),
                           terminal_nodes=len(self.terminal_nodes), frontier_calls=0, frontier_rows=0,
@@ -236,13 +242,30 @@ class Search:
         # PDCFR+'s discount at t = 1 is d_0 = 0, so any regret seed would be erased: the warm start is exactly
         # the first iterate p_1 = NNUE prior, not a regret state.
         state = (np.ascontiguousarray(p), np.zeros((nI, width)), np.zeros((nI, width)), np.zeros((nI, width)))
+        if regret_scale > 0.:
+            if clock0 < 1:
+                raise ValueError('a regret seed needs clock0 >= 1 (d_0 = 0 would erase it)')
+            reach = self.forward(p, ranges)
+            mass = np.zeros(nI)
+            for n in np.flatnonzero(self.kind == 0):
+                i = self.linfo[n]
+                mass[i] += self.wchance[n] * reach[n, 1 - self.seats[i]]
+            state[1][:] = regret_scale * mass[:, None] * p
+        if store is not None:
+            clocks = store.setdefault('__clock__', {})
+            clock0 = clocks.get(self.root_obs, 0)
+            for i, gi in enumerate(self.glob):
+                if int(gi) in store:
+                    for x, row in zip(state, store[int(gi)]):
+                        x[i] = row
+        self.stats['clock0'] = clock0
         control = tuple(x.copy() for x in state) if check else None
         s = SCHEDULES['pdcfr+']
         use_native = kernel == 'native' and NATIVE is not None
         self.stats['kernel'] = 'cpp-retained' if use_native else 'numba-clipped'
         self.check_log = []
         self.target = target
-        for t in range(1, iterations + 1):
+        for t in range(clock0 + 1, clock0 + iterations + 1):
             for seat in (0, 1):
                 reach = self.forward(state[0], ranges)
                 U = self.evaluate_frontier(evaluator, reach)
@@ -267,6 +290,10 @@ class Search:
                         innovation=bool(np.array_equal(state[3], control[3])),
                         negative=int(np.sum(state[1] < 0.))))
         self.state = state
+        if store is not None:
+            store['__clock__'][self.root_obs] = clock0 + iterations
+            for i, gi in enumerate(self.glob):
+                store[int(gi)] = tuple(x[i].copy() for x in state)
         avg = normalize_rows(state[2], self.counts)
         last = state[0].copy()
         chosen = last if target == 'last' else avg

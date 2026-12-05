@@ -63,6 +63,9 @@ class TableModel(nn.Module):
         self.v = nn.Parameter(torch.zeros(game.N, 2, game.T, dtype=torch.float64))
         self.logits = nn.Parameter(torch.zeros(game.N, 2, game.T, game.A, dtype=torch.float64))
         self.blogits = nn.Parameter(torch.zeros(game.N, 2, game.T, dtype=torch.float64))
+        with torch.no_grad():               # random init: N(0,1) policy logits (values start at 0)
+            gen = torch.Generator().manual_seed(30_000 + seed)
+            self.logits.copy_(torch.randn(self.logits.shape, generator=gen, dtype=torch.float64))
         self.compat = torch.from_numpy(game.bench.chance)
         self.tmask = torch.from_numpy(game.type_mask)
         self.legal = torch.from_numpy(game.bench.legal)
@@ -115,7 +118,8 @@ def play(game, evaluator, cfg, rng, stats):
         o = int(g.hobs[h])
         if last_depth is None or int(g.depth[o]) != last_depth:
             s = Search(g, o, cfg.depth_play)
-            res = s.run(evaluator, ranges.copy(), cfg.iterations, warm=cfg.warm, target=cfg.target)
+            res = s.run(evaluator, ranges.copy(), cfg.iterations, warm=cfg.warm, target=cfg.target,
+                        regret_scale=cfg.regret_scale, clock0=cfg.clock0, store=getattr(cfg, 'store', None))
             for k, v in res.stats.items():
                 if isinstance(v, (bool, int, float)) and not isinstance(v, str):
                     stats[k] = stats.get(k, 0) + v
@@ -237,7 +241,9 @@ def search_policy(game, evaluator, cfg):
                 continue
             reach = g.bench.inputs(p)[o]
             s = Search(g, int(o), cfg.depth_play)
-            res = s.run(evaluator, reach, cfg.iterations, warm=cfg.warm, target=cfg.target)
+            res = s.run(evaluator, reach, cfg.iterations, warm=cfg.warm, target=cfg.target,
+                        regret_scale=cfg.regret_scale, clock0=cfg.clock0,
+                        store=None if getattr(cfg, 'store', None) is None else copy.deepcopy(cfg.store))
             n += 1
             full += res.stats['full_depth']
             for gi, row in res.sigma.items():
@@ -271,6 +277,7 @@ def evaluate(game, model, cfg):
 
 # ---------------------------------------------------------------- driver
 def run(cfg):
+    cfg.store = {} if cfg.persistent else None
     torch.manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     game = PublicGame(cfg.game)
@@ -280,7 +287,7 @@ def run(cfg):
     opt = make_optimizer(cfg.optimizer, model.parameters(), cfg.lr)
     out = Path(cfg.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'config.json').write_text(json.dumps(vars(cfg), indent=1))
+    (out / 'config.json').write_text(json.dumps({k: v for k, v in vars(cfg).items() if k != 'store'}, indent=1))
     log = (out / 'log.jsonl').open('w')
     start = perf_counter()
     totals = dict(games=0, optimizer_steps=0, forward_rows=0)
@@ -348,6 +355,10 @@ def parser():
     ap.add_argument('--target', choices=('last', 'avg'), default='last')
     ap.add_argument('--cold', dest='warm', action='store_false')
     ap.add_argument('--eps', type=float, default=0.)
+    ap.add_argument('--regret-scale', type=float, default=0.)
+    ap.add_argument('--clock0', type=int, default=0)
+    ap.add_argument('--persistent', action='store_true',
+                    help='persistent tabular PDCFR+ state across searches (diagnostic reference only)')
     ap.add_argument('--generations', type=int, default=50)
     ap.add_argument('--games', type=int, default=32)
     ap.add_argument('--buffer', type=int, default=1)
