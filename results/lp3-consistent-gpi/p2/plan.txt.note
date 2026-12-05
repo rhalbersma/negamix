@@ -1,0 +1,6 @@
+Plan revision (recorded before any of the affected runs started): the first 4 lines of plan.txt (round_br0_l0_s*,
+step_br0_l0_s*) ran as planned. The remaining lines were replaced by plan2.txt because the round arms log
+search_zero_range_value_targets = 0: the cold-start PDCFR+ average contains the uniform first iterate, so no
+own type has exactly zero range under the average profile, and br0 is bitwise identical to 'backup' there.
+round_backup_l0 / round_backup_l25 would therefore duplicate round_br0_l0 / round_br0_l25 and were dropped;
+brall arms (best-response CFV for every own type) were added.
