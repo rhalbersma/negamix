@@ -242,7 +242,9 @@ class Search:
         Pr(T=t) = w_t / sum w, w_t = t^gamma the PDCFR+ averaging weight (gamma = 5, the t^5 fade), and play the
         complete iterate profile pi^T, whose rows are exactly those accumulated into the average at t).
         value_target: 'backup' (values of one consistent backup under sigma) or 'iteravg' (per-iteration values of
-        each pi^t under its own frontier evaluation, averaged with the same w_t, ReBeL's V target)."""
+        each pi^t under its own frontier evaluation, averaged with the same w_t, ReBeL's V target), 'br0' (backup
+        under sigma, best-response CFV for zero-range own types) or 'brall' (best-response CFV for every own type);
+        see docs/lp3-consistent-gpi.md, "V-head target contract"."""
         """warm: first iterate = evaluator prior (else uniform).
         regret_scale c > 0 (with clock0 >= 1): policy-warm regret seed R~ = c * m_I * prior, m_I the infoset's
         counterfactual mass under the prior; the clock then runs t = clock0+1 ... so d_{clock0} > 0 keeps it.
@@ -327,7 +329,7 @@ class Search:
         result = SearchResult(self.root_obs, {int(gi): chosen[i] for i, gi in enumerate(self.glob)},
                               {int(gi): avg[i] for i, gi in enumerate(self.glob)}, [], self.stats)
         result.prior = {int(gi): prior[i] for i, gi in enumerate(self.glob)}
-        result.records = self._records(evaluator, ranges, chosen)
+        result.records = self._records(evaluator, ranges, chosen, br=value_target in ('br0', 'brall'))
         result.play = result.sigma
         self.stats['sampled_T'] = -1
         if play == 'sampled' and snaps:
@@ -335,6 +337,21 @@ class Search:
             T = int((rng or np.random.default_rng()).choice(len(snaps), p=w))
             result.play = {int(gi): snaps[T][i] for i, gi in enumerate(self.glob)}
             self.stats['sampled_T'] = T + 1
+        if value_target in ('br0', 'brall'):
+            # V-head target contract (docs/lp3-consistent-gpi.md): CFVs of the search's chosen (average) profile for
+            # own types with positive range; for own types with zero range ('br0') or for every type ('brall'), the
+            # best-response value against the opponent's chosen profile inside this search, frontier values held at
+            # the chosen profile's beliefs. Search-generated only: no oracle, no terminal return.
+            n_zero = 0
+            for rec in result.records:
+                zero = rec['ranges'] <= 0.
+                use = np.ones_like(zero) if value_target == 'brall' else zero
+                rec['values'] = np.where(use, rec['values_br'], rec['values'])
+                n_zero += int((zero & rec['vmask']).sum())
+                rec['provenance']['value'] = ('best-response CFV vs the opponent average-profile rows (all types)'
+                                              if value_target == 'brall' else
+                                              'average-profile CFV; best-response CFV for zero-range own types')
+            self.stats['zero_range_value_targets'] = n_zero
         if value_target == 'iteravg' and snaps:
             w = np.asarray(weights) / sum(weights)
             acc = {}
@@ -382,7 +399,24 @@ class Search:
                 r[idx[o], 1, t[1]] = reach[n, 1]
         return r
 
-    def _records(self, evaluator, ranges, sigma):
+    def best_response_backup(self, seat, sigma, reach, U):
+        """Per-history values for `seat` when `seat` best-responds inside the search to the opponent's rows of
+        `sigma` (reach = sigma's reach, U = frontier values at sigma's beliefs, both held fixed). The best response
+        is built infoset by infoset from the deepest public level up, maximizing the counterfactual action value
+        (ties: lowest action index), so it is a best response for every own type, reached or not."""
+        p = sigma.copy()
+        own = np.flatnonzero(self.seats == seat)
+        idepth = self.g.depth[self.nobs[self.reps]]
+        for d in sorted({int(x) for x in idepth[own]}, reverse=True):
+            q = np.zeros_like(p)
+            self.backup(seat, p, reach, U, q)
+            for i in own[idepth[own] == d]:
+                n = self.counts[i]
+                p[i] = 0.
+                p[i, int(np.argmax(q[i, :n]))] = 1.
+        return self.backup(seat, p, reach, U)
+
+    def _records(self, evaluator, ranges, sigma, br=False):
         """Complete consistent backup under `sigma` (the chosen strategy, frontier re-evaluated at sigma's
         beliefs), then one record per interior public state: conditional values of both seats, the acting
         seat's strategy rows, exact range factors and posterior, and provenance."""
@@ -390,6 +424,8 @@ class Search:
         reach = self.forward(sigma, ranges)
         U = self.evaluate_frontier(evaluator, reach)
         v = [self.backup(0, sigma, reach, U), self.backup(1, sigma, reach, U)]
+        vb = [self.best_response_backup(0, sigma, reach, U), self.best_response_backup(1, sigma, reach, U)] \
+            if br else None
         # does the subtree below a node touch a reachable neural frontier?
         touches = np.zeros(len(self.hist), dtype=bool)
         for n in self.order[::-1]:
@@ -403,6 +439,7 @@ class Search:
         for j, o in enumerate(interior_obs):
             nodes = np.flatnonzero((self.kind == 0) & (self.nobs == o))
             cfv = np.zeros((2, g.T))
+            cfb = np.zeros((2, g.T))
             mass = np.zeros((2, g.T))
             for n in nodes:
                 for s in (0, 1):
@@ -410,6 +447,8 @@ class Search:
                     m = self.wchance[n] * reach[n, 1 - s]
                     mass[s, k] += m
                     cfv[s, k] += m * v[s][n]
+                    if br:
+                        cfb[s, k] += m * vb[s][n]
             values = np.divide(cfv, mass, out=np.zeros_like(cfv), where=mass > 0.) / g.scale
             seat = int(g.obs_seat[o])
             pol = np.zeros((g.T, g.A))
@@ -431,4 +470,6 @@ class Search:
                                 strategy=f'pdcfr+ {self.target} iterate of this search (k={self.stats["iterations"]})',
                                 reach_norm='range factors = exact own reach of the chosen strategy'),
                 outcome=None))
+            if br:
+                records[-1]['values_br'] = np.divide(cfb, mass, out=np.zeros_like(cfb), where=mass > 0.) / g.scale
         return records

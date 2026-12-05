@@ -126,13 +126,28 @@ def scale_of(cfg):
     return cfg.regret_scale
 
 
-def play(game, evaluator, cfg, rng, stats):
-    """One self-play game. Searches at every new public step (re-search per public step); the played action is
-    sampled from the search's chosen strategy row (exploration cfg.eps uniform mixing, default 0)."""
+def deployed_label(cfg):
+    """Semantics of the profile the actor plays (and propagates beliefs with) out of one search."""
+    if getattr(cfg, 'play', 'chosen') == 'sampled':
+        return 'sampled-iterate'          # pi^T, Pr(T=t) = t^5 / sum, one T per search
+    return 'average' if cfg.target == 'avg' else 'last-iterate'
+
+
+def play(game, evaluator, cfg, rng, stats, trace=None):
+    """One self-play game; the played action is sampled from the deployed row (exploration cfg.eps uniform mixing,
+    default 0) and both seats' range factors are multiplied by that same deployed profile.
+
+    cfg.compose 'step' (#156): a fresh search at every new public step; 'round' (ReBeL composition,
+    docs/lp3-consistent-gpi.md): ONE search per betting round, at the round's first public state, whose deployed
+    profile (average, or the single sampled iterate pi^T) is played on every public state of that round; the next
+    round's root beliefs are the ranges propagated through that profile."""
     g = game
     h = 0
     ranges = np.ones((2, g.T))
+    compose = getattr(cfg, 'compose', 'step')
+    label = deployed_label(cfg)
     last_depth, res, records, trajectory = None, None, [], []
+    stats.setdefault('_search_id', 0)
     while g.owners[h] != -1:
         if g.owners[h] == -2:
             kids = [c for c in g.children[h] if c >= 0]
@@ -140,7 +155,8 @@ def play(game, evaluator, cfg, rng, stats):
             h = int(kids[rng.choice(len(kids), p=prob / prob.sum())])
             continue
         o = int(g.hobs[h])
-        if last_depth is None or int(g.depth[o]) != last_depth:
+        key = int(g.obs_round[o]) if compose == 'round' else int(g.depth[o])
+        if last_depth is None or key != last_depth:
             s = Search(g, o, cfg.depth_play)
             res = s.run(evaluator, ranges.copy(), cfg.iterations, warm=cfg.warm, target=cfg.target,
                         regret_scale=scale_of(cfg), clock0=cfg.clock0, store=getattr(cfg, 'store', None),
@@ -150,20 +166,31 @@ def play(game, evaluator, cfg, rng, stats):
                 if isinstance(v, (bool, int, float)) and not isinstance(v, str):
                     stats[k] = stats.get(k, 0) + v
             stats['searches'] = stats.get('searches', 0) + 1
+            stats['_search_id'] += 1
+            for rec in res.records:
+                rec['provenance'].update(composition='per-round' if compose == 'round' else 'per-step',
+                                         deployed=label, sampled_T=int(res.stats['sampled_T']),
+                                         search_id=stats['_search_id'], value_target=getattr(cfg, 'value_target',
+                                                                                             'backup'))
             records.extend(res.records)
-            last_depth = int(g.depth[o])
+            res.search_id = stats['_search_id']
+            last_depth = key
         actor = int(g.owners[h])
         t = g.types[h]
-        row = res.play[int(g.info[h])]
+        row = res.play[int(g.info[h])]      # KeyError would mean the round search does not cover this state
         n = int(g.counts[g.info[h]])
         pr = (1 - cfg.eps) * row[:n] + cfg.eps / n
         a = int(rng.choice(n, p=pr / pr.sum()))
         trajectory.append((o, actor, int(t[actor]), a))
+        if trace is not None:
+            trace.append(dict(obs=o, search_id=res.search_id, ranges=ranges.copy(), row=row[:n].copy()))
         for k in range(g.T):
             gi = g.info_of.get((o, k))
             if gi is not None and gi in res.play:      # beliefs propagate with the same played profile
                 ranges[actor, k] *= res.play[gi][a]
         h = int(g.children[h, a])
+    if trace is not None:
+        trace.append(dict(trajectory=trajectory))
     ret = g.payoff[h] / g.scale                    # seat-0 return, 1/scale units
     types = g.types[h]
     stats['terminal_observations'] = stats.get('terminal_observations', 0) + 1
@@ -228,13 +255,21 @@ def make_optimizer(name, params, lr):
     return torch.optim.Adam(params, lr=lr)
 
 
+def lambdas(cfg):
+    """LAMBDAS, with the outcome (terminal-return) weight overridable for the target-contract ablation."""
+    lam = dict(LAMBDAS)
+    if getattr(cfg, 'lambda_outcome', None) is not None:
+        lam['outcome'] = cfg.lambda_outcome
+    return lam
+
+
 def fit(model, records, cfg, opt):
     b = batch(records)
     last = {}
     for _ in range(cfg.fit_steps):
         opt.zero_grad(set_to_none=True)
         terms = losses(model, b)
-        total = sum(LAMBDAS[k] * v for k, v in terms.items())
+        total = sum(lambdas(cfg)[k] * v for k, v in terms.items())
         total.backward()
         opt.step()
         last = {k: float(v.detach()) for k, v in terms.items()}
@@ -285,7 +320,56 @@ def search_policy(game, evaluator, cfg):
     return p, pa, dict(searches=n, full_depth_searches=full)
 
 
-def evaluate(game, model, cfg):
+def deploy(game, evaluator, cfg, compose, ptype, rng=None):
+    """The complete deployed policy of a composition (evaluation only). Level order; each search's root beliefs
+    come from the rows already deployed. compose 'step': keep only the root-depth rows of every search (#156's
+    `search_policy`); 'round': one search per betting round, ALL its rows deployed for the round. ptype 'average'
+    (realization average), 'chosen' (cfg.target rows) or 'sampled' (one pi^T per search, T ~ t^5)."""
+    g = game
+    p = g.uniform()
+    done = set()
+    n = 0
+    rows_before = getattr(evaluator, 'forward_rows', 0)
+    for group in g.levels:
+        for o in group:
+            if int(o) in done:
+                continue
+            s = Search(g, int(o), cfg.depth_play)
+            res = s.run(evaluator, g.bench.inputs(p)[o], cfg.iterations, warm=cfg.warm, target=cfg.target,
+                        regret_scale=scale_of(cfg), clock0=cfg.clock0,
+                        play='sampled' if ptype == 'sampled' else 'chosen', rng=rng)
+            n += 1
+            rows = dict(average=res.average, chosen=res.sigma, sampled=res.play)[ptype]
+            for gi, row in rows.items():
+                if compose == 'round' or int(g.depth[g.groups[gi, 0]]) == int(g.depth[o]):
+                    p[gi] = row
+                    done.add(int(g.groups[gi, 0]))
+    return p, dict(searches=n, rows=getattr(evaluator, 'forward_rows', 0) - rows_before)
+
+
+DEPLOYED_METRIC = {('step', 'sampled-iterate'): 'expl_step_sampled', ('step', 'average'): 'expl_search_average',
+                   ('step', 'last-iterate'): 'expl_search_current', ('round', 'average'): 'expl_round_average',
+                   ('round', 'sampled-iterate'): 'expl_round_sampled', ('round', 'last-iterate'): 'expl_round_last'}
+
+
+def evaluate_deployments(game, frozen, cfg, gen):
+    """All compositions x deployed-policy semantics, so every arm is scored on the same menu (evaluation only).
+    Sampled deployments are random: mean over cfg.eval_draws draws from an rng private to evaluation."""
+    rng = np.random.default_rng([cfg.seed, gen, 7_919])
+    draws = getattr(cfg, 'eval_draws', 4)
+    out = {}
+    pa, _ = deploy(game, frozen, cfg, 'round', 'average')
+    out['expl_round_average'] = exploit(pa, game.tree)
+    out['expl_step_sampled'] = float(np.mean([exploit(deploy(game, frozen, cfg, 'step', 'sampled', rng)[0],
+                                                      game.tree) for _ in range(draws)]))
+    out['expl_round_sampled'] = float(np.mean([exploit(deploy(game, frozen, cfg, 'round', 'sampled', rng)[0],
+                                                       game.tree) for _ in range(draws)]))
+    if cfg.target == 'last':
+        out['expl_round_last'] = exploit(deploy(game, frozen, cfg, 'round', 'chosen')[0], game.tree)
+    return out
+
+
+def evaluate(game, model, cfg, gen=0):
     frozen = FrozenEvaluator(model)
     p0, out, rng = zero_ply_policy(game, model)
     tg = game.bench.targets(p0)
@@ -301,10 +385,14 @@ def evaluate(game, model, cfg):
         kl = np.where(tj > 0, tj * (np.log(tj) - np.log(np.maximum(learned, 1e-300))), 0.).sum(1)
     berr = float(kl[tg.reachable].mean()) if tg.reachable.any() else 0.
     ps, pa, st = search_policy(game, frozen, cfg)
-    return dict(expl_zero_ply=exploit(p0, game.tree), expl_search_current=exploit(ps, game.tree),
-                expl_search_average=exploit(pa, game.tree), value_err_zero_ply_max=verr,
-                belief_kl_learned_vs_own=berr, eval_searches=st['searches'],
-                eval_full_depth_searches=st['full_depth_searches'])
+    row = dict(expl_zero_ply=exploit(p0, game.tree), expl_search_current=exploit(ps, game.tree),
+               expl_search_average=exploit(pa, game.tree), value_err_zero_ply_max=verr,
+               belief_kl_learned_vs_own=berr, eval_searches=st['searches'],
+               eval_full_depth_searches=st['full_depth_searches'])
+    if getattr(cfg, 'eval_deployments', False):
+        row.update(evaluate_deployments(game, frozen, cfg, gen))
+        row['expl_deployed'] = row[DEPLOYED_METRIC[(getattr(cfg, 'compose', 'step'), deployed_label(cfg))]]
+    return row
 
 
 # ---------------------------------------------------------------- driver
@@ -324,7 +412,8 @@ def run(cfg):
     start = perf_counter()
     totals = dict(games=0, optimizer_steps=0, forward_rows=0)
     buffer = []
-    row = dict(gen=0, games=0, category=model.label, **evaluate(game, model, cfg), wall=0.)
+    row = dict(gen=0, games=0, category=model.label, **evaluate(game, model, cfg, 0), wall=0., train_wall=0.)
+    eval_wall = 0.
     log.write(json.dumps(row) + '\n')
     log.flush()
     print(json.dumps(row), flush=True)
@@ -368,14 +457,17 @@ def run(cfg):
                                                                                 for r in recs))),
                    frac_frontier_neural=stats.get('frontier_nodes', 0) / max(1, stats.get('frontier_nodes', 0)
                                                                             + stats.get('terminal_nodes', 0)),
-                   **{f'search_{k}': v for k, v in stats.items()},
+                   **{f'search_{k}': v for k, v in stats.items() if not k.startswith('_')},
                    forward_rows_search=frozen.forward_rows, forward_rows_total=totals['forward_rows'],
                    fit_forward_backward=cfg.fit_steps if not cfg.frozen_model else 0,
                    optimizer_steps=totals['optimizer_steps'],
                    **calib, **{f'loss_{k}': v for k, v in fl.items()})
+        t_eval = perf_counter()
         if gen % cfg.eval_every == 0 or gen == cfg.generations:
-            row.update(evaluate(game, model, cfg))
+            row.update(evaluate(game, model, cfg, gen))
+        eval_wall += perf_counter() - t_eval
         row['wall'] = perf_counter() - start
+        row['train_wall'] = row['wall'] - eval_wall          # self-play + search + fit only (matched-wall axis)
         row['peak_rss_mb'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
         log.write(json.dumps(row) + '\n')
         log.flush()
@@ -402,7 +494,14 @@ def parser():
     ap.add_argument('--clock0', type=int, default=0)
     ap.add_argument('--value-lag', type=int, default=0, help='refresh period N of the lagging frontier V copy')
     ap.add_argument('--play', choices=('chosen', 'sampled'), default='chosen')
-    ap.add_argument('--value-target', choices=('backup', 'iteravg'), default='backup')
+    ap.add_argument('--value-target', choices=('backup', 'iteravg', 'br0', 'brall'), default='backup')
+    ap.add_argument('--compose', choices=('step', 'round'), default='step',
+                    help="'step': re-search every public step (#156); 'round': one search per betting round, its "
+                         "deployed profile played and propagated for the whole round (ReBeL composition)")
+    ap.add_argument('--lambda-outcome', type=float, default=None, help='override LAMBDAS outcome weight')
+    ap.add_argument('--eval-deployments', action='store_true',
+                    help='also score per-round and sampled deployments (evaluation only)')
+    ap.add_argument('--eval-draws', type=int, default=4)
     ap.add_argument('--regret-growth', choices=('const', 'linear'), default='const')
     ap.add_argument('--persistent', action='store_true',
                     help='persistent tabular PDCFR+ state across searches (diagnostic reference only)')
