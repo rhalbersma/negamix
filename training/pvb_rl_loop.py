@@ -128,7 +128,9 @@ def play(game, evaluator, cfg, rng, stats):
         if last_depth is None or int(g.depth[o]) != last_depth:
             s = Search(g, o, cfg.depth_play)
             res = s.run(evaluator, ranges.copy(), cfg.iterations, warm=cfg.warm, target=cfg.target,
-                        regret_scale=scale_of(cfg), clock0=cfg.clock0, store=getattr(cfg, 'store', None))
+                        regret_scale=scale_of(cfg), clock0=cfg.clock0, store=getattr(cfg, 'store', None),
+                        play=getattr(cfg, 'play', 'chosen'), value_target=getattr(cfg, 'value_target', 'backup'),
+                        rng=rng)
             for k, v in res.stats.items():
                 if isinstance(v, (bool, int, float)) and not isinstance(v, str):
                     stats[k] = stats.get(k, 0) + v
@@ -137,15 +139,15 @@ def play(game, evaluator, cfg, rng, stats):
             last_depth = int(g.depth[o])
         actor = int(g.owners[h])
         t = g.types[h]
-        row = res.sigma[int(g.info[h])]
+        row = res.play[int(g.info[h])]
         n = int(g.counts[g.info[h]])
         pr = (1 - cfg.eps) * row[:n] + cfg.eps / n
         a = int(rng.choice(n, p=pr / pr.sum()))
         trajectory.append((o, actor, int(t[actor]), a))
         for k in range(g.T):
             gi = g.info_of.get((o, k))
-            if gi is not None and gi in res.sigma:
-                ranges[actor, k] *= res.sigma[gi][a]
+            if gi is not None and gi in res.play:      # beliefs propagate with the same played profile
+                ranges[actor, k] *= res.play[gi][a]
         h = int(g.children[h, a])
     ret = g.payoff[h] / g.scale                    # seat-0 return, 1/scale units
     types = g.types[h]
@@ -326,6 +328,10 @@ def run(cfg):
         buffer = buffer[-cfg.buffer:]
         train = [r for gen_recs in buffer for r in gen_recs if cfg.train_records == 'root+internal'
                  or r['kind'] == 'root']
+        with torch.no_grad():       # value calibration of the searched (pre-fit) model on this generation's fresh data
+            pre = losses(model, batch(recs))
+        calib = dict(calib_V_vs_search_huber=float(pre['search']), calib_V_vs_return_huber=float(pre['outcome']),
+                     calib_policy_kl=float(pre['policy']))
         if not cfg.frozen_model:
             fl = fit(model, train, cfg, opt)
             totals['optimizer_steps'] += cfg.fit_steps
@@ -346,7 +352,7 @@ def run(cfg):
                    forward_rows_search=frozen.forward_rows, forward_rows_total=totals['forward_rows'],
                    fit_forward_backward=cfg.fit_steps if not cfg.frozen_model else 0,
                    optimizer_steps=totals['optimizer_steps'],
-                   **{f'loss_{k}': v for k, v in fl.items()})
+                   **calib, **{f'loss_{k}': v for k, v in fl.items()})
         if gen % cfg.eval_every == 0 or gen == cfg.generations:
             row.update(evaluate(game, model, cfg))
         row['wall'] = perf_counter() - start
@@ -374,6 +380,8 @@ def parser():
     ap.add_argument('--eps', type=float, default=0.)
     ap.add_argument('--regret-scale', type=float, default=0.)
     ap.add_argument('--clock0', type=int, default=0)
+    ap.add_argument('--play', choices=('chosen', 'sampled'), default='chosen')
+    ap.add_argument('--value-target', choices=('backup', 'iteravg'), default='backup')
     ap.add_argument('--regret-growth', choices=('const', 'linear'), default='const')
     ap.add_argument('--persistent', action='store_true',
                     help='persistent tabular PDCFR+ state across searches (diagnostic reference only)')

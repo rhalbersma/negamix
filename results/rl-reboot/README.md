@@ -234,3 +234,40 @@ solver iterations.
 
 Not run: LD4, LD6 and Mia. `PublicGame` is built on `Benchmark`, which does not cover them; they need the LD6/Mia
 benchmark adapters or a native port.
+
+# Reviewed sequence on LP3 (RL-N, seeds 0 and 42; baseline: d = 2, root+internal, E4: zp 0.40–0.42 at 3,200 games)
+
+## Step A: strategically complete horizon (`--depth-play round`)
+
+**Interface.** `PublicGame.is_frontier(root, obs, depth)` is game-provided. With `'round'`, the public subgame ends at
+the next public chance event, which is the betting-round boundary in Leduc (ReBeL style). Both seats decide inside
+it.
+* LP3 has 6 round-1 public states, which are depth-limited with post-board neural frontiers.
+* It has 90 round-2 public states, which are full-depth (model-based).
+
+**Budget.** 3,200 games and 100 generations, the same as the baseline. All arms use target `last`.
+
+Tables: `s_a/summary.md`, `s_a/calib.md`.
+
+| arm (root+internal unless noted) | zp final s0 / s42 | max zp, last 3 s0 / s42 | search cur | wall s | V-vs-search Huber | V-vs-return Huber |
+|---|---|---|---|---|---|---|
+| round, growing seed c = 16·g, k = 8 (only the horizon changed) | 0.599 / 0.572 | 0.60 / 0.60 | 0.62 / 0.61 | 321 / 295 | 0.003–0.005 | 0.028–0.036 |
+| round, constant seed c = 16, k = 8 | 0.623 / 0.990 | 1.12 / 1.08 | 1.01 / 1.14 | 311 / 323 | 0.03 | 0.035–0.057 |
+| round, cold, k = 1 | 1.318 / 1.246 | 1.52 / 1.25 | 1.00 / 1.59 | 122 / 120 | 0.04–0.05 | 0.07–0.08 |
+| round, cold, k = 8 | 1.036 / 1.364 | 1.45 / 1.36 | 1.34 / 1.41 | 275 / 259 | 0.05 | 0.047 |
+| round, cold, k = 32 | 1.101 / 1.120 | 1.11 / 1.12 | 1.60 / 1.19 | 734 / 737 | 0.04–0.05 | 0.045–0.066 |
+| round, cold, k = 8, **root-only** | 1.023 / 1.245 | 1.28 / 1.25 | 1.41 / 1.35 | 220 / 199 | 0.04–0.05 | 0.025–0.047 |
+
+**Result: negative.**
+* With cold or constant-seed warm starts, the round horizon **does not learn**: the zero-ply policy stays at or
+  above its random-init level (1.2). k does not rescue it (k = 1, 8 and 32 are all ≥ 1.0).
+* The growing seed still learns, to 0.57–0.60, but is worse than the d = 2 baseline.
+* There is no sibling gain to measure where nothing learns.
+* Both players now decide inside the horizon, so regret dynamics are genuinely two-player. That is necessary, not
+  sufficient.
+
+**Likely mechanism.** These runs play and train on PDCFR+'s **last** iterate after k iterations of a fresh search. E0
+showed the LP3 last iterate lagging the average by 1–2 orders of magnitude. Each search's target is therefore a noisy
+point on a cycling trajectory, and the leaves are belief-conditioned, which makes the continuation game itself
+strategy-dependent. The value head is well calibrated to its search targets (Huber 0.003–0.05), so the failure is
+not a value-fitting failure. Step B changes exactly this, the played and trained profile.

@@ -237,7 +237,12 @@ class Search:
 
     # ----- the search -----
     def run(self, evaluator, ranges, iterations, warm=True, target='last', kernel='native', check=False,
-            regret_scale=0., clock0=0, store=None):
+            regret_scale=0., clock0=0, store=None, play='chosen', value_target='backup', rng=None):
+        """play: 'chosen' (play sigma) or 'sampled' (ReBeL Algorithm 1 adapted to PDCFR+: draw T with
+        Pr(T=t) = w_t / sum w, w_t = t^gamma the PDCFR+ averaging weight (gamma = 5, the t^5 fade), and play the
+        complete iterate profile pi^T, whose rows are exactly those accumulated into the average at t).
+        value_target: 'backup' (values of one consistent backup under sigma) or 'iteravg' (per-iteration values of
+        each pi^t under its own frontier evaluation, averaged with the same w_t, ReBeL's V target)."""
         """warm: first iterate = evaluator prior (else uniform).
         regret_scale c > 0 (with clock0 >= 1): policy-warm regret seed R~ = c * m_I * prior, m_I the infoset's
         counterfactual mass under the prior; the clock then runs t = clock0+1 ... so d_{clock0} > 0 keeps it.
@@ -281,8 +286,11 @@ class Search:
         self.stats['kernel'] = 'cpp-retained' if use_native else 'numba-clipped'
         self.check_log = []
         self.target = target
+        snaps, weights = [], []
         for t in range(clock0 + 1, clock0 + iterations + 1):
+            snap = np.zeros((nI, width))
             for seat in (0, 1):
+                snap[self.seats == seat] = state[0][self.seats == seat]
                 reach = self.forward(state[0], ranges)
                 U = self.evaluate_frontier(evaluator, reach)
                 q = np.zeros((nI, width))
@@ -305,6 +313,8 @@ class Search:
                         average=bool(np.array_equal(state[2], control[2])),
                         innovation=bool(np.array_equal(state[3], control[3])),
                         negative=int(np.sum(state[1] < 0.))))
+            snaps.append(snap)
+            weights.append(float(t) ** s.gamma)
         self.state = state
         if store is not None:
             store['__clock__'][self.root_obs] = clock0 + iterations
@@ -317,6 +327,24 @@ class Search:
                               {int(gi): avg[i] for i, gi in enumerate(self.glob)}, [], self.stats)
         result.prior = {int(gi): prior[i] for i, gi in enumerate(self.glob)}
         result.records = self._records(evaluator, ranges, chosen)
+        result.play = result.sigma
+        self.stats['sampled_T'] = -1
+        if play == 'sampled' and snaps:
+            w = np.asarray(weights) / sum(weights)
+            T = int((rng or np.random.default_rng()).choice(len(snaps), p=w))
+            result.play = {int(gi): snaps[T][i] for i, gi in enumerate(self.glob)}
+            self.stats['sampled_T'] = T + 1
+        if value_target == 'iteravg' and snaps:
+            w = np.asarray(weights) / sum(weights)
+            acc = {}
+            for wt, snap in zip(w, snaps):
+                for rec in self._records(evaluator, ranges, snap):
+                    a = acc.setdefault(rec['obs'], [np.zeros((2, g.T)), np.zeros((2, g.T), dtype=bool)])
+                    a[0] += wt * rec['values']
+                    a[1] |= rec['vmask']
+            for rec in result.records:
+                rec['values'], rec['vmask'] = acc[rec['obs']][0], acc[rec['obs']][1] & rec['vmask']
+                rec['provenance']['value'] = 'w_t-averaged per-iteration values (iteravg)'
         self.stats['prior_equals_played'] = bool(np.array_equal(prior, chosen))
         return result
 
