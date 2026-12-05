@@ -116,3 +116,88 @@ conditional values and its exact posterior at its own ranges, on every public st
 * SGD needs lr ≈ 1 and is about 40× slower to a 1% policy fit on LP3.
 * **Recipe for RL-N:** standard Adam, lr 1e-2, persistent moments across generations. It is the simple choice: no
   closures, no projections, no second network.
+
+## E3: RL-N, (1,1), existing PVB NNUE from random init, KP3, seeds 0 and 42
+
+Setting:
+* the existing NegamixNNUE, random init;
+* Adam, lr 1e-2 (E2), 50 fit steps per generation;
+* 32 games per generation, 100 generations (3,200 games);
+* the E1 warm regret seed c = 16, clock0 = 1, target `last`.
+
+Full table: `e3/summary.md`.
+
+| run | zp gen0 → final | max zp, last 3 evals | search cur | note |
+|---|---|---|---|---|
+| k = 8, const c (primary as planned) | 0.458 → 0.310 / 0.472 → 0.146 | 0.31 / 0.25 | 0.30 / 0.19 | oscillates 0.06–0.31: **not sustained** |
+| k = 1, const c (diag) | 0.458 → 0.040 / 0.472 → 0.059 | 0.105 / 0.083 | 0.042 / 0.069 | better, still oscillating |
+| k = 32, const c (diag) | 0.458 → 0.203 / 0.472 → 0.148 | 0.20 / 0.21 | 0.21 / 0.38 | worst |
+| **k = 8, c_g = 16·g** (one factor changed: regret-seed growth) | **0.458 → 0.052 / 0.472 → 0.030** | **0.052 / 0.031** | **0.052 / 0.032** | **sustained, monotone to a plateau** |
+| k = 1, c_g = 16·g (diag) | 0.458 → 0.136 / 0.472 → 0.140 | 0.14 / 0.14 | 0.14 / 0.14 | step too small: freezes |
+
+**Findings**
+1. **The closed loop learns from random init with no external teacher.**
+   * The zero-ply NNUE goes 0.46 → 0.03–0.05 in 3,200 games.
+   * The search policy improves alongside it.
+   * About 55% of the frontier nodes in search are neural evaluations, and about 70% of the root records depend on a
+     reachable neural frontier.
+
+   It does **not** cross 0.01, and the improvement plateaus after about 40 generations.
+2. **Exact fitting removes all hidden averaging.** Adam at lr 1e-2 fits the targets to a policy KL of about 1e-4. The
+   network therefore *is* the last search strategy, and the per-generation strategic step is set by the search alone:
+   about k/c with a constant seed.
+   * With a constant seed the dynamics behave like a constant step size and oscillate: more iterations are worse.
+   * A seed that grows with the generation (c_g = c·g, a documented §10 warm-start schedule) makes PDCFR+, not the
+     fitter, shrink the step. That is what stabilizes the loop.
+
+   This is the "avoid the Adam debacle" principle at work. No convergence guarantee is claimed.
+3. **The plateau is consistent with biased improvement directions.** At d = 1 the target is close to a greedy
+   response to V. The zero-ply V error stays at 0.04–0.4 (max-abs over the reachable contexts), and with a shrinking
+   step the policy freezes at a biased point. The ablations below test this; E4 (d = 2) is the main test.
+
+## E4: RL-N, (2,2) on KP3 and LP3, root-only vs root+internal; LP3 (1,1) reference
+
+Recipe: the E3 stable setting (k = 8, c_g = 16·g, clock0 = 1, target `last`, Adam lr 1e-2, 50 steps per generation,
+32 games per generation, 100 generations). The two arms differ only in `--train-records`. They have the same
+per-generation search budget: the same games, iterations and search depth. Optimizer steps are identical (5,000);
+root+internal fits more rows per step. Full table: `e4/summary.md`.
+
+| run (RL-N) | zp gen0 | zp final | max zp, last 3 evals | search cur | wall s |
+|---|---|---|---|---|---|
+| KP3 d2 root s0 / s42 | 0.458 / 0.472 | 0.054 / 0.043 | 0.056 / 0.046 | 0.054 / 0.043 | 71 / 67 |
+| KP3 d2 root+int s0 / s42 | 0.458 / 0.472 | 0.058 / 0.052 | 0.058 / 0.059 | 0.059 / 0.054 | 77 / 73 |
+| LP3 d1 root s0 / s42 | 1.202 / 1.201 | 0.542 / 0.551 | 0.594 / 0.551 | 0.542 / 0.599 | 185 / 197 |
+| LP3 d2 root s0 / s42 | 1.202 / 1.201 | 0.656 / 0.645 | 0.727 / 0.675 | 0.659 / 0.601 | 260 / 264 |
+| **LP3 d2 root+int s0 / s42** | 1.202 / 1.201 | **0.424 / 0.402** | **0.493 / 0.432** | **0.497 / 0.534** | 296 / 287 |
+
+**§14 bootstrapping evidence (per-generation means over 100 generations).** Here a "frontier node" is a frontier
+history evaluated by the NNUE, and a "terminal node" is a terminal history evaluated exactly.
+
+| run | searches | full-depth searches | frontier nodes | terminal nodes | frac frontier neural | root recs | internal recs | neural-dependent recs | outcome targets | frac value targets = terminal return | NNUE search rows |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| KP3 d2 root s0 | 75.1 | 43.1 | 192 | 1223 | 0.14 | 75.1 | 85.6 | 64.0 | 75.1 | 0.32 | 705 |
+| KP3 d2 root+int s0 | 75.3 | 43.4 | 192 | 1220 | 0.14 | 75.3 | 84.6 | 64.0 | 75.3 | 0.32 | 704 |
+| LP3 d1 s0 | 140.1 | 6.0 | 2693 | 699 | 0.80 | 140.1 | 0 | 133.9 | 140.1 | 0.50 | 5639 |
+| LP3 d2 root s0 | 155.3 | 28.1 | 6449 | 2772 | 0.70 | 155.3 | 355.8 | 461.8 | 155.3 | 0.23 | 14032 |
+| LP3 d2 root+int s0 | 150.6 | 18.9 | 6173 | 2769 | 0.69 | 150.6 | 345.5 | 458.5 | 150.6 | 0.23 | 13443 |
+
+**Findings**
+1. **KP3 at d = 2 is mostly model-based.**
+   * 57% of KP3's d = 2 searches reach the end of the game.
+   * Only the root public state (depth 0) still has a neural frontier, at depth 2.
+   * 14% of the frontier/terminal leaves are neural, and 64 of about 160 records per generation depend on the NNUE.
+
+   d = 2 gives no gain over d = 1 (0.03–0.05), and internal records give no gain either (0.052–0.058 vs
+   0.043–0.054). KP3 is too short to separate these factors.
+2. **LP3 is genuine bootstrapping, and internal harvesting helps.**
+   * The search horizon is strictly shorter than the game for 82–88% of the searches.
+   * 70% of the leaves are neural, and 97% of the records depend on the NNUE.
+   * Learning is sustained from random init: 1.20 → 0.40–0.66 in 3,200 games.
+   * At identical search budgets, root+internal reaches 0.40–0.42, against 0.65–0.66 for root-only and 0.54–0.55 for
+     d = 1.
+   * Root-only d = 2 is *worse* than d = 1: the deeper search, trained on root records only, does not pay for itself.
+   * The internal records (about 2.3 per root record), harvested from the same searches, make d = 2 worth it.
+3. **Sample efficiency is not compute efficiency.** At equal games, d2+internal costs 1.5× the wall time of d1 (290 s
+   vs 190 s). It is still ahead at equal wall time (d1 reaches 0.55 at 190 s; d2+internal reaches about 0.5 at its
+   60th generation, about 175 s; see `e4/*/log.jsonl`).
+4. **No LP3 run approaches 0.1 within 3,200 games.** This is a pilot budget. E5 extends it.

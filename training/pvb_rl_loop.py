@@ -102,6 +102,15 @@ class FrozenEvaluator:
 
 
 # ---------------------------------------------------------------- self-play
+def scale_of(cfg):
+    """Regret-seed scale c_g: constant, or c * g (g = generation of the frozen model being searched, >= 1), a
+    documented warm-start schedule: the seed grows like an accumulated regret, so the per-generation strategic step
+    shrinks like 1/g. No persistent-CFR guarantee is claimed."""
+    if getattr(cfg, 'regret_growth', 'const') == 'linear':
+        return cfg.regret_scale * max(1, getattr(cfg, 'generation', 1))
+    return cfg.regret_scale
+
+
 def play(game, evaluator, cfg, rng, stats):
     """One self-play game. Searches at every new public step (re-search per public step); the played action is
     sampled from the search's chosen strategy row (exploration cfg.eps uniform mixing, default 0)."""
@@ -119,7 +128,7 @@ def play(game, evaluator, cfg, rng, stats):
         if last_depth is None or int(g.depth[o]) != last_depth:
             s = Search(g, o, cfg.depth_play)
             res = s.run(evaluator, ranges.copy(), cfg.iterations, warm=cfg.warm, target=cfg.target,
-                        regret_scale=cfg.regret_scale, clock0=cfg.clock0, store=getattr(cfg, 'store', None))
+                        regret_scale=scale_of(cfg), clock0=cfg.clock0, store=getattr(cfg, 'store', None))
             for k, v in res.stats.items():
                 if isinstance(v, (bool, int, float)) and not isinstance(v, str):
                     stats[k] = stats.get(k, 0) + v
@@ -248,7 +257,7 @@ def search_policy(game, evaluator, cfg):
             reach = g.bench.inputs(p)[o]
             s = Search(g, int(o), cfg.depth_play)
             res = s.run(evaluator, reach, cfg.iterations, warm=cfg.warm, target=cfg.target,
-                        regret_scale=cfg.regret_scale, clock0=cfg.clock0,
+                        regret_scale=scale_of(cfg), clock0=cfg.clock0,
                         store=None if getattr(cfg, 'store', None) is None else copy.deepcopy(cfg.store))
             n += 1
             full += res.stats['full_depth']
@@ -303,6 +312,7 @@ def run(cfg):
     log.flush()
     print(json.dumps(row), flush=True)
     for gen in range(1, cfg.generations + 1):
+        cfg.generation = gen
         frozen = FrozenEvaluator(model)
         before = [prm.detach().clone() for prm in frozen.model.parameters()]
         stats = {}
@@ -363,6 +373,7 @@ def parser():
     ap.add_argument('--eps', type=float, default=0.)
     ap.add_argument('--regret-scale', type=float, default=0.)
     ap.add_argument('--clock0', type=int, default=0)
+    ap.add_argument('--regret-growth', choices=('const', 'linear'), default='const')
     ap.add_argument('--persistent', action='store_true',
                     help='persistent tabular PDCFR+ state across searches (diagnostic reference only)')
     ap.add_argument('--generations', type=int, default=50)
